@@ -105,6 +105,10 @@ class SnapshotBuildResult {
 /// [PublishedRegion.unreleasedSourceVersions], are unchanged as well. A
 /// source not normalized in this run anyway is read from its previous
 /// published copy when that is current, else normalized from upstream.
+///
+/// After each region's snapshot its data packs are built ([PackBuilder]),
+/// whatever happened to the snapshot. Packs are reused on their own terms
+/// and never change a region's report.
 class SnapshotBuilder {
   SnapshotBuilder({
     required NexusHttpClient httpClient,
@@ -119,6 +123,10 @@ class SnapshotBuilder {
         _outDir = outDir,
         _log = log ?? print,
         _clock = clock ?? (() => DateTime.now().toUtc()),
+        _packTables = {
+          for (final spec in packs)
+            if (spec.enabled) ...spec.tables,
+        },
         _packs = PackBuilder(
           httpClient: httpClient,
           outDir: outDir,
@@ -132,8 +140,10 @@ class SnapshotBuilder {
   final Directory _outDir;
   final void Function(String line) _log;
   final DateTime Function() _clock;
-  // ignore: unused_field
   final PackBuilder _packs;
+
+  /// The region's own tables the enabled packs read.
+  final Set<String> _packTables;
 
   /// Identifies the generator inputs; see [PublishedManifest.fingerprint].
   final String? fingerprint;
@@ -151,6 +161,12 @@ class SnapshotBuilder {
   /// twice.
   final _labelBodies = <RegionCode, Map<String, String>>{};
   final _labels = <RegionCode, Future<RegionLabels>>{};
+
+  /// The [_packTables] bodies of a region normalized in this run, kept until
+  /// its packs are built so they are not downloaded twice; only for the
+  /// regions in [_awaitingPacks].
+  final _packBodies = <RegionCode, Map<String, String>>{};
+  final _awaitingPacks = <RegionCode>{};
   PublishedManifest? _previous;
   Uri? _previousManifestUri;
   bool _sameGenerator = false;
@@ -170,6 +186,10 @@ class SnapshotBuilder {
     _sameGenerator = sameGenerator;
 
     final reports = <RegionBuildReport>[];
+    final packReports = <PackBuildReport>[];
+    _awaitingPacks
+      ..clear()
+      ..addAll(regions);
     for (final region in regions) {
       final report = await _buildRegion(
         region,
@@ -179,8 +199,25 @@ class SnapshotBuilder {
       );
       reports.add(report);
       _log(_describe(report));
+
+      // Only now, with the region's report final: a pack has its own
+      // outcome and cannot change the snapshot's.
+      final built = await _buildPacks(
+        region,
+        previous: previous?.packs[region],
+        previousManifestUri: previousManifestUri,
+      );
+      packReports.addAll(built);
+      built.map(describePackReport).forEach(_log);
     }
 
+    final packs = <RegionCode, Map<String, PublishedPack>>{};
+    for (final report in packReports) {
+      final entry = report.entry;
+      if (entry != null && entry.files.isNotEmpty) {
+        (packs[report.region] ??= {})[report.packId] = entry;
+      }
+    }
     final manifest = PublishedManifest(
       formatVersion: PublishedData.manifestFormatVersion,
       generatedAt: _clock(),
@@ -189,12 +226,43 @@ class SnapshotBuilder {
         for (final report in reports)
           if (report.entry != null) report.region: report.entry!,
       },
+      packs: packs,
     );
     await _outDir.create(recursive: true);
     await File(p.join(_outDir.path, PublishedData.manifestFile)).writeAsString(
       const JsonEncoder.withIndent('  ').convert(manifest.toJson()),
     );
-    return SnapshotBuildResult(manifest: manifest, regions: reports);
+    return SnapshotBuildResult(
+      manifest: manifest,
+      regions: reports,
+      packs: packReports,
+    );
+  }
+
+  Future<List<PackBuildReport>> _buildPacks(
+    RegionCode region, {
+    required Map<String, PublishedPack>? previous,
+    required Uri? previousManifestUri,
+  }) async {
+    _awaitingPacks.remove(region);
+    final bodies = _packBodies.remove(region) ?? const <String, String>{};
+    try {
+      return await _packs.buildRegion(
+        region,
+        versionOf: _version,
+        previous: previous ?? const {},
+        // Manifest paths are relative to the manifest itself.
+        previousBaseUri: previous == null || previousManifestUri == null
+            ? null
+            : previousManifestUri.resolve('.'),
+        tableBodies: bodies,
+      );
+    } catch (error) {
+      // The pack builder reports failures itself; should it ever throw, the
+      // region's packs are left out rather than the build stopped.
+      _log('${region.value}: packs not built ($error)');
+      return const [];
+    }
   }
 
   Future<RegionBuildReport> _buildRegion(
@@ -250,12 +318,10 @@ class SnapshotBuilder {
         },
         labelStats: labelStats,
       );
-      final bytes = utf8.encode(jsonEncode(snapshot.toJson()));
       final path = PublishedData.snapshotPath(
         RegionSnapshot.schemaVersion,
         region,
       );
-      await _writeFile(path, bytes);
       final unreleasedCounts = <String, int>{};
       for (final operator in snapshot.operators) {
         final source = operator.unreleasedSource;
@@ -263,6 +329,23 @@ class SnapshotBuilder {
           unreleasedCounts[source] = (unreleasedCounts[source] ?? 0) + 1;
         }
       }
+      final unchanged =
+          reusable == null ? null : _previousContent(snapshot, reusable, path);
+      if (unchanged != null) {
+        await _writeFile(path, unchanged);
+        return RegionBuildReport(
+          region: region,
+          outcome: RegionBuildOutcome.generated,
+          entry: reusable,
+          gzipBytes: gzip.encode(unchanged).length,
+          elapsed: stopwatch.elapsed,
+          unreleasedCounts: unreleasedCounts,
+          labelStats: labelStats,
+          contentUnchanged: true,
+        );
+      }
+      final bytes = utf8.encode(jsonEncode(snapshot.toJson()));
+      await _writeFile(path, bytes);
       return RegionBuildReport(
         region: region,
         outcome: RegionBuildOutcome.generated,
@@ -311,6 +394,33 @@ class SnapshotBuilder {
     }
   }
 
+  /// The bytes of [previous]'s file when the regenerated [snapshot] is that
+  /// file but for its `fetchedAt`, else null.
+  ///
+  /// A change to the generator inputs (pack code included) regenerates every
+  /// region, mostly into what is already published. Keeping the previous
+  /// entry then spares every installed app a download of an identical
+  /// snapshot, which it would start on seeing a new SHA-256.
+  static Uint8List? _previousContent(
+    RegionSnapshot snapshot,
+    PublishedRegion previous,
+    String path,
+  ) {
+    if (previous.snapshot.path != path ||
+        !previous.matchesVersions(
+          snapshot.sourceVersion.versionControl,
+          snapshot.unreleasedSourceVersions,
+        )) {
+      return null;
+    }
+    final json = snapshot.toJson()
+      ..['fetchedAt'] = previous.fetchedAt.toIso8601String();
+    final bytes = utf8.encode(jsonEncode(json));
+    final same = bytes.length == previous.snapshot.bytes &&
+        crypto.sha256.convert(bytes).toString() == previous.snapshot.sha256;
+    return same ? bytes : null;
+  }
+
   Future<DataVersion> _version(RegionCode region) => _versions.putIfAbsent(
         region,
         () => _source.fetchDataVersion(region),
@@ -326,6 +436,12 @@ class SnapshotBuilder {
         for (final file in RegionLabels.tableFiles)
           if (downloaded.bodies[file] case final body?) file: body,
       };
+      if (_packTables.isNotEmpty && _awaitingPacks.contains(region)) {
+        _packBodies[region] = {
+          for (final file in _packTables)
+            if (downloaded.bodies[file] case final body?) file: body,
+        };
+      }
       final normalized =
           await _source.normalizeInBackground(region, version, downloaded);
       return normalized.snapshot;
@@ -443,6 +559,7 @@ String _describe(RegionBuildReport report) {
       ? ''
       : ' ${entry.snapshot.bytes} bytes, ${report.gzipBytes} gzipped,';
   final error = report.error == null ? '' : ' error: ${report.error}';
+  final unchanged = report.contentUnchanged ? ' content unchanged,' : '';
   final counts = [
     for (final MapEntry(:key, :value) in report.unreleasedCounts.entries)
       '$value from $key',
@@ -462,5 +579,5 @@ String _describe(RegionBuildReport report) {
           '${kept.isEmpty ? '' : ' (${kept.join('; ')})'},';
   return '$region: ${report.outcome.name}'
       '${entry == null ? '' : ' ${entry.versionControl}'},'
-      '$size$unreleased$labels ${seconds}s$error';
+      '$size$unchanged$unreleased$labels ${seconds}s$error';
 }
