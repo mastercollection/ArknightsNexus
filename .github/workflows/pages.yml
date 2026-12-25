@@ -33,7 +33,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FLUTTER_VERSION: '3.27.1'
+  FLUTTER_VERSION: '3.50.4'
   # Everything the snapshot generator and the static pages are built from.
   # The fingerprint is stored in the manifest; unchanged regions are reused
   # only while it matches. The web app is rebuilt on every run regardless.
