@@ -29,6 +29,12 @@ class UserData {
   final Map<String, Map<String, Object?>> toolState;
   final UserPrefs prefs;
 
+  /// Whether [id] can be a key of [toolState].
+  static bool isToolId(String id) => _toolIdPattern.hasMatch(id);
+
+  /// The existing fields are read strictly. [toolState] and [prefs] are not:
+  /// the repositories turn any error here into a failed read of the whole
+  /// file, and one tool's bad entry must not cost the user everything else.
   factory UserData.fromJson(Map<String, Object?> json) {
     return UserData(
       schemaVersion: _int(json['schemaVersion'] ?? 0),
@@ -42,6 +48,8 @@ class UserData {
       account: json['account'] is Map
           ? AccountProfile.fromJson(_map(json['account']))
           : null,
+      toolState: _toolState(json['toolState']),
+      prefs: UserPrefs.fromJson(json['prefs']),
     );
   }
 
@@ -53,6 +61,8 @@ class UserData {
       'operatorPlans': operatorPlans.map((entry) => entry.toJson()).toList(),
       'itemCounts': itemCounts,
       if (account != null) 'account': account!.toJson(),
+      if (toolState.isNotEmpty) 'toolState': _toolState(toolState),
+      'prefs': prefs.toJson(),
     };
   }
 
@@ -91,9 +101,25 @@ class UserPrefs {
   /// Null follows the region (`defaultPenguinServer`).
   final PenguinServer? penguinServer;
 
-  factory UserPrefs.fromJson(Object? json) => throw UnimplementedError();
+  /// Anything that is not an object reads as the defaults, and so does each
+  /// member of the wrong type (see [UserData.fromJson]).
+  factory UserPrefs.fromJson(Object? json) {
+    if (json is! Map) {
+      return const UserPrefs();
+    }
+    final includeUnreleased = json['includeUnreleased'];
+    return UserPrefs(
+      includeUnreleased: includeUnreleased is bool ? includeUnreleased : true,
+      penguinServer: _penguinServer(json['penguinServer']),
+    );
+  }
 
-  Map<String, Object?> toJson() => throw UnimplementedError();
+  Map<String, Object?> toJson() {
+    return {
+      'includeUnreleased': includeUnreleased,
+      if (penguinServer != null) 'penguinServer': penguinServer!.value,
+    };
+  }
 
   /// [followRegion] drops [penguinServer] (a null [penguinServer] keeps it).
   UserPrefs copyWith({
@@ -284,6 +310,50 @@ class UserPlanModule {
       'targetStage': targetStage,
     };
   }
+}
+
+final _toolIdPattern = RegExp(r'^[a-z][a-z0-9_]*$');
+
+/// The tool documents of [value], each copied so that neither side can
+/// change the other's. Ids are not checked against the tools of this build:
+/// a newer build's documents pass through untouched.
+Map<String, Map<String, Object?>> _toolState(Object? value) {
+  if (value is! Map) {
+    return const {};
+  }
+  return {
+    for (final entry in value.entries)
+      if (entry.key case final String id when UserData.isToolId(id))
+        if (entry.value case final Map document) id: _jsonObject(document),
+  };
+}
+
+Map<String, Object?> _jsonObject(Map<Object?, Object?> value) {
+  return {
+    for (final entry in value.entries)
+      if (entry.key case final String key) key: _jsonValue(entry.value),
+  };
+}
+
+Object? _jsonValue(Object? value) {
+  return switch (value) {
+    final Map<Object?, Object?> map => _jsonObject(map),
+    final List<Object?> list => [for (final entry in list) _jsonValue(entry)],
+    _ => value,
+  };
+}
+
+PenguinServer? _penguinServer(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+  final wanted = value.toLowerCase();
+  for (final server in PenguinServer.values) {
+    if (server.value.toLowerCase() == wanted) {
+      return server;
+    }
+  }
+  return null;
 }
 
 Map<String, Object?> _map(Object? value) {
