@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/http/package_http_client.dart';
 import '../core/logging/app_logger.dart';
 import '../domain/account_profile.dart';
+import '../repositories/blob_store.dart';
 import '../repositories/region_cache_repository.dart';
 import '../repositories/user_data_repository.dart';
 import '../services/account/account_proxy_client.dart';
@@ -10,8 +11,10 @@ import '../services/image_cache_service.dart';
 import '../services/diagnostics_service.dart';
 import '../services/item_service.dart';
 import '../services/operator_service.dart';
+import '../services/pack_service.dart';
 import '../services/penguin_stats_service.dart';
 import '../services/plan_cost_service.dart';
+import '../services/published_manifest_source.dart';
 import '../services/published_snapshot_sync_service.dart';
 import '../services/region_readiness.dart';
 import '../services/region_sync_service.dart';
@@ -75,6 +78,36 @@ final regionSyncServiceProvider = Provider<RegionSyncService>((ref) {
     logger: ref.watch(appLoggerProvider),
     baseUri: platform.publishedDataBaseUri(),
     fallback: platform.createRawRegionSync(httpClient, cache),
+    manifestSource: ref.watch(publishedManifestSourceProvider),
+  );
+});
+
+/// Disk on native builds, memory on the web: for data a feature can download
+/// again (pack files, the Penguin Statistics matrix).
+final blobStoreProvider = Provider<BlobStore>(platform.createBlobStore);
+
+/// The published manifest, shared by the snapshot sync (which refreshes it
+/// on every check) and the data packs (which read what the sync saw).
+final publishedManifestSourceProvider = Provider<PublishedManifestSource>((
+  ref,
+) {
+  final httpClient = PackageHttpClient();
+  ref.onDispose(httpClient.close);
+  return PublishedManifestSource(
+    httpClient: httpClient,
+    baseUri: platform.publishedDataBaseUri(),
+  );
+});
+
+/// Makes no request until a feature loads a pack.
+final packServiceProvider = Provider<PackService>((ref) {
+  final httpClient = PackageHttpClient();
+  ref.onDispose(httpClient.close);
+  return CachedPackService(
+    httpClient: httpClient,
+    manifest: ref.watch(publishedManifestSourceProvider),
+    store: ref.watch(blobStoreProvider),
+    logger: ref.watch(appLoggerProvider),
   );
 });
 

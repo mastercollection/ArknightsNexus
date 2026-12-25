@@ -6,6 +6,7 @@ import '../core/logging/app_logger.dart';
 import '../core/logging/console_app_logger.dart';
 import '../core/storage/local_storage_key_value_store.dart';
 import '../data_sources/published_data.dart';
+import '../repositories/blob_store.dart';
 import '../repositories/key_value_user_data_repository.dart';
 import '../repositories/memory_region_cache_repository.dart';
 import '../repositories/region_cache_repository.dart';
@@ -30,6 +31,11 @@ RegionCacheRepository createRegionCacheRepository(Ref ref) {
 UserDataRepository createUserDataRepository(Ref ref) {
   return KeyValueUserDataRepository(const LocalStorageKeyValueStore());
 }
+
+/// In memory, like the region cache: blobs are megabytes, beyond what
+/// browser key-value storage holds, and the browser's HTTP cache already
+/// keeps the downloads between visits.
+BlobStore createBlobStore(Ref ref) => MemoryBlobStore();
 
 /// The site's own `data/` directory, next to the app (resolved against the
 /// page's `<base href>`), unless `NEXUS_DATA_BASE_URL` names another one.

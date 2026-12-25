@@ -7,6 +7,8 @@ import '../core/storage/app_directories.dart';
 import '../core/storage/flutter_app_directories.dart';
 import '../core/storage/legacy_tauri_paths.dart';
 import '../data_sources/published_data.dart';
+import '../repositories/blob_store.dart';
+import '../repositories/file_blob_store.dart';
 import '../repositories/file_image_cache_repository.dart';
 import '../repositories/json_region_cache_repository.dart';
 import '../repositories/json_user_data_repository.dart';
@@ -42,6 +44,10 @@ UserDataRepository createUserDataRepository(Ref ref) {
     ref.watch(appDirectoriesProvider),
     legacyUserDataFiles: legacyTauriUserDataFiles,
   );
+}
+
+BlobStore createBlobStore(Ref ref) {
+  return FileBlobStore(ref.watch(appDirectoriesProvider));
 }
 
 Uri publishedDataBaseUri() => PublishedData.baseUri;

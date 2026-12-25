@@ -5,13 +5,17 @@ import 'package:arknight_nexus/data_sources/arknights_data_source.dart';
 import 'package:arknight_nexus/data_sources/published_data.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/building_formula.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/src/pack_builder.dart';
 import '../../tool/src/region_labels.dart';
 import '../../tool/src/snapshot_builder.dart';
 import '../support/fake_http_client.dart';
+import '../support/pack_fixtures.dart';
 import '../support/raw_fixtures.dart';
 
 final _previousBase = Uri.parse('https://pages.test/data/');
@@ -39,12 +43,16 @@ void main() {
     String name, {
     String? fingerprint,
     List<RegionCode> regions = const [RegionCode.kr],
+    // Never the app's registry: the first pack a feature enables would
+    // change what these tests download and write.
+    List<PackSpec<Object?>> packs = const [],
   }) {
     return SnapshotBuilder(
       httpClient: http,
       outDir: Directory('${tempRoot.path}/$name'),
       fingerprint: fingerprint,
       log: (_) {},
+      packs: packs,
     ).build(regions: regions, previousManifestUri: _previousManifest);
   }
 
@@ -179,6 +187,258 @@ void main() {
     expect(result.regions.single.outcome, RegionBuildOutcome.failed);
     expect(result.hasFailures, isTrue);
     expect(result.manifest.regions, isEmpty);
+  });
+
+  group('an unchanged snapshot from a changed generator', () {
+    final snapshotPath =
+        PublishedData.snapshotPath(RegionSnapshot.schemaVersion, RegionCode.kr);
+
+    test('keeps the previous entry and bytes', () async {
+      final first = await build('first', fingerprint: 'f1');
+      await serveAsPrevious('first');
+      http.requestedUris.clear();
+
+      final second = await build('second', fingerprint: 'f2');
+
+      final report = second.regions.single;
+      expect(report.outcome, RegionBuildOutcome.generated);
+      expect(report.contentUnchanged, isTrue);
+      expect(requestedTables(), isTrue);
+      expect(second.manifest.fingerprint, 'f2');
+      expect(
+        second.manifest.regions[RegionCode.kr]!.toJson(),
+        first.manifest.regions[RegionCode.kr]!.toJson(),
+      );
+      expect(
+        await File('${tempRoot.path}/second/$snapshotPath').readAsBytes(),
+        await File('${tempRoot.path}/first/$snapshotPath').readAsBytes(),
+      );
+      // The previous file itself was not needed for that.
+      expect(
+        http.requestedUris,
+        isNot(contains(_previousBase.resolve(snapshotPath))),
+      );
+
+      // With the new fingerprint published, the next run copies as usual.
+      await serveAsPrevious('second');
+      final third = await build('third', fingerprint: 'f2');
+      expect(third.regions.single.outcome, RegionBuildOutcome.reused);
+      expect(third.regions.single.contentUnchanged, isFalse);
+    });
+
+    test('is written anew when the content differs', () async {
+      final first = await build('first', fingerprint: 'f1');
+      await serveAsPrevious('first');
+      // The same versions, another operator: what a normalizer fix does.
+      await registerRawFixtures(
+        http,
+        RegionCode.kr,
+        extraOperators: const [ExtraOperator(id: 'char_900_a', name: 'A')],
+      );
+
+      final second = await build('second', fingerprint: 'f2');
+
+      final report = second.regions.single;
+      expect(report.outcome, RegionBuildOutcome.generated);
+      expect(report.contentUnchanged, isFalse);
+      final entry = second.manifest.regions[RegionCode.kr]!;
+      final previous = first.manifest.regions[RegionCode.kr]!;
+      expect(entry.snapshot.sha256, isNot(previous.snapshot.sha256));
+      expect(entry.operatorCount, previous.operatorCount + 1);
+      final bytes =
+          await File('${tempRoot.path}/second/$snapshotPath').readAsBytes();
+      expect(crypto.sha256.convert(bytes).toString(), entry.snapshot.sha256);
+    });
+
+    test('is not assumed without a previous site', () async {
+      final result = await build('first', fingerprint: 'f1');
+
+      expect(result.regions.single.contentUnchanged, isFalse);
+    });
+  });
+
+  group('packs', () {
+    late TestPackSpec spec;
+
+    setUp(() {
+      spec = TestPackSpec();
+      http.registerText(
+        RegionCode.kr.descriptor.tableUri(testPackTable),
+        jsonEncode({
+          'values': {'a': 1},
+        }),
+      );
+    });
+
+    Future<Map<String, Object?>> manifestJson(String name) async => jsonDecode(
+          await File('${tempRoot.path}/$name/manifest.json').readAsString(),
+        ) as Map<String, Object?>;
+
+    test('without an enabled spec the site is what it was', () async {
+      final result = await build(
+        'first',
+        fingerprint: 'f1',
+        packs: [TestPackSpec(enabled: false), const StubPackSpec('events')],
+      );
+
+      expect(result.packs, isEmpty);
+      expect(result.hasPackFailures, isFalse);
+      expect(result.manifest.packs, isEmpty);
+      expect((await manifestJson('first')).keys, [
+        'formatVersion',
+        'generatedAt',
+        'fingerprint',
+        'regions',
+      ]);
+      expect(Directory('${tempRoot.path}/first/packs').existsSync(), isFalse);
+      expect(
+        http.requestedUris,
+        isNot(contains(RegionCode.kr.descriptor.tableUri(testPackTable))),
+      );
+    });
+
+    test('are built after the region and listed in the manifest', () async {
+      final result = await build('first', packs: [spec]);
+
+      expect(result.regions.single.outcome, RegionBuildOutcome.generated);
+      final report = result.packs.single;
+      expect(report.outcome, PackBuildOutcome.generated);
+      expect(report.region, RegionCode.kr);
+      final entry = result.manifest.packs[RegionCode.kr]!['test_pack']!;
+      expect(entry.versionControl, '68.2.0');
+      expect(entry.files['']!.path, 'packs/kr/test_pack.json');
+      expect(
+        await File('${tempRoot.path}/first/packs/kr/test_pack.json').length(),
+        entry.files['']!.bytes,
+      );
+      final written = PublishedManifest.fromJson(await manifestJson('first'));
+      expect(
+        written.packs[RegionCode.kr]!['test_pack']!.toJson(),
+        entry.toJson(),
+      );
+    });
+
+    test('get the tables the snapshot already downloaded', () async {
+      const itemIds = _ItemIdsSpec();
+
+      final result = await build('first', packs: [itemIds]);
+
+      expect(result.packs.single.outcome, PackBuildOutcome.generated);
+      final envelope = jsonDecode(
+        await File('${tempRoot.path}/first/packs/kr/item_ids.json')
+            .readAsString(),
+      ) as Map<String, Object?>;
+      expect(envelope['data'], {
+        'ids': ['30012', 'mod_unlock_token'],
+      });
+      expect(
+        http.requestedUris.where(
+          (uri) =>
+              uri ==
+              RegionCode.kr.descriptor
+                  .tableUri(ArknightsDataSource.itemTableFile),
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('a throwing spec leaves the region as it is', () async {
+      spec.throwOnNormalize = true;
+      final plain = await build('plain', fingerprint: 'f1');
+
+      final result = await build('first', fingerprint: 'f1', packs: [spec]);
+
+      final report = result.regions.single;
+      expect(report.outcome, RegionBuildOutcome.generated);
+      expect(report.error, isNull);
+      expect(result.hasFailures, isFalse);
+      expect(result.hasPackFailures, isTrue);
+      expect(result.packs.single.outcome, PackBuildOutcome.failed);
+      expect(result.packs.single.message, contains('told to fail'));
+      expect(result.manifest.packs, isEmpty);
+      expect((await manifestJson('first')).containsKey('packs'), isFalse);
+
+      // The same entry as without the pack (but for the time it was built),
+      // and it still describes the file.
+      final entry = result.manifest.regions[RegionCode.kr]!;
+      Map<String, Object?> stable(PublishedRegion entry) => entry.toJson()
+        ..remove('fetchedAt')
+        ..remove('files');
+      expect(stable(entry), stable(plain.manifest.regions[RegionCode.kr]!));
+      final bytes = await File(
+        '${tempRoot.path}/first/${entry.snapshot.path}',
+      ).readAsBytes();
+      expect(entry.snapshot.bytes, bytes.length);
+      expect(entry.snapshot.sha256, crypto.sha256.convert(bytes).toString());
+    });
+
+    test('are reused on their own terms, whatever the fingerprint', () async {
+      await build('first', fingerprint: 'f1', packs: [spec]);
+      await serveAsPrevious('first');
+      http.requestedUris.clear();
+
+      final same = await build('second', fingerprint: 'f1', packs: [spec]);
+      expect(same.regions.single.outcome, RegionBuildOutcome.reused);
+      expect(same.packs.single.outcome, PackBuildOutcome.reused);
+
+      final changed = await build('third', fingerprint: 'f2', packs: [spec]);
+      expect(changed.regions.single.outcome, RegionBuildOutcome.generated);
+      expect(changed.packs.single.outcome, PackBuildOutcome.reused);
+      expect(spec.normalizeCalls, 1);
+      expect(
+        changed.manifest.packs[RegionCode.kr]!['test_pack']!.toJson(),
+        same.manifest.packs[RegionCode.kr]!['test_pack']!.toJson(),
+      );
+      expect(
+        await File('${tempRoot.path}/third/packs/kr/test_pack.json')
+            .readAsBytes(),
+        await File('${tempRoot.path}/first/packs/kr/test_pack.json')
+            .readAsBytes(),
+      );
+    });
+
+    test('are built even when the snapshot fails', () async {
+      http.registerText(
+        RegionCode.kr.descriptor.tableUri(ArknightsDataSource.itemTableFile),
+        'not json',
+      );
+
+      final result = await build('first', packs: [spec]);
+
+      expect(result.regions.single.outcome, RegionBuildOutcome.failed);
+      expect(result.hasFailures, isTrue);
+      expect(result.manifest.regions, isEmpty);
+      expect(result.packs.single.outcome, PackBuildOutcome.generated);
+      expect(result.manifest.packs[RegionCode.kr]!.keys, ['test_pack']);
+    });
+
+    test('are built for every requested region', () async {
+      for (final region in [RegionCode.en, RegionCode.cn]) {
+        http.registerText(
+          region.descriptor.tableUri(testPackTable),
+          jsonEncode({
+            'values': {region.value: 1},
+          }),
+        );
+      }
+
+      final result = await build(
+        'first',
+        regions: [RegionCode.cn, RegionCode.kr],
+        packs: [spec],
+      );
+
+      expect(
+        result.packs.map((report) => '${report.region.value}/${report.packId}'),
+        ['cn/test_pack', 'kr/test_pack'],
+      );
+      expect(result.manifest.packs.keys, [RegionCode.cn, RegionCode.kr]);
+      // EN is only read as a source of operators: no pack for it.
+      expect(
+        Directory('${tempRoot.path}/first/packs/en').existsSync(),
+        isFalse,
+      );
+    });
   });
 
   group('unreleased operators', () {
@@ -420,6 +680,54 @@ void main() {
       );
     });
 
+    test('do not keep an unchanged snapshot from being recognized', () async {
+      const regions = [RegionCode.cn, RegionCode.kr, RegionCode.en];
+      await build('first', fingerprint: 'f1', regions: regions);
+      await serveAsPrevious('first');
+      // An hourly run in between: only KR is regenerated, with its
+      // unreleased operators read from the published EN and CN snapshots.
+      http.registerText(
+        RegionCode.kr.descriptor.dataVersionUri,
+        'VersionControl:68.3.0\n',
+      );
+      final second = await build('second', fingerprint: 'f1', regions: regions);
+      expect(second.regions.map((report) => report.outcome), [
+        RegionBuildOutcome.reused,
+        RegionBuildOutcome.generated,
+        RegionBuildOutcome.reused,
+      ]);
+      expect(second.regions[1].contentUnchanged, isFalse);
+      await serveAsPrevious('second');
+
+      // The generator changes: everything is regenerated from upstream, into
+      // what is already published.
+      final third = await build('third', fingerprint: 'f2', regions: regions);
+
+      for (final report in third.regions) {
+        final region = report.region;
+        expect(report.outcome, RegionBuildOutcome.generated);
+        expect(report.contentUnchanged, isTrue, reason: region.value);
+        expect(
+          report.entry!.toJson(),
+          second.manifest.regions[region]!.toJson(),
+        );
+        final path = report.entry!.snapshot.path;
+        expect(
+          await File('${tempRoot.path}/third/$path').readAsBytes(),
+          await File('${tempRoot.path}/second/$path').readAsBytes(),
+          reason: region.value,
+        );
+      }
+      final kr = await readSnapshot('third', RegionCode.kr);
+      expect(
+        kr.operators
+            .where((o) => o.isUnreleased)
+            .map((o) => '${o.name}:${o.unreleasedSource}'),
+        ['B-CN:cn', 'A-EN:en'],
+      );
+      expect(kr.unreleasedSourceVersions, {'en': '68.2.0', 'cn': '68.2.0'});
+    });
+
     test('read unchanged sources from the previous site', () async {
       await build(
         'first',
@@ -463,4 +771,34 @@ void main() {
       );
     });
   });
+}
+
+/// A pack over a table the snapshot reads too: the ids of the item table.
+class _ItemIdsSpec extends PackSpec<List<String>> {
+  const _ItemIdsSpec();
+
+  @override
+  String get id => 'item_ids';
+
+  @override
+  int get formatVersion => 1;
+
+  @override
+  List<String> get tables => const [ArknightsDataSource.itemTableFile];
+
+  @override
+  Map<String, List<String>> normalize(PackInput input) {
+    final items =
+        input.tables[ArknightsDataSource.itemTableFile]!['items']! as Map;
+    return {
+      '': [for (final id in items.keys) id as String]..sort(),
+    };
+  }
+
+  @override
+  Map<String, Object?> encode(List<String> data) => {'ids': data};
+
+  @override
+  List<String> decode(Map<String, Object?> json) =>
+      [for (final id in json['ids']! as List) id as String];
 }
