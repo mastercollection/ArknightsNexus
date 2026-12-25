@@ -133,9 +133,10 @@ class FakeLevelDirectory implements LevelDirectory {
 }
 
 /// Answers like GitHub Pages in front of a [FakeHttpClient]: a file that
-/// was never registered is a 404, which the fake only reports for text.
-/// [missing] URIs are 404 too, and [offline] fails every request the way a
-/// dead connection does.
+/// was never registered is a 404, which the fake only reports for text, and
+/// a query the fake does not know is ignored (`manifest.json?t=...` is
+/// `manifest.json`). [missing] URIs are 404 too, and [offline] fails every
+/// request the way a dead connection does.
 class PagesHttpClient implements NexusHttpClient {
   PagesHttpClient(this.inner);
 
@@ -167,8 +168,19 @@ class PagesHttpClient implements NexusHttpClient {
     try {
       return await get(uri);
     } on NetworkFailure catch (error) {
-      if (error.statusCode != null) {
+      if (error.statusCode != null && error.statusCode != 404) {
         rethrow;
+      }
+      if (uri.hasQuery) {
+        final served = get(Uri.parse('$uri'.split('?').first));
+        // The fake lists a request the moment it is called. One request was
+        // made, and it is already in the list with its query.
+        inner.requestedUris.removeLast();
+        try {
+          return await served;
+        } on NetworkFailure {
+          // No such file either way.
+        }
       }
       throw NetworkFailure(error.message, statusCode: 404);
     }

@@ -1,16 +1,21 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/core/http/http_client.dart';
 import 'package:arknight_nexus/data_sources/published_data.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/pack_envelope.dart';
 import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/repositories/blob_store.dart';
+import 'package:arknight_nexus/repositories/file_blob_store.dart';
 import 'package:arknight_nexus/services/pack_service.dart';
 import 'package:arknight_nexus/services/published_manifest_source.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_app_directories.dart';
 import '../support/fake_pack_service.dart';
 import '../support/noop_app_logger.dart';
 import '../support/pack_fixtures.dart';
@@ -20,7 +25,7 @@ const _blobKey = 'packs/kr/test_pack/_.json';
 
 void main() {
   late FakePackSite site;
-  late MemoryBlobStore store;
+  late BlobStore store;
   late PublishedManifestSource manifest;
   late CachedPackService service;
   late TestPackSpec spec;
@@ -28,9 +33,10 @@ void main() {
   CachedPackService createService({
     int maxSessionBytes = 16 * 1024 * 1024,
     PublishedManifestSource? manifestSource,
+    NexusHttpClient? httpClient,
   }) {
     return CachedPackService(
-      httpClient: site.client,
+      httpClient: httpClient ?? site.client,
       manifest: manifestSource ?? manifest,
       store: store,
       logger: NoopAppLogger(),
@@ -61,13 +67,20 @@ void main() {
             .having((failure) => failure.packId, 'packId', spec.id),
       );
 
+  bool isManifest(Uri uri) => uri.path == site.manifestUri.path;
+
   List<Uri> fileRequests() => [
         for (final uri in site.http.requestedUris)
-          if (uri != site.manifestUri) uri,
+          if (!isManifest(uri)) uri,
       ];
 
-  int manifestRequests() =>
-      site.http.requestedUris.where((uri) => uri == site.manifestUri).length;
+  int manifestRequests() => site.http.requestedUris.where(isManifest).length;
+
+  /// The manifest request made after a file turned out not to be the listed
+  /// one: a URL no HTTP cache can have an answer for.
+  Matcher isManifestRefresh() => isA<Uri>()
+      .having(isManifest, 'is the manifest', isTrue)
+      .having((uri) => uri.queryParameters.keys, 'query', ['t']);
 
   test('makes no request until a pack is loaded', () {
     site.publish(_kr, spec, {
@@ -170,150 +183,166 @@ void main() {
     );
   });
 
-  group('the stored copy', () {
-    test('saves the download after a restart', () async {
-      site.publish(_kr, spec, {
-        '': {'a': 1},
-      });
-      await service.load(_kr, spec);
-      site.http.requestedUris.clear();
+  // The same behaviour whether the copy is kept in memory (the web build)
+  // or in files (native builds).
+  for (final onDisk in [false, true]) {
+    group('the stored copy ${onDisk ? 'on disk' : 'in memory'}', () {
+      if (onDisk) {
+        late Directory tempRoot;
 
-      final data = await restart().load(_kr, spec);
+        setUp(() async {
+          tempRoot = await Directory.systemTemp.createTemp('pack-service-');
+          store = FileBlobStore(FakeAppDirectories(tempRoot));
+          restart();
+        });
 
-      expect(data, {'a': 1});
-      expect(site.http.requestedUris, [site.manifestUri]);
-    });
-
-    test('records which file it is', () async {
-      final pack = site.publish(
-        _kr,
-        spec,
-        {
-          '': {'a': 1},
-        },
-        versionControl: '68.2.0',
-      );
-      await service.load(_kr, spec);
-
-      expect(
-        jsonDecode(utf8.decode((await store.read('$_blobKey.meta'))!)),
-        {
-          'sha256': pack.files['']!.sha256,
-          'formatVersion': 1,
-          'versionControl': '68.2.0',
-        },
-      );
-      expect(await store.read(_blobKey), hasLength(pack.files['']!.bytes));
-    });
-
-    test('is replaced when the site publishes another file', () async {
-      site.publish(_kr, spec, {
-        '': {'a': 1},
-      });
-      await service.load(_kr, spec);
-      site.publish(_kr, spec, {
-        '': {'a': 2},
-      });
-      site.http.requestedUris.clear();
-
-      expect(await restart().load(_kr, spec), {'a': 2});
-      expect(fileRequests(), [site.fileUri(_kr, spec)]);
-
-      site.http.requestedUris.clear();
-      expect(await restart().load(_kr, spec), {'a': 2});
-      expect(fileRequests(), isEmpty);
-    });
-
-    test('is served when the site cannot be reached', () async {
-      site.publish(_kr, spec, {
-        '': {'a': 1},
-      });
-      await service.load(_kr, spec);
-      site.client.offline = true;
-
-      expect(await restart().load(_kr, spec), {'a': 1});
-    });
-
-    test('is served offline even when it is an older file', () async {
-      site.publish(_kr, spec, {
-        '': {'a': 1},
-      });
-      await service.load(_kr, spec);
-      // The session knows the new manifest, but the file cannot be had.
-      restart();
-      site.publish(_kr, spec, {
-        '': {'a': 2},
-      });
-      expect(await service.shards(_kr, spec), ['']);
-      site.client.offline = true;
-
-      expect(await service.load(_kr, spec), {'a': 1});
-    });
-
-    test('in another format is not served offline', () async {
-      site.publish(_kr, spec, {
-        '': {'a': 1},
-      });
-      await service.load(_kr, spec);
-      site.client.offline = true;
-      spec.formatVersion = 2;
-
-      await expectLater(
-        restart().load(_kr, spec),
-        unavailable(PackUnavailableReason.network),
-      );
-    });
-
-    test('that does not decode is deleted and downloaded again', () async {
-      final pack = site.publish(_kr, spec, {
-        '': {'a': 1},
-      });
-      await service.load(_kr, spec);
-      // Same length, so only the hash can tell.
-      final damaged = (await store.read(_blobKey))!.toList();
-      damaged[damaged.length - 3] ^= 1;
-      await store.write(_blobKey, damaged);
-      site.http.requestedUris.clear();
-
-      expect(await restart().load(_kr, spec), {'a': 1});
-
-      expect(fileRequests(), [site.fileUri(_kr, spec)]);
-      expect(
-        crypto.sha256.convert((await store.read(_blobKey))!).toString(),
-        pack.files['']!.sha256,
-      );
-    });
-
-    test('that does not decode is gone when nothing replaces it', () async {
-      site.publish(_kr, spec, {
-        '': {'a': 1},
-      });
-      await service.load(_kr, spec);
-      await store.write(_blobKey, utf8.encode('{}'));
-      site.client.offline = true;
-
-      await expectLater(
-        restart().load(_kr, spec),
-        unavailable(PackUnavailableReason.network),
-      );
-      expect(await store.read(_blobKey), isNull);
-      expect(await store.read('$_blobKey.meta'), isNull);
-    });
-
-    test('with an unreadable meta blob is ignored', () async {
-      site.publish(_kr, spec, {
-        '': {'a': 1},
-      });
-      await service.load(_kr, spec);
-      site.http.requestedUris.clear();
-      for (final meta in ['not json', '{"sha256": 1}', '[]']) {
-        await store.write('$_blobKey.meta', utf8.encode(meta));
-
-        expect(await restart().load(_kr, spec), {'a': 1}, reason: meta);
+        tearDown(() => tempRoot.delete(recursive: true));
       }
-      expect(fileRequests(), hasLength(3));
+
+      test('saves the download after a restart', () async {
+        site.publish(_kr, spec, {
+          '': {'a': 1},
+        });
+        await service.load(_kr, spec);
+        site.http.requestedUris.clear();
+
+        final data = await restart().load(_kr, spec);
+
+        expect(data, {'a': 1});
+        expect(site.http.requestedUris, [site.manifestUri]);
+      });
+
+      test('records which file it is', () async {
+        final pack = site.publish(
+          _kr,
+          spec,
+          {
+            '': {'a': 1},
+          },
+          versionControl: '68.2.0',
+        );
+        await service.load(_kr, spec);
+
+        expect(
+          jsonDecode(utf8.decode((await store.read('$_blobKey.meta'))!)),
+          {
+            'sha256': pack.files['']!.sha256,
+            'formatVersion': 1,
+            'versionControl': '68.2.0',
+          },
+        );
+        expect(await store.read(_blobKey), hasLength(pack.files['']!.bytes));
+      });
+
+      test('is replaced when the site publishes another file', () async {
+        site.publish(_kr, spec, {
+          '': {'a': 1},
+        });
+        await service.load(_kr, spec);
+        site.publish(_kr, spec, {
+          '': {'a': 2},
+        });
+        site.http.requestedUris.clear();
+
+        expect(await restart().load(_kr, spec), {'a': 2});
+        expect(fileRequests(), [site.fileUri(_kr, spec)]);
+
+        site.http.requestedUris.clear();
+        expect(await restart().load(_kr, spec), {'a': 2});
+        expect(fileRequests(), isEmpty);
+      });
+
+      test('is served when the site cannot be reached', () async {
+        site.publish(_kr, spec, {
+          '': {'a': 1},
+        });
+        await service.load(_kr, spec);
+        site.client.offline = true;
+
+        expect(await restart().load(_kr, spec), {'a': 1});
+      });
+
+      test('is served offline even when it is an older file', () async {
+        site.publish(_kr, spec, {
+          '': {'a': 1},
+        });
+        await service.load(_kr, spec);
+        // The session knows the new manifest, but the file cannot be had.
+        restart();
+        site.publish(_kr, spec, {
+          '': {'a': 2},
+        });
+        expect(await service.shards(_kr, spec), ['']);
+        site.client.offline = true;
+
+        expect(await service.load(_kr, spec), {'a': 1});
+      });
+
+      test('in another format is not served offline', () async {
+        site.publish(_kr, spec, {
+          '': {'a': 1},
+        });
+        await service.load(_kr, spec);
+        site.client.offline = true;
+        spec.formatVersion = 2;
+
+        await expectLater(
+          restart().load(_kr, spec),
+          unavailable(PackUnavailableReason.network),
+        );
+      });
+
+      test('that does not decode is deleted and downloaded again', () async {
+        final pack = site.publish(_kr, spec, {
+          '': {'a': 1},
+        });
+        await service.load(_kr, spec);
+        // Same length, so only the hash can tell.
+        final damaged = (await store.read(_blobKey))!.toList();
+        damaged[damaged.length - 3] ^= 1;
+        await store.write(_blobKey, damaged);
+        site.http.requestedUris.clear();
+
+        expect(await restart().load(_kr, spec), {'a': 1});
+
+        expect(fileRequests(), [site.fileUri(_kr, spec)]);
+        expect(
+          crypto.sha256.convert((await store.read(_blobKey))!).toString(),
+          pack.files['']!.sha256,
+        );
+      });
+
+      test('that does not decode is gone when nothing replaces it', () async {
+        site.publish(_kr, spec, {
+          '': {'a': 1},
+        });
+        await service.load(_kr, spec);
+        await store.write(_blobKey, utf8.encode('{}'));
+        site.client.offline = true;
+
+        await expectLater(
+          restart().load(_kr, spec),
+          unavailable(PackUnavailableReason.network),
+        );
+        expect(await store.read(_blobKey), isNull);
+        expect(await store.read('$_blobKey.meta'), isNull);
+      });
+
+      test('with an unreadable meta blob is ignored', () async {
+        site.publish(_kr, spec, {
+          '': {'a': 1},
+        });
+        await service.load(_kr, spec);
+        site.http.requestedUris.clear();
+        for (final meta in ['not json', '{"sha256": 1}', '[]']) {
+          await store.write('$_blobKey.meta', utf8.encode(meta));
+
+          expect(await restart().load(_kr, spec), {'a': 1}, reason: meta);
+        }
+        expect(fileRequests(), hasLength(3));
+      });
     });
-  });
+  }
 
   group('unavailable', () {
     test('notPublished: the site has no such pack for the region', () async {
@@ -545,7 +574,7 @@ void main() {
 
       expect(await service.load(_kr, spec), {'a': 2});
 
-      expect(site.http.requestedUris, [oldUri, site.manifestUri, newUri]);
+      expect(site.http.requestedUris, [oldUri, isManifestRefresh(), newUri]);
       // The refreshed manifest is what later loads see.
       site.http.requestedUris.clear();
       expect(await service.load(_kr, spec), {'a': 2});
@@ -569,9 +598,40 @@ void main() {
 
       expect(site.http.requestedUris, [
         oldUri,
-        site.manifestUri,
+        isManifestRefresh(),
         site.fileUri(_kr, spec, 'a'),
       ]);
+    });
+
+    test('is refreshed past an HTTP cache that still has it', () async {
+      // A browser answers a URL it has seen from its own cache for as long
+      // as Pages allows, ten minutes.
+      final browser = _CachingHttpClient(site.client);
+      manifest = PublishedManifestSource(
+        httpClient: browser,
+        baseUri: site.base,
+      );
+      service = createService(httpClient: browser);
+      site.publish(_kr, spec, {
+        '': {'a': 1},
+      });
+      expect(await service.shards(_kr, spec), ['']);
+      final oldUri = site.fileUri(_kr, spec);
+      site.publish(_kr, spec, {
+        '': {'a': 2},
+      });
+      site.http.registerBytes(
+        oldUri,
+        await site.http.getBytes(site.fileUri(_kr, spec)),
+      );
+      // The cache still answers the plain manifest URL with the old deploy.
+      final cached = jsonDecode(await browser.getText(site.manifestUri)) as Map;
+      expect(
+        jsonEncode(cached['packs']),
+        isNot(contains(site.pack(_kr, spec).files['']!.sha256)),
+      );
+
+      expect(await service.load(_kr, spec), {'a': 2});
     });
 
     test('reports what the refreshed manifest says about the pack', () async {
@@ -781,6 +841,28 @@ PackEnvelope _envelope(
     sourceVersions: envelope.sourceVersions,
     data: data ?? envelope.data,
   );
+}
+
+/// Answers a URL it was asked before with what it answered then, as a
+/// browser's HTTP cache does within the lifetime the site allows.
+class _CachingHttpClient implements NexusHttpClient {
+  _CachingHttpClient(this._inner);
+
+  final NexusHttpClient _inner;
+  final _texts = <Uri, String>{};
+  final _bytes = <Uri, Uint8List>{};
+
+  @override
+  Future<String> getText(Uri uri) async =>
+      _texts[uri] ??= await _inner.getText(uri);
+
+  @override
+  Future<HttpTextResponse> getTextWithRevision(Uri uri) async =>
+      HttpTextResponse(await getText(uri));
+
+  @override
+  Future<Uint8List> getBytes(Uri uri) async =>
+      _bytes[uri] ??= await _inner.getBytes(uri);
 }
 
 /// A manifest source that downloads the manifest for every caller, so a

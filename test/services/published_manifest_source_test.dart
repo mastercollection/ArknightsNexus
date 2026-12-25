@@ -9,6 +9,7 @@ import 'package:arknight_nexus/services/published_manifest_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_http_client.dart';
+import '../support/pack_fixtures.dart';
 
 final _base = Uri.parse('https://pages.test/data/');
 final _manifestUri = _base.resolve('manifest.json');
@@ -79,6 +80,60 @@ void main() {
     expect(http.requestedUris, [_manifestUri]);
     await source.current();
     expect(http.requestedUris, [_manifestUri]);
+  });
+
+  test('current joins a fetch that is on its way', () async {
+    // At a start on a tool's page the sync's check and the tool's first pack
+    // load both want the manifest.
+    final gated = _GatedHttpClient();
+    final source = PublishedManifestSource(httpClient: gated, baseUri: _base);
+
+    final fetched = source.fetch();
+    final joined = [source.current(), source.current()];
+
+    expect(gated.answers, hasLength(1));
+    gated.answers.single.complete(_manifest('one'));
+    expect((await fetched).fingerprint, 'one');
+    for (final manifest in joined) {
+      expect((await manifest).fingerprint, 'one');
+    }
+    expect((await source.current()).fingerprint, 'one');
+    expect(gated.answers, hasLength(1));
+  });
+
+  test('current fails with the fetch it joined, then tries again', () async {
+    final gated = _GatedHttpClient();
+    final source = PublishedManifestSource(httpClient: gated, baseUri: _base);
+
+    final fetched = source.fetch();
+    final joined = source.current();
+    gated.answers.single.completeError(const NetworkFailure('offline'));
+
+    await expectLater(fetched, throwsA(isA<NetworkFailure>()));
+    await expectLater(joined, throwsA(isA<NetworkFailure>()));
+
+    final again = source.current();
+    expect(gated.answers, hasLength(2));
+    gated.answers.last.complete(_manifest('two'));
+    expect((await again).fingerprint, 'two');
+  });
+
+  test('a fetch past the HTTP caches asks under a URL of its own', () async {
+    final pages = PagesHttpClient(http);
+    final source = PublishedManifestSource(httpClient: pages, baseUri: _base);
+    http.registerText(_manifestUri, _manifest('one'));
+    final before = DateTime.now().millisecondsSinceEpoch;
+
+    final manifest = await source.fetch(bypassHttpCache: true);
+
+    expect(manifest.fingerprint, 'one');
+    final uri = http.requestedUris.single;
+    expect(uri.path, _manifestUri.path);
+    expect(uri.queryParameters.keys, ['t']);
+    expect(int.parse(uri.queryParameters['t']!), greaterThanOrEqualTo(before));
+    // It is remembered like any other.
+    expect((await source.current()).fingerprint, 'one');
+    expect(http.requestedUris, hasLength(1));
   });
 
   test('a failed fetch throws and keeps the last good manifest', () async {

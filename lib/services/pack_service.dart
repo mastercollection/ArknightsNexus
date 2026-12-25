@@ -254,7 +254,9 @@ class CachedPackService implements PackService {
   ) async {
     final PublishedManifest manifest;
     try {
-      manifest = await _manifest.fetch();
+      // Past any HTTP cache: a browser would answer with the manifest it
+      // already gave, the very one the site has moved on from.
+      manifest = await _manifest.fetch(bypassHttpCache: true);
     } catch (error, stackTrace) {
       _logger.warning(
         'Manifest refresh for pack ${_describe(region, spec, shard)} failed',
