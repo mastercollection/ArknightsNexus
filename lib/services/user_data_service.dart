@@ -15,7 +15,9 @@ import '../repositories/user_data_repository.dart';
 class UserDataService {
   UserDataService(this._repository);
 
-  static const maxUserDataImportBytes = 1024 * 1024;
+  static const maxUserDataImportBytes = 2 * 1024 * 1024;
+  static const maxToolStateBytes = 32 * 1024;
+  static const maxAllToolStateBytes = 256 * 1024;
   static const _maxElite = 2;
   static const _maxSkillLevel = 10;
   static const _maxModuleStage = 3;
@@ -292,6 +294,20 @@ class UserDataService {
         );
       });
 
+  /// The tool's stored object; null when it has none.
+  Future<Map<String, Object?>?> readToolState(String toolId) =>
+      throw UnimplementedError();
+
+  /// Replaces the tool's object; null removes it.
+  /// Throws [InvalidInputFailure] for a bad id, a value JSON cannot hold, or
+  /// a document over the limits.
+  Future<void> writeToolState(String toolId, Map<String, Object?>? document) =>
+      throw UnimplementedError();
+
+  Future<UserPrefs> readPrefs() => throw UnimplementedError();
+
+  Future<UserPrefs> writePrefs(UserPrefs prefs) => throw UnimplementedError();
+
   String _validateImportContent(String content) {
     final trimmed = content.trim();
     if (trimmed.isEmpty ||
@@ -323,6 +339,8 @@ class UserDataService {
       operatorPlans: plansByOperatorId.values.toList(),
       itemCounts: _sanitizeItemCounts(data.itemCounts),
       account: data.account,
+      toolState: data.toolState,
+      prefs: data.prefs,
     );
   }
 

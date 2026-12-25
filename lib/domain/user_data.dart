@@ -1,4 +1,5 @@
 import 'account_profile.dart';
+import 'penguin_matrix.dart';
 
 class UserData {
   const UserData({
@@ -8,10 +9,12 @@ class UserData {
     this.operatorPlans = const [],
     this.itemCounts = const {},
     this.account,
+    this.toolState = const {},
+    this.prefs = const UserPrefs(),
   });
 
-  /// 4 added [account].
-  static const schemaVersionValue = 4;
+  /// 5 added [toolState] and [prefs].
+  static const schemaVersionValue = 5;
 
   final int schemaVersion;
   final List<String> favorites;
@@ -21,6 +24,10 @@ class UserData {
 
   /// The game account last read with the account login, if any.
   final AccountProfile? account;
+
+  /// One JSON object per tool, by `NexusTool.id`.
+  final Map<String, Map<String, Object?>> toolState;
+  final UserPrefs prefs;
 
   factory UserData.fromJson(Map<String, Object?> json) {
     return UserData(
@@ -58,6 +65,8 @@ class UserData {
     Map<String, int>? itemCounts,
     AccountProfile? account,
     bool clearAccount = false,
+    Map<String, Map<String, Object?>>? toolState,
+    UserPrefs? prefs,
   }) {
     return UserData(
       schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -66,8 +75,46 @@ class UserData {
       operatorPlans: operatorPlans ?? this.operatorPlans,
       itemCounts: itemCounts ?? this.itemCounts,
       account: clearAccount ? null : account ?? this.account,
+      toolState: toolState ?? this.toolState,
+      prefs: prefs ?? this.prefs,
     );
   }
+}
+
+/// App-wide choices that travel with the user file.
+class UserPrefs {
+  const UserPrefs({this.includeUnreleased = true, this.penguinServer});
+
+  /// Whether content the region has not released yet is listed.
+  final bool includeUnreleased;
+
+  /// Null follows the region (`defaultPenguinServer`).
+  final PenguinServer? penguinServer;
+
+  factory UserPrefs.fromJson(Object? json) => throw UnimplementedError();
+
+  Map<String, Object?> toJson() => throw UnimplementedError();
+
+  /// [followRegion] drops [penguinServer] (a null [penguinServer] keeps it).
+  UserPrefs copyWith({
+    bool? includeUnreleased,
+    PenguinServer? penguinServer,
+    bool followRegion = false,
+  }) {
+    return UserPrefs(
+      includeUnreleased: includeUnreleased ?? this.includeUnreleased,
+      penguinServer: followRegion ? null : penguinServer ?? this.penguinServer,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is UserPrefs &&
+      other.includeUnreleased == includeUnreleased &&
+      other.penguinServer == penguinServer;
+
+  @override
+  int get hashCode => Object.hash(includeUnreleased, penguinServer);
 }
 
 class UserPlan {

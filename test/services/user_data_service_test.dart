@@ -227,7 +227,8 @@ void main() {
         throwsA(isA<InvalidInputFailure>()),
       );
       await expectLater(
-        service.importUserData('x'.padRight(1024 * 1024 + 1, 'x')),
+        service
+            .importUserData('x' * (UserDataService.maxUserDataImportBytes + 1)),
         throwsA(isA<InvalidInputFailure>()),
       );
     });
