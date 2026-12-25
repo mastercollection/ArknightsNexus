@@ -380,6 +380,58 @@ void main() {
     expect(service.levelCalls, hasLength(3));
   });
 
+  testWidgets('another code or title of the same level keeps the playback',
+      (tester) async {
+    final detail = await warmUp(tester, _levelId);
+
+    // The host opens the level before its own table has the names.
+    await _pumpBody(
+      tester,
+      service,
+      const LevelSource(LevelRef(levelId: _levelId)),
+    );
+    expect(find.text('act9d0_01'), findsOneWidget);
+    final state = tester.state(find.byType(StagePlayer));
+
+    // Into the battle, at another speed.
+    await tester.ensureVisible(find.text('4×'));
+    await tester.pump();
+    final bar = tester.getRect(
+      find.bySemanticsLabel(_i18n.t('stages.position')).first,
+    );
+    await tester.tapAt(Offset(bar.left + bar.width * 0.5, bar.center.dy));
+    await tester.tap(find.text('4×'));
+    await tester.pump();
+    final onMap = _painter(tester).enemies.length;
+    expect(onMap, greaterThan(0));
+
+    await _pumpBody(
+      tester,
+      service,
+      const LevelSource(
+        LevelRef(levelId: _levelId, code: 'GT-1', title: 'Operation Name'),
+      ),
+    );
+
+    // The heading and the map's label follow; nothing was read again.
+    expect(find.text('act9d0_01'), findsNothing);
+    expect(find.text('GT-1'), findsOneWidget);
+    expect(find.text('Operation Name'), findsOneWidget);
+    expect(_player(tester).code, 'GT-1');
+    expect(service.levelCalls, hasLength(1));
+    expect(identical(_player(tester).detail, detail), isTrue);
+
+    // The same player, where the user left it.
+    expect(identical(tester.state(find.byType(StagePlayer)), state), isTrue);
+    expect(_painter(tester).enemies, hasLength(onMap));
+    expect(
+      tester
+          .widget<RdSegmented<double>>(find.byType(RdSegmented<double>))
+          .selected,
+      4,
+    );
+  });
+
   testWidgets('a stage shows its variants only to a host that takes them',
       (tester) async {
     http.registerText(uriOf('Obt/Main/level_main_01-07'), levelText);
@@ -583,6 +635,14 @@ List<String> _headerTexts(WidgetTester tester) {
     ))
       text.data!,
   ];
+}
+
+/// What the map draws right now.
+StageMapPainter _painter(WidgetTester tester) {
+  final map = find.byWidgetPredicate(
+    (widget) => widget is CustomPaint && widget.painter is StageMapPainter,
+  );
+  return tester.widget<CustomPaint>(map).painter! as StageMapPainter;
 }
 
 /// Every text of the info card, in order.

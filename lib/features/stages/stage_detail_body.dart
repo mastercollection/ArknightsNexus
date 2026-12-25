@@ -28,15 +28,6 @@ final class StageSource extends StageViewSource {
   const StageSource(this.stageId);
 
   final String stageId;
-
-  // By value: a host builds a new source on every build, and only a
-  // different one may reload the page.
-  @override
-  bool operator ==(Object other) =>
-      other is StageSource && other.stageId == stageId;
-
-  @override
-  int get hashCode => stageId.hashCode;
 }
 
 /// Any level file (a mode's operation, a contract map, a paradox simulation).
@@ -44,12 +35,6 @@ final class LevelSource extends StageViewSource {
   const LevelSource(this.ref);
 
   final LevelRef ref;
-
-  @override
-  bool operator ==(Object other) => other is LevelSource && other.ref == ref;
-
-  @override
-  int get hashCode => ref.hashCode;
 }
 
 /// Everything the stage page shows under the app shell: header, numbers,
@@ -67,6 +52,8 @@ class StageDetailBody extends ConsumerStatefulWidget {
     super.key,
   });
 
+  /// Another stage or level file reloads the page; another code or title
+  /// of the same level only changes the heading.
   final StageViewSource source;
 
   /// The header's back button.
@@ -106,7 +93,10 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   @override
   void didUpdateWidget(StageDetailBody oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.source != widget.source) {
+    // A host builds a new source on every build, and a level's code and
+    // title may arrive after the page opened: only another stage or level
+    // file reloads, so the playback is not reset for a heading.
+    if (!_sameBattle(oldWidget.source, widget.source)) {
       unawaited(_load());
     }
   }
@@ -413,6 +403,15 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
       },
     );
   }
+}
+
+/// Whether [a] and [b] show the same stage or the same level file.
+bool _sameBattle(StageViewSource a, StageViewSource b) {
+  return switch ((a, b)) {
+    (StageSource(stageId: final x), StageSource(stageId: final y)) => x == y,
+    (LevelSource(ref: final x), LevelSource(ref: final y)) => x.key == y.key,
+    _ => false,
+  };
 }
 
 /// [text], or null when it says nothing: the mode tables leave the code and
