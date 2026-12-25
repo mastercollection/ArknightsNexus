@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 
 import 'region_labels.dart';
@@ -41,6 +42,12 @@ List<RegionCode> unreleasedSourcesFor(RegionCode region) {
 /// factions, branch, recruitment tags and BA tags ([localizeLabels]), so the
 /// filters do not list a faction twice in two languages; [labelStats]
 /// tallies that.
+///
+/// Recruitment stays the region's own, so no added operator is
+/// [OperatorFacets.recruitable]. The reference block is the region's too,
+/// plus the factions and branches only a source knows (in the source's
+/// language, each from the first of [sources] that has it): the added
+/// operators' facets name them by id.
 ///
 /// [RegionSnapshot.unreleasedSourceVersions] records every source's version
 /// even when nothing was added: the snapshot depends on them either way.
@@ -147,6 +154,38 @@ RegionSnapshot mergeUnreleasedOperators(
       for (final source in sources)
         source.region.value: source.sourceVersion.versionControl,
     },
+    recruit: native.recruit,
+    reference: _withNamesOf(native.reference, sources),
+  );
+}
+
+/// [reference] with the factions and branches it lacks, by id, each from
+/// the first of [sources] that has it.
+RegionReference _withNamesOf(
+  RegionReference reference,
+  List<RegionSnapshot> sources,
+) {
+  final powers = Map.of(reference.powers);
+  final subProfessions = Map.of(reference.subProfessions);
+  for (final source in sources) {
+    for (final MapEntry(:key, :value) in source.reference.powers.entries) {
+      powers.putIfAbsent(key, () => value);
+    }
+    for (final MapEntry(:key, :value)
+        in source.reference.subProfessions.entries) {
+      subProfessions.putIfAbsent(key, () => value);
+    }
+  }
+  return RegionReference(
+    powers: powers,
+    subProfessions: subProfessions,
+    rooms: reference.rooms,
+    races: reference.races,
+    enemyGrades: reference.enemyGrades,
+    tiles: reference.tiles,
+    traps: reference.traps,
+    zoneOpenDays: reference.zoneOpenDays,
+    forcedOpen: reference.forcedOpen,
   );
 }
 

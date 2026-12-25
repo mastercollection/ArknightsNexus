@@ -226,6 +226,10 @@ class OperatorDetail {
       stats: stats,
       skills: skills,
       tokens: tokens,
+      // The pool that lists the operator is the source region's.
+      facets: facets.withRecruitable(false),
+      baseSkills: baseSkills,
+      trustBonus: trustBonus,
     );
   }
 

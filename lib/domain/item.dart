@@ -62,6 +62,7 @@ class ItemEntry {
       itemType: itemType,
       ownedCount: ownedCount,
       unreleasedSource: source,
+      expValue: expValue,
     );
   }
 
@@ -131,6 +132,7 @@ class ItemEntry {
       stageDropList: stageDropList,
       buildingProductList: buildingProductList,
       unreleasedSource: unreleasedSource,
+      expValue: expValue,
     );
   }
 }
