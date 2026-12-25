@@ -1,0 +1,498 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/raw_models/level_data.dart';
+import 'package:arknight_nexus/raw_models/raw_helpers.dart';
+import 'package:arknight_nexus/services/normalizers/stage_rune_applier.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('the difficulty a stage is played at', () {
+    StageSummary stage({
+      String difficulty = 'NORMAL',
+      String diffGroup = 'NONE',
+    }) =>
+        StageSummary(
+          stageId: 'x',
+          code: 'X-1',
+          name: 'X',
+          zoneId: 'zone',
+          stageType: 'MAIN',
+          difficulty: difficulty,
+          diffGroup: diffGroup,
+          apCost: 6,
+        );
+
+    test('follows the stage table, with Adverse Environment at four stars', () {
+      expect(stageRuneDifficulty(stage()), 'NORMAL');
+      expect(stageRuneDifficulty(stage(diffGroup: 'NORMAL')), 'NORMAL');
+      expect(stageRuneDifficulty(stage(difficulty: 'FOUR_STAR')), 'FOUR_STAR');
+      // `tough_10-06`: NORMAL in the table, FOUR_STAR runes in its file.
+      expect(stageRuneDifficulty(stage(diffGroup: 'TOUGH')), 'FOUR_STAR');
+      expect(stageRuneDifficulty(stage(difficulty: 'SIX_STAR')), 'SIX_STAR');
+      expect(stageRuneDifficulty(stage(diffGroup: 'EASY')), 'EASY');
+    });
+
+    test('a mask holds for its own difficulties and ALL for every one', () {
+      expect(runeAppliesAt('ALL', 'NORMAL'), isTrue);
+      expect(runeAppliesAt('ALL', 'SIX_STAR'), isTrue);
+      expect(runeAppliesAt('FOUR_STAR', 'FOUR_STAR'), isTrue);
+      expect(runeAppliesAt('FOUR_STAR', 'NORMAL'), isFalse);
+      expect(runeAppliesAt('NORMAL, FOUR_STAR', 'FOUR_STAR'), isTrue);
+      expect(runeAppliesAt('NORMAL, FOUR_STAR', 'SIX_STAR'), isFalse);
+      expect(runeAppliesAt('NONE', 'NORMAL'), isFalse);
+      expect(runeAppliesAt('', 'NORMAL'), isFalse);
+    });
+  });
+
+  group('1-7', () {
+    late RawLevelData level;
+
+    setUpAll(() async {
+      level = await _level('level_main_01-07.json');
+    });
+
+    test('has no rule at the normal difficulty', () {
+      final rules = StageRuneApplier(level);
+
+      expect(rules.rules, isEmpty);
+      expect(rules.changesOptions, isFalse);
+      expect(rules.enemyFactors('enemy_1002_nsabr'), isEmpty);
+      expect(rules.initialDangerLevel, isNull);
+    });
+
+    test('Challenge Mode: one life point, stronger enemies, half the DP', () {
+      final rules = StageRuneApplier(level, difficulty: 'FOUR_STAR');
+
+      expect(rules.changesOptions, isTrue);
+      final options = rules.options(_options);
+      expect(options.maxLifePoint, 1);
+      // `cbuff_cost_recovery` 2: the game's "recovery speed halved".
+      expect(options.costIncreaseTime, 2);
+      expect(options.initialCost, 10);
+      expect(options.characterLimit, 8);
+      expect(options.maxCost, 99);
+      expect(options.moveMultiplier, 0.5);
+
+      expect(rules.enemyFactors('enemy_1002_nsabr'), {
+        'atk': 1.2,
+        'def': 1.2,
+        'maxHp': 1.2,
+      });
+      expect(
+        [for (final rule in rules.rules) (rule.key, rule.kind)],
+        [
+          ('gbuff_lifepoint', StageRuleKind.lifePoint),
+          ('ebuff_attribute', StageRuleKind.enemyAttributes),
+          ('cbuff_cost_recovery', StageRuleKind.costRecovery),
+        ],
+      );
+      expect(rules.rules[0].number('value'), 1);
+      expect(rules.rules[1].number('max_hp'), 1.2);
+      expect(rules.rules[1].ids('enemy'), isEmpty);
+      expect(rules.rules[2].number('scale'), 2);
+    });
+
+    test('multiplies the stats and rounds the whole ones', () {
+      final rules = StageRuneApplier(level, difficulty: 'FOUR_STAR');
+      const stats = EnemyStats(
+        maxHp: 1650,
+        atk: 201,
+        def: 99,
+        magicResistance: 20,
+        moveSpeed: 1.1,
+        attackSpeed: 100,
+        baseAttackTime: 2,
+        blockCnt: 1,
+        massLevel: 1,
+        rangeRadius: 0,
+        lifePointReduce: 1,
+        hpRecoveryPerSec: 0,
+        applyWay: 'MELEE',
+        motion: 'WALK',
+        immunities: ['stun'],
+      );
+
+      final changed = rules.applyFactors(stats, rules.enemyFactors('any'));
+      expect(changed.maxHp, 1980);
+      expect(changed.atk, 241); // 241.2
+      expect(changed.def, 119); // 118.8
+      expect(changed.magicResistance, 20);
+      expect(changed.moveSpeed, 1.1);
+      expect(changed.immunities, ['stun']);
+      // Nothing to apply gives the same stats back.
+      expect(identical(rules.applyFactors(stats, const {}), stats), isTrue);
+    });
+  });
+
+  group('10-7 Adverse Environment', () {
+    late RawLevelData level;
+
+    setUpAll(() async {
+      level = await _level('level_tough_10-06.json');
+    });
+
+    test('multiplies only the enemies a rule lists', () {
+      final rules = StageRuneApplier(level, difficulty: 'FOUR_STAR');
+
+      expect(rules.enemyFactors('enemy_1222_dpvt'), {
+        'atk': 1.2,
+        'def': 1.2,
+        'maxHp': 1.2,
+      });
+      // Its own rule, with HP at ×1: not a change.
+      expect(rules.enemyFactors('enemy_1220_dzoms'), {'atk': 1.2, 'def': 1.2});
+      expect(rules.enemyFactors('enemy_unlisted'), isEmpty);
+      expect(rules.changesOptions, isFalse);
+
+      final listed = rules.rules.first;
+      expect(listed.kind, StageRuleKind.enemyAttributes);
+      expect(listed.ids('enemy'), [
+        'enemy_1222_dpvt',
+        'enemy_1223_dmech',
+        'enemy_1229_darmy_2',
+        'enemy_1224_dsuply_2',
+      ]);
+      // The list is not a number of the rule.
+      expect(listed.number('enemy'), isNull);
+    });
+
+    test('is a plain level when read at the normal difficulty', () {
+      final rules = StageRuneApplier(level);
+
+      expect(rules.rules, isEmpty);
+      expect(rules.enemyFactors('enemy_1222_dpvt'), isEmpty);
+    });
+  });
+
+  group('15-3 six-star', () {
+    late RawLevelData level;
+
+    setUpAll(() async {
+      level = await _level('level_main_15-02.json');
+    });
+
+    test('applies the base rules and lists what it does not read', () {
+      final rules = StageRuneApplier(level, difficulty: 'SIX_STAR');
+
+      expect(rules.options(_options).maxLifePoint, 1);
+      // Two rules for every enemy: they multiply.
+      expect(rules.enemyFactors('enemy_10073_mpcar'), {
+        'atk': 1.1,
+        'def': 1.1,
+        'maxHp': 1.2,
+        'moveSpeed': 1.3,
+      });
+      expect(
+        [for (final rule in rules.rules) (rule.key, rule.kind)],
+        [
+          ('global_lifepoint', StageRuleKind.lifePoint),
+          ('enemy_attribute_mul', StageRuleKind.enemyAttributes),
+          // A rule for the players' side: shown as written.
+          ('char_attribute_mul', StageRuleKind.other),
+          ('enemy_attribute_mul', StageRuleKind.enemyAttributes),
+        ],
+      );
+      // The name other runes find the rule by is no value of it.
+      expect(
+        rules.rules[1].values.map((value) => value.key),
+        ['atk', 'def', 'max_hp'],
+      );
+      expect(
+        rules.rules[2].values.map((value) => value.key),
+        ['max_hp', 'atk', 'def', 'rune_alias', 'char'],
+      );
+    });
+
+    test('a group only a selectable condition switches on stays off', () {
+      final normal = StageRuneApplier(level);
+      final sixStar = StageRuneApplier(level, difficulty: 'SIX_STAR');
+
+      expect(level.optionalRunes.keys, [
+        'rune_level1_1',
+        'rune_level1_2',
+        'rune_level2_1',
+        'rune_level2_2',
+      ]);
+      expect(normal.hiddenGroup('sixstar'), isFalse);
+      expect(sixStar.hiddenGroup('sixstar'), isFalse);
+      // No rune of the file names it: something else decides.
+      expect(sixStar.hiddenGroup('elsewhere'), isNull);
+    });
+  });
+
+  group('PV-S-5, with a group per difficulty and a replaced enemy', () {
+    late RawLevelData level;
+
+    setUpAll(() async {
+      level = await _level('level_act38side_sub-1-5.json');
+    });
+
+    test('normal: the rule for every difficulty and the normal group', () {
+      final rules = StageRuneApplier(level);
+
+      expect(rules.enemyFactors('enemy_10031_cnvsld_2'), {
+        'atk': 1.2,
+        'def': 1.2,
+        'maxHp': 1.2,
+      });
+      expect(rules.hiddenGroup('normal'), isTrue);
+      expect(rules.hiddenGroup('fstar'), isFalse);
+      expect(
+        rules.spawnedEnemy('enemy_10031_cnvsld_2'),
+        'enemy_10031_cnvsld_2',
+      );
+      expect(rules.changesOptions, isFalse);
+      expect(
+        [for (final rule in rules.rules) (rule.key, rule.kind)],
+        [
+          ('env_system_new', StageRuleKind.other),
+          ('enemy_attribute_mul', StageRuleKind.enemyAttributes),
+        ],
+      );
+    });
+
+    test('Challenge Mode: both multipliers, the other group, another enemy',
+        () {
+      final rules = StageRuneApplier(level, difficulty: 'FOUR_STAR');
+
+      final factors = rules.enemyFactors('enemy_10031_cnvsld_2');
+      expect(factors.keys, ['atk', 'def', 'maxHp']);
+      for (final factor in factors.values) {
+        expect(factor, closeTo(1.32, 1e-9));
+      }
+      expect(rules.hiddenGroup('fstar'), isTrue);
+      expect(rules.hiddenGroup('normal'), isFalse);
+      expect(
+        rules.spawnedEnemy('enemy_10031_cnvsld_2'),
+        'enemy_10037_cnvpcar_2',
+      );
+      expect(rules.options(_options).maxLifePoint, 1);
+
+      final replace = rules.rules.firstWhere(
+        (rule) => rule.kind == StageRuleKind.enemyReplace,
+      );
+      expect(replace.ids('key'), ['enemy_10031_cnvsld_2']);
+      expect(replace.ids('value'), ['enemy_10037_cnvpcar_2']);
+      // The groups show in the schedule, not in the list.
+      expect(
+        rules.rules.where((rule) => rule.key.contains('hidden_group')),
+        isEmpty,
+      );
+    });
+  });
+
+  test('reads the danger level a security service floor starts at', () async {
+    final rules = StageRuneApplier(await _level('level_lt05_01_ex.json'));
+
+    expect(rules.initialDangerLevel, 2);
+    expect(rules.changesOptions, isFalse);
+    // The effects themselves are listed as the level writes them.
+    expect(
+      [for (final rule in rules.rules) (rule.key, rule.kind)],
+      [
+        ('legion_mode_enemy_boost', StageRuleKind.other),
+        ('enemy_damage_scale_when_whether_blocked', StageRuleKind.other),
+      ],
+    );
+    expect(rules.rules.last.number('damage_scale'), 0.7);
+  });
+
+  test('reads the blackboard newer levels write as a map', () {
+    // The runes of CR-EX-4 (`level_act32side_ex04`), whose condition reads
+    // "more initial DP, but DP does not recover".
+    final level = RawLevelData.fromJson({
+      'options': const <String, Object?>{},
+      'mapData': const <String, Object?>{},
+      'runes': [
+        {
+          'difficultyMask': 'FOUR_STAR',
+          'key': 'global_lifepoint',
+          'blackboard': {'value': 1.0},
+        },
+        {
+          'difficultyMask': 'FOUR_STAR',
+          'key': 'enemy_attribute_mul',
+          'blackboard': {'atk': 1.1, 'def': 1.2, 'max_hp': 1.2},
+        },
+        {
+          'difficultyMask': 'FOUR_STAR',
+          'key': 'global_cost_recovery_mul',
+          'blackboard': {'scale': 99999.0},
+        },
+        {
+          'difficultyMask': 'FOUR_STAR',
+          'key': 'global_initial_cost_add',
+          'blackboard': {'value': 25.0},
+        },
+      ],
+    });
+    final rules = StageRuneApplier(level, difficulty: 'FOUR_STAR');
+
+    final options = rules.options(
+      const StageOptions(
+        characterLimit: 8,
+        maxLifePoint: 3,
+        initialCost: 0,
+        maxCost: 99,
+        costIncreaseTime: 1,
+      ),
+    );
+    expect(options.maxLifePoint, 1);
+    expect(options.initialCost, 25);
+    expect(options.costIncreaseTime, 99999);
+    expect(rules.enemyFactors('x'), {'atk': 1.1, 'def': 1.2, 'maxHp': 1.2});
+  });
+
+  group('rules made by hand', () {
+    RawLevelData levelOf(List<RawLevelRune> runes) => RawLevelData(
+          options: const RawLevelOptions(
+            characterLimit: 8,
+            maxLifePoint: 3,
+            initialCost: 10,
+            maxCost: 99,
+            costIncreaseTime: 1,
+          ),
+          mapData: const RawMapData(),
+          runes: runes,
+        );
+
+    RawLevelRune rune(
+      String key,
+      Map<String, Object> values, {
+      String mask = 'ALL',
+    }) =>
+        RawLevelRune(
+          difficultyMask: mask,
+          key: key,
+          blackboard: [
+            for (final MapEntry(:key, :value) in values.entries)
+              RawBlackboard(
+                key: key,
+                value: value is num ? value.toDouble() : 0,
+                valueStr: value is String ? value : null,
+              ),
+          ],
+        );
+
+    test('a smaller deployment limit, as 6-1 Challenge Mode has it', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('global_placable_char_num_add', {'value': -2}),
+        ]),
+      );
+
+      expect(rules.options(_options).characterLimit, 6);
+      expect(rules.rules.single.kind, StageRuleKind.deployLimit);
+    });
+
+    test('an attribute name the page does not know is listed, not applied', () {
+      // 4-4 Challenge Mode writes `map_hp`.
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('ebuff_attribute', {'atk': 1, 'map_hp': 1.5, 'move_speed': 2}),
+        ]),
+      );
+
+      expect(rules.enemyFactors('x'), {'moveSpeed': 2.0});
+      expect(
+        [
+          for (final rule in rules.rules)
+            (rule.kind, rule.values.map((value) => value.key).join(' ')),
+        ],
+        [
+          (StageRuleKind.enemyAttributes, 'atk move_speed'),
+          (StageRuleKind.other, 'map_hp'),
+        ],
+      );
+    });
+
+    test('an excluded enemy keeps its stats', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('enemy_attribute_mul', {'max_hp': 2, 'enemy_exclude': 'a|b'}),
+        ]),
+      );
+
+      expect(rules.enemyFactors('a'), isEmpty);
+      expect(rules.enemyFactors('c'), {'maxHp': 2.0});
+      expect(rules.rules.single.ids('enemy_exclude'), ['a', 'b']);
+    });
+
+    test('a rule without the value its kind reads is listed as written', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('global_lifepoint', {'other': 1}),
+          rune('enemy_attribute_mul', {'enemy': 'a'}),
+        ]),
+      );
+
+      expect(rules.changesOptions, isFalse);
+      expect(
+        [for (final rule in rules.rules) rule.kind],
+        [StageRuleKind.other, StageRuleKind.other],
+      );
+    });
+
+    test('a later rule on a group overrides an earlier one', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('level_hidden_group_enable', {'key': 'a|b'}),
+          rune('level_hidden_group_disable', {'key': 'b'}),
+          rune('level_hidden_group_enable', {'key': 'c'}, mask: 'FOUR_STAR'),
+        ]),
+      );
+
+      expect(rules.hiddenGroup('a'), isTrue);
+      expect(rules.hiddenGroup('b'), isFalse);
+      expect(rules.hiddenGroup('c'), isFalse);
+      expect(rules.hiddenGroup('d'), isNull);
+      expect(rules.rules, isEmpty);
+    });
+
+    test('places the hidden devices a rule names', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('level_predefines_enable', {'trap_118_rockfl#2': 1, 'off#1': 0}),
+        ]),
+      );
+
+      expect(rules.placesDevice('trap_118_rockfl#2'), isTrue);
+      expect(rules.placesDevice('off#1'), isFalse);
+      expect(rules.placesDevice('trap_118_rockfl#3'), isFalse);
+      expect(rules.placesDevice(null), isFalse);
+      expect(rules.rules, isEmpty);
+    });
+
+    test('negative totals stop at zero', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('global_placable_char_num_add', {'value': -20}),
+          rune('global_initial_cost_add', {'value': -20}),
+        ]),
+      );
+
+      final options = rules.options(_options);
+      expect(options.characterLimit, 0);
+      expect(options.initialCost, 0);
+    });
+  });
+}
+
+/// The numbers of 1-7.
+const _options = StageOptions(
+  characterLimit: 8,
+  maxLifePoint: 10,
+  initialCost: 10,
+  maxCost: 99,
+  costIncreaseTime: 1,
+  moveMultiplier: 0.5,
+);
+
+Future<RawLevelData> _level(String name) async {
+  final text = await File('test/support/fixtures/stage/$name').readAsString();
+  return RawLevelData.fromJson(
+    Map<String, Object?>.from(jsonDecode(text) as Map),
+  );
+}

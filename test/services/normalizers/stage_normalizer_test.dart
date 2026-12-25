@@ -231,6 +231,281 @@ void main() {
     });
   });
 
+  group('the rules of a difficulty', () {
+    late Map<String, EnemyEntry> enemies;
+    late Map<String, EnemyEntry> ruleEnemies;
+
+    setUpAll(() async {
+      enemies = {
+        for (final enemy in normalizer.enemies(
+          RawEnemyDatabase.fromJson(await _fixture('enemy_database.json')),
+          RawEnemyHandbookTable.fromJson(
+            await _fixture('enemy_handbook_table.json'),
+          ),
+        ))
+          enemy.enemyId: enemy,
+      };
+      final text = await File('test/support/fixtures/stage/rule_enemies.json')
+          .readAsString();
+      ruleEnemies = {
+        for (final json in jsonDecode(text) as List)
+          (json as Map)['enemyId'] as String:
+              EnemyEntry.fromJson(Map<String, Object?>.from(json)),
+      };
+    });
+
+    Future<StageDetail> detailOf(
+      String file,
+      String difficulty, {
+      Map<String, EnemyEntry>? among,
+    }) async {
+      return normalizer.detail(
+        'stage',
+        RawLevelData.fromJson(await _fixture(file)),
+        among ?? ruleEnemies,
+        difficulty: difficulty,
+      );
+    }
+
+    test('the normal difficulty of 1-7 is the level as written', () async {
+      final detail = await detailOf(
+        'level_main_01-07.json',
+        'NORMAL',
+        among: enemies,
+      );
+
+      expect(detail.difficulty, 'NORMAL');
+      expect(detail.rules, isEmpty);
+      expect(detail.baseOptions, isNull);
+      expect(detail.initialDangerLevel, isNull);
+      expect(detail.options.maxLifePoint, 10);
+      expect(detail.options.costIncreaseTime, 1);
+      for (final enemy in detail.enemies) {
+        expect(enemy.ruleFactors, isEmpty);
+        expect(enemy.level, 0);
+        expect(enemy.inRegionData, isTrue);
+      }
+      // Only the slug whose HP the fixture level overrides is marked.
+      expect(
+        {
+          for (final enemy in detail.enemies)
+            if (enemy.overridden.isNotEmpty) enemy.enemyId: enemy.overridden,
+        },
+        {
+          'enemy_1007_slime_2': ['maxHp'],
+        },
+      );
+    });
+
+    test('Challenge Mode of 1-7 changes the numbers and keeps the level\'s',
+        () async {
+      final normal = await detailOf(
+        'level_main_01-07.json',
+        'NORMAL',
+        among: enemies,
+      );
+      final detail = await detailOf(
+        'level_main_01-07.json',
+        'FOUR_STAR',
+        among: enemies,
+      );
+
+      expect(detail.difficulty, 'FOUR_STAR');
+      expect(detail.options.maxLifePoint, 1);
+      expect(detail.options.costIncreaseTime, 2);
+      expect(detail.options.initialCost, 10);
+      expect(detail.baseOptions!.maxLifePoint, 10);
+      expect(detail.baseOptions!.costIncreaseTime, 1);
+      expect(detail.rules.map((rule) => rule.kind), [
+        StageRuleKind.lifePoint,
+        StageRuleKind.enemyAttributes,
+        StageRuleKind.costRecovery,
+      ]);
+
+      final rioter = detail.enemies.first;
+      expect(rioter.stats.maxHp, 2040); // 1700 × 1.2
+      expect(rioter.stats.def, 60); // 50 × 1.2
+      expect(rioter.ruleFactors, {'atk': 1.2, 'def': 1.2, 'maxHp': 1.2});
+      // On top of the stage's own HP for this slug.
+      final slug = detail.enemies[4];
+      expect(slug.stats.maxHp, 1199); // 999 × 1.2 = 1198.8
+      expect(slug.overridden, ['maxHp']);
+      // The same battle otherwise.
+      expect(detail.spawns.length, normal.spawns.length);
+      expect(
+        detail.enemies.map((enemy) => enemy.count),
+        normal.enemies.map((enemy) => enemy.count),
+      );
+      expect(detail.devices.single.hidden, isFalse);
+
+      final json = jsonDecode(jsonEncode(detail.toJson()));
+      expect(
+        StageDetail.fromJson(Map<String, Object?>.from(json as Map)).toJson(),
+        detail.toJson(),
+      );
+    });
+
+    test('Adverse Environment multiplies the enemies its rules list', () async {
+      final detail = await detailOf('level_tough_10-06.json', 'FOUR_STAR');
+      final byId = {for (final enemy in detail.enemies) enemy.enemyId: enemy};
+
+      final warrior = byId['enemy_1222_dpvt']!;
+      expect(
+        (warrior.stats.maxHp, warrior.stats.atk, warrior.stats.def),
+        (4320, 408, 144),
+      );
+      // Its own rule leaves the HP alone.
+      final hand = byId['enemy_1220_dzoms']!;
+      expect(
+        (hand.stats.maxHp, hand.stats.atk, hand.stats.def),
+        (1500, 336, 120),
+      );
+      expect(hand.ruleFactors, {'atk': 1.2, 'def': 1.2});
+      expect(detail.baseOptions, isNull);
+      expect(detail.devices.single.characterKey, 'trap_058_gunctrl');
+    });
+
+    test('six-star 15-3 applies its base rules; the rest is the player\'s',
+        () async {
+      final normal = await detailOf('level_main_15-02.json', 'NORMAL');
+      final detail = await detailOf('level_main_15-02.json', 'SIX_STAR');
+
+      expect(normal.options.maxLifePoint, 3);
+      expect(normal.rules, isEmpty);
+      expect(detail.options.maxLifePoint, 1);
+      final helper = detail.enemies.first;
+      expect(helper.enemyId, 'enemy_10073_mpcar');
+      expect(helper.stats.maxHp, 2400); // 2000 × 1.2
+      expect(helper.stats.atk, 330); // 300 × 1.1
+      expect(helper.stats.moveSpeed, closeTo(2.47, 1e-9)); // 1.9 × 1.3
+
+      // Both coolers are hidden devices. The schedule places the first in
+      // every battle and the second only under a selectable condition.
+      for (final battle in [normal, detail]) {
+        expect(battle.devices, hasLength(1));
+        expect(battle.devices.single.characterKey, 'trap_229_mpcata');
+        expect(battle.devices.single.position.row, 3);
+        expect(battle.devices.single.hidden, isTrue);
+        expect(battle.hasVariableSpawns, isFalse);
+      }
+    });
+
+    test('PV-S-5 spawns another group and another enemy in Challenge Mode',
+        () async {
+      Map<String, int> counts(StageDetail detail) => {
+            for (final enemy in detail.enemies)
+              if (enemy.count > 0) enemy.enemyId: enemy.count,
+          };
+
+      final normal = await detailOf('level_act38side_sub-1-5.json', 'NORMAL');
+      expect(counts(normal), {
+        'enemy_10031_cnvsld_2': 3,
+        'enemy_10034_cnvsax_2': 1,
+        'enemy_10035_cnvdnc_2': 1,
+        'enemy_10041_cnvfire': 1,
+        'enemy_1560_cnvlap': 1,
+        'enemy_10038_cnvpiz_2': 1,
+      });
+      // "Every enemy's base stats raised", for every difficulty.
+      expect(normal.enemies.first.stats.maxHp, 5400); // 4500 × 1.2
+      // The groups are settled by the level's own rules: nothing is a maybe.
+      expect(normal.hasVariableSpawns, isFalse);
+      expect(normal.spawns.every((spawn) => !spawn.variable), isTrue);
+
+      final challenge =
+          await detailOf('level_act38side_sub-1-5.json', 'FOUR_STAR');
+      // "More Lead Dancers; every Contestant becomes a Snack Cart."
+      expect(counts(challenge), {
+        'enemy_10034_cnvsax_2': 1,
+        'enemy_10035_cnvdnc_2': 2,
+        'enemy_10037_cnvpcar_2': 3,
+        'enemy_10041_cnvfire': 1,
+        'enemy_1560_cnvlap': 1,
+        'enemy_10038_cnvpiz_2': 1,
+      });
+      expect(
+        challenge.spawns.map((spawn) => spawn.enemyId),
+        isNot(contains('enemy_10031_cnvsld_2')),
+      );
+      expect(challenge.enemies.first.stats.maxHp, 5940); // 4500 × 1.2 × 1.1
+      expect(challenge.options.maxLifePoint, 1);
+      expect(challenge.hasVariableSpawns, isFalse);
+      // The boss comes at its second level.
+      final boss = challenge.enemies
+          .firstWhere((enemy) => enemy.enemyId == 'enemy_1560_cnvlap');
+      expect(boss.level, 1);
+    });
+
+    test('a group no rule of the level names stays a maybe', () async {
+      final json = await _fixture('level_act38side_sub-1-5.json');
+      final level = RawLevelData.fromJson({...json, 'runes': null});
+
+      final detail = normalizer.detail('stage', level, ruleEnemies);
+      // The spawn of the `fstar` group is kept, marked as not certain.
+      expect(detail.hasVariableSpawns, isTrue);
+      expect(detail.spawns.where((spawn) => spawn.variable), hasLength(1));
+      final dancer = detail.enemies
+          .firstWhere((enemy) => enemy.enemyId == 'enemy_10035_cnvdnc_2');
+      expect(dancer.count, 2);
+    });
+
+    test('a security service floor carries its starting danger level',
+        () async {
+      final detail = await detailOf('level_lt05_01_ex.json', 'NORMAL');
+
+      expect(detail.initialDangerLevel, 2);
+      expect(detail.rules.map((rule) => rule.key), [
+        'legion_mode_enemy_boost',
+        'enemy_damage_scale_when_whether_blocked',
+      ]);
+      expect(detail.baseOptions, isNull);
+    });
+
+    test('marks what a stage changes and an enemy only the level defines',
+        () async {
+      final json = await _fixture('level_main_01-07.json');
+      final refs = [
+        for (final ref in json['enemyDbRefs']! as List)
+          Map<String, Object?>.from(ref as Map),
+      ];
+      // The level speeds the first enemy up and defines one of its own.
+      refs[0] = {
+        ...refs[0],
+        'overwrittenData': {
+          'attributes': {
+            'moveSpeed': {'m_defined': true, 'm_value': 2.5},
+            // The enemy's own value: defined, but no change.
+            'maxHp': {'m_defined': true, 'm_value': 1700},
+          },
+          'rangeRadius': {'m_defined': true, 'm_value': 3.0},
+        },
+      };
+      refs.add({
+        'useDb': false,
+        'id': 'enemy_only_here',
+        'level': 0,
+        'overwrittenData': {
+          'name': {'m_defined': true, 'm_value': 'Only here'},
+          'attributes': {
+            'maxHp': {'m_defined': true, 'm_value': 10},
+          },
+        },
+      });
+      final detail = normalizer.detail(
+        'stage',
+        RawLevelData.fromJson({...json, 'enemyDbRefs': refs}),
+        enemies,
+      );
+
+      expect(detail.enemies.first.overridden, ['moveSpeed', 'rangeRadius']);
+      expect(detail.enemies.first.stats.moveSpeed, 2.5);
+      final own = detail.enemies.last;
+      expect(own.name, 'Only here');
+      expect(own.inRegionData, isFalse);
+      expect(own.overridden, isEmpty);
+    });
+  });
+
   test('applies an enemy level on top of level 0', () async {
     final database =
         RawEnemyDatabase.fromJson(await _fixture('enemy_database.json'));

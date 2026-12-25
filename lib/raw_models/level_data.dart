@@ -12,6 +12,8 @@ class RawLevelData {
     this.waves = const [],
     this.tokenInsts = const [],
     this.runes = const [],
+    this.optionalRunes = const {},
+    this.globalBuffs = const [],
   });
 
   final RawLevelOptions options;
@@ -28,6 +30,15 @@ class RawLevelData {
   /// [RawLevelRune.difficultyMask] says which.
   final List<RawLevelRune> runes;
 
+  /// The conditions a player may add to a six-star stage, by the key
+  /// `sixStarRuneData` of the stage table names them with
+  /// (`rune_level1_1`, ...). None of them applies by itself.
+  final Map<String, List<RawLevelRune>> optionalRunes;
+
+  /// Effects that hold for the whole battle, such as the danger level of a
+  /// Stationary Security Service floor.
+  final List<RawLevelGlobalBuff> globalBuffs;
+
   factory RawLevelData.fromJson(Map<String, Object?> json) {
     return RawLevelData(
       options: RawLevelOptions.fromJson(rawMap(json['options'])),
@@ -40,6 +51,12 @@ class RawLevelData {
         RawTokenInst.fromJson,
       ),
       runes: rawListOf(json['runes'], RawLevelRune.fromJson),
+      optionalRunes: {
+        for (final MapEntry(:key, :value)
+            in rawMap(json['optionalRunes']).entries)
+          key: rawListOf(value, RawLevelRune.fromJson),
+      },
+      globalBuffs: rawListOf(json['globalBuffs'], RawLevelGlobalBuff.fromJson),
     );
   }
 }
@@ -302,7 +319,8 @@ class RawWaveAction {
     this.autoPreviewRoute = false,
   });
 
-  /// `SPAWN` (its [key] is an enemy id), `STORY`, `PREVIEW_CURSOR`,
+  /// `SPAWN` (its [key] is an enemy id), `ACTIVATE_PREDEFINED` (its [key]
+  /// is the alias of a hidden device it places), `STORY`, `PREVIEW_CURSOR`,
   /// `DISPLAY_ENEMY_INFO`, ...
   final String actionType;
   final String key;
@@ -338,16 +356,31 @@ class RawWaveAction {
 }
 
 class RawTokenInst {
-  const RawTokenInst({required this.characterKey, required this.position});
+  const RawTokenInst({
+    required this.characterKey,
+    required this.position,
+    this.hidden = false,
+    this.alias,
+  });
 
   /// Such as `trap_002_emp`.
   final String characterKey;
   final RawGridPosition position;
 
+  /// Not on the map when the battle starts: a rule
+  /// (`level_predefines_enable`, by [alias]) or the level's own script
+  /// places it.
+  final bool hidden;
+
+  /// Such as `trap_229_mpcata#1`; null for most devices.
+  final String? alias;
+
   factory RawTokenInst.fromJson(Map<String, Object?> json) {
     return RawTokenInst(
       characterKey: rawString(rawMap(json['inst']), 'characterKey'),
       position: RawGridPosition.fromJson(rawMap(json['position'])),
+      hidden: json['hidden'] == true,
+      alias: rawOptString(json, 'alias'),
     );
   }
 }
@@ -359,8 +392,9 @@ class RawLevelRune {
     this.blackboard = const [],
   });
 
-  /// `ALL`, `NORMAL`, `FOUR_STAR`, `EASY`, ...: the stage difficulties (or
-  /// difficulty groups) the rune applies to.
+  /// `ALL`, `NORMAL`, `FOUR_STAR`, `SIX_STAR` or `EASY`: the difficulty the
+  /// rune applies at. Challenge Mode and Adverse Environment both play at
+  /// `FOUR_STAR`.
   final String difficultyMask;
   final String key;
   final List<RawBlackboard> blackboard;
@@ -369,7 +403,45 @@ class RawLevelRune {
     return RawLevelRune(
       difficultyMask: rawString(json, 'difficultyMask'),
       key: rawString(json, 'key'),
-      blackboard: rawListOf(json['blackboard'], RawBlackboard.fromJson),
+      blackboard: _blackboard(json['blackboard']),
     );
   }
+}
+
+/// An effect of the level that holds whatever the difficulty.
+class RawLevelGlobalBuff {
+  const RawLevelGlobalBuff({
+    required this.prefabKey,
+    this.blackboard = const [],
+  });
+
+  /// Such as `legion_mode_enemy_boost`.
+  final String prefabKey;
+  final List<RawBlackboard> blackboard;
+
+  factory RawLevelGlobalBuff.fromJson(Map<String, Object?> json) {
+    return RawLevelGlobalBuff(
+      prefabKey: rawString(json, 'prefabKey'),
+      blackboard: _blackboard(json['blackboard']),
+    );
+  }
+}
+
+/// Older levels store a blackboard as `[{key, value, valueStr}]`, newer
+/// ones as `{key: value}` with a number or a text as the value.
+List<RawBlackboard> _blackboard(Object? value) {
+  if (value is List) {
+    return rawListOf(value, RawBlackboard.fromJson);
+  }
+  if (value is Map) {
+    return [
+      for (final MapEntry(:key, value: entry) in value.entries)
+        RawBlackboard(
+          key: '$key',
+          value: entry is num ? entry.toDouble() : null,
+          valueStr: entry is String ? entry : null,
+        ),
+    ];
+  }
+  return const [];
 }

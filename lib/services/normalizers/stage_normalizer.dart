@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../domain/stage.dart';
@@ -8,6 +9,7 @@ import '../../raw_models/raw_helpers.dart';
 import '../../raw_models/stage_table.dart';
 import '../../raw_models/zone_table.dart';
 import 'stage_path_finder.dart';
+import 'stage_rune_applier.dart';
 
 class StageNormalizer {
   const StageNormalizer();
@@ -125,11 +127,17 @@ class StageNormalizer {
   /// The battle of [stageId], whose level file is [level], with the enemies
   /// of [enemies] (by id). Enemies missing from it are left out unless the
   /// level defines them itself.
+  ///
+  /// The level's rules for [difficulty] (see [stageRuneDifficulty]) are
+  /// applied: to the level's numbers, to the enemies' stats, and to which
+  /// spawns and devices there are.
   StageDetail detail(
     String stageId,
     RawLevelData level,
-    Map<String, EnemyEntry> enemies,
-  ) {
+    Map<String, EnemyEntry> enemies, {
+    String difficulty = 'NORMAL',
+  }) {
+    final rules = StageRuneApplier(level, difficulty: difficulty);
     final map = _map(level.mapData);
     final finder = StagePathFinder(map);
     final counts = <String, int>{};
@@ -140,6 +148,11 @@ class StageNormalizer {
     final paths = <StagePath>[];
     final pathIndexes = <String, int>{};
     final spawns = <StageSpawn>[];
+
+    // The hidden devices the schedule places during the battle, and those
+    // it places only at another difficulty.
+    final placedLater = <String>{};
+    final placedElsewhere = <String>{};
 
     int? pathOf(RawWaveAction action) {
       final routeIndex = action.routeIndex;
@@ -204,13 +217,22 @@ class StageNormalizer {
         time += fragment.preDelay;
         var fragmentEnd = time;
         for (final action in fragment.actions) {
-          if (!action.isSpawn) {
+          // A hidden group happens when a rule of this difficulty switches
+          // it on, and not when the level switches it elsewhere; a group
+          // no rune names stays a maybe.
+          final group = action.hiddenGroup;
+          final groupOn = group == null ? true : rules.hiddenGroup(group);
+          if (action.actionType == 'ACTIVATE_PREDEFINED') {
+            (groupOn == false ? placedElsewhere : placedLater).add(action.key);
+          }
+          if (!action.isSpawn || groupOn == false) {
             continue;
           }
           final variable =
-              action.hiddenGroup != null || action.randomSpawnGroupKey != null;
+              groupOn == null || action.randomSpawnGroupKey != null;
           hasVariableSpawns |= variable;
-          counts[action.key] = (counts[action.key] ?? 0) + action.count;
+          final enemyId = rules.spawnedEnemy(action.key);
+          counts[enemyId] = (counts[enemyId] ?? 0) + action.count;
           final start = time + action.preDelay;
           final last = start + action.interval * math.max(action.count - 1, 0);
           fragmentEnd = math.max(fragmentEnd, last);
@@ -222,7 +244,7 @@ class StageNormalizer {
           spawns.add(
             StageSpawn(
               time: start,
-              enemyId: action.key,
+              enemyId: enemyId,
               count: action.count,
               interval: action.interval,
               pathIndex: pathIndex,
@@ -242,22 +264,28 @@ class StageNormalizer {
       if (!seen.add(ref.id)) {
         continue;
       }
-      final enemy = _stageEnemy(ref, enemies[ref.id], counts[ref.id] ?? 0);
+      final enemy = _stageEnemy(
+        ref,
+        enemies[ref.id],
+        counts[ref.id] ?? 0,
+        rules,
+      );
       if (enemy != null) {
         stageEnemies.add(enemy);
       }
     }
 
+    final baseOptions = StageOptions(
+      characterLimit: level.options.characterLimit,
+      maxLifePoint: level.options.maxLifePoint,
+      initialCost: level.options.initialCost,
+      maxCost: level.options.maxCost,
+      costIncreaseTime: level.options.costIncreaseTime,
+      moveMultiplier: level.options.moveMultiplier,
+    );
     return StageDetail(
       stageId: stageId,
-      options: StageOptions(
-        characterLimit: level.options.characterLimit,
-        maxLifePoint: level.options.maxLifePoint,
-        initialCost: level.options.initialCost,
-        maxCost: level.options.maxCost,
-        costIncreaseTime: level.options.costIncreaseTime,
-        moveMultiplier: level.options.moveMultiplier,
-      ),
+      options: rules.changesOptions ? rules.options(baseOptions) : baseOptions,
       map: map,
       lanes: [for (final lane in lanes) lane.build()],
       paths: paths,
@@ -265,12 +293,23 @@ class StageNormalizer {
       enemies: stageEnemies,
       devices: [
         for (final token in level.tokenInsts)
-          StageDevice(
-            characterKey: token.characterKey,
-            position: _position(token.position),
-          ),
+          // One the schedule places only at another difficulty is not
+          // part of this battle.
+          if (!token.hidden ||
+              rules.placesDevice(token.alias) ||
+              placedLater.contains(token.alias) ||
+              !placedElsewhere.contains(token.alias))
+            StageDevice(
+              characterKey: token.characterKey,
+              position: _position(token.position),
+              hidden: token.hidden && !rules.placesDevice(token.alias),
+            ),
       ],
       hasVariableSpawns: hasVariableSpawns,
+      difficulty: difficulty,
+      baseOptions: rules.changesOptions ? baseOptions : null,
+      rules: rules.rules,
+      initialDangerLevel: rules.initialDangerLevel,
     );
   }
 
@@ -303,33 +342,61 @@ class StageNormalizer {
   }
 
   /// The enemy as this stage has it: its level's stats with the stage's own
-  /// changes on top. Null when neither [entry] nor the level defines it.
-  StageEnemy? _stageEnemy(RawEnemyDbRef ref, EnemyEntry? entry, int count) {
+  /// changes on top, then the multipliers of [rules]. Null when neither
+  /// [entry] nor the level defines it.
+  StageEnemy? _stageEnemy(
+    RawEnemyDbRef ref,
+    EnemyEntry? entry,
+    int count,
+    StageRuneApplier rules,
+  ) {
     final overwritten = ref.overwrittenData;
     final base = ref.useDb ? entry : null;
+    final hasLevel = base?.levels.containsKey(ref.level) ?? false;
     final baseStats = base?.levels[ref.level] ?? base?.levels[0];
-    final EnemyStats stats;
+    final EnemyStats ownStats;
     if (baseStats != null) {
-      stats = overwritten == null ? baseStats : _patch(baseStats, overwritten);
+      ownStats =
+          overwritten == null ? baseStats : _patch(baseStats, overwritten);
     } else if (overwritten != null) {
-      stats = _stats(overwritten);
+      ownStats = _stats(overwritten);
     } else {
       return null;
     }
     final renamed = overwritten != null && overwritten.name.defined
         ? overwritten.name.value
         : null;
+    final factors = rules.enemyFactors(ref.id);
     return StageEnemy(
       enemyId: ref.id,
       name: renamed ?? entry?.name ?? ref.id,
       enemyIndex: entry?.enemyIndex,
       levelType: entry?.levelType ?? 'NORMAL',
       count: count,
-      stats: stats,
+      stats: rules.applyFactors(ownStats, factors),
       damageType: entry?.damageType ?? const [],
       abilities: entry?.abilities ?? const [],
       description: entry?.description,
+      level: hasLevel ? ref.level : 0,
+      overridden: baseStats == null || identical(baseStats, ownStats)
+          ? const []
+          : _changedFields(baseStats, ownStats),
+      ruleFactors: factors,
+      inRegionData: entry != null,
     );
+  }
+
+  /// The [EnemyStats] fields in which [own] differs from [base].
+  List<String> _changedFields(EnemyStats base, EnemyStats own) {
+    final before = base.toJson();
+    final after = own.toJson();
+    return [
+      for (final field in {...before.keys, ...after.keys})
+        // What the enemy's own row defines is no stat.
+        if (field != 'definedAttributes' &&
+            jsonEncode(before[field]) != jsonEncode(after[field]))
+          field,
+    ];
   }
 
   /// Every field of [data], defined or not: a level 0 entry leaves fields

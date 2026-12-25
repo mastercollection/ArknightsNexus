@@ -173,9 +173,15 @@ class StageDetail {
     this.enemies = const [],
     this.devices = const [],
     this.hasVariableSpawns = false,
+    this.difficulty = 'NORMAL',
+    this.baseOptions,
+    this.rules = const [],
+    this.initialDangerLevel,
   });
 
   final String stageId;
+
+  /// The numbers of the battle with the rules of [difficulty] applied.
   final StageOptions options;
   final StageMap map;
 
@@ -198,6 +204,22 @@ class StageDetail {
   /// level, so [StageEnemy.count] and the schedule are not exact.
   final bool hasVariableSpawns;
 
+  /// The difficulty whose rules of the level file apply: `NORMAL`,
+  /// `FOUR_STAR` (Challenge Mode, Adverse Environment), `SIX_STAR` or
+  /// `EASY`.
+  final String difficulty;
+
+  /// The level's own numbers when a rule changed one of [options]; null
+  /// when none did.
+  final StageOptions? baseOptions;
+
+  /// What the level's rules do at [difficulty], in the level's order.
+  final List<StageRule> rules;
+
+  /// The danger level a Stationary Security Service floor starts at; null
+  /// for every other level.
+  final int? initialDangerLevel;
+
   /// Seconds until the last spawn.
   double get lastSpawnTime => spawns.isEmpty
       ? 0
@@ -219,6 +241,16 @@ class StageDetail {
       devices:
           _list(json['devices'], (value) => StageDevice.fromJson(_map(value))),
       hasVariableSpawns: json['hasVariableSpawns'] as bool? ?? false,
+      difficulty: json['difficulty'] is String
+          ? json['difficulty']! as String
+          : 'NORMAL',
+      baseOptions: json['baseOptions'] is Map
+          ? StageOptions.fromJson(_map(json['baseOptions']))
+          : null,
+      rules: _tolerantList(json['rules'], StageRule.fromJson),
+      initialDangerLevel: json['initialDangerLevel'] is num
+          ? (json['initialDangerLevel']! as num).toInt()
+          : null,
     );
   }
 
@@ -233,6 +265,104 @@ class StageDetail {
       'enemies': enemies.map((entry) => entry.toJson()).toList(),
       'devices': devices.map((entry) => entry.toJson()).toList(),
       if (hasVariableSpawns) 'hasVariableSpawns': hasVariableSpawns,
+      if (difficulty != 'NORMAL') 'difficulty': difficulty,
+      if (baseOptions != null) 'baseOptions': baseOptions!.toJson(),
+      if (rules.isNotEmpty)
+        'rules': rules.map((entry) => entry.toJson()).toList(),
+      if (initialDangerLevel != null) 'initialDangerLevel': initialDangerLevel,
+    };
+  }
+}
+
+/// What a [StageRule] does, as far as the page reads it.
+enum StageRuleKind {
+  /// Sets the life points (`value`).
+  lifePoint,
+
+  /// Multiplies enemy attributes, of every enemy or of those `enemy` lists
+  /// (without those of `enemy_exclude`).
+  enemyAttributes,
+
+  /// Multiplies the seconds per DP (`scale`).
+  costRecovery,
+
+  /// Adds to the initial DP (`value`).
+  initialCost,
+
+  /// Adds to the deployment limit (`value`).
+  deployLimit,
+
+  /// Spawns the enemy `value` wherever the level names `key`.
+  enemyReplace,
+
+  /// Everything the page does not read: shown as the level writes it.
+  other,
+}
+
+/// A rule of a level that holds at the difficulty of its [StageDetail]: a
+/// rune of the level file, or one of its battle-wide effects.
+class StageRule {
+  const StageRule({
+    required this.key,
+    this.kind = StageRuleKind.other,
+    this.values = const [],
+  });
+
+  /// The rule's name in the level file (`enemy_attribute_mul`,
+  /// `char_respawntime_mul`, ...).
+  final String key;
+  final StageRuleKind kind;
+
+  /// The rule's values as the level writes them. A rule of a kind other
+  /// than [StageRuleKind.other] carries only the values that kind reads;
+  /// what is left of it comes as a second rule of the other kind.
+  final List<EnemyValue> values;
+
+  /// The number [name] gives; null without one.
+  double? number(String name) {
+    for (final entry in values) {
+      if (entry.key == name && entry.text == null) {
+        return entry.value;
+      }
+    }
+    return null;
+  }
+
+  /// The `|`-separated ids [name] gives; empty without it.
+  List<String> ids(String name) {
+    for (final entry in values) {
+      if (entry.key == name && entry.text != null) {
+        return [
+          for (final id in entry.text!.split('|'))
+            if (id.trim().isNotEmpty) id.trim(),
+        ];
+      }
+    }
+    return const [];
+  }
+
+  factory StageRule.fromJson(Object? json) {
+    final map = json is Map ? json : const <Object?, Object?>{};
+    final kind = map['kind'];
+    return StageRule(
+      key: _tolerantString(map['key']),
+      kind: StageRuleKind.values.firstWhere(
+        (value) => value.name == kind,
+        orElse: () => StageRuleKind.other,
+      ),
+      values: _tolerantList(
+        map['values'],
+        (entry) => EnemyValue.fromJson(_map(entry)),
+      ),
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'key': key,
+      if (kind != StageRuleKind.other) 'kind': kind.name,
+      if (values.isNotEmpty)
+        'values': values.map((entry) => entry.toJson()).toList(),
     };
   }
 }
@@ -550,20 +680,33 @@ class StageSpawn {
 }
 
 class StageDevice {
-  const StageDevice({required this.characterKey, required this.position});
+  const StageDevice({
+    required this.characterKey,
+    required this.position,
+    this.hidden = false,
+  });
 
   final String characterKey;
   final GridPosition position;
+
+  /// Not on the map when the battle starts: the level places it later, or
+  /// only under a rule that does not hold at this difficulty.
+  final bool hidden;
 
   factory StageDevice.fromJson(Map<String, Object?> json) {
     return StageDevice(
       characterKey: json['characterKey'] as String,
       position: GridPosition.fromJson(_map(json['position'])),
+      hidden: json['hidden'] == true,
     );
   }
 
   Map<String, Object?> toJson() {
-    return {'characterKey': characterKey, 'position': position.toJson()};
+    return {
+      'characterKey': characterKey,
+      'position': position.toJson(),
+      if (hidden) 'hidden': hidden,
+    };
   }
 }
 
@@ -725,6 +868,10 @@ class StageEnemy {
     this.damageType = const [],
     this.abilities = const [],
     this.description,
+    this.level = 0,
+    this.overridden = const [],
+    this.ruleFactors = const {},
+    this.inRegionData = true,
   });
 
   final String enemyId;
@@ -739,12 +886,31 @@ class StageEnemy {
 
   /// How many spawn over the stage.
   final int count;
+
+  /// With the stage's own changes and the rules of the difficulty applied.
   final EnemyStats stats;
   final List<String> damageType;
   final List<String> abilities;
 
   /// The archive's description, with the game's `<@...>` markup.
   final String? description;
+
+  /// Which of the enemy's levels the stage uses; 0 is the base enemy, a
+  /// higher one its reinforced form.
+  final int level;
+
+  /// What the stage itself changes against the enemy's own [level], by
+  /// the [EnemyStats] field (`maxHp`, `moveSpeed`, `immunities`,
+  /// `skills`, ...).
+  final List<String> overridden;
+
+  /// The multiplier the difficulty's rules put on a stat, by the
+  /// [EnemyStats] field; a stat no rule changes is left out.
+  final Map<String, double> ruleFactors;
+
+  /// Whether the region's enemy list has this enemy; false for one only
+  /// the level defines.
+  final bool inRegionData;
 
   factory StageEnemy.fromJson(Map<String, Object?> json) {
     return StageEnemy(
@@ -757,6 +923,14 @@ class StageEnemy {
       damageType: _list(json['damageType'], (value) => value! as String),
       abilities: _list(json['abilities'], (value) => value! as String),
       description: json['description'] as String?,
+      level: _tolerantInt(json['level']),
+      overridden: _tolerantStrings(json['overridden']),
+      ruleFactors: {
+        if (json['ruleFactors'] case final Map factors)
+          for (final MapEntry(:key, :value) in factors.entries)
+            if (key is String && value is num) key: value.toDouble(),
+      },
+      inRegionData: json['inRegionData'] != false,
     );
   }
 
@@ -771,6 +945,10 @@ class StageEnemy {
       'damageType': damageType,
       'abilities': abilities,
       if (description != null) 'description': description,
+      if (level != 0) 'level': level,
+      if (overridden.isNotEmpty) 'overridden': overridden,
+      if (ruleFactors.isNotEmpty) 'ruleFactors': ruleFactors,
+      if (!inRegionData) 'inRegionData': inRegionData,
     };
   }
 }
