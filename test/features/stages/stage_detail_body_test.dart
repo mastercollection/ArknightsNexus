@@ -207,6 +207,44 @@ void main() {
         await _pumpLevelRoute(tester, service, size: size);
         expect(find.text('act9d0_01'), findsOneWidget);
         expect(_player(tester).code, 'act9d0_01');
+
+        // A table's empty code and name are no heading either.
+        await _pumpLevelRoute(tester, service, size: size, code: '', title: '');
+        expect(_headerTexts(tester), ['act9d0_01']);
+        expect(_player(tester).code, 'act9d0_01');
+
+        // An empty code leaves the name alone, as the heading.
+        await _pumpLevelRoute(
+          tester,
+          service,
+          size: size,
+          code: ' ',
+          title: 'Operation Name',
+        );
+        expect(_headerTexts(tester), ['Operation Name']);
+        expect(_player(tester).code, 'Operation Name');
+
+        // Next to a code an empty name is left out.
+        await _pumpLevelRoute(
+          tester,
+          service,
+          size: size,
+          code: 'GT-1',
+          title: '',
+        );
+        expect(_headerTexts(tester), ['GT-1']);
+        expect(_player(tester).code, 'GT-1');
+
+        // Both: the code, then the name.
+        await _pumpLevelRoute(
+          tester,
+          service,
+          size: size,
+          code: 'GT-1',
+          title: 'Operation Name',
+        );
+        expect(_headerTexts(tester), ['GT-1', 'Operation Name']);
+        expect(_player(tester).code, 'GT-1');
       });
 
       testWidgets('says so when the level file does not exist', (tester) async {
@@ -532,6 +570,20 @@ bool _isPlaybackRowOverflow(FlutterErrorDetails details) {
 
 StagePlayer _player(WidgetTester tester) =>
     tester.widget<StagePlayer>(find.byType(StagePlayer));
+
+/// Every text of the page header, in order.
+List<String> _headerTexts(WidgetTester tester) {
+  final header = find.ancestor(
+    of: find.byTooltip(_i18n.t('common.back')),
+    matching: find.byType(SafeArea),
+  );
+  return [
+    for (final text in tester.widgetList<Text>(
+      find.descendant(of: header.first, matching: find.byType(Text)),
+    ))
+      text.data!,
+  ];
+}
 
 /// Every text of the info card, in order.
 List<String> _infoTexts(WidgetTester tester) {

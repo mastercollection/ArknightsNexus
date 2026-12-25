@@ -232,13 +232,14 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     final Widget content;
     switch (widget.source) {
       case LevelSource(ref: final level):
+        final code = _known(level.code);
         final title = _levelTitle(i18n, level);
         header = _Header(
           i18n: i18n,
-          code: level.code,
+          code: code,
           // Next to a code goes the level's name, if the host has one;
           // without a code the title stands alone.
-          name: level.code == null ? title : level.title,
+          name: code == null ? title : _known(level.title),
           stage: null,
           backTooltip: i18n.t('common.back'),
           variants: const [],
@@ -414,10 +415,15 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   }
 }
 
+/// [text], or null when it says nothing: the mode tables leave the code and
+/// the name of some levels empty.
+String? _known(String? text) =>
+    text == null || text.trim().isEmpty ? null : text;
+
 /// What the header and the map label call a level: its code, else its
 /// name, else the file name without `level_` (`main_01-07`).
 String _levelTitle(NexusI18n i18n, LevelRef ref) {
-  final known = ref.code ?? ref.title;
+  final known = _known(ref.code) ?? _known(ref.title);
   if (known != null) {
     return known;
   }
