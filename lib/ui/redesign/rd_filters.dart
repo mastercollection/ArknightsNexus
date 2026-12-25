@@ -32,6 +32,10 @@ class RdFacetOption<T> {
   const RdFacetOption({required this.value, required this.label, this.count});
 
   final T value;
+
+  /// A short name: [RdChip] draws it on one line and does not shorten it,
+  /// so a label wider than the panel overflows. The side column leaves a
+  /// label with a count about 250 px.
   final String label;
 
   /// Number of matches, shown after the label; an option with none is
