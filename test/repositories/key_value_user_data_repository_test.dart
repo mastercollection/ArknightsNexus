@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/core/storage/key_value_store.dart';
+import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/repositories/key_value_user_data_repository.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
@@ -43,6 +44,58 @@ void main() {
       final read = await repository.read();
       expect(read.favorites, ['char_002_amiya']);
       expect(read.itemCounts, {'30012': 5});
+    });
+
+    test('a stored document with tool state and preferences round-trips',
+        () async {
+      const data = UserData(
+        favorites: ['char_002_amiya'],
+        toolState: {
+          'recruit': {
+            'v': 1,
+            'tags': [11, 14],
+            'note': '고급 특별 채용',
+          },
+          'tool_from_a_later_build': {'v': 9},
+        },
+        prefs: UserPrefs(
+          includeUnreleased: false,
+          penguinServer: PenguinServer.jp,
+        ),
+      );
+      await repository.write(data);
+
+      final json = jsonDecode(store.values[_dataKey]!) as Map<String, Object?>;
+      expect(json['schemaVersion'], 5);
+      expect(json['toolState'], data.toolState);
+      expect(json['prefs'], {
+        'includeUnreleased': false,
+        'penguinServer': 'JP',
+      });
+
+      final read = await repository.read();
+      expect(read.favorites, ['char_002_amiya']);
+      expect(read.toolState, data.toolState);
+      expect(read.prefs, data.prefs);
+
+      await repository.write(read);
+      expect(jsonDecode(store.values[_dataKey]!), json);
+    });
+
+    test('a document with broken tool state or preferences still reads',
+        () async {
+      store.values[_dataKey] = jsonEncode({
+        'schemaVersion': 5,
+        'favorites': ['char_002_amiya'],
+        'toolState': ['recruit'],
+        'prefs': {'includeUnreleased': 'no', 'penguinServer': 7},
+      });
+
+      final data = await repository.read();
+
+      expect(data.favorites, ['char_002_amiya']);
+      expect(data.toolState, isEmpty);
+      expect(data.prefs, const UserPrefs());
     });
 
     test('reads what another tab stored in the meantime', () async {
@@ -90,6 +143,8 @@ void main() {
         service.toggleOperatorFavorite('char_002_amiya'),
         service.saveUserItemCount('30012', 7),
         service.saveUserPlanSelection(['char_002_amiya']),
+        service.writeToolState('recruit', {'v': 1}),
+        service.writePrefs(const UserPrefs(penguinServer: PenguinServer.us)),
       ]);
 
       final exported = await service.exportUserData();
@@ -102,6 +157,11 @@ void main() {
       expect(
         (await fresh.getUserPlan()).selectedOperatorIds,
         ['char_002_amiya'],
+      );
+      expect(await fresh.readToolState('recruit'), {'v': 1});
+      expect(
+        await fresh.readPrefs(),
+        const UserPrefs(penguinServer: PenguinServer.us),
       );
       final stored = await repository.read();
       expect(stored.itemCounts, {'30012': 7});

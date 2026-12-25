@@ -105,7 +105,9 @@ class UserDataService {
     final parsed = _parseUserData(trimmed);
     final normalized = _normalizeUserData(parsed);
     await _repository.backup();
-    await _repository.write(normalized);
+    await _repository.write(
+      normalized.copyWith(toolState: _toolStateWithinLimits(normalized)),
+    );
   }
 
   Future<List<String>> saveUserPlanSelection(List<String> operatorIds) =>
@@ -296,17 +298,99 @@ class UserDataService {
 
   /// The tool's stored object; null when it has none.
   Future<Map<String, Object?>?> readToolState(String toolId) =>
-      throw UnimplementedError();
+      _serialized(() async {
+        final document = (await _repository.read()).toolState[toolId];
+        // A copy: the file repository hands out the object it keeps.
+        return document == null
+            ? null
+            : jsonDecode(jsonEncode(document)) as Map<String, Object?>;
+      });
 
   /// Replaces the tool's object; null removes it.
   /// Throws [InvalidInputFailure] for a bad id, a value JSON cannot hold, or
   /// a document over the limits.
-  Future<void> writeToolState(String toolId, Map<String, Object?>? document) =>
-      throw UnimplementedError();
+  Future<void> writeToolState(
+    String toolId,
+    Map<String, Object?>? document,
+  ) async {
+    if (!UserData.isToolId(toolId)) {
+      throw const InvalidInputFailure('toolId');
+    }
+    // Checked and copied before queueing, so the caller can go on changing
+    // its map while earlier saves finish.
+    final checked = document == null ? null : _checkToolDocument(document);
+    await _serialized(() => _writeToolState(toolId, checked));
+  }
 
-  Future<UserPrefs> readPrefs() => throw UnimplementedError();
+  Future<void> _writeToolState(String toolId, _ToolDocument? document) async {
+    final data = await _repository.read();
+    if (document == null && !data.toolState.containsKey(toolId)) {
+      return;
+    }
+    final toolState = SplayTreeMap<String, Map<String, Object?>>.of(
+      data.toolState,
+    )..remove(toolId);
+    if (document != null) {
+      var total = document.bytes;
+      for (final other in toolState.values) {
+        total += _toolDocumentBytes(_encodeToolDocument(other));
+      }
+      if (total > maxAllToolStateBytes) {
+        throw const InvalidInputFailure('toolState');
+      }
+      toolState[toolId] = document.value;
+    }
+    await _repository.write(
+      data.copyWith(
+        schemaVersion: UserData.schemaVersionValue,
+        toolState: toolState,
+      ),
+    );
+  }
 
-  Future<UserPrefs> writePrefs(UserPrefs prefs) => throw UnimplementedError();
+  Future<UserPrefs> readPrefs() =>
+      _serialized(() async => (await _repository.read()).prefs);
+
+  Future<UserPrefs> writePrefs(UserPrefs prefs) => _serialized(() async {
+        final data = await _repository.read();
+        await _repository.write(
+          data.copyWith(
+            schemaVersion: UserData.schemaVersionValue,
+            prefs: prefs,
+          ),
+        );
+        return prefs;
+      });
+
+  _ToolDocument _checkToolDocument(Map<String, Object?> document) {
+    final _ToolDocument checked;
+    try {
+      checked = _ToolDocument.of(document);
+    } on JsonUnsupportedObjectError {
+      throw const InvalidInputFailure('toolState');
+    }
+    if (checked.bytes > maxToolStateBytes) {
+      throw const InvalidInputFailure('toolState');
+    }
+    return checked;
+  }
+
+  /// The tool documents of an imported file that fit the limits, by id. One
+  /// that is too large, or that no longer fits beside the ones before it, is
+  /// left out so the rest of the file still loads.
+  Map<String, Map<String, Object?>> _toolStateWithinLimits(UserData data) {
+    final kept = <String, Map<String, Object?>>{};
+    var total = 0;
+    for (final entry in data.toolState.entries) {
+      final bytes = _toolDocumentBytes(_encodeToolDocument(entry.value));
+      if (bytes > maxToolStateBytes || total + bytes > maxAllToolStateBytes) {
+        continue;
+      }
+      total += bytes;
+      kept[entry.key] = entry.value;
+    }
+    return kept;
+  }
 
   String _validateImportContent(String content) {
     final trimmed = content.trim();
@@ -321,6 +405,11 @@ class UserDataService {
     final parsed = jsonDecode(content);
     if (parsed is! Map) {
       throw const InvalidInputFailure('content');
+    }
+    // A newer build's file may hold things this one would drop or misread.
+    final schemaVersion = parsed['schemaVersion'];
+    if (schemaVersion is num && schemaVersion > UserData.schemaVersionValue) {
+      throw const InvalidInputFailure('schemaVersion');
     }
     return UserData.fromJson(Map<String, Object?>.from(parsed));
   }
@@ -339,7 +428,7 @@ class UserDataService {
       operatorPlans: plansByOperatorId.values.toList(),
       itemCounts: _sanitizeItemCounts(data.itemCounts),
       account: data.account,
-      toolState: data.toolState,
+      toolState: SplayTreeMap.of(data.toolState),
       prefs: data.prefs,
     );
   }
@@ -422,6 +511,31 @@ class UserDataService {
     return normalized;
   }
 }
+
+/// A tool's document as it is stored: plain JSON values that share nothing
+/// with the map it was made from, and the size the limits count.
+class _ToolDocument {
+  const _ToolDocument(this.value, this.bytes);
+
+  /// Throws [JsonUnsupportedObjectError] when [document] holds something
+  /// JSON cannot (a key that is not a string, NaN, an object).
+  factory _ToolDocument.of(Map<String, Object?> document) {
+    final text = _encodeToolDocument(document);
+    return _ToolDocument(
+      jsonDecode(text) as Map<String, Object?>,
+      _toolDocumentBytes(text),
+    );
+  }
+
+  final Map<String, Object?> value;
+  final int bytes;
+}
+
+/// Indented like the file; the size limits are measured on this form.
+String _encodeToolDocument(Map<String, Object?> document) =>
+    const JsonEncoder.withIndent('  ').convert(document);
+
+int _toolDocumentBytes(String encoded) => utf8.encode(encoded).length;
 
 class AccountApplyResult {
   const AccountApplyResult({

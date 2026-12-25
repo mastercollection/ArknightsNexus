@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/domain/account_profile.dart';
+import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/repositories/json_user_data_repository.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
@@ -227,10 +229,506 @@ void main() {
         throwsA(isA<InvalidInputFailure>()),
       );
       await expectLater(
-        service
-            .importUserData('x' * (UserDataService.maxUserDataImportBytes + 1)),
+        service.importUserData(
+          'x' * (UserDataService.maxUserDataImportBytes + 1),
+        ),
         throwsA(isA<InvalidInputFailure>()),
       );
+    });
+
+    test('the import limit is 2 MiB', () async {
+      expect(UserDataService.maxUserDataImportBytes, 2 * 1024 * 1024);
+
+      // Valid JSON on both sides of the limit, so only the size decides.
+      String content(int bytes) {
+        const head = '{"favorites":["';
+        const tail = '"]}';
+        return '$head${'a' * (bytes - head.length - tail.length)}$tail';
+      }
+
+      await service.importUserData(content(2 * 1024 * 1024));
+      expect((await service.getFavorites()).single.length, greaterThan(2e6));
+      await expectLater(
+        service.importUserData(content(2 * 1024 * 1024 + 1)),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+    });
+
+    test('an import with a large account profile succeeds', () async {
+      final profile = AccountProfile(
+        region: 'kr',
+        uid: '1234',
+        nickName: 'Doctor',
+        nickNumber: '0001',
+        level: 120,
+        syncedAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+        operators: [
+          for (var i = 0; i < 9000; i++)
+            AccountOperator(
+              operatorId: 'char_${i}_operator',
+              elite: 2,
+              level: 90,
+              potential: 5,
+              skillLevels: const [10, 10, 10],
+              modules: {
+                'uniequip_002_operator_$i': 3,
+                'uniequip_003_operator_$i': 3,
+              },
+            ),
+        ],
+      );
+      final content = jsonEncode(const UserData().copyWith(account: profile));
+      final megabytes = utf8.encode(content).length / (1024 * 1024);
+      expect(megabytes, inInclusiveRange(1.4, 1.6));
+
+      await service.importUserData(content);
+
+      final account = await service.getAccount();
+      expect(account!.operators, hasLength(9000));
+      expect(account.operator('char_8999_operator')!.modules, {
+        'uniequip_002_operator_8999': 3,
+        'uniequip_003_operator_8999': 3,
+      });
+    });
+
+    test('every other save keeps tool state and preferences', () async {
+      const toolState = {
+        'recruit': {
+          'v': 1,
+          'tags': [11, 14],
+        },
+        'tool_from_a_later_build': {'v': 9},
+      };
+      const prefs = UserPrefs(
+        includeUnreleased: false,
+        penguinServer: PenguinServer.jp,
+      );
+      await repository.write(
+        const UserData(toolState: toolState, prefs: prefs),
+      );
+
+      Future<void> expectKept(String after) async {
+        final stored = await repository.read();
+        expect(stored.toolState, toolState, reason: after);
+        expect(stored.prefs, prefs, reason: after);
+        expect(stored.schemaVersion, 5, reason: after);
+      }
+
+      await service.toggleOperatorFavorite('char_002_amiya');
+      await expectKept('toggleOperatorFavorite');
+      await service.saveUserPlanOperator(_plan('char_002_amiya'));
+      await expectKept('saveUserPlanOperator');
+      await service.saveUserPlanOperator(_plan('char_003_kalts'));
+      await service.saveUserPlanSelection(['char_002_amiya']);
+      await expectKept('saveUserPlanSelection');
+      await service.saveUserItemCount('30012', 4);
+      await expectKept('saveUserItemCount');
+      await service.importUserItemCounts(jsonEncode({'32001': 2}));
+      await expectKept('importUserItemCounts');
+      await service.saveAccount(
+        AccountProfile(
+          region: 'kr',
+          uid: '1234',
+          nickName: 'Doctor',
+          nickNumber: '0001',
+          level: 120,
+          syncedAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+          operators: const [
+            AccountOperator(operatorId: 'char_002_amiya', elite: 2, level: 80),
+          ],
+        ),
+        {'30012': 9},
+      );
+      await expectKept('saveAccount');
+      await service.clearAccount();
+      await expectKept('clearAccount');
+      await service.removeUserPlanOperator('char_002_amiya');
+      await expectKept('removeUserPlanOperator');
+
+      // The saves themselves happened.
+      final stored = await repository.read();
+      expect(stored.favorites, ['char_002_amiya']);
+      expect(stored.operatorPlans, isEmpty);
+      expect(stored.itemCounts, {'30012': 9});
+      expect(stored.account, isNull);
+    });
+
+    test('writes, reads and removes a tool document', () async {
+      expect(await service.readToolState('recruit'), isNull);
+
+      await service.writeToolState('recruit', {
+        'v': 1,
+        'tags': [11, 14],
+        'note': '고급 특별 채용',
+        'nested': {'on': true, 'ratio': 0.5, 'none': null},
+      });
+      await service.writeToolState('farm', {'v': 1});
+
+      expect(await service.readToolState('recruit'), {
+        'v': 1,
+        'tags': [11, 14],
+        'note': '고급 특별 채용',
+        'nested': {'on': true, 'ratio': 0.5, 'none': null},
+      });
+      expect(await service.readToolState('farm'), {'v': 1});
+      expect(await service.readToolState('events'), isNull);
+
+      // A new document replaces the old one whole.
+      await service.writeToolState('recruit', {'v': 2});
+      expect(await service.readToolState('recruit'), {'v': 2});
+
+      // An empty document is still a document.
+      await service.writeToolState('farm', {});
+      expect(await service.readToolState('farm'), <String, Object?>{});
+
+      await service.writeToolState('recruit', null);
+      await service.writeToolState('events', null);
+      expect(await service.readToolState('recruit'), isNull);
+      expect((await repository.read()).toolState.keys, ['farm']);
+
+      // It is in the file, not only in the repository's memory.
+      final reopened = UserDataService(
+        JsonUserDataRepository(FakeAppDirectories(tempRoot)),
+      );
+      expect(await reopened.readToolState('farm'), <String, Object?>{});
+      expect(await reopened.readToolState('recruit'), isNull);
+    });
+
+    test('a caller cannot change stored tool state', () async {
+      final tags = [11, 14];
+      final document = <String, Object?>{'v': 1, 'tags': tags};
+      final write = service.writeToolState('recruit', document);
+      // Changed while the save is still queued.
+      tags.add(28);
+      document['v'] = 2;
+      await write;
+
+      final read = await service.readToolState('recruit');
+      expect(read, {
+        'v': 1,
+        'tags': [11, 14],
+      });
+
+      (read!['tags']! as List).add(99);
+      read['v'] = 3;
+      expect(await service.readToolState('recruit'), {
+        'v': 1,
+        'tags': [11, 14],
+      });
+    });
+
+    test('rejects a bad tool id', () async {
+      for (final id in ['', 'Recruit', '2tool', 'my-tool', ' recruit']) {
+        await expectLater(
+          service.writeToolState(id, {'v': 1}),
+          throwsA(isA<InvalidInputFailure>()),
+          reason: id,
+        );
+        await expectLater(
+          service.writeToolState(id, null),
+          throwsA(isA<InvalidInputFailure>()),
+          reason: id,
+        );
+        expect(await service.readToolState(id), isNull, reason: id);
+      }
+      expect((await repository.read()).toolState, isEmpty);
+    });
+
+    test('rejects a document JSON cannot hold', () async {
+      final cyclic = <String, Object?>{'v': 1};
+      cyclic['self'] = cyclic;
+      final documents = <String, Map<String, Object?>>{
+        'a key that is not a string': {
+          'byId': {1: 'one'},
+        },
+        'NaN': {'ratio': double.nan},
+        'infinity': {'ratio': double.infinity},
+        'an object': {'at': DateTime(2026)},
+        'a set': {
+          'tags': {1, 2},
+        },
+        'a cycle': cyclic,
+      };
+      await service.writeToolState('recruit', {'v': 1});
+
+      for (final entry in documents.entries) {
+        await expectLater(
+          service.writeToolState('recruit', entry.value),
+          throwsA(isA<InvalidInputFailure>()),
+          reason: entry.key,
+        );
+      }
+      expect(await service.readToolState('recruit'), {'v': 1});
+    });
+
+    test('a tool document may take 32 KiB and no more', () async {
+      expect(UserDataService.maxToolStateBytes, 32 * 1024);
+
+      await service.writeToolState('recruit', _documentOfBytes(32 * 1024));
+      await expectLater(
+        service.writeToolState('farm', _documentOfBytes(32 * 1024 + 1)),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+      // Bytes, not characters: 12,000 Hangul syllables are 36,000 bytes.
+      await expectLater(
+        service.writeToolState('farm', {'note': '가' * 12000}),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+      // The refused document did not replace the stored one either.
+      await expectLater(
+        service.writeToolState('recruit', _documentOfBytes(32 * 1024 + 1)),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+
+      final stored = (await repository.read()).toolState;
+      expect(stored.keys, ['recruit']);
+      expect(_bytes(stored['recruit']!), 32 * 1024);
+    });
+
+    test('all tool documents together may take 256 KiB and no more', () async {
+      expect(UserDataService.maxAllToolStateBytes, 256 * 1024);
+
+      for (var i = 0; i < 8; i++) {
+        await service.writeToolState('tool_$i', _documentOfBytes(32 * 1024));
+      }
+      await expectLater(
+        service.writeToolState('tool_8', <String, Object?>{}),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+      expect(await service.readToolState('tool_8'), isNull);
+
+      // A tool's own previous document does not count against its new one.
+      await service.writeToolState('tool_0', _documentOfBytes(32 * 1024));
+      await service.writeToolState('tool_0', _documentOfBytes(1024));
+      await service.writeToolState('tool_8', _documentOfBytes(31 * 1024));
+      await expectLater(
+        service.writeToolState('tool_9', <String, Object?>{}),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+
+      // Removing always works and makes room.
+      await service.writeToolState('tool_1', null);
+      await service.writeToolState('tool_9', {'v': 1});
+      expect(await service.readToolState('tool_9'), {'v': 1});
+    });
+
+    test('reads and writes the preferences', () async {
+      expect(await service.readPrefs(), const UserPrefs());
+
+      const prefs = UserPrefs(
+        includeUnreleased: false,
+        penguinServer: PenguinServer.us,
+      );
+      await service.toggleOperatorFavorite('char_002_amiya');
+      await service.writeToolState('recruit', {'v': 1});
+      expect(await service.writePrefs(prefs), prefs);
+
+      expect(await service.readPrefs(), prefs);
+      final stored = await repository.read();
+      expect(stored.favorites, ['char_002_amiya']);
+      expect(stored.toolState, {
+        'recruit': {'v': 1},
+      });
+
+      final reopened = UserDataService(
+        JsonUserDataRepository(FakeAppDirectories(tempRoot)),
+      );
+      expect(await reopened.readPrefs(), prefs);
+
+      expect(await service.writePrefs(const UserPrefs()), const UserPrefs());
+      expect(await service.readPrefs(), const UserPrefs());
+    });
+
+    test('an import from a newer schema is rejected and changes nothing',
+        () async {
+      await service.toggleOperatorFavorite('char_002_amiya');
+      await service.writeToolState('recruit', {'v': 1});
+      await service.writePrefs(const UserPrefs(includeUnreleased: false));
+
+      for (final schemaVersion in [6, 99, 5.5]) {
+        await expectLater(
+          service.importUserData(
+            jsonEncode({
+              'schemaVersion': schemaVersion,
+              'favorites': ['char_003_kalts'],
+              'toolState': {
+                'farm': {'v': 1},
+              },
+              'prefs': {'includeUnreleased': true},
+            }),
+          ),
+          throwsA(isA<InvalidInputFailure>()),
+          reason: '$schemaVersion',
+        );
+      }
+
+      final stored = await repository.read();
+      expect(stored.favorites, ['char_002_amiya']);
+      expect(stored.toolState, {
+        'recruit': {'v': 1},
+      });
+      expect(stored.prefs, const UserPrefs(includeUnreleased: false));
+      final backup = File.fromUri(
+        tempRoot.uri.resolve('user-data/user/user_data.json.bak'),
+      );
+      expect(await backup.exists(), isFalse);
+    });
+
+    test('export then import keeps tool state and preferences', () async {
+      const prefs = UserPrefs(
+        includeUnreleased: false,
+        penguinServer: PenguinServer.kr,
+      );
+      await service.writeToolState('recruit', {
+        'v': 1,
+        'tags': [11, 14],
+      });
+      await service.writeToolState('farm', {
+        'v': 1,
+        'pinned': {'30012': true},
+      });
+      await service.writePrefs(prefs);
+
+      final exported = await service.exportUserData();
+      final exportedJson = jsonDecode(exported) as Map<String, Object?>;
+      expect(exportedJson['schemaVersion'], 5);
+      expect((exportedJson['toolState']! as Map).keys, ['farm', 'recruit']);
+      expect(exportedJson['prefs'], {
+        'includeUnreleased': false,
+        'penguinServer': 'KR',
+      });
+
+      final otherRoot =
+          await Directory.systemTemp.createTemp('nexus-user-service-test-');
+      addTearDown(() => otherRoot.delete(recursive: true));
+      final other = UserDataService(
+        JsonUserDataRepository(FakeAppDirectories(otherRoot)),
+      );
+      await other.writeToolState('events', {'v': 1});
+      await other.importUserData(exported);
+
+      expect(await other.readToolState('recruit'), {
+        'v': 1,
+        'tags': [11, 14],
+      });
+      expect(await other.readToolState('farm'), {
+        'v': 1,
+        'pinned': {'30012': true},
+      });
+      // Import replaces: what only the device had is gone.
+      expect(await other.readToolState('events'), isNull);
+      expect(await other.readPrefs(), prefs);
+      expect(await other.exportUserData(), exported);
+    });
+
+    test(
+        'an older file replaces tool state and preferences with the '
+        'defaults', () async {
+      await service.writeToolState('recruit', {'v': 1});
+      await service.writePrefs(
+        const UserPrefs(
+          includeUnreleased: false,
+          penguinServer: PenguinServer.jp,
+        ),
+      );
+
+      // What the desktop app exported: schema 3, no account either.
+      await service.importUserData(
+        jsonEncode({
+          'schemaVersion': 3,
+          'favorites': ['char_002_amiya'],
+          'selectedOperatorIds': <String>[],
+          'operatorPlans': <Object>[],
+          'itemCounts': {'4001': 1200},
+        }),
+      );
+
+      final stored = await repository.read();
+      expect(stored.schemaVersion, 5);
+      expect(stored.favorites, ['char_002_amiya']);
+      expect(stored.itemCounts, {'4001': 1200});
+      expect(stored.toolState, isEmpty);
+      expect(stored.prefs, const UserPrefs());
+      expect(await service.readToolState('recruit'), isNull);
+
+      // Schema 4 added the account and nothing of schema 5.
+      await service.writePrefs(const UserPrefs(includeUnreleased: false));
+      await service.importUserData(
+        jsonEncode({
+          'schemaVersion': 4,
+          'favorites': <String>[],
+          'account': {'region': 'kr', 'uid': '1234', 'level': 120},
+        }),
+      );
+      expect((await service.getAccount())!.uid, '1234');
+      expect(await service.readPrefs(), const UserPrefs());
+    });
+
+    test('an import tolerates malformed tool state and preferences', () async {
+      await service.importUserData(
+        jsonEncode({
+          'schemaVersion': 5,
+          'favorites': ['char_002_amiya'],
+          'toolState': {
+            'recruit': {'v': 1},
+            'Bad Id': {'v': 1},
+            'farm': 'not an object',
+          },
+          'prefs': {'includeUnreleased': 'no', 'penguinServer': 'jp'},
+        }),
+      );
+
+      final stored = await repository.read();
+      expect(stored.favorites, ['char_002_amiya']);
+      expect(stored.toolState, {
+        'recruit': {'v': 1},
+      });
+      expect(stored.prefs, const UserPrefs(penguinServer: PenguinServer.jp));
+    });
+
+    test('an import drops only the tool documents that break a limit',
+        () async {
+      await service.importUserData(
+        jsonEncode({
+          'schemaVersion': 5,
+          'favorites': ['char_002_amiya'],
+          'toolState': {
+            'small': {'v': 1},
+            'huge': _documentOfBytes(32 * 1024 + 1),
+            'exact': _documentOfBytes(32 * 1024),
+          },
+        }),
+      );
+
+      var stored = await repository.read();
+      expect(stored.favorites, ['char_002_amiya']);
+      expect(stored.toolState.keys, ['exact', 'small']);
+
+      // Nine full documents and a small one: the first eight by id fit, the
+      // ninth does not, and the small one after it still does.
+      await service.importUserData(
+        jsonEncode({
+          'schemaVersion': 5,
+          'toolState': {
+            'tool_z': {'v': 1},
+            for (var i = 8; i >= 0; i--)
+              'tool_$i': _documentOfBytes(32 * 1024 - 16),
+          },
+        }),
+      );
+
+      stored = await repository.read();
+      expect(stored.toolState.keys, [
+        for (var i = 0; i < 8; i++) 'tool_$i',
+        'tool_z',
+      ]);
+      var total = 0;
+      for (final document in stored.toolState.values) {
+        total += _bytes(document);
+      }
+      expect(total, lessThanOrEqualTo(256 * 1024));
+      // What was kept can be saved again.
+      await service.writeToolState('tool_z', {'v': 2});
     });
   });
 
@@ -253,6 +751,51 @@ void main() {
       expect(stored.selectedOperatorIds, ['char_003_kalts', 'char_017_huang']);
       expect(stored.operatorPlans.single.operatorId, 'char_003_kalts');
       expect(repository.maxConcurrentWrites, 1);
+    });
+
+    test('overlapping tool state saves for two tools keep both', () async {
+      final repository = _SlowMemoryRepository();
+      final service = UserDataService(repository);
+
+      await Future.wait<Object?>([
+        service.writeToolState('recruit', {'v': 1}),
+        service.writeToolState('farm', {'v': 1}),
+        service.toggleOperatorFavorite('char_002_amiya'),
+        service.writePrefs(const UserPrefs(includeUnreleased: false)),
+        service.writeToolState('recruit', {'v': 2}),
+        service.saveUserItemCount('30012', 4),
+        service.writeToolState('events', {'v': 1}),
+        service.writeToolState('events', null),
+      ]);
+
+      final stored = repository.data;
+      expect(stored.toolState, {
+        'farm': {'v': 1},
+        'recruit': {'v': 2},
+      });
+      expect(stored.prefs, const UserPrefs(includeUnreleased: false));
+      expect(stored.favorites, ['char_002_amiya']);
+      expect(stored.itemCounts, {'30012': 4});
+      expect(repository.maxConcurrentWrites, 1);
+    });
+
+    test('a refused tool document does not block later saves', () async {
+      final repository = _SlowMemoryRepository();
+      final service = UserDataService(repository);
+
+      final refused = service.writeToolState('Recruit', {'v': 1});
+      final tooLarge = service.writeToolState(
+        'recruit',
+        _documentOfBytes(UserDataService.maxToolStateBytes + 1),
+      );
+      final next = service.writeToolState('farm', {'v': 1});
+
+      await expectLater(refused, throwsA(isA<InvalidInputFailure>()));
+      await expectLater(tooLarge, throwsA(isA<InvalidInputFailure>()));
+      await next;
+      expect(repository.data.toolState, {
+        'farm': {'v': 1},
+      });
     });
 
     test('a failed save does not block later ones', () async {
@@ -303,6 +846,21 @@ class _SlowMemoryRepository implements UserDataRepository {
 
   @override
   Future<void> backup() async {}
+}
+
+/// The size the tool state limits count for [document].
+int _bytes(Map<String, Object?> document) {
+  return utf8
+      .encode(const JsonEncoder.withIndent('  ').convert(document))
+      .length;
+}
+
+/// A tool document that counts exactly [bytes].
+Map<String, Object?> _documentOfBytes(int bytes) {
+  final empty = _bytes({'v': 1, 'pad': ''});
+  final document = {'v': 1, 'pad': 'x' * (bytes - empty)};
+  assert(_bytes(document) == bytes);
+  return document;
 }
 
 const _rawPlanWithMissingSkillLevels = UserPlanOperator(
