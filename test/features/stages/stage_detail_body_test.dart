@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -79,6 +80,7 @@ void main() {
       () => service.levelDetail(RegionCode.kr, LevelRef(levelId: levelId)),
     );
     service.levelCalls.clear();
+    service.levelRegions.clear();
     return detail!;
   }
 
@@ -432,6 +434,112 @@ void main() {
     );
   });
 
+  group('a level that answers after the page moved on is dropped:', () {
+    // What the level left behind answers with, given its battle.
+    final answers = <String, Object Function(StageDetail first)>{
+      'its battle': (first) => first,
+      'its missing file': (_) => const MissingLevelFailure('gone'),
+      'its failure': (_) => const NetworkFailure('level server down'),
+    };
+    for (final MapEntry(key: label, value: answer) in answers.entries) {
+      for (final staleFirst in [true, false]) {
+        final order = staleFirst ? 'before' : 'after';
+        testWidgets('$label, $order the level on screen', (tester) async {
+          final first = await warmUp(tester, _levelId);
+          final second = await warmUp(tester, _otherLevelId);
+          final gated = _GatedStageService(cache, http);
+
+          await _pumpBody(
+            tester,
+            gated,
+            const LevelSource(LevelRef(levelId: _levelId, code: 'GT-1')),
+            settle: false,
+          );
+          await _pumpBody(
+            tester,
+            gated,
+            const LevelSource(LevelRef(levelId: _otherLevelId, code: 'GT-2')),
+            settle: false,
+          );
+          expect(gated.pending.keys, [
+            const LevelRef(levelId: _levelId).key,
+            const LevelRef(levelId: _otherLevelId).key,
+          ]);
+          final [left, shown] = gated.pending.values.toList();
+
+          Future<void> answerLeft() async {
+            final result = answer(first);
+            if (result is StageDetail) {
+              left.complete(result);
+            } else {
+              left.completeError(result);
+            }
+            await tester.pump();
+          }
+
+          if (staleFirst) {
+            // The page keeps waiting for its own level.
+            await answerLeft();
+            expect(find.byType(CircularProgressIndicator), findsOneWidget);
+            expect(find.byType(StagePlayer), findsNothing);
+            expect(find.text(_i18n.t('stages.noLevel')), findsNothing);
+            expect(find.text(_i18n.t('stages.levelFailed')), findsNothing);
+          }
+          shown.complete(second);
+          await tester.pumpAndSettle();
+          expect(identical(_player(tester).detail, second), isTrue);
+          if (!staleFirst) {
+            await answerLeft();
+            await tester.pumpAndSettle();
+          }
+
+          expect(find.text('GT-2'), findsOneWidget);
+          expect(identical(_player(tester).detail, second), isTrue);
+          expect(find.text(_i18n.t('stages.noLevel')), findsNothing);
+          expect(find.text(_i18n.t('stages.levelFailed')), findsNothing);
+        });
+      }
+    }
+  });
+
+  testWidgets('a level is read again for another region and for new data',
+      (tester) async {
+    final detail = await warmUp(tester, _levelId);
+    await _pumpBody(
+      tester,
+      service,
+      const LevelSource(LevelRef(levelId: _levelId, code: 'GT-1')),
+    );
+    expect(service.levelRegions, [RegionCode.kr]);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(StageDetailBody)),
+    );
+
+    // The test's cache has no data of the other region.
+    container.read(regionProvider.notifier).state = RegionCode.en;
+    await tester.pumpAndSettle();
+    expect(service.levelRegions, [RegionCode.kr, RegionCode.en]);
+    expect(find.byType(StagePlayer), findsNothing);
+    expect(
+      find.text(const NexusI18n(RegionCode.en).t('stages.levelFailed')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('No data for en'), findsOneWidget);
+
+    container.read(regionProvider.notifier).state = RegionCode.kr;
+    await tester.pumpAndSettle();
+    expect(service.levelRegions, [RegionCode.kr, RegionCode.en, RegionCode.kr]);
+    expect(identical(_player(tester).detail, detail), isTrue);
+
+    // A sync or an import brought new data.
+    container.read(dataRevisionProvider.notifier).state++;
+    await tester.pumpAndSettle();
+    expect(service.levelRegions, hasLength(4));
+    expect(service.levelRegions.last, RegionCode.kr);
+    expect(identical(_player(tester).detail, detail), isTrue);
+    expect(service.listCalls, 0);
+  });
+
   testWidgets('a stage shows its variants only to a host that takes them',
       (tester) async {
     http.registerText(uriOf('Obt/Main/level_main_01-07'), levelText);
@@ -540,12 +648,14 @@ Future<_Host> _pumpLevelRoute(
 }
 
 /// Pumps the body alone, keeping its state between calls, so a second call
-/// is the host rebuilding with another source.
+/// is the host rebuilding with another source. Without [settle] it pumps
+/// one frame: a page that is still loading never settles.
 Future<void> _pumpBody(
   WidgetTester tester,
   StageService service,
   StageViewSource source, {
   ValueChanged<String>? onVariant,
+  bool settle = true,
 }) async {
   tester.view.physicalSize = _desktop;
   tester.view.devicePixelRatio = 1;
@@ -564,7 +674,11 @@ Future<void> _pumpBody(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
 }
 
 Widget _scope(StageService service, {required Widget child, Key? key}) {
@@ -665,6 +779,7 @@ class _CountingStageService extends CachedStageService {
   _CountingStageService(super.cache, super.httpClient);
 
   final levelCalls = <LevelRef>[];
+  final levelRegions = <RegionCode>[];
   int listCalls = 0;
 
   @override
@@ -676,8 +791,22 @@ class _CountingStageService extends CachedStageService {
   @override
   Future<StageDetail> levelDetail(RegionCode region, LevelRef ref) {
     levelCalls.add(ref);
+    levelRegions.add(region);
     return super.levelDetail(region, ref);
   }
+}
+
+/// Answers a level only when the test says so, to decide the order in
+/// which two levels arrive.
+class _GatedStageService extends CachedStageService {
+  _GatedStageService(super.cache, super.httpClient);
+
+  /// One answer per level asked for, by [LevelRef.key], in asking order.
+  final pending = <String, Completer<StageDetail>>{};
+
+  @override
+  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref) =>
+      pending.putIfAbsent(ref.key, Completer<StageDetail>.new).future;
 }
 
 class _FakeOperatorService implements OperatorService {
