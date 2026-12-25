@@ -281,28 +281,51 @@ class FakePackSite {
     Map<String, String> sourceVersions = const {},
     PackEnvelope Function(PackEnvelope envelope)? envelope,
   }) {
-    final files = <String, PublishedFile>{};
-    for (final MapEntry(key: shard, value: data) in shards.entries) {
-      var content = PackEnvelope(
-        pack: spec.id,
-        shard: shard,
-        formatVersion: spec.formatVersion,
-        buildRevision: spec.buildRevision,
-        region: region,
-        versionControl: versionControl,
-        sourceVersions: sourceVersions,
-        data: spec.encode(data),
-      );
-      if (envelope != null) {
-        content = envelope(content);
-      }
-      final bytes = utf8.encode(jsonEncode(content.toJson()));
+    return publishBytes(
+      region,
+      spec,
+      {
+        for (final MapEntry(key: shard, value: data) in shards.entries)
+          shard: utf8.encode(
+            jsonEncode(
+              (envelope ?? (e) => e)(
+                PackEnvelope(
+                  pack: spec.id,
+                  shard: shard,
+                  formatVersion: spec.formatVersion,
+                  buildRevision: spec.buildRevision,
+                  region: region,
+                  versionControl: versionControl,
+                  sourceVersions: sourceVersions,
+                  data: spec.encode(data),
+                ),
+              ).toJson(),
+            ),
+          ),
+      },
+      versionControl: versionControl,
+      sourceVersions: sourceVersions,
+    );
+  }
+
+  /// Publishes [files] (shard name to file content) as they are, listed
+  /// with their real size and SHA-256: for files that are not what a
+  /// generator would write.
+  PublishedPack publishBytes(
+    RegionCode region,
+    PackSpec<Object?> spec,
+    Map<String, List<int>> files, {
+    String versionControl = '1.0.0',
+    Map<String, String> sourceVersions = const {},
+  }) {
+    final published = <String, PublishedFile>{};
+    for (final MapEntry(key: shard, value: bytes) in files.entries) {
       final file = PublishedFile(
         path: PublishedData.packPath(region, spec.id, shard),
         sha256: crypto.sha256.convert(bytes).toString(),
         bytes: bytes.length,
       );
-      files[shard] = file;
+      published[shard] = file;
       http.registerBytes(PublishedData.packFileUri(base, file), bytes);
     }
     final pack = PublishedPack(
@@ -310,7 +333,7 @@ class FakePackSite {
       buildRevision: spec.buildRevision,
       versionControl: versionControl,
       sourceVersions: sourceVersions,
-      files: files,
+      files: published,
     );
     (_packs[region] ??= {})[spec.id] = pack;
     _deployManifest();

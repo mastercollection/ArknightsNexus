@@ -11,6 +11,7 @@ import 'package:arknight_nexus/services/published_manifest_source.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_pack_service.dart';
 import '../support/noop_app_logger.dart';
 import '../support/pack_fixtures.dart';
 
@@ -481,6 +482,20 @@ void main() {
       }
     });
 
+    test('invalid: the file is no envelope', () async {
+      for (final content in ['not json', '[]', '{}', '{"pack": "test_pack"}']) {
+        site.publishBytes(_kr, spec, {'': utf8.encode(content)});
+        restart();
+
+        await expectLater(
+          service.load(_kr, spec),
+          unavailable(PackUnavailableReason.invalid),
+          reason: content,
+        );
+        expect(await store.read(_blobKey), isNull);
+      }
+    });
+
     test('invalid: the data does not decode', () async {
       site.publish(
         _kr,
@@ -655,6 +670,62 @@ void main() {
       site.client.offline = true;
 
       expect(await service.load(_kr, spec), same(first));
+    });
+  });
+
+  group('FakePackService', () {
+    late FakePackService fake;
+
+    setUp(() => fake = FakePackService());
+
+    test('serves what was put, typed', () async {
+      fake
+        ..put(_kr, spec, {'a': 1})
+        ..put(_kr, spec, {'b': 2}, shard: 'b');
+      final List<PackSpec<Object?>> registry = [spec];
+
+      final Map<String, int> data = await fake.load(_kr, spec);
+
+      expect(data, {'a': 1});
+      expect(await fake.load(_kr, registry.single, shard: 'b'), {'b': 2});
+      expect(await fake.shards(_kr, spec), ['', 'b']);
+      expect(fake.loads, ['kr|test_pack|', 'kr|test_pack|b']);
+    });
+
+    test('takes its data keyed by region, pack and shard', () async {
+      fake = FakePackService({
+        'kr|test_pack|': {'a': 1},
+      });
+
+      expect(await fake.load(_kr, spec), {'a': 1});
+    });
+
+    test('does not publish anything else', () async {
+      fake.put(_kr, spec, {'a': 1});
+
+      await expectLater(
+        fake.load(RegionCode.en, spec),
+        unavailable(PackUnavailableReason.notPublished),
+      );
+      await expectLater(
+        fake.load(_kr, spec, shard: 'b'),
+        unavailable(PackUnavailableReason.notPublished),
+      );
+      expect(await fake.shards(RegionCode.en, spec), isEmpty);
+    });
+
+    test('fails a pack with the given reason', () async {
+      fake
+        ..put(_kr, spec, {'a': 1})
+        ..put(RegionCode.en, spec, {'a': 1})
+        ..fail(_kr, spec.id, PackUnavailableReason.network);
+
+      await expectLater(
+        fake.load(_kr, spec),
+        unavailable(PackUnavailableReason.network),
+      );
+      expect(await fake.shards(_kr, spec), isEmpty);
+      expect(await fake.load(RegionCode.en, spec), {'a': 1});
     });
   });
 
