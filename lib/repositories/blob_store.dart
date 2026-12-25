@@ -7,9 +7,17 @@ import '../core/errors/app_failure.dart';
 /// [MemoryBlobStore]). For data that can be downloaded again: a store may
 /// lose any blob at any time.
 ///
-/// Keys match `[a-z0-9_][a-z0-9_./-]*`, contain no `..` and no empty path
-/// segment (`penguin/kr.json`); anything else throws [InvalidInputFailure].
-/// A key must not also be the folder of another key (`a` next to `a/b`).
+/// Keys match `[a-z0-9_][a-z0-9_./-]*` and contain no `..`
+/// (`penguin/kr.json`); anything else throws [InvalidInputFailure]. They
+/// become file paths on native builds, which rules out a few more: an empty
+/// path segment, a segment that ends in a dot, and a segment Windows reads as
+/// a device (`nul`, `con.json`). A key must not also be the folder of another
+/// key (`a` next to `a/b`).
+///
+/// Keys are lower case because a file system that ignores case would make
+/// one file of two keys. Lower-case an id before it goes into a key: an enum
+/// value's `name`, not an upper-case code such as `PenguinServer.value`
+/// ('CN').
 abstract interface class BlobStore {
   /// The blob, or null when there is none. Do not modify the returned list.
   Future<Uint8List?> read(String key);
@@ -23,17 +31,26 @@ abstract interface class BlobStore {
 
 final _blobKeyPattern = RegExp(r'^[a-z0-9_][a-z0-9_./-]*$');
 
+/// The names Windows keeps for devices, whatever extension follows.
+final _deviceName = RegExp(r'^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)');
+
 /// Throws [InvalidInputFailure] unless [key] is a valid [BlobStore] key.
 ///
 /// Keys become file paths on native builds, so nothing may reach outside the
-/// store's folder, and both stores accept exactly the same keys.
+/// store's folder, and both stores accept exactly the same keys: what would
+/// not name a file of its own on one platform is refused on all.
 void checkBlobKey(String key) {
   if (!_blobKeyPattern.hasMatch(key) ||
       key.contains('..') ||
-      key.split('/').any((segment) => segment.isEmpty || segment == '.')) {
+      key.split('/').any(_isNoFileName)) {
     throw InvalidInputFailure('Invalid blob key: $key');
   }
 }
+
+/// Windows drops a trailing dot, so `a.` and `a` would be one file, and
+/// opens a device instead of a file for a device name.
+bool _isNoFileName(String segment) =>
+    segment.isEmpty || segment.endsWith('.') || _deviceName.hasMatch(segment);
 
 /// A [BlobStore] that lasts as long as the app, holding at most [maxBytes]:
 /// the least recently used blobs are dropped first.

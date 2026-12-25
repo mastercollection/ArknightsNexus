@@ -15,6 +15,7 @@ const _validKeys = [
   '_x',
   '0',
   'a-b/c_d.e',
+  'console/nul_.json',
 ];
 
 const _invalidKeys = [
@@ -34,6 +35,16 @@ const _invalidKeys = [
   r'a\b',
   'a:b',
   'é',
+  // One file with 'a' and 'a/b.json' on Windows.
+  'a.',
+  'a./b',
+  'a/b.json.',
+  // Devices on Windows, with or without an extension.
+  'nul',
+  'a/con',
+  'a/aux.json',
+  'com1/a',
+  'a/lpt9.json.meta',
 ];
 
 void main() {
@@ -95,6 +106,26 @@ void main() {
         bytes[0] = 9;
 
         expect(await store.read('a'), [1, 2, 3]);
+      });
+
+      test('changes and reads of one key apply in call order', () async {
+        final results = await Future.wait<Object?>([
+          store.write('a/b.json', [1]),
+          store.read('a/b.json'),
+          store.write('a/b.json', [2]),
+          store.read('a/b.json'),
+          store.delete('a/b.json'),
+          store.read('a/b.json'),
+        ]);
+
+        expect(results, [
+          null,
+          [1],
+          null,
+          [2],
+          null,
+          null,
+        ]);
       });
 
       test('accepts lower case path-like keys', () async {
@@ -215,6 +246,50 @@ void main() {
       ]);
 
       expect(await store.read('a/b.json'), [7]);
+    });
+
+    test('a delete that overlaps a read of the same blob goes through',
+        () async {
+      // Large enough that the read still has the file open when the delete
+      // is called, which Windows refuses.
+      final blob = Uint8List(4 * 1024 * 1024);
+      for (var round = 0; round < 8; round++) {
+        await store.write('a/b.json', blob);
+
+        final read = store.read('a/b.json');
+        await store.delete('a/b.json');
+
+        expect(await read, hasLength(blob.length), reason: 'round $round');
+        expect(await store.read('a/b.json'), isNull, reason: 'round $round');
+      }
+    });
+
+    test('a write waits for a reader outside the store to let go', () async {
+      await store.write('a/b.json', [1]);
+      final reader = await blobFile('a/b.json').open();
+      final closed = Future<void>.delayed(
+        const Duration(milliseconds: 50),
+        reader.close,
+      );
+
+      await store.write('a/b.json', [2]);
+
+      await closed;
+      expect(await store.read('a/b.json'), [2]);
+    });
+
+    test('a delete waits for a reader outside the store to let go', () async {
+      await store.write('a/b.json', [1]);
+      final reader = await blobFile('a/b.json').open();
+      final closed = Future<void>.delayed(
+        const Duration(milliseconds: 50),
+        reader.close,
+      );
+
+      await store.delete('a/b.json');
+
+      await closed;
+      expect(await blobFile('a/b.json').exists(), isFalse);
     });
 
     test('a delete queued behind a write removes what it wrote', () async {

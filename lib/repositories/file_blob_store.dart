@@ -13,8 +13,9 @@ class FileBlobStore implements BlobStore {
 
   final AppDirectories _directories;
 
-  /// Last queued change per key: two renames racing onto one target fail on
-  /// Windows, so changes to the same blob run one after another.
+  /// Last queued read or change per key. What is done to one blob runs one
+  /// after another, in call order: Windows refuses to replace or delete a
+  /// file that is open, and two renames racing onto one target fail there.
   final _pending = <String, Future<void>>{};
   int _tempCounter = 0;
 
@@ -25,14 +26,17 @@ class FileBlobStore implements BlobStore {
   }
 
   @override
-  Future<Uint8List?> read(String key) async {
-    final file = await _file(key);
-    try {
-      return await file.readAsBytes();
-    } on FileSystemException {
-      // Missing or unreadable: the same to a caller that can download again.
-      return null;
-    }
+  Future<Uint8List?> read(String key) {
+    return _queued(key, () async {
+      final file = await _file(key);
+      try {
+        return await file.readAsBytes();
+      } on FileSystemException {
+        // Missing or unreadable: the same to a caller that can download
+        // again.
+        return null;
+      }
+    });
   }
 
   @override
@@ -45,7 +49,7 @@ class FileBlobStore implements BlobStore {
     return _queued(key, () async {
       final file = await _file(key);
       try {
-        await file.delete();
+        await _retried(file.delete);
       } on PathNotFoundException {
         // Already gone.
       }
@@ -62,19 +66,8 @@ class FileBlobStore implements BlobStore {
     );
     try {
       await temp.writeAsBytes(bytes, flush: true);
-      // The rename replaces an existing file on every supported platform,
-      // but fails on Windows while a reader has the target open.
-      for (var attempt = 0;; attempt++) {
-        try {
-          await temp.rename(target.path);
-          return;
-        } on FileSystemException {
-          if (attempt == 4) {
-            rethrow;
-          }
-          await Future<void>.delayed(Duration(milliseconds: 20 << attempt));
-        }
-      }
+      // The rename replaces an existing file on every supported platform.
+      await _retried(() => temp.rename(target.path));
     } finally {
       try {
         if (await temp.exists()) {
@@ -86,16 +79,38 @@ class FileBlobStore implements BlobStore {
     }
   }
 
-  /// Runs [change] after the changes to [key] queued before it. Queued
-  /// before anything is awaited, so changes apply in call order.
-  Future<void> _queued(String key, Future<void> Function() change) {
+  /// Runs [change], and again after a short wait while it fails. The queue
+  /// keeps this store's own reads out of the way, but not another store over
+  /// the same folder or a virus scanner, and Windows fails a rename or a
+  /// delete while anyone has the file open.
+  static Future<void> _retried(Future<Object?> Function() change) async {
+    for (var attempt = 0;; attempt++) {
+      try {
+        await change();
+        return;
+      } on PathNotFoundException {
+        // Nothing a wait would change.
+        rethrow;
+      } on FileSystemException {
+        if (attempt == 4) {
+          rethrow;
+        }
+        await Future<void>.delayed(Duration(milliseconds: 20 << attempt));
+      }
+    }
+  }
+
+  /// Runs [operation] after what was queued for [key] before it. Queued
+  /// before anything is awaited, so reads and changes apply in call order.
+  Future<T> _queued<T>(String key, Future<T> Function() operation) {
     try {
       checkBlobKey(key);
     } on InvalidInputFailure catch (error, stackTrace) {
       return Future.error(error, stackTrace);
     }
     final previous = _pending[key];
-    final run = previous == null ? change() : previous.then((_) => change());
+    final run =
+        previous == null ? operation() : previous.then((_) => operation());
     final settled = run.then<void>((_) {}, onError: (Object _) {});
     _pending[key] = settled;
     settled.whenComplete(() {
