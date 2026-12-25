@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -23,14 +24,14 @@ class PackageHttpClient implements NexusHttpClient {
   @override
   Future<String> getText(Uri uri) async {
     final response = await _get(uri);
-    return response.body;
+    return _text(response);
   }
 
   @override
   Future<HttpTextResponse> getTextWithRevision(Uri uri) async {
     final response = await _get(uri);
     return HttpTextResponse(
-      response.body,
+      _text(response),
       revision: response.headers['etag'] ?? response.headers['last-modified'],
     );
   }
@@ -40,6 +41,12 @@ class PackageHttpClient implements NexusHttpClient {
     final response = await _get(uri);
     return response.bodyBytes;
   }
+
+  /// Every text source is UTF-8, but not every response says so: GitHub serves
+  /// uniequip_table.json as `application/octet-stream`, which
+  /// [http.Response.body] would decode as Latin-1.
+  static String _text(http.Response response) =>
+      utf8.decode(response.bodyBytes);
 
   void close() {
     if (_ownsClient) {

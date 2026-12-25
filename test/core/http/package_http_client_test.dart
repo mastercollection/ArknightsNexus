@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
@@ -21,6 +22,31 @@ void main() {
         'hello',
       );
     });
+
+    // GitHub serves uniequip_table.json this way.
+    for (final contentType in [
+      'application/octet-stream',
+      'text/plain',
+      'text/plain; charset=utf-8',
+    ]) {
+      test('decodes text served as "$contentType" as UTF-8', () async {
+        final client = PackageHttpClient(
+          client: MockClient((request) async {
+            return http.Response.bytes(
+              utf8.encode('{"branch":"주술 메딕"}'),
+              200,
+              headers: {'content-type': contentType, 'etag': 'W/"1"'},
+            );
+          }),
+        );
+        final uri = Uri.parse('https://example.test/uniequip_table.json');
+
+        expect(await client.getText(uri), '{"branch":"주술 메딕"}');
+        final response = await client.getTextWithRevision(uri);
+        expect(response.body, '{"branch":"주술 메딕"}');
+        expect(response.revision, 'W/"1"');
+      });
+    }
 
     test('returns response bytes for successful GET requests', () async {
       final client = PackageHttpClient(
