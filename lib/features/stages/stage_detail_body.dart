@@ -83,6 +83,9 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   List<StageSummary> _stages = const [];
   StageSummary? _stage;
   StageDetail? _detail;
+
+  /// Whether the stage list is still being read; a level has none to wait
+  /// for.
   bool _isLoading = true;
   String _errorMessage = '';
   bool _missingLevel = false;
@@ -120,6 +123,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
       _levelError = '';
       _detail = null;
       if (source is LevelSource) {
+        // A stage shown before must not come back with a later source.
         _stages = const [];
         _stage = null;
       }
@@ -161,9 +165,6 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         // Nothing of the stage table is shown, so it is not read.
         unawaited(_loadLinks(token, withItems: false));
         await _loadDetail(token, () => service.levelDetail(region, level));
-        if (mounted && token == _loadToken) {
-          setState(() => _isLoading = false);
-        }
     }
   }
 
@@ -226,69 +227,63 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final compact = context.rdLayout == RdLayout.compact;
-    final source = widget.source;
-    final padding = compact
-        ? const EdgeInsets.fromLTRB(16, 16, 16, 24)
-        : const EdgeInsets.fromLTRB(32, 24, 32, 32);
 
-    if (source is LevelSource) {
-      final title = _levelTitle(i18n, source.ref);
-      final code = source.ref.code;
-      return Material(
-        color: RdColors.bg,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Header(
-              i18n: i18n,
-              code: code,
-              // Next to a code the name is the level's own; without one
-              // the title stands alone.
-              name: code == null ? title : source.ref.title,
-              stage: null,
-              backTooltip: i18n.t('common.back'),
-              variants: const [],
-              onBack: widget.onBack,
-              onVariant: null,
-            ),
-            Expanded(
-              child: ListView(
-                padding: padding,
-                children: [_body(i18n, code: title, stage: null)],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final stage = _stage;
+    final _Header header;
     final Widget content;
-    if (_errorMessage.isNotEmpty) {
-      content = RdStatePanel(
-        kind: RdStateKind.error,
-        layout: RdStateLayout.left,
-        title: i18n.t('stages.loadFailed'),
-        message: _errorMessage,
-      );
-    } else if (stage == null) {
-      content = _isLoading
-          ? const Padding(
-              padding: EdgeInsets.all(40),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          : RdStatePanel(
-              kind: RdStateKind.empty,
-              layout: RdStateLayout.left,
-              title: i18n.t('stages.empty'),
-              action: RdButton(
-                label: i18n.t('stages.backToList'),
-                variant: RdButtonVariant.primary,
-                onPressed: widget.onBack,
-              ),
-            );
-    } else {
-      content = _body(i18n, code: stage.code, stage: stage);
+    switch (widget.source) {
+      case LevelSource(ref: final level):
+        final title = _levelTitle(i18n, level);
+        header = _Header(
+          i18n: i18n,
+          code: level.code,
+          // Next to a code goes the level's name, if the host has one;
+          // without a code the title stands alone.
+          name: level.code == null ? title : level.title,
+          stage: null,
+          backTooltip: i18n.t('common.back'),
+          variants: const [],
+          onBack: widget.onBack,
+          onVariant: null,
+        );
+        content = _body(i18n, code: title, stage: null);
+      case StageSource():
+        final stage = _stage;
+        header = _Header(
+          i18n: i18n,
+          code: stage?.code,
+          name: stage?.name ?? i18n.t('stages.title'),
+          stage: stage,
+          backTooltip: i18n.t('stages.backToList'),
+          variants: stage == null ? const [] : stageVariants(stage, _stages),
+          onBack: widget.onBack,
+          onVariant: widget.onVariant,
+        );
+        if (_errorMessage.isNotEmpty) {
+          content = RdStatePanel(
+            kind: RdStateKind.error,
+            layout: RdStateLayout.left,
+            title: i18n.t('stages.loadFailed'),
+            message: _errorMessage,
+          );
+        } else if (stage == null) {
+          content = _isLoading
+              ? const Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : RdStatePanel(
+                  kind: RdStateKind.empty,
+                  layout: RdStateLayout.left,
+                  title: i18n.t('stages.empty'),
+                  action: RdButton(
+                    label: i18n.t('stages.backToList'),
+                    variant: RdButtonVariant.primary,
+                    onPressed: widget.onBack,
+                  ),
+                );
+        } else {
+          content = _body(i18n, code: stage.code, stage: stage);
+        }
     }
 
     return Material(
@@ -296,19 +291,12 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(
-            i18n: i18n,
-            code: stage?.code,
-            name: stage?.name ?? i18n.t('stages.title'),
-            stage: stage,
-            backTooltip: i18n.t('stages.backToList'),
-            variants: stage == null ? const [] : stageVariants(stage, _stages),
-            onBack: widget.onBack,
-            onVariant: widget.onVariant,
-          ),
+          header,
           Expanded(
             child: ListView(
-              padding: padding,
+              padding: compact
+                  ? const EdgeInsets.fromLTRB(16, 16, 16, 24)
+                  : const EdgeInsets.fromLTRB(32, 24, 32, 32),
               children: [content],
             ),
           ),
