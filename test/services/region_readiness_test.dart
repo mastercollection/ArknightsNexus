@@ -73,6 +73,93 @@ void main() {
     expect(sync.calls[RegionCode.kr], 2);
   });
 
+  test('reports a check that goes through after a surfaced failure, once',
+      () async {
+    final sync = _CountingSync()..fail = true;
+    final recovered = <RegionCode>[];
+    final readiness = RegionReadiness(
+      sync,
+      _SilentLogger(),
+      cache: _SnapshotCache(const {}),
+      onRecovered: recovered.add,
+    );
+
+    await expectLater(readiness.ensure(RegionCode.kr), throwsStateError);
+    await expectLater(readiness.ensure(RegionCode.kr), throwsStateError);
+    expect(recovered, isEmpty);
+
+    // Two callers share the check that goes through: one report, made
+    // before either of them gets its answer.
+    sync.fail = false;
+    final seenByCallers = <int>[];
+    await Future.wait([
+      readiness.ensure(RegionCode.kr).then((_) {
+        seenByCallers.add(recovered.length);
+      }),
+      readiness.ensure(RegionCode.kr).then((_) {
+        seenByCallers.add(recovered.length);
+      }),
+    ]);
+    expect(recovered, [RegionCode.kr]);
+    expect(seenByCallers, [1, 1]);
+
+    await readiness.ensure(RegionCode.kr);
+    expect(recovered, [RegionCode.kr]);
+    expect(sync.calls[RegionCode.kr], 3);
+  });
+
+  test('reports nothing for a first check that goes through', () async {
+    final recovered = <RegionCode>[];
+    final readiness = RegionReadiness(
+      _CountingSync(),
+      _SilentLogger(),
+      onRecovered: recovered.add,
+    );
+
+    await readiness.ensure(RegionCode.kr);
+    await readiness.ensure(RegionCode.kr);
+
+    expect(recovered, isEmpty);
+  });
+
+  test('reports nothing when a failed check serves the cache', () async {
+    final sync = _CountingSync()..fail = true;
+    final recovered = <RegionCode>[];
+    final readiness = RegionReadiness(
+      sync,
+      _SilentLogger(),
+      cache: _SnapshotCache({RegionCode.kr}),
+      onRecovered: recovered.add,
+    );
+
+    await readiness.ensure(RegionCode.kr);
+    // The failure of another region is its own.
+    await expectLater(readiness.ensure(RegionCode.en), throwsStateError);
+    await readiness.ensure(RegionCode.kr);
+
+    expect(recovered, isEmpty);
+  });
+
+  test('reports a failed check that finds the data cached after all', () async {
+    final sync = _CountingSync()..fail = true;
+    final cached = <RegionCode>{};
+    final recovered = <RegionCode>[];
+    final readiness = RegionReadiness(
+      sync,
+      _SilentLogger(),
+      cache: _SnapshotCache(cached),
+      onRecovered: recovered.add,
+    );
+    await expectLater(readiness.ensure(RegionCode.kr), throwsStateError);
+
+    // Still offline, but the data arrived meanwhile (a check that stored
+    // the snapshot and failed afterwards).
+    cached.add(RegionCode.kr);
+    await readiness.ensure(RegionCode.kr);
+
+    expect(recovered, [RegionCode.kr]);
+  });
+
   test('the stage service waits for the check before every getter', () async {
     const ref = LevelRef(levelId: 'Activities/act9d0/level_act9d0_01');
     final getters = <String, Future<Object?> Function(StageService)>{

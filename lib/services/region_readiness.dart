@@ -22,10 +22,19 @@ import 'stage_service.dart';
 /// the cache is served. Without a cache the failure is surfaced, and the
 /// next call checks again.
 ///
+/// Whoever saw a surfaced failure may have kept "no data" as its answer, and
+/// only the caller of the check that later goes through learns that the
+/// region has data now. `onRecovered` tells everyone else.
+///
 /// Concurrent callers for the same region share one in-flight check.
 class RegionReadiness {
-  RegionReadiness(this._sync, this._logger, {RegionCacheRepository? cache})
-      : _cache = cache;
+  RegionReadiness(
+    this._sync,
+    this._logger, {
+    RegionCacheRepository? cache,
+    void Function(RegionCode region)? onRecovered,
+  })  : _cache = cache,
+        _onRecovered = onRecovered;
 
   final RegionSyncService _sync;
   final AppLogger _logger;
@@ -34,8 +43,18 @@ class RegionReadiness {
   /// the cached sync status is used instead.
   final RegionCacheRepository? _cache;
 
+  /// Called once when a region's check ends with data to serve after an
+  /// earlier one had surfaced its failure, before the callers of that check
+  /// get their answer. Not called for a first check that goes through, for
+  /// a failed check that serves a cache it had from the start, nor while
+  /// checks keep failing.
+  final void Function(RegionCode region)? _onRecovered;
+
   final _checked = <RegionCode>{};
   final _inFlight = <RegionCode, Future<void>>{};
+
+  /// Regions whose last check surfaced its failure.
+  final _failed = <RegionCode>{};
 
   Future<void> ensure(RegionCode region) {
     if (_checked.contains(region)) {
@@ -46,24 +65,29 @@ class RegionReadiness {
         await _sync.ensureRegionFresh(region);
         _checked.add(region);
       } catch (error, stackTrace) {
-        if (await _hasUsableCache(region)) {
+        if (!await _hasUsableCache(region)) {
           _logger.warning(
-            'ensureRegionFresh failed for ${region.value}; '
-            'serving the cached data',
+            'ensureRegionFresh failed for ${region.value}',
             error,
             stackTrace,
           );
-          _checked.add(region);
-          return;
+          _failed.add(region);
+          rethrow;
         }
         _logger.warning(
-          'ensureRegionFresh failed for ${region.value}',
+          'ensureRegionFresh failed for ${region.value}; '
+          'serving the cached data',
           error,
           stackTrace,
         );
-        rethrow;
+        _checked.add(region);
       } finally {
         _inFlight.remove(region);
+      }
+      // The region has data to serve. If an earlier check surfaced that it
+      // had none, tell whoever kept that answer.
+      if (_failed.remove(region)) {
+        _onRecovered?.call(region);
       }
     });
   }

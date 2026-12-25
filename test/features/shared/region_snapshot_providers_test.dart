@@ -136,8 +136,9 @@ void main() {
     expect(await container.read(regionSnapshotProvider.future), isNull);
     expect(sync.ensured, [RegionCode.kr]);
 
-    // Back online, another screen's check downloads the region; nothing
-    // tells the providers.
+    // Back online, nothing checks again by itself. (This readiness has no
+    // `onRecovered`; region_recovery_test.dart covers the app's own, which
+    // reloads the providers after another screen's check.)
     sync.fail = false;
     await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '1'));
     expect(await container.read(regionSnapshotProvider.future), isNull);

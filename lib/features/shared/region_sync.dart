@@ -20,7 +20,8 @@ final regionEnsureProvider = FutureProvider<void>((ref) {
 
 /// Sync status of the selected region, read once [regionEnsureProvider] is
 /// done (a failed ensure still shows the cached status). Reloads on region
-/// change and after a manual sync.
+/// change, after a manual sync, and when a later check brings the data a
+/// failed one could not.
 final regionSyncStatusProvider =
     FutureProvider.autoDispose<RegionSyncStatus?>((ref) async {
   final region = ref.watch(regionProvider);

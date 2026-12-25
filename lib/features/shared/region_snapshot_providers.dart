@@ -14,12 +14,13 @@ import '../../i18n/nexus_i18n.dart';
 /// stages). The repository keeps the decoded snapshot in memory, so reading
 /// it here next to the services costs no second parse.
 ///
-/// A null is kept like any result. After a check that failed (a first start
-/// offline) it therefore stays when another screen's later check downloads
-/// the region, since only a manual sync or an import bumps the revision.
-/// The retry of an empty state is `ref.invalidate(regionSnapshotProvider)`,
-/// which checks again and reloads the two providers below as well. Nothing
-/// retries by itself: without a cache a check is a whole download.
+/// A null is kept like any result, and nothing retries by itself: without a
+/// cache a check is a whole download. After a check that failed (a first
+/// start offline) the null goes when a later check of the region goes
+/// through, whoever asked for it: `regionReadinessProvider` then bumps the
+/// revision, which reloads this provider, the two below and everything else
+/// that reads the region's data. The retry of an empty state is
+/// `ref.invalidate(regionSnapshotProvider)`, which is such a check.
 final regionSnapshotProvider = FutureProvider<RegionSnapshot?>((ref) async {
   final region = ref.watch(regionProvider);
   ref.watch(dataRevisionProvider);

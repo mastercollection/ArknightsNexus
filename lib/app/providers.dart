@@ -35,10 +35,20 @@ final userDataRepositoryProvider = Provider<UserDataRepository>(
 );
 
 final regionReadinessProvider = Provider<RegionReadiness>((ref) {
+  var disposed = false;
+  ref.onDispose(() => disposed = true);
   return RegionReadiness(
     ref.watch(regionSyncServiceProvider),
     ref.watch(appLoggerProvider),
     cache: ref.watch(regionCacheRepositoryProvider),
+    // A check failed without a cache (a first start offline) and a later
+    // one went through: whatever kept "no data" from the failure reloads.
+    // Those reloads find the region checked, so they start no other check.
+    onRecovered: (_) {
+      if (!disposed) {
+        ref.read(dataRevisionProvider.notifier).state++;
+      }
+    },
   );
 });
 
@@ -139,7 +149,9 @@ final diagnosticsServiceProvider = Provider<DiagnosticsService>(
   platform.createDiagnosticsService,
 );
 
-/// Bumped after a manual region sync so screens reload their cached data.
+/// Bumped so screens reload their cached data: after a manual region sync,
+/// after an import, and when a region's readiness check goes through after
+/// an earlier one had failed without a cache ([regionReadinessProvider]).
 final dataRevisionProvider = StateProvider<int>((ref) => 0);
 
 final userDataFileServiceProvider = Provider<UserDataFileService>((ref) {
