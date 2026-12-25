@@ -11,6 +11,8 @@ const Map<String, Map<String, String>> shellExtraMessages = {
     'shell.nav.items': '아이템',
     'shell.nav.settings': '설정',
     'shell.nav.enemies': '적',
+    'shell.nav.tools': '도구',
+    'shell.nav.more': '더보기',
   },
   'cn': {
     'shell.nav.label': '主菜单',
@@ -21,6 +23,8 @@ const Map<String, Map<String, String>> shellExtraMessages = {
     'shell.nav.items': '道具',
     'shell.nav.settings': '设置',
     'shell.nav.enemies': '敌人',
+    'shell.nav.tools': '工具',
+    'shell.nav.more': '更多',
   },
   'jp': {
     'shell.nav.label': 'メインメニュー',
@@ -31,6 +35,8 @@ const Map<String, Map<String, String>> shellExtraMessages = {
     'shell.nav.items': 'アイテム',
     'shell.nav.settings': '設定',
     'shell.nav.enemies': '敵',
+    'shell.nav.tools': 'ツール',
+    'shell.nav.more': 'その他',
   },
   'tw': {
     'shell.nav.label': '主選單',
@@ -41,6 +47,8 @@ const Map<String, Map<String, String>> shellExtraMessages = {
     'shell.nav.items': '道具',
     'shell.nav.settings': '設定',
     'shell.nav.enemies': '敵人',
+    'shell.nav.tools': '工具',
+    'shell.nav.more': '更多',
   },
   'en': {
     'shell.nav.label': 'Main menu',
@@ -51,5 +59,7 @@ const Map<String, Map<String, String>> shellExtraMessages = {
     'shell.nav.items': 'Items',
     'shell.nav.settings': 'Settings',
     'shell.nav.enemies': 'Enemies',
+    'shell.nav.tools': 'Tools',
+    'shell.nav.more': 'More',
   },
 };
