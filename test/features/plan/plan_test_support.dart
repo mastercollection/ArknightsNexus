@@ -8,6 +8,7 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/plan/operator_plan_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
+import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/item_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
@@ -37,6 +38,9 @@ Future<void> pumpPlanPage(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // These tests cover the shell without the Tools section, whatever
+        // tools the app has turned on.
+        nexusToolsProvider.overrideWithValue(const []),
         operatorServiceProvider.overrideWithValue(operatorService),
         itemServiceProvider.overrideWithValue(itemService),
         userDataServiceProvider.overrideWithValue(

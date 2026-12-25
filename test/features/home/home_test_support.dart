@@ -11,6 +11,7 @@ import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/home/home_screen.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
+import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/item_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
@@ -89,6 +90,9 @@ Future<GoRouter> pumpHomeArea(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // These tests cover the shell without the Tools section, whatever
+        // tools the app has turned on.
+        nexusToolsProvider.overrideWithValue(const []),
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
         regionSyncServiceProvider.overrideWithValue(
           regionSync ?? HomeFakeRegionSyncService(),
