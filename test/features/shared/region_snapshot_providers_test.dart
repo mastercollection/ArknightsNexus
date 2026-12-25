@@ -131,6 +131,40 @@ void main() {
     );
   });
 
+  test('keeps that null until it is invalidated, then checks again', () async {
+    sync.fail = true;
+    expect(await container.read(regionSnapshotProvider.future), isNull);
+    expect(sync.ensured, [RegionCode.kr]);
+
+    // Back online, another screen's check downloads the region; nothing
+    // tells the providers.
+    sync.fail = false;
+    await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '1'));
+    expect(await container.read(regionSnapshotProvider.future), isNull);
+    expect(
+      (await container.read(recruitDataProvider.future)).isUsable,
+      isFalse,
+    );
+    expect(sync.ensured, [RegionCode.kr]);
+
+    // The retry of an empty state.
+    container.invalidate(regionSnapshotProvider);
+
+    expect(
+      (await container.read(regionSnapshotProvider.future))!.region,
+      RegionCode.kr,
+    );
+    expect(sync.ensured, [RegionCode.kr, RegionCode.kr]);
+    expect(
+      (await container.read(recruitDataProvider.future)).tags.single.name,
+      'Tag 1',
+    );
+    expect(
+      (await container.read(regionReferenceProvider.future)).rooms,
+      {'CONTROL': 'Room 1'},
+    );
+  });
+
   test('serves the cache when the check fails', () async {
     sync.fail = true;
     await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '1'));
