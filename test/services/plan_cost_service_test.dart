@@ -562,6 +562,255 @@ void main() {
       );
     });
   });
+
+  group('inventory (KR costs)', () {
+    const service = DartPlanCostService();
+
+    PlanCostBreakdown exusiaiCosts(PlanKrFixture fixture) {
+      final detail = fixture.operator(PlanKrFixture.exusiai);
+      return service.calculatePlanCostsWithItems(
+        detail,
+        service.maximizePlanTarget(
+          detail,
+          service.createDefaultPlanOperator(detail),
+        ),
+        fixture.itemsById,
+      );
+    }
+
+    test('EXP is set against the owned battle records', () {
+      final fixture = PlanKrFixture.load(
+        owned: {'2004': 100, '2003': 10, '2001': 3},
+      );
+      final records = service.estimateExpRecords(1111400, fixture.itemsById);
+
+      expect(
+        [for (final record in records.records) record.item.itemId],
+        ['2004', '2003', '2002', '2001'],
+      );
+      expect(records.largest?.name, '고급작전기록');
+      // 100 x 2000 + 10 x 1000 + 3 x 200.
+      expect(records.ownedExp, 210600);
+      expect(records.shortage, 900800);
+      expect(records.needInLargest, 556);
+      expect(records.shortageInLargest, 451);
+      // 450 x 2000 + 2 x 400 = 900,800 exactly.
+      expect([
+        for (final record in records.records) record.short
+      ], [
+        450,
+        0,
+        2,
+        0,
+      ]);
+    });
+
+    test('the record mix rounds up to one small record at most', () {
+      final fixture = PlanKrFixture.load();
+      List<int> mix(double exp) => [
+            for (final record
+                in service.estimateExpRecords(exp, fixture.itemsById).records)
+              record.short,
+          ];
+
+      expect(mix(0), [0, 0, 0, 0]);
+      expect(mix(1), [0, 0, 0, 1]);
+      expect(mix(300), [0, 0, 1, 0]);
+      expect(mix(1900), [1, 0, 0, 0]);
+      expect(mix(3700), [1, 1, 2, 0]);
+    });
+
+    test('no battle records in the data: nothing is owned', () {
+      final records = service.estimateExpRecords(5000, const {});
+      expect(records.records, isEmpty);
+      expect(records.largest, isNull);
+      expect(records.shortage, 5000);
+      expect(records.needInLargest, 0);
+    });
+
+    test('supply runs cover the shortage, not the whole need', () {
+      final none = PlanKrFixture.load();
+      final all = service.estimatePlanFarming(exusiaiCosts(none));
+      // 1,111,400 EXP and 1,934,796 LMD at 10,000 a run.
+      expect(all.expStage.runs, 112);
+      expect(all.lmdStage.runs, 194);
+      expect(all.lmdShortage, 1934796);
+      expect(all.totalSanity, (112 + 194) * 36);
+
+      final some = PlanKrFixture.load(
+        owned: {'2004': 100, '2003': 10, '2001': 3, '4001': 1000000},
+      );
+      final farming = service.estimatePlanFarming(
+        exusiaiCosts(some),
+        itemsById: some.itemsById,
+      );
+      expect(farming.exp, 1111400);
+      expect(farming.lmd, 1934796);
+      expect(farming.expRecords.shortage, 900800);
+      expect(farming.lmdShortage, 934796);
+      expect(farming.expStage.runs, 91);
+      expect(farming.lmdStage.runs, 94);
+      expect(farming.totalSanity, (91 + 94) * 36);
+
+      final plenty = PlanKrFixture.load(owned: {'2004': 600, '4001': 2000000});
+      final nothing = service.estimatePlanFarming(
+        exusiaiCosts(plenty),
+        itemsById: plenty.itemsById,
+      );
+      expect(nothing.expStage.runs, 0);
+      expect(nothing.lmdStage.runs, 0);
+      expect(nothing.totalSanity, 0);
+      expect(nothing.lmdShortage, 0);
+    });
+
+    test('the shortage per item is the need minus what is owned', () {
+      final fixture = PlanKrFixture.load(
+        owned: {'30014': 1, '3303': 7, '4001': 1000000, '2004': 100},
+      );
+      final shortage = service.computeShortage(
+        exusiaiCosts(fixture),
+        fixture.itemsById,
+      );
+
+      expect(shortage.expanded, isFalse);
+      expect(shortage.complete, isTrue);
+      expect(shortage.entries.length, 32);
+      final rock = shortage.entries['30014']!;
+      expect((rock.need, rock.owned, rock.short, rock.crafted), (4, 1, 3, 0));
+      expect(shortage.shortOf('30014'), 3);
+      expect(shortage.shortOf('3303'), 100);
+      expect(shortage.shortOf('4001'), 934796);
+      // Not something the plan uses directly.
+      expect(shortage.shortOf('30013'), 0);
+      expect(shortage.exp.shortage, 911400);
+    });
+
+    test('an expanded shortage passes craftable items down, owned first', () {
+      final fixture = PlanKrFixture.load(
+        owned: {
+          '30014': 1,
+          '30013': 5,
+          '30012': 100,
+          '3303': 7,
+          '3302': 30,
+          '4001': 1000000,
+        },
+      );
+      final shortage = service.computeShortage(
+        exusiaiCosts(fixture),
+        fixture.itemsById,
+        formulas: fixture.formulas,
+      );
+      (double, int, double, double) row(String itemId) {
+        final entry = shortage.entries[itemId]!;
+        return (entry.need, entry.owned, entry.short, entry.crafted);
+      }
+
+      expect(shortage.expanded, isTrue);
+      expect(shortage.entries.length, 59);
+      // Four of the fourth tier directly, the rest for the fifth tier above.
+      expect(row('30014'), (28, 1, 27, 27));
+      // 27 x 4, plus what the plan and other recipes use; five are owned.
+      expect(row('30013'), (138, 5, 133, 133));
+      expect(row('30012'), (677, 100, 577, 577));
+      expect(row('30011'), (1737, 0, 1737, 0));
+      expect(shortage.shortOf('30014'), 0);
+      expect(shortage.shortOf('30011'), 1737);
+      // Skill summaries: three of a volume make one of the next.
+      expect(row('3303'), (107, 7, 100, 100));
+      expect(row('3302'), (324, 30, 294, 294));
+      expect(row('3301'), (892, 0, 892, 0));
+      // The recipes' LMD comes on top of the plan's.
+      expect(row('4001'), (2312496, 1000000, 1312496, 0));
+    });
+
+    test('an owned stock that covers an item stops the expansion there', () {
+      final fixture = PlanKrFixture.load(owned: {'30014': 28, '3303': 107});
+      final shortage = service.computeShortage(
+        exusiaiCosts(fixture),
+        fixture.itemsById,
+        formulas: fixture.formulas,
+      );
+
+      expect(shortage.entries['30014']!.short, 0);
+      expect(shortage.entries['3303']!.short, 0);
+      // Only the plan's own 24 of the second volume and 10 of the first.
+      expect(shortage.entries['3302']!.need, 24);
+      expect(shortage.entries['3301']!.need, 24 * 3 + 10);
+    });
+
+    test('operators that cannot be counted leave the shortage incomplete', () {
+      final fixture = PlanKrFixture.load();
+      final detail = fixture.operator(PlanKrFixture.popukar);
+      final breakdown = service.aggregatePlanCostsWithItems(
+        [
+          PlanCostEntry(
+            detail: detail,
+            plan: const UserPlanOperator(
+              operatorId: PlanKrFixture.popukar,
+              current: UserPlanOperatorState(elite: 1, level: 10),
+              target: UserPlanOperatorState(elite: 0, level: 1),
+            ),
+          ),
+        ],
+        fixture.itemsById,
+      );
+      final shortage = service.computeShortage(breakdown, fixture.itemsById);
+
+      expect(shortage.complete, isFalse);
+      expect(shortage.isEmpty, isTrue);
+      expect(breakdown.issues.single.kind, PlanIssueKind.level);
+    });
+  });
+
+  group('level cost reference (KR costs)', () {
+    const service = DartPlanCostService();
+    final fixture = PlanKrFixture.load();
+
+    List<(int, int, int, int, int)> phases(String id) => [
+          for (final phase
+              in service.levelCostReference(fixture.operator(id)).phases)
+            (
+              phase.elite,
+              phase.levelCap,
+              phase.exp,
+              phase.lmd,
+              phase.promotionLmd,
+            ),
+        ];
+
+    test('EXP and LMD per phase follow the caps of the rarity', () {
+      expect(phases(PlanKrFixture.exusiai), [
+        (0, 50, 24400, 26719, 0),
+        (1, 80, 337000, 353122, 30000),
+        (2, 90, 750000, 744955, 180000),
+      ]);
+      expect(phases(PlanKrFixture.windscoot), [
+        (0, 45, 20200, 19613, 0),
+        (1, 60, 130000, 111628, 15000),
+        (2, 70, 333800, 275762, 60000),
+      ]);
+      expect(phases(PlanKrFixture.popukar), [
+        (0, 40, 16400, 13947, 0),
+        (1, 55, 99000, 80093, 10000),
+      ]);
+      expect(phases(PlanKrFixture.twelveF), [(0, 30, 9800, 6043, 0)]);
+      expect(phases(PlanKrFixture.lancet2), [(0, 30, 9800, 6043, 0)]);
+    });
+
+    test('totals per rarity', () {
+      final six = service.levelCostReference(
+        fixture.operator(PlanKrFixture.exusiai),
+      );
+      expect(six.rarity, 6);
+      expect(six.exp, 1111400);
+      expect(six.lmd, 1334796);
+      final three = service.levelCostReference(
+        fixture.operator(PlanKrFixture.popukar),
+      );
+      expect((three.rarity, three.exp, three.lmd), (3, 115400, 104040));
+    });
+  });
 }
 
 final _itemsById = {
