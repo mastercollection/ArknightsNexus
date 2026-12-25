@@ -14,19 +14,36 @@ final class LevelRef {
   final String? title;
 
   /// Lower-cased [levelId]: cache key and file path.
-  String get key => throw UnimplementedError();
+  String get key => levelId.toLowerCase();
 
   /// [key] with '/' written as '~': one URL path segment.
-  String toParam() => throw UnimplementedError();
+  String toParam() => key.replaceAll('/', '~');
 
   /// Null when [param] is not a level id (empty, or it contains `..`, `\`,
   /// `:`, `?`, `#`, `%`, whitespace, or a leading or trailing separator).
-  static LevelRef? tryParse(String param, {String? code, String? title}) =>
-      throw UnimplementedError();
+  static LevelRef? tryParse(String param, {String? code, String? title}) {
+    // The id ends up in a download URL: nothing that could leave the
+    // levels folder or change the request may pass.
+    final levelId = param.replaceAll('~', '/');
+    if (levelId.isEmpty ||
+        levelId.startsWith('/') ||
+        levelId.endsWith('/') ||
+        levelId.contains('..') ||
+        _forbidden.hasMatch(levelId)) {
+      return null;
+    }
+    return LevelRef(levelId: levelId, code: code, title: title);
+  }
+
+  static final _forbidden = RegExp(r'[\\:?#%\s]');
 
   @override
-  bool operator ==(Object other) => throw UnimplementedError();
+  bool operator ==(Object other) =>
+      other is LevelRef &&
+      other.key == key &&
+      other.code == code &&
+      other.title == title;
 
   @override
-  int get hashCode => throw UnimplementedError();
+  int get hashCode => Object.hash(key, code, title);
 }

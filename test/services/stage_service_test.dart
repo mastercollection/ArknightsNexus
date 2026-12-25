@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/raw_models/enemy_database.dart';
 import 'package:arknight_nexus/raw_models/enemy_handbook.dart';
@@ -58,6 +59,152 @@ void main() {
       () => service.stageDetail(RegionCode.kr, 'no_such_stage'),
       throwsA(isA<InvalidInputFailure>()),
     );
+  });
+
+  group('levelDetail', () {
+    const levelId = 'Activities/act9d0/level_act9d0_01';
+    late Uri uri;
+
+    setUp(() async {
+      uri = RegionCode.kr.descriptor.levelUri(levelId);
+      http.registerText(uri, await _fixtureText('level_main_01-07.json'));
+    });
+
+    int requests(Uri uri) =>
+        http.requestedUris.where((requested) => requested == uri).length;
+
+    test('builds a level no stage points at, fetched once', () async {
+      const ref = LevelRef(levelId: levelId, code: 'GT-1');
+
+      final detail = await service.levelDetail(RegionCode.kr, ref);
+      final again = await service.levelDetail(RegionCode.kr, ref);
+
+      expect(detail.stageId, levelId);
+      expect(detail.spawns, hasLength(24));
+      expect(detail.map.width, 11);
+      // The enemies come from the region's snapshot.
+      expect(detail.enemies, hasLength(6));
+      expect(detail.enemies.first.name, 'Rioter');
+      expect(identical(detail, again), isTrue);
+      expect(requests(uri), 1);
+    });
+
+    test('upper-case and lower-case ids share one entry', () async {
+      final detail = await service.levelDetail(
+        RegionCode.kr,
+        const LevelRef(levelId: levelId),
+      );
+      final lower = await service.levelDetail(
+        RegionCode.kr,
+        LevelRef(levelId: levelId.toLowerCase(), title: 'Other title'),
+      );
+      final upper = await service.levelDetail(
+        RegionCode.kr,
+        LevelRef(levelId: levelId.toUpperCase()),
+      );
+
+      expect(identical(detail, lower), isTrue);
+      expect(identical(detail, upper), isTrue);
+      expect(http.requestedUris, [uri]);
+    });
+
+    test('concurrent requests share one download', () async {
+      final details = await Future.wait([
+        service.levelDetail(RegionCode.kr, const LevelRef(levelId: levelId)),
+        service.levelDetail(
+          RegionCode.kr,
+          LevelRef(levelId: levelId.toLowerCase()),
+        ),
+      ]);
+
+      expect(identical(details[0], details[1]), isTrue);
+      expect(requests(uri), 1);
+    });
+
+    test('is cached apart from the stage with the same level file', () async {
+      const stageLevelId = 'Obt/Main/level_main_01-07';
+      final stageUri = RegionCode.kr.descriptor.levelUri(stageLevelId);
+      http.registerText(stageUri, await _fixtureText('level_main_01-07.json'));
+
+      final stage = await service.stageDetail(RegionCode.kr, 'main_01-07');
+      final level = await service.levelDetail(
+        RegionCode.kr,
+        const LevelRef(levelId: stageLevelId),
+      );
+
+      expect(stage.stageId, 'main_01-07');
+      expect(level.stageId, stageLevelId);
+      expect(identical(stage, level), isFalse);
+      expect(requests(stageUri), 2);
+
+      // Each keeps its own entry.
+      expect(
+        identical(
+          await service.stageDetail(RegionCode.kr, 'main_01-07'),
+          stage,
+        ),
+        isTrue,
+      );
+      expect(
+        identical(
+          await service.levelDetail(
+            RegionCode.kr,
+            const LevelRef(levelId: stageLevelId),
+          ),
+          level,
+        ),
+        isTrue,
+      );
+      expect(requests(stageUri), 2);
+    });
+
+    test('shares the stage details\' session limit', () async {
+      final text = await _fixtureText('level_main_01-07.json');
+      const first = LevelRef(levelId: levelId);
+      final firstDetail = await service.levelDetail(RegionCode.kr, first);
+
+      // The stage and enough other levels to fill the cache push it out.
+      http.registerText(
+        RegionCode.kr.descriptor.levelUri('Obt/Main/level_main_01-07'),
+        text,
+      );
+      await service.stageDetail(RegionCode.kr, 'main_01-07');
+      for (var i = 1; i < CachedStageService.maxCachedDetails; i++) {
+        final other = 'Activities/act9d0/level_act9d0_other_$i';
+        http.registerText(RegionCode.kr.descriptor.levelUri(other), text);
+        await service.levelDetail(RegionCode.kr, LevelRef(levelId: other));
+      }
+      expect(requests(uri), 1);
+
+      final reloaded = await service.levelDetail(RegionCode.kr, first);
+      expect(identical(reloaded, firstDetail), isFalse);
+      expect(requests(uri), 2);
+    });
+
+    test('reports a level file the repository does not have', () async {
+      expect(
+        () => service.levelDetail(
+          RegionCode.kr,
+          const LevelRef(levelId: 'Activities/act9d0/level_act9d0_99'),
+        ),
+        throwsA(isA<MissingLevelFailure>()),
+      );
+    });
+
+    test('fails like stageDetail without the region\'s data', () async {
+      expect(
+        () => service.levelDetail(
+          RegionCode.en,
+          const LevelRef(levelId: levelId),
+        ),
+        throwsA(isA<MissingCacheFailure>()),
+      );
+      expect(
+        () => service.stageDetail(RegionCode.en, 'main_01-07'),
+        throwsA(isA<MissingCacheFailure>()),
+      );
+      expect(http.requestedUris, isEmpty);
+    });
   });
 }
 
