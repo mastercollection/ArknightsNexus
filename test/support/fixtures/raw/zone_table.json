@@ -18,5 +18,9 @@
    "bindMainlineZoneId": null,
    "bindMainlineRetroZoneId": null
   }
+ },
+ "weeklyAdditionInfo": {
+  "weekly_1": { "daysOfWeek": [1, 4, 5, 7], "type": "EVOLVE" },
+  "weekly_7": { "daysOfWeek": [1, 2, 3, 4, 5, 6, 7], "type": "SPECIAL" }
  }
 }

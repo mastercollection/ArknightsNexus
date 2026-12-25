@@ -7,6 +7,8 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/building_formula.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/recruit_data.dart';
+import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/repositories/json_region_cache_repository.dart';
@@ -58,6 +60,14 @@ void main() {
       );
       expect((await repository.readStatus(RegionCode.kr))!.isReady, isTrue);
       expect(await repository.readTerms(RegionCode.kr), terms);
+      // The schema 10 blocks come back from the file as they were written.
+      final reread = (await JsonRegionCacheRepository(
+        FakeAppDirectories(tempRoot),
+      ).readSnapshot(RegionCode.kr))!;
+      expect(reread.recruit.toJson(), snapshot.recruit.toJson());
+      expect(reread.recruit.pool.single.operatorId, 'char_002_amiya');
+      expect(reread.reference.toJson(), snapshot.reference.toJson());
+      expect(reread.reference.rooms, {'CONTROL': 'Control Center'});
       expect(
         await File.fromUri(
           tempRoot.uri.resolve('cache/regions/kr/operators.snapshot.json'),
@@ -206,6 +216,13 @@ RegionSnapshot _snapshot() {
         archetypeDescription: 'Core caster',
       ),
     ],
+    recruit: const RecruitData(
+      tags: [RecruitTag(id: 6, name: 'Caster')],
+      pool: [
+        RecruitPoolEntry(operatorId: 'char_002_amiya', rarity: 5, tagIds: [6]),
+      ],
+    ),
+    reference: const RegionReference(rooms: {'CONTROL': 'Control Center'}),
   );
 }
 

@@ -40,6 +40,11 @@ void main() {
         for (final op in snapshot.operators) {
           expect(op.id, isNotEmpty);
         }
+        // The blocks of schema 10, read from the live tables.
+        expect(snapshot.recruit.problem, isNull);
+        expect(snapshot.recruit.pool.length, greaterThan(100));
+        expect(snapshot.reference.powers, isNotEmpty);
+        expect(snapshot.reference.subProfessions, isNotEmpty);
       });
     },
     timeout: const Timeout(Duration(minutes: 5)),

@@ -50,5 +50,16 @@
       "specialEquipDesc": "Special <$ba.stun>stun</>",
       "charEquipOrder": 0
     }
+  },
+  "missionList": {
+    "mission": {
+      "template": "EquipmentSkillCast",
+      "desc": "Use Tactical Chant 5 times",
+      "paramList": ["char_002_amiya", "skchr_amiya_1", "5"],
+      "uniEquipMissionId": "mission",
+      "uniEquipMissionSort": 1,
+      "uniEquipId": "uniequip_002",
+      "jumpStageId": " main_01-07 "
+    }
   }
 }

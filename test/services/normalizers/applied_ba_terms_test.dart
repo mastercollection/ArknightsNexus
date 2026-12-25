@@ -1,7 +1,61 @@
+import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/services/normalizers/operator_normalizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  // Schema 10 no longer stores the module stories; the normalizer passes
+  // them as character texts instead.
+  group('a module description passed as a character text', () {
+    const story = '<\$ba.stun>Stun</> all enemies for 3 seconds';
+    OperatorModule module(String uniEquipDesc) => OperatorModule(
+          uniEquipId: 'uniequip_002',
+          uniEquipName: 'Module',
+          uniEquipIcon: 'icon',
+          uniEquipDesc: uniEquipDesc,
+          typeIcon: 'X',
+          unlockEvolvePhase: 'PHASE_2',
+          charId: 'char_002_amiya',
+          unlockLevel: 40,
+          isSpecialEquip: false,
+        );
+
+    test('is one unit without blackboard keys, as it was in the module', () {
+      final stored = baTagUnits(
+        characterTexts: const ['Description'],
+        traits: const [],
+        talents: const [],
+        skills: const [],
+        modules: [module(story)],
+      ).toList();
+      final passed = baTagUnits(
+        characterTexts: const ['Description', story],
+        traits: const [],
+        talents: const [],
+        skills: const [],
+        modules: [module('')],
+      ).toList();
+
+      expect(stored, contains((story, const <String>[])));
+      expect(passed, contains((story, const <String>[])));
+      expect(appliedBaTermIds(passed), appliedBaTermIds(stored));
+      expect(appliedBaTermIds(passed), ['ba.stun']);
+    });
+
+    test('gives the same tag texts', () {
+      Iterable<String> texts(List<String?> characterTexts, String desc) =>
+          baTagTexts(
+            characterTexts: characterTexts,
+            traits: const [],
+            talents: const [],
+            skills: const [],
+            modules: [module(desc)],
+          ).where((text) => text.isNotEmpty);
+
+      expect(texts(const ['Description', story], ''), ['Description', story]);
+      expect(texts(const ['Description'], story), ['Description', story]);
+    });
+  });
+
   group('appliedBaTermIds', () {
     test('counts a term the blackboard applies', () {
       expect(

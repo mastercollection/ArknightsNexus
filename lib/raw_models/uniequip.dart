@@ -4,15 +4,21 @@ class RawUniequipTable {
   const RawUniequipTable({
     this.subProfDict = const {},
     this.equipDict = const {},
+    this.missions = const {},
   });
 
   final Map<String, RawSubProfession> subProfDict;
   final Map<String, RawEquipEntry> equipDict;
 
+  /// The table's top-level `missionList`: mission id to what it asks for.
+  /// [RawEquipEntry.missionList] holds the ids.
+  final Map<String, RawEquipMission> missions;
+
   factory RawUniequipTable.fromJson(Map<String, Object?> json) {
     return RawUniequipTable(
       subProfDict: rawMapOf(json['subProfDict'], RawSubProfession.fromJson),
       equipDict: rawMapOf(json['equipDict'], RawEquipEntry.fromJson),
+      missions: rawMapOf(json['missionList'], RawEquipMission.fromJson),
     );
   }
 
@@ -74,6 +80,33 @@ class RawSubProfession {
   }
 }
 
+class RawEquipMission {
+  const RawEquipMission({
+    this.desc = '',
+    this.template = '',
+    this.paramList = const [],
+    this.jumpStageId,
+  });
+
+  final String desc;
+
+  /// The mission kind, such as `EquipmentSkillCast`.
+  final String template;
+  final List<String> paramList;
+
+  /// The stage the mission is cleared in, when it names one.
+  final String? jumpStageId;
+
+  factory RawEquipMission.fromJson(Map<String, Object?> json) {
+    return RawEquipMission(
+      desc: rawString(json, 'desc'),
+      template: rawString(json, 'template'),
+      paramList: rawStringList(json['paramList']),
+      jumpStageId: rawOptString(json, 'jumpStageId'),
+    );
+  }
+}
+
 class RawEquipEntry {
   const RawEquipEntry({
     required this.uniEquipId,
@@ -90,6 +123,7 @@ class RawEquipEntry {
     this.isSpecialEquip = false,
     this.specialEquipDesc,
     this.charEquipOrder = 0,
+    this.typeName2,
   });
 
   final String uniEquipId;
@@ -109,6 +143,10 @@ class RawEquipEntry {
   final bool isSpecialEquip;
   final String? specialEquipDesc;
   final int charEquipOrder;
+
+  /// The type letter (`X`, `Y`, `A`, `D`, ...); null for the original
+  /// module.
+  final String? typeName2;
 
   factory RawEquipEntry.fromJson(Map<String, Object?> json) {
     final unlockFavors = json['unlockFavors'];
@@ -135,6 +173,7 @@ class RawEquipEntry {
       isSpecialEquip: rawBool(json, 'isSpecialEquip'),
       specialEquipDesc: rawOptString(json, 'specialEquipDesc'),
       charEquipOrder: rawInt(json, 'charEquipOrder'),
+      typeName2: rawOptString(json, 'typeName2'),
     );
   }
 }

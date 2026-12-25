@@ -19,6 +19,7 @@
     "nationId": "unknown_nation",
     "teamId": "power_ri",
     "mainPower": { "nationId": null, "groupId": null, "teamId": null },
+    "classicPotentialItemId": "class_p_char_002_amiya",
     "trait": {
       "candidates": [
         {
@@ -201,6 +202,12 @@
     "subProfessionId": "",
     "rarity": "TIER_3",
     "appellation": "Alpha",
+    "position": "MELEE",
+    "itemObtainApproach": " Recruitment ",
+    "favorKeyFrames": [
+      { "level": 0, "data": { "maxHp": 0, "atk": 0, "def": 0 } },
+      { "level": 50, "data": { "maxHp": 120.4, "atk": 25, "def": 14.6 } }
+    ],
     "itemDesc": "Quote only",
     "phases": [],
     "skills": [],

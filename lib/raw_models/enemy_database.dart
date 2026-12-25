@@ -95,6 +95,7 @@ class RawEnemyData {
     this.attributes = const RawEnemyAttributes(),
     this.skills,
     this.talents,
+    this.sp,
   });
 
   final RawDefined<String?> name;
@@ -122,6 +123,20 @@ class RawEnemyData {
   /// The talent values (`talentBlackboard`); null as for [skills].
   final List<RawBlackboard>? talents;
 
+  /// How the enemy charges its skills (`spData`); null as for [skills].
+  final RawEnemySp? sp;
+
+  /// The stats this entry itself sets, by the table's names: the defined
+  /// [attributes] (`maxHp`, `atk`, `stunImmune`, ...) and, of the fields
+  /// beside them, `rangeRadius`, `lifePointReduce`, `applyWay` and `motion`.
+  List<String> get definedAttributes => [
+        ...attributes.defined,
+        if (rangeRadius.defined) 'rangeRadius',
+        if (lifePointReduce.defined) 'lifePointReduce',
+        if (applyWay.defined) 'applyWay',
+        if (motion.defined) 'motion',
+      ];
+
   RawEnemyData overlay(RawEnemyData patch) {
     return RawEnemyData(
       name: name.overlay(patch.name),
@@ -135,6 +150,7 @@ class RawEnemyData {
       attributes: attributes.overlay(patch.attributes),
       skills: patch.skills ?? skills,
       talents: patch.talents ?? talents,
+      sp: patch.sp ?? sp,
     );
   }
 
@@ -151,6 +167,27 @@ class RawEnemyData {
       attributes: RawEnemyAttributes.fromJson(rawMap(json['attributes'])),
       skills: rawOptListOf(json['skills'], RawEnemySkill.fromJson),
       talents: rawOptListOf(json['talentBlackboard'], RawBlackboard.fromJson),
+      sp: json['spData'] is Map
+          ? RawEnemySp.fromJson(rawMap(json['spData']))
+          : null,
+    );
+  }
+}
+
+/// An enemy's `spData`.
+class RawEnemySp {
+  const RawEnemySp({this.spType = '', this.maxSp = 0, this.initSp = 0});
+
+  /// `INCREASE_WITH_TIME`, `INCREASE_WHEN_ATTACK`, ...
+  final String spType;
+  final int maxSp;
+  final int initSp;
+
+  factory RawEnemySp.fromJson(Map<String, Object?> json) {
+    return RawEnemySp(
+      spType: rawString(json, 'spType'),
+      maxSp: rawInt(json, 'maxSp'),
+      initSp: rawInt(json, 'initSp'),
     );
   }
 }
@@ -205,6 +242,7 @@ class RawEnemyAttributes {
     this.epDamageResistance = const RawDefined(0, defined: false),
     this.epResistance = const RawDefined(0, defined: false),
     this.immunities = const {},
+    this.defined = const [],
   });
 
   final RawDefined<int> maxHp;
@@ -228,6 +266,10 @@ class RawEnemyAttributes {
   /// (`stun`, `silence`, `sleep`, `frozen`, `levitate`, ...).
   final Map<String, RawDefined<bool>> immunities;
 
+  /// Names of the attributes the entry sets (`m_defined`), in the table's
+  /// order, those this model does not read included.
+  final List<String> defined;
+
   RawEnemyAttributes overlay(RawEnemyAttributes patch) {
     return RawEnemyAttributes(
       maxHp: maxHp.overlay(patch.maxHp),
@@ -248,6 +290,11 @@ class RawEnemyAttributes {
           entry.key:
               (immunities[entry.key] ?? entry.value).overlay(entry.value),
       },
+      defined: [
+        ...defined,
+        for (final name in patch.defined)
+          if (!defined.contains(name)) name,
+      ],
     );
   }
 
@@ -273,6 +320,10 @@ class RawEnemyAttributes {
             entry.key.substring(0, entry.key.length - _immuneSuffix.length):
                 RawDefined.parse(entry.value, _bool),
       },
+      defined: [
+        for (final entry in json.entries)
+          if (entry.value case {'m_defined': true}) entry.key,
+      ],
     );
   }
 }

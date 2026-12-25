@@ -1,4 +1,8 @@
+import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/recruit_data.dart';
+import 'package:arknight_nexus/domain/region_reference.dart';
+import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,6 +28,27 @@ void main() {
 
       expect(await cache.readTerms(RegionCode.kr), {'ba.a': 'A'});
       expect(await cache.readTerms(RegionCode.en), isEmpty);
+    });
+
+    test('keeps the recruitment and reference blocks of a snapshot', () async {
+      final cache = MemoryRegionCacheRepository();
+      await cache.writeSnapshot(
+        RegionSnapshot(
+          schemaVersionValue: RegionSnapshot.schemaVersion,
+          region: RegionCode.kr,
+          sourceRevision: 'etag',
+          sourceVersion: const DataVersion(versionControl: '68.2.0'),
+          fetchedAt: DateTime.utc(2026, 5, 17),
+          recruit: const RecruitData(
+            tags: [RecruitTag(id: 6, name: 'Caster')],
+          ),
+          reference: const RegionReference(races: {'drone': 'Drone'}),
+        ),
+      );
+
+      final snapshot = (await cache.readSnapshot(RegionCode.kr))!;
+      expect(snapshot.recruit.tags.single.name, 'Caster');
+      expect(snapshot.reference.races, {'drone': 'Drone'});
     });
   });
 }

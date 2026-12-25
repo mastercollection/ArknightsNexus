@@ -4,5 +4,13 @@
     { "tagId": 19, "tagName": " DPS ", "tagGroup": 2 },
     { "tagId": 16, "tagName": "Support", "tagGroup": 2 },
     { "tagId": 30, "tagName": "  ", "tagGroup": 2 }
-  ]
+  ],
+  "recruitDetail": "<@rc.title>Recruit Rules</>\n\n<@rc.subtitle>All Possible Operators</>\n\n★★★\n<@rc.eml>Alpha</> / Bravo\n--------------------\n★★★★★\nAmiya",
+  "recruitRarityTable": {
+    "60": { "rarityStart": 0, "rarityEnd": 3 },
+    "70": { "rarityStart": 0, "rarityEnd": 3 },
+    "240": { "rarityStart": 1, "rarityEnd": 4 },
+    "540": { "rarityStart": 2, "rarityEnd": 4 }
+  },
+  "specialTagRarityTable": { "11": [5], "14": [4] }
 }

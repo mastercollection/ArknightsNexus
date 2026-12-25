@@ -8,5 +8,10 @@
     "ba.stun": { "termId": "ba.stun", "termName": "Stun", "description": "  Cannot act  " },
     "ba.sluggish": { "termId": "ba.sluggish", "termName": "Slow", "description": "Movement speed reduced" },
     "ba.blank": { "termId": "ba.blank", "termName": "  ", "description": "   " }
+  },
+  "subProfessionDamageTypePairs": {
+    "caster_core": "MAGICAL",
+    "pioneer_unknown": "PHYSICAL",
+    "notchar1": "NONE"
   }
 }

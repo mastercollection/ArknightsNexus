@@ -19,6 +19,7 @@ class ArknightsDataSource {
     zoneTableFile,
     enemyHandbookTableFile,
     enemyDatabaseFile,
+    gachaTableFile,
   ];
 
   static const characterTableFile = 'character_table.json';
@@ -40,6 +41,12 @@ class ArknightsDataSource {
 
   /// Every enemy's stats; the one table outside `excel/`.
   static const enemyDatabaseFile = 'enemy_database.json';
+
+  /// Public recruitment: its tags, rules text and rarity tables. The
+  /// recruitment block is read from it softly (`RecruitNormalizer`): neither
+  /// its content nor its absence upstream fails a sync, only a download
+  /// that fails another way does (`RegionSource.downloadTables`).
+  static const gachaTableFile = 'gacha_table.json';
 
   /// Where [fileName] sits under a region's `gamedata/`.
   static String tablePath(String fileName) => fileName == enemyDatabaseFile

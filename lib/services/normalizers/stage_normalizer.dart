@@ -50,10 +50,25 @@ class StageNormalizer {
                 occPercent: reward.occPercent,
               ),
           ],
+          expGain: raw.expGain,
+          goldGain: raw.goldGain,
+          hardStageId: _optionalId(raw.hardStagedId),
+          sixStarStageId: _optionalId(raw.sixStarStageId),
+          sixStarRules: [
+            for (final runeId in raw.advancedRuneIds)
+              if (stageTable.sixStarRuneDescs[runeId]?.trim() case final text?
+                  when text.isNotEmpty)
+                text,
+          ],
         ),
       );
     }
     return result;
+  }
+
+  String? _optionalId(String? id) {
+    final trimmed = id?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   /// Every enemy of [database], with its stats at each of its levels and
@@ -84,8 +99,23 @@ class StageNormalizer {
           ],
           levels: {
             for (final level in levels)
-              level.level: _stats(database.resolve(id, level.level)!),
+              level.level: _stats(
+                database.resolve(id, level.level)!,
+                row: level.enemyData,
+              ),
           },
+          sortId: archive?.sortId ?? 0,
+          hideInHandbook: archive?.hideInHandbook ?? false,
+          invisibleDetail: archive?.invisibleDetail ?? false,
+          abilityLines: [
+            for (final ability
+                in archive?.abilityList ?? const <RawEnemyAbility>[])
+              EnemyAbilityLine(
+                text: ability.text,
+                format: ability.textFormat ?? 'NORMAL',
+              ),
+          ],
+          linkEnemies: archive?.linkEnemies ?? const [],
         ),
       );
     }
@@ -303,8 +333,10 @@ class StageNormalizer {
   }
 
   /// Every field of [data], defined or not: a level 0 entry leaves fields
-  /// at their (meaningful) defaults without defining them.
-  EnemyStats _stats(RawEnemyData data) {
+  /// at their (meaningful) defaults without defining them. [row] is the
+  /// table row of this level when [data] is that row laid over level 0; it
+  /// says what the level itself defines.
+  EnemyStats _stats(RawEnemyData data, {RawEnemyData? row}) {
     final attributes = data.attributes;
     return EnemyStats(
       maxHp: attributes.maxHp.value,
@@ -328,7 +360,16 @@ class StageNormalizer {
       ],
       skills: _skills(data.skills ?? const []),
       talents: _values(data.talents ?? const []),
+      enemyTags: data.enemyTags.value,
+      sp: _sp(data.sp),
+      definedAttributes: (row ?? data).definedAttributes,
     );
+  }
+
+  EnemySp? _sp(RawEnemySp? sp) {
+    return sp == null
+        ? null
+        : EnemySp(type: sp.spType, max: sp.maxSp, initial: sp.initSp);
   }
 
   List<EnemySkill> _skills(List<RawEnemySkill> skills) {
@@ -386,6 +427,11 @@ class StageNormalizer {
       immunities: immunities,
       skills: patch.skills == null ? base.skills : _skills(patch.skills!),
       talents: patch.talents == null ? base.talents : _values(patch.talents!),
+      enemyTags: pick(patch.enemyTags, base.enemyTags),
+      sp: patch.sp == null ? base.sp : _sp(patch.sp),
+      // Still what the enemy's own level row defines; what the stage
+      // overrides is worked out where the stage is shown.
+      definedAttributes: base.definedAttributes,
     );
   }
 

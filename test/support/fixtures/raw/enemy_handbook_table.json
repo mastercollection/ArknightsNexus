@@ -142,5 +142,9 @@
    ],
    "invisibleDetail": false
   }
+ },
+ "raceData": {
+  "infection": { "id": "infection", "raceName": "Infected Creature", "sortId": 1 },
+  "drone": { "id": "drone", "raceName": "Drone", "sortId": 2 }
  }
 }

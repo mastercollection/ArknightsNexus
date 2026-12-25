@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/raw_models/battle_equip.dart';
+import 'package:arknight_nexus/raw_models/building_data.dart';
 import 'package:arknight_nexus/raw_models/character.dart';
 import 'package:arknight_nexus/raw_models/favor_table.dart';
 import 'package:arknight_nexus/raw_models/gamedata_const.dart';
@@ -281,6 +282,8 @@ void main() {
               {'row': 0, 'col': 1},
             ],
           },
+          'durationType': 'NONE',
+          'rawDuration': 20.0,
         },
         {
           'level': 2,
@@ -290,6 +293,9 @@ void main() {
           'description': 'Tactical Chant',
           'blackboard': <Object?>[],
           'range': null,
+          // The table's -1 ("until it ends by itself"), which `duration`
+          // clamps away.
+          'rawDuration': -1.0,
         },
       ]);
 
@@ -301,6 +307,37 @@ void main() {
       expect(second.unlockElite, 1);
       expect(second.unlockLevel, 1);
       expect(second.upgradeCosts, isEmpty);
+      final ammo = second.levels.single;
+      expect(ammo.durationType, 'AMMO');
+      expect(ammo.rawDuration, 0);
+      expect(ammo.maxCharges, 3);
+      expect(first.levels.first.maxCharges, 1);
+    });
+
+    test('a skill that counts no charges stores one', () async {
+      // The table's 0, as on most passive skills.
+      final skills = await _fixture('skill_table.json');
+      for (final skill in skills.values.cast<Map<String, Object?>>()) {
+        for (final level
+            in (skill['levels']! as List).cast<Map<String, Object?>>()) {
+          (level['spData']! as Map<String, Object?>)['maxChargeTime'] = 0;
+        }
+      }
+      final normalized = await _normalizeFixtures(
+        skills: RawSkillTable.fromJson(skills),
+      );
+
+      final levels = [
+        for (final skill
+            in normalized.firstWhere((entry) => entry.id == amiya.id).skills)
+          ...skill.levels,
+      ];
+      expect(levels, hasLength(3));
+      expect(levels.map((level) => level.maxCharges), everyElement(1));
+      expect(
+        levels.map((level) => level.toJson().keys),
+        everyElement(isNot(contains('maxCharges'))),
+      );
     });
 
     test('normalizes modules like Rust', () {
@@ -309,7 +346,12 @@ void main() {
         'uniequip_002',
       ]);
 
+      // The module stories are no longer stored.
+      expect(amiya.modules.map((module) => module.uniEquipDesc), ['', '']);
+      expect(amiya.modules.map((module) => module.typeName2), ['', 'X']);
+
       final original = amiya.modules[0];
+      expect(original.missions, isEmpty);
       expect(original.isSpecialEquip, isTrue);
       expect(original.specialEquipDesc, 'Special <\$ba.stun>stun</>');
       expect(original.itemCost, isNull);
@@ -319,6 +361,16 @@ void main() {
       expect(original.battlePhases, isEmpty);
 
       final module = amiya.modules[1];
+      expect(module.missionList, ['mission']);
+      expect(module.missions.map((mission) => mission.toJson()), [
+        {
+          'id': 'mission',
+          'description': 'Use Tactical Chant 5 times',
+          'template': 'EquipmentSkillCast',
+          'params': ['char_002_amiya', 'skchr_amiya_1', '5'],
+          'jumpStageId': 'main_01-07',
+        },
+      ]);
       expect(module.isSpecialEquip, isFalse);
       expect(module.unlockFavors, {'1': 4800, '2': 2000, '3': 0});
       expect(module.unlockFavorPercents, {'1': 100, '2': 50});
@@ -362,6 +414,144 @@ void main() {
         jsonDecode(jsonEncode(amiya.toJson())) as Map<String, Object?>,
       );
       expect(decoded.toJson(), amiya.toJson());
+    });
+
+    test('fills the facets the list filters and sorts by', () {
+      expect(amiya.facets.toJson(), {
+        'position': 'RANGED',
+        'subProfessionId': 'caster_core',
+        // Raw ids, known to the handbook or not; the blank group is none.
+        'nationId': 'unknown_nation',
+        'teamId': 'power_ri',
+        'damageKind': 'MAGICAL',
+        'moduleTypes': ['X'],
+        'hasSpecialModule': true,
+        // The last key frame of the last phase that has one.
+        'maxHp': 300,
+        'maxAtk': 90,
+        'maxDef': 50,
+        'maxCost': 20,
+        'obtainApproach': 'Starter',
+        'kernel': true,
+        'hasAmmoSkill': true,
+      });
+
+      final alpha = byId('char_100_alpha');
+      expect(alpha.facets.toJson(), {
+        'position': 'MELEE',
+        'obtainApproach': 'Recruitment',
+      });
+      final bravo = byId('char_101_bravo');
+      expect(bravo.facets.toJson(), {
+        'subProfessionId': 'pioneer_unknown',
+        'damageKind': 'PHYSICAL',
+        'limited': true,
+      });
+    });
+
+    test('marks the operators of the recruitment pool', () async {
+      final marked = await _normalizeFixtures(
+        recruitableIds: {'char_100_alpha', 'char_missing'},
+      );
+      expect(
+        {
+          for (final operator in marked)
+            operator.id: operator.facets.recruitable,
+        },
+        {
+          'char_101_bravo': false,
+          'char_002_amiya': false,
+          'char_100_alpha': true,
+        },
+      );
+    });
+
+    test('reads what full trust adds from the last favor key frame', () {
+      expect(byId('char_100_alpha').trustBonus!.toJson(), {
+        'maxHp': 120,
+        'atk': 25,
+        'def': 15,
+      });
+      expect(amiya.trustBonus, isNull);
+      expect(byId('char_101_bravo').trustBonus, isNull);
+    });
+
+    test('lists base skills only when the building table is given', () async {
+      expect(operators.map((operator) => operator.baseSkills), [
+        isEmpty,
+        isEmpty,
+        isEmpty,
+      ]);
+
+      final withBuilding = await _normalizeFixtures(
+        building: RawBuildingData.fromJson(
+          await _fixture('building_data.json'),
+        ),
+      );
+      final skills = withBuilding
+          .firstWhere((operator) => operator.id == 'char_002_amiya')
+          .baseSkills;
+      expect(skills.map((skill) => skill.buffId), [
+        'control_tra_spd[000]',
+        'control_tra_spd[010]',
+        'dorm_rec_all[010]',
+      ]);
+      expect(
+        withBuilding
+            .firstWhere((operator) => operator.id == 'char_101_bravo')
+            .baseSkills,
+        isEmpty,
+      );
+    });
+
+    test('keeps the numbers of a potential rank beside its text', () async {
+      final characters = await _fixture('character_table.json');
+      final amiyaJson = Map<String, Object?>.of(
+        characters['char_002_amiya'] as Map<String, Object?>,
+      )..['potentialRanks'] = [
+          {
+            'type': 'BUFF',
+            'description': 'Deployment cost -1',
+            'buff': {
+              'attributes': {
+                'abnormalFlags': null,
+                'attributeModifiers': [
+                  {
+                    'attributeType': 'COST',
+                    'formulaItem': 'ADDITION',
+                    'value': -1.0,
+                  },
+                  {'attributeType': '  ', 'value': 3},
+                ],
+              },
+            },
+          },
+          {'type': 'CUSTOM', 'description': 'Improves talent', 'buff': null},
+        ];
+      final normalized = await _normalizeFixtures(
+        characters: RawCharacterTable.fromJson({
+          ...characters,
+          'char_002_amiya': amiyaJson,
+        }),
+      );
+      final potentials = normalized
+          .firstWhere((operator) => operator.id == 'char_002_amiya')
+          .potentials;
+      expect(potentials.map((potential) => potential.toJson()), [
+        {
+          'rank': 2,
+          'description': 'Deployment cost -1',
+          'modifiers': [
+            {'attribute': 'COST', 'value': -1.0},
+          ],
+        },
+        {'rank': 3, 'description': 'Improves talent'},
+      ]);
+      // The fixture ranks have no buff.
+      expect(amiya.potentials.map((potential) => potential.modifiers), [
+        isEmpty,
+        isEmpty,
+      ]);
     });
   });
 
@@ -459,6 +649,16 @@ void main() {
       ]);
       expect(amiya.tokens, isEmpty);
       expect(byId('char_101_bravo').tokens, isEmpty);
+    });
+
+    test('marks the summoner; summons carry no facets of their own', () {
+      expect(summoner.facets.isSummoner, isTrue);
+      expect(amiya.facets.isSummoner, isFalse);
+      for (final token in summoner.tokens) {
+        expect(token.detail.facets.toJson(), isEmpty);
+        expect(token.detail.baseSkills, isEmpty);
+        expect(token.detail.trustBonus, isNull);
+      }
     });
 
     test('a summon no skill names is deployed by every skill', () {
@@ -643,12 +843,16 @@ Map<String, Object?> _tokenPhase({
 Future<List<OperatorDetail>> _normalizeFixtures({
   RawHandbookInfoTable? handbookInfo,
   RawCharacterTable? characters,
+  RawSkillTable? skills,
+  RawBuildingData? building,
+  Set<String> recruitableIds = const {},
 }) async {
   return const OperatorNormalizer().normalize(
     region: RegionCode.kr,
     characters: characters ??
         RawCharacterTable.fromJson(await _fixture('character_table.json')),
-    skills: RawSkillTable.fromJson(await _fixture('skill_table.json')),
+    skills:
+        skills ?? RawSkillTable.fromJson(await _fixture('skill_table.json')),
     constants: RawGameDataConst.fromJson(await _fixture('gamedata_const.json')),
     ranges: RawRangeTable.fromJson(await _fixture('range_table.json')),
     uniequip: RawUniequipTable.fromJson(await _fixture('uniequip_table.json')),
@@ -664,6 +868,8 @@ Future<List<OperatorDetail>> _normalizeFixtures({
         RawHandbookInfoTable.fromJson(
           await _fixture('handbook_info_table.json'),
         ),
+    building: building,
+    recruitableIds: recruitableIds,
   );
 }
 

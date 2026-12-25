@@ -34,15 +34,25 @@ class RawPowerEntry {
   const RawPowerEntry({
     required this.powerId,
     required this.powerName,
+    this.powerLevel = 0,
+    this.orderNum = 0,
   });
 
   final String powerId;
   final String powerName;
 
+  /// 0 for a nation, 1 for a group, 2 for a team.
+  final int powerLevel;
+
+  /// The game's display order.
+  final int orderNum;
+
   factory RawPowerEntry.fromJson(Map<String, Object?> json) {
     return RawPowerEntry(
       powerId: rawString(json, 'powerId'),
       powerName: rawString(json, 'powerName'),
+      powerLevel: rawInt(json, 'powerLevel'),
+      orderNum: rawInt(json, 'orderNum'),
     );
   }
 }

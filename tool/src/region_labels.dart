@@ -55,9 +55,9 @@ class RegionLabels {
     );
   }
 
-  /// Recruitment tag names by tag id. Not one of the app's tables: the
-  /// character table lists an operator's tags by name only.
-  static const gachaTableFile = 'gacha_table.json';
+  /// Recruitment tag names by tag id: the character table lists an
+  /// operator's tags by name only.
+  static const gachaTableFile = ArknightsDataSource.gachaTableFile;
 
   /// The upstream tables [RegionLabels.fromTables] reads.
   static const tableFiles = [

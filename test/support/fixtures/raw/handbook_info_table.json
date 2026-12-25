@@ -2,7 +2,8 @@
   "handbookDict": {
     "char_002_amiya": {
       "charID": "char_002_amiya",
-      "infoName": "Amiya"
+      "infoName": "Amiya",
+      "isLimited": false
     },
     "char_hidden": {
       "charID": "char_hidden",
@@ -14,7 +15,8 @@
     },
     "char_101_bravo": {
       "charID": "char_101_bravo",
-      "infoName": "Bravo"
+      "infoName": "Bravo",
+      "isLimited": true
     }
   },
   "npcDict": {},

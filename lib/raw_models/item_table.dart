@@ -1,13 +1,21 @@
 import 'raw_helpers.dart';
 
 class RawItemTable {
-  const RawItemTable({this.items = const {}});
+  const RawItemTable({this.items = const {}, this.expItems = const {}});
 
   final Map<String, RawItemEntry> items;
+
+  /// `expItems` `gainExp`: the operator EXP each battle record gives, by
+  /// item id.
+  final Map<String, int> expItems;
 
   factory RawItemTable.fromJson(Map<String, Object?> json) {
     return RawItemTable(
       items: rawMapOf(json['items'], RawItemEntry.fromJson),
+      expItems: {
+        for (final entry in rawMap(json['expItems']).entries)
+          entry.key: rawInt(rawMap(entry.value), 'gainExp'),
+      },
     );
   }
 }

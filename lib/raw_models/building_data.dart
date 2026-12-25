@@ -4,10 +4,23 @@ class RawBuildingData {
   const RawBuildingData({
     this.manufactFormulas = const {},
     this.workshopFormulas = const {},
+    this.chars = const {},
+    this.buffs = const {},
+    this.roomNames = const {},
   });
 
   final Map<String, RawManufactFormula> manufactFormulas;
   final Map<String, RawWorkshopFormula> workshopFormulas;
+
+  /// Each operator's base skills, by character id.
+  final Map<String, RawBuildingChar> chars;
+
+  /// What every base skill is, by buff id.
+  final Map<String, RawBuildingBuff> buffs;
+
+  /// Room names by room id (`CONTROL`, `TRADING`, ...); rooms without a
+  /// name are left out.
+  final Map<String, String> roomNames;
 
   factory RawBuildingData.fromJson(Map<String, Object?> json) {
     return RawBuildingData(
@@ -15,6 +28,78 @@ class RawBuildingData {
           rawMapOf(json['manufactFormulas'], RawManufactFormula.fromJson),
       workshopFormulas:
           rawMapOf(json['workshopFormulas'], RawWorkshopFormula.fromJson),
+      chars: rawMapOf(json['chars'], RawBuildingChar.fromJson),
+      buffs: rawMapOf(json['buffs'], RawBuildingBuff.fromJson),
+      roomNames: {
+        for (final entry in rawMap(json['rooms']).entries)
+          if (rawString(rawMap(entry.value), 'name').trim() case final name
+              when name.isNotEmpty)
+            entry.key: name,
+      },
+    );
+  }
+}
+
+/// `chars[id]`: one slot per `buffChar` entry, each with the skill it holds
+/// at every promotion that changes it.
+class RawBuildingChar {
+  const RawBuildingChar({this.slots = const []});
+
+  final List<List<RawBuildingCharBuff>> slots;
+
+  factory RawBuildingChar.fromJson(Map<String, Object?> json) {
+    final slots = json['buffChar'];
+    return RawBuildingChar(
+      slots: [
+        if (slots is List)
+          for (final slot in slots)
+            rawListOf(rawMap(slot)['buffData'], RawBuildingCharBuff.fromJson),
+      ],
+    );
+  }
+}
+
+class RawBuildingCharBuff {
+  const RawBuildingCharBuff({required this.buffId, required this.cond});
+
+  final String buffId;
+
+  /// The promotion and level that unlock it.
+  final RawUnlockCond cond;
+
+  factory RawBuildingCharBuff.fromJson(Map<String, Object?> json) {
+    return RawBuildingCharBuff(
+      buffId: rawString(json, 'buffId'),
+      cond: RawUnlockCond.fromJson(rawMap(json['cond'])),
+    );
+  }
+}
+
+class RawBuildingBuff {
+  const RawBuildingBuff({
+    required this.buffName,
+    this.roomType = '',
+    this.description = '',
+    this.buffColor = '',
+  });
+
+  final String buffName;
+
+  /// Such as `CONTROL`.
+  final String roomType;
+
+  /// With `<@cc.*>` and `<$cc.*>` markup.
+  final String description;
+
+  /// Such as `#005752`.
+  final String buffColor;
+
+  factory RawBuildingBuff.fromJson(Map<String, Object?> json) {
+    return RawBuildingBuff(
+      buffName: rawString(json, 'buffName'),
+      roomType: rawString(json, 'roomType'),
+      description: rawString(json, 'description'),
+      buffColor: rawString(json, 'buffColor'),
     );
   }
 }

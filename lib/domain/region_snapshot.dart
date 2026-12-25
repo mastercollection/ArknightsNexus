@@ -4,6 +4,8 @@ import '../data_sources/region_code.dart';
 import 'building_formula.dart';
 import 'item.dart';
 import 'operator.dart';
+import 'recruit_data.dart';
+import 'region_reference.dart';
 import 'stage.dart';
 
 class RegionSnapshot {
@@ -22,6 +24,8 @@ class RegionSnapshot {
     this.enemies = const [],
     this.termNames = const {},
     this.unreleasedSourceVersions = const {},
+    this.recruit = const RecruitData(),
+    this.reference = const RegionReference(),
   });
 
   /// Bump whenever the normalizer output changes. A cached snapshot with a
@@ -39,7 +43,11 @@ class RegionSnapshot {
   /// 7: enemy stats carry their skills and talents.
   /// 8: the names of the battle terms (`termNames`).
   /// 9: operators carry the battle terms they apply (`baApplied`).
-  static const schemaVersion = 9;
+  /// 10: the recruitment and reference blocks; operator facets, base
+  /// skills, trust and potential values; enemy races, skill points and
+  /// ability styles; stage rewards and variants; battle record EXP. Module
+  /// stories (`uniEquipDesc`) are no longer stored.
+  static const schemaVersion = 10;
 
   final int schemaVersionValue;
   final RegionCode region;
@@ -70,6 +78,13 @@ class RegionSnapshot {
   /// match the published manifest.
   final Map<String, String> unreleasedSourceVersions;
 
+  /// Public recruitment; empty with a [RecruitData.problem] when the
+  /// region's table could not be read.
+  final RecruitData recruit;
+
+  /// Names for the raw ids the other blocks carry.
+  final RegionReference reference;
+
   factory RegionSnapshot.fromJson(Map<String, Object?> json) {
     final schemaVersionValue = (json['schemaVersion'] as num?)?.toInt() ?? 0;
     if (schemaVersionValue != schemaVersion) {
@@ -99,10 +114,14 @@ class RegionSnapshot {
           _list(json['enemies'], (value) => EnemyEntry.fromJson(_map(value))),
       termNames: _stringMap(json['termNames']),
       unreleasedSourceVersions: _stringMap(json['unreleasedSourceVersions']),
+      recruit: RecruitData.fromJson(json['recruit']),
+      reference: RegionReference.fromJson(json['reference']),
     );
   }
 
   Map<String, Object?> toJson() {
+    final recruitJson = recruit.toJson();
+    final referenceJson = reference.toJson();
     return {
       'schemaVersion': schemaVersionValue,
       'region': region.toJson(),
@@ -118,6 +137,8 @@ class RegionSnapshot {
       'stages': stages.map((entry) => entry.toJson()).toList(),
       'enemies': enemies.map((entry) => entry.toJson()).toList(),
       'termNames': termNames,
+      if (recruitJson.isNotEmpty) 'recruit': recruitJson,
+      if (referenceJson.isNotEmpty) 'reference': referenceJson,
     };
   }
 }

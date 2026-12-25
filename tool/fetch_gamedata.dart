@@ -12,16 +12,17 @@ library;
 
 import 'dart:io';
 
+import 'package:arknight_nexus/data_sources/arknights_data_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/data_sources/source_descriptor.dart';
 
 /// The default output directory, also where the full-data tests look.
 const defaultOut = 'build/gamedata';
 
-const _excelFiles = [
-  'stage_table.json',
-  'zone_table.json',
-  'enemy_handbook_table.json',
+/// Every table of a snapshot; the enemy database comes with `levels/`.
+final _excelFiles = [
+  for (final file in ArknightsDataSource.requiredTableFiles)
+    if (file != ArknightsDataSource.enemyDatabaseFile) file,
 ];
 
 Future<void> main(List<String> arguments) async {

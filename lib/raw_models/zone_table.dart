@@ -1,13 +1,25 @@
 import 'raw_helpers.dart';
 
 class RawZoneTable {
-  const RawZoneTable({this.zones = const {}});
+  const RawZoneTable({this.zones = const {}, this.weeklyOpenDays = const {}});
 
   final Map<String, RawZoneEntry> zones;
+
+  /// `weeklyAdditionInfo` `daysOfWeek`: the days a supply zone is open, by
+  /// zone id, 1 (Monday) to 7 (Sunday).
+  final Map<String, List<int>> weeklyOpenDays;
 
   factory RawZoneTable.fromJson(Map<String, Object?> json) {
     return RawZoneTable(
       zones: rawMapOf(json['zones'], RawZoneEntry.fromJson),
+      weeklyOpenDays: {
+        for (final entry in rawMap(json['weeklyAdditionInfo']).entries)
+          if (rawMap(entry.value)['daysOfWeek'] case final List days)
+            entry.key: [
+              for (final day in days)
+                if (day is num) day.toInt(),
+            ],
+      },
     );
   }
 }

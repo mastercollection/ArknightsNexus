@@ -1,7 +1,37 @@
 {
   "stages": {
-    "main_01-07": { "stageId": " main_01-07 ", "code": " 1-7 " },
+    "main_01-07": {
+      "stageId": " main_01-07 ",
+      "code": " 1-7 ",
+      "expGain": 60,
+      "goldGain": 70,
+      "hardStagedId": " main_01-07#f# ",
+      "sixStarStageId": null,
+      "advancedRuneIdList1": {},
+      "advancedRuneIdList2": {}
+    },
     "blank_code": { "stageId": "blank_code", "code": "  " },
     "null_code": { "stageId": "null_code", "code": null }
+  },
+  "tileInfo": {
+    "tile_bigforce": {
+      "tileKey": "tile_bigforce",
+      "name": "Specialist Tactical Point",
+      "description": "Increases the force of shifts",
+      "isFunctional": true
+    },
+    "tile_road": { "tileKey": "tile_road", "name": "Road", "description": null, "isFunctional": false },
+    "tile_blank": { "tileKey": "tile_blank", "name": "  ", "description": null, "isFunctional": false }
+  },
+  "forceOpenTable": {
+    "1": {
+      "id": "1",
+      "startTime": 1577818800,
+      "endTime": 1579287599,
+      "forceOpenList": ["weekly_1", "weekly_2"]
+    }
+  },
+  "sixStarRuneData": {
+    "main_15-02_1a": { "runeId": "main_15-02_1a", "runeDesc": "Enemies move faster", "runeKey": "rune_level1_1" }
   }
 }
