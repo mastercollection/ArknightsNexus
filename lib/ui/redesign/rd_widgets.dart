@@ -264,6 +264,9 @@ class RdButton extends StatelessWidget {
 }
 
 /// Filter chip (radius 6); [selected] uses the accent fill and outline.
+///
+/// The label stays on one line. The chip is as wide as its content; when
+/// its parent is narrower, the label ends in an ellipsis.
 class RdChip extends StatelessWidget {
   const RdChip({
     required this.label,
@@ -305,12 +308,19 @@ class RdChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (leading != null) ...[leading!, const SizedBox(width: 6)],
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected ? RdColors.accentText : RdColors.text2,
+                // Takes the room the leading and trailing widgets leave, so
+                // a label wider than the chip's parent ends in an ellipsis.
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                      color: selected ? RdColors.accentText : RdColors.text2,
+                    ),
                   ),
                 ),
                 if (trailing != null) ...[const SizedBox(width: 6), trailing!],

@@ -33,9 +33,9 @@ class RdFacetOption<T> {
 
   final T value;
 
-  /// A short name: [RdChip] draws it on one line and does not shorten it,
-  /// so a label wider than the panel overflows. The side column leaves a
-  /// label with a count about 250 px.
+  /// A short name: [RdChip] draws it on one line and ends a label wider
+  /// than the panel in an ellipsis. The side column leaves a label with a
+  /// count about 250 px.
   final String label;
 
   /// Number of matches, shown after the label; an option with none is

@@ -2,6 +2,7 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _i18n = NexusI18n(RegionCode.en);
@@ -67,6 +68,122 @@ void _setWindow(WidgetTester tester, Size size) {
 }
 
 void main() {
+  group('RdChip', () {
+    const long = 'Reduces the redeployment time of every operator on the field';
+
+    RenderParagraph paragraph(WidgetTester tester, String text) =>
+        tester.renderObject<RenderParagraph>(find.text(text));
+
+    testWidgets('a short chip is as wide as its label and padding',
+        (tester) async {
+      await _pump(
+        tester,
+        const SizedBox(
+          width: 300,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: RdChip(label: 'Guard', trailing: Text('12')),
+          ),
+        ),
+      );
+
+      final label = paragraph(tester, 'Guard');
+      expect(label.didExceedMaxLines, isFalse);
+      expect(label.size.width, label.getMaxIntrinsicWidth(double.infinity));
+      // 12 px padding on each side and 6 px before the trailing count.
+      expect(
+        tester.getSize(find.byType(RdChip)).width,
+        label.size.width + tester.getSize(find.text('12')).width + 30,
+      );
+    });
+
+    testWidgets('a label wider than its parent ends in an ellipsis',
+        (tester) async {
+      await _pump(
+        tester,
+        const SizedBox(
+          width: 160,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: RdChip(label: long, trailing: Text('12')),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(RdChip)).width, 160);
+      expect(tester.getSize(find.byType(RdChip)).height, 36);
+      final label = paragraph(tester, long);
+      expect(label.didExceedMaxLines, isTrue);
+      expect(
+        tester.widget<Text>(find.text(long)).overflow,
+        TextOverflow.ellipsis,
+      );
+      // The count keeps its place at the end of the chip.
+      expect(
+        tester.getTopRight(find.text('12')).dx,
+        tester.getTopRight(find.byType(RdChip)).dx - 12,
+      );
+    });
+
+    testWidgets('a facet option wider than the panel stays inside it',
+        (tester) async {
+      await _pump(
+        tester,
+        SizedBox(
+          width: 160,
+          child: RdFacetChips<String>(
+            facet: RdFacet(
+              label: 'Trait',
+              options: const [
+                RdFacetOption(value: 'long', label: long, count: 3),
+                RdFacetOption(value: 'short', label: 'Slow', count: 1),
+              ],
+              selected: const {},
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.widgetWithText(RdChip, long)).width, 160);
+      expect(
+        tester.getSize(find.widgetWithText(RdChip, 'Slow')).width,
+        lessThan(160),
+      );
+    });
+
+    testWidgets('keeps its full label in a row without a width limit',
+        (tester) async {
+      await _pump(
+        tester,
+        const SizedBox(
+          width: 160,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                RdChip(label: long),
+                SizedBox(width: 8),
+                RdChip(label: 'Guard'),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      final label = paragraph(tester, long);
+      expect(label.didExceedMaxLines, isFalse);
+      expect(label.size.width, label.getMaxIntrinsicWidth(double.infinity));
+      expect(
+        tester.getSize(find.widgetWithText(RdChip, long)).width,
+        greaterThan(160),
+      );
+    });
+  });
+
   group('RdFacetChips', () {
     testWidgets('a tap toggles membership of a multi-select facet',
         (tester) async {
