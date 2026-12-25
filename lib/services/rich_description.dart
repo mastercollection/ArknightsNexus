@@ -8,7 +8,27 @@ import '../domain/rich_text_segment.dart';
 List<RichTextSegment> parseRichDescription(
   String text, [
   List<OperatorBlackboardEntry> blackboard = const [],
-]) {
+]) =>
+    parseRichMarkup(text, blackboard: blackboard);
+
+/// [parseRichDescription] with a choice of the tag families that become a
+/// [RichHighlightRun]: `ba` (skills, talents, traits), `cc` (base skills),
+/// `lv` (stage texts). A `<@tag>` of any other family loses its tag and
+/// keeps its text; every `<$...>` is a term link whatever its family.
+///
+/// A separate function because Dart does not allow optional positional and
+/// named parameters on one.
+List<RichTextSegment> parseRichMarkup(
+  String text, {
+  List<OperatorBlackboardEntry> blackboard = const [],
+  Set<String> highlightFamilies = const {'ba'},
+}) {
+  List<RichTextSegment> parse(String inner) => parseRichMarkup(
+        inner,
+        blackboard: blackboard,
+        highlightFamilies: highlightFamilies,
+      );
+
   final segments = <RichTextSegment>[];
   var cursor = 0;
 
@@ -46,12 +66,24 @@ List<RichTextSegment> parseRichDescription(
           key: tagName.substring(1),
           // `<$ba.root><@ba.vup>속박</></>`: the term shows its text only.
           text: content.contains('<')
-              ? _flatten(parseRichDescription(content, blackboard))
+              ? _flatten(parse(content))
               : _resolveMarkupContent(content, blackboard),
         ),
       );
-    } else if (_isBlueAccentTag(tagName)) {
-      segments.add(RichHighlightRun(parseRichDescription(content, blackboard)));
+    } else if (_isHighlightTag(tagName, highlightFamilies)) {
+      segments.add(
+        RichHighlightRun(parse(content), tag: tagName.substring(1)),
+      );
+    } else if (_containsTag(content)) {
+      // `<@cc.kw><$cc.bd_malist>공사용 로봇</></>` read without the `cc`
+      // family: the tag goes, the term inside it stays a term.
+      for (final segment in parse(content)) {
+        if (segment is RichTextRun) {
+          _appendText(segments, segment.text);
+        } else {
+          segments.add(segment);
+        }
+      }
     } else {
       _appendPlainText(
         segments,
@@ -110,7 +142,27 @@ bool _opensTag(String text, int index) =>
     (text.startsWith('<@', index) || text.startsWith(r'<$', index)) &&
     text.indexOf('>', index) != -1;
 
-bool _isBlueAccentTag(String tagName) => tagName.contains('ba.');
+bool _containsTag(String text) {
+  var open = text.indexOf('<');
+  while (open != -1) {
+    if (_opensTag(text, open)) {
+      return true;
+    }
+    open = text.indexOf('<', open + 1);
+  }
+  return false;
+}
+
+/// Whether [tagName] (`@ba.vup`, `@cc.kw`) belongs to one of [families].
+/// `ba` keeps the loose test the Vue composable had; the other families
+/// match their prefix.
+bool _isHighlightTag(String tagName, Set<String> families) {
+  if (families.contains('ba') && tagName.contains('ba.')) {
+    return true;
+  }
+  final tag = tagName.substring(1);
+  return families.any((family) => family != 'ba' && tag.startsWith('$family.'));
+}
 
 bool _isTermLinkTag(String tagName) => tagName.startsWith(r'$');
 

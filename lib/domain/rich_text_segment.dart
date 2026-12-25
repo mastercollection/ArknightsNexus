@@ -43,11 +43,16 @@ class RichValueRun extends RichTextSegment {
   String toString() => 'Value($text, $badges)';
 }
 
-/// A blue-accent highlighted span (`<@ba.*>`), may contain nested segments.
+/// A highlighted span (`<@ba.*>`, or another family the caller asked the
+/// parser for, such as `<@cc.*>`), may contain nested segments.
 class RichHighlightRun extends RichTextSegment {
-  const RichHighlightRun(this.children);
+  const RichHighlightRun(this.children, {this.tag});
 
   final List<RichTextSegment> children;
+
+  /// The markup tag that opened the span (`ba.vup`, `cc.kw`); null when the
+  /// caller built the run by hand.
+  final String? tag;
 
   @override
   String toString() => 'Highlight($children)';

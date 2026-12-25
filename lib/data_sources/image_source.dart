@@ -15,6 +15,14 @@ enum CachedImageKind {
   skillIcon,
   itemIcon,
   enemyIcon,
+
+  /// Half-body card (`charpor/<id>.png`, 180x360, about 130 KB). The id is a
+  /// portrait id with its phase suffix, such as `char_002_amiya_1`.
+  portraitCard,
+
+  /// Map preview of a stage (`mapreview/<stageId>.png`, 512x286, about
+  /// 200 KB). Stage ids with `#` have no preview and are rejected as unsafe.
+  mapPreview,
 }
 
 /// A request to resolve a cached image.
@@ -121,6 +129,22 @@ ImageDescriptor? buildImageDescriptor(CachedImageKind kind, String id) {
         relativePath: 'images/enemies/${_imageFileName(normalizedId)}',
         partRelativePath: 'images/enemies/${_imageFileName(normalizedId)}.part',
         candidateUrls: ['$imageRemoteBaseUrl/enemy/$normalizedId.png'],
+      );
+    case CachedImageKind.portraitCard:
+      return ImageDescriptor(
+        parentRelativePath: 'images/portrait_cards',
+        relativePath: 'images/portrait_cards/${_imageFileName(normalizedId)}',
+        partRelativePath:
+            'images/portrait_cards/${_imageFileName(normalizedId)}.part',
+        candidateUrls: ['$imageRemoteBaseUrl/charpor/$normalizedId.png'],
+      );
+    case CachedImageKind.mapPreview:
+      return ImageDescriptor(
+        parentRelativePath: 'images/map_previews',
+        relativePath: 'images/map_previews/${_imageFileName(normalizedId)}',
+        partRelativePath:
+            'images/map_previews/${_imageFileName(normalizedId)}.part',
+        candidateUrls: ['$imageRemoteBaseUrl/mapreview/$normalizedId.png'],
       );
     case CachedImageKind.moduleType:
       final uppercaseId = normalizedId.toUpperCase();
