@@ -40,40 +40,76 @@ const recruitFixture = RecruitData(
   pool: [
     // Lancet-2
     RecruitPoolEntry(
-        operatorId: 'char_285_medic2', rarity: 1, tagIds: [4, 10, 15, 28]),
+      operatorId: 'char_285_medic2',
+      rarity: 1,
+      tagIds: [4, 10, 15, 28],
+    ),
     // Castle-3
     RecruitPoolEntry(
-        operatorId: 'char_286_cast3', rarity: 1, tagIds: [1, 9, 16, 28]),
+      operatorId: 'char_286_cast3',
+      rarity: 1,
+      tagIds: [1, 9, 16, 28],
+    ),
     // THRM-EX
     RecruitPoolEntry(
-        operatorId: 'char_376_therex', rarity: 1, tagIds: [7, 9, 13, 28]),
+      operatorId: 'char_376_therex',
+      rarity: 1,
+      tagIds: [7, 9, 13, 28],
+    ),
     // PhonoR-0
     RecruitPoolEntry(
-        operatorId: 'char_4136_phonor', rarity: 1, tagIds: [5, 10, 28, 29]),
+      operatorId: 'char_4136_phonor',
+      rarity: 1,
+      tagIds: [5, 10, 28, 29],
+    ),
     // 야토
     RecruitPoolEntry(
-        operatorId: 'char_502_nblade', rarity: 2, tagIds: [8, 9, 17]),
+      operatorId: 'char_502_nblade',
+      rarity: 2,
+      tagIds: [8, 9, 17],
+    ),
     // 레인저
     RecruitPoolEntry(
-        operatorId: 'char_503_rang', rarity: 2, tagIds: [2, 10, 17]),
+      operatorId: 'char_503_rang',
+      rarity: 2,
+      tagIds: [2, 10, 17],
+    ),
     // 12F
     RecruitPoolEntry(
-        operatorId: 'char_009_12fce', rarity: 2, tagIds: [6, 10, 17]),
+      operatorId: 'char_009_12fce',
+      rarity: 2,
+      tagIds: [6, 10, 17],
+    ),
     // 팽
     RecruitPoolEntry(
-        operatorId: 'char_123_fang', rarity: 3, tagIds: [8, 9, 18]),
+      operatorId: 'char_123_fang',
+      rarity: 3,
+      tagIds: [8, 9, 18],
+    ),
     // 멜란사
     RecruitPoolEntry(
-        operatorId: 'char_208_melan', rarity: 3, tagIds: [1, 9, 19, 20]),
+      operatorId: 'char_208_melan',
+      rarity: 3,
+      tagIds: [1, 9, 19, 20],
+    ),
     // 포푸카
     RecruitPoolEntry(
-        operatorId: 'char_281_popka', rarity: 3, tagIds: [1, 9, 20, 21]),
+      operatorId: 'char_281_popka',
+      rarity: 3,
+      tagIds: [1, 9, 20, 21],
+    ),
     // 스팟
     RecruitPoolEntry(
-        operatorId: 'char_284_spot', rarity: 3, tagIds: [3, 9, 15, 22]),
+      operatorId: 'char_284_spot',
+      rarity: 3,
+      tagIds: [3, 9, 15, 22],
+    ),
     // 크루스
     RecruitPoolEntry(
-        operatorId: 'char_124_kroos', rarity: 3, tagIds: [2, 10, 19]),
+      operatorId: 'char_124_kroos',
+      rarity: 3,
+      tagIds: [2, 10, 19],
+    ),
     // 라바
     RecruitPoolEntry(
       operatorId: 'char_121_lava',
@@ -82,75 +118,142 @@ const recruitFixture = RecruitData(
     ),
     // 안셀
     RecruitPoolEntry(
-        operatorId: 'char_212_ansel', rarity: 3, tagIds: [4, 10, 15]),
+      operatorId: 'char_212_ansel',
+      rarity: 3,
+      tagIds: [4, 10, 15],
+    ),
     // 오키드
     RecruitPoolEntry(
-        operatorId: 'char_278_orchid', rarity: 3, tagIds: [5, 10, 23]),
+      operatorId: 'char_278_orchid',
+      rarity: 3,
+      tagIds: [5, 10, 23],
+    ),
     // 메이
     RecruitPoolEntry(
-        operatorId: 'char_133_mm', rarity: 4, tagIds: [2, 10, 19, 23]),
+      operatorId: 'char_133_mm',
+      rarity: 4,
+      tagIds: [2, 10, 19, 23],
+    ),
     // 머틀
     RecruitPoolEntry(
-        operatorId: 'char_151_myrtle', rarity: 4, tagIds: [8, 9, 15, 18]),
+      operatorId: 'char_151_myrtle',
+      rarity: 4,
+      tagIds: [8, 9, 15, 18],
+    ),
     // 도베르만
     RecruitPoolEntry(
-        operatorId: 'char_130_doberm', rarity: 4, tagIds: [1, 9, 16, 19]),
+      operatorId: 'char_130_doberm',
+      rarity: 4,
+      tagIds: [1, 9, 16, 19],
+    ),
     // 커터
     RecruitPoolEntry(
-        operatorId: 'char_301_cutter', rarity: 4, tagIds: [1, 9, 13, 19]),
+      operatorId: 'char_301_cutter',
+      rarity: 4,
+      tagIds: [1, 9, 13, 19],
+    ),
     // 그라벨
     RecruitPoolEntry(
-        operatorId: 'char_237_gravel', rarity: 4, tagIds: [7, 9, 22, 25]),
+      operatorId: 'char_237_gravel',
+      rarity: 4,
+      tagIds: [7, 9, 22, 25],
+    ),
     // 로프
     RecruitPoolEntry(
-        operatorId: 'char_236_rope', rarity: 4, tagIds: [7, 9, 26]),
+      operatorId: 'char_236_rope',
+      rarity: 4,
+      tagIds: [7, 9, 26],
+    ),
     // 퍼퓨머
     RecruitPoolEntry(
-        operatorId: 'char_181_flower', rarity: 4, tagIds: [4, 10, 15]),
+      operatorId: 'char_181_flower',
+      rarity: 4,
+      tagIds: [4, 10, 15],
+    ),
     // 굼
     RecruitPoolEntry(
-        operatorId: 'char_196_sunbr', rarity: 4, tagIds: [3, 9, 15, 22]),
+      operatorId: 'char_196_sunbr',
+      rarity: 4,
+      tagIds: [3, 9, 15, 22],
+    ),
     // 어스스피릿
     RecruitPoolEntry(
-        operatorId: 'char_183_skgoat', rarity: 4, tagIds: [5, 10, 23]),
+      operatorId: 'char_183_skgoat',
+      rarity: 4,
+      tagIds: [5, 10, 23],
+    ),
     // 프틸롭시스
     RecruitPoolEntry(
-        operatorId: 'char_128_plosis', rarity: 5, tagIds: [4, 10, 14, 15, 16]),
+      operatorId: 'char_128_plosis',
+      rarity: 5,
+      tagIds: [4, 10, 14, 15, 16],
+    ),
     // 텍사스
     RecruitPoolEntry(
-        operatorId: 'char_102_texas', rarity: 5, tagIds: [8, 9, 12, 14, 18]),
+      operatorId: 'char_102_texas',
+      rarity: 5,
+      tagIds: [8, 9, 12, 14, 18],
+    ),
     // 인드라
     RecruitPoolEntry(
-        operatorId: 'char_155_tiger', rarity: 5, tagIds: [1, 9, 14, 19, 20]),
+      operatorId: 'char_155_tiger',
+      rarity: 5,
+      tagIds: [1, 9, 14, 19, 20],
+    ),
     // 블루포이즌
     RecruitPoolEntry(
-        operatorId: 'char_129_bluep', rarity: 5, tagIds: [2, 10, 14, 19]),
+      operatorId: 'char_129_bluep',
+      rarity: 5,
+      tagIds: [2, 10, 14, 19],
+    ),
     // 메이어
     RecruitPoolEntry(
-        operatorId: 'char_242_otter', rarity: 5, tagIds: [5, 10, 12, 14, 27]),
+      operatorId: 'char_242_otter',
+      rarity: 5,
+      tagIds: [5, 10, 12, 14, 27],
+    ),
     // 레드
     RecruitPoolEntry(
-        operatorId: 'char_144_red', rarity: 5, tagIds: [7, 9, 12, 14, 25]),
+      operatorId: 'char_144_red',
+      rarity: 5,
+      tagIds: [7, 9, 12, 14, 25],
+    ),
     // 리스캄
     RecruitPoolEntry(
-        operatorId: 'char_107_liskam', rarity: 5, tagIds: [3, 9, 14, 19, 22]),
+      operatorId: 'char_107_liskam',
+      rarity: 5,
+      tagIds: [3, 9, 14, 19, 22],
+    ),
     // 프라마닉스
     RecruitPoolEntry(
-        operatorId: 'char_174_slbell', rarity: 5, tagIds: [5, 10, 14, 24]),
+      operatorId: 'char_174_slbell',
+      rarity: 5,
+      tagIds: [5, 10, 14, 24],
+    ),
     // 엑시아
     RecruitPoolEntry(
-        operatorId: 'char_103_angel', rarity: 6, tagIds: [2, 10, 11, 19]),
+      operatorId: 'char_103_angel',
+      rarity: 6,
+      tagIds: [2, 10, 11, 19],
+    ),
     // 시즈
     RecruitPoolEntry(
-        operatorId: 'char_112_siege', rarity: 6, tagIds: [8, 9, 11, 18, 19]),
+      operatorId: 'char_112_siege',
+      rarity: 6,
+      tagIds: [8, 9, 11, 18, 19],
+    ),
     // 샤이닝
     RecruitPoolEntry(
-        operatorId: 'char_147_shining', rarity: 6, tagIds: [4, 10, 11, 15, 16]),
+      operatorId: 'char_147_shining',
+      rarity: 6,
+      tagIds: [4, 10, 11, 15, 16],
+    ),
     // 사리아
     RecruitPoolEntry(
-        operatorId: 'char_202_demkni',
-        rarity: 6,
-        tagIds: [3, 9, 11, 15, 16, 22]),
+      operatorId: 'char_202_demkni',
+      rarity: 6,
+      tagIds: [3, 9, 11, 15, 16, 22],
+    ),
   ],
   bands: [
     RecruitBand(minMinutes: 10, maxMinutes: 230, minRarity: 1, maxRarity: 4),

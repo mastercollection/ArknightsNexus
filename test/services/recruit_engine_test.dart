@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../features/recruit/recruit_fixture.dart';
 
 // Tag ids of the fixture (the same on every server).
-const _guard = 1;
 const _sniper = 2;
 const _defender = 3;
 const _medic = 4;
