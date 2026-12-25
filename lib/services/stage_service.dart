@@ -4,6 +4,7 @@ import '../core/concurrency/background.dart';
 import '../core/errors/app_failure.dart';
 import '../core/http/http_client.dart';
 import '../data_sources/region_code.dart';
+import '../domain/level_ref.dart';
 import '../domain/stage.dart';
 import '../raw_models/level_data.dart';
 import '../repositories/region_cache_repository.dart';
@@ -20,6 +21,10 @@ abstract interface class StageService {
 
   /// Name per `ba.*` battle term of [region].
   Future<Map<String, String>> termNames(RegionCode region);
+
+  /// The battle of any level file, with the region's enemies. Same cache,
+  /// in-flight sharing and failures as [stageDetail].
+  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref);
 }
 
 /// Stage list and enemies from the cached region snapshot; level files on
@@ -54,6 +59,10 @@ class CachedStageService implements StageService {
   Future<Map<String, String>> termNames(RegionCode region) async {
     return (await _cache.readSnapshot(region))?.termNames ?? const {};
   }
+
+  @override
+  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref) =>
+      throw UnimplementedError();
 
   @override
   Future<StageDetail> stageDetail(RegionCode region, String stageId) async {

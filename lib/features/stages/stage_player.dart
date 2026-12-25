@@ -9,6 +9,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'stage_enemy_view.dart';
 import 'stage_format.dart';
+import 'stage_map_geometry.dart';
 import 'stage_playback.dart';
 
 /// The map card of a stage: route filter, the map with the enemies' paths
@@ -19,6 +20,8 @@ class StagePlayer extends StatefulWidget {
     required this.code,
     required this.i18n,
     this.immunity = const StageImmunityInfo(),
+    this.overlays = const [],
+    this.onTileTap,
     super.key,
   });
 
@@ -26,6 +29,12 @@ class StagePlayer extends StatefulWidget {
   final String code;
   final NexusI18n i18n;
   final StageImmunityInfo immunity;
+
+  /// Drawn on the map above the tiles and paths, below the enemies.
+  final List<StageMapOverlay> overlays;
+
+  /// A tap on the map that picked no enemy: the tile under it.
+  final ValueChanged<GridPosition>? onTileTap;
 
   @override
   State<StagePlayer> createState() => _StagePlayerState();
@@ -614,6 +623,7 @@ class StageMapPainter extends CustomPainter {
     required this.lane,
     required this.laneNumbers,
     this.focus,
+    this.overlays = const [],
   });
 
   static const ground = Color(0xFF2A303B);
@@ -631,6 +641,9 @@ class StageMapPainter extends CustomPainter {
 
   /// The picked enemy, whose tokens get a thicker ring.
   final String? focus;
+
+  /// Painted after the tiles and paths, before the enemies.
+  final List<StageMapOverlay> overlays;
 
   @override
   void paint(Canvas canvas, Size size) {
