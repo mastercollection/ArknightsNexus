@@ -1,0 +1,18 @@
+{
+ "customData": {
+  "furnitures": {
+   "furni_tradeLounge_curtain_01": {
+    "id": "furni_tradeLounge_curtain_01",
+    "name": "금 문양 커튼"
+   },
+   "furni_dropS023_birdmanOfAlcatraz_01": {
+    "id": "furni_dropS023_birdmanOfAlcatraz_01",
+    "name": "플레이트 《변화》"
+   },
+   "furniM_act73d0_messageboard_01": {
+    "id": "furniM_act73d0_messageboard_01",
+    "name": "최신형 정보 단말기"
+   }
+  }
+ }
+}

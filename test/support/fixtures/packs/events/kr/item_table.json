@@ -1,0 +1,476 @@
+{
+ "items": {
+  "4002": {
+   "itemId": "4002",
+   "name": "순오리지늄",
+   "rarity": "TIER_6",
+   "iconId": "DIAMOND",
+   "classifyType": "NORMAL",
+   "itemType": "DIAMOND"
+  },
+  "4003": {
+   "itemId": "4003",
+   "name": "합성옥",
+   "rarity": "TIER_5",
+   "iconId": "DIAMOND_SHD",
+   "classifyType": "NORMAL",
+   "itemType": "DIAMOND_SHD"
+  },
+  "4001": {
+   "itemId": "4001",
+   "name": "용문폐",
+   "rarity": "TIER_4",
+   "iconId": "GOLD",
+   "classifyType": "NORMAL",
+   "itemType": "GOLD"
+  },
+  "3003": {
+   "itemId": "3003",
+   "name": "순금",
+   "rarity": "TIER_4",
+   "iconId": "MTL_GOLD3",
+   "classifyType": "NORMAL",
+   "itemType": "MATERIAL"
+  },
+  "4005": {
+   "itemId": "4005",
+   "name": "자격증명서",
+   "rarity": "TIER_3",
+   "iconId": "LGG_SHD",
+   "classifyType": "NORMAL",
+   "itemType": "LGG_SHD"
+  },
+  "4006": {
+   "itemId": "4006",
+   "name": "구매증명서",
+   "rarity": "TIER_3",
+   "iconId": "EXGG_SHD",
+   "classifyType": "NORMAL",
+   "itemType": "MATERIAL"
+  },
+  "ap_supply_lt_120": {
+   "itemId": "ap_supply_lt_120",
+   "name": "긴급 이성 강화 회복제",
+   "rarity": "TIER_5",
+   "iconId": "ap_supply_lt_120",
+   "classifyType": "CONSUME",
+   "itemType": "AP_SUPPLY"
+  },
+  "LIMITED_TKT_GACHA_10_7001": {
+   "itemId": "LIMITED_TKT_GACHA_10_7001",
+   "name": "달밤의 귀환 헤드헌팅 허가증",
+   "rarity": "TIER_5",
+   "iconId": "LIMITED_TKT_GACHA_10_7001",
+   "classifyType": "NORMAL",
+   "itemType": "LIMITED_TKT_GACHA_10"
+  },
+  "LIMITED_TKT_GACHA_10_7301": {
+   "itemId": "LIMITED_TKT_GACHA_10_7301",
+   "name": "봉인된 서약 헤드헌팅 허가증",
+   "rarity": "TIER_5",
+   "iconId": "LIMITED_TKT_GACHA_10_7301",
+   "classifyType": "NORMAL",
+   "itemType": "LIMITED_TKT_GACHA_10"
+  },
+  "7001": {
+   "itemId": "7001",
+   "name": "모집 허가증",
+   "rarity": "TIER_4",
+   "iconId": "TKT_RECRUIT",
+   "classifyType": "NORMAL",
+   "itemType": "TKT_RECRUIT"
+  },
+  "7002": {
+   "itemId": "7002",
+   "name": "즉시 완료 허가증",
+   "rarity": "TIER_4",
+   "iconId": "TKT_INST_FIN",
+   "classifyType": "NORMAL",
+   "itemType": "TKT_INST_FIN"
+  },
+  "2002": {
+   "itemId": "2002",
+   "name": "초급작전기록",
+   "rarity": "TIER_3",
+   "iconId": "sprite_exp_card_t2",
+   "classifyType": "MATERIAL",
+   "itemType": "CARD_EXP"
+  },
+  "2003": {
+   "itemId": "2003",
+   "name": "중급작전기록",
+   "rarity": "TIER_4",
+   "iconId": "sprite_exp_card_t3",
+   "classifyType": "MATERIAL",
+   "itemType": "CARD_EXP"
+  },
+  "3301": {
+   "itemId": "3301",
+   "name": "스킬개론 제1권",
+   "rarity": "TIER_2",
+   "iconId": "MTL_SKILL1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "3302": {
+   "itemId": "3302",
+   "name": "스킬개론 제2권",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SKILL2",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "3303": {
+   "itemId": "3303",
+   "name": "스킬개론 제3권",
+   "rarity": "TIER_4",
+   "iconId": "MTL_SKILL3",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "mod_unlock_token": {
+   "itemId": "mod_unlock_token",
+   "name": "모듈 데이터 칩",
+   "rarity": "TIER_5",
+   "iconId": "mod_unlock_token",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "mod_update_token_2": {
+   "itemId": "mod_update_token_2",
+   "name": "데이터 리더기",
+   "rarity": "TIER_5",
+   "iconId": "mod_update_token_2",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "mod_update_token_1": {
+   "itemId": "mod_update_token_1",
+   "name": "데이터 메모리",
+   "rarity": "TIER_4",
+   "iconId": "mod_update_token_1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30051": {
+   "itemId": "30051",
+   "name": "디케톤",
+   "rarity": "TIER_1",
+   "iconId": "MTL_SL_KETONE1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30041": {
+   "itemId": "30041",
+   "name": "이철 조각",
+   "rarity": "TIER_1",
+   "iconId": "MTL_SL_IRON1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30021": {
+   "itemId": "30021",
+   "name": "대체당",
+   "rarity": "TIER_1",
+   "iconId": "MTL_SL_STRG1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30023": {
+   "itemId": "30023",
+   "name": "포도당 번들",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_STRG3",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30024": {
+   "itemId": "30024",
+   "name": "포도당 팩",
+   "rarity": "TIER_4",
+   "iconId": "MTL_SL_STRG4",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30031": {
+   "itemId": "30031",
+   "name": "에스테르 원료",
+   "rarity": "TIER_1",
+   "iconId": "MTL_SL_RUSH1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30033": {
+   "itemId": "30033",
+   "name": "폴리에스테르 번들",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_RUSH3",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30061": {
+   "itemId": "30061",
+   "name": "파손된 장치",
+   "rarity": "TIER_1",
+   "iconId": "MTL_SL_BOSS1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30063": {
+   "itemId": "30063",
+   "name": "리뉴얼 장치",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_BOSS3",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30064": {
+   "itemId": "30064",
+   "name": "개량 장치",
+   "rarity": "TIER_4",
+   "iconId": "MTL_SL_BOSS4",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30011": {
+   "itemId": "30011",
+   "name": "원암",
+   "rarity": "TIER_1",
+   "iconId": "MTL_SL_G1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30013": {
+   "itemId": "30013",
+   "name": "원암 큐브 번들",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_G3",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30103": {
+   "itemId": "30103",
+   "name": "RMA70-12",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_RMA7012",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30083": {
+   "itemId": "30083",
+   "name": "망간 광석",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_MANGANESE1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "30073": {
+   "itemId": "30073",
+   "name": "로식 콜",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_ALCOHOL1",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "31013": {
+   "itemId": "31013",
+   "name": "젤",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_PGEL3",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "31023": {
+   "itemId": "31023",
+   "name": "열합금",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_IAM3",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "31033": {
+   "itemId": "31033",
+   "name": "결정 부품",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_OC3",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "3401": {
+   "itemId": "3401",
+   "name": "가구 부품",
+   "rarity": "TIER_3",
+   "iconId": "COIN_FURN",
+   "classifyType": "NORMAL",
+   "itemType": "MATERIAL"
+  },
+  "32001": {
+   "itemId": "32001",
+   "name": "칩 첨가제",
+   "rarity": "TIER_4",
+   "iconId": "MTL_ASC_DI",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "voucher_full_wildmn": {
+   "itemId": "voucher_full_wildmn",
+   "name": "와일드메인의 개인 우편물",
+   "rarity": "TIER_5",
+   "iconId": "voucher_full_wildmn",
+   "classifyType": "MATERIAL",
+   "itemType": "VOUCHER_FULL_POTENTIAL"
+  },
+  "act7d5_point_coupon": {
+   "itemId": "act7d5_point_coupon",
+   "name": "식당 쿠폰",
+   "rarity": "TIER_5",
+   "iconId": "act7d5_point_coupon",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act11d0_token_currency": {
+   "itemId": "act11d0_token_currency",
+   "name": "낡은 귀족령 주화",
+   "rarity": "TIER_5",
+   "iconId": "act11d0_token_currency",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act11d0_token_warrant": {
+   "itemId": "act11d0_token_warrant",
+   "name": "월루몽드의 수배령",
+   "rarity": "TIER_5",
+   "iconId": "act11d0_token_warrant",
+   "classifyType": "NONE",
+   "itemType": "MATERIAL"
+  },
+  "act17d0_token_form": {
+   "itemId": "act17d0_token_form",
+   "name": "로도스 아일랜드 물자배급증",
+   "rarity": "TIER_5",
+   "iconId": "act17d0_token_form",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act17d0_token_form_rep_1": {
+   "itemId": "act17d0_token_form_rep_1",
+   "name": "로도스 아일랜드 물자배급증",
+   "rarity": "TIER_5",
+   "iconId": "act17d0_token_form_rep_1",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act13side_token_model": {
+   "itemId": "act13side_token_model",
+   "name": "나이트 영지 기념 모델",
+   "rarity": "TIER_5",
+   "iconId": "act13side_token_model",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act13side_token_model_rep_1": {
+   "itemId": "act13side_token_model_rep_1",
+   "name": "나이트 영지 기념 모델",
+   "rarity": "TIER_5",
+   "iconId": "act13side_token_model",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act13side_prestige_commerce": {
+   "itemId": "act13side_prestige_commerce",
+   "name": "상업연합회 명성",
+   "rarity": "TIER_5",
+   "iconId": "act13side_token_model",
+   "classifyType": "NONE",
+   "itemType": "MATERIAL"
+  },
+  "uni_set_kazimierz": {
+   "itemId": "uni_set_kazimierz",
+   "name": "니어 라이트 가구 소장 세트",
+   "rarity": "TIER_5",
+   "iconId": "uni_set_kazimierz",
+   "classifyType": "NONE",
+   "itemType": "UNI_COLLECTION"
+  },
+  "act5bossrush_milestone_point": {
+   "itemId": "act5bossrush_milestone_point",
+   "name": "시련 경험치",
+   "rarity": "TIER_5",
+   "iconId": "act1bossrush_milestone_point",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act5bossrush_token_relic": {
+   "itemId": "act5bossrush_token_relic",
+   "name": "블랙큐브",
+   "rarity": "TIER_5",
+   "iconId": "act1bossrush_token_relic",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act5bossrush_relic_01": {
+   "itemId": "act5bossrush_relic_01",
+   "name": "제한 해제",
+   "rarity": "TIER_5",
+   "iconId": "act5bossrush_relic_01",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act5bossrush_relic_02": {
+   "itemId": "act5bossrush_relic_02",
+   "name": "연쇄 활성화",
+   "rarity": "TIER_5",
+   "iconId": "act5bossrush_relic_02",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act5bossrush_relic_03": {
+   "itemId": "act5bossrush_relic_03",
+   "name": "중복 배열",
+   "rarity": "TIER_5",
+   "iconId": "act5bossrush_relic_03",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act5bossrush_relic_04": {
+   "itemId": "act5bossrush_relic_04",
+   "name": "전면 과부하",
+   "rarity": "TIER_5",
+   "iconId": "act5bossrush_relic_04",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act19mini_token_sweetie": {
+   "itemId": "act19mini_token_sweetie",
+   "name": "'팥배'",
+   "rarity": "TIER_5",
+   "iconId": "act19mini_token_sweetie",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act3mainss_token": {
+   "itemId": "act3mainss_token",
+   "name": "부싯돌",
+   "rarity": "TIER_5",
+   "iconId": "act3mainss_token_flint",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act46side_token_detector": {
+   "itemId": "act46side_token_detector",
+   "name": "설원용 다목적 탐지기",
+   "rarity": "TIER_5",
+   "iconId": "act46side_token_detector",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  },
+  "act7collection_point_token": {
+   "itemId": "act7collection_point_token",
+   "name": "'전략가' 포인트",
+   "rarity": "TIER_5",
+   "iconId": "act3collection_point_token",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
+  }
+ }
+}

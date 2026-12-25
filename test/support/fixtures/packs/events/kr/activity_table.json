@@ -1,0 +1,1014 @@
+{
+ "basicInfo": {
+  "act46side": {
+   "id": "act46side",
+   "type": "TYPE_ACT46SIDE",
+   "displayType": "NONE",
+   "name": "설산 강림 1101",
+   "startTime": 1776132000,
+   "endTime": 1777921199,
+   "rewardEndTime": 1778525999,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act13side": {
+   "id": "act13side",
+   "type": "TYPE_ACT13SIDE",
+   "displayType": "NONE",
+   "name": "니어 라이트",
+   "startTime": 1651111200,
+   "endTime": 1652900399,
+   "rewardEndTime": 1653505199,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act13sre": {
+   "id": "act13sre",
+   "type": "TYPE_ACT13SIDE",
+   "displayType": "NONE",
+   "name": "니어 라이트 (재개방)",
+   "startTime": 1681455600,
+   "endTime": 1682276399,
+   "rewardEndTime": 1682621999,
+   "hasStage": true,
+   "isReplicate": true
+  },
+  "act17d0": {
+   "id": "act17d0",
+   "type": "TYPE_ACT9D0",
+   "displayType": "SIDESTORY",
+   "name": "오리지늄 더스트",
+   "startTime": 1629262800,
+   "endTime": 1630436399,
+   "rewardEndTime": 1631041199,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act1r6sre": {
+   "id": "act1r6sre",
+   "type": "TYPE_ACT9D0",
+   "displayType": "SIDESTORY",
+   "name": "오리지늄 더스트 (재개방)",
+   "startTime": 1726729200,
+   "endTime": 1727549999,
+   "rewardEndTime": 1727895599,
+   "hasStage": true,
+   "isReplicate": true
+  },
+  "act7d5": {
+   "id": "act7d5",
+   "type": "TYPE_ACT4D0",
+   "displayType": "MINISTORY",
+   "name": "오후의 일화",
+   "startTime": 1598416200,
+   "endTime": 1599591599,
+   "rewardEndTime": 1599591599,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act19mini": {
+   "id": "act19mini",
+   "type": "MINISTORY",
+   "displayType": "MINISTORY",
+   "name": "경중집",
+   "startTime": 1765418400,
+   "endTime": 1765997999,
+   "rewardEndTime": 1766257199,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act3mainss": {
+   "id": "act3mainss",
+   "type": "TYPE_MAINSS",
+   "displayType": "NONE",
+   "name": "비정상 스펙트럼",
+   "startTime": 1773903600,
+   "endTime": 1775069999,
+   "rewardEndTime": 1775674799,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act59sign": {
+   "id": "act59sign",
+   "type": "CHECKIN_ONLY",
+   "displayType": "NONE",
+   "name": "축전 출석 이벤트",
+   "startTime": 1791943200,
+   "endTime": 1793127599,
+   "rewardEndTime": 1793127599,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act27login": {
+   "id": "act27login",
+   "type": "LOGIN_ONLY",
+   "displayType": "NONE",
+   "name": "로그인하여 보상 수령",
+   "startTime": 1784185200,
+   "endTime": 1785351599,
+   "rewardEndTime": 1785351599,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act4signvs": {
+   "id": "act4signvs",
+   "type": "CHECKIN_VS",
+   "displayType": "NONE",
+   "name": "'햇빛이여 비추소서' 출석 이벤트",
+   "startTime": 1795417200,
+   "endTime": 1796237999,
+   "rewardEndTime": 1796237999,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act5bossrush": {
+   "id": "act5bossrush",
+   "type": "BOSS_RUSH",
+   "displayType": "NONE",
+   "name": "인도자의 시련",
+   "startTime": 1763622000,
+   "endTime": 1764788399,
+   "rewardEndTime": 1765047599,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act7collection": {
+   "id": "act7collection",
+   "type": "COLLECTION",
+   "displayType": "NONE",
+   "name": "기이한 계원 한정 임무",
+   "startTime": 1783321200,
+   "endTime": 1784487599,
+   "rewardEndTime": 1784487599,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act11d0": {
+   "id": "act11d0",
+   "type": "TYPE_ACT9D0",
+   "displayType": "SIDESTORY",
+   "name": "월루몽드의 황혼",
+   "startTime": 1603861200,
+   "endTime": 1605034799,
+   "rewardEndTime": 1605639599,
+   "hasStage": true,
+   "isReplicate": false
+  }
+ },
+ "zoneToActivity": {
+  "act46side_zone1": "act46side",
+  "act46side_zone2": "act46side",
+  "act46side_zone3": "act46side",
+  "act3mainss_zone1": "act3mainss",
+  "act19mini_zone1": "act19mini",
+  "act5bossrush_zone1": "act5bossrush",
+  "act1r6sre_zone1": "act1r6sre",
+  "act1r6sre_zone2": "act1r6sre",
+  "act13sre_zone1": "act13sre",
+  "act13sre_zone2": "act13sre",
+  "act13sre_zone3": "act13sre",
+  "act13side_zone1": "act13side",
+  "act13side_zone2": "act13side",
+  "act13side_zone3": "act13side",
+  "act17d0_zone1": "act17d0",
+  "act17d0_zone2": "act17d0",
+  "act11d0_zone1": "act11d0",
+  "act11d0_zone2": "act11d0",
+  "act11d0_zone3": "act11d0"
+ },
+ "activityItems": {
+  "act46side": [
+   "act46side_token_detector"
+  ],
+  "act13side": [
+   "act13side_token_model"
+  ],
+  "act13sre": [
+   "act13side_token_model_rep_1"
+  ],
+  "act17d0": [
+   "act17d0_token_form"
+  ],
+  "act1r6sre": [
+   "act17d0_token_form_rep_1"
+  ],
+  "act7d5": [
+   "act7d5_point_coupon"
+  ],
+  "act19mini": [
+   "act19mini_token_sweetie"
+  ],
+  "act3mainss": [
+   "act3mainss_token"
+  ],
+  "act5bossrush": [
+   "act5bossrush_milestone_point",
+   "act5bossrush_token_relic",
+   "act5bossrush_relic_01",
+   "act5bossrush_relic_02",
+   "act5bossrush_relic_03",
+   "act5bossrush_relic_04"
+  ],
+  "act7collection": [
+   "act7collection_point_token"
+  ],
+  "act11d0": [
+   "act11d0_token_currency",
+   "act11d0_token_warrant"
+  ]
+ },
+ "actThemes": [
+  {
+   "id": "dis_side_13",
+   "type": "ACTIVITY",
+   "funcId": "act13side",
+   "timeNodes": [
+    {
+     "title": "<니어 라이트> 이벤트 개방 중",
+     "ts": 1651111200
+    },
+    {
+     "title": "'에어리어 제로' 스테이지 개방 중",
+     "ts": 1651734000
+    },
+    {
+     "title": "미공개 진영 및 신규 스테이지 개방",
+     "ts": 1652338800
+    }
+   ]
+  },
+  {
+   "id": "dis_side_13_sre",
+   "type": "ACTIVITY",
+   "funcId": "act13sre",
+   "timeNodes": [
+    {
+     "title": "<니어 라이트 (재개방)> 이벤트 개방 중",
+     "ts": 1681455600
+    }
+   ]
+  },
+  {
+   "id": "dis_side_1r6_sre",
+   "type": "ACTIVITY",
+   "funcId": "act1r6sre",
+   "timeNodes": [
+    {
+     "title": "<오리지늄 더스트 (재개방)> 이벤트 개방 중",
+     "ts": 1726729200
+    }
+   ]
+  },
+  {
+   "id": "dis_bossrush_5",
+   "type": "ACTIVITY",
+   "funcId": "act5bossrush",
+   "timeNodes": [
+    {
+     "title": "<인도자의 시련> 이벤트 개방 중",
+     "ts": 1763622000
+    }
+   ]
+  },
+  {
+   "id": "dis_mini_19",
+   "type": "ACTIVITY",
+   "funcId": "act19mini",
+   "timeNodes": [
+    {
+     "title": "<경중집> 이벤트 개방 중",
+     "ts": 1765418400
+    }
+   ]
+  },
+  {
+   "id": "dis_main3ss",
+   "type": "ACTIVITY_COMP",
+   "funcId": "act3mainss",
+   "timeNodes": [
+    {
+     "title": "<비정상 스펙트럼> 이벤트 개방 중",
+     "ts": 1773903600
+    },
+    {
+     "title": "익스트림 모드 스테이지 개방 중",
+     "ts": 1774508400
+    }
+   ]
+  },
+  {
+   "id": "dis_side_46",
+   "type": "ACTIVITY",
+   "funcId": "act46side",
+   "timeNodes": [
+    {
+     "title": "<설산 강림 1101> 이벤트 개방 중",
+     "ts": 1776132000
+    },
+    {
+     "title": "'개혁의 길' 스테이지 개방 중",
+     "ts": 1776754800
+    },
+    {
+     "title": "'성산의 마음' 스테이지 개방 중",
+     "ts": 1777359600
+    }
+   ]
+  }
+ ],
+ "missionData": [
+  {
+   "id": "46sideActivity_1",
+   "sortId": 1,
+   "description": "OS-1 클리어",
+   "missionGroup": "act46side",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act46side_token_detector",
+     "count": 50
+    }
+   ]
+  },
+  {
+   "id": "46sideActivity_3",
+   "sortId": 3,
+   "description": "OS-3 클리어",
+   "missionGroup": "act46side",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act46side_token_detector",
+     "count": 50
+    },
+    {
+     "type": "FURN",
+     "id": "furni_tradeLounge_curtain_01",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "46sideActivity_5",
+   "sortId": 5,
+   "description": "OS-5 클리어",
+   "missionGroup": "act46side",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act46side_token_detector",
+     "count": 60
+    },
+    {
+     "type": "CHAR",
+     "id": "char_1047_halo2",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "13sideActivity_3",
+   "sortId": 3,
+   "description": "NL-3 클리어",
+   "missionGroup": "act13side",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "act13side_prestige_commerce",
+     "count": 1
+    },
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act13side_token_model",
+     "count": 30
+    },
+    {
+     "type": "CHAR",
+     "id": "char_496_wildmn",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "13sreActivity_3",
+   "sortId": 3,
+   "description": "NL-3 클리어",
+   "missionGroup": "act13sre",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "act13side_prestige_commerce",
+     "count": 1
+    },
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act13side_token_model_rep_1",
+     "count": 30
+    },
+    {
+     "type": "CHAR",
+     "id": "char_496_wildmn",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "17D0Activity_5",
+   "sortId": 5,
+   "description": "OD-4 클리어",
+   "missionGroup": "act17d0",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act17d0_token_form",
+     "count": 30
+    },
+    {
+     "type": "CHAR",
+     "id": "char_459_tachak",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "1r6sreActivity_5",
+   "sortId": 5,
+   "description": "OD-4 클리어",
+   "missionGroup": "act1r6sre",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act17d0_token_form_rep_1",
+     "count": 30
+    },
+    {
+     "type": "CHAR",
+     "id": "char_459_tachak",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "act3mainssActivity_1",
+   "sortId": 1,
+   "description": "16-2 클리어",
+   "missionGroup": "act3mainss",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act3mainss_token",
+     "count": 40
+    }
+   ]
+  },
+  {
+   "id": "act3mainssActivity_2",
+   "sortId": 2,
+   "description": "16-3 클리어",
+   "missionGroup": "act3mainss",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act3mainss_token",
+     "count": 40
+    }
+   ]
+  },
+  {
+   "id": "5bossrushActivity_1",
+   "sortId": 1,
+   "description": "TN-1 기본 시련 클리어",
+   "missionGroup": "act5bossrush",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act5bossrush_milestone_point",
+     "count": 50
+    }
+   ]
+  },
+  {
+   "id": "5bossrushActivity_2",
+   "sortId": 2,
+   "description": "TN-2 기본 시련 클리어",
+   "missionGroup": "act5bossrush",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act5bossrush_milestone_point",
+     "count": 50
+    }
+   ]
+  },
+  {
+   "id": "7clloctionActivity_1",
+   "sortId": 1,
+   "description": "통합 전략 [쉐이의 기이한 계원]에서 주화 1회 보류하기",
+   "missionGroup": "act7collection",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act7collection_point_token",
+     "count": 100
+    }
+   ]
+  },
+  {
+   "id": "7clloctionActivity_2",
+   "sortId": 2,
+   "description": "통합 전략 [쉐이의 기이한 계원]에서 주화 3회 보류하기",
+   "missionGroup": "act7collection",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act7collection_point_token",
+     "count": 200
+    }
+   ]
+  },
+  {
+   "id": "11D0Activity_s1",
+   "sortId": 26,
+   "description": "사건이 갑자기 발생하여 다음과 같이 기록하였다. \n아홉 개의 꼬리가 달린 아이가 <@act.missionTips>처음으로</> 전투에 참여하였다.\n그녀의 독특한 오리지늄 아츠로 인해,\n<@act.missionTips>적들은 처음부터 끝까지 그 소리를 내는 기계들을 만질 수 없었다.</>",
+   "missionGroup": "act11d0",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "act11d0_token_warrant",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "missionGroup": [
+  {
+   "id": "act46side",
+   "missionIds": [
+    "46sideActivity_1",
+    "46sideActivity_3",
+    "46sideActivity_5"
+   ]
+  },
+  {
+   "id": "act3mainss",
+   "missionIds": [
+    "act3mainssActivity_1",
+    "act3mainssActivity_2"
+   ]
+  },
+  {
+   "id": "act5bossrush",
+   "missionIds": [
+    "5bossrushActivity_1",
+    "5bossrushActivity_2"
+   ]
+  },
+  {
+   "id": "act1r6sre",
+   "missionIds": [
+    "1r6sreActivity_5"
+   ]
+  },
+  {
+   "id": "act13sre",
+   "missionIds": [
+    "13sreActivity_3"
+   ]
+  },
+  {
+   "id": "act13side",
+   "missionIds": [
+    "13sideActivity_3"
+   ]
+  },
+  {
+   "id": "act17d0",
+   "missionIds": [
+    "17D0Activity_5"
+   ]
+  },
+  {
+   "id": "act11d0",
+   "missionIds": [
+    "11D0Activity_s1"
+   ]
+  },
+  {
+   "id": "act7collection",
+   "missionIds": [
+    "7clloctionActivity_1",
+    "7clloctionActivity_2"
+   ]
+  }
+ ],
+ "activity": {
+  "CHECKIN_ONLY": {
+   "act59sign": {
+    "checkInList": {
+     "0": {
+      "itemList": [
+       {
+        "id": "LIMITED_TKT_GACHA_10_7301",
+        "count": 1,
+        "type": "LIMITED_TKT_GACHA_10"
+       },
+       {
+        "id": "ap_supply_lt_120",
+        "count": 1,
+        "type": "AP_SUPPLY"
+       }
+      ],
+      "order": 1
+     },
+     "1": {
+      "itemList": [
+       {
+        "id": "char_4227_gallus",
+        "count": 1,
+        "type": "CHAR"
+       },
+       {
+        "id": "7001",
+        "count": 5,
+        "type": "TKT_RECRUIT"
+       }
+      ],
+      "order": 2
+     },
+     "2": {
+      "itemList": [
+       {
+        "id": "mod_unlock_token",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       }
+      ],
+      "order": 3
+     },
+     "3": {
+      "itemList": [
+       {
+        "id": "furniM_act73d0_messageboard_01",
+        "count": 1,
+        "type": "FURN"
+       },
+       {
+        "id": "2003",
+        "count": 20,
+        "type": "CARD_EXP"
+       }
+      ],
+      "order": 4
+     },
+     "4": {
+      "itemList": [
+       {
+        "id": "4003",
+        "count": 200,
+        "type": "DIAMOND_SHD"
+       },
+       {
+        "id": "7002",
+        "count": 5,
+        "type": "TKT_INST_FIN"
+       }
+      ],
+      "order": 5
+     },
+     "5": {
+      "itemList": [
+       {
+        "id": "32001",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "3302",
+        "count": 20,
+        "type": "MATERIAL"
+       }
+      ],
+      "order": 6
+     },
+     "6": {
+      "itemList": [
+       {
+        "id": "char_446_aroma@epoque#54",
+        "count": 1,
+        "type": "CHAR_SKIN"
+       },
+       {
+        "id": "3003",
+        "count": 20,
+        "type": "MATERIAL"
+       }
+      ],
+      "order": 7
+     },
+     "7": {
+      "itemList": [
+       {
+        "id": "4003",
+        "count": 200,
+        "type": "DIAMOND_SHD"
+       },
+       {
+        "id": "mod_update_token_1",
+        "count": 10,
+        "type": "MATERIAL"
+       }
+      ],
+      "order": 8
+     },
+     "8": {
+      "itemList": [
+       {
+        "id": "3401",
+        "count": 300,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "3303",
+        "count": 8,
+        "type": "MATERIAL"
+       }
+      ],
+      "order": 9
+     },
+     "9": {
+      "itemList": [
+       {
+        "id": "4003",
+        "count": 200,
+        "type": "DIAMOND_SHD"
+       },
+       {
+        "id": "mod_update_token_2",
+        "count": 3,
+        "type": "MATERIAL"
+       }
+      ],
+      "order": 10
+     }
+    }
+   }
+  },
+  "CHECKIN_VS": {
+   "act4signvs": {
+    "checkInDict": {
+     "1": {
+      "rewardList": [
+       {
+        "id": "ap_supply_lt_120",
+        "count": 1,
+        "type": "AP_SUPPLY"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       }
+      ],
+      "order": 1
+     },
+     "2": {
+      "rewardList": [
+       {
+        "id": "4003",
+        "count": 200,
+        "type": "DIAMOND_SHD"
+       },
+       {
+        "id": "7001",
+        "count": 5,
+        "type": "TKT_RECRUIT"
+       }
+      ],
+      "order": 2
+     },
+     "3": {
+      "rewardList": [
+       {
+        "id": "32001",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "2003",
+        "count": 20,
+        "type": "CARD_EXP"
+       }
+      ],
+      "order": 3
+     },
+     "4": {
+      "rewardList": [
+       {
+        "id": "mod_update_token_1",
+        "count": 10,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "ap_supply_lt_120",
+        "count": 1,
+        "type": "AP_SUPPLY"
+       }
+      ],
+      "order": 4
+     },
+     "5": {
+      "rewardList": [
+       {
+        "id": "3301",
+        "count": 30,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "7002",
+        "count": 5,
+        "type": "TKT_INST_FIN"
+       }
+      ],
+      "order": 5
+     },
+     "6": {
+      "rewardList": [
+       {
+        "id": "3401",
+        "count": 300,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "3003",
+        "count": 20,
+        "type": "MATERIAL"
+       }
+      ],
+      "order": 6
+     },
+     "7": {
+      "rewardList": [
+       {
+        "id": "mod_unlock_token",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "3302",
+        "count": 20,
+        "type": "MATERIAL"
+       }
+      ],
+      "order": 7
+     }
+    }
+   }
+  },
+  "TYPE_ACT4D0": {
+   "act7d5": {}
+  },
+  "COLLECTION": {
+   "act7collection": {}
+  },
+  "TYPE_ACT9D0": {
+   "act1r6sre": {
+    "zoneDescList": {
+     "act1r6sre_zone1": {
+      "zoneId": "act1r6sre_zone1",
+      "unlockText": "미개방",
+      "displayStartTime": 1726729200
+     },
+     "act1r6sre_zone2": {
+      "zoneId": "act1r6sre_zone2",
+      "unlockText": "[작전기록] 완료 후 개방",
+      "displayStartTime": 1726729200
+     }
+    }
+   },
+   "act17d0": {
+    "zoneDescList": {
+     "act17d0_zone1": {
+      "zoneId": "act17d0_zone1",
+      "unlockText": "미개방",
+      "displayStartTime": 1629262800
+     },
+     "act17d0_zone2": {
+      "zoneId": "act17d0_zone2",
+      "unlockText": "[작전기록] 완료 후 개방",
+      "displayStartTime": 1629262800
+     }
+    }
+   },
+   "act11d0": {
+    "zoneDescList": {
+     "act11d0_zone1": {
+      "zoneId": "act11d0_zone1",
+      "unlockText": "미개방",
+      "displayStartTime": 1603861200
+     },
+     "act11d0_zone2": {
+      "zoneId": "act11d0_zone2",
+      "unlockText": "[대의회탑] 클리어 후 개방",
+      "displayStartTime": 1603861200
+     },
+     "act11d0_zone3": {
+      "zoneId": "act11d0_zone3",
+      "unlockText": "[대의회탑] 클리어 후 개방",
+      "displayStartTime": 1603861200
+     }
+    }
+   }
+  },
+  "TYPE_ACT13SIDE": {
+   "act13sre": {
+    "zoneAddtionDataMap": {
+     "act13sre_zone1": {
+      "unlockText": "미개방"
+     },
+     "act13sre_zone2": {
+      "unlockText": "[카봐렐리엘키] 완료 후 개방"
+     },
+     "act13sre_zone3": {
+      "unlockText": "미개방"
+     }
+    }
+   },
+   "act13side": {
+    "zoneAddtionDataMap": {
+     "act13side_zone1": {
+      "unlockText": "미개방"
+     },
+     "act13side_zone2": {
+      "unlockText": "[카봐렐리엘키] 완료 시 개방"
+     },
+     "act13side_zone3": {
+      "unlockText": "미개방"
+     }
+    }
+   }
+  },
+  "LOGIN_ONLY": {
+   "act27login": {
+    "itemList": [
+     {
+      "id": "LIMITED_TKT_GACHA_10_7001",
+      "count": 1,
+      "type": "LIMITED_TKT_GACHA_10"
+     }
+    ]
+   }
+  },
+  "MINISTORY": {
+   "act19mini": {
+    "zoneDescList": {
+     "act19mini_zone1": {
+      "zoneId": "act19mini_zone1",
+      "unlockText": "메인 스테이지 1-10 클리어 후 개방"
+     }
+    }
+   }
+  },
+  "BOSS_RUSH": {
+   "act5bossrush": {
+    "zoneAdditionDataMap": {
+     "act5bossrush_zone1": {
+      "unlockText": "미개방",
+      "displayStartTime": 1763622000
+     }
+    }
+   }
+  },
+  "TYPE_MAINSS": {
+   "act3mainss": {
+    "zoneAdditionDataMap": {
+     "act3mainss_zone1": {
+      "unlockTip": "<color=#d51c47>3-8</color> 클리어 후 진행 가능"
+     }
+    }
+   }
+  },
+  "TYPE_ACT46SIDE": {
+   "act46side": {
+    "zoneAdditionDataMap": {
+     "act46side_zone1": {
+      "zoneId": "act46side_zone1",
+      "unlockText": "미개방"
+     },
+     "act46side_zone2": {
+      "zoneId": "act46side_zone2",
+      "unlockText": "[순례의 여정] 완료 후 개방"
+     },
+     "act46side_zone3": {
+      "zoneId": "act46side_zone3",
+      "unlockText": "[순례의 여정] 완료 후 개방"
+     }
+    }
+   }
+  }
+ }
+}

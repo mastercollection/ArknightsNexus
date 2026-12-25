@@ -1,0 +1,245 @@
+{
+ "zoneToRetro": {
+  "permanent_sidestory_10_zone1": "permanent_sidestory_10_Near_Light",
+  "permanent_sidestory_10_zone2": "permanent_sidestory_10_Near_Light",
+  "permanent_sidestory_10_zone3": "permanent_sidestory_10_Near_Light"
+ },
+ "retroActList": {
+  "permanent_sidestory_10_Near_Light": {
+   "retroId": "permanent_sidestory_10_Near_Light",
+   "type": "SIDESTORY",
+   "linkedActId": [
+    "act13side",
+    "act13sre"
+   ],
+   "startTime": 1682622000,
+   "trailStartTime": 1712041200,
+   "name": "니어 라이트",
+   "haveTrail": true
+  }
+ },
+ "retroTrailList": {
+  "permanent_sidestory_10_Near_Light": {
+   "retroId": "permanent_sidestory_10_Near_Light",
+   "trailStartTime": 1712041200,
+   "trailRewardList": [
+    {
+     "trailRewardId": "trailReward_sub_10_1",
+     "starCount": 15,
+     "rewardItem": {
+      "id": "char_496_wildmn",
+      "count": 1,
+      "type": "CHAR"
+     }
+    },
+    {
+     "trailRewardId": "trailReward_sub_10_2",
+     "starCount": 30,
+     "rewardItem": {
+      "id": "voucher_full_wildmn",
+      "count": 1,
+      "type": "VOUCHER_FULL_POTENTIAL"
+     }
+    },
+    {
+     "trailRewardId": "trailReward_sub_10_3",
+     "starCount": 46,
+     "rewardItem": {
+      "id": "uni_set_kazimierz",
+      "count": 1,
+      "type": "UNI_COLLECTION"
+     }
+    },
+    {
+     "trailRewardId": "trailReward_sub_10_4",
+     "starCount": 62,
+     "rewardItem": {
+      "id": "furni_dropS023_birdmanOfAlcatraz_01",
+      "count": 1,
+      "type": "FURN"
+     }
+    },
+    {
+     "trailRewardId": "trailReward_sub_10_5",
+     "starCount": 82,
+     "rewardItem": {
+      "id": "avatar_activity_NL",
+      "count": 1,
+      "type": "PLAYER_AVATAR"
+     }
+    }
+   ],
+   "relatedChar": "char_496_wildmn"
+  }
+ },
+ "stageList": {
+  "act13side_st01": {
+   "stageId": "act13side_st01",
+   "zoneId": "permanent_sidestory_10_zone1",
+   "code": "NL-ST-1",
+   "difficulty": "NORMAL",
+   "levelId": null,
+   "isStoryOnly": true,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "act13side_tr01": {
+   "stageId": "act13side_tr01",
+   "zoneId": "permanent_sidestory_10_zone1",
+   "code": "NL-TR-1",
+   "difficulty": "NORMAL",
+   "levelId": "Activities/act13side/level_act13side_tr01",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "act13side_08": {
+   "stageId": "act13side_08",
+   "zoneId": "permanent_sidestory_10_zone1",
+   "code": "NL-8",
+   "difficulty": "NORMAL",
+   "levelId": "Activities/act13side/level_act13side_08",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "MATERIAL",
+      "id": "30023",
+      "dropType": "NORMAL"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30024",
+      "dropType": "SPECIAL"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30033",
+      "dropType": "ADDITIONAL"
+     }
+    ]
+   }
+  },
+  "act13side_ex01": {
+   "stageId": "act13side_ex01",
+   "zoneId": "permanent_sidestory_10_zone2",
+   "code": "NL-EX-1",
+   "difficulty": "NORMAL",
+   "levelId": "Activities/act13side/level_act13side_ex01",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "act13side_ex01#f#": {
+   "stageId": "act13side_ex01#f#",
+   "zoneId": "permanent_sidestory_10_zone2",
+   "code": "NL-EX-1",
+   "difficulty": "FOUR_STAR",
+   "levelId": "Activities/act13side/level_act13side_ex01",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "act13side_ex02": {
+   "stageId": "act13side_ex02",
+   "zoneId": "permanent_sidestory_10_zone2",
+   "code": "NL-EX-2",
+   "difficulty": "NORMAL",
+   "levelId": "Activities/act13side/level_act13side_ex02",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "act13side_s01": {
+   "stageId": "act13side_s01",
+   "zoneId": "permanent_sidestory_10_zone3",
+   "code": "NL-S-1",
+   "difficulty": "NORMAL",
+   "levelId": "Activities/act13side/level_act13side_sub-1-1",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "act13side_s01#f#": {
+   "stageId": "act13side_s01#f#",
+   "zoneId": "permanent_sidestory_10_zone3",
+   "code": "NL-S-1",
+   "difficulty": "FOUR_STAR",
+   "levelId": "Activities/act13side/level_act13side_sub-1-1",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "act13side_s02": {
+   "stageId": "act13side_s02",
+   "zoneId": "permanent_sidestory_10_zone3",
+   "code": "NL-S-2",
+   "difficulty": "NORMAL",
+   "levelId": "Activities/act13side/level_act13side_sub-1-2",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  }
+ }
+}
