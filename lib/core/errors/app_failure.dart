@@ -56,3 +56,31 @@ final class AccountFailure extends AppFailure {
   /// The server's own result code, when it sent one.
   final Object? code;
 }
+
+/// Why a data pack cannot be shown.
+enum PackUnavailableReason {
+  /// The site has no file of this pack for the region.
+  notPublished,
+
+  /// The site's copy is in a format this build cannot read.
+  formatMismatch,
+
+  /// The manifest or the file could not be downloaded and no copy is stored.
+  network,
+
+  /// The file failed its size, hash or envelope check.
+  invalid,
+}
+
+/// A data pack (feature data published next to the region snapshot) is not
+/// available.
+final class PackUnavailableFailure extends AppFailure {
+  const PackUnavailableFailure(
+    super.message, {
+    required this.packId,
+    required this.reason,
+  });
+
+  final String packId;
+  final PackUnavailableReason reason;
+}
