@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/core/logging/app_logger.dart';
 import 'package:arknight_nexus/data_sources/arknights_data_source.dart';
@@ -8,16 +9,19 @@ import 'package:arknight_nexus/data_sources/published_data.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
+import 'package:arknight_nexus/repositories/blob_store.dart';
 import 'package:arknight_nexus/repositories/json_region_cache_repository.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/published_manifest_source.dart';
 import 'package:arknight_nexus/services/published_snapshot_sync_service.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/src/snapshot_builder.dart';
 import '../support/fake_app_directories.dart';
 import '../support/fake_http_client.dart';
+import '../support/pack_fixtures.dart';
 import '../support/raw_fixtures.dart';
 
 final _base = Uri.parse('https://pages.test/data/');
@@ -535,6 +539,70 @@ void main() {
       expect(logger.warnings.single, contains('schema'));
     });
 
+    test('the app gives the sync and the packs the same source', () async {
+      final manifest = await publish();
+      await sharing.ensureRegionFresh(RegionCode.kr);
+      // The same site with a pack on it; no file is needed to list it.
+      final spec = TestPackSpec();
+      final withPack = PublishedManifest(
+        formatVersion: manifest.formatVersion,
+        generatedAt: manifest.generatedAt,
+        fingerprint: manifest.fingerprint,
+        regions: manifest.regions,
+        packs: {
+          RegionCode.kr: {
+            spec.id: PublishedPack(
+              formatVersion: spec.formatVersion,
+              buildRevision: spec.buildRevision,
+              versionControl: '68.2.0',
+              files: {
+                '': PublishedFile(
+                  path: PublishedData.packPath(RegionCode.kr, spec.id),
+                  sha256: 'a' * 64,
+                  bytes: 1,
+                ),
+              },
+            ),
+          },
+        },
+      );
+      pages
+        ..registerText(_manifestUri, jsonEncode(withPack.toJson()))
+        ..requestedUris.clear();
+      // Only the source is a fake. The providers make real HTTP clients for
+      // everything else, and none of them may be used.
+      final network = _NoNetworkHttpClient();
+
+      await HttpOverrides.runZoned(
+        () async {
+          final container = ProviderContainer(
+            overrides: [
+              appLoggerProvider.overrideWithValue(logger),
+              regionCacheRepositoryProvider.overrideWithValue(cache),
+              blobStoreProvider.overrideWithValue(MemoryBlobStore()),
+              publishedManifestSourceProvider.overrideWithValue(source),
+            ],
+          );
+          addTearDown(container.dispose);
+          final sync = container.read(regionSyncServiceProvider);
+          final packs = container.read(packServiceProvider);
+          // Start-up asks for nothing on behalf of the packs.
+          expect(pages.requestedUris, isEmpty);
+
+          final result = await sync.ensureRegionFresh(RegionCode.kr);
+
+          expect(result.status, 'ready');
+          expect(pages.requestedUris, [_manifestUri]);
+          // The packs read the manifest the sync's check downloaded.
+          expect(await packs.shards(RegionCode.kr, spec), ['']);
+          expect(pages.requestedUris, [_manifestUri]);
+        },
+        createHttpClient: (_) => network,
+      );
+
+      expect(network.used, isEmpty);
+    });
+
     test('reads the site of the source when no base is given', () async {
       await publish();
       final service = PublishedSnapshotSyncService(
@@ -662,6 +730,21 @@ class _RecordingFallback implements RegionSyncService {
   @override
   Future<Map<String, String>> getRegionTerms(RegionCode region) =>
       throw UnimplementedError();
+}
+
+/// The `dart:io` client under every `PackageHttpClient` the providers make:
+/// fails whatever is asked of it, and remembers that it was asked.
+class _NoNetworkHttpClient implements HttpClient {
+  final used = <String>[];
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    used.add('${invocation.memberName}');
+    throw StateError('A test reached for the network');
+  }
 }
 
 class _RecordingLogger implements AppLogger {

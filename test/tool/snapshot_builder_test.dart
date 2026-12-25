@@ -680,6 +680,54 @@ void main() {
       );
     });
 
+    test('do not keep an unchanged snapshot from being recognized', () async {
+      const regions = [RegionCode.cn, RegionCode.kr, RegionCode.en];
+      await build('first', fingerprint: 'f1', regions: regions);
+      await serveAsPrevious('first');
+      // An hourly run in between: only KR is regenerated, with its
+      // unreleased operators read from the published EN and CN snapshots.
+      http.registerText(
+        RegionCode.kr.descriptor.dataVersionUri,
+        'VersionControl:68.3.0\n',
+      );
+      final second = await build('second', fingerprint: 'f1', regions: regions);
+      expect(second.regions.map((report) => report.outcome), [
+        RegionBuildOutcome.reused,
+        RegionBuildOutcome.generated,
+        RegionBuildOutcome.reused,
+      ]);
+      expect(second.regions[1].contentUnchanged, isFalse);
+      await serveAsPrevious('second');
+
+      // The generator changes: everything is regenerated from upstream, into
+      // what is already published.
+      final third = await build('third', fingerprint: 'f2', regions: regions);
+
+      for (final report in third.regions) {
+        final region = report.region;
+        expect(report.outcome, RegionBuildOutcome.generated);
+        expect(report.contentUnchanged, isTrue, reason: region.value);
+        expect(
+          report.entry!.toJson(),
+          second.manifest.regions[region]!.toJson(),
+        );
+        final path = report.entry!.snapshot.path;
+        expect(
+          await File('${tempRoot.path}/third/$path').readAsBytes(),
+          await File('${tempRoot.path}/second/$path').readAsBytes(),
+          reason: region.value,
+        );
+      }
+      final kr = await readSnapshot('third', RegionCode.kr);
+      expect(
+        kr.operators
+            .where((o) => o.isUnreleased)
+            .map((o) => '${o.name}:${o.unreleasedSource}'),
+        ['B-CN:cn', 'A-EN:en'],
+      );
+      expect(kr.unreleasedSourceVersions, {'en': '68.2.0', 'cn': '68.2.0'});
+    });
+
     test('read unchanged sources from the previous site', () async {
       await build(
         'first',
