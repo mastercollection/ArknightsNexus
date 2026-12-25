@@ -18,6 +18,12 @@ UserData _parse(Map<String, Object?> json) {
   );
 }
 
+/// A tool document as JSON text: an object around lists, [depth] of them
+/// nested in all.
+String _nestedText(int depth) {
+  return '{"a":${'[' * (depth - 1)}${']' * (depth - 1)}}';
+}
+
 void main() {
   group('UserData JSON', () {
     test('round trip with every field set', () {
@@ -157,6 +163,59 @@ void main() {
       expect(data.toolState, {
         'recruit': {'v': 1},
         'tool_2': <String, Object?>{},
+      });
+    });
+
+    test('drops a document holding a number that cannot be written', () {
+      // What a hand-edited file can hold: the text is valid JSON, and the
+      // value it decodes to is one the encoder refuses.
+      final data = UserData.fromJson(
+        jsonDecode(
+          '{"favorites":["char_002_amiya"],"toolState":{'
+          '"recruit":{"v":1e999},'
+          '"farm":{"v":1,"rows":[{"count":-1e999}]},'
+          '"events":{"v":1,"ratio":1e308}}}',
+        ) as Map<String, Object?>,
+      );
+
+      expect(data.favorites, ['char_002_amiya']);
+      expect(data.toolState, {
+        'events': {'v': 1, 'ratio': 1e308},
+      });
+      // The rest of the file can be saved again.
+      expect(_stored(data).toolState, data.toolState);
+    });
+
+    test('toJson leaves out a document with a number JSON cannot hold', () {
+      const data = UserData(
+        toolState: {
+          'recruit': {'v': double.nan},
+          'farm': {'v': 1},
+        },
+      );
+
+      expect(jsonDecode(jsonEncode(data.toJson()))['toolState'], {
+        'farm': {'v': 1},
+      });
+    });
+
+    test('drops a document nested deeper than the size limit has room for', () {
+      UserData parse(int depth) {
+        return UserData.fromJson(
+          jsonDecode(
+            '{"toolState":{"deep":${_nestedText(depth)},"farm":{"v":1}}}',
+          ) as Map<String, Object?>,
+        );
+      }
+
+      final kept = parse(128);
+      expect(kept.toolState.keys, ['deep', 'farm']);
+      expect(jsonEncode(kept.toolState['deep']), _nestedText(128));
+
+      expect(parse(129).toolState.keys, ['farm']);
+      // Far past where walking the document would overflow the stack.
+      expect(parse(20000).toolState, {
+        'farm': {'v': 1},
       });
     });
 

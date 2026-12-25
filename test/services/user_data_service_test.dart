@@ -686,6 +686,91 @@ void main() {
       expect(stored.prefs, const UserPrefs(penguinServer: PenguinServer.jp));
     });
 
+    test('a stored tool document that cannot be written does not block saves',
+        () async {
+      // Valid JSON text, but `1e999` reads as infinity, which the encoder
+      // refuses: only a hand-edited file holds it.
+      final file = File.fromUri(
+        tempRoot.uri.resolve('user-data/user/user_data.json'),
+      );
+      await file.parent.create(recursive: true);
+      await file.writeAsString(
+        '{"schemaVersion":5,"favorites":["char_002_amiya"],'
+        '"toolState":{"recruit":{"v":1e999},"farm":{"v":1}}}',
+      );
+
+      expect(await service.getFavorites(), ['char_002_amiya']);
+      expect(await service.readToolState('recruit'), isNull);
+      expect(await service.readToolState('farm'), {'v': 1});
+
+      expect(await service.toggleOperatorFavorite('char_003_kalts'), isTrue);
+      await service.writeToolState('events', {'v': 1});
+      await service.writePrefs(const UserPrefs(includeUnreleased: false));
+
+      final reopened = UserDataService(
+        JsonUserDataRepository(FakeAppDirectories(tempRoot)),
+      );
+      final exported =
+          jsonDecode(await reopened.exportUserData()) as Map<String, Object?>;
+      expect(exported['favorites'], ['char_002_amiya', 'char_003_kalts']);
+      expect(exported['toolState'], {
+        'events': {'v': 1},
+        'farm': {'v': 1},
+      });
+    });
+
+    test('an import drops only the tool documents that cannot be written',
+        () async {
+      await service.importUserData(
+        '{"schemaVersion":5,"favorites":["char_002_amiya"],"toolState":{'
+        '"recruit":{"v":1e999},'
+        '"events":{"v":1,"rows":${'[' * 20000}${']' * 20000}},'
+        '"farm":{"v":1}}}',
+      );
+
+      final stored = await repository.read();
+      expect(stored.favorites, ['char_002_amiya']);
+      expect(stored.toolState, {
+        'farm': {'v': 1},
+      });
+      await service.writeToolState('recruit', {'v': 1});
+      expect(await service.readToolState('recruit'), {'v': 1});
+    });
+
+    test('the deepest document the size limit has room for is read back',
+        () async {
+      // An object around lists, [depth] of them nested in all: nothing
+      // smaller nests as deep.
+      Map<String, Object?> nested(int depth) {
+        Object? value = <Object?>[];
+        for (var level = 2; level < depth; level++) {
+          value = [value];
+        }
+        return {'': value};
+      }
+
+      var depth = 2;
+      while (_bytes(nested(depth + 1)) <= 32 * 1024) {
+        depth++;
+      }
+      await service.writeToolState('deep', nested(depth));
+      await expectLater(
+        service.writeToolState('deep', nested(depth + 1)),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+
+      // Read from the file again: the parser's own depth bound must not be
+      // tighter than what a save accepts.
+      final reopened = UserDataService(
+        JsonUserDataRepository(FakeAppDirectories(tempRoot)),
+      );
+      // As text: `equals` gives up at this depth.
+      expect(
+        jsonEncode(await reopened.readToolState('deep')),
+        jsonEncode(nested(depth)),
+      );
+    });
+
     test('an import drops only the tool documents that break a limit',
         () async {
       await service.importUserData(

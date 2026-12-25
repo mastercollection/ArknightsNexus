@@ -314,33 +314,66 @@ class UserPlanModule {
 
 final _toolIdPattern = RegExp(r'^[a-z][a-z0-9_]*$');
 
+/// No document within the service's 32 KiB limit nests deeper: written
+/// indented, 128 levels are larger than that by their indentation alone.
+const _maxToolDocumentDepth = 128;
+
 /// The tool documents of [value], each copied so that neither side can
 /// change the other's. Ids are not checked against the tools of this build:
 /// a newer build's documents pass through untouched.
+///
+/// A document that could not be written again is dropped like any other bad
+/// entry. Left in, it would make every later save of the file fail.
 Map<String, Map<String, Object?>> _toolState(Object? value) {
   if (value is! Map) {
     return const {};
   }
+  final documents = <String, Map<String, Object?>>{};
+  for (final entry in value.entries) {
+    final id = entry.key;
+    final document = entry.value;
+    if (id is! String || !UserData.isToolId(id) || document is! Map) {
+      continue;
+    }
+    try {
+      documents[id] = _jsonObject(document, 1);
+    } on _UnstorableValue {
+      continue;
+    }
+  }
+  return documents;
+}
+
+Map<String, Object?> _jsonObject(Map<Object?, Object?> value, int depth) {
   return {
     for (final entry in value.entries)
-      if (entry.key case final String id when UserData.isToolId(id))
-        if (entry.value case final Map document) id: _jsonObject(document),
+      if (entry.key case final String key)
+        key: _jsonValue(entry.value, depth + 1),
   };
 }
 
-Map<String, Object?> _jsonObject(Map<Object?, Object?> value) {
-  return {
-    for (final entry in value.entries)
-      if (entry.key case final String key) key: _jsonValue(entry.value),
-  };
+/// [depth] counts the objects and lists down to [value]; the document itself
+/// is at 1. Throws [_UnstorableValue] for a number JSON text can spell and
+/// the encoder refuses (`1e999` reads as infinity), and for nesting past
+/// [_maxToolDocumentDepth], which a hostile file could make deep enough to
+/// overflow the stack here.
+Object? _jsonValue(Object? value, int depth) {
+  switch (value) {
+    case Map() || List() when depth > _maxToolDocumentDepth:
+      throw const _UnstorableValue();
+    case final Map<Object?, Object?> map:
+      return _jsonObject(map, depth);
+    case final List<Object?> list:
+      return [for (final entry in list) _jsonValue(entry, depth + 1)];
+    case final num number when !number.isFinite:
+      throw const _UnstorableValue();
+    default:
+      return value;
+  }
 }
 
-Object? _jsonValue(Object? value) {
-  return switch (value) {
-    final Map<Object?, Object?> map => _jsonObject(map),
-    final List<Object?> list => [for (final entry in list) _jsonValue(entry)],
-    _ => value,
-  };
+class _UnstorableValue implements Exception {
+  const _UnstorableValue();
 }
 
 PenguinServer? _penguinServer(Object? value) {
