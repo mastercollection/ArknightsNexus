@@ -89,7 +89,7 @@ class RawSpData {
   final double spCost;
   final double initSp;
 
-  /// How many charges the skill stores.
+  /// How many charges the skill stores; 0 where it counts none.
   final int maxChargeTime;
 
   factory RawSpData.fromJson(Map<String, Object?> json) {

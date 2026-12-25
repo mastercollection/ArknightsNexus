@@ -314,6 +314,32 @@ void main() {
       expect(first.levels.first.maxCharges, 1);
     });
 
+    test('a skill that counts no charges stores one', () async {
+      // The table's 0, as on most passive skills.
+      final skills = await _fixture('skill_table.json');
+      for (final skill in skills.values.cast<Map<String, Object?>>()) {
+        for (final level
+            in (skill['levels']! as List).cast<Map<String, Object?>>()) {
+          (level['spData']! as Map<String, Object?>)['maxChargeTime'] = 0;
+        }
+      }
+      final normalized = await _normalizeFixtures(
+        skills: RawSkillTable.fromJson(skills),
+      );
+
+      final levels = [
+        for (final skill
+            in normalized.firstWhere((entry) => entry.id == amiya.id).skills)
+          ...skill.levels,
+      ];
+      expect(levels, hasLength(3));
+      expect(levels.map((level) => level.maxCharges), everyElement(1));
+      expect(
+        levels.map((level) => level.toJson().keys),
+        everyElement(isNot(contains('maxCharges'))),
+      );
+    });
+
     test('normalizes modules like Rust', () {
       expect(amiya.modules.map((module) => module.uniEquipId), [
         'uniequip_001',
@@ -817,6 +843,7 @@ Map<String, Object?> _tokenPhase({
 Future<List<OperatorDetail>> _normalizeFixtures({
   RawHandbookInfoTable? handbookInfo,
   RawCharacterTable? characters,
+  RawSkillTable? skills,
   RawBuildingData? building,
   Set<String> recruitableIds = const {},
 }) async {
@@ -824,7 +851,8 @@ Future<List<OperatorDetail>> _normalizeFixtures({
     region: RegionCode.kr,
     characters: characters ??
         RawCharacterTable.fromJson(await _fixture('character_table.json')),
-    skills: RawSkillTable.fromJson(await _fixture('skill_table.json')),
+    skills:
+        skills ?? RawSkillTable.fromJson(await _fixture('skill_table.json')),
     constants: RawGameDataConst.fromJson(await _fixture('gamedata_const.json')),
     ranges: RawRangeTable.fromJson(await _fixture('range_table.json')),
     uniequip: RawUniequipTable.fromJson(await _fixture('uniequip_table.json')),

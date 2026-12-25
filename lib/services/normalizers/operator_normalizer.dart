@@ -666,7 +666,10 @@ class OperatorNormalizer {
       range: _range(skillLevel.rangeId, context),
       durationType: skillLevel.durationType ?? '',
       rawDuration: duration ?? 0,
-      maxCharges: spData?.maxChargeTime ?? 1,
+      // The table has 0 on skills that count no charges (most passive
+      // ones, those of summons): one use, like the skills that say 1.
+      maxCharges:
+          spData == null || spData.maxChargeTime < 1 ? 1 : spData.maxChargeTime,
     );
   }
 

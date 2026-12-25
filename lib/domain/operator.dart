@@ -679,7 +679,8 @@ class OperatorSkillLevel {
   /// The table's duration in seconds before [duration] rounds it.
   final double rawDuration;
 
-  /// How many charges the skill stores.
+  /// How many charges the skill stores, at least 1: the table's 0, on
+  /// skills that count no charges, is stored as 1.
   final int maxCharges;
 
   factory OperatorSkillLevel.fromJson(Map<String, Object?> json) {
