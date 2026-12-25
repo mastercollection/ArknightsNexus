@@ -36,8 +36,8 @@ Future<void> showRdImageViewer(
   return showGeneralDialog<void>(
     context: context,
     useRootNavigator: true,
-    // Lets Esc dismiss the route; the page covers the barrier, so a tap
-    // beside the image does not.
+    // Lets Esc dismiss the route. A tap does not: the page takes every
+    // pointer event before the barrier under it.
     barrierDismissible: true,
     barrierLabel: closeLabel,
     barrierColor: RdColors.bg.withValues(alpha: 0.94),
@@ -76,28 +76,35 @@ class _RdImageViewer extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: FutureBuilder<ResolvedImage>(
-                future: image,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const _ViewerLoading();
-                  }
-                  final resolved = snapshot.data;
-                  final provider =
-                      resolved == null ? null : resolvedImageProvider(resolved);
-                  if (provider == null) {
-                    return const _ViewerMissing();
-                  }
-                  return _ZoomableImage(
-                    image: ResizeImage(
-                      provider,
-                      width: _maxDecodedSide,
-                      height: _maxDecodedSide,
-                      policy: ResizeImagePolicy.fit,
-                    ),
-                    label: title,
-                  );
-                },
+              // Opaque in every state: beside the spinner or the missing
+              // glyph a tap would otherwise reach the barrier and close the
+              // viewer, which a tap beside the image does not.
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                child: FutureBuilder<ResolvedImage>(
+                  future: image,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const _ViewerLoading();
+                    }
+                    final resolved = snapshot.data;
+                    final provider = resolved == null
+                        ? null
+                        : resolvedImageProvider(resolved);
+                    if (provider == null) {
+                      return const _ViewerMissing();
+                    }
+                    return _ZoomableImage(
+                      image: ResizeImage(
+                        provider,
+                        width: _maxDecodedSide,
+                        height: _maxDecodedSide,
+                        policy: ResizeImagePolicy.fit,
+                      ),
+                      label: title,
+                    );
+                  },
+                ),
               ),
             ),
             Positioned(
@@ -113,11 +120,16 @@ class _RdImageViewer extends StatelessWidget {
                       Expanded(
                         child: title == null
                             ? const SizedBox.shrink()
-                            : Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: RdText.sectionTitle,
+                            // The title lies over the image: a drag, double
+                            // tap or wheel turn that starts on it belongs
+                            // to the image.
+                            : IgnorePointer(
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: RdText.sectionTitle,
+                                ),
                               ),
                       ),
                       const SizedBox(width: 12),

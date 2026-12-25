@@ -4,6 +4,7 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/services/image_cache_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,11 +78,24 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
-double _scale(WidgetTester tester) => tester
+Matrix4 _transform(WidgetTester tester) => tester
     .widget<InteractiveViewer>(find.byType(InteractiveViewer))
     .transformationController!
-    .value
-    .getMaxScaleOnAxis();
+    .value;
+
+double _scale(WidgetTester tester) => _transform(tester).getMaxScaleOnAxis();
+
+Offset _translation(WidgetTester tester) {
+  final translation = _transform(tester).getTranslation();
+  return Offset(translation.x, translation.y);
+}
+
+Future<void> _doubleTapAt(WidgetTester tester, Offset at) async {
+  await tester.tapAt(at);
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.tapAt(at);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('opens over the whole window with the title and the image',
@@ -154,6 +168,49 @@ void main() {
     expect(find.byType(InteractiveViewer), findsOneWidget);
   });
 
+  testWidgets('a tap beside the spinner does not close it', (tester) async {
+    final gate = Completer<void>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          imageCacheServiceProvider
+              .overrideWithValue(_ReadyImageCacheService(gate: gate)),
+        ],
+        child: const MaterialApp(home: Scaffold(body: _Opener())),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.tapAt(const Offset(20, 500));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byTooltip('Close'), findsOneWidget);
+
+    // The image still arrives in the viewer that stayed open.
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+  });
+
+  testWidgets('a tap beside the missing glyph does not close it',
+      (tester) async {
+    await _open(tester, FakeImageCacheService());
+
+    await tester.tapAt(const Offset(20, 500));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('rd-image-viewer-missing')),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Close'), findsOneWidget);
+  });
+
   testWidgets('shows the missing state and still closes', (tester) async {
     await _open(tester, FakeImageCacheService());
 
@@ -198,24 +255,103 @@ void main() {
     expect(_scale(tester), 1);
     const at = Offset(300, 400);
 
-    await tester.tapAt(at);
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tapAt(at);
-    await tester.pumpAndSettle();
+    await _doubleTapAt(tester, at);
     expect(_scale(tester), closeTo(2.5, 1e-9));
     // The tapped point stays under the finger.
-    final matrix = tester
-        .widget<InteractiveViewer>(find.byType(InteractiveViewer))
-        .transformationController!
-        .value;
+    final matrix = _transform(tester);
     expect(MatrixUtils.transformPoint(matrix, at).dx, closeTo(at.dx, 1e-6));
     expect(MatrixUtils.transformPoint(matrix, at).dy, closeTo(at.dy, 1e-6));
 
-    await tester.tapAt(at);
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tapAt(at);
-    await tester.pumpAndSettle();
+    await _doubleTapAt(tester, at);
     expect(_scale(tester), closeTo(1, 1e-9));
+  });
+
+  testWidgets('a drag moves the zoomed image', (tester) async {
+    await _open(tester, _ReadyImageCacheService());
+    await _doubleTapAt(tester, const Offset(300, 400));
+    final before = _translation(tester);
+
+    await tester.dragFrom(const Offset(400, 300), const Offset(60, 80));
+    await tester.pumpAndSettle();
+
+    final moved = _translation(tester) - before;
+    expect(moved.dx, greaterThan(20));
+    expect(moved.dy, greaterThan(20));
+    expect(_scale(tester), closeTo(2.5, 1e-9));
+  });
+
+  testWidgets('the title does not take gestures from the image',
+      (tester) async {
+    await _open(tester, _ReadyImageCacheService());
+    final onTitle = tester.getCenter(find.text('Amiya'));
+
+    await _doubleTapAt(tester, onTitle);
+    expect(_scale(tester), closeTo(2.5, 1e-9));
+
+    final before = _translation(tester);
+    await tester.dragFrom(onTitle, const Offset(-60, -80));
+    await tester.pumpAndSettle();
+    final moved = _translation(tester) - before;
+    expect(moved.dx, lessThan(-20));
+    expect(moved.dy, lessThan(-20));
+
+    // The close button beside it still works.
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsNothing);
+  });
+
+  testWidgets('the mouse wheel zooms between 1x and 5x', (tester) async {
+    await _open(tester, _ReadyImageCacheService());
+    final pointer = TestPointer(1, PointerDeviceKind.mouse);
+    const at = Offset(400, 300);
+    await tester.sendEventToBinding(pointer.hover(at));
+
+    await tester.sendEventToBinding(pointer.scroll(const Offset(0, -100)));
+    await tester.pump();
+    final zoomed = _scale(tester);
+    expect(zoomed, greaterThan(1.2));
+    expect(zoomed, lessThan(5));
+
+    for (var i = 0; i < 10; i++) {
+      await tester.sendEventToBinding(pointer.scroll(const Offset(0, -100)));
+    }
+    await tester.pump();
+    expect(_scale(tester), closeTo(5, 1e-9));
+
+    for (var i = 0; i < 20; i++) {
+      await tester.sendEventToBinding(pointer.scroll(const Offset(0, 100)));
+    }
+    await tester.pump();
+    expect(_scale(tester), closeTo(1, 1e-9));
+  });
+
+  testWidgets('a pinch zooms in', (tester) async {
+    await _open(tester, _ReadyImageCacheService());
+    const center = Offset(400, 300);
+
+    final first = await tester.startGesture(
+      center - const Offset(40, 0),
+      pointer: 1,
+    );
+    final second = await tester.startGesture(
+      center + const Offset(40, 0),
+      pointer: 2,
+    );
+    await tester.pump();
+    // The fingers go from 80 px apart to 240.
+    for (var i = 0; i < 8; i++) {
+      await first.moveBy(const Offset(-10, 0));
+      await second.moveBy(const Offset(10, 0));
+      await tester.pump();
+    }
+    await first.up();
+    await second.up();
+    await tester.pumpAndSettle();
+
+    expect(_scale(tester), greaterThan(1.5));
+    expect(_scale(tester), lessThanOrEqualTo(5));
+    expect(find.byType(InteractiveViewer), findsOneWidget);
   });
 
   testWidgets('works without a title', (tester) async {
