@@ -26,6 +26,8 @@ import '../raw_models/zone_table.dart';
 import 'normalizers/building_formula_normalizer.dart';
 import 'normalizers/item_normalizer.dart';
 import 'normalizers/operator_normalizer.dart';
+import 'normalizers/recruit_normalizer.dart';
+import 'normalizers/reference_normalizer.dart';
 import 'normalizers/stage_normalizer.dart';
 
 /// Fetches a region's raw upstream tables and normalizes them into a
@@ -246,6 +248,8 @@ NormalizedRegion _normalize(
     stageCodes: stageCodes,
   );
   final terms = raw.constants.termDescriptions();
+  final recruit =
+      const RecruitNormalizer().normalize(raw.gacha, raw.characters);
   final operators = normalizers.operator.normalize(
     region: region,
     characters: raw.characters,
@@ -258,6 +262,8 @@ NormalizedRegion _normalize(
     items: raw.items,
     handbook: raw.handbook,
     handbookInfo: raw.handbookInfo,
+    building: raw.building,
+    recruitableIds: {for (final entry in recruit.pool) entry.operatorId},
   );
 
   return NormalizedRegion.fromSnapshot(
@@ -275,6 +281,17 @@ NormalizedRegion _normalize(
       stages: normalizers.stage.summaries(raw.stages, raw.zones),
       enemies: normalizers.stage.enemies(raw.enemyDatabase, raw.enemyHandbook),
       termNames: baTermNames(raw.constants),
+      recruit: recruit,
+      reference: const ReferenceNormalizer().normalize(
+        handbook: raw.handbook,
+        uniequip: raw.uniequip,
+        constants: raw.constants,
+        building: raw.building,
+        enemyHandbook: raw.enemyHandbook,
+        stages: raw.stages,
+        characters: raw.characters,
+        zones: raw.zones,
+      ),
     ),
   );
 }
@@ -294,6 +311,9 @@ OperatorSummary _summary(OperatorDetail detail) {
     thumbnailHue: detail.thumbnailHue,
     releaseOrder: detail.releaseOrder,
     unreleasedSource: detail.unreleasedSource,
+    codename: detail.codename,
+    tags: detail.tags,
+    facets: detail.facets,
   );
 }
 
@@ -330,11 +350,25 @@ class _RawTables {
     required this.zones,
     required this.enemyHandbook,
     required this.enemyDatabase,
+    required this.gacha,
   });
 
   factory _RawTables.decode(DownloadedTables downloaded) {
     Map<String, Object?> table(String file) =>
         jsonDecode(downloaded.bodies[file]!) as Map<String, Object?>;
+
+    // Read softly: recruitment must not cost the region its snapshot.
+    Object? softTable(String file) {
+      final body = downloaded.bodies[file];
+      if (body == null) {
+        return null;
+      }
+      try {
+        return jsonDecode(body);
+      } on FormatException {
+        return const <Object?>[];
+      }
+    }
 
     return _RawTables(
       revisions: downloaded.revisions,
@@ -371,6 +405,7 @@ class _RawTables {
       enemyDatabase: RawEnemyDatabase.fromJson(
         table(ArknightsDataSource.enemyDatabaseFile),
       ),
+      gacha: softTable(ArknightsDataSource.gachaTableFile),
     );
   }
 
@@ -391,4 +426,8 @@ class _RawTables {
   final RawZoneTable zones;
   final RawEnemyHandbookTable enemyHandbook;
   final RawEnemyDatabase enemyDatabase;
+
+  /// The decoded `gacha_table.json` as it came; null when it was not
+  /// downloaded.
+  final Object? gacha;
 }

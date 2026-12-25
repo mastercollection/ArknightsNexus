@@ -75,6 +75,67 @@ void main() {
           contains(RegionCode.kr.descriptor.tableUri(file)),
         );
       }
+      // The recruitment table is one of them since schema 10.
+      expect(
+        ArknightsDataSource.requiredTableFiles,
+        contains(ArknightsDataSource.gachaTableFile),
+      );
+    });
+
+    test('a sync fills the recruitment and reference blocks', () async {
+      await service.syncRegion(RegionCode.kr).drain<void>();
+
+      final snapshot = (await cache.readSnapshot(RegionCode.kr))!;
+      expect(snapshot.recruit.problem, isNull);
+      expect(
+        snapshot.recruit.pool.map((entry) => entry.operatorId),
+        ['char_002_amiya', 'char_101_bravo', 'char_100_alpha'],
+      );
+      expect(
+        snapshot.operators.map((operator) => operator.facets.recruitable),
+        everyElement(isTrue),
+      );
+      expect(snapshot.reference.powers.keys, ['power_ri']);
+      expect(snapshot.reference.rooms, isNotEmpty);
+      final amiya = snapshot.operators[1];
+      expect(amiya.baseSkills, hasLength(3));
+      expect(
+        snapshot.items.firstWhere((item) => item.itemId == '30012').expValue,
+        200,
+      );
+
+      // The list reads the same facets without opening a detail.
+      final summary = (await cache.readSummary(RegionCode.kr))!.operators[1];
+      expect(summary.codename, 'Amiya-RI');
+      expect(summary.tags, ['DPS', 'Support']);
+      expect(summary.facets.toJson(), amiya.facets.toJson());
+      expect(summary.facets.position, 'RANGED');
+    });
+
+    test('a recruitment table that cannot be read does not fail the sync',
+        () async {
+      for (final body in ['[]', '{"gachaTags": 3}', 'not json']) {
+        http.registerText(
+          RegionCode.kr.descriptor.tableUri(ArknightsDataSource.gachaTableFile),
+          body,
+        );
+
+        final phases = await service
+            .syncRegion(RegionCode.kr)
+            .map((status) => status.phase)
+            .toList();
+
+        expect(phases.last, SyncPhase.complete, reason: body);
+        final snapshot = (await cache.readSnapshot(RegionCode.kr))!;
+        expect(snapshot.operators, hasLength(3), reason: body);
+        expect(snapshot.recruit.problem, isNotNull, reason: body);
+        expect(snapshot.recruit.pool, isEmpty, reason: body);
+        expect(
+          snapshot.operators.map((operator) => operator.facets.recruitable),
+          everyElement(isFalse),
+          reason: body,
+        );
+      }
     });
 
     test('a sync replaces the in-memory snapshot readers get', () async {
