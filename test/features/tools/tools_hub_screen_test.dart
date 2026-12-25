@@ -8,6 +8,7 @@ import '../../support/tool_test_support.dart';
 
 const _phone = Size(390, 844);
 const _desktop = Size(1440, 900);
+const _tablet = Size(800, 600);
 
 const _kr = NexusI18n(RegionCode.kr);
 
@@ -248,6 +249,22 @@ void main() {
         expect(toolLocation(tester), '/tools');
       });
     }
+
+    testWidgets('wide windows keep clear of the system insets', (tester) async {
+      // A tablet with a status bar and a navigation bar on the right edge.
+      tester.view.padding = const FakeViewPadding(top: 48, right: 40);
+      await _pumpHub(tester, tools: [fakeTool('x')], size: _tablet);
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(find.text(_kr.t('tools.title'))).dy,
+        greaterThanOrEqualTo(48),
+      );
+      expect(
+        tester.getRect(find.byKey(const Key('tool-x'))).right,
+        lessThanOrEqualTo(_tablet.width - 40),
+      );
+    });
 
     testWidgets('wide windows have the rail instead', (tester) async {
       await _pumpHub(tester, tools: [fakeTool('x')], size: _desktop);

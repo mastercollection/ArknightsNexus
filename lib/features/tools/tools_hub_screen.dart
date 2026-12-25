@@ -99,11 +99,16 @@ class ToolsHubScreen extends ConsumerWidget {
                 ),
               ],
             )
-          : SingleChildScrollView(
-              padding: padding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [header, const SizedBox(height: 18), ...content],
+          // The rail covers the left edge; the phone branch gets its insets
+          // from the header and the tab bar.
+          : SafeArea(
+              left: false,
+              child: SingleChildScrollView(
+                padding: padding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [header, const SizedBox(height: 18), ...content],
+                ),
               ),
             ),
     );
