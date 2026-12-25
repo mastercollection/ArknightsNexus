@@ -10,6 +10,7 @@ import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/repositories/json_region_cache_repository.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
+import 'package:arknight_nexus/services/published_manifest_source.dart';
 import 'package:arknight_nexus/services/published_snapshot_sync_service.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,6 +74,9 @@ void main() {
       httpClient: upstream,
       outDir: out,
       log: (_) {},
+      // Never the app's registry: the first pack a feature enables would
+      // change what this test downloads and writes.
+      packs: const [],
     ).build(regions: [RegionCode.kr]);
     expect(result.hasFailures, isFalse);
     await for (final entity in out.list(recursive: true)) {
@@ -418,6 +422,134 @@ void main() {
 
     expect(fallback.calls, ['sync kr']);
     expect(statuses.last.remoteVersion, 'fallback');
+  });
+
+  group('with a shared manifest source', () {
+    late PublishedManifestSource source;
+    late PublishedSnapshotSyncService sharing;
+
+    setUp(() {
+      source = PublishedManifestSource(httpClient: pages, baseUri: _base);
+      sharing = PublishedSnapshotSyncService(
+        httpClient: pages,
+        cache: cache,
+        fallback: fallback,
+        logger: logger,
+        baseUri: _base,
+        manifestSource: source,
+      );
+    });
+
+    test('makes the same requests and leaves the manifest for the packs',
+        () async {
+      final manifest = await publish();
+
+      final result = await sharing.ensureRegionFresh(RegionCode.kr);
+
+      expect(result.status, 'success');
+      expect(pages.requestedUris, [_manifestUri, _snapshotUri]);
+      expect(fallback.calls, isEmpty);
+      // What the sync saw is what a pack load reads, without a request.
+      pages.requestedUris.clear();
+      final seen = await source.current();
+      expect(
+        seen.regions[RegionCode.kr]!.toJson(),
+        manifest.regions[RegionCode.kr]!.toJson(),
+      );
+      expect(pages.requestedUris, isEmpty);
+
+      // Every later check downloads the manifest again, as without a source.
+      expect((await sharing.ensureRegionFresh(RegionCode.kr)).status, 'ready');
+      expect(pages.requestedUris, [_manifestUri]);
+      pages.requestedUris.clear();
+      await sharing.syncRegion(RegionCode.kr).drain<void>();
+      expect(pages.requestedUris, [_manifestUri, _snapshotUri]);
+    });
+
+    test('a newer manifest reaches the packs with the next check', () async {
+      await publish();
+      await sharing.ensureRegionFresh(RegionCode.kr);
+      upstream.registerText(
+        RegionCode.kr.descriptor.dataVersionUri,
+        'VersionControl:68.3.0\n',
+      );
+      await publish();
+
+      expect(
+        (await source.current()).regions[RegionCode.kr]!.versionControl,
+        '68.2.0',
+      );
+      await sharing.ensureRegionFresh(RegionCode.kr);
+
+      expect(
+        (await source.current()).regions[RegionCode.kr]!.versionControl,
+        '68.3.0',
+      );
+    });
+
+    test('a missing manifest falls back to the raw sync as before', () async {
+      final result = await sharing.ensureRegionFresh(RegionCode.kr);
+
+      expect(result.status, 'fallback');
+      expect(fallback.calls, ['ensure kr']);
+      expect(pages.requestedUris, [_manifestUri]);
+      expect(logger.warnings.single, contains('manifest unavailable'));
+
+      final statuses = await sharing.syncRegion(RegionCode.kr).toList();
+      expect(fallback.calls, ['ensure kr', 'sync kr']);
+      expect(statuses.last.remoteVersion, 'fallback');
+    });
+
+    test('without a fallback a missing manifest surfaces the same error',
+        () async {
+      final web = PublishedSnapshotSyncService(
+        httpClient: pages,
+        cache: MemoryRegionCacheRepository(),
+        logger: logger,
+        baseUri: _base,
+        manifestSource: source,
+      );
+
+      await expectLater(
+        web.ensureRegionFresh(RegionCode.kr),
+        throwsA(isA<NetworkFailure>()),
+      );
+      expect(pages.requestedUris, [_manifestUri]);
+    });
+
+    test('a schema this app does not read still falls back', () async {
+      await publish();
+      final manifest =
+          jsonDecode(await pages.getText(_manifestUri)) as Map<String, Object?>;
+      final regions = manifest['regions']! as Map<String, Object?>;
+      (regions['kr']! as Map<String, Object?>)['schemaVersion'] =
+          RegionSnapshot.schemaVersion + 1;
+      pages
+        ..registerText(_manifestUri, jsonEncode(manifest))
+        ..requestedUris.clear();
+
+      await sharing.ensureRegionFresh(RegionCode.kr);
+
+      expect(fallback.calls, ['ensure kr']);
+      expect(pages.requestedUris, [_manifestUri]);
+      expect(logger.warnings.single, contains('schema'));
+    });
+
+    test('reads the site of the source when no base is given', () async {
+      await publish();
+      final service = PublishedSnapshotSyncService(
+        httpClient: pages,
+        cache: cache,
+        fallback: fallback,
+        logger: logger,
+        manifestSource: source,
+      );
+
+      final result = await service.ensureRegionFresh(RegionCode.kr);
+
+      expect(result.status, 'success');
+      expect(pages.requestedUris, [_manifestUri, _snapshotUri]);
+    });
   });
 
   group('without a fallback (web build)', () {

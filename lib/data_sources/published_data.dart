@@ -49,6 +49,16 @@ class PublishedData {
           ? 'packs/${region.value}/$packId.json'
           : 'packs/${region.value}/$packId/$shard.json';
 
+  /// Where the app downloads a pack [file] from. The query carries the
+  /// start of the file's SHA-256, so an HTTP cache never answers a new
+  /// manifest with the previous deploy's file of the same path.
+  static Uri packFileUri(Uri base, PublishedFile file) {
+    final sha256 = file.sha256;
+    return fileUri(base, file.path).replace(
+      query: 'h=${sha256.length > 16 ? sha256.substring(0, 16) : sha256}',
+    );
+  }
+
   static Uri _directory(Uri base) =>
       base.path.endsWith('/') ? base : base.replace(path: '${base.path}/');
 }
