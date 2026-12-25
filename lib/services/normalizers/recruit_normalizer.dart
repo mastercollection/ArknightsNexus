@@ -61,8 +61,15 @@ class RecruitNormalizer {
       }
     }
 
+    // The table also lists tags recruitment never offers (a male and a
+    // female one in four regions). A tag nobody in the pool answers to
+    // would be a choice that finds no one.
+    final answered = {for (final entry in pool) ...entry.tagIds};
     return RecruitData(
-      tags: tags,
+      tags: [
+        for (final tag in tags)
+          if (answered.contains(tag.id)) tag,
+      ],
       pool: pool,
       bands: bands,
       specialTagRarities: special,

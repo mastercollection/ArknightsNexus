@@ -12,6 +12,8 @@ class RecruitData {
     this.problem,
   });
 
+  /// The tags at least one operator of [pool] answers to, in the table's
+  /// order.
   final List<RecruitTag> tags;
   final List<RecruitPoolEntry> pool;
 

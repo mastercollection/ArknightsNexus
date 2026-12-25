@@ -35,6 +35,18 @@ void main() {
       ]);
     });
 
+    test('leaves out the tags nobody in the pool answers to', () {
+      // The real tables carry a male and a female tag recruitment never
+      // offers.
+      final ids = recruit.tags.map((tag) => tag.id);
+      expect(ids, isNot(contains(1012)));
+      expect(ids, isNot(contains(2)));
+      expect(
+        ids.toSet(),
+        {for (final entry in recruit.pool) ...entry.tagIds},
+      );
+    });
+
     test('matches the names of the rules text to operator ids', () {
       // In the character table's order, whatever the text's.
       expect(recruit.pool.map((entry) => entry.operatorId), [
@@ -191,7 +203,9 @@ void main() {
       );
 
       expect(recruit.problem, 'recruitDetail lists no operators');
-      expect(recruit.tags, isNotEmpty);
+      // Without a pool no tag finds anyone.
+      expect(recruit.tags, isEmpty);
+      expect(recruit.bands, isNotEmpty);
     });
   });
 
@@ -214,6 +228,9 @@ void main() {
       );
       // The rest is still good to use.
       expect(recruit.isUsable, isTrue);
+      // Top Operator and Robot lost their only operators with the lines
+      // the text no longer has.
+      expect(recruit.tags.map((tag) => tag.id), [1, 6, 8, 9, 10, 14, 19]);
     });
 
     test('an unobtainable namesake, a summon or a device is not a match', () {
@@ -334,6 +351,8 @@ Map<String, Object?> _gachaTable() {
   return {
     'gachaTags': [
       {'tagId': 1, 'tagName': 'Guard', 'tagGroup': 0},
+      // A class nobody in the pool has.
+      {'tagId': 2, 'tagName': 'Sniper', 'tagGroup': 0},
       {'tagId': 6, 'tagName': 'Caster', 'tagGroup': 0},
       {'tagId': 8, 'tagName': 'Vanguard', 'tagGroup': 0},
       {'tagId': 9, 'tagName': 'Melee', 'tagGroup': 1},
@@ -343,6 +362,7 @@ Map<String, Object?> _gachaTable() {
       {'tagId': 19, 'tagName': ' DPS ', 'tagGroup': 2},
       {'tagId': 28, 'tagName': 'Robot', 'tagGroup': 2},
       {'tagId': 30, 'tagName': '  ', 'tagGroup': 2},
+      {'tagId': 1012, 'tagName': 'Male', 'tagGroup': 1012},
     ],
     'recruitDetail': '<@rc.title>Recruitment Rules</>\n'
         '<@rc.em>Operators that only appear in Recruitment are marked</>\n\n'
