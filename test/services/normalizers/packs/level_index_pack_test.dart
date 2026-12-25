@@ -1,14 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/raw_models/level_index_level.dart';
+import 'package:arknight_nexus/repositories/blob_store.dart';
+import 'package:arknight_nexus/services/level_index_service.dart';
 import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
+import 'package:arknight_nexus/services/pack_service.dart';
+import 'package:arknight_nexus/services/published_manifest_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/fake_pack_service.dart';
+import '../../../support/noop_app_logger.dart';
 import '../../../support/pack_fixtures.dart';
 
 const _kr = RegionCode.kr;
@@ -657,6 +664,152 @@ void main() {
       expect(index.appearancesOf('enemy_0000_nobody'), isEmpty);
       expect(index.enemyIds, contains('enemy_1009_lurker'));
       expect(index.enemyIds, isNot(contains('enemy_1007_slime')));
+    });
+  });
+
+  group('LevelIndexService', () {
+    late FakePackService packs;
+    late LevelIndexService service;
+
+    setUp(() {
+      packs = FakePackService();
+      for (final MapEntry(:key, :value) in _normalize().entries) {
+        packs.put(_kr, levelIndexPack, value, shard: key);
+      }
+      service = LevelIndexService(packs);
+    });
+
+    test('loads only the shard of the level asked for', () async {
+      final level = await service.level(_kr, 'Obt/Main/level_main_03-01');
+
+      expect(level!.fixedSpawns, 83);
+      expect(packs.loads, ['kr|level_index|obt_main']);
+    });
+
+    test('answers null for a level the index lacks', () async {
+      expect(await service.level(_kr, 'obt/main/level_main_99-99'), isNull);
+      // A folder group the site publishes no shard for: nothing to load.
+      packs.loads.clear();
+      expect(await service.level(_kr, 'obt/legion/lt01/level_x'), isNull);
+      expect(packs.loads, isEmpty);
+    });
+
+    test('loads each shard once for several levels', () async {
+      final found = await service.levels(_kr, [
+        'Obt/Main/level_main_03-01',
+        _main1716,
+        _act38,
+        'obt/main/level_main_99-99',
+      ]);
+
+      expect(found.keys, unorderedEquals([_main0301, _main1716, _act38]));
+      expect(
+        packs.loads,
+        unorderedEquals([
+          'kr|level_index|obt_main',
+          'kr|level_index|activities',
+        ]),
+      );
+      expect(await service.levels(_kr, const []), isEmpty);
+    });
+
+    test('puts every shard together, once per content', () async {
+      final index = await service.index(_kr);
+
+      expect(index.levels, hasLength(8));
+      expect(index.appearancesOf('enemy_7064_xbostrch'), hasLength(2));
+      expect(
+        packs.loads,
+        unorderedEquals([
+          'kr|level_index|activities',
+          'kr|level_index|obt_main',
+          'kr|level_index|obt_roguelike',
+          'kr|level_index|obt_sandbox',
+        ]),
+      );
+      expect(await service.index(_kr), same(index));
+
+      // The site published the main story again.
+      packs.put(
+        _kr,
+        levelIndexPack,
+        const LevelIndexShard(),
+        shard: 'obt_main',
+      );
+      final next = await service.index(_kr);
+      expect(next, isNot(same(index)));
+      expect(next.levels, hasLength(6));
+    });
+
+    test('fails the way the pack does where it is not published', () async {
+      await expectLater(
+        service.index(RegionCode.en),
+        throwsA(
+          isA<PackUnavailableFailure>()
+              .having(
+                (e) => e.reason,
+                'reason',
+                PackUnavailableReason.notPublished,
+              )
+              .having((e) => e.packId, 'packId', 'level_index'),
+        ),
+      );
+      await expectLater(
+        service.level(RegionCode.en, _main0301),
+        throwsA(isA<PackUnavailableFailure>()),
+      );
+
+      packs.fail(_kr, 'level_index', PackUnavailableReason.formatMismatch);
+      await expectLater(
+        service.index(_kr),
+        throwsA(
+          isA<PackUnavailableFailure>().having(
+            (e) => e.reason,
+            'reason',
+            PackUnavailableReason.formatMismatch,
+          ),
+        ),
+      );
+    });
+
+    test('reads the pack through the real pack service', () async {
+      final site = FakePackSite();
+      site.publish(_kr, levelIndexPack, _normalize(), versionControl: '53.2.0');
+      final store = MemoryBlobStore();
+      CachedPackService open() => CachedPackService(
+            httpClient: site.client,
+            manifest: PublishedManifestSource(
+              httpClient: site.client,
+              baseUri: site.base,
+            ),
+            store: store,
+            logger: NoopAppLogger(),
+          );
+      final online = LevelIndexService(open());
+
+      expect((await online.level(_kr, _rogue))!.fixedSpawns, 20);
+      final index = await online.index(_kr);
+      expect(index.levels, hasLength(8));
+      expect(index.level(_main1716)!.spawnsOn('NORMAL'), 62);
+
+      // Offline, same session: the manifest and the shards it remembers.
+      site.client.offline = true;
+      expect(await online.index(_kr), same(index));
+
+      // Offline after a restart: one level from the stored copy of its
+      // shard, but not the whole index, whose shards nobody lists.
+      final restarted = LevelIndexService(open());
+      expect((await restarted.level(_kr, _main0301))!.fixedSpawns, 83);
+      await expectLater(
+        restarted.index(_kr),
+        throwsA(
+          isA<PackUnavailableFailure>().having(
+            (e) => e.reason,
+            'reason',
+            PackUnavailableReason.network,
+          ),
+        ),
+      );
     });
   });
 }
