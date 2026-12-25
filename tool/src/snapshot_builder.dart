@@ -7,10 +7,13 @@ import 'package:arknight_nexus/core/http/http_client.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/published_data.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
+import 'package:arknight_nexus/services/normalizers/packs/pack_registry.dart';
 import 'package:arknight_nexus/services/region_source.dart';
 import 'package:path/path.dart' as p;
 
+import 'pack_builder.dart';
 import 'region_labels.dart';
 import 'unreleased_operators.dart';
 
@@ -25,11 +28,17 @@ class RegionBuildReport {
     this.error,
     this.unreleasedCounts = const {},
     this.labelStats,
+    this.contentUnchanged = false,
   });
 
   final RegionCode region;
   final RegionBuildOutcome outcome;
   final PublishedRegion? entry;
+
+  /// The regenerated snapshot had the previous content, so the previous
+  /// manifest entry (and with it the file's bytes) was kept; only for a
+  /// [RegionBuildOutcome.generated] region.
+  final bool contentUnchanged;
 
   /// Unreleased operators added per source region code; only for a
   /// [RegionBuildOutcome.generated] region.
@@ -62,13 +71,25 @@ enum RegionBuildOutcome {
 }
 
 class SnapshotBuildResult {
-  const SnapshotBuildResult({required this.manifest, required this.regions});
+  const SnapshotBuildResult({
+    required this.manifest,
+    required this.regions,
+    this.packs = const [],
+  });
 
   final PublishedManifest manifest;
   final List<RegionBuildReport> regions;
 
+  /// One report per enabled pack and requested region.
+  final List<PackBuildReport> packs;
+
+  /// Snapshot failures only: a pack that fails costs its own tool, never a
+  /// region or the deploy.
   bool get hasFailures =>
       regions.any((report) => report.outcome == RegionBuildOutcome.failed);
+
+  bool get hasPackFailures =>
+      packs.any((report) => report.outcome == PackBuildOutcome.failed);
 }
 
 /// Builds the published `data/` directory: one normalized snapshot per
@@ -89,19 +110,30 @@ class SnapshotBuilder {
     required NexusHttpClient httpClient,
     required Directory outDir,
     this.fingerprint,
-    void Function(String message)? log,
+    void Function(String line)? log,
     DateTime Function()? clock,
+    List<PackSpec<Object?>> packs = nexusPackSpecs,
+    LevelDirectory? Function(RegionCode region)? levels,
   })  : _httpClient = httpClient,
         _source = RegionSource(httpClient: httpClient),
         _outDir = outDir,
         _log = log ?? print,
-        _clock = clock ?? (() => DateTime.now().toUtc());
+        _clock = clock ?? (() => DateTime.now().toUtc()),
+        _packs = PackBuilder(
+          httpClient: httpClient,
+          outDir: outDir,
+          specs: packs,
+          log: log,
+          levels: levels,
+        );
 
   final NexusHttpClient _httpClient;
   final RegionSource _source;
   final Directory _outDir;
-  final void Function(String message) _log;
+  final void Function(String line) _log;
   final DateTime Function() _clock;
+  // ignore: unused_field
+  final PackBuilder _packs;
 
   /// Identifies the generator inputs; see [PublishedManifest.fingerprint].
   final String? fingerprint;

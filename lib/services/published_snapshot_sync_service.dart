@@ -12,6 +12,7 @@ import '../data_sources/region_code.dart';
 import '../domain/region_snapshot.dart';
 import '../domain/sync_status.dart';
 import '../repositories/region_cache_repository.dart';
+import 'published_manifest_source.dart';
 import 'region_source.dart';
 import 'region_sync_service.dart';
 
@@ -38,17 +39,23 @@ class PublishedSnapshotSyncService implements RegionSyncService {
     RegionSyncService? fallback,
     required AppLogger logger,
     Uri? baseUri,
+    PublishedManifestSource? manifestSource,
   })  : _httpClient = httpClient,
         _cache = cache,
         _fallback = fallback,
         _logger = logger,
-        _baseUri = baseUri ?? PublishedData.baseUri;
+        _manifestSource = manifestSource,
+        _baseUri = baseUri ?? manifestSource?.baseUri ?? PublishedData.baseUri;
 
   final NexusHttpClient _httpClient;
   final RegionCacheRepository _cache;
   final RegionSyncService? _fallback;
   final AppLogger _logger;
   final Uri _baseUri;
+
+  /// When given, the manifest is downloaded through it, so the data packs
+  /// (`PackService`) see the manifest every sync check saw.
+  final PublishedManifestSource? _manifestSource;
 
   @override
   Future<SyncResult> ensureRegionFresh(RegionCode region) async {
@@ -233,12 +240,18 @@ class PublishedSnapshotSyncService implements RegionSyncService {
   }
 
   Future<PublishedRegion> _fetchPublishedRegion(RegionCode region) async {
-    final body = await _httpClient.getText(
-      PublishedData.manifestUri(_baseUri),
-    );
-    final manifest = PublishedManifest.fromJson(
-      jsonDecode(body) as Map<String, Object?>,
-    );
+    final source = _manifestSource;
+    final PublishedManifest manifest;
+    if (source != null) {
+      manifest = await source.fetch();
+    } else {
+      final body = await _httpClient.getText(
+        PublishedData.manifestUri(_baseUri),
+      );
+      manifest = PublishedManifest.fromJson(
+        jsonDecode(body) as Map<String, Object?>,
+      );
+    }
     final published = manifest.regions[region];
     if (published == null) {
       throw MissingCacheFailure('${region.value} is not published');

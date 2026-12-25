@@ -1,4 +1,5 @@
 import '../core/errors/app_failure.dart';
+import '../domain/packs/pack_spec.dart';
 import 'region_code.dart';
 
 /// Pre-normalized region snapshots published on GitHub Pages by
@@ -7,6 +8,11 @@ import 'region_code.dart';
 /// Layout under [baseUri]: `manifest.json` lists every published region;
 /// each region's snapshot lives at the manifest's relative `path`,
 /// `v{schemaVersion}/{region}/snapshot.json`.
+///
+/// Data packs (`PackSpec`) sit next to the snapshots, outside the schema
+/// folder because their format is versioned per pack:
+/// `packs/{region}/{pack}.json`, or `packs/{region}/{pack}/{shard}.json` for
+/// a sharded pack. The manifest lists them under `packs`.
 class PublishedData {
   const PublishedData._();
 
@@ -33,6 +39,16 @@ class PublishedData {
   static String snapshotPath(int schemaVersion, RegionCode region) =>
       'v$schemaVersion/${region.value}/snapshot.json';
 
+  /// Where the generator writes a pack file, relative to `data/`.
+  static String packPath(
+    RegionCode region,
+    String packId, [
+    String shard = '',
+  ]) =>
+      shard.isEmpty
+          ? 'packs/${region.value}/$packId.json'
+          : 'packs/${region.value}/$packId/$shard.json';
+
   static Uri _directory(Uri base) =>
       base.path.endsWith('/') ? base : base.replace(path: '${base.path}/');
 }
@@ -44,6 +60,7 @@ class PublishedManifest {
     required this.generatedAt,
     this.fingerprint,
     required this.regions,
+    this.packs = const {},
   });
 
   final int formatVersion;
@@ -55,6 +72,11 @@ class PublishedManifest {
   final String? fingerprint;
 
   final Map<RegionCode, PublishedRegion> regions;
+
+  /// The data packs published per region, by pack id. Independent of
+  /// [regions]: a pack is listed whenever its files are on the site, whatever
+  /// happened to the region's snapshot.
+  final Map<RegionCode, Map<String, PublishedPack>> packs;
 
   factory PublishedManifest.fromJson(Map<String, Object?> json) {
     final formatVersion = json['formatVersion'];
@@ -95,7 +117,40 @@ class PublishedManifest {
       generatedAt: DateTime.parse(json['generatedAt'] as String),
       fingerprint: json['fingerprint'] as String?,
       regions: regions,
+      packs: _parsePacks(json['packs']),
     );
+  }
+
+  /// Reads `packs` entry by entry: a newer generator may publish regions,
+  /// packs or fields this app does not know, and one bad entry must not cost
+  /// the others (or the snapshots).
+  static Map<RegionCode, Map<String, PublishedPack>> _parsePacks(Object? json) {
+    final packs = <RegionCode, Map<String, PublishedPack>>{};
+    if (json is! Map) {
+      return packs;
+    }
+    for (final MapEntry(key: regionKey, value: rawRegion) in json.entries) {
+      if (regionKey is! String || rawRegion is! Map) {
+        continue;
+      }
+      final RegionCode region;
+      try {
+        region = RegionCode.parse(regionKey);
+      } on FormatException {
+        continue;
+      }
+      final entries = <String, PublishedPack>{};
+      for (final MapEntry(key: packId, :value) in rawRegion.entries) {
+        final pack = PublishedPack.tryParse(value);
+        if (packId is String && isValidPackId(packId) && pack != null) {
+          entries[packId] = pack;
+        }
+      }
+      if (entries.isNotEmpty) {
+        packs[region] = entries;
+      }
+    }
+    return packs;
   }
 
   Map<String, Object?> toJson() {
@@ -107,6 +162,17 @@ class PublishedManifest {
         for (final region in RegionCode.values)
           if (regions[region] != null) region.value: regions[region]!.toJson(),
       },
+      // Left out while no pack is published, so the file stays what it was
+      // before packs existed.
+      if (packs.values.any((entries) => entries.isNotEmpty))
+        'packs': {
+          for (final region in RegionCode.values)
+            if (packs[region]?.isNotEmpty ?? false)
+              region.value: {
+                for (final MapEntry(:key, :value) in packs[region]!.entries)
+                  key: value.toJson(),
+              },
+        },
     };
   }
 }
@@ -186,6 +252,122 @@ class PublishedRegion {
       'operatorCount': operatorCount,
       'unreleasedSourceVersions': unreleasedSourceVersions,
       'files': {'snapshot': snapshot.toJson()},
+    };
+  }
+}
+
+/// One data pack of one region in the manifest.
+class PublishedPack {
+  const PublishedPack({
+    required this.formatVersion,
+    required this.buildRevision,
+    required this.versionControl,
+    this.sourceVersions = const {},
+    required this.files,
+  });
+
+  /// `PackSpec.formatVersion` of the published files; the app loads them
+  /// only when it equals its own spec's.
+  final int formatVersion;
+
+  /// `PackSpec.buildRevision` of the generator that wrote the files.
+  final int buildRevision;
+
+  /// Upstream `VersionControl` of the region the pack was built from. It may
+  /// differ from the region snapshot's: the two are built separately.
+  final String versionControl;
+
+  /// `VersionControl` per source region code the pack was built from.
+  final Map<String, String> sourceVersions;
+
+  /// Shard name to file.
+  final Map<String, PublishedFile> files;
+
+  /// Whether a pack built by a spec with these version numbers from
+  /// [versionControl] plus [sourceVersions] is this entry's content.
+  bool matchesBuild({
+    required int formatVersion,
+    required int buildRevision,
+    required String versionControl,
+    required Map<String, String> sourceVersions,
+  }) {
+    if (formatVersion != this.formatVersion ||
+        buildRevision != this.buildRevision ||
+        versionControl != this.versionControl ||
+        sourceVersions.length != this.sourceVersions.length) {
+      return false;
+    }
+    return sourceVersions.entries.every(
+      (entry) => this.sourceVersions[entry.key] == entry.value,
+    );
+  }
+
+  /// Null for anything malformed (wrong type, bad path, empty `files`).
+  static PublishedPack? tryParse(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final formatVersion = json['formatVersion'];
+    final buildRevision = json['buildRevision'];
+    final versionControl = json['versionControl'];
+    final rawSources = json['sourceVersions'];
+    final rawFiles = json['files'];
+    if (formatVersion is! int ||
+        buildRevision is! int ||
+        versionControl is! String ||
+        rawFiles is! Map ||
+        rawFiles.isEmpty ||
+        (rawSources != null && rawSources is! Map)) {
+      return null;
+    }
+    final sourceVersions = <String, String>{};
+    if (rawSources is Map) {
+      for (final MapEntry(:key, :value) in rawSources.entries) {
+        if (key is! String || value is! String) {
+          return null;
+        }
+        sourceVersions[key] = value;
+      }
+    }
+    final files = <String, PublishedFile>{};
+    for (final MapEntry(key: shard, :value) in rawFiles.entries) {
+      if (shard is! String || !isValidPackShard(shard) || value is! Map) {
+        return null;
+      }
+      final path = value['path'];
+      final sha256 = value['sha256'];
+      final bytes = value['bytes'];
+      if (path is! String || sha256 is! String || bytes is! int || bytes < 0) {
+        return null;
+      }
+      try {
+        files[shard] = PublishedFile.fromJson({
+          'path': path,
+          'sha256': sha256,
+          'bytes': bytes,
+        });
+      } on ParseFailure {
+        return null;
+      }
+    }
+    return PublishedPack(
+      formatVersion: formatVersion,
+      buildRevision: buildRevision,
+      versionControl: versionControl,
+      sourceVersions: sourceVersions,
+      files: files,
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'formatVersion': formatVersion,
+      'buildRevision': buildRevision,
+      'versionControl': versionControl,
+      'sourceVersions': sourceVersions,
+      'files': {
+        for (final MapEntry(:key, :value) in files.entries) key: value.toJson(),
+      },
     };
   }
 }
