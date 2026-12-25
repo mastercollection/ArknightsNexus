@@ -77,5 +77,64 @@ void main() {
         '$imageRemoteBaseUrl/equipt/CMD-Y.png',
       ]);
     });
+
+    test('builds portrait card paths and url', () {
+      final descriptor = buildImageDescriptor(
+        CachedImageKind.portraitCard,
+        ' char_002_amiya_1 ',
+      )!;
+      expect(descriptor.parentRelativePath, 'images/portrait_cards');
+      expect(
+        descriptor.relativePath,
+        'images/portrait_cards/char_002_amiya_1.png',
+      );
+      expect(
+        descriptor.partRelativePath,
+        'images/portrait_cards/char_002_amiya_1.png.part',
+      );
+      expect(descriptor.candidateUrls, [
+        '$imageRemoteBaseUrl/charpor/char_002_amiya_1.png',
+      ]);
+    });
+
+    test('builds map preview paths and url', () {
+      final descriptor =
+          buildImageDescriptor(CachedImageKind.mapPreview, 'main_01-07')!;
+      expect(descriptor.parentRelativePath, 'images/map_previews');
+      expect(descriptor.relativePath, 'images/map_previews/main_01-07.png');
+      expect(
+        descriptor.partRelativePath,
+        'images/map_previews/main_01-07.png.part',
+      );
+      expect(descriptor.candidateUrls, [
+        '$imageRemoteBaseUrl/mapreview/main_01-07.png',
+      ]);
+    });
+
+    test('the new kinds reject unsafe ids', () {
+      for (final kind in [
+        CachedImageKind.portraitCard,
+        CachedImageKind.mapPreview,
+      ]) {
+        expect(buildImageDescriptor(kind, ''), isNull);
+        expect(buildImageDescriptor(kind, '../secret'), isNull);
+        expect(buildImageDescriptor(kind, 'a/b'), isNull);
+        expect(buildImageDescriptor(kind, r'a\b'), isNull);
+        expect(buildImageDescriptor(kind, 'a b'), isNull);
+      }
+      // Upstream has no preview for the `#` variants of a stage.
+      expect(
+        buildImageDescriptor(CachedImageKind.mapPreview, 'main_01-07#f#'),
+        isNull,
+      );
+    });
+
+    test('every kind has its own folder', () {
+      final folders = {
+        for (final kind in CachedImageKind.values)
+          buildImageDescriptor(kind, 'x')!.parentRelativePath,
+      };
+      expect(folders, hasLength(CachedImageKind.values.length));
+    });
   });
 }
