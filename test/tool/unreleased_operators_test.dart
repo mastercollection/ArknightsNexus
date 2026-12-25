@@ -63,7 +63,7 @@ void main() {
       expect(merged['recruit'], json['recruit']);
     });
 
-    test('adds the faction and branch names only a source has', () {
+    test('adds the faction, branch and room names only a source has', () {
       final native = _native();
       final merged = mergeUnreleasedOperators(
         native,
@@ -94,13 +94,19 @@ void main() {
         },
       );
 
+      expect(merged.rooms, {
+        'CONTROL': '제어 센터',
+        'NEW_ROOM': 'en room',
+        'ONLY_CN': 'cn only room',
+      });
+
       // The rest of the block is the region's own.
       final own = native.reference;
       final mergedJson = merged.toJson();
       final ownJson = own.toJson();
       expect(mergedJson.keys, ownJson.keys);
       for (final key in ownJson.keys) {
-        if (key == 'powers' || key == 'subProfessions') {
+        if (const {'powers', 'subProfessions', 'rooms'}.contains(key)) {
           continue;
         }
         expect(
@@ -131,6 +137,15 @@ void main() {
       });
       expect(borrowed.baseSkills.single.buffId, 'buff_en');
       expect(borrowed.trustBonus!.atk, 30);
+      // Every faction, branch and room they name by id has a name.
+      final reference = merged.reference;
+      expect(reference.powers, contains(borrowed.facets.nationId));
+      expect(
+        reference.subProfessions,
+        contains(borrowed.facets.subProfessionId),
+      );
+      expect(borrowed.baseSkills.single.roomType, 'NEW_ROOM');
+      expect(reference.rooms['NEW_ROOM'], 'en room');
 
       // The region's own operators and its pool are untouched.
       expect(merged.operators.last.facets.recruitable, isTrue);
@@ -327,7 +342,11 @@ RegionSnapshot _source(RegionCode region) {
           kernel: true,
         ),
         baseSkills: [
-          OperatorBaseSkill(buffId: 'buff_$code', name: 'Base skill'),
+          OperatorBaseSkill(
+            buffId: 'buff_$code',
+            name: 'Base skill',
+            roomType: 'NEW_ROOM',
+          ),
         ],
         trustBonus: const OperatorTrustBonus(atk: 30),
       ),
@@ -361,8 +380,12 @@ RegionSnapshot _source(RegionCode region) {
         'newbranch':
             SubProfessionInfo(name: '$code branch', damageKind: 'PHYSICAL'),
       },
-      // Not names the operators' facets point at: not copied.
-      rooms: {'CONTROL': '$code control', 'NEW_ROOM': '$code room'},
+      rooms: {
+        'CONTROL': '$code control',
+        'NEW_ROOM': '$code room',
+        if (region == RegionCode.cn) 'ONLY_CN': 'cn only room',
+      },
+      // Not names the operators point at: not copied.
       races: {'newrace': '$code race'},
       traps: {'trap_900_new': '$code trap'},
     ),
