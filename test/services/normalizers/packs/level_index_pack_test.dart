@@ -1,0 +1,662 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:arknight_nexus/data_sources/data_version.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/level_index.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
+import 'package:arknight_nexus/raw_models/level_index_level.dart';
+import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/pack_fixtures.dart';
+
+const _kr = RegionCode.kr;
+
+/// Real KR level files, cut down to what the index reads, plus the two files
+/// of the levels folder that are no levels.
+const _fixtures = 'test/support/fixtures/packs/level_index/levels';
+
+const _main0301 = 'obt/main/level_main_03-01';
+const _main1716 = 'obt/main/level_main_17-16';
+const _rogue = 'obt/roguelike/ro1/level_rogue1_1-5';
+const _act38 = 'activities/act38side/level_act38side_ex06';
+const _training = 'activities/act17d0/level_act17d0_tr01';
+const _cave = 'obt/sandbox/sandbox_2/level_sandbox2_13_02';
+const _caves = 'obt/sandbox/sandbox_2/level_sandbox2_04_04';
+const _empty = 'obt/sandbox/sandbox_1/level_sandbox1_24';
+
+/// Every fixture file by level id.
+FakeLevelDirectory _levels() {
+  final root = Directory(_fixtures);
+  return FakeLevelDirectory({
+    for (final file in root.listSync(recursive: true).whereType<File>())
+      file.uri.path
+          .substring(root.uri.path.length)
+          .replaceFirst(RegExp(r'\.json$'), ''): jsonDecode(
+        file.readAsStringSync(),
+      ) as Map<String, Object?>,
+  });
+}
+
+Map<String, LevelIndexShard> _normalize([LevelDirectory? levels]) {
+  return levelIndexPack.normalize(
+    PackInput(
+      region: _kr,
+      version: const DataVersion(versionControl: '53.2.0'),
+      tables: const {},
+      levels: levels ?? _levels(),
+    ),
+  );
+}
+
+/// The fixtures' index, all shards together.
+LevelIndex _index() => LevelIndex(_normalize().values);
+
+LevelIndexEntry _entry(String levelId) => _index().level(levelId)!;
+
+/// A level made up for one case, as upstream writes a level.
+RawIndexLevel _level({
+  List<Map<String, Object?>> refs = const [],
+  List<Map<String, Object?>> actions = const [],
+  Map<String, Object?>? branches,
+  List<Map<String, Object?>> runes = const [],
+}) {
+  return RawIndexLevel.tryParse({
+    'enemyDbRefs': refs,
+    'waves': [
+      {
+        'fragments': [
+          {'actions': actions},
+        ],
+      },
+    ],
+    'branches': branches,
+    'runes': runes,
+  })!;
+}
+
+Map<String, Object?> _ref(String id, {Object? overwrittenData}) =>
+    {'useDb': true, 'id': id, 'level': 0, 'overwrittenData': overwrittenData};
+
+Map<String, Object?> _spawn(
+  String key,
+  int count, {
+  String? hiddenGroup,
+  String? randomGroup,
+}) =>
+    {
+      'actionType': 'SPAWN',
+      'key': key,
+      'count': count,
+      'hiddenGroup': hiddenGroup,
+      'randomSpawnGroupKey': randomGroup,
+    };
+
+Map<String, Object?> _groupRune(
+  String key,
+  String difficultyMask,
+  String group,
+) =>
+    {
+      'difficultyMask': difficultyMask,
+      'key': key,
+      'blackboard': [
+        {'key': 'key', 'value': 0.0, 'valueStr': group},
+      ],
+    };
+
+void main() {
+  group('the spec', () {
+    test('is an enabled pack that reads level files and no table', () {
+      expect(levelIndexPack.id, 'level_index');
+      expect(levelIndexPack.enabled, isTrue);
+      expect(levelIndexPack.needsLevels, isTrue);
+      expect(levelIndexPack.tables, isEmpty);
+      expect(levelIndexPack.sourceRegions(_kr), isEmpty);
+      expect(levelIndexPack.formatVersion, 1);
+    });
+
+    test('puts every level in the shard of its folder group', () {
+      final shards = _normalize();
+
+      expect(
+        {
+          for (final MapEntry(:key, :value) in shards.entries)
+            key: value.levels.keys.toList(),
+        },
+        {
+          'activities': [_training, _act38],
+          'obt_main': [_main0301, _main1716],
+          'obt_roguelike': [_rogue],
+          'obt_sandbox': [_empty, _caves, _cave],
+        },
+      );
+      for (final name in shards.keys) {
+        expect(isValidPackShard(name), isTrue, reason: name);
+      }
+      for (final shard in shards.values) {
+        for (final MapEntry(:key, :value) in shard.levels.entries) {
+          expect(value.levelId, key);
+        }
+      }
+    });
+
+    test('leaves out the files of the levels folder that are no levels', () {
+      final levels = _levels();
+      expect(
+        levels.levelIds(),
+        containsAll(['enemydata/enemy_database', 'levels_meta']),
+      );
+
+      final index = _index();
+
+      expect(index.level('enemydata/enemy_database'), isNull);
+      expect(index.level('levels_meta'), isNull);
+      expect(index.levels, hasLength(8));
+    });
+
+    test('lower-cases the ids a directory gives in another case', () {
+      final shards = _normalize(
+        FakeLevelDirectory({
+          'Obt/Main/level_main_03-01': _levels().read(_main0301)!,
+        }),
+      );
+
+      expect(shards.keys, ['obt_main']);
+      expect(shards['obt_main']!.levels.keys, [_main0301]);
+    });
+
+    test('fails without level files rather than publish an empty index', () {
+      expect(
+        () => levelIndexPack.normalize(
+          const PackInput(
+            region: _kr,
+            version: DataVersion(versionControl: '53.2.0'),
+            tables: {},
+          ),
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => _normalize(const FakeLevelDirectory({})),
+        throwsStateError,
+      );
+      expect(
+        () => _normalize(
+          const FakeLevelDirectory({
+            'levels_meta': {'type': 'e8919e'},
+          }),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('writes only what differs from the defaults and reads it back', () {
+      final shards = _normalize();
+
+      final plain = shards['obt_main']!.levels[_main0301]!.toJson();
+      expect((plain['enemies']! as List).first, {
+        'id': 'enemy_1007_slime_3',
+        'count': 12,
+      });
+      expect(plain.containsKey('groups'), isFalse);
+      expect(shards['obt_sandbox']!.levels[_empty]!.toJson(), isEmpty);
+
+      for (final shard in shards.values) {
+        final encoded = jsonEncode(levelIndexPack.encode(shard));
+        final decoded = levelIndexPack.decode(
+          jsonDecode(encoded) as Map<String, Object?>,
+        );
+        expect(jsonEncode(levelIndexPack.encode(decoded)), encoded);
+        expect(decoded.levels.keys, shard.levels.keys);
+        for (final MapEntry(:key, :value) in decoded.levels.entries) {
+          expect(value.levelId, key);
+        }
+      }
+    });
+
+    test('gives the same bytes for the same level files', () {
+      String encode() => jsonEncode({
+            for (final MapEntry(:key, :value) in _normalize().entries)
+              key: levelIndexPack.encode(value),
+          });
+
+      expect(encode(), encode());
+    });
+
+    test('decodes a shard with fields it does not know', () {
+      final shard = levelIndexPack.decode({
+        'levels': {
+          'obt/main/level_x': {
+            'enemies': [
+              {'id': 'enemy_a', 'count': 2, 'later': true},
+              'junk',
+            ],
+            'groups': {
+              'g': ['ALL'],
+            },
+            'later': 1,
+          },
+          'junk': 3,
+        },
+        'later': {},
+      });
+
+      final level = shard.levels['obt/main/level_x']!;
+      expect(shard.levels, hasLength(1));
+      expect(level.enemies.single.enemyId, 'enemy_a');
+      expect(level.enemies.single.fixedCount, 2);
+      expect(level.hiddenGroups, {
+        'g': ['ALL'],
+      });
+      expect(levelIndexPack.decode(const {}).levels, isEmpty);
+    });
+  });
+
+  group('a level', () {
+    test('lists its enemies with what the waves always spawn', () {
+      final level = _entry(_main0301);
+
+      expect(
+        {for (final enemy in level.enemies) enemy.enemyId: enemy.fixedCount},
+        {
+          'enemy_1007_slime_3': 12,
+          'enemy_1000_gopro_2': 9,
+          'enemy_1000_gopro_3': 9,
+          'enemy_1011_wizard': 9,
+          'enemy_1003_ncbow_2': 10,
+          'enemy_1033_handax': 2,
+          'enemy_1009_lurker': 13,
+          'enemy_1007_slime_2': 9,
+          'enemy_1003_ncbow': 2,
+          'enemy_1005_yokai_2': 8,
+        },
+      );
+      // In the level's order, not sorted.
+      expect(level.enemies.first.enemyId, 'enemy_1007_slime_3');
+      expect(level.fixedSpawns, 83);
+      expect(level.hasOptionalSpawns, isFalse);
+      expect(level.hiddenGroups, isEmpty);
+      expect(level.spawnsOn('NORMAL'), 83);
+      expect(level.spawnsOn('FOUR_STAR'), 83);
+      for (final enemy in level.enemies) {
+        expect(enemy.level, 0);
+        expect(enemy.overridden, isFalse);
+        expect(enemy.ownData, isFalse);
+        expect(enemy.isOnlyNamed, isFalse);
+      }
+      expect(level.enemy('enemy_1009_lurker')!.fixedCount, 13);
+      expect(level.enemy('enemy_1007_slime'), isNull);
+    });
+
+    test('keeps the spawns of a hidden group apart, with where it is on', () {
+      final level = _entry(_main1716);
+
+      expect(level.fixedSpawns, 58);
+      expect(level.enemy('enemy_10205_mufly_2')!.fixedCount, 12);
+      expect(level.enemy('enemy_10205_mufly_2')!.hiddenCounts, {'group1': 4});
+      expect(level.enemy('enemy_10209_mubag_2')!.hiddenCounts, {'group2': 2});
+      // group1 is enabled on NORMAL and disabled on SIX_STAR; the second
+      // blackboard entry of a rule (`rune_alias`) names no group.
+      expect(level.hiddenGroups, {
+        'group1': ['NORMAL'],
+        'group2': ['SIX_STAR'],
+      });
+      expect(level.hiddenGroupsOn('NORMAL'), {'group1'});
+      expect(level.hiddenGroupsOn('SIX_STAR'), {'group2'});
+      expect(level.hiddenGroupsOn('FOUR_STAR'), isEmpty);
+      expect(level.spawnsOn('NORMAL'), 62);
+      expect(level.spawnsOn('SIX_STAR'), 60);
+      expect(level.spawnsOn('FOUR_STAR'), 58);
+      expect(level.hasOptionalSpawns, isTrue);
+    });
+
+    test('tells a normal mode group from a challenge mode one', () {
+      final level = _entry(_act38);
+
+      expect(level.hiddenGroups, {
+        'fstar': ['FOUR_STAR'],
+        'normal': ['NORMAL'],
+      });
+      expect(level.fixedSpawns, 24);
+      expect(level.spawnsOn('NORMAL'), 25);
+      expect(level.spawnsOn('FOUR_STAR'), 25);
+      final normal = level.enemy('enemy_10041_cnvfire')!;
+      final challenge = level.enemy('enemy_10041_cnvfire_1')!;
+      expect(normal.countWith(level.hiddenGroupsOn('NORMAL')), 1);
+      expect(normal.countWith(level.hiddenGroupsOn('FOUR_STAR')), 0);
+      expect(challenge.countWith(level.hiddenGroupsOn('FOUR_STAR')), 1);
+      // The challenge mode one is defined by the level itself.
+      expect(normal.ownData, isFalse);
+      expect(challenge.ownData, isTrue);
+      expect(challenge.overridden, isTrue);
+      // Each also comes out of a branch.
+      expect(normal.branchCount, 1);
+      expect(level.enemy('enemy_10040_cnvbln')!.branchCount, 2);
+      expect(level.enemy('enemy_10040_cnvbln')!.fixedCount, 0);
+      expect(level.enemy('enemy_10040_cnvbln')!.isOnlyNamed, isFalse);
+    });
+
+    test('counts random draws apart and an aliased enemy once', () {
+      final level = _entry(_rogue);
+
+      // `enemy_1056_ganwar` and `enemy_1056_ganwar#1`, one spawn each.
+      expect(
+        [for (final enemy in level.enemies) enemy.enemyId],
+        [
+          'enemy_1056_ganwar',
+          'enemy_2010_csdcr',
+          'enemy_1095_ccripr',
+          'enemy_1118_lidbox',
+          'enemy_1056_ganwar_2',
+          'enemy_1055_ganman',
+          'enemy_2001_duckmi',
+          'enemy_2002_bearmi',
+          'enemy_1080_sotidp_2',
+        ],
+      );
+      final knuckler = level.enemy('enemy_1056_ganwar')!;
+      expect(knuckler.fixedCount, 2);
+      expect(knuckler.overridden, isTrue);
+      expect(knuckler.ownData, isTrue);
+
+      expect(level.enemy('enemy_2010_csdcr')!.randomCount, 2);
+      expect(level.enemy('enemy_2010_csdcr')!.fixedCount, 0);
+      expect(level.enemy('enemy_1056_ganwar_2')!.fixedCount, 1);
+      expect(level.enemy('enemy_1056_ganwar_2')!.randomCount, 1);
+      expect(level.enemy('enemy_1055_ganman')!.fixedCount, 17);
+      expect(level.enemy('enemy_1055_ganman')!.overridden, isFalse);
+      expect(level.fixedSpawns, 20);
+
+      // No rule of the level turns `extra` on: it stays optional.
+      expect(level.enemy('enemy_1080_sotidp_2')!.hiddenCounts, {'extra': 1});
+      expect(level.hiddenGroups, isEmpty);
+      expect(level.spawnsOn('NORMAL'), 20);
+      expect(level.spawnsOn('FOUR_STAR'), 20);
+    });
+
+    test('reads a level written without the optional keys', () {
+      // This file has no `hiddenGroup` keys, undefined fields without a
+      // value, and `isValid: false` on every action, which the game ignores:
+      // every level of its event is written so.
+      final level = _entry(_training);
+
+      final enemy = level.enemies.single;
+      expect(enemy.enemyId, 'enemy_1016_diaman');
+      expect(enemy.level, 1);
+      expect(enemy.overridden, isTrue);
+      expect(enemy.fixedCount, 6);
+      expect(enemy.hasOptional, isFalse);
+    });
+
+    test('counts the spawns of branches apart', () {
+      final cave = _entry(_cave);
+
+      expect(cave.fixedSpawns, 0);
+      expect(cave.hasOptionalSpawns, isTrue);
+      expect(cave.enemy('enemy_7064_xbostrch')!.branchCount, 1);
+      expect(cave.enemy('enemy_7064_xbostrch')!.isOnlyNamed, isFalse);
+      // Named by the level, spawned by nothing in it.
+      expect(cave.enemy('enemy_7063_xbchpy')!.isOnlyNamed, isTrue);
+
+      final caves = _entry(_caves);
+      expect(caves.fixedSpawns, 1);
+      expect(caves.enemy('enemy_1304_mhwolf')!.branchCount, 4);
+      expect(caves.enemy('enemy_2003_rockman')!.fixedCount, 1);
+    });
+
+    test('is overridden only by data that defines something', () {
+      final caves = _entry(_caves);
+
+      // An `overwrittenData` whose every field is undefined.
+      expect(caves.enemy('enemy_7064_xbostrch')!.overridden, isFalse);
+      // One defined field (`viewRadius`).
+      expect(caves.enemy('enemy_2003_rockman')!.overridden, isTrue);
+      expect(caves.enemy('enemy_7063_xbchpy')!.overridden, isFalse);
+    });
+
+    test('without enemies is listed, empty', () {
+      final level = _entry(_empty);
+
+      expect(level.enemies, isEmpty);
+      expect(level.fixedSpawns, 0);
+      expect(level.hasOptionalSpawns, isFalse);
+    });
+
+    test('ignores spawns of enemies it does not name', () {
+      final level = indexLevel(
+        'obt/main/level_x',
+        _level(
+          refs: [_ref('enemy_a')],
+          actions: [
+            _spawn('enemy_a', 2),
+            _spawn('enemy_b', 5),
+            _spawn('', 1),
+            {'actionType': 'STORY', 'key': 'enemy_a', 'count': 9},
+          ],
+          branches: {
+            'left_over': {
+              'phases': [
+                {
+                  'actions': [_spawn('enemy_c', 3)],
+                },
+              ],
+            },
+          },
+        ),
+      );
+
+      expect([for (final enemy in level.enemies) enemy.enemyId], ['enemy_a']);
+      expect(level.fixedSpawns, 2);
+      expect(level.hasOptionalSpawns, isFalse);
+    });
+
+    test('counts a random spawn of a hidden group as random', () {
+      final level = indexLevel(
+        'obt/main/level_x',
+        _level(
+          refs: [_ref('enemy_a')],
+          actions: [
+            _spawn('enemy_a', 2, hiddenGroup: 'raid', randomGroup: 'g1'),
+            _spawn('enemy_a', 3, hiddenGroup: 'raid'),
+            _spawn('enemy_a', 4, hiddenGroup: ''),
+          ],
+          runes: [_groupRune('level_hidden_group_enable', 'ALL', 'raid')],
+        ),
+      );
+
+      final enemy = level.enemies.single;
+      expect(enemy.randomCount, 2);
+      expect(enemy.hiddenCounts, {'raid': 3});
+      // An empty group name is no group.
+      expect(enemy.fixedCount, 4);
+      expect(level.spawnsOn('NORMAL'), 7);
+      expect(level.spawnsOn('FOUR_STAR'), 7);
+    });
+
+    test('has a group on where a rule enables and none disables it', () {
+      LevelIndexEntry withRules(List<Map<String, Object?>> runes) => indexLevel(
+            'obt/main/level_x',
+            _level(
+              refs: [_ref('enemy_a')],
+              actions: [
+                _spawn('enemy_a', 1, hiddenGroup: 'g'),
+              ],
+              runes: runes,
+            ),
+          );
+
+      expect(
+        withRules([
+          _groupRune('level_hidden_group_enable', 'NORMAL', 'g'),
+          _groupRune('level_hidden_group_enable', 'FOUR_STAR', 'g'),
+          _groupRune('level_hidden_group_disable', 'FOUR_STAR', 'g'),
+          // A rule for a group no spawn is in.
+          _groupRune('level_hidden_group_enable', 'ALL', 'other'),
+          {'difficultyMask': 'ALL', 'key': 'ebuff_attribute'},
+        ]).hiddenGroups,
+        {
+          'g': ['NORMAL'],
+        },
+      );
+      expect(
+        withRules([
+          _groupRune('level_hidden_group_enable', 'ALL', 'g'),
+          _groupRune('level_hidden_group_disable', 'ALL', 'g'),
+        ]).hiddenGroups,
+        isEmpty,
+      );
+      expect(
+        withRules([
+          _groupRune('level_hidden_group_disable', 'NORMAL', 'g'),
+        ]).hiddenGroups,
+        isEmpty,
+      );
+      // One upstream level has a number for a mask.
+      expect(
+        withRules([
+          {
+            'difficultyMask': 7,
+            'key': 'level_hidden_group_enable',
+            'blackboard': [
+              {'key': 'key', 'value': 0.0, 'valueStr': 'g'},
+            ],
+          },
+        ]).hiddenGroups,
+        {
+          'g': ['7'],
+        },
+      );
+    });
+
+    test('takes skills, talents or skill points as an override', () {
+      bool overridden(Map<String, Object?> data) => indexLevel(
+            'obt/main/level_x',
+            _level(refs: [_ref('enemy_a', overwrittenData: data)]),
+          ).enemies.single.overridden;
+
+      const untouched = {
+        'name': {'m_defined': false, 'm_value': null},
+        'attributes': {
+          'maxHp': {'m_defined': false, 'm_value': 0},
+        },
+        'talentBlackboard': null,
+        'skills': null,
+        'spData': null,
+      };
+      expect(overridden(untouched), isFalse);
+      expect(
+        overridden({
+          ...untouched,
+          'attributes': {
+            'maxHp': {'m_defined': true, 'm_value': 9000},
+          },
+        }),
+        isTrue,
+      );
+      expect(
+        overridden({
+          ...untouched,
+          'talentBlackboard': [
+            {'key': 'atk', 'value': 1.5, 'valueStr': null},
+          ],
+        }),
+        isTrue,
+      );
+      expect(
+        overridden({
+          ...untouched,
+          'skills': [
+            {'prefabKey': 'Stun'},
+          ],
+        }),
+        isTrue,
+      );
+      expect(
+        overridden({
+          ...untouched,
+          'spData': {'spType': 'INCREASE_WITH_TIME', 'maxSp': 10, 'initSp': 0},
+        }),
+        isTrue,
+      );
+    });
+
+    test('is not made of a file without waves or enemy refs', () {
+      expect(RawIndexLevel.tryParse(const {'type': 'e8919e'}), isNull);
+      expect(RawIndexLevel.tryParse(const {'waves': []}), isNull);
+      expect(RawIndexLevel.tryParse(const {'enemyDbRefs': []}), isNull);
+      // Upstream writes an empty array as `{}` here and there.
+      final empty = RawIndexLevel.tryParse(
+        const {'waves': {}, 'enemyDbRefs': {}, 'branches': [], 'runes': {}},
+      )!;
+      expect(empty.enemyRefs, isEmpty);
+      expect(empty.spawns, isEmpty);
+      expect(empty.groupRules, isEmpty);
+    });
+  });
+
+  group('shard names', () {
+    test('are one per folder under obt and one per other top folder', () {
+      expect(levelIndexShardOf('Obt/Main/level_main_01-07'), 'obt_main');
+      expect(levelIndexShardOf('obt/hard/level_hard_05-01'), 'obt_hard');
+      expect(
+        levelIndexShardOf('obt/roguelike/ro4/levelreplacers/level_x'),
+        'obt_roguelike',
+      );
+      expect(
+        levelIndexShardOf('obt/crisis/v2/level_crisis_v2_01-01'),
+        'obt_crisis',
+      );
+      expect(
+        levelIndexShardOf('Activities/ACT12side/level_act12side_01'),
+        'activities',
+      );
+      expect(
+        levelIndexShardOf('activities/act2multi/raftlevels/hard/level_x'),
+        'activities',
+      );
+      expect(levelIndexShardOf('obt/level_x'), 'obt');
+      expect(levelIndexShardOf('level_x'), levelIndexRootShard);
+      expect(levelIndexShardOf('obt/new-mode/level_x'), 'obt_new_mode');
+      expect(
+        levelIndexKey('Obt/Main/level_main_01-07'),
+        'obt/main/level_main_01-07',
+      );
+    });
+  });
+
+  group('the whole index', () {
+    test('finds a level by its id in any casing', () {
+      final index = _index();
+
+      expect(index.level('Obt/Main/level_main_03-01')!.fixedSpawns, 83);
+      expect(index.level('obt/main/level_main_99-99'), isNull);
+      expect(index.levels.keys.toList(), [
+        _training,
+        _act38,
+        _main0301,
+        _main1716,
+        _rogue,
+        _empty,
+        _caves,
+        _cave,
+      ]);
+    });
+
+    test('lists the levels an enemy appears in', () {
+      final index = _index();
+
+      final ostrich = index.appearancesOf('enemy_7064_xbostrch');
+      expect([for (final row in ostrich) row.level.levelId], [_caves, _cave]);
+      expect([for (final row in ostrich) row.enemy.branchCount], [2, 1]);
+      expect(
+        index.appearancesOf('enemy_1056_ganwar').single.level.levelId,
+        _rogue,
+      );
+      expect(index.appearancesOf('enemy_0000_nobody'), isEmpty);
+      expect(index.enemyIds, contains('enemy_1009_lurker'));
+      expect(index.enemyIds, isNot(contains('enemy_1007_slime')));
+    });
+  });
+}
