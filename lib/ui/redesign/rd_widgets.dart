@@ -4,11 +4,15 @@ import 'rd_feedback.dart';
 import 'rd_tokens.dart';
 
 export 'rd_feedback.dart';
+export 'rd_filters.dart';
+export 'rd_image_viewer.dart';
 export 'rd_inputs.dart';
 export 'rd_layout.dart';
 export 'rd_media.dart';
+export 'rd_rich_text.dart';
 export 'rd_sheet.dart';
 export 'rd_tokens.dart';
+export 'rd_tool_page.dart';
 
 /// Card surface (surface-2, hairline outline, radius 14).
 class RdCard extends StatelessWidget {

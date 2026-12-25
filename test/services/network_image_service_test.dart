@@ -71,6 +71,116 @@ void main() {
     });
   });
 
+  group('NetworkImageService memory bound', () {
+    late FakeHttpClient http;
+    late NetworkImageService service;
+
+    Uri urlOf(String id) => Uri.parse('$imageRemoteBaseUrl/mapreview/$id.png');
+    ImageRequest preview(String id) =>
+        ImageRequest(kind: CachedImageKind.mapPreview, id: id);
+    int downloadsOf(String id) =>
+        http.requestedUris.where((uri) => uri == urlOf(id)).length;
+
+    setUp(() {
+      http = FakeHttpClient();
+      // Room for two of the four-byte images below, not three.
+      service = NetworkImageService(httpClient: http, maxResolvedBytes: 10);
+      for (final id in ['a', 'b', 'c', 'd']) {
+        http.registerBytes(urlOf(id), [1, 2, 3, 4]);
+      }
+    });
+
+    test('keeps about 32 MiB by default', () {
+      expect(
+        NetworkImageService(httpClient: http).maxResolvedBytes,
+        32 * 1024 * 1024,
+      );
+    });
+
+    test('drops the least recently used image over the limit', () async {
+      await service.resolve(preview('a'));
+      await service.resolve(preview('b'));
+      await service.resolve(preview('c'));
+
+      // b and c are still held; a went and is downloaded again.
+      await service.resolve(preview('b'));
+      await service.resolve(preview('c'));
+      expect(http.requestedUris, hasLength(3));
+      final again = await service.resolve(preview('a'));
+
+      expect(again.bytes, [1, 2, 3, 4]);
+      expect(downloadsOf('a'), 2);
+      expect(downloadsOf('b'), 1);
+      expect(downloadsOf('c'), 1);
+    });
+
+    test('an image that was used again outlives an older one', () async {
+      await service.resolve(preview('a'));
+      await service.resolve(preview('b'));
+      await service.resolve(preview('a'));
+      await service.resolve(preview('c'));
+
+      await service.resolve(preview('a'));
+      expect(downloadsOf('a'), 1);
+      await service.resolve(preview('b'));
+      expect(downloadsOf('b'), 2);
+    });
+
+    test('never drops a download that is under way', () async {
+      await service.resolve(preview('a'));
+      await service.resolve(preview('b'));
+      // c and d start together: each finishes over the limit while the
+      // other may still be loading.
+      final both = await Future.wait([
+        service.resolve(preview('c')),
+        service.resolve(preview('d')),
+      ]);
+
+      expect(both.every((image) => image.isReady), isTrue);
+      expect(downloadsOf('c'), 1);
+      expect(downloadsOf('d'), 1);
+      await service.resolve(preview('c'));
+      await service.resolve(preview('d'));
+      expect(downloadsOf('c'), 1);
+      expect(downloadsOf('d'), 1);
+    });
+
+    test('keeps an image larger than the whole limit until the next one',
+        () async {
+      http.registerBytes(urlOf('big'), List.filled(64, 7));
+
+      final first = await service.resolve(preview('big'));
+      final second = await service.resolve(preview('big'));
+
+      expect(identical(first, second), isTrue);
+      expect(downloadsOf('big'), 1);
+      await service.resolve(preview('a'));
+      await service.resolve(preview('big'));
+      expect(downloadsOf('big'), 2);
+    });
+
+    test('a forced refresh replaces the held bytes', () async {
+      await service.resolve(preview('a'));
+      await service.resolve(preview('b'));
+      http.registerBytes(urlOf('a'), [9, 9, 9, 9]);
+
+      final refreshed = await service.resolve(
+        const ImageRequest(
+          kind: CachedImageKind.mapPreview,
+          id: 'a',
+          forceRefresh: true,
+        ),
+      );
+
+      expect(refreshed.bytes, [9, 9, 9, 9]);
+      // Still two images of four bytes: nothing had to go.
+      await service.resolve(preview('a'));
+      await service.resolve(preview('b'));
+      expect(downloadsOf('a'), 2);
+      expect(downloadsOf('b'), 1);
+    });
+  });
+
   group('resolvedImageProvider', () {
     test('bytes become a MemoryImage', () {
       final bytes = Uint8List.fromList([1]);

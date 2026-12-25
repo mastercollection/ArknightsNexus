@@ -132,5 +132,174 @@ void main() {
       final tail = segments[1] as RichHighlightRun;
       expect((tail.children.single as RichTextRun).text, '(+3%)');
     });
+
+    test('a highlight run carries the tag that opened it', () {
+      final nested = parseRichDescription(
+        '<@ba.rem>2회차부터 공격력 <@ba.vup>+{atk:0%}</>, 무한 지속</>',
+        const [OperatorBlackboardEntry(key: 'atk', value: 0.1)],
+      );
+      final outer = nested.single as RichHighlightRun;
+      expect(outer.tag, 'ba.rem');
+      expect((outer.children[1] as RichHighlightRun).tag, 'ba.vup');
+
+      final unclosed = parseRichDescription('+23%<@ba.talpu>(+3%)');
+      expect((unclosed[1] as RichHighlightRun).tag, 'ba.talpu');
+    });
+
+    test('a run built by hand has no tag', () {
+      expect(const RichHighlightRun([RichTextRun('x')]).tag, isNull);
+    });
+  });
+
+  // Base skill texts, copied from `buffs` of the KR `building_data.json`.
+  group('parseRichMarkup', () {
+    // manu_formula_spd[100]
+    const preciousMetal = '제조소에 배치 시, <@cc.kw>귀금속</>류에 대한 생산력 <@cc.vup>+30%</>';
+    // control_bd_spd[000]
+    const oldFriends = '제어 센터에 배치 시, 자신의 시간당 컨디션 소모 <@cc.vdown>+0.5</>, '
+        r'제조소에 배치된 <$cc.g.bs><@cc.kw>블랙스틸 월드와이드</></> 오퍼레이터 '
+        '1명당 생산력 <@cc.vup>+5%</>';
+    // manu_prod_spd_bd[110]: a term inside a highlight.
+    const robots = r'제조소에 배치 시, <@cc.kw><$cc.bd_malist>공사용 로봇</></> '
+        '<@cc.vup>8</>대당 생산력 <@cc.vup>+5%</>';
+    const cc = {'ba', 'cc'};
+
+    test('a cc tag is plain text by default', () {
+      for (final segments in [
+        parseRichMarkup(preciousMetal),
+        parseRichDescription(preciousMetal),
+      ]) {
+        expect(segments, hasLength(1));
+        expect(
+          (segments.single as RichTextRun).text,
+          '제조소에 배치 시, 귀금속류에 대한 생산력 +30%',
+        );
+      }
+    });
+
+    test('a cc tag is a highlight when the family is asked for', () {
+      final segments = parseRichMarkup(preciousMetal, highlightFamilies: cc);
+
+      expect(_outline(segments), [
+        'text:제조소에 배치 시, ',
+        'cc.kw[text:귀금속]',
+        'text:류에 대한 생산력 ',
+        'cc.vup[text:+30%]',
+      ]);
+    });
+
+    test('ba tags stay highlights beside cc ones', () {
+      // No table mixes the families; a ba span from the cases above joined
+      // to the cc span of `preciousMetal`.
+      final segments = parseRichMarkup(
+        '<@ba.vup>공격력 {atk}</> <@cc.vup>+30%</>',
+        blackboard: const [OperatorBlackboardEntry(key: 'atk', value: 80)],
+        highlightFamilies: cc,
+      );
+
+      expect(_outline(segments), [
+        'ba.vup[text:공격력 , value:80]',
+        'text: ',
+        'cc.vup[text:+30%]',
+      ]);
+    });
+
+    test('only the families asked for are highlights', () {
+      final segments = parseRichMarkup(
+        '<@ba.vup>공격력</> <@cc.vup>+30%</>',
+        highlightFamilies: const {'cc'},
+      );
+
+      expect(_outline(segments), ['text:공격력 ', 'cc.vup[text:+30%]']);
+    });
+
+    test(r'<$cc.*> is a term in either mode', () {
+      const expectedTerm = 'term:cc.g.bs:블랙스틸 월드와이드';
+
+      expect(_outline(parseRichMarkup(oldFriends)), [
+        'text:제어 센터에 배치 시, 자신의 시간당 컨디션 소모 +0.5, 제조소에 배치된 ',
+        expectedTerm,
+        'text: 오퍼레이터 1명당 생산력 +5%',
+      ]);
+      expect(_outline(parseRichMarkup(oldFriends, highlightFamilies: cc)), [
+        'text:제어 센터에 배치 시, 자신의 시간당 컨디션 소모 ',
+        'cc.vdown[text:+0.5]',
+        'text:, 제조소에 배치된 ',
+        expectedTerm,
+        'text: 오퍼레이터 1명당 생산력 ',
+        'cc.vup[text:+5%]',
+      ]);
+    });
+
+    test('a term nested in a cc tag stays a term', () {
+      expect(_outline(parseRichMarkup(robots, highlightFamilies: cc)), [
+        'text:제조소에 배치 시, ',
+        'cc.kw[term:cc.bd_malist:공사용 로봇]',
+        'text: ',
+        'cc.vup[text:8]',
+        'text:대당 생산력 ',
+        'cc.vup[text:+5%]',
+      ]);
+      // Without the family the tag goes and its content is still parsed.
+      expect(_outline(parseRichDescription(robots)), [
+        'text:제조소에 배치 시, ',
+        'term:cc.bd_malist:공사용 로봇',
+        'text: 8대당 생산력 +5%',
+      ]);
+    });
+
+    test('a cc tag the text never closes runs to the end', () {
+      // No base skill has one; this is `preciousMetal` cut before its last
+      // `</>`, the shape `<@ba.talpu>` has in operator data.
+      const cut = '제조소에 배치 시, <@cc.kw>귀금속</>류에 대한 생산력 <@cc.vup>+30%';
+
+      expect(_outline(parseRichMarkup(cut, highlightFamilies: cc)), [
+        'text:제조소에 배치 시, ',
+        'cc.kw[text:귀금속]',
+        'text:류에 대한 생산력 ',
+        'cc.vup[text:+30%]',
+      ]);
+      expect(
+        (parseRichMarkup(cut).single as RichTextRun).text,
+        '제조소에 배치 시, 귀금속류에 대한 생산력 +30%',
+      );
+    });
+
+    test('parseRichDescription is parseRichMarkup with the ba family', () {
+      const blackboard = [
+        OperatorBlackboardEntry(key: 'atk', value: 0.1),
+        OperatorBlackboardEntry(key: 'atk_scale', value: 0.5),
+      ];
+      for (final text in [
+        '단일 적에게 피해를 준다.',
+        '{atk_scale:0%} 증가',
+        '<@ba.vup>공격력 {atk}</> 상승',
+        r'<$ba.stun>기절</> 부여',
+        '<@ba.rem>2회차부터 공격력 <@ba.vup>+{atk:0%}</>, 무한 지속</>',
+        r'<$ba.root><@ba.vup>속박</></> 효과',
+        '+23%<@ba.talpu>(+3%)',
+        preciousMetal,
+        oldFriends,
+        robots,
+      ]) {
+        expect(
+          _outline(parseRichDescription(text, blackboard)),
+          _outline(parseRichMarkup(text, blackboard: blackboard)),
+          reason: text,
+        );
+      }
+    });
   });
 }
+
+/// One line per segment, with the tag of every highlight.
+List<String> _outline(List<RichTextSegment> segments) => [
+      for (final segment in segments)
+        switch (segment) {
+          RichTextRun(:final text) => 'text:$text',
+          RichValueRun(:final text) => 'value:$text',
+          RichTermRun(:final key, :final text) => 'term:$key:$text',
+          RichHighlightRun(:final children, :final tag) =>
+            '$tag[${_outline(children).join(', ')}]',
+        },
+    ];
