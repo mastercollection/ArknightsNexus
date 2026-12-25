@@ -239,11 +239,13 @@ void main() {
     test('the import limit is 2 MiB', () async {
       expect(UserDataService.maxUserDataImportBytes, 2 * 1024 * 1024);
 
-      // Valid JSON on both sides of the limit, so only the size decides.
+      // The app's own export on both sides of the limit, so only the size
+      // decides.
       String content(int bytes) {
-        const head = '{"favorites":["';
-        const tail = '"]}';
-        return '$head${'a' * (bytes - head.length - tail.length)}$tail';
+        String export(int idLength) => _storedText(
+              UserData(favorites: ['a' * idLength]),
+            );
+        return export(bytes - utf8.encode(export(0)).length);
       }
 
       await service.importUserData(content(2 * 1024 * 1024));
@@ -252,6 +254,48 @@ void main() {
         service.importUserData(content(2 * 1024 * 1024 + 1)),
         throwsA(isA<InvalidInputFailure>()),
       );
+    });
+
+    test('the import limit also holds for the document as it is stored',
+        () async {
+      // A compact file is stored indented, which can nearly double it.
+      String content(int storedBytes) {
+        UserData data(int idLength) => UserData(
+              favorites: [
+                for (var i = 0; i < 100000; i++) 'char_$i',
+                'b' * idLength,
+              ],
+            );
+        final padding = storedBytes - utf8.encode(_storedText(data(0))).length;
+        return jsonEncode(data(padding).toJson());
+      }
+
+      await service.importUserData(
+        jsonEncode({
+          'favorites': ['char_002_amiya'],
+        }),
+      );
+      final backup = File.fromUri(
+        tempRoot.uri.resolve('user-data/user/user_data.json.bak'),
+      );
+      expect(await backup.exists(), isFalse);
+
+      final over = content(2 * 1024 * 1024 + 1);
+      // The file itself is well within the limit.
+      expect(utf8.encode(over).length, lessThan(1.7 * 1024 * 1024));
+      await expectLater(
+        service.importUserData(over),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+      // Refused before anything was touched.
+      expect(await service.getFavorites(), ['char_002_amiya']);
+      expect(await backup.exists(), isFalse);
+
+      await service.importUserData(content(2 * 1024 * 1024));
+      final file = File.fromUri(
+        tempRoot.uri.resolve('user-data/user/user_data.json'),
+      );
+      expect(await file.length(), 2 * 1024 * 1024);
     });
 
     test('an import with a large account profile succeeds', () async {
@@ -263,7 +307,7 @@ void main() {
         level: 120,
         syncedAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
         operators: [
-          for (var i = 0; i < 9000; i++)
+          for (var i = 0; i < 4700; i++)
             AccountOperator(
               operatorId: 'char_${i}_operator',
               elite: 2,
@@ -277,17 +321,18 @@ void main() {
             ),
         ],
       );
-      final content = jsonEncode(const UserData().copyWith(account: profile));
+      // Indented, as the app exports it.
+      final content = _storedText(const UserData().copyWith(account: profile));
       final megabytes = utf8.encode(content).length / (1024 * 1024);
       expect(megabytes, inInclusiveRange(1.4, 1.6));
 
       await service.importUserData(content);
 
       final account = await service.getAccount();
-      expect(account!.operators, hasLength(9000));
-      expect(account.operator('char_8999_operator')!.modules, {
-        'uniequip_002_operator_8999': 3,
-        'uniequip_003_operator_8999': 3,
+      expect(account!.operators, hasLength(4700));
+      expect(account.operator('char_4699_operator')!.modules, {
+        'uniequip_002_operator_4699': 3,
+        'uniequip_003_operator_4699': 3,
       });
     });
 
@@ -931,6 +976,11 @@ class _SlowMemoryRepository implements UserDataRepository {
 
   @override
   Future<void> backup() async {}
+}
+
+/// [data] as the repositories write it and the app exports it.
+String _storedText(UserData data) {
+  return const JsonEncoder.withIndent('  ').convert(data.toJson());
 }
 
 /// The size the tool state limits count for [document].

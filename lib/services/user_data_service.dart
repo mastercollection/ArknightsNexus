@@ -104,10 +104,19 @@ class UserDataService {
     final trimmed = _validateImportContent(content);
     final parsed = _parseUserData(trimmed);
     final normalized = _normalizeUserData(parsed);
-    await _repository.backup();
-    await _repository.write(
-      normalized.copyWith(toolState: _toolStateWithinLimits(normalized)),
+    final data = normalized.copyWith(
+      toolState: _toolStateWithinLimits(normalized),
     );
+    // The limit is there for what the web build stores, twice with the
+    // backup. A compact file can be within it and still be stored far over
+    // it, because the repositories write the document indented.
+    const encoder = JsonEncoder.withIndent('  ');
+    final stored = utf8.encode(encoder.convert(data.toJson())).length;
+    if (stored > maxUserDataImportBytes) {
+      throw const InvalidInputFailure('content');
+    }
+    await _repository.backup();
+    await _repository.write(data);
   }
 
   Future<List<String>> saveUserPlanSelection(List<String> operatorIds) =>
