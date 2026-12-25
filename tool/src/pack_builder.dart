@@ -201,8 +201,8 @@ class PackBuilder {
             entry: kept,
           );
         } catch (error) {
-          _log('${region.value}/${spec.id}: previous copy unusable ($error); '
-              'regenerating');
+          _log('${region.value}/${spec.id}: previous copy unusable '
+              '(${_oneLine('$error')}); regenerating');
         }
       }
 
@@ -372,7 +372,33 @@ String describePackReport(PackBuildReport report) {
       : ' ${entry.versionControl}, ${entry.files.length} file(s), '
           '${entry.files.values.fold(0, (sum, file) => sum + file.bytes)} '
           'bytes';
-  final message = report.message == null ? '' : ' (${report.message})';
+  final message = report.message;
   return '${report.region.value}/${report.packId}: '
-      '${report.outcome.name},$published$message';
+      '${report.outcome.name},$published'
+      '${message == null ? '' : ' (${_oneLine(message)})'}';
 }
+
+/// One GitHub workflow command per failed pack of [reports], which puts it
+/// on the run's summary page.
+///
+/// A command ends with its line, and a failure's text is often several
+/// lines with a piece of the upstream file in them (a `FormatException`
+/// quotes what it could not parse). Printed as they are, the lines after the
+/// first would be log lines of their own, read as commands when they start
+/// with `::`. So the text is escaped the way GitHub documents for command
+/// data.
+List<String> packWarnings(Iterable<PackBuildReport> reports) => [
+      for (final report in reports)
+        if (report.outcome == PackBuildOutcome.failed)
+          '::warning::${_commandData(
+            'Pack ${report.packId} is not published for '
+            '${report.region.value}: ${report.message ?? 'no reason given'}',
+          )}',
+    ];
+
+String _commandData(String text) =>
+    text.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+
+/// [text] with every line break and the space around it as one space.
+String _oneLine(String text) =>
+    text.trim().replaceAll(RegExp(r'\s*[\r\n]\s*'), ' ');

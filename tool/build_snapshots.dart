@@ -77,15 +77,8 @@ Future<void> main(List<String> arguments) async {
       'Wrote ${result.manifest.regions.length} region(s) to $out in '
       '${(stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(1)}s',
     );
-    for (final report in result.packs) {
-      if (report.outcome == PackBuildOutcome.failed) {
-        // A workflow command: GitHub shows it on the run's summary page.
-        stdout.writeln(
-          '::warning::Pack ${report.packId} is not published for '
-          '${report.region.value}: ${report.message}',
-        );
-      }
-    }
+    // Workflow commands: GitHub shows them on the run's summary page.
+    packWarnings(result.packs).forEach(stdout.writeln);
     if (result.hasFailures) {
       stderr.writeln('Some regions failed without a previous copy.');
       exitCode = 1;

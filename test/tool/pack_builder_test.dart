@@ -622,4 +622,57 @@ void main() {
       startsWith('kr/failing_pack: failed, not published (Bad state: '),
     );
   });
+
+  test('keeps a failure of several lines on one line', () async {
+    // What a cut-off download or an error page gives: the exception quotes
+    // the upstream text on lines of its own.
+    http.registerText(tableUri(), '::error::not json\n');
+
+    final failed = (await build('first', [TestPackSpec()])).single;
+
+    expect(failed.outcome, PackBuildOutcome.failed);
+    expect(failed.message, contains('\n::error::not json\n'));
+    final line = describePackReport(failed);
+    expect(line, startsWith('kr/test_pack: failed, not published (Format'));
+    expect(line, contains(' ::error::not json '));
+    expect(line, isNot(contains('\n')));
+    final warning = packWarnings([failed]).single;
+    expect(
+      warning,
+      startsWith(
+        '::warning::Pack test_pack is not published for kr: FormatException',
+      ),
+    );
+    expect(warning, contains('%0A::error::not json%0A'));
+    expect(warning, isNot(contains('\n')));
+  });
+
+  test('warns about the packs that are not published, escaped', () async {
+    final generated = (await build('first', [TestPackSpec()])).single;
+    final kept = PackBuildReport(
+      region: _kr,
+      packId: 'kept_pack',
+      outcome: PackBuildOutcome.keptPrevious,
+      entry: generated.entry,
+      message: 'broken',
+    );
+    final failed = (await build(
+      'second',
+      [TestPackSpec(id: 'failing_pack', throwOnNormalize: true)],
+    ))
+        .single;
+    const odd = PackBuildReport(
+      region: RegionCode.en,
+      packId: 'odd_pack',
+      outcome: PackBuildOutcome.failed,
+      message: '100%\r\nbroken',
+    );
+
+    expect(packWarnings([generated, kept, failed, odd]), [
+      '::warning::Pack failing_pack is not published for kr: '
+          'Bad state: TestPackSpec was told to fail',
+      '::warning::Pack odd_pack is not published for en: 100%25%0D%0Abroken',
+    ]);
+    expect(packWarnings([generated, kept]), isEmpty);
+  });
 }
