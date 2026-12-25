@@ -10,6 +10,7 @@ import '../domain/stage.dart';
 import '../raw_models/level_data.dart';
 import '../repositories/region_cache_repository.dart';
 import 'normalizers/stage_normalizer.dart';
+import 'normalizers/stage_rune_applier.dart';
 
 abstract interface class StageService {
   /// Every stage of [region] with a code, in stage table order.
@@ -82,6 +83,9 @@ class CachedStageService implements StageService {
       entry: stageId,
       detailId: stageId,
       levelId: levelId,
+      // Challenge Mode and the six-star mode share the level file of the
+      // normal stage: the stage says which of its rules hold.
+      difficulty: stageRuneDifficulty(stage.first),
       missing: '$stageId: no level file ($levelId)',
     );
   }
@@ -106,7 +110,9 @@ class CachedStageService implements StageService {
   }
 
   /// The detail cached as [entry] for the snapshot's data version, else
-  /// built from the level file [levelId], sharing a download in flight.
+  /// built from the level file [levelId] with its rules for [difficulty],
+  /// sharing a download in flight. A level without a stage is played at
+  /// the normal difficulty.
   Future<StageDetail> _detail(
     RegionCode region,
     RegionSnapshot snapshot, {
@@ -114,6 +120,7 @@ class CachedStageService implements StageService {
     required String detailId,
     required String levelId,
     required String missing,
+    String difficulty = 'NORMAL',
   }) {
     final version = snapshot.sourceVersion.versionControl;
     final key = '${region.value}|$version|$entry';
@@ -147,6 +154,7 @@ class CachedStageService implements StageService {
             stageId: detailId,
             levelText: text,
             enemies: enemies,
+            difficulty: difficulty,
           ),
         );
         _details[key] = detail;
@@ -168,12 +176,14 @@ class _DetailJob {
     required this.stageId,
     required this.levelText,
     required this.enemies,
+    required this.difficulty,
   });
 
   final StageNormalizer normalizer;
   final String stageId;
   final String levelText;
   final Map<String, EnemyEntry> enemies;
+  final String difficulty;
 }
 
 // Top-level so the closure handed to [runInBackground] captures only the job.
@@ -185,5 +195,6 @@ StageDetail _buildDetail(_DetailJob job) {
     job.stageId,
     RawLevelData.fromJson(jsonDecode(job.levelText) as Map<String, Object?>),
     job.enemies,
+    difficulty: job.difficulty,
   );
 }

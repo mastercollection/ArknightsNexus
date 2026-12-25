@@ -50,6 +50,37 @@ void main() {
     expect(requests, hasLength(1));
   });
 
+  test('a stage is built with the rules of its own difficulty', () async {
+    // Challenge Mode shares the level file of the normal stage.
+    const levelId = 'Obt/Main/level_main_01-07';
+    final uri = RegionCode.kr.descriptor.levelUri(levelId);
+    http.registerText(uri, await _fixtureText('level_main_01-07.json'));
+
+    final normal = await service.stageDetail(RegionCode.kr, 'main_01-07');
+    final challenge = await service.stageDetail(RegionCode.kr, 'main_01-07#f#');
+    final level = await service.levelDetail(
+      RegionCode.kr,
+      const LevelRef(levelId: levelId),
+    );
+
+    expect(normal.difficulty, 'NORMAL');
+    expect(normal.options.maxLifePoint, 10);
+    expect(normal.rules, isEmpty);
+    expect(normal.enemies.first.stats.maxHp, 1700);
+
+    expect(challenge.difficulty, 'FOUR_STAR');
+    expect(challenge.options.maxLifePoint, 1);
+    expect(challenge.baseOptions!.maxLifePoint, 10);
+    expect(challenge.rules, hasLength(3));
+    expect(challenge.enemies.first.stats.maxHp, 2040);
+    expect(challenge.enemies.first.ruleFactors['maxHp'], 1.2);
+
+    // A level file alone is played at the normal difficulty.
+    expect(level.difficulty, 'NORMAL');
+    expect(level.options.maxLifePoint, 10);
+    expect(level.enemies.first.stats.maxHp, 1700);
+  });
+
   test('reports a stage whose level file is missing', () async {
     expect(
       () => service.stageDetail(RegionCode.kr, 'main_01-07'),
