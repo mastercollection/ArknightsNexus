@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../domain/building_formula.dart';
 import '../domain/item.dart';
 import '../domain/operator.dart';
@@ -10,8 +12,45 @@ const _maxElite = 2;
 const _maxModuleStage = 3;
 const _maxSkillLevel = 10;
 
+/// The level all skills of an operator share ends at 7; a stored skill level
+/// above it is a mastery rank of that one skill (8-10 = M1-M3).
+const _maxSharedSkillLevel = 7;
+const _maxMasteryRank = _maxSkillLevel - _maxSharedSkillLevel;
+
 abstract interface class PlanCostService {
   int getEliteLevelCap(OperatorDetail detail, int elite);
+
+  /// The highest level the operator's skills share: 7, or 1 for an operator
+  /// without skills.
+  int getMaxSkillLevel(OperatorDetail detail);
+
+  /// The mastery ranks skill [skillIndex] has costs for: 3, or 0 for the
+  /// skills of operators that never reach Elite 2.
+  int getMaxMastery(OperatorDetail detail, int skillIndex);
+
+  /// The skill levels of [state] as the game counts them; see
+  /// [PlanSkillState].
+  PlanSkillState readSkillState(
+    OperatorDetail detail,
+    UserPlanOperatorState state,
+  );
+
+  /// [state] with the level all skills share set to [level] (1-7). Below 7
+  /// no skill can keep a mastery, so the masteries of [state] are dropped.
+  UserPlanOperatorState withSkillLevel(
+    OperatorDetail detail,
+    UserPlanOperatorState state,
+    int level,
+  );
+
+  /// [state] with the mastery of skill [skillIndex] set to [rank] (0-3). A
+  /// mastery needs skill level 7, so a rank above 0 raises the shared level.
+  UserPlanOperatorState withSkillMastery(
+    OperatorDetail detail,
+    UserPlanOperatorState state,
+    int skillIndex,
+    int rank,
+  );
 
   UserPlanOperator createDefaultPlanOperator(OperatorDetail detail);
 
@@ -19,6 +58,25 @@ abstract interface class PlanCostService {
     OperatorDetail detail,
     UserPlanOperator? plan,
   );
+
+  /// [plan] with everything in its target at the operator's maximum: last
+  /// elite phase and level, skill level 7, every mastery and every module
+  /// stage. No part of the target ends below the current state.
+  UserPlanOperator maximizePlanTarget(
+    OperatorDetail detail,
+    UserPlanOperator plan,
+  );
+
+  /// [plan] with the target's elite phase and level set to [elite] and
+  /// [level], or to the nearest the operator reaches (a 3-star operator has
+  /// no Elite 2). A current state that is already further stays the target.
+  /// Skill and module targets are left alone.
+  UserPlanOperator raisePlanTarget(
+    OperatorDetail detail,
+    UserPlanOperator plan, {
+    required int elite,
+    required int level,
+  });
 
   UserPlanOperator? getPlanByOperatorId(UserPlan plan, String operatorId);
 
@@ -49,6 +107,91 @@ class DartPlanCostService implements PlanCostService {
   int getEliteLevelCap(OperatorDetail detail, int elite) {
     final safeElite = _clamp(elite, 0, detail.eliteCaps.length - 1);
     return detail.eliteCaps.elementAtOrNull(safeElite) ?? 1;
+  }
+
+  @override
+  int getMaxSkillLevel(OperatorDetail detail) =>
+      detail.skills.isEmpty ? 1 : _maxSharedSkillLevel;
+
+  @override
+  int getMaxMastery(OperatorDetail detail, int skillIndex) {
+    final skill = detail.skills.elementAtOrNull(skillIndex);
+    var rank = 0;
+    for (final stage in skill?.upgradeCosts ?? const []) {
+      rank = math.max(rank, stage.level - _maxSharedSkillLevel);
+    }
+    return _clamp(rank, 0, _maxMasteryRank);
+  }
+
+  @override
+  PlanSkillState readSkillState(
+    OperatorDetail detail,
+    UserPlanOperatorState state,
+  ) {
+    var level = 1;
+    final masteries = <int>[];
+    for (var index = 0; index < detail.skills.length; index++) {
+      final stored = _clamp(
+        state.skillLevels.elementAtOrNull(index) ?? 1,
+        1,
+        _maxSkillLevel,
+      );
+      level = math.max(level, math.min(stored, _maxSharedSkillLevel));
+      masteries.add(
+        _clamp(
+          stored - _maxSharedSkillLevel,
+          0,
+          getMaxMastery(detail, index),
+        ),
+      );
+    }
+    return PlanSkillState(level: level, masteries: masteries);
+  }
+
+  @override
+  UserPlanOperatorState withSkillLevel(
+    OperatorDetail detail,
+    UserPlanOperatorState state,
+    int level,
+  ) {
+    final next = _clamp(level, 1, getMaxSkillLevel(detail));
+    final skills = readSkillState(detail, state);
+    return state.copyWith(
+      skillLevels: _storedSkillLevels(
+        detail,
+        PlanSkillState(
+          level: next,
+          masteries: next < _maxSharedSkillLevel
+              ? List.filled(skills.masteries.length, 0)
+              : skills.masteries,
+        ),
+      ),
+    );
+  }
+
+  @override
+  UserPlanOperatorState withSkillMastery(
+    OperatorDetail detail,
+    UserPlanOperatorState state,
+    int skillIndex,
+    int rank,
+  ) {
+    final skills = readSkillState(detail, state);
+    if (skillIndex < 0 || skillIndex >= skills.masteries.length) {
+      return state;
+    }
+    final masteries = List<int>.of(skills.masteries);
+    masteries[skillIndex] = _clamp(rank, 0, getMaxMastery(detail, skillIndex));
+    return state.copyWith(
+      skillLevels: _storedSkillLevels(
+        detail,
+        PlanSkillState(
+          level:
+              masteries[skillIndex] > 0 ? _maxSharedSkillLevel : skills.level,
+          masteries: masteries,
+        ),
+      ),
+    );
   }
 
   @override
@@ -104,6 +247,70 @@ class DartPlanCostService implements PlanCostService {
   }
 
   @override
+  UserPlanOperator maximizePlanTarget(
+    OperatorDetail detail,
+    UserPlanOperator plan,
+  ) {
+    final resolved = resolvePlanOperator(detail, plan);
+    final current = resolved.current;
+    final elite = math.max(_maxEliteOf(detail), current.elite);
+    final currentSkills = readSkillState(detail, current);
+    final target = UserPlanOperatorState(
+      elite: elite,
+      level: getEliteLevelCap(detail, elite),
+      skillLevels: _storedSkillLevels(
+        detail,
+        PlanSkillState(
+          level: getMaxSkillLevel(detail),
+          masteries: [
+            for (var index = 0; index < detail.skills.length; index++)
+              math.max(
+                getMaxMastery(detail, index),
+                currentSkills.masteries[index],
+              ),
+          ],
+        ),
+      ),
+      modules: [
+        for (final module in detail.modules)
+          UserPlanModule(
+            moduleId: module.uniEquipId,
+            currentStage:
+                resolved.target.module(module.uniEquipId)?.currentStage ?? 0,
+            targetStage: math.max(
+              _getMaxModuleStage(module),
+              current.module(module.uniEquipId)?.currentStage ?? 0,
+            ),
+          ),
+      ],
+    );
+    return resolved.copyWith(target: target);
+  }
+
+  @override
+  UserPlanOperator raisePlanTarget(
+    OperatorDetail detail,
+    UserPlanOperator plan, {
+    required int elite,
+    required int level,
+  }) {
+    final resolved = resolvePlanOperator(detail, plan);
+    final current = resolved.current;
+    final reachedElite = _clamp(elite, 0, _maxEliteOf(detail));
+    var wanted = resolved.target.copyWith(
+      elite: reachedElite,
+      // A lower phase than asked for stands in at its own cap.
+      level: reachedElite < elite
+          ? getEliteLevelCap(detail, reachedElite)
+          : _clamp(level, 1, getEliteLevelCap(detail, reachedElite)),
+    );
+    if (_compareState(current, wanted) > 0) {
+      wanted = wanted.copyWith(elite: current.elite, level: current.level);
+    }
+    return resolved.copyWith(target: wanted);
+  }
+
+  @override
   UserPlanOperator? getPlanByOperatorId(UserPlan plan, String operatorId) {
     final normalized = operatorId.trim();
     for (final entry in plan.operators) {
@@ -121,16 +328,18 @@ class DartPlanCostService implements PlanCostService {
     Map<String, ItemEntry> itemsById,
   ) {
     final resolved = resolvePlanOperator(detail, plan);
-    final errors = _validatePlanRange(detail, resolved);
+    final issues = _validatePlanRange(detail, resolved);
+    final errors = [for (final issue in issues) issue.legacyMessage];
     final materialMap = <String, PlanMaterialTotal>{};
     var exp = 0.0;
 
-    if (errors.isNotEmpty) {
+    if (issues.isNotEmpty) {
       return PlanCostBreakdown(
         valid: false,
         exp: exp,
         materials: const [],
         errors: errors,
+        issues: issues,
       );
     }
 
@@ -170,22 +379,26 @@ class DartPlanCostService implements PlanCostService {
       }
     }
 
-    for (var skillIndex = 0; skillIndex < detail.skills.length; skillIndex++) {
-      final currentLevel =
-          resolved.current.skillLevels.elementAtOrNull(skillIndex) ?? 1;
-      final targetLevel =
-          resolved.target.skillLevels.elementAtOrNull(skillIndex) ??
-              currentLevel;
-
-      for (var nextLevel = currentLevel + 1;
-          nextLevel <= targetLevel;
-          nextLevel++) {
-        final stage = nextLevel <= 7
-            ? _findCostStage(detail.allSkillLevelUpCosts, nextLevel)
-            : _findCostStage(
-                detail.skills[skillIndex].upgradeCosts,
-                nextLevel,
-              );
+    // Levels 2-7 raise every skill at once and are paid once; a mastery
+    // belongs to one skill.
+    final currentSkills = readSkillState(detail, resolved.current);
+    final targetSkills = readSkillState(detail, resolved.target);
+    for (var level = currentSkills.level + 1;
+        level <= targetSkills.level;
+        level++) {
+      final stage = _findCostStage(detail.allSkillLevelUpCosts, level);
+      for (final cost in stage?.costs ?? const <OperatorCost>[]) {
+        _appendCost(materialMap, cost);
+      }
+    }
+    for (var index = 0; index < detail.skills.length; index++) {
+      for (var rank = currentSkills.masteries[index] + 1;
+          rank <= targetSkills.masteries[index];
+          rank++) {
+        final stage = _findCostStage(
+          detail.skills[index].upgradeCosts,
+          _maxSharedSkillLevel + rank,
+        );
         for (final cost in stage?.costs ?? const <OperatorCost>[]) {
           _appendCost(materialMap, cost);
         }
@@ -232,6 +445,7 @@ class DartPlanCostService implements PlanCostService {
   ) {
     final aggregateMap = <String, PlanMaterialTotal>{};
     final errors = <String>{};
+    final issues = <PlanIssue>[];
     var exp = 0.0;
     var operatorCount = 0;
 
@@ -242,6 +456,7 @@ class DartPlanCostService implements PlanCostService {
         itemsById,
       );
       errors.addAll(result.errors);
+      issues.addAll(result.issues);
       if (!result.valid) {
         continue;
       }
@@ -259,6 +474,7 @@ class DartPlanCostService implements PlanCostService {
       exp: exp,
       materials: _sortedMaterials(aggregateMap),
       errors: errors.toList(),
+      issues: issues,
       operatorCount: operatorCount,
     );
   }
@@ -330,17 +546,23 @@ class DartPlanCostService implements PlanCostService {
         : (_maxElite).clamp(0, detail.eliteCaps.length - 1);
     final elite = _clamp(state.elite, 0, maxElite);
     final level = _clamp(state.level, 1, getEliteLevelCap(detail, elite));
-    final skillCount = detail.skills.length > 3 ? detail.skills.length : 3;
-    final skillLevels = [
-      for (var index = 0; index < skillCount; index++)
-        _clamp(
-          state.skillLevels.elementAtOrNull(index) ??
-              fallback.skillLevels.elementAtOrNull(index) ??
-              1,
-          1,
-          _maxSkillLevel,
+    // Plans saved before the skill level was shared hold one level per
+    // skill. They collapse to the furthest level any skill had reached, and
+    // a level above 7 stays that skill's mastery.
+    final skillLevels = _storedSkillLevels(
+      detail,
+      readSkillState(
+        detail,
+        state.copyWith(
+          skillLevels: [
+            for (var index = 0; index < detail.skills.length; index++)
+              state.skillLevels.elementAtOrNull(index) ??
+                  fallback.skillLevels.elementAtOrNull(index) ??
+                  1,
+          ],
         ),
-    ];
+      ),
+    );
     final modules = [
       for (final module in _mergeModuleFallbacks(
         detail,
@@ -362,21 +584,50 @@ class DartPlanCostService implements PlanCostService {
     );
   }
 
-  List<String> _validatePlanRange(
+  /// The stored form of [skills]: one entry per skill (three at least, as
+  /// the file always had), the shared level for a skill without mastery and
+  /// 7 + rank for one with.
+  List<int> _storedSkillLevels(OperatorDetail detail, PlanSkillState skills) {
+    final count = math.max(3, detail.skills.length);
+    return [
+      for (var index = 0; index < count; index++)
+        switch (skills.masteries.elementAtOrNull(index) ?? 0) {
+          0 => skills.level,
+          final rank => _maxSharedSkillLevel + rank,
+        },
+    ];
+  }
+
+  int _maxEliteOf(OperatorDetail detail) =>
+      _clamp(detail.eliteCaps.length - 1, 0, _maxElite);
+
+  List<PlanIssue> _validatePlanRange(
     OperatorDetail detail,
     UserPlanOperator plan,
   ) {
-    final errors = <String>[];
-
-    if (_compareState(plan.current, plan.target) > 0) {
-      errors.add('${detail.name}: 초기 육성 단계가 목표보다 높습니다.');
+    final issues = <PlanIssue>[];
+    PlanIssue issue(PlanIssueKind kind, {int? skillIndex, String? moduleName}) {
+      return PlanIssue(
+        kind: kind,
+        operatorId: detail.id,
+        operatorName: detail.name,
+        skillIndex: skillIndex,
+        moduleName: moduleName,
+      );
     }
 
-    for (var index = 0; index < plan.current.skillLevels.length; index++) {
-      final level = plan.current.skillLevels[index];
-      final target = plan.target.skillLevels.elementAtOrNull(index) ?? level;
-      if (level > target) {
-        errors.add('${detail.name}: 스킬 ${index + 1}의 초기 레벨이 목표보다 높습니다.');
+    if (_compareState(plan.current, plan.target) > 0) {
+      issues.add(issue(PlanIssueKind.level));
+    }
+
+    final current = readSkillState(detail, plan.current);
+    final target = readSkillState(detail, plan.target);
+    if (current.level > target.level) {
+      issues.add(issue(PlanIssueKind.skillLevel));
+    }
+    for (var index = 0; index < current.masteries.length; index++) {
+      if (current.masteries[index] > target.masteries[index]) {
+        issues.add(issue(PlanIssueKind.mastery, skillIndex: index));
       }
     }
 
@@ -386,11 +637,19 @@ class DartPlanCostService implements PlanCostService {
       plan.target.modules,
     )) {
       if (module.currentStage > module.targetStage) {
-        errors.add('${detail.name}: 모듈 단계 설정이 올바르지 않습니다.');
+        issues.add(
+          issue(
+            PlanIssueKind.module,
+            moduleName: detail.modules
+                .where((entry) => entry.uniEquipId == module.moduleId)
+                .firstOrNull
+                ?.uniEquipName,
+          ),
+        );
       }
     }
 
-    return errors;
+    return issues;
   }
 
   List<_LevelSegment> _collectLevelSegments(
@@ -648,18 +907,75 @@ class PlanMaterialTotal {
   }
 }
 
+/// An operator's skill levels as the game counts them: one level (1-7)
+/// shared by all its skills, and a mastery rank (0-3) per skill. The plan
+/// file keeps one number per skill instead (1-10, where 8-10 are the
+/// ranks); `PlanCostService.readSkillState` reads it into this form.
+class PlanSkillState {
+  const PlanSkillState({required this.level, required this.masteries});
+
+  /// 1-7; 7 as soon as one skill has a mastery.
+  final int level;
+
+  /// One rank per skill of the operator, in skill order.
+  final List<int> masteries;
+
+  bool get hasMastery => masteries.any((rank) => rank > 0);
+}
+
+/// What makes a plan uncountable: a part of the current state that is
+/// further than its target.
+enum PlanIssueKind { level, skillLevel, mastery, module }
+
+class PlanIssue {
+  const PlanIssue({
+    required this.kind,
+    required this.operatorId,
+    required this.operatorName,
+    this.skillIndex,
+    this.moduleName,
+  });
+
+  final PlanIssueKind kind;
+  final String operatorId;
+  final String operatorName;
+
+  /// The skill of a [PlanIssueKind.mastery] issue, from 0.
+  final int? skillIndex;
+
+  /// The module of a [PlanIssueKind.module] issue.
+  final String? moduleName;
+
+  /// The Korean sentence [PlanCostBreakdown.errors] has always carried;
+  /// screens word the issue in their own locale.
+  String get legacyMessage => switch (kind) {
+        PlanIssueKind.level => '$operatorName: 초기 육성 단계가 목표보다 높습니다.',
+        PlanIssueKind.skillLevel => '$operatorName: 초기 스킬 레벨이 목표보다 높습니다.',
+        PlanIssueKind.mastery =>
+          '$operatorName: 스킬 ${(skillIndex ?? 0) + 1}의 초기 레벨이 목표보다 높습니다.',
+        PlanIssueKind.module => '$operatorName: 모듈 단계 설정이 올바르지 않습니다.',
+      };
+}
+
 class PlanCostBreakdown {
   const PlanCostBreakdown({
     required this.valid,
     required this.exp,
     required this.materials,
     required this.errors,
+    this.issues = const [],
   });
 
   final bool valid;
   final double exp;
   final List<PlanMaterialTotal> materials;
+
+  /// [issues] as Korean sentences, without repeats.
   final List<String> errors;
+
+  /// Why the plan (or, in an aggregate, some of its operators) could not be
+  /// counted; empty when [valid].
+  final List<PlanIssue> issues;
 }
 
 class PlanAggregateBreakdown extends PlanCostBreakdown {
@@ -668,6 +984,7 @@ class PlanAggregateBreakdown extends PlanCostBreakdown {
     required super.exp,
     required super.materials,
     required super.errors,
+    super.issues,
     required this.operatorCount,
   });
 
