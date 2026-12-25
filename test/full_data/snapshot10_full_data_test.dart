@@ -126,6 +126,9 @@ Future<void> _checkRegion(RegionCode region, String dir) async {
     );
     expect(tagIds, containsAll(entry.tagIds), reason: entry.operatorId);
   }
+  // No tag is a choice that finds no one (the tables also list a male and a
+  // female tag recruitment never offers).
+  expect(tagIds, {for (final entry in recruit.pool) ...entry.tagIds});
   expect(
     snapshot.operators.where((operator) => operator.facets.recruitable).length,
     recruit.pool.length,
@@ -169,7 +172,8 @@ Future<void> _checkRegion(RegionCode region, String dir) async {
     expect(days, everyElement(inInclusiveRange(1, 7)));
   }
 
-  // The ids the facets carry are named by the reference block.
+  // The ids the facets and base skills carry are named by the reference
+  // block.
   final unnamed = <String>{};
   for (final operator in snapshot.operators) {
     final facets = operator.facets;
@@ -183,8 +187,21 @@ Future<void> _checkRegion(RegionCode region, String dir) async {
     if (!reference.subProfessions.containsKey(facets.subProfessionId)) {
       unnamed.add('branch ${facets.subProfessionId}');
     }
+    for (final skill in operator.baseSkills) {
+      if (!reference.rooms.containsKey(skill.roomType)) {
+        unnamed.add('room ${skill.roomType}');
+      }
+    }
+    for (final skill in operator.skills) {
+      for (final level in skill.levels) {
+        expect(level.maxCharges, greaterThanOrEqualTo(1), reason: skill.id);
+      }
+    }
   }
-  report('facet ids without a name: ${unnamed.isEmpty ? 'none' : unnamed}');
+  report(
+    'facet and base skill ids without a name: '
+    '${unnamed.isEmpty ? 'none' : unnamed}',
+  );
   expect(unnamed, isEmpty);
 
   final races = <String>{};
