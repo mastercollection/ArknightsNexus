@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/core/http/http_client.dart';
 import 'package:arknight_nexus/data_sources/arknights_data_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
@@ -138,6 +141,66 @@ void main() {
       }
     });
 
+    test('a region without the recruitment table still syncs', () async {
+      final gacha =
+          RegionCode.kr.descriptor.tableUri(ArknightsDataSource.gachaTableFile);
+      final absent = _WithFailures(http, {
+        gacha:
+            const NetworkFailure('GET failed with HTTP 404', statusCode: 404),
+      });
+      service = DartRegionSyncService(httpClient: absent, cache: cache);
+
+      final phases = await service
+          .syncRegion(RegionCode.kr)
+          .map((status) => status.phase)
+          .toList();
+
+      expect(phases.last, SyncPhase.complete);
+      final snapshot = (await cache.readSnapshot(RegionCode.kr))!;
+      expect(snapshot.operators, hasLength(3));
+      expect(snapshot.recruit.problem, 'gacha_table.json is missing');
+      expect(snapshot.recruit.isUsable, isFalse);
+      expect(snapshot.reference.rooms, isNotEmpty);
+    });
+
+    test('any other failed download of the recruitment table fails the sync',
+        () async {
+      final gacha =
+          RegionCode.kr.descriptor.tableUri(ArknightsDataSource.gachaTableFile);
+      for (final failure in const [
+        // No response, and a server error: both may pass.
+        NetworkFailure('GET failed: connection closed'),
+        NetworkFailure('GET failed with HTTP 503', statusCode: 503),
+      ]) {
+        service = DartRegionSyncService(
+          httpClient: _WithFailures(http, {gacha: failure}),
+          cache: cache,
+        );
+
+        await expectLater(
+          service.syncRegion(RegionCode.kr).drain<void>(),
+          throwsA(same(failure)),
+        );
+        expect(await cache.readSnapshot(RegionCode.kr), isNull);
+      }
+    });
+
+    test('another table absent upstream fails the sync', () async {
+      final skills =
+          RegionCode.kr.descriptor.tableUri(ArknightsDataSource.skillTableFile);
+      const failure =
+          NetworkFailure('GET failed with HTTP 404', statusCode: 404);
+      service = DartRegionSyncService(
+        httpClient: _WithFailures(http, {skills: failure}),
+        cache: cache,
+      );
+
+      await expectLater(
+        service.syncRegion(RegionCode.kr).drain<void>(),
+        throwsA(same(failure)),
+      );
+    });
+
     test('a sync replaces the in-memory snapshot readers get', () async {
       await service.syncRegion(RegionCode.kr).drain<void>();
       final first = await cache.readSnapshot(RegionCode.kr);
@@ -250,4 +313,31 @@ void main() {
       );
     });
   });
+}
+
+/// [_inner], except that the requests of [_failures] fail.
+class _WithFailures implements NexusHttpClient {
+  const _WithFailures(this._inner, this._failures);
+
+  final NexusHttpClient _inner;
+  final Map<Uri, AppFailure> _failures;
+
+  @override
+  Future<String> getText(Uri uri) async {
+    if (_failures[uri] case final failure?) {
+      throw failure;
+    }
+    return _inner.getText(uri);
+  }
+
+  @override
+  Future<HttpTextResponse> getTextWithRevision(Uri uri) async {
+    if (_failures[uri] case final failure?) {
+      throw failure;
+    }
+    return _inner.getTextWithRevision(uri);
+  }
+
+  @override
+  Future<Uint8List> getBytes(Uri uri) => _inner.getBytes(uri);
 }

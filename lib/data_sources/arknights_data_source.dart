@@ -43,8 +43,9 @@ class ArknightsDataSource {
   static const enemyDatabaseFile = 'enemy_database.json';
 
   /// Public recruitment: its tags, rules text and rarity tables. The
-  /// recruitment block is read from it softly (`RecruitNormalizer`), so its
-  /// content cannot fail a sync, only its download can.
+  /// recruitment block is read from it softly (`RecruitNormalizer`): neither
+  /// its content nor its absence upstream fails a sync, only a download
+  /// that fails another way does (`RegionSource.downloadTables`).
   static const gachaTableFile = 'gacha_table.json';
 
   /// Where [fileName] sits under a region's `gamedata/`.

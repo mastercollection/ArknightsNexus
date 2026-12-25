@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../core/concurrency/background.dart';
+import '../core/errors/app_failure.dart';
 import '../core/http/http_client.dart';
 import '../data_sources/arknights_data_source.dart';
 import '../data_sources/data_version.dart';
@@ -67,6 +68,12 @@ class RegionSource {
   }
 
   /// Downloads every required table, a few at a time.
+  ///
+  /// The recruitment table alone may be absent upstream (HTTP 404): its
+  /// body is then left out and the snapshot's recruitment block says so,
+  /// like a table that cannot be read. Any other failure of its download
+  /// fails the sync like every table's, so a passing network error is
+  /// tried again and not cached as a region without recruitment.
   Future<DownloadedTables> downloadTables(RegionCode region) async {
     final descriptor = region.descriptor;
     final bodies = <String, String>{};
@@ -80,7 +87,12 @@ class RegionSource {
         try {
           response =
               await _httpClient.getTextWithRevision(descriptor.tableUri(file));
-        } catch (_) {
+        } catch (error) {
+          if (file == ArknightsDataSource.gachaTableFile &&
+              error is NetworkFailure &&
+              error.statusCode == 404) {
+            continue;
+          }
           // The sync fails anyway; do not start the remaining downloads.
           pending.clear();
           rethrow;
