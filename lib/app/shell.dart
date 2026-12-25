@@ -10,30 +10,49 @@ import 'page_transitions.dart';
 
 /// Top-level sections of the app, in navigation order.
 enum NexusSection {
-  home('/', Icons.home_outlined, 'shell.nav.home', 'shell.nav.home'),
+  home(
+    '/',
+    Icons.home_outlined,
+    'shell.nav.home',
+    'shell.nav.home',
+    inTabBar: true,
+  ),
   operators(
     '/operators',
     Icons.diamond_outlined,
     'shell.nav.operators',
     'shell.nav.operators',
+    inTabBar: true,
   ),
   plan(
     '/plan',
     Icons.view_agenda_outlined,
     'shell.nav.plan',
     'shell.nav.planShort',
+    inTabBar: true,
   ),
   items(
     '/items',
     Icons.grid_view_outlined,
     'shell.nav.items',
     'shell.nav.items',
+    inTabBar: true,
   ),
   stages(
     '/stages',
     Icons.terrain_outlined,
     'shell.nav.stages',
     'shell.nav.stages',
+  ),
+
+  /// The tools hub; on phones its tab is "More" and also stands for the
+  /// sections that have no tab. Shown only once a tool is available.
+  tools(
+    '/tools',
+    Icons.widgets_outlined,
+    'shell.nav.tools',
+    'shell.nav.more',
+    inTabBar: true,
   ),
   account(
     '/account',
@@ -48,12 +67,24 @@ enum NexusSection {
     'shell.nav.settings',
   );
 
-  const NexusSection(this.path, this.icon, this.labelKey, this.tabLabelKey);
+  const NexusSection(
+    this.path,
+    this.icon,
+    this.labelKey,
+    this.tabLabelKey, {
+    this.inTabBar = false,
+  });
 
   final String path;
   final IconData icon;
   final String labelKey;
   final String tabLabelKey;
+
+  /// On the phone tab bar once the Tools hub is on.
+  final bool inTabBar;
+
+  /// The tab that stands for this section on phones.
+  NexusSection get tab => inTabBar ? this : NexusSection.tools;
 
   static NexusSection of(String location) {
     final path = Uri.parse(location).path;
@@ -186,7 +217,8 @@ class _IconRail extends StatelessWidget {
           child: Column(
             children: [
               for (final section in NexusSection.values)
-                if (section != NexusSection.settings) ...[
+                if (section != NexusSection.settings &&
+                    section != NexusSection.tools) ...[
                   item(section),
                   const SizedBox(height: 8),
                 ],
@@ -303,7 +335,8 @@ class _Sidebar extends StatelessWidget {
                       ),
                       const SizedBox(height: 28),
                       for (final section in NexusSection.values)
-                        if (section != NexusSection.settings)
+                        if (section != NexusSection.settings &&
+                            section != NexusSection.tools)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
                             child: _SidebarLink(
@@ -416,15 +449,16 @@ class _BottomTabs extends StatelessWidget {
             child: Row(
               children: [
                 for (final section in NexusSection.values)
-                  Expanded(
-                    child: _TabButton(
-                      key: Key('tab-${section.name}'),
-                      icon: section.icon,
-                      label: i18n.t(section.tabLabelKey),
-                      selected: section == current,
-                      onTap: () => onSelect(section),
+                  if (section != NexusSection.tools)
+                    Expanded(
+                      child: _TabButton(
+                        key: Key('tab-${section.name}'),
+                        icon: section.icon,
+                        label: i18n.t(section.tabLabelKey),
+                        selected: section == current,
+                        onTap: () => onSelect(section),
+                      ),
                     ),
-                  ),
               ],
             ),
           ),
