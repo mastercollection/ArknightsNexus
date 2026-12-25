@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -277,6 +278,50 @@ void main() {
       );
     });
 
+    testWidgets('also when it is a cached file', (tester) async {
+      // Windows and Android show the cached file, not bytes in memory.
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final file = (await tester.runAsync(() async {
+        final directory =
+            await Directory.systemTemp.createTemp('cached_image_test');
+        final file = File('${directory.path}/main_01-07.png');
+        await file.writeAsBytes(await _png(512, 286));
+        return file;
+      }))!;
+      addTearDown(() => file.parent.deleteSync(recursive: true));
+      await _pumpImage(
+        tester,
+        _FileImageCacheService(file.path),
+        const CachedImage(
+          kind: CachedImageKind.mapPreview,
+          id: 'main_01-07',
+          width: 100,
+          height: 100,
+          shape: BoxShape.rectangle,
+          placeholder: Text('fallback'),
+        ),
+        settle: false,
+      );
+      await tester.pump();
+
+      // The file is read in real time, which stands still in a widget test:
+      // each step of the read gets a moment of it and a frame to go on.
+      // The read has to end here, or the open file could not be deleted.
+      ui.Image? shown;
+      for (var turn = 0; shown == null && turn < 200; turn++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+        shown = tester.widget<RawImage>(find.byType(RawImage)).image;
+      }
+
+      expect(shown, isNotNull);
+      expect(shown!.width, 180);
+      expect(shown.height, 100);
+    });
+
     testWidgets('at full size for BoxFit.none', (tester) async {
       expect(
         await decodedSize(tester, width: 100, height: 100, fit: BoxFit.none),
@@ -359,6 +404,20 @@ class _BytesImageCacheService implements ImageCacheService {
   @override
   Future<ResolvedImage> resolve(ImageRequest request) async =>
       ResolvedImage.bytes(bytes);
+
+  @override
+  Future<void> prefetch(List<ImageRequest> requests) async {}
+}
+
+/// Resolves every image to the file at [path], as the native builds do.
+class _FileImageCacheService implements ImageCacheService {
+  _FileImageCacheService(this.path);
+
+  final String path;
+
+  @override
+  Future<ResolvedImage> resolve(ImageRequest request) async =>
+      ResolvedImage.file(path);
 
   @override
   Future<void> prefetch(List<ImageRequest> requests) async {}
