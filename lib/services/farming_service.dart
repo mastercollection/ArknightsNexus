@@ -1,0 +1,746 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import '../core/concurrency/background.dart';
+import '../core/errors/app_failure.dart';
+import '../core/http/http_client.dart';
+import '../core/logging/app_logger.dart';
+import '../data_sources/region_code.dart';
+import '../domain/building_formula.dart';
+import '../domain/item.dart';
+import '../domain/operator.dart';
+import '../domain/penguin_matrix.dart';
+import '../domain/region_reference.dart';
+import '../domain/stage.dart';
+import '../repositories/blob_store.dart';
+
+/// Where materials come from: the Penguin Statistics drop matrix of a
+/// server, downloaded whole. [FarmingTable] joins it to a region's stages.
+abstract interface class FarmingService {
+  /// The drop matrix of [server].
+  ///
+  /// A copy younger than the service's lifetime is returned as it is; an
+  /// older one is downloaded again, and returned all the same when that
+  /// fails. [refresh] downloads whatever the age and throws when it fails.
+  /// Throws an [AppFailure] when there is nothing to return.
+  Future<PenguinMatrix> matrix(PenguinServer server, {bool refresh = false});
+}
+
+/// [FarmingService] with two copies in front of the network: the matrix
+/// this session already read, and the one stored in a [BlobStore] (a file on
+/// native builds; memory on the web, which the session copy covers anyway).
+class CachedFarmingService implements FarmingService {
+  CachedFarmingService({
+    required NexusHttpClient httpClient,
+    required BlobStore store,
+    required AppLogger logger,
+    DateTime Function() now = DateTime.now,
+    this.maxAge = const Duration(hours: 4),
+  })  : _httpClient = httpClient,
+        _store = store,
+        _logger = logger,
+        _now = now;
+
+  static const _endpoint =
+      'https://penguin-stats.io/PenguinStats/api/v2/result/matrix';
+
+  /// The request for the whole matrix of [server] (557 KB for KR, 1 MB for
+  /// CN when this was written).
+  static Uri matrixUri(PenguinServer server) => Uri.parse(_endpoint).replace(
+        queryParameters: {'server': server.value},
+      );
+
+  /// Blob keys are lower case, so the enum's name and not its `value`.
+  static String blobKey(PenguinServer server) => 'penguin/${server.name}.json';
+
+  /// How long a downloaded matrix is used before the next download. The
+  /// rates of a stage with thousands of reports barely move in a day.
+  final Duration maxAge;
+
+  final NexusHttpClient _httpClient;
+  final BlobStore _store;
+  final AppLogger _logger;
+  final DateTime Function() _now;
+
+  final _session = <PenguinServer, PenguinMatrix>{};
+
+  /// Running loads, so concurrent callers share one download.
+  final _loading = <(PenguinServer, bool), Future<PenguinMatrix>>{};
+
+  @override
+  Future<PenguinMatrix> matrix(PenguinServer server, {bool refresh = false}) {
+    final key = (server, refresh);
+    return _loading[key] ??= _load(server, refresh).whenComplete(() {
+      _loading.remove(key);
+    });
+  }
+
+  Future<PenguinMatrix> _load(PenguinServer server, bool refresh) async {
+    final known = _session[server] ?? await _readStored(server);
+    if (known != null) {
+      _session[server] = known;
+      if (!refresh && _isFresh(known)) {
+        return known;
+      }
+    }
+    try {
+      final downloaded = await _download(server);
+      _session[server] = downloaded;
+      await _writeStored(downloaded);
+      return downloaded;
+    } on AppFailure catch (error) {
+      if (refresh || known == null) {
+        rethrow;
+      }
+      _logger.warning(
+        'Penguin Stats matrix of ${server.value} not refreshed; '
+        'using the copy of ${known.fetchedAt.toIso8601String()}',
+        error,
+      );
+      return known;
+    }
+  }
+
+  /// A copy from the future (the clock was set back) is not fresh either.
+  bool _isFresh(PenguinMatrix matrix) =>
+      _now().difference(matrix.fetchedAt).abs() < maxAge;
+
+  Future<PenguinMatrix> _download(PenguinServer server) async {
+    final String body;
+    try {
+      body = await _httpClient.getText(matrixUri(server));
+    } on AppFailure {
+      rethrow;
+    } catch (error) {
+      throw NetworkFailure('Penguin Stats request failed: $error');
+    }
+    final fetchedAt = _now().toUtc();
+    try {
+      return await _parseInBackground(body, server, fetchedAt);
+    } on FormatException catch (error) {
+      throw ParseFailure(
+        'Penguin Stats matrix of ${server.value} could not be read: '
+        '${error.message}',
+        source: matrixUri(server).toString(),
+      );
+    }
+  }
+
+  Future<PenguinMatrix?> _readStored(PenguinServer server) async {
+    try {
+      final bytes = await _store.read(blobKey(server));
+      if (bytes == null) {
+        return null;
+      }
+      return await _readInBackground(bytes, server);
+    } catch (error, stackTrace) {
+      // A damaged copy is no copy: the download replaces it.
+      _logger.warning(
+        'Stored Penguin Stats matrix of ${server.value} not readable',
+        error,
+        stackTrace,
+      );
+      return null;
+    }
+  }
+
+  Future<void> _writeStored(PenguinMatrix matrix) async {
+    try {
+      await _store.write(
+        blobKey(matrix.server),
+        utf8.encode(jsonEncode(matrix.toJson())),
+      );
+    } catch (error, stackTrace) {
+      // The session copy still serves; only the next start downloads again.
+      _logger.warning(
+        'Penguin Stats matrix of ${matrix.server.value} not stored',
+        error,
+        stackTrace,
+      );
+    }
+  }
+}
+
+/// Half a megabyte of JSON and more: parsed off the UI isolate. Declared at
+/// the top level so the closures capture only their inputs.
+Future<PenguinMatrix> _parseInBackground(
+  String body,
+  PenguinServer server,
+  DateTime fetchedAt,
+) {
+  return runInBackground(
+    () => PenguinMatrix.fromApiBody(body, server: server, fetchedAt: fetchedAt),
+  );
+}
+
+Future<PenguinMatrix?> _readInBackground(
+  Uint8List bytes,
+  PenguinServer server,
+) {
+  return runInBackground(
+    () => PenguinMatrix.tryFromJson(jsonDecode(utf8.decode(bytes)), server),
+  );
+}
+
+/// The hour of a server's day at which the game's day starts: weekly stages
+/// change, daily missions reset.
+const gameDayStartHour = 4;
+
+/// The fixed UTC offset of a region's server clock. A constant per region:
+/// no game table carries it.
+Duration serverUtcOffset(RegionCode region) => switch (region) {
+      RegionCode.cn || RegionCode.tw => const Duration(hours: 8),
+      RegionCode.jp || RegionCode.kr => const Duration(hours: 9),
+      RegionCode.en => const Duration(hours: -7),
+    };
+
+/// The weekday of the game day [now] falls in on [region]'s server, as
+/// `zone_table` numbers them: 1 is Monday, 7 is Sunday. Before
+/// [gameDayStartHour] it still is the day before.
+int gameWeekday(DateTime now, RegionCode region) {
+  return now
+      .toUtc()
+      .add(serverUtcOffset(region))
+      .subtract(const Duration(hours: gameDayStartHour))
+      .weekday;
+}
+
+/// Kind of a material, derived from the game data like the item list does:
+/// the item table has no field for it, so `itemType` and the id families
+/// decide.
+enum FarmMaterialKind {
+  /// LMD.
+  currency,
+
+  /// Battle records.
+  exp,
+
+  /// Skill summaries (`3301`...`3303`).
+  skill,
+
+  /// Module data blocks and their upgrade items (`mod_*`).
+  module,
+
+  /// Chips, chip packs, dualchips and the chip catalyst (`32xx`, `32001`).
+  chip,
+
+  /// Promotion and skill materials.
+  material,
+
+  /// Anything else an item id can name.
+  other,
+}
+
+final _skillIdPattern = RegExp(r'^33\d\d$');
+final _chipIdPattern = RegExp(r'^32\d+$');
+final _tierPattern = RegExp(r'(\d+)');
+
+FarmMaterialKind farmMaterialKindOf(ItemEntry item) {
+  final id = item.itemId;
+  final itemType = item.itemType.toUpperCase();
+  if (itemType == 'GOLD') {
+    return FarmMaterialKind.currency;
+  }
+  if (itemType == 'CARD_EXP') {
+    return FarmMaterialKind.exp;
+  }
+  if (item.classifyType.toUpperCase() != 'MATERIAL') {
+    return FarmMaterialKind.other;
+  }
+  if (_skillIdPattern.hasMatch(id)) {
+    return FarmMaterialKind.skill;
+  }
+  if (id.startsWith('mod_')) {
+    return FarmMaterialKind.module;
+  }
+  if (_chipIdPattern.hasMatch(id)) {
+    return FarmMaterialKind.chip;
+  }
+  return FarmMaterialKind.material;
+}
+
+/// Tier 1...6 from the rarity (`TIER_4`); 0 when it names none.
+int farmTierOf(ItemEntry item) {
+  final match = _tierPattern.firstMatch(item.rarity);
+  return match == null ? 0 : int.parse(match.group(1)!);
+}
+
+/// How [FarmMaterial.ranked] orders stages.
+enum FarmSort {
+  /// Least sanity per item first.
+  sanity,
+
+  /// Most items per clear first.
+  dropRate,
+}
+
+/// The days a weekly zone is open.
+class FarmSchedule {
+  const FarmSchedule({
+    required this.days,
+    required this.openToday,
+    this.allDaysUntil,
+  });
+
+  /// As the table numbers them: 1 is Monday, 7 is Sunday.
+  final List<int> days;
+
+  /// Whether the zone is open on the server's current game day.
+  final bool openToday;
+
+  /// End of the running period in which the zone is open every day; null
+  /// outside such a period.
+  final DateTime? allDaysUntil;
+}
+
+/// One stage that drops a material, with what Penguin Statistics measured.
+class FarmStageRow {
+  const FarmStageRow({
+    required this.stage,
+    required this.penguinStageId,
+    required this.samples,
+    required this.quantity,
+    this.closesAt,
+    this.schedule,
+  });
+
+  /// The region's stage the row was joined to.
+  final StageSummary stage;
+
+  /// Penguin Statistics' id; ends in `_perm` for the permanent copy of an
+  /// event stage.
+  final String penguinStageId;
+
+  /// Reported clears.
+  final int samples;
+
+  /// Items those clears dropped.
+  final int quantity;
+
+  /// When the drop period ends; null for a stage that stays.
+  final DateTime? closesAt;
+
+  /// Set for a stage of a weekly zone.
+  final FarmSchedule? schedule;
+
+  /// Items per clear, measured.
+  double get dropRate => quantity / samples;
+
+  /// The stage's sanity cost over [dropRate]. Null for a stage that costs no
+  /// sanity (event stages paid with tickets). An estimate: it is as good as
+  /// the number of [samples], and it counts nothing else the stage drops.
+  double? get sanityPerItem =>
+      stage.apCost > 0 ? stage.apCost * samples / quantity : null;
+
+  bool get permanent => closesAt == null;
+
+  /// The Adverse Environment variant of a later mainline stage, which
+  /// shares its code with the standard one.
+  bool get tough => stage.diffGroup == 'TOUGH';
+}
+
+/// A weekly stage the game lists a material for, for materials Penguin
+/// Statistics has no row of (LMD, or any material while the matrix is
+/// missing). Read from the stage's reward list, so without a rate.
+class FarmSupply {
+  const FarmSupply({required this.stage, this.schedule});
+
+  /// The dearest stage of the zone that gives the material: in every supply
+  /// zone the last stage gives the most per sanity.
+  final StageSummary stage;
+  final FarmSchedule? schedule;
+}
+
+class FarmRecipeCost {
+  const FarmRecipeCost({required this.itemId, required this.count, this.item});
+
+  final String itemId;
+  final int count;
+
+  /// Null when the region's item list lacks the id.
+  final ItemEntry? item;
+}
+
+/// How the base makes a material.
+class FarmRecipe {
+  const FarmRecipe({
+    required this.roomId,
+    required this.count,
+    this.roomLevel = 0,
+    this.costs = const [],
+    this.lmdCost = 0,
+    this.byproductRate = 0,
+    this.byproductChoices = 0,
+  });
+
+  /// `WORKSHOP` or `MANUFACTURE` (a key of `RegionReference.rooms`).
+  final String roomId;
+
+  /// The room level the recipe needs; 0 when the table names none.
+  final int roomLevel;
+
+  /// How many one craft gives.
+  final int count;
+  final List<FarmRecipeCost> costs;
+  final int lmdCost;
+
+  /// The workshop's base chance of an extra material, before any base
+  /// skill; 0 for a recipe without one.
+  final double byproductRate;
+
+  /// How many different materials the extra one is drawn from.
+  final int byproductChoices;
+}
+
+/// Everything known about getting one material.
+class FarmMaterial {
+  const FarmMaterial({
+    required this.item,
+    required this.kind,
+    required this.tier,
+    this.stages = const [],
+    this.supply,
+    this.recipe,
+  });
+
+  final ItemEntry item;
+  final FarmMaterialKind kind;
+  final int tier;
+
+  /// Stages whose drop period runs now, least sanity per item first. Empty
+  /// without a matrix.
+  final List<FarmStageRow> stages;
+  final FarmSupply? supply;
+  final FarmRecipe? recipe;
+
+  /// [stages] narrowed and ordered. [minSamples] hides stages with fewer
+  /// reported clears; [permanentOnly] hides those whose period ends.
+  List<FarmStageRow> ranked({
+    FarmSort sort = FarmSort.sanity,
+    int minSamples = 0,
+    bool permanentOnly = false,
+  }) {
+    final rows = [
+      for (final row in stages)
+        if (row.samples >= minSamples && (!permanentOnly || row.permanent)) row,
+    ];
+    if (sort == FarmSort.dropRate) {
+      rows.sort(_byDropRate);
+    }
+    return rows;
+  }
+}
+
+int _bySanity(FarmStageRow left, FarmStageRow right) {
+  final a = left.sanityPerItem;
+  final b = right.sanityPerItem;
+  if (a == null || b == null) {
+    // Stages without a sanity cost have no place in this order: last.
+    if (a != null || b != null) {
+      return a == null ? 1 : -1;
+    }
+  } else if (a != b) {
+    return a.compareTo(b);
+  }
+  return _bySamples(left, right);
+}
+
+int _byDropRate(FarmStageRow left, FarmStageRow right) {
+  final byRate = right.dropRate.compareTo(left.dropRate);
+  return byRate != 0 ? byRate : _bySamples(left, right);
+}
+
+int _bySamples(FarmStageRow left, FarmStageRow right) {
+  final bySamples = right.samples.compareTo(left.samples);
+  return bySamples != 0
+      ? bySamples
+      : left.penguinStageId.compareTo(right.penguinStageId);
+}
+
+/// A region's stages, items and base recipes joined to a drop matrix: for
+/// every item, the stages that drop it now with their measured rates, the
+/// weekly stage that supplies it and the recipe that makes it.
+///
+/// Rows of the matrix that name no stage of the region are dropped: Penguin
+/// Statistics' pseudo stages (`recruit`, `randomMaterial_*`) and, for a
+/// matrix of another server, stages the region does not have yet.
+class FarmingTable {
+  FarmingTable({
+    required this.region,
+    required List<ItemEntry> items,
+    required List<StageSummary> stages,
+    BuildingFormulaBundle formulas = const BuildingFormulaBundle(),
+    Iterable<OperatorDetail> operators = const [],
+    RegionReference reference = const RegionReference(),
+    this.matrix,
+    required this.now,
+  })  : _items = {for (final item in items) item.itemId: item},
+        _stages = {for (final stage in stages) stage.stageId: stage},
+        _workshop = {
+          for (final formula in formulas.workshopFormulas)
+            formula.formulaId: formula,
+        },
+        _manufacture = {
+          for (final formula in formulas.manufactFormulas)
+            formula.formulaId: formula,
+        },
+        _reference = reference,
+        _weekday = gameWeekday(now, region) {
+    _rows = _joinRows();
+    _supplyStages = _collectSupplyStages(stages);
+    final growth = growthItemIds(operators, items);
+    materials = [
+      for (final item in items)
+        if (growth.contains(item.itemId)) material(item.itemId)!,
+    ]..sort((left, right) {
+        final bySort = left.item.sortId.compareTo(right.item.sortId);
+        return bySort != 0
+            ? bySort
+            : left.item.itemId.compareTo(right.item.itemId);
+      });
+  }
+
+  /// The ids of everything operators are raised with: the materials of
+  /// promotions, skill levels, masteries and modules of [operators], the
+  /// battle records and LMD. Only ids [items] has.
+  static Set<String> growthItemIds(
+    Iterable<OperatorDetail> operators,
+    Iterable<ItemEntry> items,
+  ) {
+    final used = <String>{};
+    void addAll(Iterable<OperatorCost> costs) {
+      for (final cost in costs) {
+        used.add(cost.id);
+      }
+    }
+
+    for (final operator in operators) {
+      operator.eliteEvolveCosts.forEach(addAll);
+      for (final stage in operator.allSkillLevelUpCosts) {
+        addAll(stage.costs);
+      }
+      for (final skill in operator.skills) {
+        for (final stage in skill.upgradeCosts) {
+          addAll(stage.costs);
+        }
+      }
+      for (final module in operator.modules) {
+        module.itemCost?.values.forEach(addAll);
+      }
+    }
+    return {
+      for (final item in items)
+        if (used.contains(item.itemId) ||
+            item.expValue > 0 ||
+            item.itemId == lmdItemId)
+          item.itemId,
+    };
+  }
+
+  final RegionCode region;
+
+  /// Null when no matrix could be loaded: the materials then have no stage
+  /// rows, only supply stages and recipes.
+  final PenguinMatrix? matrix;
+
+  /// The moment "open now" and "open today" refer to.
+  final DateTime now;
+
+  /// The materials operators are raised with ([growthItemIds]), in the
+  /// depot's order.
+  late final List<FarmMaterial> materials;
+
+  final Map<String, ItemEntry> _items;
+  final Map<String, StageSummary> _stages;
+  final Map<String, WorkshopFormula> _workshop;
+  final Map<String, ManufacturingFormula> _manufacture;
+  final RegionReference _reference;
+  final int _weekday;
+  late final Map<String, List<FarmStageRow>> _rows;
+  late final Map<String, List<StageSummary>> _supplyStages;
+  final _materials = <String, FarmMaterial?>{};
+  final _schedules = <String, FarmSchedule?>{};
+
+  /// What is known about any item of the region, raised with or not; null
+  /// for an id the region's item list lacks.
+  FarmMaterial? material(String itemId) {
+    return _materials.putIfAbsent(itemId, () {
+      final item = _items[itemId];
+      if (item == null) {
+        return null;
+      }
+      return FarmMaterial(
+        item: item,
+        kind: farmMaterialKindOf(item),
+        tier: farmTierOf(item),
+        stages: _rows[itemId] ?? const [],
+        supply: _supplyOf(itemId),
+        recipe: _recipeOf(item),
+      );
+    });
+  }
+
+  Map<String, List<FarmStageRow>> _joinRows() {
+    final byItem = <String, List<FarmStageRow>>{};
+    final nowMs = now.millisecondsSinceEpoch;
+    for (final row in matrix?.rows ?? const <PenguinMatrixEntry>[]) {
+      final start = row.start;
+      final end = row.end;
+      if ((start != null && start > nowMs) || (end != null && end <= nowMs)) {
+        continue;
+      }
+      final stage = _stageOf(row.stageId);
+      if (stage == null || !_items.containsKey(row.itemId)) {
+        continue;
+      }
+      (byItem[row.itemId] ??= []).add(
+        FarmStageRow(
+          stage: stage,
+          penguinStageId: row.stageId,
+          samples: row.times,
+          quantity: row.quantity,
+          closesAt: end == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(end, isUtc: true),
+          schedule: _scheduleOf(stage.zoneId),
+        ),
+      );
+    }
+    for (final rows in byItem.values) {
+      rows.sort(_bySanity);
+    }
+    return byItem;
+  }
+
+  /// The permanent copy of an event stage is `<stage id>_perm` at Penguin
+  /// Statistics and the plain stage id in the game's table.
+  StageSummary? _stageOf(String penguinStageId) {
+    const suffix = '_perm';
+    return _stages[penguinStageId] ??
+        (penguinStageId.endsWith(suffix)
+            ? _stages[penguinStageId.substring(
+                0,
+                penguinStageId.length - suffix.length,
+              )]
+            : null);
+  }
+
+  FarmSchedule? _scheduleOf(String zoneId) {
+    return _schedules.putIfAbsent(zoneId, () {
+      final days = _reference.zoneOpenDays[zoneId];
+      if (days == null) {
+        return null;
+      }
+      final seconds = now.millisecondsSinceEpoch ~/ 1000;
+      DateTime? allDaysUntil;
+      for (final period in _reference.forcedOpen) {
+        if (period.startTime <= seconds &&
+            seconds <= period.endTime &&
+            period.zoneIds.contains(zoneId)) {
+          allDaysUntil = DateTime.fromMillisecondsSinceEpoch(
+            period.endTime * 1000,
+            isUtc: true,
+          );
+          break;
+        }
+      }
+      return FarmSchedule(
+        days: days,
+        openToday: allDaysUntil != null || days.contains(_weekday),
+        allDaysUntil: allDaysUntil,
+      );
+    });
+  }
+
+  /// Weekly stages by the item their reward list names as the stage's own
+  /// drop.
+  Map<String, List<StageSummary>> _collectSupplyStages(
+    List<StageSummary> stages,
+  ) {
+    final byItem = <String, List<StageSummary>>{};
+    for (final stage in stages) {
+      if (stage.zoneType != 'WEEKLY' || stage.apCost <= 0) {
+        continue;
+      }
+      for (final reward in stage.rewards) {
+        if (reward.dropType == 'NORMAL') {
+          (byItem[reward.id] ??= []).add(stage);
+        }
+      }
+    }
+    return byItem;
+  }
+
+  FarmSupply? _supplyOf(String itemId) {
+    final stages = _supplyStages[itemId];
+    if (stages == null) {
+      return null;
+    }
+    var best = stages.first;
+    for (final stage in stages.skip(1)) {
+      if (stage.apCost > best.apCost) {
+        best = stage;
+      }
+    }
+    return FarmSupply(stage: best, schedule: _scheduleOf(best.zoneId));
+  }
+
+  /// The first recipe the item lists that takes materials. The factory's
+  /// battle records and gold take none and are no recipe.
+  FarmRecipe? _recipeOf(ItemEntry item) {
+    for (final product in item.buildingProductList) {
+      final roomId = product.roomType.toUpperCase();
+      if (roomId == 'WORKSHOP') {
+        final formula = _workshop[product.formulaId];
+        if (formula == null || formula.costs.isEmpty) {
+          continue;
+        }
+        return FarmRecipe(
+          roomId: roomId,
+          roomLevel: _roomLevel(formula.requireRooms, roomId),
+          count: formula.count,
+          costs: _costs(formula.costs),
+          lmdCost: formula.goldCost,
+          byproductRate:
+              formula.extraOutcomeGroup.isEmpty ? 0 : formula.extraOutcomeRate,
+          byproductChoices: {
+            for (final outcome in formula.extraOutcomeGroup) outcome.itemId,
+          }.length,
+        );
+      }
+      if (roomId == 'MANUFACTURE') {
+        final formula = _manufacture[product.formulaId];
+        if (formula == null || formula.costs.isEmpty) {
+          continue;
+        }
+        return FarmRecipe(
+          roomId: roomId,
+          roomLevel: _roomLevel(formula.requireRooms, roomId),
+          count: formula.count,
+          costs: _costs(formula.costs),
+        );
+      }
+    }
+    return null;
+  }
+
+  List<FarmRecipeCost> _costs(List<FormulaCost> costs) {
+    return [
+      for (final cost in costs)
+        FarmRecipeCost(
+          itemId: cost.id,
+          count: cost.count.round(),
+          item: _items[cost.id],
+        ),
+    ];
+  }
+
+  int _roomLevel(List<FormulaRoomRequirement> rooms, String roomId) {
+    for (final room in rooms) {
+      if (room.roomId.toUpperCase() == roomId) {
+        return room.roomLevel;
+      }
+    }
+    return 0;
+  }
+}
