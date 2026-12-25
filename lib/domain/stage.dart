@@ -16,6 +16,11 @@ class StageSummary {
     this.bossMark = false,
     this.description,
     this.rewards = const [],
+    this.expGain = 0,
+    this.goldGain = 0,
+    this.hardStageId,
+    this.sixStarStageId,
+    this.sixStarRules = const [],
   });
 
   final String stageId;
@@ -44,6 +49,20 @@ class StageSummary {
   final String? description;
   final List<StageReward> rewards;
 
+  /// EXP and LMD a clear gives.
+  final int expGain;
+  final int goldGain;
+
+  /// The Challenge Mode stage of this stage, when it has one.
+  final String? hardStageId;
+
+  /// Its six-star variant (the later mainline episodes), when it has one.
+  final String? sixStarStageId;
+
+  /// For a six-star stage: the texts of the extra conditions the player
+  /// picks from, first group first.
+  final List<String> sixStarRules;
+
   /// Whether this is a Challenge Mode stage, which shares the level of its
   /// normal stage.
   bool get isChallengeMode => difficulty == 'FOUR_STAR';
@@ -68,6 +87,11 @@ class StageSummary {
         json['rewards'],
         (value) => StageReward.fromJson(_map(value)),
       ),
+      expGain: _tolerantInt(json['expGain']),
+      goldGain: _tolerantInt(json['goldGain']),
+      hardStageId: _tolerantOptString(json['hardStageId']),
+      sixStarStageId: _tolerantOptString(json['sixStarStageId']),
+      sixStarRules: _tolerantStrings(json['sixStarRules']),
     );
   }
 
@@ -89,6 +113,11 @@ class StageSummary {
       if (description != null) 'description': description,
       if (rewards.isNotEmpty)
         'rewards': rewards.map((entry) => entry.toJson()).toList(),
+      if (expGain != 0) 'expGain': expGain,
+      if (goldGain != 0) 'goldGain': goldGain,
+      if (hardStageId != null) 'hardStageId': hardStageId,
+      if (sixStarStageId != null) 'sixStarStageId': sixStarStageId,
+      if (sixStarRules.isNotEmpty) 'sixStarRules': sixStarRules,
     };
   }
 }
@@ -538,6 +567,57 @@ class StageDevice {
   }
 }
 
+/// A line of an enemy's ability list as the archive styles it.
+class EnemyAbilityLine {
+  const EnemyAbilityLine({required this.text, this.format = 'NORMAL'});
+
+  final String text;
+
+  /// `NORMAL`, `SILENCE` (an ability Silence turns off) or `TITLE` (a
+  /// heading for the lines below).
+  final String format;
+
+  factory EnemyAbilityLine.fromJson(Object? json) {
+    final map = json is Map ? json : const <Object?, Object?>{};
+    final format = map['format'];
+    return EnemyAbilityLine(
+      text: _tolerantString(map['text']),
+      format: format is String ? format : 'NORMAL',
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {'text': text, if (format != 'NORMAL') 'format': format};
+  }
+}
+
+/// How an enemy charges its skills.
+class EnemySp {
+  const EnemySp({this.type = '', this.max = 0, this.initial = 0});
+
+  /// `INCREASE_WITH_TIME`, `INCREASE_WHEN_ATTACK`, ...
+  final String type;
+  final int max;
+  final int initial;
+
+  factory EnemySp.fromJson(Object? json) {
+    final map = json is Map ? json : const <Object?, Object?>{};
+    return EnemySp(
+      type: _tolerantString(map['type']),
+      max: _tolerantInt(map['max']),
+      initial: _tolerantInt(map['initial']),
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      if (type.isNotEmpty) 'type': type,
+      if (max != 0) 'max': max,
+      if (initial != 0) 'initial': initial,
+    };
+  }
+}
+
 /// An enemy of the region's enemy list, with its stats at each level a
 /// stage can use.
 class EnemyEntry {
@@ -550,6 +630,11 @@ class EnemyEntry {
     this.damageType = const [],
     this.abilities = const [],
     this.levels = const {},
+    this.sortId = 0,
+    this.hideInHandbook = false,
+    this.invisibleDetail = false,
+    this.abilityLines = const [],
+    this.linkEnemies = const [],
   });
 
   final String enemyId;
@@ -568,6 +653,21 @@ class EnemyEntry {
   /// Stats per enemy level (0 is the base enemy).
   final Map<int, EnemyStats> levels;
 
+  /// The archive's order; 0 for enemies it does not list.
+  final int sortId;
+
+  /// Whether the archive leaves this enemy out of its list.
+  final bool hideInHandbook;
+
+  /// Whether the archive hides this enemy's numbers.
+  final bool invisibleDetail;
+
+  /// [abilities] with the style of each line.
+  final List<EnemyAbilityLine> abilityLines;
+
+  /// Ids of the enemies the archive shows together with this one.
+  final List<String> linkEnemies;
+
   factory EnemyEntry.fromJson(Map<String, Object?> json) {
     return EnemyEntry(
       enemyId: json['enemyId'] as String,
@@ -581,6 +681,12 @@ class EnemyEntry {
         (level, stats) =>
             MapEntry(int.parse(level), EnemyStats.fromJson(_map(stats))),
       ),
+      sortId: _tolerantInt(json['sortId']),
+      hideInHandbook: json['hideInHandbook'] == true,
+      invisibleDetail: json['invisibleDetail'] == true,
+      abilityLines:
+          _tolerantList(json['abilityLines'], EnemyAbilityLine.fromJson),
+      linkEnemies: _tolerantStrings(json['linkEnemies']),
     );
   }
 
@@ -597,6 +703,12 @@ class EnemyEntry {
         for (final entry in levels.entries)
           '${entry.key}': entry.value.toJson(),
       },
+      if (sortId != 0) 'sortId': sortId,
+      if (hideInHandbook) 'hideInHandbook': hideInHandbook,
+      if (invisibleDetail) 'invisibleDetail': invisibleDetail,
+      if (abilityLines.isNotEmpty)
+        'abilityLines': abilityLines.map((entry) => entry.toJson()).toList(),
+      if (linkEnemies.isNotEmpty) 'linkEnemies': linkEnemies,
     };
   }
 }
@@ -682,6 +794,9 @@ class EnemyStats {
     this.immunities = const [],
     this.skills = const [],
     this.talents = const [],
+    this.enemyTags = const [],
+    this.sp,
+    this.definedAttributes = const [],
   });
 
   final int maxHp;
@@ -723,6 +838,18 @@ class EnemyStats {
   /// The talent values; the data has no talent names.
   final List<EnemyValue> talents;
 
+  /// Race ids (`sarkaz`, `drone`, ...); their names are in
+  /// `RegionReference.races`.
+  final List<String> enemyTags;
+
+  /// Null for an enemy without skill points.
+  final EnemySp? sp;
+
+  /// The attributes this level's own row sets, by the table's names
+  /// (`maxHp`, `atk`, `stunImmune`, `rangeRadius`, ...): for a level above 0
+  /// what it changes against level 0, for level 0 what is not a default.
+  final List<String> definedAttributes;
+
   factory EnemyStats.fromJson(Map<String, Object?> json) {
     return EnemyStats(
       maxHp: (json['maxHp'] as num).toInt(),
@@ -744,6 +871,9 @@ class EnemyStats {
           _list(json['skills'], (value) => EnemySkill.fromJson(_map(value))),
       talents:
           _list(json['talents'], (value) => EnemyValue.fromJson(_map(value))),
+      enemyTags: _tolerantStrings(json['enemyTags']),
+      sp: json['sp'] is Map ? EnemySp.fromJson(json['sp']) : null,
+      definedAttributes: _tolerantStrings(json['definedAttributes']),
     );
   }
 
@@ -768,6 +898,9 @@ class EnemyStats {
         'skills': skills.map((entry) => entry.toJson()).toList(),
       if (talents.isNotEmpty)
         'talents': talents.map((entry) => entry.toJson()).toList(),
+      if (enemyTags.isNotEmpty) 'enemyTags': enemyTags,
+      if (sp != null) 'sp': sp!.toJson(),
+      if (definedAttributes.isNotEmpty) 'definedAttributes': definedAttributes,
     };
   }
 }
@@ -848,4 +981,25 @@ Map<String, Object?> _map(Object? value) {
 
 List<T> _list<T>(Object? value, T Function(Object?) convert) {
   return (value as List? ?? const []).map(convert).toList();
+}
+
+// The fields added in schema 10 read a missing or mistyped value as their
+// default instead of throwing.
+
+String _tolerantString(Object? value) => value is String ? value : '';
+
+String? _tolerantOptString(Object? value) => value is String ? value : null;
+
+int _tolerantInt(Object? value) => value is num ? value.toInt() : 0;
+
+List<String> _tolerantStrings(Object? value) =>
+    value is List ? value.whereType<String>().toList() : const [];
+
+List<T> _tolerantList<T>(Object? value, T Function(Object? json) convert) {
+  return value is List
+      ? [
+          for (final entry in value)
+            if (entry is Map) convert(entry),
+        ]
+      : const [];
 }

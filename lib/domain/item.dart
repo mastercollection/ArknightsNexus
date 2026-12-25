@@ -20,6 +20,7 @@ class ItemEntry {
     this.stageDropList = const [],
     this.buildingProductList = const [],
     this.unreleasedSource,
+    this.expValue = 0,
   });
 
   final String itemId;
@@ -42,6 +43,9 @@ class ItemEntry {
   /// item has no stage drops or building products: those refer to the
   /// source region's stages and formulas.
   final String? unreleasedSource;
+
+  /// The operator EXP a battle record gives; 0 for every other item.
+  final int expValue;
 
   /// This item copied from [source]; see [unreleasedSource].
   ItemEntry asUnreleased(String source) {
@@ -83,6 +87,10 @@ class ItemEntry {
         (value) => ItemBuildingProduct.fromJson(_map(value)),
       ),
       unreleasedSource: json['unreleasedSource'] as String?,
+      expValue: switch (json['expValue']) {
+        final num value => value.toInt(),
+        _ => 0,
+      },
     );
   }
 
@@ -103,6 +111,7 @@ class ItemEntry {
       'buildingProductList':
           buildingProductList.map((entry) => entry.toJson()).toList(),
       if (unreleasedSource != null) 'unreleasedSource': unreleasedSource,
+      if (expValue != 0) 'expValue': expValue,
     };
   }
 
