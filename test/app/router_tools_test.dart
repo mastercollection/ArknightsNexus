@@ -132,6 +132,41 @@ void main() {
       expect(find.text('tool:x'), findsOneWidget);
     });
 
+    testWidgets('a query in the location reaches the route builder', (
+      tester,
+    ) async {
+      // What a tool with a link function like `farmItemPath` relies on.
+      final tool = NexusTool(
+        id: 'q',
+        slug: 'q',
+        group: NexusToolGroup.calculators,
+        icon: Icons.build_outlined,
+        available: true,
+        routes: (page) => [
+          GoRoute(
+            path: '/tools/q',
+            pageBuilder: (context, state) => page(
+              state,
+              Material(
+                child: Text('item=${state.uri.queryParameters['item']}'),
+              ),
+            ),
+          ),
+        ],
+      );
+
+      await pumpTool(tester, tool: tool, location: '/tools/q?item=30012');
+
+      expect(tester.takeException(), isNull);
+      expect(toolLocation(tester), '/tools/q?item=30012');
+      expect(find.text('item=30012'), findsOneWidget);
+
+      // Without the query the same route gets nothing.
+      toolRouter(tester).go(tool.path);
+      await tester.pumpAndSettle();
+      expect(find.text('item=null'), findsOneWidget);
+    });
+
     testWidgets('the hub opens without any available tool', (tester) async {
       await pumpTool(tester, tool: fakeTool('x', available: false));
 

@@ -22,7 +22,7 @@ import 'noop_app_logger.dart';
 /// [location] is opened the way a deep link is, with no page below it, and
 /// defaults to the tool's first page (the hub when the tool is unavailable).
 /// [settle] false pumps one frame only, for pages that keep animating
-/// (a loading state).
+/// (a loading state); [pumpToolFrames] then lets the page appear.
 Future<void> pumpTool(
   WidgetTester tester, {
   required NexusTool tool,
@@ -79,11 +79,22 @@ Future<void> pumpTool(
   }
 }
 
-/// The location the router of [pumpTool] shows now.
-String toolLocation(WidgetTester tester) {
-  final router = GoRouter.of(tester.element(find.byType(Navigator).first));
-  return router.routerDelegate.currentConfiguration.uri.toString();
+/// Pumps a second of frames: enough for a page to open or a navigation to
+/// finish, without waiting for the page to come to rest. For pages that may
+/// keep animating (a loading state), where `pumpAndSettle` would time out.
+Future<void> pumpToolFrames(WidgetTester tester) async {
+  for (var frame = 0; frame < 10; frame++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
+
+/// The router of [pumpTool].
+GoRouter toolRouter(WidgetTester tester) =>
+    GoRouter.of(tester.element(find.byType(Navigator).first));
+
+/// The location the router of [pumpTool] shows now.
+String toolLocation(WidgetTester tester) =>
+    toolRouter(tester).routerDelegate.currentConfiguration.uri.toString();
 
 /// A tool with one page showing `tool:<id>` at `/tools/<id>`, for shell and
 /// hub tests, plus an inner page showing `tool:<id>/child` at

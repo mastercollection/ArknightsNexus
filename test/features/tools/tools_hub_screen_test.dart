@@ -11,6 +11,7 @@ const _desktop = Size(1440, 900);
 const _tablet = Size(800, 600);
 
 const _kr = NexusI18n(RegionCode.kr);
+const _en = NexusI18n(RegionCode.en);
 
 /// Ids of the widgets keyed `<prefix>-<id>`, in tree order.
 List<String> _keyed(WidgetTester tester, String prefix) {
@@ -145,6 +146,8 @@ void main() {
 
         expect(toolLocation(tester), '/tools/enemies');
         expect(find.text('tool:enemies'), findsOneWidget);
+        // Opened with `go`: the tool replaces the hub instead of covering it.
+        expect(toolRouter(tester).canPop(), isFalse);
       });
 
       testWidgets('follows the language of the region', (tester) async {
@@ -157,7 +160,10 @@ void main() {
 
         expect(find.text('Tools'), findsOneWidget);
         expect(find.text('Reference'), findsOneWidget);
-        expect(find.text('Enemies'), findsOneWidget);
+        // The tool's own strings may be reworded by its owner.
+        expect(find.text(_en.t('enemies.tool.title')), findsOneWidget);
+        expect(find.text(_en.t('enemies.tool.summary')), findsOneWidget);
+        expect(find.text(_kr.t('tools.group.reference')), findsNothing);
       });
 
       testWidgets('long texts wrap without overflowing', (tester) async {
@@ -240,13 +246,18 @@ void main() {
       ) async {
         await _pumpHub(tester, tools: [fakeTool('x')], size: _phone);
 
+        // The page behind the row is another owner's and may still be
+        // loading: only the route counts.
         await tester.tap(find.byKey(Key('hub-section-$section')));
-        await tester.pumpAndSettle();
+        await pumpToolFrames(tester);
         expect(toolLocation(tester), '/$section');
+        // Opened with `go`: section roots never stack.
+        expect(toolRouter(tester).canPop(), isFalse);
 
         await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
+        await pumpToolFrames(tester);
         expect(toolLocation(tester), '/tools');
+        expect(find.byKey(const Key('tool-x')), findsOneWidget);
       });
     }
 

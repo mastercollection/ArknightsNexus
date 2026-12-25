@@ -47,6 +47,12 @@ Future<void> _back(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// [_back] across pages of other owners: see [pumpToolFrames].
+Future<void> _backUnsettled(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await pumpToolFrames(tester);
+}
+
 const _todaysSections = [
   'home',
   'operators',
@@ -106,14 +112,18 @@ void main() {
       testWidgets('with a tool has five tabs and More is lit on $location', (
         tester,
       ) async {
+        // Only the bar is under test: the stage, account and settings pages
+        // are other owners' and need not come to rest here.
         await pumpTool(
           tester,
           tool: fakeTool('x'),
           location: location,
           size: _phone,
+          settle: false,
         );
+        await pumpToolFrames(tester);
 
-        expect(tester.takeException(), isNull);
+        expect(toolLocation(tester), location);
         const tabs = ['home', 'operators', 'plan', 'items', 'tools'];
         expect(_sections(tester, 'tab'), tabs);
         expect(
@@ -210,16 +220,20 @@ void main() {
     testWidgets('a stage opened directly: the list, the hub, home', (
       tester,
     ) async {
+      // The stage pages may still be loading: only the locations count.
       await pumpTool(
         tester,
         tool: fakeTool('x'),
         location: '/stages/main_01-07',
         size: _phone,
+        settle: false,
       );
+      await pumpToolFrames(tester);
+      expect(toolLocation(tester), '/stages/main_01-07');
 
-      await _back(tester);
+      await _backUnsettled(tester);
       expect(toolLocation(tester), '/stages');
-      await _back(tester);
+      await _backUnsettled(tester);
       expect(toolLocation(tester), '/tools');
       await _back(tester);
       expect(toolLocation(tester), '/');
