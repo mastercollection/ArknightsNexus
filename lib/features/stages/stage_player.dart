@@ -9,6 +9,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'stage_enemy_view.dart';
 import 'stage_format.dart';
+import 'stage_map_geometry.dart';
 import 'stage_playback.dart';
 
 /// The map card of a stage: route filter, the map with the enemies' paths
@@ -19,6 +20,8 @@ class StagePlayer extends StatefulWidget {
     required this.code,
     required this.i18n,
     this.immunity = const StageImmunityInfo(),
+    this.overlays = const [],
+    this.onTileTap,
     super.key,
   });
 
@@ -26,6 +29,12 @@ class StagePlayer extends StatefulWidget {
   final String code;
   final NexusI18n i18n;
   final StageImmunityInfo immunity;
+
+  /// Drawn on the map above the tiles and paths, below the enemies.
+  final List<StageMapOverlay> overlays;
+
+  /// A tap on the map that picked no enemy: the tile under it.
+  final ValueChanged<GridPosition>? onTileTap;
 
   @override
   State<StagePlayer> createState() => _StagePlayerState();
@@ -179,22 +188,25 @@ class _StagePlayerState extends State<StagePlayer>
           child: LayoutBuilder(
             builder: (context, constraints) {
               final map = detail.map;
-              final cell = map.width == 0
-                  ? 0.0
-                  : math.min(56.0, (constraints.maxWidth - 4) / map.width);
-              // A tap picks the enemy nearest to it, within a tile.
+              final geometry = StageMapGeometry(
+                rows: map.height,
+                cols: map.width,
+                cell: map.width == 0
+                    ? 0.0
+                    : math.min(56.0, (constraints.maxWidth - 4) / map.width),
+              );
+              // A tap picks the enemy nearest to it, within a tile; one
+              // that picks none is a tap on the tile under it.
               void pick(Offset local) {
-                if (cell <= 0) {
+                if (geometry.cell <= 0) {
                   return;
                 }
-                final col = (local.dx - 2) / cell - 0.5;
-                final row = map.height - 1 - ((local.dy - 2) / cell - 0.5);
                 EnemyOnMap? nearest;
                 var best = 0.8;
                 for (final enemy in enemies) {
-                  final distance = math.sqrt(
-                    math.pow(enemy.row - row, 2) + math.pow(enemy.col - col, 2),
-                  );
+                  final distance =
+                      (geometry.centre(enemy.row, enemy.col) - local).distance /
+                          geometry.cell;
                   if (distance < best) {
                     best = distance;
                     nearest = enemy;
@@ -202,6 +214,12 @@ class _StagePlayerState extends State<StagePlayer>
                 }
                 if (nearest != null) {
                   setState(() => _focus = nearest!.spawn.enemyId);
+                  return;
+                }
+                final onTileTap = widget.onTileTap;
+                final tile = onTileTap == null ? null : geometry.tileAt(local);
+                if (tile != null) {
+                  onTileTap!(tile);
                 }
               }
 
@@ -209,9 +227,8 @@ class _StagePlayerState extends State<StagePlayer>
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
                   onTapUp: (details) => pick(details.localPosition),
-                  child: SizedBox(
-                    width: cell * map.width + 4,
-                    height: cell * map.height + 4,
+                  child: SizedBox.fromSize(
+                    size: geometry.size,
                     child: CustomPaint(
                       painter: StageMapPainter(
                         detail: detail,
@@ -219,6 +236,7 @@ class _StagePlayerState extends State<StagePlayer>
                         lane: _lane,
                         laneNumbers: numbers,
                         focus: _focus,
+                        overlays: widget.overlays,
                       ),
                     ),
                   ),
@@ -606,7 +624,7 @@ class _Legend extends StatelessWidget {
 }
 
 /// Draws a stage map bottom row last (as the game shows it), the paths of
-/// one lane or all, and the enemies at their positions.
+/// one lane or all, the overlays, and the enemies at their positions.
 class StageMapPainter extends CustomPainter {
   StageMapPainter({
     required this.detail,
@@ -614,6 +632,7 @@ class StageMapPainter extends CustomPainter {
     required this.lane,
     required this.laneNumbers,
     this.focus,
+    this.overlays = const [],
   });
 
   static const ground = Color(0xFF2A303B);
@@ -632,24 +651,19 @@ class StageMapPainter extends CustomPainter {
   /// The picked enemy, whose tokens get a thicker ring.
   final String? focus;
 
+  /// Painted after the tiles and paths, before the enemies.
+  final List<StageMapOverlay> overlays;
+
   @override
   void paint(Canvas canvas, Size size) {
     final map = detail.map;
     if (map.width == 0 || map.height == 0) {
       return;
     }
-    const inset = 2.0;
-    final cell = (size.width - inset * 2) / map.width;
-    Offset centre(double row, double col) => Offset(
-          inset + (col + 0.5) * cell,
-          inset + (map.height - 1 - row + 0.5) * cell,
-        );
-    Rect tileRect(int row, int col) => Rect.fromLTWH(
-          inset + col * cell + 1,
-          inset + (map.height - 1 - row) * cell + 1,
-          cell - 2,
-          cell - 2,
-        );
+    final geometry = StageMapGeometry.fit(map, size);
+    final cell = geometry.cell;
+    final centre = geometry.centre;
+    final tileRect = geometry.tileRect;
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10)),
@@ -754,6 +768,13 @@ class StageMapPainter extends CustomPainter {
       );
     }
 
+    for (final overlay in overlays) {
+      // What an overlay does to the canvas ends with it.
+      canvas.save();
+      overlay.paint(canvas, geometry);
+      canvas.restore();
+    }
+
     final radius = math.max(7.0, cell * 0.34);
     for (final enemy in enemies) {
       final point = centre(enemy.row, enemy.col);
@@ -817,5 +838,21 @@ class StageMapPainter extends CustomPainter {
       oldDelegate.enemies != enemies ||
       oldDelegate.lane != lane ||
       oldDelegate.laneNumbers != laneNumbers ||
-      oldDelegate.focus != focus;
+      oldDelegate.focus != focus ||
+      _overlaysChanged(oldDelegate.overlays);
+
+  bool _overlaysChanged(List<StageMapOverlay> previous) {
+    if (previous.length != overlays.length) {
+      return true;
+    }
+    for (final (index, overlay) in overlays.indexed) {
+      final old = previous[index];
+      // An overlay compares itself with one of its own kind only.
+      if (old.runtimeType != overlay.runtimeType ||
+          overlay.shouldRepaint(old)) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

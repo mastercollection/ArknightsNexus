@@ -4,6 +4,8 @@ import '../core/concurrency/background.dart';
 import '../core/errors/app_failure.dart';
 import '../core/http/http_client.dart';
 import '../data_sources/region_code.dart';
+import '../domain/level_ref.dart';
+import '../domain/region_snapshot.dart';
 import '../domain/stage.dart';
 import '../raw_models/level_data.dart';
 import '../repositories/region_cache_repository.dart';
@@ -20,6 +22,10 @@ abstract interface class StageService {
 
   /// Name per `ba.*` battle term of [region].
   Future<Map<String, String>> termNames(RegionCode region);
+
+  /// The battle of any level file, with the region's enemies. Same cache,
+  /// in-flight sharing and failures as [stageDetail].
+  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref);
 }
 
 /// Stage list and enemies from the cached region snapshot; level files on
@@ -37,7 +43,7 @@ class CachedStageService implements StageService {
   final NexusHttpClient _httpClient;
   final StageNormalizer _normalizer;
 
-  /// Keyed by region, data version and stage, most recent last.
+  /// Keyed by region, data version and stage or level, most recent last.
   final _details = <String, StageDetail>{};
   final _inFlight = <String, Future<StageDetail>>{};
 
@@ -70,12 +76,51 @@ class CachedStageService implements StageService {
       throw MissingLevelFailure('$stageId has no level');
     }
 
+    return _detail(
+      region,
+      snapshot,
+      entry: stageId,
+      detailId: stageId,
+      levelId: levelId,
+      missing: '$stageId: no level file ($levelId)',
+    );
+  }
+
+  @override
+  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref) async {
+    final snapshot = await _cache.readSnapshot(region);
+    if (snapshot == null) {
+      throw MissingCacheFailure('No data for ${region.value}');
+    }
+
+    return _detail(
+      region,
+      snapshot,
+      // Apart from the stage entries, and one per file however the id is
+      // cased.
+      entry: 'level:${ref.key}',
+      detailId: ref.levelId,
+      levelId: ref.levelId,
+      missing: '${ref.levelId}: no level file',
+    );
+  }
+
+  /// The detail cached as [entry] for the snapshot's data version, else
+  /// built from the level file [levelId], sharing a download in flight.
+  Future<StageDetail> _detail(
+    RegionCode region,
+    RegionSnapshot snapshot, {
+    required String entry,
+    required String detailId,
+    required String levelId,
+    required String missing,
+  }) {
     final version = snapshot.sourceVersion.versionControl;
-    final key = '${region.value}|$version|$stageId';
+    final key = '${region.value}|$version|$entry';
     final cached = _details.remove(key);
     if (cached != null) {
       _details[key] = cached;
-      return cached;
+      return Future.value(cached);
     }
 
     final enemiesKey = '${region.value}|$version';
@@ -92,14 +137,14 @@ class CachedStageService implements StageService {
           text = await _httpClient.getText(region.descriptor.levelUri(levelId));
         } on NetworkFailure catch (error) {
           if (error.statusCode == 404) {
-            throw MissingLevelFailure('$stageId: no level file ($levelId)');
+            throw MissingLevelFailure(missing);
           }
           rethrow;
         }
         final detail = await _runDetailJob(
           _DetailJob(
             normalizer: _normalizer,
-            stageId: stageId,
+            stageId: detailId,
             levelText: text,
             enemies: enemies,
           ),

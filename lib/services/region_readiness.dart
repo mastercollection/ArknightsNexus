@@ -2,6 +2,7 @@ import '../core/logging/app_logger.dart';
 import '../data_sources/region_code.dart';
 import '../domain/building_formula.dart';
 import '../domain/item.dart';
+import '../domain/level_ref.dart';
 import '../domain/operator.dart';
 import '../domain/stage.dart';
 import '../repositories/region_cache_repository.dart';
@@ -124,6 +125,12 @@ class EnsuringStageService implements StageService {
   Future<Map<String, String>> termNames(RegionCode region) async {
     await _readiness.ensure(region);
     return _inner.termNames(region);
+  }
+
+  @override
+  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref) async {
+    await _readiness.ensure(region);
+    return _inner.levelDetail(region, ref);
   }
 }
 

@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/core/logging/app_logger.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
+import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/repositories/region_cache_repository.dart';
 import 'package:arknight_nexus/services/region_readiness.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
+import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -67,6 +72,95 @@ void main() {
     await readiness.ensure(RegionCode.kr);
     expect(sync.calls[RegionCode.kr], 2);
   });
+
+  test('the stage service waits for the check before every getter', () async {
+    const ref = LevelRef(levelId: 'Activities/act9d0/level_act9d0_01');
+    final getters = <String, Future<Object?> Function(StageService)>{
+      'listStages': (stages) => stages.listStages(RegionCode.kr),
+      'stageDetail': (stages) => stages.stageDetail(RegionCode.kr, 'a'),
+      'termNames': (stages) => stages.termNames(RegionCode.kr),
+      'levelDetail': (stages) => stages.levelDetail(RegionCode.kr, ref),
+    };
+
+    for (final MapEntry(key: name, value: getter) in getters.entries) {
+      final sync = _CountingSync()..gate = Completer<void>();
+      final inner = _RecordingStageService();
+      final service = EnsuringStageService(
+        inner,
+        RegionReadiness(sync, _SilentLogger()),
+      );
+
+      final result = getter(service);
+      await pumpEventQueue();
+      expect(sync.calls[RegionCode.kr], 1, reason: name);
+      expect(inner.calls, isEmpty, reason: name);
+
+      sync.gate!.complete();
+      await result;
+      expect(inner.calls, [name]);
+    }
+  });
+
+  test('levelDetail passes the level on and surfaces a failed check', () async {
+    const ref = LevelRef(levelId: 'Activities/act9d0/level_act9d0_01');
+    final inner = _RecordingStageService();
+    final sync = _CountingSync();
+    final service = EnsuringStageService(
+      inner,
+      RegionReadiness(sync, _SilentLogger()),
+    );
+
+    final detail = await service.levelDetail(RegionCode.kr, ref);
+    expect(detail.stageId, ref.levelId);
+    expect(inner.levels, [ref]);
+
+    // No cache to fall back to: the failure reaches the caller.
+    sync.fail = true;
+    await expectLater(
+      service.levelDetail(RegionCode.en, ref),
+      throwsStateError,
+    );
+    expect(inner.levels, [ref]);
+  });
+}
+
+class _RecordingStageService implements StageService {
+  final calls = <String>[];
+  final levels = <LevelRef>[];
+
+  static const _map = StageMap(width: 0, height: 0);
+  static const _options = StageOptions(
+    characterLimit: 0,
+    maxLifePoint: 0,
+    initialCost: 0,
+    maxCost: 0,
+    costIncreaseTime: 1,
+  );
+
+  @override
+  Future<List<StageSummary>> listStages(RegionCode region) async {
+    calls.add('listStages');
+    return const [];
+  }
+
+  @override
+  Future<StageDetail> stageDetail(RegionCode region, String stageId) async {
+    calls.add('stageDetail');
+    return StageDetail(stageId: stageId, options: _options, map: _map);
+  }
+
+  @override
+  Future<Map<String, String>> termNames(RegionCode region) async {
+    calls.add('termNames');
+    return const {};
+  }
+
+  @override
+  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref) async {
+    calls.add('levelDetail');
+    levels.add(ref);
+    return StageDetail(stageId: ref.levelId, options: _options, map: _map);
+  }
 }
 
 class _RecordingLogger extends _SilentLogger {
@@ -118,9 +212,13 @@ class _CountingSync implements RegionSyncService {
   final readyRegions = <RegionCode>{};
   bool fail = false;
 
+  /// Holds the check open until completed.
+  Completer<void>? gate;
+
   @override
   Future<SyncResult> ensureRegionFresh(RegionCode region) async {
     calls.update(region, (count) => count + 1, ifAbsent: () => 1);
+    await gate?.future;
     if (fail) {
       throw StateError('offline');
     }
