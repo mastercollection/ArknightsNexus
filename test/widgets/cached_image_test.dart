@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
@@ -180,32 +182,128 @@ void main() {
     expect(build(width: 40, height: 20).size, isNull);
   });
 
-  testWidgets('a large kind is decoded at the size it is shown',
-      (tester) async {
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.resetDevicePixelRatio);
+  group('a large kind is decoded to cover its box', () {
+    // A map preview is 512x286 upstream; the test image has its shape.
+    Future<Size> decodedSize(
+      WidgetTester tester, {
+      required double width,
+      required double height,
+      double pixelRatio = 1,
+      BoxFit fit = BoxFit.cover,
+    }) async {
+      tester.view.devicePixelRatio = pixelRatio;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final png = (await tester.runAsync(() => _png(512, 286)))!;
+      await _pumpImage(
+        tester,
+        _BytesImageCacheService(png),
+        CachedImage(
+          kind: CachedImageKind.mapPreview,
+          id: 'main_01-07',
+          width: width,
+          height: height,
+          fit: fit,
+          shape: BoxShape.rectangle,
+          placeholder: const Text('fallback'),
+        ),
+        settle: false,
+      );
+      await tester.pump();
+      expect(tester.getSize(find.byType(CachedImage)), Size(width, height));
+      final provider = tester.widget<Image>(find.byType(Image)).image;
+      return (await tester.runAsync(() => _decodedSize(provider)))!;
+    }
 
-    await _pumpImage(
-      tester,
-      _ReadyImageCacheService(),
-      const CachedImage(
-        kind: CachedImageKind.mapPreview,
-        id: 'main_01-07',
-        width: 256,
-        height: 143,
-        shape: BoxShape.rectangle,
-        placeholder: Text('fallback'),
-      ),
-    );
+    testWidgets('at the box when the proportions match', (tester) async {
+      expect(
+        await decodedSize(tester, width: 256, height: 143),
+        const Size(256, 143),
+      );
+    });
 
-    expect(tester.getSize(find.byType(CachedImage)), const Size(256, 143));
-    final provider = tester.widget<Image>(find.byType(Image)).image;
-    expect(provider, isA<ResizeImage>());
-    final resized = provider as ResizeImage;
-    expect(resized.width, 512);
-    expect(resized.height, 286);
-    expect(resized.policy, ResizeImagePolicy.fit);
-    expect(resized.imageProvider, isA<MemoryImage>());
+    testWidgets('times the device pixel ratio', (tester) async {
+      expect(
+        await decodedSize(tester, width: 128, height: 71.5, pixelRatio: 2),
+        const Size(256, 143),
+      );
+    });
+
+    testWidgets('large enough for a box of other proportions', (tester) async {
+      // A 100 px square shows the middle of the picture: 100 px high, so
+      // 180 wide. Fitting inside the box would decode 100x56 and stretch it.
+      expect(
+        await decodedSize(tester, width: 100, height: 100),
+        const Size(180, 100),
+      );
+    });
+
+    testWidgets('never above its own size', (tester) async {
+      expect(
+        await decodedSize(tester, width: 600, height: 335, pixelRatio: 3),
+        const Size(512, 286),
+      );
+    });
+
+    testWidgets('by the bounded side when the other is not', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final png = (await tester.runAsync(() => _png(512, 286)))!;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            imageCacheServiceProvider
+                .overrideWithValue(_BytesImageCacheService(png)),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(
+              body: CachedImage(
+                kind: CachedImageKind.mapPreview,
+                id: 'main_01-07',
+                width: double.infinity,
+                height: 143,
+                shape: BoxShape.rectangle,
+                placeholder: Text('fallback'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final provider = tester.widget<Image>(find.byType(Image)).image;
+      expect(
+        await tester.runAsync(() => _decodedSize(provider)),
+        const Size(256, 143),
+      );
+    });
+
+    testWidgets('at full size for BoxFit.none', (tester) async {
+      expect(
+        await decodedSize(tester, width: 100, height: 100, fit: BoxFit.none),
+        const Size(512, 286),
+      );
+    });
+
+    testWidgets('a small kind is decoded as it is', (tester) async {
+      final png = (await tester.runAsync(() => _png(512, 286)))!;
+      await _pumpImage(
+        tester,
+        _BytesImageCacheService(png),
+        const CachedImage(
+          kind: CachedImageKind.itemIcon,
+          id: '30012',
+          size: 40,
+          placeholder: Text('fallback'),
+        ),
+        settle: false,
+      );
+      await tester.pump();
+
+      expect(
+        tester.widget<Image>(find.byType(Image)).image,
+        isA<MemoryImage>(),
+      );
+    });
   });
 
   testWidgets('a large kind is not kept for the first frame', (tester) async {
@@ -250,4 +348,52 @@ Future<void> _pumpImage(
   if (settle) {
     await tester.pumpAndSettle();
   }
+}
+
+/// Resolves every image to [bytes].
+class _BytesImageCacheService implements ImageCacheService {
+  _BytesImageCacheService(this.bytes);
+
+  final Uint8List bytes;
+
+  @override
+  Future<ResolvedImage> resolve(ImageRequest request) async =>
+      ResolvedImage.bytes(bytes);
+
+  @override
+  Future<void> prefetch(List<ImageRequest> requests) async {}
+}
+
+/// A blank PNG of [width] by [height] pixels.
+Future<Uint8List> _png(int width, int height) async {
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder).drawPaint(Paint()..color = const Color(0xFF336699));
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(width, height);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  picture.dispose();
+  return data!.buffer.asUint8List();
+}
+
+/// The pixel size [provider] decodes its image at.
+Future<Size> _decodedSize(ImageProvider provider) {
+  final size = Completer<Size>();
+  final stream = provider.resolve(ImageConfiguration.empty);
+  late final ImageStreamListener listener;
+  listener = ImageStreamListener(
+    (info, _) {
+      size.complete(
+        Size(info.image.width.toDouble(), info.image.height.toDouble()),
+      );
+      info.dispose();
+      stream.removeListener(listener);
+    },
+    onError: (error, stackTrace) {
+      size.completeError(error, stackTrace);
+      stream.removeListener(listener);
+    },
+  );
+  stream.addListener(listener);
+  return size.future;
 }

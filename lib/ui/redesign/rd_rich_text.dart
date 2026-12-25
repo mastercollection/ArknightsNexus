@@ -14,9 +14,10 @@ const detailBodyStyle = TextStyle(
 );
 
 /// Colour of a highlight span by the [tag] that opened it. Every `ba.*` tag
-/// and a run without a tag keep the one highlight colour of operator pages;
-/// in the other families (`cc`, `lv`) a worsened value (`.vdown`) is red and
-/// a remark (`.rem`) amber, as `richTextStyles` of `gamedata_const` has them.
+/// and a run without a tag keep the one highlight colour of operator pages.
+/// In the other families a worsened value (`.vdown`) is red and a remark
+/// (`.rem`) amber, as `richTextStyles` of `gamedata_const` colours
+/// `cc.vdown` and `cc.rem`.
 Color rdHighlightColor(String? tag) {
   // The parser's own test for the `ba` family.
   if (tag == null || tag.contains('ba.')) {

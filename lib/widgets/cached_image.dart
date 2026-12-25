@@ -1,3 +1,8 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,9 +19,8 @@ import 'resolved_image_provider.dart';
 ///
 /// The box is [size] squared, or [width] by [height] (each wins over [size]).
 /// The large kinds ([CachedImageKind.portraitCard],
-/// [CachedImageKind.mapPreview]) are decoded to fit that box at the screen's
-/// pixel ratio, never at full size, so give them a box of the image's own
-/// proportions (1:2 and 512:286).
+/// [CachedImageKind.mapPreview]) are decoded just large enough to cover that
+/// box at the screen's pixel ratio, never at full size.
 class CachedImage extends ConsumerStatefulWidget {
   const CachedImage({
     required this.kind,
@@ -133,7 +137,8 @@ class _CachedImageState extends ConsumerState<CachedImage> {
     if (provider == null) {
       return widget.placeholder;
     }
-    if (_isLargeKind(widget.kind)) {
+    // `BoxFit.none` shows the image's own pixels, so those are decoded.
+    if (_isLargeKind(widget.kind) && widget.fit != BoxFit.none) {
       final ratio = MediaQuery.devicePixelRatioOf(context);
       // A side the caller left unbounded gives no limit of its own.
       int? pixels(double side) =>
@@ -141,12 +146,7 @@ class _CachedImageState extends ConsumerState<CachedImage> {
       final width = pixels(_width);
       final height = pixels(_height);
       if (width != null || height != null) {
-        provider = ResizeImage(
-          provider,
-          width: width,
-          height: height,
-          policy: ResizeImagePolicy.fit,
-        );
+        provider = _CoverSizedImage(provider, width: width, height: height);
       }
     }
 
@@ -171,4 +171,94 @@ class _CachedImageState extends ConsumerState<CachedImage> {
       child: image,
     );
   }
+}
+
+/// [image] decoded just large enough to cover a box of [width] by [height]
+/// pixels, and never above its own size.
+///
+/// [ResizeImage] has no such policy: its `fit` decodes to the inside of the
+/// box, which a `BoxFit.cover` image of other proportions than the box
+/// would then be stretched from.
+@immutable
+class _CoverSizedImage extends ImageProvider<_CoverSizedImageKey> {
+  const _CoverSizedImage(this.image, {this.width, this.height})
+      : assert(width != null || height != null);
+
+  final ImageProvider image;
+
+  /// Sides of the box in physical pixels; a null side sets no limit.
+  final int? width;
+  final int? height;
+
+  @override
+  Future<_CoverSizedImageKey> obtainKey(ImageConfiguration configuration) {
+    // A file or memory image answers synchronously, and so does this: the
+    // image cache can then hand a decoded image to the first frame.
+    Completer<_CoverSizedImageKey>? completer;
+    SynchronousFuture<_CoverSizedImageKey>? result;
+    image.obtainKey(configuration).then((Object key) {
+      final sized = _CoverSizedImageKey(key, width, height);
+      if (completer == null) {
+        result = SynchronousFuture<_CoverSizedImageKey>(sized);
+      } else {
+        completer.complete(sized);
+      }
+    });
+    if (result != null) {
+      return result!;
+    }
+    completer = Completer<_CoverSizedImageKey>();
+    return completer.future;
+  }
+
+  @override
+  ImageStreamCompleter loadImage(
+    _CoverSizedImageKey key,
+    ImageDecoderCallback decode,
+  ) {
+    final completer = image.loadImage(
+      key.imageKey,
+      (buffer, {getTargetSize}) => decode(
+        buffer,
+        getTargetSize: (intrinsicWidth, intrinsicHeight) {
+          final scale = math.max(
+            width == null ? 0.0 : width! / intrinsicWidth,
+            height == null ? 0.0 : height! / intrinsicHeight,
+          );
+          if (scale >= 1) {
+            return const ui.TargetImageSize();
+          }
+          return ui.TargetImageSize(
+            width: math.max(1, (intrinsicWidth * scale).ceil()),
+            height: math.max(1, (intrinsicHeight * scale).ceil()),
+          );
+        },
+      ),
+    );
+    // As ResizeImage does: a failed load must not stay in the image cache
+    // under this key.
+    completer.addEphemeralErrorListener((exception, stackTrace) {
+      scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
+    });
+    return completer;
+  }
+}
+
+@immutable
+class _CoverSizedImageKey {
+  const _CoverSizedImageKey(this.imageKey, this.width, this.height);
+
+  final Object imageKey;
+  final int? width;
+  final int? height;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _CoverSizedImageKey &&
+      other.imageKey == imageKey &&
+      other.width == width &&
+      other.height == height;
+
+  @override
+  int get hashCode => Object.hash(imageKey, width, height);
 }
