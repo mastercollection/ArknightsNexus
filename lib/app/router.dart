@@ -18,6 +18,9 @@ import '../features/plan/plan_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/stages/stage_detail_screen.dart';
 import '../features/stages/stages_screen.dart';
+import '../features/tools/nexus_tool.dart';
+import '../features/tools/tool_registry.dart';
+import '../features/tools/tools_hub_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'rootNavigator',
@@ -31,7 +34,11 @@ final shellNavigatorKey = GlobalKey<NavigatorState>(
 
 final routerProvider = Provider<GoRouter>((ref) {
   final logger = ref.watch(appLoggerProvider);
-  return createRouter(observers: () => [LoggingNavigatorObserver(logger)]);
+  return createRouter(
+    observers: () => [LoggingNavigatorObserver(logger)],
+    // Read once: routes are fixed for the router's lifetime.
+    tools: ref.read(nexusToolsProvider),
+  );
 });
 
 /// [observers] is called once per navigator (root and shell), since an
@@ -40,7 +47,13 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// Rail / sidebar / tab bar switches go through one [SectionSwitchSignal]
 /// shared by the shell and the pages, so they appear without a transition;
 /// every other navigation uses the platform's push transition.
-GoRouter createRouter({List<NavigatorObserver> Function()? observers}) {
+///
+/// The routes of every available tool in [tools] are mounted under `/tools`,
+/// next to the hub.
+GoRouter createRouter({
+  List<NavigatorObserver> Function()? observers,
+  List<NexusTool> tools = nexusTools,
+}) {
   final sectionSwitch = SectionSwitchSignal();
   Page<void> page(
     GoRouterState state,
@@ -156,6 +169,16 @@ GoRouter createRouter({List<NavigatorObserver> Function()? observers}) {
             ),
           ),
           GoRoute(
+            path: '/tools',
+            name: ToolsHubScreen.routeName,
+            pageBuilder: (context, state) => page(
+              state,
+              const ToolsHubScreen(),
+            ),
+          ),
+          for (final tool in tools)
+            if (tool.available) ...tool.routes(page),
+          GoRoute(
             path: '/account',
             name: AccountScreen.routeName,
             pageBuilder: (context, state) => page(
@@ -186,11 +209,7 @@ GoRouter createRouter({List<NavigatorObserver> Function()? observers}) {
 /// below from scratch on every push) and a window resize keeps the route.
 Page<void> _operatorsPage(
   BuildContext context,
-  Page<void> Function(
-    GoRouterState state,
-    Widget child, {
-    NexusPageTransition? transition,
-  }) page,
+  NexusPageBuilder page,
   GoRouterState state,
   Widget child,
 ) {
