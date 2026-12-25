@@ -42,6 +42,8 @@ class RawCharacterEntry {
     this.potentialRanks = const [],
     this.allSkillLvlup = const [],
     this.displayTokenIds = const [],
+    this.classicPotentialItemId,
+    this.favorKeyFrames = const [],
   });
 
   final String name;
@@ -76,6 +78,12 @@ class RawCharacterEntry {
   /// of the same table) the game lists for this operator, in upstream order.
   final List<String> displayTokenIds;
 
+  /// Set for the operators of the kernel (classic) headhunting pool.
+  final String? classicPotentialItemId;
+
+  /// What trust adds to the stats, from no trust to full trust.
+  final List<RawKeyFrame> favorKeyFrames;
+
   factory RawCharacterEntry.fromJson(Map<String, Object?> json) {
     final trait = json['trait'];
     return RawCharacterEntry(
@@ -106,6 +114,8 @@ class RawCharacterEntry {
       allSkillLvlup:
           rawListOf(json['allSkillLvlup'], RawAllSkillLvlup.fromJson),
       displayTokenIds: rawMap(json['displayTokenDict']).keys.toList(),
+      classicPotentialItemId: rawOptString(json, 'classicPotentialItemId'),
+      favorKeyFrames: rawListOf(json['favorKeyFrames'], RawKeyFrame.fromJson),
     );
   }
 }
@@ -256,12 +266,47 @@ class RawAllSkillLvlup {
 }
 
 class RawPotentialRank {
-  const RawPotentialRank({required this.description});
+  const RawPotentialRank({
+    required this.description,
+    this.attributeModifiers = const [],
+  });
 
   final String description;
 
+  /// `buff.attributes.attributeModifiers` that name an attribute; empty for
+  /// a rank that improves a talent instead of a stat.
+  final List<RawAttributeModifier> attributeModifiers;
+
   factory RawPotentialRank.fromJson(Map<String, Object?> json) {
-    return RawPotentialRank(description: rawString(json, 'description'));
+    final attributes = rawMap(rawMap(json['buff'])['attributes']);
+    return RawPotentialRank(
+      description: rawString(json, 'description'),
+      attributeModifiers: [
+        for (final modifier in rawListOf(
+          attributes['attributeModifiers'],
+          RawAttributeModifier.fromJson,
+        ))
+          if (modifier.attributeType.trim().isNotEmpty) modifier,
+      ],
+    );
+  }
+}
+
+class RawAttributeModifier {
+  const RawAttributeModifier({
+    required this.attributeType,
+    required this.value,
+  });
+
+  /// `MAX_HP`, `ATK`, `DEF`, `COST`, `RESPAWN_TIME`, `ATTACK_SPEED`, ...
+  final String attributeType;
+  final double value;
+
+  factory RawAttributeModifier.fromJson(Map<String, Object?> json) {
+    return RawAttributeModifier(
+      attributeType: rawString(json, 'attributeType'),
+      value: rawDouble(json, 'value'),
+    );
   }
 }
 

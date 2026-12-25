@@ -28,5 +28,59 @@
       "costs": [{ "id": "30012", "count": 2, "type": "MATERIAL" }],
       "requireRooms": [{ "roomId": "WORKSHOP", "roomLevel": 2, "roomCount": 1 }]
     }
+  },
+  "rooms": {
+    "CONTROL": { "id": "CONTROL", "name": " Control Center ", "description": "Runs the base" },
+    "DORMITORY": { "id": "DORMITORY", "name": "Dormitory", "description": null },
+    "CORRIDOR": { "id": "CORRIDOR", "name": null, "description": null }
+  },
+  "chars": {
+    "char_002_amiya": {
+      "charId": "char_002_amiya",
+      "maxManpower": 8640000,
+      "buffChar": [
+        {
+          "buffData": [
+            { "buffId": "control_tra_spd[000]", "cond": { "phase": "PHASE_0", "level": 1 } },
+            { "buffId": "control_tra_spd[010]", "cond": { "phase": "PHASE_2", "level": 1 } }
+          ]
+        },
+        {
+          "buffData": [
+            { "buffId": "dorm_rec_all[010]", "cond": { "phase": "PHASE_1", "level": 30 } },
+            { "buffId": "buff_missing", "cond": { "phase": "PHASE_2", "level": 1 } }
+          ]
+        }
+      ]
+    },
+    "char_101_bravo": { "charId": "char_101_bravo", "maxManpower": 8640000, "buffChar": {} }
+  },
+  "buffs": {
+    "control_tra_spd[000]": {
+      "buffId": "control_tra_spd[000]",
+      "buffName": "Cooperation",
+      "buffIcon": "control",
+      "skillIcon": "bskill_ctrl_t_spd",
+      "sortId": 1503,
+      "buffColor": "#005752",
+      "textColor": "#ffffff",
+      "buffCategory": "FUNCTION",
+      "roomType": "CONTROL",
+      "description": "Order efficiency <@cc.vup>+7%</>"
+    },
+    "control_tra_spd[010]": {
+      "buffId": "control_tra_spd[010]",
+      "buffName": "Cooperation II",
+      "buffColor": "#005752",
+      "roomType": "CONTROL",
+      "description": "Order efficiency <@cc.vup>+10%</> (<$cc.bd_a1>Perception</>)"
+    },
+    "dorm_rec_all[010]": {
+      "buffId": "dorm_rec_all[010]",
+      "buffName": "Comfort",
+      "buffColor": "#21cdcb",
+      "roomType": "DORMITORY",
+      "description": "Morale recovery <@cc.vup>+0.15</>"
+    }
   }
 }

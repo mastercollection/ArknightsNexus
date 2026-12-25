@@ -7,6 +7,7 @@ class RawGameDataConst {
     this.characterExpMap = const [],
     this.characterUpgradeCostMap = const [],
     this.evolveGoldCost = const [],
+    this.subProfessionDamageTypePairs = const {},
   });
 
   final Map<String, RawTermDescription> termDescriptionDict;
@@ -19,6 +20,10 @@ class RawGameDataConst {
   /// Evolve LMD cost per rarity tier (index = rarity - 1); `-1` = n/a.
   final List<List<int>> evolveGoldCost;
 
+  /// What each branch deals, by sub-profession id: `PHYSICAL`, `MAGICAL`,
+  /// `HEAL` or `NONE`.
+  final Map<String, String> subProfessionDamageTypePairs;
+
   factory RawGameDataConst.fromJson(Map<String, Object?> json) {
     return RawGameDataConst(
       termDescriptionDict: rawMapOf(
@@ -29,6 +34,11 @@ class RawGameDataConst {
       characterExpMap: _intMatrix(json['characterExpMap']),
       characterUpgradeCostMap: _intMatrix(json['characterUpgradeCostMap']),
       evolveGoldCost: _intMatrix(json['evolveGoldCost']),
+      subProfessionDamageTypePairs: {
+        for (final entry
+            in rawMap(json['subProfessionDamageTypePairs']).entries)
+          if (entry.value case final String kind) entry.key: kind,
+      },
     );
   }
 
