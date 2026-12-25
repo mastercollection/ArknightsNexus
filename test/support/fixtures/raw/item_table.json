@@ -28,5 +28,8 @@
       "stageDropList": {},
       "buildingProductList": {}
     }
+  },
+  "expItems": {
+    "30012": { "id": "30012", "gainExp": 200 }
   }
 }

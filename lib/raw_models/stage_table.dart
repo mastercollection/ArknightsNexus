@@ -1,13 +1,83 @@
 import 'raw_helpers.dart';
 
 class RawStageTable {
-  const RawStageTable({this.stages = const {}});
+  const RawStageTable({
+    this.stages = const {},
+    this.sixStarRuneDescs = const {},
+    this.tileInfo = const {},
+    this.forceOpenTable = const {},
+  });
 
   final Map<String, RawStageEntry> stages;
+
+  /// `sixStarRuneData`: the text of each extra condition of the six-star
+  /// stages, by rune id.
+  final Map<String, String> sixStarRuneDescs;
+
+  /// What the map tiles are, by tile key.
+  final Map<String, RawTileInfo> tileInfo;
+
+  /// The periods in which the listed zones are open every day.
+  final Map<String, RawForceOpen> forceOpenTable;
 
   factory RawStageTable.fromJson(Map<String, Object?> json) {
     return RawStageTable(
       stages: rawMapOf(json['stages'], RawStageEntry.fromJson),
+      sixStarRuneDescs: {
+        for (final entry in rawMap(json['sixStarRuneData']).entries)
+          entry.key: rawString(rawMap(entry.value), 'runeDesc'),
+      },
+      tileInfo: rawMapOf(json['tileInfo'], RawTileInfo.fromJson),
+      forceOpenTable: rawMapOf(json['forceOpenTable'], RawForceOpen.fromJson),
+    );
+  }
+}
+
+class RawTileInfo {
+  const RawTileInfo({
+    required this.name,
+    this.description = '',
+    this.isFunctional = false,
+  });
+
+  final String name;
+  final String description;
+
+  /// Whether the tile does something.
+  final bool isFunctional;
+
+  factory RawTileInfo.fromJson(Map<String, Object?> json) {
+    return RawTileInfo(
+      name: rawString(json, 'name'),
+      description: rawString(json, 'description'),
+      isFunctional: json['isFunctional'] == true,
+    );
+  }
+}
+
+class RawForceOpen {
+  const RawForceOpen({
+    required this.id,
+    required this.startTime,
+    required this.endTime,
+    this.forceOpenList = const [],
+  });
+
+  final String id;
+
+  /// Epoch seconds.
+  final int startTime;
+  final int endTime;
+
+  /// Zone ids.
+  final List<String> forceOpenList;
+
+  factory RawForceOpen.fromJson(Map<String, Object?> json) {
+    return RawForceOpen(
+      id: rawString(json, 'id'),
+      startTime: rawInt(json, 'startTime'),
+      endTime: rawInt(json, 'endTime'),
+      forceOpenList: rawStringList(json['forceOpenList']),
     );
   }
 }
@@ -27,6 +97,11 @@ class RawStageEntry {
     this.apCost = 0,
     this.bossMark = false,
     this.displayDetailRewards = const [],
+    this.expGain = 0,
+    this.goldGain = 0,
+    this.hardStagedId,
+    this.sixStarStageId,
+    this.advancedRuneIds = const [],
   });
 
   final String stageId;
@@ -54,6 +129,18 @@ class RawStageEntry {
   final int apCost;
   final bool bossMark;
   final List<RawStageReward> displayDetailRewards;
+  final int expGain;
+  final int goldGain;
+
+  /// The stage's Challenge Mode stage (upstream spells it `hardStagedId`).
+  final String? hardStagedId;
+
+  /// The stage's six-star variant.
+  final String? sixStarStageId;
+
+  /// For a six-star stage: `advancedRuneIdList1` then `advancedRuneIdList2`,
+  /// the extra conditions the player picks from.
+  final List<String> advancedRuneIds;
 
   factory RawStageEntry.fromJson(Map<String, Object?> json) {
     final dropInfo = rawMap(json['stageDropInfo']);
@@ -74,6 +161,14 @@ class RawStageEntry {
         dropInfo['displayDetailRewards'],
         RawStageReward.fromJson,
       ),
+      expGain: rawInt(json, 'expGain'),
+      goldGain: rawInt(json, 'goldGain'),
+      hardStagedId: rawOptString(json, 'hardStagedId'),
+      sixStarStageId: rawOptString(json, 'sixStarStageId'),
+      advancedRuneIds: [
+        ...rawStringList(json['advancedRuneIdList1']),
+        ...rawStringList(json['advancedRuneIdList2']),
+      ],
     );
   }
 }

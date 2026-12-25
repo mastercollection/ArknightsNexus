@@ -37,6 +37,52 @@ void main() {
       StageSummary.fromJson(normal.toJson()).toJson(),
       normal.toJson(),
     );
+
+    expect(normal.expGain, 60);
+    expect(normal.goldGain, 60);
+    expect(normal.hardStageId, 'main_01-07#f#');
+    expect(normal.sixStarStageId, isNull);
+    expect(normal.sixStarRules, isEmpty);
+    expect(challenge.hardStageId, isNull);
+  });
+
+  test('lists the conditions of a six-star stage', () async {
+    final table = await _fixture('stage_table.json');
+    final stages = Map<String, Object?>.from(table['stages']! as Map);
+    final normal = Map<String, Object?>.from(stages['main_01-07']! as Map);
+    stages['main_01-07'] = {...normal, 'sixStarStageId': ' main_01-07#s '};
+    stages['main_01-07#s'] = {
+      ...normal,
+      'stageId': 'main_01-07#s',
+      'difficulty': 'SIX_STAR',
+      'hardStagedId': null,
+      'advancedRuneIdList1': ['rune_1a', 'rune_missing', 'rune_blank'],
+      'advancedRuneIdList2': ['rune_2a'],
+    };
+    final summaries = {
+      for (final stage in normalizer.summaries(
+        RawStageTable.fromJson({
+          'stages': stages,
+          'sixStarRuneData': {
+            'rune_2a': {'runeId': 'rune_2a', 'runeDesc': 'Costs rise'},
+            'rune_1a': {'runeId': 'rune_1a', 'runeDesc': ' Enemies hasten '},
+            'rune_blank': {'runeId': 'rune_blank', 'runeDesc': '  '},
+          },
+        }),
+        RawZoneTable.fromJson(await _fixture('zone_table.json')),
+      ))
+        stage.stageId: stage,
+    };
+
+    expect(summaries['main_01-07']!.sixStarStageId, 'main_01-07#s');
+    final sixStar = summaries['main_01-07#s']!;
+    // The first list, then the second; ids without a text are left out.
+    expect(sixStar.sixStarRules, ['Enemies hasten', 'Costs rise']);
+    expect(sixStar.hardStageId, isNull);
+    expect(
+      StageSummary.fromJson(sixStar.toJson()).toJson(),
+      sixStar.toJson(),
+    );
   });
 
   group('stage detail', () {
@@ -104,6 +150,27 @@ void main() {
       final missing = detail.enemies.last;
       expect(missing.enemyIndex, isNull);
       expect(missing.name, isNotEmpty);
+    });
+
+    test('a stage override keeps what the enemy itself defines', () async {
+      final enemies = normalizer.enemies(
+        RawEnemyDatabase.fromJson(await _fixture('enemy_database.json')),
+        RawEnemyHandbookTable.fromJson(
+          await _fixture('enemy_handbook_table.json'),
+        ),
+      );
+      final base = enemies
+          .firstWhere((enemy) => enemy.enemyId == 'enemy_1007_slime_2')
+          .levels[0]!;
+      expect(base.enemyTags, ['infection']);
+      expect(base.definedAttributes, contains('maxHp'));
+
+      // The level overrides this slug's HP and nothing else.
+      final slug = detail.enemies[4].stats;
+      expect(slug.maxHp, 999);
+      expect(slug.enemyTags, base.enemyTags);
+      expect(slug.sp, isNull);
+      expect(slug.definedAttributes, base.definedAttributes);
     });
 
     test('groups the routes into lanes and paths', () {
@@ -182,6 +249,86 @@ void main() {
     expect(database.resolve('enemy_missing', 0), isNull);
   });
 
+  test('reads the archive order, flags, ability lines and linked enemies',
+      () async {
+    final database =
+        RawEnemyDatabase.fromJson(await _fixture('enemy_database.json'));
+    final handbookJson = await _fixture('enemy_handbook_table.json');
+    final enemyData = Map<String, Object?>.from(
+      handbookJson['enemyData']! as Map,
+    );
+    enemyData['enemy_1007_slime_2'] = {
+      ...enemyData['enemy_1007_slime_2']! as Map,
+      'hideInHandbook': true,
+      'invisibleDetail': true,
+      'linkEnemies': ['enemy_1027_mob'],
+      'abilityList': [
+        {'text': 'First form', 'textFormat': 'TITLE'},
+        {'text': 'Explodes on death', 'textFormat': 'NORMAL'},
+        {'text': 'Cannot be silenced', 'textFormat': 'SILENCE'},
+        {'text': 'Old tables have no format'},
+      ],
+    };
+    final enemies = {
+      for (final enemy in normalizer.enemies(
+        database,
+        RawEnemyHandbookTable.fromJson({
+          ...handbookJson,
+          'enemyData': enemyData,
+        }),
+      ))
+        enemy.enemyId: enemy,
+    };
+
+    final slug = enemies['enemy_1007_slime_2']!;
+    expect(slug.sortId, 2);
+    expect(slug.hideInHandbook, isTrue);
+    expect(slug.invisibleDetail, isTrue);
+    expect(slug.linkEnemies, ['enemy_1027_mob']);
+    expect(slug.abilityLines.map((line) => (line.text, line.format)), [
+      ('First form', 'TITLE'),
+      ('Explodes on death', 'NORMAL'),
+      ('Cannot be silenced', 'SILENCE'),
+      ('Old tables have no format', 'NORMAL'),
+    ]);
+    // What each level row itself sets, level 0 included.
+    expect(slug.levels[0]!.definedAttributes, [
+      'maxHp',
+      'atk',
+      'def',
+      'magicResistance',
+      'moveSpeed',
+      'attackSpeed',
+      'baseAttackTime',
+      'hpRecoveryPerSec',
+      'spRecoveryPerSec',
+      'massLevel',
+      'stunImmune',
+      'lifePointReduce',
+      'applyWay',
+      'motion',
+    ]);
+    expect(slug.levels[1]!.definedAttributes, ['maxHp', 'atk']);
+    // Level 1 does not define the tags, so level 0's stay.
+    expect(slug.levels[1]!.enemyTags, ['infection']);
+    expect(
+      EnemyEntry.fromJson(
+        Map<String, Object?>.from(jsonDecode(jsonEncode(slug.toJson())) as Map),
+      ).toJson(),
+      slug.toJson(),
+    );
+
+    final rioter = enemies['enemy_1027_mob']!;
+    expect(rioter.sortId, 53);
+    expect(rioter.hideInHandbook, isFalse);
+    expect(rioter.invisibleDetail, isFalse);
+    expect(rioter.abilityLines, isEmpty);
+    expect(rioter.linkEnemies, isEmpty);
+    expect(rioter.levels[0]!.enemyTags, isEmpty);
+    // Not in the archive.
+    expect(enemies['enemy_1030_wteeth']!.sortId, 0);
+  });
+
   test('carries skills and talents through levels and stage overrides',
       () async {
     Map<String, Object?> skill(String key, double cooldown) => {
@@ -207,6 +354,13 @@ void main() {
             'talentBlackboard': [
               {'key': 'reborn.duration', 'value': 5.0, 'valueStr': null},
             ],
+            'enemyTags': defined(['drone']),
+            'spData': {
+              'spType': 'INCREASE_WITH_TIME',
+              'maxSp': 20,
+              'initSp': 5,
+              'increment': 1.0,
+            },
           },
         },
         {
@@ -228,6 +382,14 @@ void main() {
     // Level 1 replaces the skills and keeps the talents it leaves out.
     expect(enemy.levels[1]!.skills.single.key, 'IceShield');
     expect(enemy.levels[1]!.talents.single.value, 5);
+    expect(enemy.levels[0]!.sp!.toJson(), {
+      'type': 'INCREASE_WITH_TIME',
+      'max': 20,
+      'initial': 5,
+    });
+    // Level 1 has no `spData`, so level 0's stays.
+    expect(enemy.levels[1]!.sp!.max, 20);
+    expect(enemy.levels[0]!.definedAttributes, ['maxHp']);
 
     // A stage's own skills replace the level's; its stats patch them.
     final level = await _fixture('level_main_01-07.json');
@@ -249,6 +411,31 @@ void main() {
     expect(stats.skills.single.key, 'Override');
     expect(stats.talents.single.key, 'reborn.duration');
     expect(stats.maxHp, 1000);
+    // The override defines neither, so the enemy's own stay.
+    expect(stats.enemyTags, ['drone']);
+    expect(stats.sp!.initial, 5);
+    expect(stats.definedAttributes, ['maxHp']);
+
+    // An override that defines them replaces them; what the enemy's own row
+    // defines is still reported as it was.
+    refs.first['overwrittenData'] = {
+      'attributes': {'atk': defined(77)},
+      'enemyTags': defined(['machine']),
+      'spData': {'spType': 'INCREASE_WHEN_ATTACK', 'maxSp': 4, 'initSp': 0},
+    };
+    final overridden = normalizer
+        .detail(
+          'main_01-07',
+          RawLevelData.fromJson(level),
+          {enemy.enemyId: enemy},
+        )
+        .enemies
+        .first
+        .stats;
+    expect(overridden.atk, 77);
+    expect(overridden.enemyTags, ['machine']);
+    expect(overridden.sp!.toJson(), {'type': 'INCREASE_WHEN_ATTACK', 'max': 4});
+    expect(overridden.definedAttributes, ['maxHp']);
     expect(
       EnemyStats.fromJson(
         Map<String, Object?>.from(

@@ -38,6 +38,12 @@ void main() {
       expect(token.obtainApproach, '');
       expect(token.stageDropList, isEmpty);
       expect(token.buildingProductList, isEmpty);
+
+      // `expItems` of the item table; 0 for everything it does not list.
+      expect(oriron.expValue, 200);
+      expect(token.expValue, 0);
+      expect(oriron.toJson()['expValue'], 200);
+      expect(token.toJson().containsKey('expValue'), isFalse);
     });
 
     test('stage code map trims ids/codes and drops blank entries', () async {
