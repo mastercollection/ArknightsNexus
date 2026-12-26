@@ -111,7 +111,7 @@ class DpsLoadout {
     this.moduleId,
     this.moduleStage = 1,
     this.traitBonus = true,
-    this.hiddenSkills = const {},
+    this.lines = const {},
   });
 
   /// Unique in the list.
@@ -135,8 +135,10 @@ class DpsLoadout {
   /// target is not blocked, a lord attacks in melee).
   final bool traitBonus;
 
-  /// Skills without a line in the chart.
-  final Set<int> hiddenSkills;
+  /// The skills with a line in the chart, each with the number of its colour
+  /// ([dpsChartLines] of them). The colour stays with the skill when other
+  /// lines come and go. An operator without a skill has its line at 0.
+  final Map<int, int> lines;
 
   int skillLevelOf(int skill) =>
       skill < skillLevels.length ? skillLevels[skill] : 1;
@@ -235,7 +237,7 @@ class DpsLoadout {
     bool clearModule = false,
     int? moduleStage,
     bool? traitBonus,
-    Set<int>? hiddenSkills,
+    Map<int, int>? lines,
   }) =>
       DpsLoadout(
         id: id ?? this.id,
@@ -248,7 +250,7 @@ class DpsLoadout {
         moduleId: clearModule ? null : moduleId ?? this.moduleId,
         moduleStage: moduleStage ?? this.moduleStage,
         traitBonus: traitBonus ?? this.traitBonus,
-        hiddenSkills: hiddenSkills ?? this.hiddenSkills,
+        lines: lines ?? this.lines,
       );
 
   /// This loadout within what [detail] allows: its promotions, levels,
@@ -284,7 +286,7 @@ class DpsLoadout {
       moduleId: module?.uniEquipId,
       moduleStage: moduleStage.clamp(1, math.max(1, module?.maxStage ?? 1)),
       traitBonus: traitBonus,
-      hiddenSkills: hiddenSkills,
+      lines: lines,
     );
   }
 
@@ -313,9 +315,13 @@ class DpsLoadout {
       moduleId: module is String && module.isNotEmpty ? module : null,
       moduleStage: _int(json['stage'], 1, 1, 3),
       traitBonus: json['trait'] != false,
-      hiddenSkills: {
-        if (json['hidden'] case final List<Object?> hidden)
-          for (final index in hidden.take(8)) _int(index, 0, 0, 7),
+      lines: {
+        if (json['lines'] case final Map<Object?, Object?> lines)
+          for (final MapEntry(:key, :value) in lines.entries.take(8))
+            if ((int.tryParse('$key'), value)
+                case (final int skill, final int colour)
+                when skill >= 0 && colour >= 0 && colour < dpsChartLines)
+              skill: colour,
       },
     );
   }
@@ -330,9 +336,16 @@ class DpsLoadout {
         if (moduleId != null) 'module': moduleId,
         if (moduleId != null) 'stage': moduleStage,
         if (!traitBonus) 'trait': false,
-        if (hiddenSkills.isNotEmpty) 'hidden': hiddenSkills.toList()..sort(),
+        if (lines.isNotEmpty)
+          'lines': {
+            for (final MapEntry(:key, :value) in lines.entries) '$key': value,
+          },
       };
 }
+
+/// The most lines the chart draws: one for each colour that can be told from
+/// the others.
+const dpsChartLines = 8;
 
 /// The highest skill level at [elite]: 4 before Elite 1, 7 before Elite 2.
 int dpsSkillLevelCap(int elite) => switch (elite) {
@@ -362,10 +375,19 @@ class DpsPageState {
   factory DpsPageState.fromJson(Map<String, Object?>? json) {
     final loadouts = <DpsLoadout>[];
     if (json?['loadouts'] case final List<Object?> entries) {
+      final colours = <int>{};
       for (final entry in entries.take(maxLoadouts)) {
         if (DpsLoadout.fromJson(entry, id: loadouts.length + 1)
             case final loadout?) {
-          loadouts.add(loadout);
+          loadouts.add(
+            loadout.copyWith(
+              lines: {
+                // Two lines of one colour could not be told apart.
+                for (final MapEntry(:key, :value) in loadout.lines.entries)
+                  if (colours.add(value)) key: value,
+              },
+            ),
+          );
         }
       }
     }

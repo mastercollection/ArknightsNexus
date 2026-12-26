@@ -136,7 +136,7 @@ void main() {
             trust: 50,
             potential: 2,
             traitBonus: false,
-            hiddenSkills: {1},
+            lines: {1: 3},
           ),
           DpsLoadout.full(kroos, id: 2),
         ],
@@ -145,7 +145,7 @@ void main() {
       expect(back.enemy, state.enemy);
       expect(back.loadouts, hasLength(2));
       expect(back.toJson(), state.toJson());
-      expect(back.loadouts.first.hiddenSkills, {1});
+      expect(back.loadouts.first.lines, {1: 3});
       expect(back.loadouts.first.traitBonus, isFalse);
     });
 
