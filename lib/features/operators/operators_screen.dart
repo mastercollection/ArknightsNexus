@@ -214,21 +214,36 @@ class _OperatorsListPageState extends ConsumerState<OperatorsListPage> {
                 // A section root: no back button (Esc, the mouse back button
                 // and Android back climb through the shell).
                 const SizedBox(width: 4),
+                // The count sits at the end of the title's line, and under
+                // the title where the two do not fit side by side (English
+                // on a phone): the title is never the one cut short.
                 Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      i18n.t('operatorsList.topBar.title'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: compact ? RdText.mobileTitle : RdText.pageTitle,
-                    ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          i18n.t('operatorsList.topBar.title'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              compact ? RdText.mobileTitle : RdText.pageTitle,
+                        ),
+                      ),
+                      if (count.isNotEmpty)
+                        Text(
+                          count,
+                          key: const Key('operators-count'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: RdText.muted,
+                        ),
+                    ],
                   ),
                 ),
-                if (count.isNotEmpty) ...[
-                  const SizedBox(width: 6),
-                  Text(count, style: RdText.muted),
-                ],
                 const SizedBox(width: 6),
                 const OperatorsSortButton(filled: false),
                 RdIconButton(

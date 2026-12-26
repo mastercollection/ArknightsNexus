@@ -498,6 +498,7 @@ class OperatorFavoriteStar extends StatelessWidget {
     this.size = 32,
     this.iconSize = 18,
     this.backdrop = false,
+    this.cornerInset,
     super.key,
   });
 
@@ -514,6 +515,10 @@ class OperatorFavoriteStar extends StatelessWidget {
   /// A dark disc behind the star, for a star drawn over a portrait.
   final bool backdrop;
 
+  /// Draws the star this far from the top right corner of the tap target
+  /// instead of in its middle: a target larger than the corner it marks.
+  final EdgeInsets? cornerInset;
+
   @override
   Widget build(BuildContext context) {
     final icon = Icon(
@@ -521,6 +526,19 @@ class OperatorFavoriteStar extends StatelessWidget {
       size: iconSize,
       color: favorite ? RdColors.gold : RdColors.text3,
     );
+    final star = backdrop
+        ? Container(
+            width: iconSize + 4,
+            height: iconSize + 4,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: RdColors.surface2,
+              shape: BoxShape.circle,
+            ),
+            child: icon,
+          )
+        : icon;
+    final cornerInset = this.cornerInset;
     return Tooltip(
       message: label,
       waitDuration: const Duration(milliseconds: 600),
@@ -534,20 +552,12 @@ class OperatorFavoriteStar extends StatelessWidget {
           radius: size / 2,
           child: SizedBox.square(
             dimension: size,
-            child: Center(
-              child: backdrop
-                  ? Container(
-                      width: iconSize + 4,
-                      height: iconSize + 4,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: RdColors.surface2,
-                        shape: BoxShape.circle,
-                      ),
-                      child: icon,
-                    )
-                  : icon,
-            ),
+            child: cornerInset == null
+                ? Center(child: star)
+                : Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(padding: cornerInset, child: star),
+                  ),
           ),
         ),
       ),
@@ -716,6 +726,8 @@ class _UnreleasedStripState extends ConsumerState<UnreleasedStrip> {
               width: tileWidth,
               portrait: portrait,
               selected: operator.id == widget.selectedId,
+              // A finger needs a larger target than a pointer.
+              favoriteSize: compact ? 36 : 30,
               label: [
                 operator.name,
                 '★' * operator.rarity,
@@ -816,6 +828,7 @@ class _UnreleasedTile extends StatefulWidget {
     required this.onTap,
     this.favorite = false,
     this.favoriteLabel = '',
+    this.favoriteSize = 30,
     this.onToggleFavorite,
     super.key,
   });
@@ -827,6 +840,10 @@ class _UnreleasedTile extends StatefulWidget {
   final String label;
   final VoidCallback onTap;
   final bool favorite;
+
+  /// Side of the star's tap target; the star itself stays in the
+  /// portrait's corner.
+  final double favoriteSize;
   final String favoriteLabel;
   final VoidCallback? onToggleFavorite;
 
@@ -920,20 +937,24 @@ class _UnreleasedTileState extends State<_UnreleasedTile> {
     if (onToggleFavorite == null) {
       return tile;
     }
+    // The star's 18px disc sits in the portrait's top right corner (4px
+    // down, 2px in), across from the source badge. Its tap target starts at
+    // the tile's edge and reaches over the portrait.
+    final side = (widget.width - widget.portrait) / 2;
     return Stack(
       children: [
         tile,
-        // In the portrait's top corner, across from the source badge.
         Positioned(
           top: 0,
-          right: (widget.width - widget.portrait) / 2 - 2,
+          right: 0,
           child: OperatorFavoriteStar(
             key: ValueKey('operator-favorite-${operator.id}'),
             favorite: widget.favorite,
             label: widget.favoriteLabel,
-            size: 26,
+            size: widget.favoriteSize,
             iconSize: 14,
             backdrop: true,
+            cornerInset: EdgeInsets.only(top: 4, right: side + 2),
             onPressed: onToggleFavorite,
           ),
         ),
