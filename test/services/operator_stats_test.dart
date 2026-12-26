@@ -14,6 +14,7 @@ void main() {
   final greyy = operators['char_253_greyy']!;
   final hoshiguma = operators['char_136_hsguma']!;
   final nightingale = operators['char_179_cgbird']!;
+  final amiya = operators['char_002_amiya']!;
 
   group('operatorStatsAt', () {
     test('gives the first and the last level of a phase as the table has them',
@@ -204,6 +205,17 @@ void main() {
       );
     });
 
+    test("leaves out the modules of Amiya's other forms", () {
+      expect(
+        [for (final module in amiya.modules) module.uniEquipId],
+        containsAll(['uniequip_002_amiya2', 'uniequip_002_amiya3']),
+      );
+      expect(
+        [for (final module in operatorStatModules(amiya)) module.uniEquipId],
+        ['uniequip_002_amiya'],
+      );
+    });
+
     test('a module opens at its promotion and level', () {
       final module = operatorStatModules(greyy).single;
       expect(module.unlockLevel, 40);
@@ -248,6 +260,30 @@ void main() {
       expect(stats.module, const OperatorStatBonus(hp: 190, attack: 41));
     });
 
+    test("a module of Amiya's other forms adds nothing to the Caster", () {
+      OperatorEffectiveStats amiyaWith(String moduleId) =>
+          operatorEffectiveStats(
+            amiya,
+            elite: 2,
+            level: 80,
+            trust: 100,
+            potentialRank: 6,
+            moduleId: moduleId,
+            moduleStage: 3,
+          )!;
+
+      final own = amiyaWith('uniequip_002_amiya');
+      expect(own.attack, 612 + 70 + 30 + 50);
+      expect(own.hp, 1480 + 200 + 200 + 150);
+      // The Guard's module gives ATK and RES, the Medic's HP and ATK.
+      for (final other in ['uniequip_002_amiya2', 'uniequip_002_amiya3']) {
+        final stats = amiyaWith(other);
+        expect(stats.module, OperatorStatBonus.none, reason: other);
+        expect(stats.attack, 612 + 70 + 30, reason: other);
+        expect(stats.resistance, 20, reason: other);
+      }
+    });
+
     test('adds cost, redeploy time, block count and resistance', () {
       final caster = operatorEffectiveStats(
         greyy,
@@ -289,9 +325,9 @@ void main() {
   });
 }
 
-/// Exusiai, Greyy, Hoshiguma and Nightingale from the KR tables, cut down to
-/// what the stats read: level key frames, trust, potentials and module
-/// stages.
+/// Exusiai, Greyy, Hoshiguma, Nightingale and Amiya from the KR tables, cut
+/// down to what the stats read: level key frames, trust, potentials and module
+/// stages. Amiya's list holds the modules of her other forms, as the tables do.
 const _fixture = r'''
 [
  {
@@ -379,6 +415,29 @@ const _fixture = r'''
     {"uniEquipId":"uniequip_001_cgbird","uniEquipName":"나이팅게일의 배지","uniEquipIcon":"original","typeIcon":"original","unlockEvolvePhase":"PHASE_0","charId":"char_179_cgbird","unlockLevel":0,"isSpecialEquip":false,"battlePhases":[]},
     {"uniEquipId":"uniequip_002_cgbird","uniEquipName":"'갇혀버린 희망'","uniEquipIcon":"uniequip_002_cgbird","typeIcon":"rin-x","unlockEvolvePhase":"PHASE_2","charId":"char_179_cgbird","unlockLevel":60,"isSpecialEquip":false,"battlePhases":[{"equipLevel":1,"attributeBlackboard":[{"key":"atk","value":40.0},{"key":"magic_resistance","value":5.0}]},{"equipLevel":2,"attributeBlackboard":[{"key":"atk","value":55.0},{"key":"magic_resistance","value":5.0}]},{"equipLevel":3,"attributeBlackboard":[{"key":"atk","value":65.0},{"key":"magic_resistance","value":5.0}]}]},
     {"uniEquipId":"uniequip_003_cgbird","uniEquipName":"'밤의 노래'","uniEquipIcon":"uniequip_003_cgbird","typeIcon":"rin-y","unlockEvolvePhase":"PHASE_2","charId":"char_179_cgbird","unlockLevel":60,"isSpecialEquip":false,"battlePhases":[{"equipLevel":1,"attributeBlackboard":[{"key":"max_hp","value":160.0},{"key":"attack_speed","value":5.0}]},{"equipLevel":2,"attributeBlackboard":[{"key":"max_hp","value":195.0},{"key":"attack_speed","value":6.0}]},{"equipLevel":3,"attributeBlackboard":[{"key":"max_hp","value":220.0},{"key":"attack_speed","value":7.0}]}]}
+  ]
+ },
+ {
+  "id":"char_002_amiya","name":"아미야","codename":"Amiya","rarity":5,"profession":"Caster","branch":"코어 캐스터","thumbnailHue":199,"quote":"","archetypeDescription":"",
+  "eliteCaps":[50,70,80],
+  "trustBonus":{"maxHp":200,"atk":70},
+  "stats":[
+    {"level":1,"min":{"hp":699,"attack":276,"defense":48,"resistance":10,"redeployTime":70,"dpCost":18,"block":1,"attackInterval":1.6},"max":{"hp":958,"attack":390,"defense":81,"resistance":10,"redeployTime":70,"dpCost":18,"block":1,"attackInterval":1.6}},
+    {"level":2,"min":{"hp":958,"attack":390,"defense":81,"resistance":15,"redeployTime":70,"dpCost":20,"block":1,"attackInterval":1.6},"max":{"hp":1198,"attack":514,"defense":110,"resistance":15,"redeployTime":70,"dpCost":20,"block":1,"attackInterval":1.6}},
+    {"level":3,"min":{"hp":1198,"attack":514,"defense":110,"resistance":20,"redeployTime":70,"dpCost":20,"block":1,"attackInterval":1.6},"max":{"hp":1480,"attack":612,"defense":121,"resistance":20,"redeployTime":70,"dpCost":20,"block":1,"attackInterval":1.6}}
+  ],
+  "potentials":[
+    {"rank":2,"description":"최대 HP +200","modifiers":[{"attribute":"MAX_HP","value":200.0}]},
+    {"rank":3,"description":"배치 코스트 -1","modifiers":[{"attribute":"COST","value":-1.0}]},
+    {"rank":4,"description":"공격력 +30","modifiers":[{"attribute":"ATK","value":30.0}]},
+    {"rank":5,"description":"배치 코스트 -1","modifiers":[{"attribute":"COST","value":-1.0}]},
+    {"rank":6,"description":"재능 강화"}
+  ],
+  "modules":[
+    {"uniEquipId":"uniequip_001_amiya","uniEquipName":"아미야의 배지","uniEquipIcon":"uniequip_001_amiya","typeIcon":"original","unlockEvolvePhase":"PHASE_0","charId":"char_002_amiya","unlockLevel":0,"isSpecialEquip":false,"battlePhases":[]},
+    {"uniEquipId":"uniequip_002_amiya2","uniEquipName":"조율해야 할 분노","uniEquipIcon":"uniequip_002_amiya2","typeIcon":"aft-x","unlockEvolvePhase":"PHASE_2","charId":"char_002_amiya","unlockLevel":50,"isSpecialEquip":false,"battlePhases":[{"equipLevel":1,"attributeBlackboard":[{"key":"atk","value":26.0},{"key":"magic_resistance","value":3.0}]},{"equipLevel":2,"attributeBlackboard":[{"key":"atk","value":38.0},{"key":"magic_resistance","value":4.0}]},{"equipLevel":3,"attributeBlackboard":[{"key":"atk","value":45.0},{"key":"magic_resistance","value":4.0}]}]},
+    {"uniEquipId":"uniequip_002_amiya3","uniEquipName":"그을림 자국의 치마","uniEquipIcon":"uniequip_002_amiya3","typeIcon":"inc-x","unlockEvolvePhase":"PHASE_2","charId":"char_002_amiya","unlockLevel":50,"isSpecialEquip":false,"battlePhases":[{"equipLevel":1,"attributeBlackboard":[{"key":"max_hp","value":100.0},{"key":"atk","value":25.0}]},{"equipLevel":2,"attributeBlackboard":[{"key":"max_hp","value":130.0},{"key":"atk","value":35.0}]},{"equipLevel":3,"attributeBlackboard":[{"key":"max_hp","value":150.0},{"key":"atk","value":40.0}]}]},
+    {"uniEquipId":"uniequip_002_amiya","uniEquipName":"DWDB-221E","uniEquipIcon":"uniequip_002_amiya","typeIcon":"ccr-y","unlockEvolvePhase":"PHASE_2","charId":"char_002_amiya","unlockLevel":50,"isSpecialEquip":false,"battlePhases":[{"equipLevel":1,"attributeBlackboard":[{"key":"max_hp","value":100.0},{"key":"atk","value":30.0}]},{"equipLevel":2,"attributeBlackboard":[{"key":"max_hp","value":130.0},{"key":"atk","value":40.0}]},{"equipLevel":3,"attributeBlackboard":[{"key":"max_hp","value":150.0},{"key":"atk","value":50.0}]}]}
   ]
  }
 ]

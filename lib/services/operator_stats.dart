@@ -170,8 +170,18 @@ OperatorStatBonus operatorPotentialBonus(OperatorDetail detail, int rank) {
   return bonus;
 }
 
+/// Whether [module] belongs to the form of the operator [detail] describes.
+///
+/// The tables file the modules of all of Amiya's forms under the Caster's
+/// id, and the snapshot does not say which form each is for. The last part
+/// of the ids does: `uniequip_002_amiya2` is the Guard's, not
+/// `char_002_amiya`'s. Every other module ends like its operator's id.
+bool _isOfForm(OperatorDetail detail, OperatorModule module) =>
+    module.uniEquipId.split('_').last == detail.id.split('_').last;
+
 /// What stage [stage] of the module [moduleId] adds to [detail]'s stats;
-/// nothing when the operator has no such module or stage.
+/// nothing when the operator has no such module or stage, or when the module
+/// is another form's (Amiya).
 OperatorStatBonus operatorModuleBonus(
   OperatorDetail detail,
   String? moduleId,
@@ -181,7 +191,7 @@ OperatorStatBonus operatorModuleBonus(
     return OperatorStatBonus.none;
   }
   for (final module in detail.modules) {
-    if (module.uniEquipId != moduleId) {
+    if (module.uniEquipId != moduleId || !_isOfForm(detail, module)) {
       continue;
     }
     for (final phase in module.battlePhases) {
@@ -200,13 +210,14 @@ OperatorStatBonus operatorModuleBonus(
 
 /// The modules of [detail] that change its stats at some stage, in the
 /// game's order. The original module every operator starts with has no
-/// stages and is left out.
+/// stages and is left out, and so are the modules of another form (Amiya).
 List<OperatorModule> operatorStatModules(OperatorDetail detail) {
   return [
     for (final module in detail.modules)
-      if (module.battlePhases.any(
-        (phase) => phase.attributeBlackboard.isNotEmpty,
-      ))
+      if (_isOfForm(detail, module) &&
+          module.battlePhases.any(
+            (phase) => phase.attributeBlackboard.isNotEmpty,
+          ))
         module,
   ];
 }
