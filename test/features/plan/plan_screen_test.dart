@@ -264,7 +264,7 @@ void main() {
       final block = find.byKey(const Key('plan-exp-records'));
       expect(block, findsOneWidget);
       expect(
-        find.descendant(of: block, matching: find.text('100 EXP')),
+        find.descendant(of: block, matching: findPlanText('100 경험치')),
         findsOneWidget,
       );
       expect(find.text('부족 100'), findsOneWidget);

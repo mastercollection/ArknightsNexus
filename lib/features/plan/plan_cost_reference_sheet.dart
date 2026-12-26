@@ -189,7 +189,7 @@ class _RarityBlock extends StatelessWidget {
                       style: headerStyle,
                     ),
                   ),
-                  header('EXP'),
+                  header(i18n.t('rd.plan.exp')),
                   header(i18n.t('rd.plan.reference.levelLmd')),
                   header(i18n.t('rd.plan.reference.promotionLmd')),
                 ],

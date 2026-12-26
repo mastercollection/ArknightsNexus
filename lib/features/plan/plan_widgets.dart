@@ -1118,6 +1118,7 @@ class PlanExpRecordsBlock extends StatelessWidget {
   const PlanExpRecordsBlock({
     required this.records,
     required this.i18n,
+    required this.expLabel,
     required this.onOpenItem,
     this.inset = false,
     super.key,
@@ -1125,6 +1126,9 @@ class PlanExpRecordsBlock extends StatelessWidget {
 
   final PlanExpRecords records;
   final NexusI18n i18n;
+
+  /// The word after the three amounts, as the EXP card above names it.
+  final String expLabel;
   final ValueChanged<String> onOpenItem;
 
   /// Inset block inside the detail result card instead of its own card.
@@ -1176,12 +1180,14 @@ class PlanExpRecordsBlock extends StatelessWidget {
         _RecordLine(
           label: i18n.t('rd.plan.records.need'),
           value: formatPlanNumber(records.need),
+          unit: expLabel,
           note: equivalent(records.needInLargest),
         ),
         const SizedBox(height: 6),
         _RecordLine(
           label: i18n.t('rd.plan.records.owned'),
           value: formatPlanNumber(records.ownedExp),
+          unit: expLabel,
         ),
         const SizedBox(height: 6),
         if (records.shortage > 0)
@@ -1189,6 +1195,7 @@ class PlanExpRecordsBlock extends StatelessWidget {
             key: const Key('plan-exp-records-short'),
             label: i18n.t('rd.plan.records.short'),
             value: formatPlanNumber(records.shortage),
+            unit: expLabel,
             note: equivalent(records.shortageInLargest),
             danger: true,
           )
@@ -1252,11 +1259,12 @@ class PlanExpRecordsBlock extends StatelessWidget {
   }
 }
 
-/// `label ........ value EXP` with an optional note under the value.
+/// `label ........ value unit` with an optional note under the value.
 class _RecordLine extends StatelessWidget {
   const _RecordLine({
     required this.label,
     required this.value,
+    required this.unit,
     this.note,
     this.danger = false,
     super.key,
@@ -1264,6 +1272,7 @@ class _RecordLine extends StatelessWidget {
 
   final String label;
   final String value;
+  final String unit;
   final String? note;
   final bool danger;
 
@@ -1287,10 +1296,20 @@ class _RecordLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '$value EXP',
+              // The unit is a word of the language, so it keeps the text
+              // font; only the number is monospace.
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: value,
+                      style: RdText.mono(fontSize: 13, color: color),
+                    ),
+                    TextSpan(text: ' $unit'),
+                  ],
+                ),
                 textAlign: TextAlign.end,
-                style: RdText.mono(fontSize: 13, color: color),
+                style: TextStyle(fontSize: 12, color: color),
               ),
               if (note != null)
                 Text(

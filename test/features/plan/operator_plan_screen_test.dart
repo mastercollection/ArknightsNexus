@@ -152,11 +152,11 @@ void main() {
       final block = find.byKey(const Key('plan-exp-records'));
       expect(block, findsOneWidget);
       Finder inBlock(String text) =>
-          find.descendant(of: block, matching: find.text(text));
+          find.descendant(of: block, matching: findPlanText(text));
       expect(inBlock('작전기록 환산'), findsOneWidget);
-      expect(inBlock('300 EXP'), findsOneWidget);
-      expect(inBlock('200 EXP'), findsOneWidget);
-      expect(inBlock('100 EXP'), findsOneWidget);
+      expect(inBlock('300 경험치'), findsOneWidget);
+      expect(inBlock('200 경험치'), findsOneWidget);
+      expect(inBlock('100 경험치'), findsOneWidget);
       // Need and shortage in the largest record of the data.
       expect(inBlock('Strategic Battle Record 1개 분량'), findsNWidgets(2));
       expect(inBlock('보유 1'), findsOneWidget);
@@ -251,10 +251,12 @@ void main() {
           userDataRepository.data.operatorPlans.single.target.skillLevels;
       // Stored as before: 7 + the mastery rank for the skill.
       expect(stored().first, 10);
-      expect(find.bySemanticsLabel('특화 3'), findsWidgets);
+      expect(find.bySemanticsLabel('마스터리 3'), findsWidgets);
       expect(find.byKey(const Key('plan-skill-hint')), findsOneWidget);
       expect(
-        find.text('특화한 스킬이 있으면 스킬 레벨은 7로 고정됩니다. 낮추려면 먼저 특화를 해제하세요.'),
+        find.text(
+          '마스터리를 올린 스킬이 있으면 스킬 레벨은 7로 고정됩니다. 낮추려면 먼저 마스터리를 해제하세요.',
+        ),
         findsOneWidget,
       );
       // Skill Book x7 for levels 2 and 3 (the fixture prices no others) and
@@ -338,7 +340,7 @@ void main() {
 
       expect(find.byKey(const Key('plan-target-skill-level')), findsOneWidget);
       expect(find.byKey(const Key('plan-target-mastery-0')), findsNothing);
-      expect(find.text('이 오퍼레이터의 스킬은 특화할 수 없습니다.'), findsOneWidget);
+      expect(find.text('이 오퍼레이터의 스킬은 마스터리를 올릴 수 없습니다.'), findsOneWidget);
     });
 
     testWidgets('the cost table lists EXP and LMD per phase from the data', (
@@ -361,7 +363,9 @@ void main() {
       expect(inSheet('Lv.1 → 90'), findsOneWidget);
       expect(inSheet('600'), findsOneWidget);
       expect(inSheet('60'), findsOneWidget);
-      expect(inSheet('합계 EXP 600 · 용문폐 60'), findsOneWidget);
+      // The column and the total name EXP as the cards of the page do.
+      expect(inSheet('경험치'), findsOneWidget);
+      expect(inSheet('합계 경험치 600 · 용문폐 60'), findsOneWidget);
 
       await tester.tap(find.byTooltip('닫기'));
       await tester.pumpAndSettle();
@@ -641,7 +645,7 @@ void main() {
         expect(find.text('1,934,796'), findsOneWidget);
         expect(find.text('부족 900,800'), findsOneWidget);
         expect(find.text('부족 934,796'), findsOneWidget);
-        expect(find.text('900,800 EXP'), findsOneWidget);
+        expect(findPlanText('900,800 경험치'), findsOneWidget);
         expect(find.text('고급작전기록 451개 분량'), findsOneWidget);
         // 450 x 2,000 and 2 x 400.
         Finder inRecords(String text) => find.descendant(
@@ -690,7 +694,7 @@ void main() {
         expect([for (final r in references) r.rarity], [6, 4, 3, 2, 1]);
         expect(find.text('24,400'), findsOneWidget);
         expect(find.text('750,000'), findsOneWidget);
-        expect(find.text('합계 EXP 1,111,400 · 용문폐 1,334,796'), findsOneWidget);
+        expect(find.text('합계 경험치 1,111,400 · 용문폐 1,334,796'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.byKey(const Key('plan-cost-reference-1')),
           200,
@@ -699,7 +703,7 @@ void main() {
             matching: find.byType(Scrollable),
           ),
         );
-        expect(find.text('합계 EXP 9,800 · 용문폐 6,043'), findsNWidgets(2));
+        expect(find.text('합계 경험치 9,800 · 용문폐 6,043'), findsNWidgets(2));
         expect(tester.takeException(), isNull);
       });
     }

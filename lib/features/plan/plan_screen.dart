@@ -841,8 +841,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final lmdItemId = totals.lmdId;
     final lmdShortage = totals.lmdShortage;
     final expShortage = totals.expRecords.shortage;
-    final expLabel = i18n.t('planPage.summary.expLabel');
-    final lmdLabel = i18n.t('planPage.summary.lmdLabel');
+    final expLabel = i18n.t('rd.plan.exp');
+    final lmdLabel = i18n.t('rd.plan.lmd');
     final gap = compact ? 10.0 : 14.0;
 
     final countCard = _CountCard(
@@ -920,6 +920,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         ? PlanExpRecordsBlock(
             records: totals.expRecords,
             i18n: i18n,
+            expLabel: expLabel,
             onOpenItem: (itemId) => context.push('/items/$itemId'),
           )
         : null;

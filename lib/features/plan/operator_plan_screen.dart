@@ -1053,8 +1053,8 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     final lmdItemId = totals.lmdId;
     final lmdShortage = totals.lmdShortage;
     final expShortage = totals.expRecords.shortage;
-    final expLabel = i18n.t('planPage.summary.expLabel');
-    final lmdLabel = i18n.t('planPage.summary.lmdLabel');
+    final expLabel = i18n.t('rd.plan.exp');
+    final lmdLabel = i18n.t('rd.plan.lmd');
     final issues = planIssueMessages(i18n, breakdown.issues);
 
     final result = RdCard.tile(
@@ -1118,6 +1118,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                 inset: true,
                 records: totals.expRecords,
                 i18n: i18n,
+                expLabel: expLabel,
                 onOpenItem: (itemId) => context.push('/items/$itemId'),
               ),
             ],
