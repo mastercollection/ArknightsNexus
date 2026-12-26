@@ -1,0 +1,1178 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/providers.dart';
+import '../../core/errors/app_failure.dart';
+import '../../data_sources/image_source.dart';
+import '../../domain/region_reference.dart';
+import '../../domain/stage.dart';
+import '../../i18n/nexus_i18n.dart';
+import '../../services/operator_service.dart';
+import '../../services/sim/sim_board.dart';
+import '../../services/sim/sim_loadout.dart';
+import '../../services/sim/sim_range.dart';
+import '../../services/sim/sim_squad.dart';
+import '../../ui/redesign/rd_widgets.dart';
+import '../../widgets/resolved_image_provider.dart';
+import '../shared/app_prefs.dart';
+import '../shared/operator_picker.dart';
+import '../shared/region_snapshot_providers.dart';
+import '../stages/stage_enemy_view.dart';
+import '../stages/stage_legend.dart';
+import '../stages/stage_map_geometry.dart';
+import '../stages/stage_player.dart';
+import '../stages/stages_screen.dart';
+import 'sim_controller.dart';
+import 'sim_help.dart';
+import 'sim_overlay.dart';
+import 'sim_tool.dart';
+import 'sim_tray.dart';
+import 'sim_unit_panel.dart';
+
+/// The simulator on one stage's map.
+class SimBoardScreen extends ConsumerStatefulWidget {
+  const SimBoardScreen({required this.stageId, super.key});
+
+  static const routeName = 'sim-stage';
+
+  final String stageId;
+
+  @override
+  ConsumerState<SimBoardScreen> createState() => _SimBoardScreenState();
+}
+
+class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
+  // Read at once: `ref` is gone when the page is disposed.
+  late final SimController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = ref.read(simControllerProvider.notifier);
+  }
+
+  @override
+  void dispose() {
+    _controller.flush();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i18n = ref.watch(i18nProvider);
+    final stageId = widget.stageId;
+    final region = ref.watch(regionProvider);
+    final stages = ref.watch(simStagesProvider);
+    final stage = stages.valueOrNull
+        ?.where((stage) => stage.stageId == stageId)
+        .firstOrNull;
+    final key = simBoardKey(region.value, stageId);
+    final placed =
+        ref.watch(simControllerProvider.select((s) => s.boards[key]));
+    final squadRead = ref.watch(simControllerProvider.select((s) => s.loaded));
+
+    var hasMap = false;
+    final Widget body;
+    // An error can still hold the value of the region shown before.
+    if (stages.hasError && !stages.isLoading) {
+      body = RdStatePanel(
+        kind: RdStateKind.error,
+        layout: RdStateLayout.left,
+        title: i18n.t('stages.loadFailed'),
+        message: '${stages.error}',
+        action: RdButton(
+          label: i18n.t('stages.retry'),
+          onPressed: () => ref.invalidate(simStagesProvider),
+        ),
+      );
+    } else if (!stages.hasValue || !squadRead) {
+      body = RdToolLoading(i18n: i18n);
+    } else if (stage == null) {
+      body = RdStatePanel(
+        kind: RdStateKind.empty,
+        layout: RdStateLayout.left,
+        title: i18n.t('stages.empty'),
+        action: RdButton(
+          label: i18n.t('sim.pick'),
+          variant: RdButtonVariant.primary,
+          onPressed: () => context.go(simTool.path),
+        ),
+      );
+    } else if (stage.levelId == null) {
+      body = RdNotice(text: i18n.t('stages.storyOnly'));
+    } else {
+      final battle = ref.watch(simStageProvider(stageId));
+      if (battle.hasError && !battle.isLoading) {
+        body = battle.error is MissingLevelFailure
+            ? RdNotice(text: i18n.t('stages.noLevel'))
+            : RdStatePanel(
+                kind: RdStateKind.error,
+                layout: RdStateLayout.left,
+                title: i18n.t('stages.levelFailed'),
+                message: '${battle.error}',
+                action: RdButton(
+                  label: i18n.t('stages.retry'),
+                  onPressed: () => ref.invalidate(simStageProvider(stageId)),
+                ),
+              );
+      } else if (battle.valueOrNull case final battle?) {
+        hasMap = true;
+        body = _SimTable(
+          key: ValueKey(key),
+          boardKey: key,
+          stage: stage,
+          battle: battle,
+        );
+      } else {
+        body = RdToolLoading(i18n: i18n);
+      }
+    }
+
+    return RdToolPage(
+      title: stage == null
+          ? i18n.t('sim.tool.title')
+          : '${stage.code} ${stage.name}',
+      subtitle: stage?.zoneName,
+      backTooltip: i18n.t('kit.back'),
+      backFallback: simTool.path,
+      actions: [
+        if (hasMap)
+          RdIconButton(
+            key: const Key('sim-clear'),
+            icon: Icons.layers_clear_outlined,
+            tooltip: i18n.t('sim.clear'),
+            onPressed: placed == null || placed.isEmpty
+                ? null
+                : () => _controller.setBoard(key, const []),
+          ),
+        if (stage != null)
+          RdIconButton(
+            key: const Key('sim-open-stage'),
+            icon: Icons.info_outline,
+            tooltip: i18n.t('sim.openStage'),
+            onPressed: () =>
+                unawaited(context.push(StagesScreen.detailPath(stageId))),
+          ),
+        SimHelpButton(i18n: i18n),
+      ],
+      scrollable: false,
+      child: hasMap ? body : ListView(children: [body]),
+    );
+  }
+}
+
+/// What the player shows of an enemy's immunities, as on the stage page.
+final _immunityProvider =
+    FutureProvider.autoDispose<StageImmunityInfo>((ref) async {
+  final region = ref.watch(regionProvider);
+  ref.watch(dataRevisionProvider);
+  final includeUnreleased = ref.watch(includeUnreleasedProvider);
+  final operators = await ref
+      .watch(operatorServiceProvider)
+      .listOperators(OperatorQuery(region: region));
+  final termNames = await ref.watch(stageServiceProvider).termNames(region);
+  return StageImmunityInfo.build(termNames, [
+    for (final operator in operators)
+      if (includeUnreleased || !operator.isUnreleased) operator,
+  ]);
+});
+
+/// The map with the squad: beside each other where there is room, else the
+/// squad in a dock under the map.
+class _SimTable extends ConsumerStatefulWidget {
+  const _SimTable({
+    required this.boardKey,
+    required this.stage,
+    required this.battle,
+    super.key,
+  });
+
+  final String boardKey;
+  final StageSummary stage;
+  final SimStage battle;
+
+  @override
+  ConsumerState<_SimTable> createState() => _SimTableState();
+}
+
+class _SimTableState extends ConsumerState<_SimTable> {
+  /// From this width of the page's body on, the squad stands beside the map.
+  static const _twoColumns = 900.0;
+  static const _panelWidth = 420.0;
+
+  /// Below this height (a phone on its side) a dock would leave no room for
+  /// the map: the columns then begin at [_shortColumns] already, and a
+  /// window too narrow for them scrolls as a whole.
+  static const _dockHeight = 460.0;
+  static const _shortColumns = 600.0;
+
+  /// From this height on, the squad stays in place above the scrolling
+  /// details of a member.
+  static const _pinnedTray = 640.0;
+
+  /// The least side of a tile a finger finds; a wider map scrolls sideways.
+  static const _minCell = 24.0;
+
+  final _mapKey = GlobalKey();
+  final _mapScroll = ScrollController();
+  final _mapScrollKey = GlobalKey();
+
+  /// The member the next tap on the map places.
+  String? _inHand;
+
+  /// The member on the map whose range shows.
+  String? _selected;
+
+  /// True after a unit was put down: the next tap says where it looks.
+  bool _facing = false;
+  bool _allRanges = false;
+  final _view = ValueNotifier(SimRangeView.attack);
+
+  /// The tile under a dragged unit or the mouse.
+  GridPosition? _pointer;
+  SimRefusal? _refusal;
+
+  final _portraits = <String, ui.Image>{};
+  final _requested = <String>{};
+
+  SimBoard get _board => widget.battle.board;
+  SimController get _controller => ref.read(simControllerProvider.notifier);
+  Map<String, SimUnit> get _units => ref.read(simUnitsProvider);
+
+  List<SimPlacement> get _placed => _board.standing(
+        ref.read(simControllerProvider).boards[widget.boardKey] ?? const [],
+        _units,
+      );
+
+  SimPlacement? _placementOf(String? id, List<SimPlacement> placed) =>
+      placed.where((p) => p.operatorId == id).firstOrNull;
+
+  @override
+  void initState() {
+    super.initState();
+    _view.addListener(_rebuild);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _controller.openedStage(widget.stage.stageId);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _view.dispose();
+    _mapScroll.dispose();
+    for (final image in _portraits.values) {
+      image.dispose();
+    }
+    super.dispose();
+  }
+
+  void _rebuild() => setState(() {});
+
+  // --- Portraits on the map -------------------------------------------------
+
+  /// Decodes the portrait of [id] for the map, once; without one the map
+  /// shows the initial.
+  Future<void> _loadPortrait(String id) async {
+    if (!_requested.add(id)) {
+      return;
+    }
+    try {
+      final resolved = await ref
+          .read(imageCacheServiceProvider)
+          .resolve(ImageRequest(kind: CachedImageKind.portrait, id: id));
+      final provider = resolvedImageProvider(resolved);
+      if (provider == null || !mounted) {
+        return;
+      }
+      final stream = provider.resolve(createLocalImageConfiguration(context));
+      late final ImageStreamListener listener;
+      listener = ImageStreamListener(
+        (info, _) {
+          stream.removeListener(listener);
+          if (!mounted) {
+            info.dispose();
+            return;
+          }
+          setState(() {
+            _portraits[id]?.dispose();
+            _portraits[id] = info.image.clone();
+          });
+          info.dispose();
+        },
+        onError: (_, __) => stream.removeListener(listener),
+      );
+      stream.addListener(listener);
+    } catch (error, stackTrace) {
+      ref
+          .read(appLoggerProvider)
+          .warning('simulator portrait failed', error, stackTrace);
+    }
+  }
+
+  // --- Placing --------------------------------------------------------------
+
+  void _tapMember(String id) {
+    final unit = _units[id];
+    if (unit == null) {
+      setState(() {
+        _inHand = null;
+        _facing = false;
+        _refusal = null;
+        _selected = _selected == id ? null : id;
+      });
+      return;
+    }
+    if (_inHand == id) {
+      _letGo();
+      return;
+    }
+    if (_placementOf(id, _placed) != null) {
+      setState(() {
+        _inHand = null;
+        _facing = false;
+        _refusal = null;
+        _selected = _selected == id ? null : id;
+      });
+      return;
+    }
+    _take(id);
+  }
+
+  void _take(String id) {
+    setState(() {
+      _inHand = id;
+      _selected = null;
+      _facing = false;
+      _pointer = null;
+      _refusal = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showMap());
+  }
+
+  /// Scrolls the map into sight for the unit in hand: a stage with many
+  /// routes has rows of their chips above it.
+  void _showMap() {
+    final map = _mapKey.currentContext?.findRenderObject();
+    final view = _mapScrollKey.currentContext?.findRenderObject();
+    if (!mounted ||
+        map is! RenderBox ||
+        view is! RenderBox ||
+        !_mapScroll.hasClients) {
+      return;
+    }
+    final top = map.localToGlobal(Offset.zero, ancestor: view).dy;
+    if (top >= 0 && top + map.size.height <= view.size.height) {
+      return;
+    }
+    final position = _mapScroll.position;
+    final target =
+        (position.pixels + top - 8).clamp(0.0, position.maxScrollExtent);
+    if (target != position.pixels) {
+      unawaited(
+        _mapScroll.animateTo(
+          target.toDouble(),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        ),
+      );
+    }
+  }
+
+  void _letGo() {
+    setState(() {
+      _inHand = null;
+      _selected = null;
+      _facing = false;
+      _pointer = null;
+      _refusal = null;
+    });
+  }
+
+  void _tapTile(GridPosition tile) {
+    final placed = _placed;
+    if (_inHand case final id?) {
+      _put(id, tile);
+      return;
+    }
+    final selected = _placementOf(_selected, placed);
+    if (_facing && selected != null) {
+      final facing = SimFacing.towards(selected.tile, tile);
+      if (facing != null) {
+        _turn(selected.operatorId, facing);
+      }
+      setState(() {
+        _facing = false;
+        _pointer = null;
+      });
+      return;
+    }
+    final there = placed.where((p) => p.tile == tile).firstOrNull;
+    setState(() {
+      _selected = there?.operatorId;
+      _refusal = null;
+    });
+  }
+
+  /// Puts [id] on [tile] if it may stand there; [dropped] units go back to
+  /// the tray if not, tapped ones stay in hand.
+  void _put(String id, GridPosition tile, {bool dropped = false}) {
+    final units = _units;
+    final unit = units[id];
+    if (unit == null) {
+      return;
+    }
+    final placed = _placed;
+    final refusal = _board.refusal(unit, tile, placed: placed, units: units);
+    if (refusal != null) {
+      setState(() {
+        _refusal = refusal;
+        _pointer = null;
+        if (dropped) {
+          _inHand = null;
+          _selected = _placementOf(id, placed) == null ? null : id;
+        }
+      });
+      return;
+    }
+    final facing = _placementOf(id, placed)?.facing ?? SimFacing.right;
+    _controller.setBoard(widget.boardKey, [
+      for (final other in placed)
+        if (other.operatorId != id) other,
+      SimPlacement(operatorId: id, tile: tile, facing: facing),
+    ]);
+    setState(() {
+      _inHand = null;
+      _selected = id;
+      _facing = true;
+      _pointer = null;
+      _refusal = null;
+    });
+  }
+
+  void _turn(String id, SimFacing facing) {
+    _controller.setBoard(widget.boardKey, [
+      for (final placement in _placed)
+        placement.operatorId == id
+            ? SimPlacement(
+                operatorId: id,
+                tile: placement.tile,
+                facing: facing,
+              )
+            : placement,
+    ]);
+  }
+
+  void _remove(String id) {
+    _controller.setBoard(widget.boardKey, [
+      for (final placement in _placed)
+        if (placement.operatorId != id) placement,
+    ]);
+    _letGo();
+  }
+
+  void _dismiss(String id) {
+    _controller.dismiss(id);
+    _letGo();
+  }
+
+  GridPosition? _tileAt(Offset global) {
+    final box = _mapKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return null;
+    }
+    return StageMapGeometry.fit(widget.battle.detail.map, box.size)
+        .tileAt(box.globalToLocal(global));
+  }
+
+  void _point(Offset? global) {
+    if (_inHand == null && !_facing) {
+      return;
+    }
+    final tile = global == null ? null : _tileAt(global);
+    if (tile != _pointer) {
+      setState(() => _pointer = tile);
+    }
+  }
+
+  // --- The squad ------------------------------------------------------------
+
+  Future<void> _editSquad() async {
+    final i18n = ref.read(i18nProvider);
+    final squad = ref.read(simControllerProvider).squad;
+    final picked = await showOperatorMultiPicker(
+      context,
+      title: i18n.t('sim.squad.pick'),
+      selected: [for (final member in squad.members) member.operatorId],
+      max: SimSquad.size,
+      where: (operator) => operator.id != squad.support?.operatorId,
+    );
+    if (picked != null && mounted) {
+      _controller.setMembers(picked);
+      _letGo();
+    }
+  }
+
+  Future<void> _pickSupport() async {
+    final i18n = ref.read(i18nProvider);
+    final squad = ref.read(simControllerProvider).squad;
+    final picked = await showOperatorPicker(
+      context,
+      title: i18n.t('sim.support.pick'),
+      disabled: {for (final member in squad.all) member.operatorId},
+    );
+    if (picked != null && mounted) {
+      _controller.setSupport(picked);
+      _letGo();
+    }
+  }
+
+  /// The training of a member, on phones.
+  void _openDetails(NexusI18n i18n, String id) {
+    unawaited(
+      showRdSheet<void>(
+        context: context,
+        builder: (_) => RdSheetFrame(
+          title: _units[id]?.operator.name ?? id,
+          closeLabel: i18n.t('sim.close'),
+          child: ValueListenableBuilder(
+            valueListenable: _view,
+            builder: (_, view, __) => SimUnitDetails(
+              operatorId: id,
+              view: view,
+              onView: (view) => _view.value = view,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // --- Layout ---------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final i18n = ref.watch(i18nProvider);
+    final squad = ref.watch(simControllerProvider.select((s) => s.squad));
+    final units = ref.watch(simUnitsProvider);
+    ref.watch(simControllerProvider.select((s) => s.boards[widget.boardKey]));
+    final placed = _placed;
+    for (final id in units.keys) {
+      unawaited(_loadPortrait(id));
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final short = constraints.maxHeight < _dockHeight;
+        final wide =
+            constraints.maxWidth >= (short ? _shortColumns : _twoColumns);
+        final panelWidth =
+            math.min(_panelWidth, (constraints.maxWidth - 24) * 0.5);
+        final mapWidth = wide
+            ? constraints.maxWidth - panelWidth - 24
+            : constraints.maxWidth;
+        final map = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _MapKey(i18n: i18n),
+            const SizedBox(height: 10),
+            _map(i18n, units, placed, mapWidth),
+          ],
+        );
+        if (wide) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: mapWidth,
+                child: _scrollingMap(map, bottom: 32),
+              ),
+              const SizedBox(width: 24),
+              SizedBox(
+                width: panelWidth,
+                child: _sidePanel(
+                  i18n,
+                  squad,
+                  units,
+                  placed,
+                  pinTray: constraints.maxHeight >= _pinnedTray,
+                ),
+              ),
+            ],
+          );
+        }
+        final dock = _dock(i18n, squad, units, placed);
+        if (short) {
+          return _scrollingMap(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [map, const SizedBox(height: 16), dock],
+            ),
+            bottom: 16,
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _scrollingMap(map, bottom: 16),
+            ),
+            dock,
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _scrollingMap(Widget map, {required double bottom}) =>
+      SingleChildScrollView(
+        key: _mapScrollKey,
+        controller: _mapScroll,
+        padding: EdgeInsets.only(bottom: bottom),
+        child: map,
+      );
+
+  Widget _map(
+    NexusI18n i18n,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed,
+    double width,
+  ) {
+    final detail = widget.battle.detail;
+    final reference = ref.watch(regionReferenceProvider).valueOrNull ??
+        const RegionReference();
+    final immunity =
+        ref.watch(_immunityProvider).valueOrNull ?? const StageImmunityInfo();
+    final player = MouseRegion(
+      onHover: (event) => _point(event.position),
+      onExit: (_) => _point(null),
+      child: StagePlayer(
+        detail: detail,
+        code: widget.stage.code,
+        i18n: i18n,
+        immunity: immunity,
+        legend: stageLegend(detail, reference),
+        overlays: [_overlay(units, placed)],
+        tileTapsOnly: _inHand != null || _facing,
+        onTileTap: _tapTile,
+        mapKey: _mapKey,
+      ),
+    );
+    final least = detail.map.width * _minCell + 4;
+    return DragTarget<String>(
+      onMove: (details) => _point(details.offset),
+      onLeave: (_) => _point(null),
+      onAcceptWithDetails: (details) {
+        final tile = _tileAt(details.offset);
+        if (tile == null) {
+          _letGo();
+        } else {
+          _put(details.data, tile, dropped: true);
+        }
+      },
+      builder: (context, _, __) => least > width
+          ? SingleChildScrollView(
+              key: const Key('sim-map-scroll'),
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: least, child: player),
+            )
+          : player,
+    );
+  }
+
+  SimOverlay _overlay(Map<String, SimUnit> units, List<SimPlacement> placed) {
+    final map = widget.battle.detail.map;
+    final hand = units[_inHand];
+    final pointer = _pointer;
+    // At the limit no tile is open to a member that would need a slot.
+    final open = hand == null ||
+            (_placementOf(hand.id, placed) == null &&
+                !_board.hasRoom(hand, placed: placed, units: units))
+        ? const <GridPosition>{}
+        : _board.openTiles(hand, placed);
+
+    // What stands on the map now, with the unit under the pointer as if it
+    // stood there and the one being turned as if it looked there.
+    final shown = <SimPlacement>[];
+    SimPlacement? ghost;
+    for (final placement in placed) {
+      if (placement.operatorId == _inHand) {
+        // In hand to be moved: shown where it stands until it hovers.
+        if (pointer == null || !open.contains(pointer)) {
+          shown.add(placement);
+        }
+        continue;
+      }
+      final turned =
+          _facing && placement.operatorId == _selected && pointer != null
+              ? SimFacing.towards(placement.tile, pointer)
+              : null;
+      shown.add(
+        turned == null
+            ? placement
+            : SimPlacement(
+                operatorId: placement.operatorId,
+                tile: placement.tile,
+                facing: turned,
+              ),
+      );
+    }
+    if (hand != null && pointer != null && open.contains(pointer)) {
+      ghost = SimPlacement(
+        operatorId: hand.id,
+        tile: pointer,
+        facing: _placementOf(hand.id, placed)?.facing ?? SimFacing.right,
+      );
+    }
+
+    final active = ghost?.operatorId ?? _inHand ?? _selected;
+    final range = <GridPosition>{
+      for (final placement in [...shown, if (ghost != null) ghost])
+        if (placement.operatorId == active || _allRanges)
+          ...units[placement.operatorId]!
+              .ranges
+              .of(_view.value)
+              .tilesOn(map, placement.tile, placement.facing),
+    };
+    final cover = _board.coverage(range);
+    SimMapUnit unit(SimPlacement placement, {bool ghost = false}) => SimMapUnit(
+          operatorId: placement.operatorId,
+          name: units[placement.operatorId]!.operator.name,
+          tile: placement.tile,
+          facing: placement.facing,
+          portrait: _portraits[placement.operatorId],
+          selected: placement.operatorId == active,
+          ghost: ghost,
+        );
+    return SimOverlay(
+      range: range,
+      covered: cover.ground.union(cover.air),
+      open: open,
+      taken: hand == null ? const {} : _board.blockedTiles(hand),
+      refused: hand != null && pointer != null && !open.contains(pointer)
+          ? pointer
+          : null,
+      units: [
+        for (final placement in shown) unit(placement),
+        if (ghost != null) unit(ghost, ghost: true),
+      ],
+      facingFrom: _facing ? _placementOf(_selected, placed)?.tile : null,
+    );
+  }
+
+  Widget _squadBar(
+    NexusI18n i18n,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed,
+  ) {
+    final limit = _board.limit;
+    return Row(
+      children: [
+        Expanded(
+          child: limit == null
+              ? const SizedBox.shrink()
+              : Text(
+                  i18n.t('sim.limit', {
+                    'count': _board.deployed(placed, units),
+                    'limit': limit,
+                  }),
+                  key: const Key('sim-limit'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: RdText.sectionTitle,
+                ),
+        ),
+        const SizedBox(width: 8),
+        RdChip(
+          key: const Key('sim-all-ranges'),
+          label: i18n.t('sim.allRanges'),
+          selected: _allRanges,
+          onPressed: () => setState(() => _allRanges = !_allRanges),
+        ),
+        const SizedBox(width: 8),
+        RdButton(
+          key: const Key('sim-edit-squad'),
+          label: i18n.t('sim.squad.edit'),
+          icon: Icons.group_add_outlined,
+          height: 36,
+          variant: RdButtonVariant.tonal,
+          onPressed: () => unawaited(_editSquad()),
+        ),
+      ],
+    );
+  }
+
+  Widget _tray(
+    NexusI18n i18n,
+    SimSquad squad,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed, {
+    required bool inRow,
+  }) {
+    return SimTray(
+      i18n: i18n,
+      squad: squad,
+      units: units,
+      placed: {for (final placement in placed) placement.operatorId},
+      active: _inHand ?? _selected,
+      inRow: inRow,
+      onTap: _tapMember,
+      onEdit: () => unawaited(_editSquad()),
+      onSupport: () => unawaited(_pickSupport()),
+      onDragStarted: _take,
+      onDragCanceled: _letGo,
+    );
+  }
+
+  /// What to do next, why a tile was refused, or what the selected unit
+  /// covers.
+  Widget _status(
+    NexusI18n i18n,
+    SimSquad squad,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed,
+  ) {
+    final refusal = _refusal;
+    final hand = units[_inHand];
+    final selected = _placementOf(_selected, placed);
+    final String text;
+    var warn = false;
+    if (refusal != null) {
+      text = i18n.t('sim.refused.${refusal.name}');
+      warn = true;
+    } else if (hand != null) {
+      warn = _placementOf(hand.id, placed) == null &&
+          !_board.hasRoom(hand, placed: placed, units: units);
+      text = i18n.t(warn ? 'sim.refused.limit' : 'sim.hint.place');
+    } else if (_selected != null && units[_selected] == null) {
+      text = i18n.t('sim.member.unknown');
+      warn = true;
+    } else if (selected != null) {
+      text = _facing
+          ? i18n.t('sim.hint.face')
+          : _coverage(i18n, units[selected.operatorId]!, selected);
+    } else {
+      text = i18n.t(squad.all.isEmpty ? 'sim.hint.empty' : 'sim.hint.idle');
+    }
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        text,
+        key: const Key('sim-status'),
+        style: RdText.muted.copyWith(
+          height: 1.35,
+          color: warn ? RdColors.warningText : RdColors.text2,
+        ),
+      ),
+    );
+  }
+
+  String _coverage(NexusI18n i18n, SimUnit unit, SimPlacement placement) {
+    final detail = widget.battle.detail;
+    final tiles = unit.ranges
+        .of(_view.value)
+        .tilesOn(detail.map, placement.tile, placement.facing);
+    final cover = _board.coverage(tiles);
+    if (cover.ground.isEmpty && cover.air.isEmpty) {
+      return i18n.t('sim.cover.none');
+    }
+    return [
+      if (cover.ground.isNotEmpty)
+        i18n.t('sim.cover.ground', {'count': cover.ground.length}),
+      if (cover.air.isNotEmpty)
+        i18n.t('sim.cover.air', {'count': cover.air.length}),
+      i18n.t('sim.cover.lanes', {
+        'count': _board.lanesThrough(tiles).length,
+        'total': detail.lanes.length,
+      }),
+    ].join(' · ');
+  }
+
+  /// What can be done with the member in hand or selected.
+  List<Widget> _actions(
+    NexusI18n i18n,
+    String id,
+    SimPlacement? placement, {
+    required bool details,
+  }) {
+    Widget button(
+      String name,
+      IconData icon,
+      String label,
+      VoidCallback? onPressed, {
+      bool active = false,
+    }) =>
+        RdIconButton(
+          key: ValueKey('sim-$name'),
+          icon: icon,
+          tooltip: i18n.t(label),
+          size: 40,
+          iconSize: 19,
+          active: active,
+          onPressed: onPressed,
+        );
+    return [
+      if (placement != null) ...[
+        button(
+          'move',
+          Icons.open_with,
+          'sim.move',
+          () => _inHand == id ? _letGo() : _take(id),
+          active: _inHand == id,
+        ),
+        button(
+          'remove',
+          Icons.delete_outline,
+          'sim.remove',
+          () => _remove(id),
+        ),
+      ],
+      if (details)
+        button(
+          'details',
+          Icons.tune,
+          'sim.training',
+          () => _openDetails(i18n, id),
+        ),
+      if (placement == null)
+        button(
+          'dismiss',
+          Icons.person_remove_outlined,
+          'sim.dismiss',
+          () => _dismiss(id),
+        ),
+    ];
+  }
+
+  Widget _sidePanel(
+    NexusI18n i18n,
+    SimSquad squad,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed, {
+    required bool pinTray,
+  }) {
+    final active = _inHand ?? _selected;
+    final tray = RdCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _squadBar(i18n, units, placed),
+          const SizedBox(height: 12),
+          _tray(i18n, squad, units, placed, inRow: false),
+          const SizedBox(height: 12),
+          _status(i18n, squad, units, placed),
+        ],
+      ),
+    );
+    final member =
+        active == null ? null : _memberCard(i18n, active, units, placed);
+    const gap = SizedBox(height: 14);
+    const bottom = EdgeInsets.only(bottom: 32);
+    if (!pinTray) {
+      return SingleChildScrollView(
+        padding: bottom,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            tray,
+            if (member != null) ...[gap, member],
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tray,
+        gap,
+        if (member != null)
+          Expanded(
+            child: SingleChildScrollView(
+              key: ValueKey('sim-details-$active'),
+              padding: bottom,
+              child: member,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _memberCard(
+    NexusI18n i18n,
+    String id,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed,
+  ) {
+    final placement = _placementOf(id, placed);
+    final unit = units[id];
+    return RdCard(
+      key: const Key('sim-unit'),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: 6,
+            children: [
+              Expanded(
+                child: Text(
+                  unit?.operator.name ?? id,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: RdText.sectionTitle.copyWith(fontSize: 17),
+                ),
+              ),
+              ..._actions(i18n, id, placement, details: false),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (placement != null) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(i18n.t('sim.facing'), style: RdText.muted),
+                ),
+                _facingButtons(i18n, placement),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (unit != null)
+            SimUnitDetails(
+              operatorId: id,
+              view: _view.value,
+              onView: (view) => _view.value = view,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _facingButtons(NexusI18n i18n, SimPlacement placement) =>
+      SimFacingButtons(
+        i18n: i18n,
+        facing: placement.facing,
+        onChanged: (facing) {
+          _turn(placement.operatorId, facing);
+          setState(() {
+            _facing = false;
+            _pointer = null;
+          });
+        },
+      );
+
+  Widget _dock(
+    NexusI18n i18n,
+    SimSquad squad,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed,
+  ) {
+    final active = _inHand ?? _selected;
+    final placement = _placementOf(active, placed);
+    final unit = units[active];
+    return Container(
+      key: const Key('sim-dock'),
+      padding: const EdgeInsets.only(top: 10, bottom: 8),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: RdColors.border)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (active != null) ...[
+            Text.rich(
+              TextSpan(
+                text: unit?.operator.name ?? active,
+                style: RdText.sectionTitle,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+          ],
+          _status(i18n, squad, units, placed),
+          const SizedBox(height: 8),
+          if (active != null) ...[
+            if (unit != null && unit.ranges.views.length > 1) ...[
+              SimViewSwitch(
+                i18n: i18n,
+                unit: unit,
+                view: _view.value,
+                onChanged: (view) => _view.value = view,
+              ),
+              const SizedBox(height: 8),
+            ],
+            Row(
+              spacing: 4,
+              children: [
+                if (placement != null) _facingButtons(i18n, placement),
+                const Spacer(),
+                ..._actions(i18n, active, placement, details: unit != null),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
+          _tray(i18n, squad, units, placed, inRow: true),
+          const SizedBox(height: 8),
+          _squadBar(i18n, units, placed),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the simulator's colours on the map mean.
+class _MapKey extends StatelessWidget {
+  const _MapKey({required this.i18n});
+
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget entry(String key, Color fill, Color line) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(3),
+                border: Border.all(color: line),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(i18n.t(key), style: RdText.small),
+          ],
+        );
+    return Wrap(
+      spacing: 14,
+      runSpacing: 6,
+      children: [
+        entry(
+          'sim.key.range',
+          RdColors.accent.withValues(alpha: 0.4),
+          Colors.transparent,
+        ),
+        entry(
+          'sim.key.route',
+          RdColors.accent.withValues(alpha: 0.6),
+          RdColors.accentText,
+        ),
+        entry(
+          'sim.key.open',
+          RdColors.success.withValues(alpha: 0.26),
+          RdColors.success.withValues(alpha: 0.75),
+        ),
+      ],
+    );
+  }
+}
