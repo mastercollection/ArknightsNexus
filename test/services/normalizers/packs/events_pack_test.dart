@@ -402,6 +402,143 @@ void main() {
     });
   });
 
+  group('the seasons of the permanent modes', () {
+    EventModeWindow window(String id) =>
+        data.modeWindows.singleWhere((window) => window.id == id);
+
+    /// The pack of the fixture with [themes] as its banners.
+    EventsData withThemes(List<Map<String, Object?>> themes) {
+      final input = eventsFixtureInput();
+      return eventsPack.normalize(
+        PackInput(
+          region: input.region,
+          version: input.version,
+          tables: {
+            'activity_table.json': {
+              ...input.tables['activity_table.json']!,
+              'actThemes': themes,
+            },
+          },
+        ),
+      )['']!;
+    }
+
+    test('are the recent ones, soonest first, and no event banner', () {
+      // The two seasons of Integrated Strategies that ended more than 60
+      // days before the newest banner are left out.
+      expect(
+        [for (final window in data.modeWindows) window.id],
+        ['dis_perm_sandbox_2', 'dis_crisisc_v2_5', 'dis_rogue_6'],
+      );
+      expect(
+        [for (final window in data.modeWindows) window.kind],
+        [
+          EventModeKind.reclamationAlgorithm,
+          EventModeKind.contingencyContract,
+          EventModeKind.integratedStrategies,
+        ],
+      );
+    });
+
+    test('carry their dates, name and theme', () {
+      final season = window('dis_rogue_6');
+      expect(season.start, 1798029000);
+      expect(season.end, 1799521199);
+      expect(season.topicId, 'rogue_6');
+      expect(season.name, '통합 전략 <침몰자의 블랙 플로우> 테마 개방');
+      expect(season.isPermanent, isFalse);
+      expect(season.isOpenAt(season.start), isTrue);
+      expect(season.isOpenAt(season.end), isTrue);
+      expect(season.isOpenAt(season.end + 1), isFalse);
+      // Only Integrated Strategies has themes with a guide.
+      expect(window('dis_crisisc_v2_5').topicId, isNull);
+      expect(window('dis_perm_sandbox_2').topicId, isNull);
+    });
+
+    test('a later line of the banner is a notice, not the name', () {
+      final contract = window('dis_crisisc_v2_5');
+      expect(contract.name, '위기 협약 <적묵 작전> 이벤트 개방 중');
+      expect(contract.nodes, hasLength(4));
+      expect(contract.noticeAt(contract.start), isNull);
+      expect(
+        contract.noticeAt(contract.nodes[1].at),
+        '신규 로테이션 실험 장소 개방 중',
+      );
+      expect(
+        contract.noticeAt(contract.nodes[2].at + 60),
+        '상주 지표 추가 및 신규 로테이션 실험 장소 개방',
+      );
+    });
+
+    test('a name goes on one line and nodes are put in order', () {
+      final built = withThemes([
+        {
+          'id': 'dis_rogue_5',
+          'type': 'ROGUELIKE',
+          'funcId': 'rogue_5_entry_display_1',
+          'startTs': 1000,
+          'endTs': 2000,
+          'timeNodes': [
+            {'title': '나중', 'ts': 1500},
+            {'title': '통합 전략 <쉐이의 기이한 계원>\n개방 중', 'ts': 1000},
+          ],
+        },
+      ]);
+      expect(
+        built.modeWindows.single.name,
+        '통합 전략 <쉐이의 기이한 계원> 개방 중',
+      );
+      expect(built.modeWindows.single.noticeAt(1600), '나중');
+    });
+
+    test('a banner without a text is left out, not given a name', () {
+      final built = withThemes([
+        {
+          'id': 'dis_rogue_7',
+          'type': 'ROGUELIKE',
+          'funcId': 'rogue_7_entry_display_1',
+          'startTs': 1000,
+          'endTs': 2000,
+        },
+        {
+          'id': 'dis_rune_6',
+          'type': 'CRISIS',
+          'funcId': 'rune_season_6_1',
+          'startTs': 1000,
+          'endTs': 2000,
+          'timeNodes': [
+            {'title': ' ', 'ts': 1000},
+          ],
+        },
+      ]);
+      expect(built.modeWindows, isEmpty);
+    });
+
+    test('are optional in the data and tolerate an unknown mode', () {
+      final json = eventsPack.encode(data);
+      expect(
+        eventsPack.decode({...json}..remove('modeWindows')).modeWindows,
+        isEmpty,
+      );
+      final mixed = eventsPack.decode({
+        ...json,
+        'modeWindows': [
+          {
+            'id': 'x',
+            'kind': 'somethingNew',
+            'start': 1,
+            'end': 2,
+            'nodes': [
+              [1, 'X'],
+            ],
+          },
+          ...json['modeWindows']! as List,
+        ],
+      });
+      expect(mixed.modeWindows, hasLength(3));
+    });
+  });
+
   group('runs of one event', () {
     test('are linked through the permanent record', () {
       expect(event('act13side').rerunId, 'act13sre');
