@@ -624,6 +624,7 @@ void main() {
           service,
           size: size,
           stageId: 'main_15-02#s',
+          tools: const [],
         );
         final enemies = _card(_i18n.t('stages.enemies'));
 

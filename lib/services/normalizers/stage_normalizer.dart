@@ -228,8 +228,7 @@ class StageNormalizer {
           if (!action.isSpawn || groupOn == false) {
             continue;
           }
-          final variable =
-              groupOn == null || action.randomSpawnGroupKey != null;
+          final variable = groupOn == null || action.isRandom;
           hasVariableSpawns |= variable;
           final enemyId = rules.spawnedEnemy(action.key);
           counts[enemyId] = (counts[enemyId] ?? 0) + action.count;

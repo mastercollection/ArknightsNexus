@@ -499,8 +499,11 @@ void main() {
 
     testWidgets('the recruitment badge is a link only once the tool exists',
         (tester) async {
-      // The stub tool is not available: a plain badge.
-      await pumpDetail(tester);
+      // No such tool: a plain badge.
+      await pumpDetail(
+        tester,
+        overrides: [nexusToolsProvider.overrideWithValue(const [])],
+      );
       await tester.tap(find.byKey(const Key('operator-detail-recruit')));
       await tester.pumpAndSettle();
       expect(find.textContaining('RECRUIT'), findsNothing);

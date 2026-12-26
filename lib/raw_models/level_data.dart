@@ -316,6 +316,7 @@ class RawWaveAction {
     required this.routeIndex,
     this.hiddenGroup,
     this.randomSpawnGroupKey,
+    this.randomSpawnGroupPackKey,
     this.autoPreviewRoute = false,
   });
 
@@ -335,6 +336,14 @@ class RawWaveAction {
   /// Set on actions of which only one of the group spawns.
   final String? randomSpawnGroupKey;
 
+  /// Set on actions that run together when the draw of a random group picks
+  /// the one of them that is in the group. The others carry only this key.
+  final String? randomSpawnGroupPackKey;
+
+  /// Whether a draw decides if the action runs.
+  bool get isRandom =>
+      randomSpawnGroupKey != null || randomSpawnGroupPackKey != null;
+
   /// Whether the game shows the route before this spawn.
   final bool autoPreviewRoute;
 
@@ -350,6 +359,7 @@ class RawWaveAction {
       routeIndex: rawInt(json, 'routeIndex'),
       hiddenGroup: rawOptString(json, 'hiddenGroup'),
       randomSpawnGroupKey: rawOptString(json, 'randomSpawnGroupKey'),
+      randomSpawnGroupPackKey: rawOptString(json, 'randomSpawnGroupPackKey'),
       autoPreviewRoute: rawBool(json, 'autoPreviewRoute'),
     );
   }

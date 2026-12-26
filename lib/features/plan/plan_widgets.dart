@@ -958,10 +958,10 @@ class PlanMasteryPicker extends StatelessWidget {
   /// Each chip gets `Key('$chipKeyPrefix-$rank')`.
   final String chipKeyPrefix;
 
-  /// Spoken label of a mastery chip (`특화 {rank}`).
+  /// Spoken label of a mastery chip (`마스터리 {rank}`).
   final String Function(int rank) masteryLabel;
 
-  /// Spoken label of the first chip (`특화 없음`).
+  /// Spoken label of the first chip (`마스터리 없음`).
   final String noneLabel;
   final int maxRank;
 

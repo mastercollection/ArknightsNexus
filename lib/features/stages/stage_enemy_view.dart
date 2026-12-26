@@ -13,6 +13,7 @@ import '../enemies/enemy_providers.dart';
 import '../enemies/enemy_section_widgets.dart';
 import '../enemies/enemy_widgets.dart';
 import '../shared/number_format.dart';
+import '../tools/tool_registry.dart';
 import 'stage_format.dart';
 
 // The number formats and the immunity lookup moved to the enemy codex,
@@ -36,6 +37,7 @@ class StageEnemyDetails extends ConsumerWidget {
     this.immunity = const StageImmunityInfo(),
     this.inset = true,
     this.onClose,
+    this.codexLink = true,
     super.key,
   });
 
@@ -48,6 +50,10 @@ class StageEnemyDetails extends ConsumerWidget {
 
   /// Adds a close button to the header.
   final VoidCallback? onClose;
+
+  /// Whether the panel links to the enemy's codex page. A host that already
+  /// shows such a link next to the panel turns it off.
+  final bool codexLink;
   final StageImmunityInfo immunity;
 
   @override
@@ -59,6 +65,9 @@ class StageEnemyDetails extends ConsumerWidget {
     // archive, which only refines it.
     final codex = ref.watch(enemyCodexProvider).valueOrNull;
     final entry = codex?[enemy.enemyId];
+    final codexOpen = ref.watch(nexusToolsProvider).any(
+          (tool) => tool.id == enemiesTool.id && tool.available,
+        );
     final terms = ref.watch(enemyTermsProvider).valueOrNull ?? const {};
     final lines = entry != null
         ? enemyAbilityLines(entry)
@@ -176,7 +185,7 @@ class StageEnemyDetails extends ConsumerWidget {
           EnemyParameterTable(i18n: i18n, stats: stats),
         ],
         // Only for an enemy the codex has a page for.
-        if (entry != null && enemiesTool.available) ...[
+        if (codexLink && entry != null && codexOpen) ...[
           const SizedBox(height: 12),
           Align(
             alignment: AlignmentDirectional.centerStart,

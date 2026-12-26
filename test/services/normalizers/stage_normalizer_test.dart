@@ -555,6 +555,29 @@ void main() {
       expect(boss.level, 1);
     });
 
+    test('a spawn that only follows a random draw is a maybe', () async {
+      final json = await _fixture('level_act38side_sub-1-5.json');
+      final before = normalizer
+          .detail('stage', RawLevelData.fromJson(json), ruleEnemies)
+          .spawns;
+      expect(before.any((spawn) => spawn.variable), isFalse);
+
+      // Actions a pack runs carry the pack's key and no group key.
+      final spawn = [
+        for (final wave in json['waves']! as List)
+          for (final fragment in (wave as Map)['fragments'] as List)
+            for (final action in (fragment as Map)['actions'] as List)
+              if ((action as Map)['actionType'] == 'SPAWN' &&
+                  action['hiddenGroup'] == null)
+                action,
+      ].first;
+      spawn['randomSpawnGroupPackKey'] = 'pack';
+      final detail =
+          normalizer.detail('stage', RawLevelData.fromJson(json), ruleEnemies);
+      expect(detail.hasVariableSpawns, isTrue);
+      expect(detail.spawns.where((spawn) => spawn.variable), hasLength(1));
+    });
+
     test('a group no rule of the level names stays a maybe', () async {
       final json = await _fixture('level_act38side_sub-1-5.json');
       final level = RawLevelData.fromJson({...json, 'runes': null});

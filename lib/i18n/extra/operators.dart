@@ -35,7 +35,7 @@ const Map<String, Map<String, String>> operatorsExtraMessages = {
     'rd.operators.detail.skillLevel': '스킬 표시 레벨',
     'rd.operators.detail.skillLevelDown': '스킬 레벨 낮추기',
     'rd.operators.detail.skillLevelUp': '스킬 레벨 올리기',
-    'rd.operators.detail.mastery': '특화 {value}',
+    'rd.operators.detail.mastery': '마스터리 {value}',
     'rd.operators.detail.sections': '상세 섹션',
     'rd.operators.unreleased': '미실장 · {source}',
     'rd.operators.unreleased.description':

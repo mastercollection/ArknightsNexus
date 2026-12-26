@@ -18,6 +18,7 @@ import '../../services/operator_service.dart';
 import '../../ui/nexus_ui.dart' show ItemIcon;
 import '../../ui/redesign/rd_widgets.dart';
 import '../enemies/enemies_tool.dart';
+import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../tools/tool_registry.dart';
@@ -206,13 +207,17 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           .read(operatorServiceProvider)
           .listOperators(OperatorQuery(region: region));
       final termNames = await ref.read(stageServiceProvider).termNames(region);
+      final includeUnreleased = ref.read(includeUnreleasedProvider);
       if (mounted && token == _loadToken) {
         setState(() {
           _items = {for (final item in items) item.itemId: item};
           _operatorNames = {
             for (final operator in operators) operator.id: operator.name,
           };
-          _immunity = StageImmunityInfo.build(termNames, operators);
+          _immunity = StageImmunityInfo.build(termNames, [
+            for (final operator in operators)
+              if (includeUnreleased || !operator.isUnreleased) operator,
+          ]);
         });
       }
     } catch (error, stackTrace) {
@@ -1840,6 +1845,8 @@ class _EnemiesCardState extends State<_EnemiesCard> {
                           enemy: enemy,
                           immunity: widget.immunity,
                           inset: false,
+                          // The button above already opens the page.
+                          codexLink: !_linked(enemy),
                         ),
                       ],
                     ],
