@@ -134,10 +134,18 @@ class HomeSyncStatusLine extends ConsumerWidget {
           Expanded(child: text),
           if (time != null) ...[
             const SizedBox(width: 8),
-            Text(
-              time,
-              key: const Key('home-sync-time'),
-              style: TextStyle(fontSize: fontSize, color: RdColors.text3),
+            // Large text shrinks here instead of taking the row from the
+            // status.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  time,
+                  key: const Key('home-sync-time'),
+                  style: TextStyle(fontSize: fontSize, color: RdColors.text3),
+                ),
+              ),
             ),
           ],
         ],

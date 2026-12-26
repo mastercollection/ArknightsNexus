@@ -237,6 +237,8 @@
    "id": "dis_side_13",
    "type": "ACTIVITY",
    "funcId": "act13side",
+   "startTs": 1651111200,
+   "endTs": 1652900399,
    "timeNodes": [
     {
      "title": "<니어 라이트> 이벤트 개방 중",
@@ -256,6 +258,8 @@
    "id": "dis_side_13_sre",
    "type": "ACTIVITY",
    "funcId": "act13sre",
+   "startTs": 1681455600,
+   "endTs": 1682276399,
    "timeNodes": [
     {
      "title": "<니어 라이트 (재개방)> 이벤트 개방 중",
@@ -267,6 +271,8 @@
    "id": "dis_side_1r6_sre",
    "type": "ACTIVITY",
    "funcId": "act1r6sre",
+   "startTs": 1726729200,
+   "endTs": 1727549999,
    "timeNodes": [
     {
      "title": "<오리지늄 더스트 (재개방)> 이벤트 개방 중",
@@ -278,6 +284,8 @@
    "id": "dis_bossrush_5",
    "type": "ACTIVITY",
    "funcId": "act5bossrush",
+   "startTs": 1763622000,
+   "endTs": 1764788399,
    "timeNodes": [
     {
      "title": "<인도자의 시련> 이벤트 개방 중",
@@ -289,6 +297,8 @@
    "id": "dis_mini_19",
    "type": "ACTIVITY",
    "funcId": "act19mini",
+   "startTs": 1765418400,
+   "endTs": 1765997999,
    "timeNodes": [
     {
      "title": "<경중집> 이벤트 개방 중",
@@ -300,6 +310,8 @@
    "id": "dis_main3ss",
    "type": "ACTIVITY_COMP",
    "funcId": "act3mainss",
+   "startTs": 1773903600,
+   "endTs": 1775069999,
    "timeNodes": [
     {
      "title": "<비정상 스펙트럼> 이벤트 개방 중",
@@ -315,6 +327,8 @@
    "id": "dis_side_46",
    "type": "ACTIVITY",
    "funcId": "act46side",
+   "startTs": 1776132000,
+   "endTs": 1777921199,
    "timeNodes": [
     {
      "title": "<설산 강림 1101> 이벤트 개방 중",
@@ -327,6 +341,83 @@
     {
      "title": "'성산의 마음' 스테이지 개방 중",
      "ts": 1777359600
+    }
+   ]
+  },
+  {
+   "id": "dis_rogue_5",
+   "type": "ROGUELIKE",
+   "funcId": "rogue_5_entry_display_1",
+   "startTs": 1766041200,
+   "endTs": 1767121199,
+   "timeNodes": [
+    {
+     "title": "통합 전략 <쉐이의 기이한 계원>\n개방 중",
+     "ts": 1766041200
+    }
+   ]
+  },
+  {
+   "id": "dis_rogue_5_enroll_3",
+   "type": "ROGUELIKE",
+   "funcId": "rogue_5_entry_display_4",
+   "startTs": 1786586400,
+   "endTs": 1787165999,
+   "timeNodes": [
+    {
+     "title": "통합 전략 <쉐이의 기이한 계원> 심층 탐험 모드 개방 중",
+     "ts": 1786586400
+    }
+   ]
+  },
+  {
+   "id": "dis_perm_sandbox_2",
+   "type": "SANDBOX_PERM",
+   "funcId": "sandbox_2_entry_display_1",
+   "startTs": 1793170800,
+   "endTs": 1794337199,
+   "timeNodes": [
+    {
+     "title": "생존 연산 <리런치 앵커> 테마 개방 중",
+     "ts": 1793170800
+    }
+   ]
+  },
+  {
+   "id": "dis_crisisc_v2_5",
+   "type": "CRISISV2",
+   "funcId": "crisis_v2_season_5_1",
+   "startTs": 1796886000,
+   "endTs": 1798052399,
+   "timeNodes": [
+    {
+     "title": "위기 협약 <적묵 작전> 이벤트 개방 중",
+     "ts": 1796886000
+    },
+    {
+     "title": "신규 로테이션 실험 장소 개방 중",
+     "ts": 1797188400
+    },
+    {
+     "title": "상주 지표 추가 및 신규 로테이션 실험 장소 개방",
+     "ts": 1797447600
+    },
+    {
+     "title": "신규 로테이션 실험 장소 개방 중",
+     "ts": 1797706800
+    }
+   ]
+  },
+  {
+   "id": "dis_rogue_6",
+   "type": "ROGUELIKE",
+   "funcId": "rogue_6_entry_display_1",
+   "startTs": 1798029000,
+   "endTs": 1799521199,
+   "timeNodes": [
+    {
+     "title": "통합 전략 <침몰자의 블랙 플로우> 테마 개방",
+     "ts": 1798029000
     }
    ]
   }

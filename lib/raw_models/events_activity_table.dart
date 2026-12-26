@@ -115,18 +115,41 @@ class RawEventBasicInfo {
   }
 }
 
-/// An entry of `actThemes`: the banner of an event on the home screen, with
-/// the dates its parts open.
+/// An entry of `actThemes`: the banner of an event or of a season of a
+/// permanent mode on the home screen, with the dates its parts open.
 class RawEventTheme {
-  const RawEventTheme({required this.funcId, this.timeNodes = const []});
+  const RawEventTheme({
+    required this.funcId,
+    this.id = '',
+    this.type = '',
+    this.startTs = 0,
+    this.endTs = 0,
+    this.timeNodes = const [],
+  });
 
-  /// The event id (for the `ACTIVITY` themes).
+  /// The banner's own id (`dis_rogue_6`).
+  final String id;
+
+  /// `ACTIVITY`, `ACTIVITY_COMP` and `MAINLINE` for events; `ROGUELIKE`,
+  /// `CRISIS`, `CRISISV2` and `SANDBOX_PERM` for the modes.
+  final String type;
+
+  /// The event id (for the `ACTIVITY` themes), else the id of what the mode
+  /// opens (`rogue_6_entry_display_1`).
   final String funcId;
+
+  /// Epoch seconds.
+  final int startTs;
+  final int endTs;
   final List<RawEventTimeNode> timeNodes;
 
   factory RawEventTheme.fromJson(Map<String, Object?> json) {
     return RawEventTheme(
+      id: rawString(json, 'id'),
+      type: rawString(json, 'type'),
       funcId: rawString(json, 'funcId'),
+      startTs: rawInt(json, 'startTs'),
+      endTs: rawInt(json, 'endTs'),
       timeNodes: rawListOf(json['timeNodes'], RawEventTimeNode.fromJson),
     );
   }

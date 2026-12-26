@@ -665,9 +665,108 @@ final class AnnihilationEntry {
       windows.any((window) => window.contains(epochSeconds));
 }
 
+/// The permanent modes that open in seasons.
+enum EventModeKind {
+  /// Integrated Strategies.
+  integratedStrategies,
+
+  /// Contingency Contract.
+  contingencyContract,
+
+  /// Reclamation Algorithm.
+  reclamationAlgorithm;
+
+  /// Null for a mode this version does not know.
+  static EventModeKind? tryParse(Object? name) {
+    for (final kind in values) {
+      if (kind.name == name) {
+        return kind;
+      }
+    }
+    return null;
+  }
+}
+
+/// A season of a permanent mode: a theme of Integrated Strategies, a
+/// contract, a theme of Reclamation Algorithm. The activity table lists its
+/// banner but no event for it.
+final class EventModeWindow {
+  const EventModeWindow({
+    required this.id,
+    required this.kind,
+    required this.start,
+    required this.end,
+    required this.nodes,
+    this.topicId,
+  });
+
+  final String id;
+  final EventModeKind kind;
+
+  /// Epoch seconds; the window is open at [end] too.
+  final int start;
+  final int end;
+
+  /// The theme of Integrated Strategies (`rogue_6`) it opens; null for the
+  /// other modes.
+  final String? topicId;
+
+  /// The dated lines of the banner, earliest first and never empty.
+  final List<EventTimeNode> nodes;
+
+  /// The first line of the banner. The table has no name for a season; this
+  /// is the sentence the game announces it with, name included.
+  String get name => nodes.first.title;
+
+  /// Whether it has no end; see [EventEntry.isPermanent].
+  bool get isPermanent => end - start > _permanentSeconds;
+
+  bool isOpenAt(int epochSeconds) =>
+      start <= epochSeconds && epochSeconds <= end;
+
+  /// The line of the banner that applies at [epochSeconds], when it is a
+  /// later one than [name].
+  String? noticeAt(int epochSeconds) {
+    String? notice;
+    for (final node in nodes.skip(1)) {
+      if (node.at <= epochSeconds) {
+        notice = node.title;
+      }
+    }
+    return notice;
+  }
+
+  /// Null for a mode this version does not know, or without a name.
+  static EventModeWindow? tryParse(Object? json) {
+    final map = json! as Map;
+    final kind = EventModeKind.tryParse(map['kind']);
+    final nodes = _list(map['nodes'], EventTimeNode.fromJson);
+    if (kind == null || nodes.isEmpty) {
+      return null;
+    }
+    return EventModeWindow(
+      id: map['id'] as String,
+      kind: kind,
+      start: (map['start'] as num).toInt(),
+      end: (map['end'] as num).toInt(),
+      topicId: map['topic'] as String?,
+      nodes: nodes,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'kind': kind.name,
+        'start': start,
+        'end': end,
+        if (topicId != null) 'topic': topicId,
+        'nodes': [for (final node in nodes) node.toJson()],
+      };
+}
+
 /// The `events` pack: every event of a region, the events regions ahead of
-/// it already had, and the names other pages need for event, tower and
-/// Annihilation zones.
+/// it already had, the seasons of the permanent modes, and the names other
+/// pages need for event, tower and Annihilation zones.
 final class EventsData {
   EventsData({
     this.events = const [],
@@ -675,6 +774,7 @@ final class EventsData {
     this.retros = const {},
     this.zoneNames = const {},
     this.annihilations = const [],
+    this.modeWindows = const [],
   });
 
   /// Newest first.
@@ -690,6 +790,10 @@ final class EventsData {
   /// its zone id, an Annihilation zone's region name.
   final Map<String, String> zoneNames;
   final List<AnnihilationEntry> annihilations;
+
+  /// The recent seasons of the permanent modes, soonest first. Empty in a
+  /// pack written before they were added.
+  final List<EventModeWindow> modeWindows;
 
   late final Map<String, EventEntry> _byId = {
     for (final event in events) event.id: event,
@@ -790,6 +894,9 @@ final class EventsData {
               list.length > 2 ? _list(list[2], EventWindow.fromJson) : const [],
         );
       }),
+      modeWindows: [
+        ..._list(json['modeWindows'], EventModeWindow.tryParse).nonNulls,
+      ],
     );
   }
 
@@ -824,6 +931,8 @@ final class EventsData {
       if (zoneNames.isNotEmpty) 'zoneNames': zoneNames,
       if (annihilationJson.isNotEmpty) 'annihilations': annihilationJson,
       if (ladderJson.isNotEmpty) 'ladders': ladderJson,
+      if (modeWindows.isNotEmpty)
+        'modeWindows': [for (final window in modeWindows) window.toJson()],
     };
   }
 }

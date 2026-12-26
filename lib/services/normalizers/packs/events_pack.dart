@@ -36,6 +36,10 @@ final class EventsPackSpec extends PackSpec<EventsData> {
   @override
   int get formatVersion => 1;
 
+  /// 2: [EventsData.modeWindows].
+  @override
+  int get buildRevision => 2;
+
   @override
   List<String> get tables => const [
         _activityTable,
@@ -443,6 +447,7 @@ final class _EventsNormalizer {
         ...campaign.zoneNames,
       },
       annihilations: _annihilations(),
+      modeWindows: _modeWindows(),
     );
   }
 
@@ -1002,6 +1007,64 @@ final class _EventsNormalizer {
         ? recent[middle]
         : (recent[middle - 1] + recent[middle]) ~/ 2;
     return median < 0 ? null : median;
+  }
+
+  static const _modeKinds = {
+    'ROGUELIKE': EventModeKind.integratedStrategies,
+    'CRISIS': EventModeKind.contingencyContract,
+    'CRISISV2': EventModeKind.contingencyContract,
+    'SANDBOX_PERM': EventModeKind.reclamationAlgorithm,
+  };
+
+  /// A season is of use while it runs; this keeps some room for a pack that
+  /// is older than the app's clock.
+  static const _modeWindowsKept = 60 * 24 * 60 * 60;
+
+  static final _topicId = RegExp(r'^rogue_\d+');
+
+  /// The seasons of the permanent modes, but for those that ended long
+  /// before the newest banner of the table.
+  List<EventModeWindow> _modeWindows() {
+    var newest = 0;
+    for (final theme in activity.themes) {
+      if (theme.startTs > newest) {
+        newest = theme.startTs;
+      }
+    }
+    final windows = <EventModeWindow>[];
+    for (final theme in activity.themes) {
+      final kind = _modeKinds[theme.type];
+      if (kind == null || theme.endTs <= newest - _modeWindowsKept) {
+        continue;
+      }
+      final nodes = [
+        for (final node in theme.timeNodes)
+          if (_oneLine(stripEventMarkup(node.title)) case final title
+              when title.isNotEmpty)
+            EventTimeNode(at: node.ts, title: title),
+      ]..sort((a, b) => a.at.compareTo(b.at));
+      if (nodes.isEmpty) {
+        // Nothing in the table names it.
+        continue;
+      }
+      windows.add(
+        EventModeWindow(
+          id: theme.id,
+          kind: kind,
+          start: theme.startTs,
+          end: theme.endTs,
+          topicId: kind == EventModeKind.integratedStrategies
+              ? _topicId.stringMatch(theme.funcId)
+              : null,
+          nodes: nodes,
+        ),
+      );
+    }
+    return windows
+      ..sort((a, b) {
+        final byStart = a.start.compareTo(b.start);
+        return byStart != 0 ? byStart : a.id.compareTo(b.id);
+      });
   }
 
   List<AnnihilationEntry> _annihilations() {

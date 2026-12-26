@@ -10,6 +10,7 @@ import '../../services/item_service.dart';
 import '../../services/operator_service.dart';
 import '../../services/plan_cost_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../plan/plan_shortage.dart';
 import '../plan/plan_totals.dart';
 import '../shared/number_format.dart';
 
@@ -53,6 +54,10 @@ final homePlanSummaryProvider =
     FutureProvider.autoDispose<HomePlanSummary>((ref) async {
   final region = ref.watch(regionProvider);
   ref.watch(dataRevisionProvider);
+  // The operator plan page also saves while it closes, when home is already
+  // the visible page. A refresh, not a dependency: the card keeps the old
+  // numbers instead of falling back to its loading state.
+  ref.listen(planSaveRevisionProvider, (_, __) => ref.invalidateSelf());
   final operatorService = ref.watch(operatorServiceProvider);
   final itemService = ref.watch(itemServiceProvider);
   final costService = ref.watch(planCostServiceProvider);

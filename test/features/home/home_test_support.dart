@@ -84,6 +84,20 @@ Future<GoRouter> pumpHomeArea(
             path: '/settings',
             builder: (_, __) => const SettingsScreen(),
           ),
+          GoRoute(path: '/account', builder: (_, __) => const _Stub('account')),
+          GoRoute(path: '/tools', builder: (_, __) => const _Stub('tools')),
+          GoRoute(
+            path: '/tools/:slug',
+            builder: (_, state) =>
+                _Stub('tool:${state.pathParameters['slug']}'),
+          ),
+          GoRoute(
+            path: '/tools/:slug/:id',
+            builder: (_, state) => _Stub(
+              'tool:${state.pathParameters['slug']}'
+              '/${state.pathParameters['id']}',
+            ),
+          ),
         ],
       ),
     ],

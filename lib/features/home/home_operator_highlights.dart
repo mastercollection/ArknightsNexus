@@ -13,6 +13,7 @@ import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
 import '../shared/number_format.dart';
 import '../shared/region_sync.dart';
+import 'home_section_header.dart';
 
 /// How many operators each home strip keeps (the phone scrollers show all of
 /// them, PC rows as many as fit).
@@ -72,75 +73,6 @@ final homeOperatorHighlightsProvider =
 
 void _openOperator(BuildContext context, OperatorSummary operator) =>
     context.push('/operators/${Uri.encodeComponent(operator.id)}');
-
-/// Section heading row: title, optional muted caption, trailing link.
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    required this.linkLabel,
-    required this.linkKey,
-    this.caption,
-  });
-
-  final String title;
-  final String? caption;
-  final String linkLabel;
-  final Key linkKey;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Row(
-            children: [
-              Flexible(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: RdText.sectionTitle,
-                  ),
-                ),
-              ),
-              if (caption != null) ...[
-                const SizedBox(width: 10),
-                Text(caption!, style: RdText.small),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Semantics(
-          link: true,
-          child: InkWell(
-            key: linkKey,
-            borderRadius: BorderRadius.circular(RdRadii.chip),
-            onTap: () => context.push('/operators'),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Align(
-                  widthFactor: 1,
-                  child: Text(
-                    linkLabel,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: RdColors.accentHover,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 /// Lays [count] tiles of at least [minTileWidth] in one row (PC) or, when
 /// [compact], in a horizontal scroller of [tileWidth]-wide tiles that bleeds
@@ -241,10 +173,11 @@ class HomeNewReleasesSection extends ConsumerWidget {
           key: const Key('home-new-releases'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _SectionHeader(
+            HomeSectionHeader(
               title: i18n.t('rd.home.newReleases.title'),
               linkLabel: i18n.t('rd.home.newReleases.all'),
               linkKey: const Key('home-new-releases-all'),
+              onLink: () => context.push('/operators'),
             ),
             SizedBox(height: compact ? 4 : 6),
             _HighlightStrip(
@@ -363,13 +296,14 @@ class HomeUnreleasedPreviewSection extends ConsumerWidget {
           key: const Key('home-unreleased-preview'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _SectionHeader(
+            HomeSectionHeader(
               title: i18n.t('rd.home.unreleased.title'),
               caption: i18n.t('common.operatorCount', {'count': count}),
               linkLabel: compact
                   ? i18n.t('rd.home.unreleased.allShort')
                   : i18n.t('rd.home.unreleased.all', {'count': count}),
               linkKey: const Key('home-unreleased-all'),
+              onLink: () => context.push('/operators'),
             ),
             SizedBox(height: compact ? 4 : 6),
             _HighlightStrip(
