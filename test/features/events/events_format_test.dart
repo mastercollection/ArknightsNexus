@@ -37,6 +37,28 @@ void main() {
     );
   });
 
+  test('a mode that stays has a start and no end', () {
+    const i18n = NexusI18n(RegionCode.kr);
+    final start = _seconds(2026, 11, 8, 17);
+    EventEntry entry(int end) => EventEntry(
+          id: 'act3autochess',
+          name: '',
+          kind: EventKind.special,
+          type: 'AUTOCHESS',
+          startTime: start,
+          endTime: end,
+        );
+
+    expect(
+      formatEventDates(i18n, entry(_seconds(2026, 11, 20))),
+      '2026-11-08 – 11-20',
+    );
+    expect(formatEventDates(i18n, entry(4092580799)), '2026-11-08부터 상시');
+    final period = formatEventPeriod(i18n, start, 4092580799, permanent: true);
+    expect(period, startsWith('2026-11-08 17:00'));
+    expect(period, isNot(contains('2099')));
+  });
+
   test('a month is written the way the locale writes one', () {
     final at = _seconds(2027, 1, 20);
 

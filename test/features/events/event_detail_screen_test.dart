@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/features/events/events_format.dart';
@@ -9,6 +10,7 @@ import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/stages/stages_screen.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
+import 'package:arknight_nexus/widgets/cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -277,6 +279,145 @@ void main() {
         }
         expect(_within(trail, find.byType(EventRewardChip)), findsNWidgets(5));
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets(
+          'says that the stages of a record open the pages of the '
+          'rerun', (tester) async {
+        final linked = fixture.event('act13side')!.drops.first.stageIds.first;
+        await pumpEvents(
+          tester,
+          location: eventPath('act13side'),
+          size: size,
+          lookup: EventsLookup(stageIds: {linked}),
+        );
+
+        // Beside the stage tiles and beside the drops.
+        expect(
+          find.textContaining(_t('events.detail.stages.rerunPages')),
+          findsNWidgets(2),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('leaves out a zone without stages and counts on without it',
+          (tester) async {
+        final events = eventsFixtureWith('act46side', (entry) {
+          final zones = (entry['zones']! as List).cast<Map<String, Object?>>();
+          zones[0]
+            ..['name'] = '빈 구역'
+            ..remove('stages');
+          zones[1].remove('name');
+          zones[2].remove('name');
+        });
+        await pumpEvents(
+          tester,
+          location: eventPath('act46side'),
+          size: size,
+          packs: eventsFakePacks(events: events),
+        );
+
+        expect(find.text('빈 구역'), findsNothing);
+        for (final index in [1, 2]) {
+          expect(
+            find.text(_t('events.detail.zone.unnamed', {'index': index})),
+            findsOneWidget,
+          );
+        }
+        expect(
+          find.text(_t('events.detail.zone.unnamed', {'index': 3})),
+          findsNothing,
+        );
+      });
+
+      testWidgets('a stage without a code shows the end of its id',
+          (tester) async {
+        final events = eventsFixtureWith('act7d5', (entry) {
+          final zones = (entry['zones']! as List).cast<Map<String, Object?>>();
+          zones.first['stages'] = [
+            ['act3autochess_m01', ''],
+          ];
+        });
+        await pumpEvents(
+          tester,
+          location: eventPath('act7d5'),
+          size: size,
+          packs: eventsFakePacks(events: events),
+        );
+
+        expect(find.text('M01'), findsOneWidget);
+      });
+
+      testWidgets('a mode that stays has no end and no countdown',
+          (tester) async {
+        await pumpEvents(
+          tester,
+          location: eventPath('act59sign'),
+          size: size,
+          packs: eventsFakePacks(
+            events: eventsFixtureWith(
+              'act59sign',
+              (entry) => entry
+                ..['end'] = eventsNoEnd
+                ..['rewardEnd'] = eventsNoEnd + 1,
+            ),
+          ),
+        );
+
+        expect(find.byType(RdCountdownChip), findsNothing);
+        expect(find.textContaining('2099'), findsNothing);
+        expect(find.text(_t('events.detail.rewardEnd')), findsNothing);
+        expect(find.text(_t('events.period.running')), findsOneWidget);
+        expect(
+          find.text(
+            _t('events.detail.period.permanent', {
+              'date': formatEventDateTime(
+                fixture.event('act59sign')!.startTime,
+              ),
+            }),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('an upcoming mode that stays has no end either',
+          (tester) async {
+        await pumpEvents(
+          tester,
+          location: eventPath('act53side'),
+          size: size,
+          packs: eventsFakePacks(
+            events: eventsFixtureWith(
+              'act53side',
+              (entry) => entry['end'] = eventsNoEnd,
+            ),
+          ),
+        );
+
+        expect(find.textContaining('2099'), findsNothing);
+        expect(
+          find.text(
+            _t('events.detail.period.permanent', {
+              'date': formatEventDateTime(
+                fixture.upcomingEvent('act53side')!.sourceStartTime,
+              ),
+            }),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('an upcoming event has no page when the user left them out',
+          (tester) async {
+        await pumpEvents(
+          tester,
+          location: eventPath('act53side'),
+          size: size,
+          includeUnreleased: false,
+        );
+
+        expect(find.text(_t('events.detail.missing.title')), findsOneWidget);
+        expect(find.byType(UnreleasedBadge), findsNothing);
       });
 
       testWidgets('says when the stages are those of the rerun',
@@ -581,6 +722,24 @@ void main() {
     final stages = tester.getRect(_section('events.detail.stages'));
     final operators = tester.getRect(_section('events.detail.operators'));
     expect(operators.left, greaterThan(stages.right));
+  });
+
+  testWidgets('The picture is the map of the first battle past the tutorials',
+      (tester) async {
+    await pumpEvents(tester, location: eventPath('act46side'));
+
+    final image = tester.widget<CachedImage>(
+      _within(
+        find.byType(EventArt),
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CachedImage &&
+              widget.kind == CachedImageKind.mapPreview,
+        ),
+      ),
+    );
+    // act46side_tr01 comes first.
+    expect(image.id, 'act46side_07');
   });
 
   testWidgets('A phone puts what the event gives above its stages',

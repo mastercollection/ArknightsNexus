@@ -43,8 +43,8 @@ class EventKindPill extends StatelessWidget {
 }
 
 /// Where an event is in time: a countdown to its end or to its start, or
-/// a mark that its rewards can still be claimed. Null for an event that is
-/// over. [clock] is the pages' clock, so the chip counts from the same time
+/// a mark that its rewards can still be claimed. A mode that stays only says
+/// that it runs. Null for an event that is over. [clock] is the pages' clock, so the chip counts from the same time
 /// the page compares dates with.
 Widget? eventStatusChip(
   EventEntry event,
@@ -53,6 +53,12 @@ Widget? eventStatusChip(
 ) {
   final now = EventService.epochSecondsOf(clock());
   switch (eventPeriodOf(event, now)) {
+    case EventPeriod.running when event.isPermanent:
+      return RdPill(
+        label: i18n.t('events.period.running'),
+        color: RdColors.successFill,
+        textColor: RdColors.success,
+      );
     case EventPeriod.running:
       return RdCountdownChip(
         // The end is the last second of the event.
@@ -92,8 +98,51 @@ IconData eventKindIcon(EventKind kind) {
   };
 }
 
-/// The picture of an event: the map of its first battle, else the icon of
-/// its currency, else the icon of its kind. The game data has no banners.
+/// The icon of an event's currency, else that of its kind, in a square: the
+/// picture of a list card, which loads no map preview (250 to 300 KB each).
+class EventIcon extends StatelessWidget {
+  const EventIcon({required this.event, required this.size, super.key});
+
+  final EventEntry event;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(RdRadii.chip),
+      child: Container(
+        width: size,
+        height: size,
+        color: RdColors.surface3,
+        child: _eventIcon(event, size),
+      ),
+    );
+  }
+}
+
+Widget _eventIcon(EventEntry event, double height) {
+  final currency = event.currencies.isEmpty ? null : event.currencies.first;
+  return Center(
+    child: currency != null
+        ? ItemIcon(
+            itemId: currency.itemId,
+            iconId: currency.iconId,
+            name: currency.name,
+            size: height - 8,
+          )
+        : Icon(
+            eventKindIcon(event.kind),
+            size: height * 0.45,
+            color: RdColors.text3,
+          ),
+  );
+}
+
+/// A tutorial stage (`OS-TR-1`, `TR-3`).
+final _tutorialCode = RegExp(r'(^|-)TR-');
+
+/// The picture of an event's page: the map of its first battle that is not a
+/// tutorial, else what [EventIcon] shows. The game data has no banners.
 class EventArt extends StatelessWidget {
   const EventArt({
     required this.event,
@@ -108,36 +157,25 @@ class EventArt extends StatelessWidget {
   double get height => (width * 286 / 512).roundToDouble();
 
   String? get _stageId {
+    String? tutorial;
     for (final zone in event.zones) {
       for (final stage in zone.stages) {
-        if (!stage.isStory) {
+        if (stage.isStory) {
+          continue;
+        }
+        if (!_tutorialCode.hasMatch(stage.code)) {
           return stage.stageId;
         }
+        tutorial ??= stage.stageId;
       }
     }
-    return null;
+    return tutorial;
   }
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(RdRadii.chip);
-    final currency = event.currencies.isEmpty ? null : event.currencies.first;
-    final Widget fallback = currency != null
-        ? Center(
-            child: ItemIcon(
-              itemId: currency.itemId,
-              iconId: currency.iconId,
-              name: currency.name,
-              size: height - 8,
-            ),
-          )
-        : Center(
-            child: Icon(
-              eventKindIcon(event.kind),
-              size: height * 0.45,
-              color: RdColors.text3,
-            ),
-          );
+    final fallback = _eventIcon(event, height);
     final stageId = _stageId;
     return ClipRRect(
       borderRadius: radius,
@@ -480,6 +518,12 @@ class EventItemChip extends StatelessWidget {
   }
 }
 
+/// The code of [stage]; for one without (the maps of Stronghold Protocol) the
+/// end of its id: `act3autochess_m01` is `M01`.
+String eventStageLabel(EventStage stage) => stage.code.isNotEmpty
+    ? stage.code
+    : stage.stageId.substring(stage.stageId.indexOf('_') + 1).toUpperCase();
+
 /// A stage of an event: its code, opening the stage's page when the region's
 /// data has the stage.
 class EventStageTile extends StatelessWidget {
@@ -503,7 +547,7 @@ class EventStageTile extends StatelessWidget {
     final note = this.note;
     return EventLinkBox(
       target: linked ? StagesScreen.detailPath(stage.stageId) : null,
-      semanticLabel: i18n.t('events.open', {'name': stage.code}),
+      semanticLabel: i18n.t('events.open', {'name': eventStageLabel(stage)}),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 40, minWidth: 56),
         child: Padding(
@@ -524,7 +568,7 @@ class EventStageTile extends StatelessWidget {
                 const SizedBox(width: 5),
               ],
               Text(
-                stage.code,
+                eventStageLabel(stage),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

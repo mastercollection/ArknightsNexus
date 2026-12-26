@@ -38,6 +38,30 @@ String formatEventDateRange(int startSeconds, int endSeconds) {
   return '${formatEventDate(startSeconds)} – $endText';
 }
 
+/// The dates of [event] on one line: [formatEventDateRange], or only the
+/// start of a mode that stays.
+String formatEventDates(NexusI18n i18n, EventEntry event) => event.isPermanent
+    ? i18n.t(
+        'events.dates.permanent',
+        {'date': formatEventDate(event.startTime)},
+      )
+    : formatEventDateRange(event.startTime, event.endTime);
+
+/// [formatEventDateTimeRange], or for a [permanent] mode its start and why no
+/// end is shown.
+String formatEventPeriod(
+  NexusI18n i18n,
+  int startSeconds,
+  int endSeconds, {
+  required bool permanent,
+}) =>
+    permanent
+        ? i18n.t(
+            'events.detail.period.permanent',
+            {'date': formatEventDateTime(startSeconds)},
+          )
+        : formatEventDateTimeRange(startSeconds, endSeconds);
+
 const _monthNames = [
   'Jan',
   'Feb',

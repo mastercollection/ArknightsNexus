@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/events/events_screen.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
+import 'package:arknight_nexus/features/events/events_widgets.dart';
 import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
@@ -127,6 +129,88 @@ void main() {
           findsOneWidget,
         );
       });
+
+      testWidgets('a mode that stays has no end and no countdown',
+          (tester) async {
+        await pumpEvents(
+          tester,
+          size: size,
+          packs: eventsFakePacks(
+            events: eventsFixtureWith(
+              'act59sign',
+              (entry) => entry['end'] = eventsNoEnd,
+            ),
+          ),
+        );
+        final card = _card('act59sign');
+        await tester.scrollUntilVisible(card, 120, scrollable: _listScrollable);
+
+        expect(_within(card, find.byType(RdCountdownChip)), findsNothing);
+        expect(_within(card, find.textContaining('2099')), findsNothing);
+        expect(
+          _within(
+            card,
+            find.text(
+              _t('events.dates.permanent', {
+                'date': formatEventDate(
+                  eventsFixtureData().event('act59sign')!.startTime,
+                ),
+              }),
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          _within(card, find.text(_t('events.period.running'))),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('cards load no map preview', (tester) async {
+        await pumpEvents(tester, size: size);
+        await tester.scrollUntilVisible(
+          _card('act46side'),
+          150,
+          scrollable: _listScrollable,
+        );
+
+        expect(find.byType(EventIcon), findsWidgets);
+        expect(find.byType(EventArt), findsNothing);
+      });
+
+      testWidgets('leaves upcoming events out when the user does',
+          (tester) async {
+        await pumpEvents(tester, size: size, includeUnreleased: false);
+
+        expect(find.text(_t('events.upcoming.title')), findsNothing);
+        expect(_upcoming('act53side'), findsNothing);
+        expect(_card('act4signvs'), findsOneWidget);
+        if (size == eventsDesktop) {
+          expect(
+            find.text(_t('events.list.count', {'shown': 15, 'total': 15})),
+            findsOneWidget,
+          );
+        }
+      });
+
+      for (final scale in [1.3, 2.0]) {
+        testWidgets('fits text $scale times as large', (tester) async {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(
+            tester.platformDispatcher.clearTextScaleFactorTestValue,
+          );
+          await pumpEvents(tester, size: size);
+          expect(tester.takeException(), isNull);
+
+          // Past every card, to the oldest event.
+          await tester.scrollUntilVisible(
+            _card('act7d5'),
+            200,
+            scrollable: _listScrollable,
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
 
       testWidgets('a card opens the page of its event', (tester) async {
         await pumpEvents(tester, size: size);

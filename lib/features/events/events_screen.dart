@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/event_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart';
+import '../shared/app_prefs.dart';
 import 'events_filter.dart';
 import 'events_format.dart';
 import 'events_providers.dart';
@@ -20,7 +23,8 @@ final eventsFilterProvider = StateProvider.autoDispose<EventsFilter>(
 );
 
 /// `/tools/events`: every event of the region newest first, with a dimmed
-/// section of the events the regions ahead already had.
+/// section of the events the regions ahead already had (unless the user left
+/// unreleased content out).
 class EventsScreen extends ConsumerStatefulWidget {
   const EventsScreen({super.key});
 
@@ -87,9 +91,12 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       onChanged: _setQuery,
     );
     final header = sidePanel
-        ? ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: search,
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: search,
+            ),
           )
         : Row(
             children: [
@@ -169,8 +176,14 @@ EventsView _viewOf(WidgetRef ref, EventsData data) {
     ref.watch(eventsFilterProvider),
     now: EventService.epochSecondsOf(ref.watch(eventsClockProvider)()),
     lookup: ref.watch(eventsLookupProvider).valueOrNull ?? EventsLookup.empty,
+    includeUpcoming: ref.watch(includeUnreleasedProvider),
   );
 }
+
+/// How much larger than usual the user has text: the cards of a grid have a
+/// fixed height, which has to grow with it.
+double _textScale(BuildContext context) =>
+    math.max(1, MediaQuery.textScalerOf(context).scale(14) / 14);
 
 /// The type, contents and period facets with the reset row.
 class _FilterPanel extends ConsumerWidget {
@@ -299,6 +312,7 @@ class _EventList extends ConsumerWidget {
         ? view.upcoming
         : view.upcoming.sublist(0, preview);
     const gap = 12.0;
+    final textScale = _textScale(context);
     return CustomScrollView(
       slivers: [
         if (view.upcoming.isNotEmpty) ...[
@@ -325,7 +339,7 @@ class _EventList extends ConsumerWidget {
           SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 420,
-              mainAxisExtent: compact ? 104 : 108,
+              mainAxisExtent: (compact ? 110 : 114) * textScale,
               crossAxisSpacing: gap,
               mainAxisSpacing: gap,
             ),
@@ -347,9 +361,9 @@ class _EventList extends ConsumerWidget {
             ),
           ),
           SliverGrid.builder(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 520,
-              mainAxisExtent: 150,
+              mainAxisExtent: 158 * textScale,
               crossAxisSpacing: gap,
               mainAxisSpacing: gap,
             ),
@@ -396,16 +410,19 @@ class _SectionHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          // The button goes to its own line when large text needs the room.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(child: RdHeading(title)),
-                    const SizedBox(width: 8),
-                    RdPill(label: '$count'),
-                  ],
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: RdHeading(title)),
+                  const SizedBox(width: 8),
+                  RdPill(label: '$count'),
+                ],
               ),
               if (action != null) action,
             ],
@@ -429,12 +446,14 @@ class _PillRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final height = 24 * _textScale(context);
     return SizedBox(
-      height: 24,
+      height: height,
       child: ClipRect(
         child: Wrap(
           spacing: 6,
-          runSpacing: 6,
+          // A second line starts below the clip.
+          runSpacing: height,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: children,
         ),
@@ -502,7 +521,7 @@ class _EventCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      EventArt(event: event, width: 104),
+                      EventIcon(event: event, size: 58),
                       const SizedBox(width: 12),
                       Expanded(child: _texts(counts)),
                     ],
@@ -511,29 +530,41 @@ class _EventCard extends StatelessWidget {
                 // Under the picture too: on a phone the text column alone
                 // has no room for an operator and the time left.
                 if (operator != null || status != null)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: operator == null
-                            ? const SizedBox.shrink()
-                            : Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: EventOperatorChip(
-                                  operatorId: operator.id,
-                                  name: operator.name ??
-                                      lookup.operators[operator.id]?.name ??
-                                      operator.id,
-                                  isOutfit: operator.isOutfit,
-                                  i18n: i18n,
-                                  dense: true,
+                  LayoutBuilder(
+                    builder: (context, constraints) => Row(
+                      children: [
+                        Expanded(
+                          child: operator == null
+                              ? const SizedBox.shrink()
+                              : Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: EventOperatorChip(
+                                    operatorId: operator.id,
+                                    name: operator.name ??
+                                        lookup.operators[operator.id]?.name ??
+                                        operator.id,
+                                    isOutfit: operator.isOutfit,
+                                    i18n: i18n,
+                                    dense: true,
+                                  ),
                                 ),
-                              ),
-                      ),
-                      if (status != null) ...[
-                        const SizedBox(width: 8),
-                        status,
+                        ),
+                        if (status != null) ...[
+                          const SizedBox(width: 8),
+                          // Shrinks only where large text would leave the
+                          // operator no room.
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: constraints.maxWidth * 0.65,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: status,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
               ],
             ),
@@ -566,7 +597,7 @@ class _EventCard extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          formatEventDateRange(event.startTime, event.endTime),
+          formatEventDates(i18n, event),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: RdText.small,

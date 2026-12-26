@@ -129,13 +129,16 @@ bool _matchesQuery(Iterable<String?> texts, String query) {
 
 /// Applies [filter] to [data] at [now] (epoch seconds). The search covers
 /// event names and ids, currency names and reward-operator names; [lookup]
-/// names the operators of upcoming events.
+/// names the operators of upcoming events. [includeUpcoming] false leaves
+/// upcoming events out altogether, of the total and the counts too.
 EventsView applyEventsFilter(
   EventsData data,
   EventsFilter filter, {
   required int now,
   EventsLookup lookup = EventsLookup.empty,
+  bool includeUpcoming = true,
 }) {
+  final ahead = includeUpcoming ? data.upcoming : const <UpcomingEvent>[];
   final query = _fold(filter.query);
 
   bool eventQuery(EventEntry event) => _matchesQuery(
@@ -205,7 +208,7 @@ EventsView applyEventsFilter(
       add: () => events.add(event),
     );
   }
-  for (final event in data.upcoming) {
+  for (final event in ahead) {
     if (!upcomingQuery(event)) {
       continue;
     }
@@ -221,7 +224,7 @@ EventsView applyEventsFilter(
   return EventsView(
     events: events,
     upcoming: upcoming,
-    total: data.events.length + data.upcoming.length,
+    total: data.events.length + ahead.length,
     kindCounts: kindCounts,
     contentCounts: contentCounts,
     periodCounts: periodCounts,

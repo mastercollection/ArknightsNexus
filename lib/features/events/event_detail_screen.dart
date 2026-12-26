@@ -6,6 +6,7 @@ import '../../domain/packs/events.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart';
+import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import 'events_format.dart';
 import 'events_providers.dart';
@@ -27,7 +28,10 @@ class EventDetailScreen extends ConsumerWidget {
     final async = ref.watch(eventsDataProvider);
     final data = async.valueOrNull;
     final event = data?.event(eventId);
-    final upcoming = event == null ? data?.upcomingEvent(eventId) : null;
+    // The preference that hides unreleased content hides its pages too.
+    final upcoming = event == null && ref.watch(includeUnreleasedProvider)
+        ? data?.upcomingEvent(eventId)
+        : null;
 
     final Widget body;
     if (data == null) {
@@ -84,8 +88,7 @@ class _EventBody extends ConsumerWidget {
     final overview = _Overview(data: data, event: event, i18n: i18n);
     final main = <Widget>[
       if (event.timeline.isNotEmpty) _Schedule(event: event, i18n: i18n),
-      if (event.zones.isNotEmpty)
-        _Zones(event: event, lookup: lookup, i18n: i18n),
+      if (event.hasStages) _Zones(event: event, lookup: lookup, i18n: i18n),
       if (event.drops.isNotEmpty)
         _Drops(event: event, lookup: lookup, i18n: i18n),
       if (signIn != null) _SignIn(signIn: signIn, lookup: lookup, i18n: i18n),
@@ -196,10 +199,7 @@ class _EventLink extends StatelessWidget {
               style: const TextStyle(fontSize: 14, color: RdColors.link),
               children: [
                 TextSpan(
-                  text: '  ${formatEventDateRange(
-                    target.startTime,
-                    target.endTime,
-                  )}',
+                  text: '  ${formatEventDates(i18n, target)}',
                   style: RdText.small,
                 ),
               ],
@@ -249,10 +249,15 @@ class _Overview extends ConsumerWidget {
       _Fact(
         label: i18n.t('events.detail.period'),
         child: _factText(
-          formatEventDateTimeRange(event.startTime, event.endTime),
+          formatEventPeriod(
+            i18n,
+            event.startTime,
+            event.endTime,
+            permanent: event.isPermanent,
+          ),
         ),
       ),
-      if (event.rewardEndTime != event.endTime)
+      if (event.rewardEndTime != event.endTime && !event.isPermanent)
         _Fact(
           label: i18n.t('events.detail.rewardEnd'),
           child: _factText(formatEventDateTime(event.rewardEndTime)),
@@ -372,6 +377,21 @@ class _Schedule extends StatelessWidget {
   }
 }
 
+/// Said where the stages of a first run's record open the stage page: the
+/// region's stage table has them as the rerun left them, often with other
+/// drops. Null when nothing has to be said.
+String? _rerunPagesNote(
+  EventEntry event,
+  Iterable<String> stageIds,
+  EventsLookup lookup,
+  NexusI18n i18n,
+) {
+  return event.stageSource == EventStageSource.record &&
+          stageIds.any(lookup.stageIds.contains)
+      ? i18n.t('events.detail.stages.rerunPages')
+      : null;
+}
+
 /// The zones with their unlock text and opening time, and a tile per stage.
 class _Zones extends StatelessWidget {
   const _Zones({
@@ -386,29 +406,47 @@ class _Zones extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final note = switch (event.stageSource) {
-      EventStageSource.own => null,
-      EventStageSource.record => i18n.t('events.detail.stages.fromRecord'),
-      EventStageSource.rerun => i18n.t('events.detail.stages.fromRerun'),
-    };
+    // Some records file every stage under one zone and leave the others
+    // empty: nothing to list there.
+    final zones = [
+      for (final zone in event.zones)
+        if (zone.stages.isNotEmpty) zone,
+    ];
+    final notes = [
+      if (event.stageSource == EventStageSource.record)
+        i18n.t('events.detail.stages.fromRecord'),
+      if (event.stageSource == EventStageSource.rerun)
+        i18n.t('events.detail.stages.fromRerun'),
+      if (_rerunPagesNote(
+        event,
+        [
+          for (final zone in zones)
+            for (final stage in zone.stages) stage.stageId,
+        ],
+        lookup,
+        i18n,
+      )
+          case final note?)
+        note,
+    ];
     return EventSection(
       title: i18n.t('events.detail.stages'),
       trailing: RdPill(label: '${event.stageCount}'),
-      note: note,
+      note: notes.isEmpty ? null : notes.join('\n'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final (index, zone) in event.zones.indexed) ...[
+          for (final (index, zone) in zones.indexed) ...[
             if (index > 0) const SizedBox(height: 16),
-            _zone(zone, index),
+            _zone(zone, index, isOnly: zones.length == 1),
           ],
         ],
       ),
     );
   }
 
-  Widget _zone(EventZone zone, int index) {
+  Widget _zone(EventZone zone, int index, {required bool isOnly}) {
     final openAt = zone.openAt;
     final unlock = zone.unlockText;
     return Column(
@@ -416,7 +454,7 @@ class _Zones extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         // The only zone of an event needs a heading only when it has a name.
-        if (zone.name != null || event.zones.length > 1) ...[
+        if (zone.name != null || !isOnly) ...[
           Wrap(
             spacing: 8,
             runSpacing: 4,
@@ -510,9 +548,19 @@ class _Drops extends StatelessWidget {
     return EventSection(
       title: i18n.t('events.detail.drops'),
       trailing: RdPill(label: '${event.drops.length}'),
-      note: event.stageSource == EventStageSource.record
-          ? i18n.t('events.detail.drops.noteRecord')
-          : i18n.t('events.detail.drops.note'),
+      note: [
+        event.stageSource == EventStageSource.record
+            ? i18n.t('events.detail.drops.noteRecord')
+            : i18n.t('events.detail.drops.note'),
+        if (_rerunPagesNote(
+          event,
+          [for (final drop in event.drops) ...drop.stageIds],
+          lookup,
+          i18n,
+        )
+            case final note?)
+          note,
+      ].join('\n'),
       child: RdAutoGrid(
         minTileWidth: 320,
         gap: 10,
@@ -864,7 +912,12 @@ class _UpcomingBody extends ConsumerWidget {
         label:
             i18n.t('events.upcoming.detail.sourcePeriod', {'source': source}),
         child: _factText(
-          formatEventDateTimeRange(event.sourceStartTime, event.sourceEndTime),
+          formatEventPeriod(
+            i18n,
+            event.sourceStartTime,
+            event.sourceEndTime,
+            permanent: event.isPermanent,
+          ),
         ),
       ),
       _Fact(

@@ -183,6 +183,24 @@ void main() {
       });
     });
 
+    test('upcoming events can be left out of everything', () {
+      final view = applyEventsFilter(
+        data,
+        const EventsFilter(),
+        now: eventsTestNowSeconds,
+        includeUpcoming: false,
+      );
+
+      expect(view.upcoming, isEmpty);
+      expect(view.total, 15);
+      expect(view.shown, 15);
+      expect(view.periodCounts[EventPeriod.scheduled], 0);
+      expect(
+        view.kindCounts.values.reduce((a, b) => a + b),
+        15,
+      );
+    });
+
     test('the total ignores the search and the filters', () {
       final view = apply(
         const EventsFilter(query: '니어', kinds: {EventKind.sideStory}),
