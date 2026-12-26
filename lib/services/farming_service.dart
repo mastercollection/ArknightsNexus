@@ -1,9 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../app/providers.dart';
 import '../core/concurrency/background.dart';
 import '../core/errors/app_failure.dart';
 import '../core/http/http_client.dart';
+import '../core/http/package_http_client.dart';
 import '../core/logging/app_logger.dart';
 import '../data_sources/region_code.dart';
 import '../domain/building_formula.dart';
@@ -726,7 +730,7 @@ class FarmingTable {
   static const _permanentZoneTypes = {
     'MAINLINE',
     'MAINLINE_ACTIVITY',
-    'WEEKLY'
+    'WEEKLY',
   };
 
   /// The table's frequency words, most frequent first.
@@ -839,3 +843,15 @@ class FarmingTable {
     return 0;
   }
 }
+
+/// Makes no request until a page asks for a drop matrix. Its HTTP client is
+/// its own, like the one of `penguinStatsServiceProvider`.
+final farmingServiceProvider = Provider<FarmingService>((ref) {
+  final httpClient = PackageHttpClient();
+  ref.onDispose(httpClient.close);
+  return CachedFarmingService(
+    httpClient: httpClient,
+    store: ref.watch(blobStoreProvider),
+    logger: ref.watch(appLoggerProvider),
+  );
+});
