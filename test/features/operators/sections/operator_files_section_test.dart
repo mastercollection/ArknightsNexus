@@ -19,6 +19,12 @@ String _t(String key, [Map<String, Object?> params = const {}]) =>
 
 final _schwarz = sectionOperator('char_340_shwaz', '슈바르츠');
 
+/// What the page asked of the archive; its header reads the gacha pack too.
+List<String> _archiveLoads(FakePackService packs) => [
+      for (final load in packs.loads)
+        if (load.contains('|archive|')) load,
+    ];
+
 void main() {
   for (final (name, size) in [('phone', phoneSize), ('PC', pcSize)]) {
     group('the files on a $name', () {
@@ -155,7 +161,7 @@ void main() {
     expect(find.text('슈바르츠'), findsWidgets);
 
     await tapShown(tester, find.text(_i18n.t('kit.retry')));
-    expect(packs.loads, ['kr|archive|b04', 'kr|archive|b04']);
+    expect(_archiveLoads(packs), ['kr|archive|b04', 'kr|archive|b04']);
   });
 
   group('the module story', () {
@@ -197,10 +203,10 @@ void main() {
           packs: packs,
           size: size,
         );
-        expect(packs.loads, isEmpty);
+        expect(_archiveLoads(packs), isEmpty);
 
         await tapShown(tester, find.byKey(const ValueKey('module-story-open')));
-        expect(packs.loads, ['kr|archive|b04']);
+        expect(_archiveLoads(packs), ['kr|archive|b04']);
         expect(
           find.textContaining('오퍼레이터 슈바르츠는', findRichText: true),
           findsOneWidget,

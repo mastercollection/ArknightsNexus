@@ -3,6 +3,8 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/account/profile_card.dart';
 import 'package:arknight_nexus/features/account/roster_share.dart';
+import 'package:arknight_nexus/features/items/item_usage.dart';
+import 'package:arknight_nexus/features/items/items_providers.dart';
 import 'package:arknight_nexus/features/recruit/recruit_tool.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/shared/operator_obtain.dart';
@@ -540,8 +542,8 @@ void main() {
         ],
       );
       expect(find.text('4명을 공개모집에서 얻을 수 있습니다.'), findsOneWidget);
-      expect(find.text('공채 한정'), findsOneWidget);
-      expect(_in(silverAsh, find.text('공채 한정')), findsOneWidget);
+      expect(find.text('공개모집 전용'), findsOneWidget);
+      expect(_in(silverAsh, find.text('공개모집 전용')), findsOneWidget);
       await _tap(tester, find.byKey(silverAsh));
       expect(toolTopLocation(tester), '/tools/recruit');
       // The calculator shows the operator in a sheet of its own first.
@@ -554,7 +556,7 @@ void main() {
 
     testWidgets('open the operator without the calculator', (tester) async {
       await _open(tester, tool: fakeTool('other'));
-      expect(find.text('공채 한정'), findsNothing);
+      expect(find.text('공개모집 전용'), findsNothing);
       await _tap(tester, find.byKey(silverAsh));
       expect(toolTopLocation(tester), '/operators/char_172_svrash');
     });
@@ -565,6 +567,10 @@ void main() {
       final userData = await _open(
         tester,
         itemCounts: const {...accountItemCounts, '4002': 42},
+        overrides: [
+          // Counted in another isolate, which a test's clock does not wait for.
+          itemUsesProvider.overrideWith((ref) => ItemUses.of(const [])),
+        ],
       );
       const rocks = ValueKey('account-item-30012');
       expect(_in(rocks, find.text('345')), findsOneWidget);

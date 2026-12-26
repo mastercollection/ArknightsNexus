@@ -320,7 +320,8 @@ listed in `search_sources.dart`.
 
 Operator list: filter by rarity, class and branch (a class opens its
 branches), position, attack type, recruitment tags, affiliation (a nation >
-group > team tree), obtain category (recruitment, kernel, limited), modules,
+group > team tree), obtain category (recruitment, recruitment
+only, kernel, limited or festival), modules,
 mechanic tags (summons, ammo-type skills, special badge; derived from the game
 data and labelled so), status terms, ownership and favourites. Sort by
 release, rarity, name (not in the CN and TW regions, whose names have no
@@ -337,7 +338,8 @@ switch is the app-wide preference. Filters can be linked:
 The operator page (`lib/features/operators/operator_detail_view.dart`) shows
 the code name, a melee / ranged chip and how the operator is obtained: the
 game's own line with badges for public recruitment, kernel headhunting and the
-handbook's limited flag. The recruitment badge links to the calculator's
+limited or festival mark of the handbook and the `gacha` pack. The recruitment
+badge links to the calculator's
 lookup once that tool is available. A tap on the portrait opens the full art
 in the kit's viewer (`charpor/<id>_2.png`, then `_1`); an operator whose art
 the image source lacks gets a message. The stats tab can add full trust, a
@@ -352,8 +354,8 @@ range with the added and removed cells marked, and a block under the tabs
 links the operators of the same branch. Sections beyond the page's own tabs
 live in `lib/features/operators/sections/`: `operatorSections` lists them,
 each in its own file with an `available` flag and an `appliesTo` test, and the
-page builds a section only while its tab is open. Base skills, files and voice
-lines are on; skins, records and paradox simulation are stubs whose owners
+page builds a section only while its tab is open. Base skills, outfits, files
+and voice lines are on; records and paradox simulation are stubs whose owners
 replace the file and switch it on without editing the list. Tests override
 `operatorSectionsProvider`.
 
@@ -403,6 +405,26 @@ the plan pages too. `planShortageProvider`
 (`lib/features/plan/plan_shortage.dart`) gives other screens need, owned and
 shortage per item of the saved plan, as listed or expanded through the
 workshop recipes.
+
+Each planned operator opens in place into its steps in game order (level caps
+and promotions, skill levels, masteries, module stages); tapping a step
+includes the ones before it, and progress already made sits behind "I already
+have progress". The totals name the open stage with the least Sanity for each
+missing material and an upper bound of the Sanity in total (drop data: Penguin
+Statistics). A plan can be shared as a link or a code that holds operators and
+targets only, and is previewed before it replaces or merges with your own.
+
+Account: after importing a game account the page shows how the roster stands:
+owned operators, elite phases, max levels, potential, masteries and modules
+per rarity, for every class or one. Put together your own stat tiles (for
+example 6-star operators at elite 2 with mastery 3) and tap one to see the
+operators behind it. The page also lists the operators public recruitment can
+still give you and the whole depot by item class, each item opening its page.
+The overview can be saved as a picture, without your UID unless you turn it
+on, and the roster can be shared as a link or a code that carries everything
+in itself, without the UID or the nickname and without any web service. Paste
+a link or code from somebody else to look at their roster; nothing of it is
+stored.
 
 Item index: The Items page lists the depot with editable owned counts or, with
 one switch, every item of the game: event currencies, sanity potions, permits
@@ -515,6 +537,72 @@ judged). By operator, it lists both missions of each module. With an imported
 account it starts with the modules that can be unlocked now. `?stage=<id>` and
 `?operator=<id>` open one stage or operator with filters of their own;
 `&ready=1` keeps a stage to the modules that can be unlocked now.
+
+Headhunting simulator (Tools > Headhunting simulator, `/tools/gacha`): pick a
+banner from the region's data, or a type and its rate-ups, and pull 1, 10, 100
+or 300 times. It tracks six- and five-star counts, the pulls since the last
+six-star and the chance of the next one, keeps a collection for the session
+that links to the operator pages, and saves the results as an image.
+`gachaPoolPath(id)` (`/tools/gacha?pool=<id>`) opens it on one banner, also a
+past or unreleased one. Banners only the CN server has had are listed with a
+month estimated from the delay of the last five shared limited and
+collaboration banners. Rate-ups the tables do not name are inferred from the
+operators who joined on the opening day and marked as such; where a limited
+banner still lacks one of its two six-stars, the known one gets its own share
+only and the page says so. The help sheet tells the game's numbers from the
+app's own constants. The logic is `GachaSession`
+(`lib/services/gacha_engine.dart`) on the `gacha` pack. The same pack adds
+"recruitment only" to the obtain filter of the operator list, extends
+"limited" to festival operators, and shows both on the operator page.
+
+The DPS calculator (Tools > DPS calculator, `/tools/dps`) compares up to 24
+operator builds against one enemy. Set DEF, RES, HP and the number of enemies,
+or pick an enemy and its level from the archive. Operators start as they are
+in the imported account or the plan and can be changed in promotion, level,
+trust, potential, skill level, mastery and module. Each skill shows
+normal-attack DPS, DPS during the skill, damage per use, the average over the
+whole cycle and the hits to kill; a chart draws up to eight skills across DEF
+0-3000 or RES 0-100. The numbers are estimates from the game's tables:
+talents, module effects beyond stats and unconditional DEF or RES ignore, and
+other operators' buffs are not counted. A skill whose effects are only partly
+covered, such as one that lowers the enemy's DEF, is marked and names what is
+missing.
+
+Placement simulator (Tools > Simulator, `/tools/sim`): put a squad of twelve
+and a Support Unit on the map of any stage that has map data and see each
+operator's range turned to where it looks, with the enemy route tiles it
+covers, while the enemies' playback runs underneath. Tiles, deployment limit
+and ranges follow the game's data and texts, including modules that expand the
+attack range and skills that reach a straight line or the whole map; elite
+phase, skill and module start from your imported account or fully trained. No
+combat is calculated, and ranges that depend on a condition are not covered.
+
+Integrated Strategies (Tools > Integrated Strategies, `/tools/rogue`) is a
+guide to every theme released in the selected region: floors and node types,
+operations with map, briefing and an emergency switch, searchable collectibles
+with their versions per difficulty grade and links to the event choices that
+name them, events with every choice and the scenes it leads to, squads with
+their upgrades, difficulty grades with starting resources, and endings with
+their story hints. Everything comes from the game's own tables. The node type
+of an event is inferred from its id and marked so, as is the cause of a boss
+swap that no collectible explains; floors and odds of events are not in the
+data and are not shown.
+
+Stationary Security Service (`/tools/sss`): the running season with its
+countdown, areas, EC Units and missions; every area with both versions of its
+floors (danger level, drops, stage links), first-clear rewards, boss, cards
+and medals; tactical equipment A/B per class; and the season history. Areas
+and seasons only CN has are shown in the original language with the unreleased
+badge. The data comes from the `tower` pack (`climb_tower_table`,
+`medal_table`, `enemy_handbook_table`).
+
+Outfits (Tools > Outfits, `/tools/skins`): every operator outfit of the region
+by brand or by release, with search and filters (on sale, rerun, dynamic art,
+own voice lines, brand, how to obtain). An outfit shows its illustrator,
+release date, the sale periods left in the game data and the game's own texts;
+its full illustration loads only when it is opened. The same information is in
+the Outfits section of an operator's page. Outfits that only a region ahead
+has are shown in that region's language with the unreleased badge.
 
 Shared parts for the tools: share codes that fit in a link or a chat message,
 saving a card as a PNG, an operator picker with search, class, rarity and

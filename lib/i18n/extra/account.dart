@@ -90,7 +90,7 @@ const Map<String, Map<String, String>> accountExtraMessages = {
     'account.recruit.title': '공개모집으로 얻을 수 있는 미보유 오퍼',
     'account.recruit.count': '{count}명을 공개모집에서 얻을 수 있습니다.',
     'account.recruit.none': '공개모집 오퍼를 모두 보유하고 있습니다.',
-    'account.recruit.only': '공채 한정',
+    'account.recruit.only': '공개모집 전용',
     'account.depot.description': '{count}종 보유. 누르면 아이템 정보가 열립니다.',
     'account.depot.currency': '재화·허가증',
     'account.depot.material': '재료',
