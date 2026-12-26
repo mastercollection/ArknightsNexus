@@ -5,6 +5,7 @@ import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
 import '../shared/app_prefs.dart';
+import '../shared/operator_obtain.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'depot.dart';
 import 'roster.dart';
@@ -39,6 +40,7 @@ final _operatorListProvider =
 final statTileMatcherProvider =
     FutureProvider.autoDispose<StatTileMatcher?>((ref) async {
   final includeUnreleased = ref.watch(includeUnreleasedProvider);
+  final obtain = ref.watch(operatorObtainFlagsProvider);
   final roster = await ref.watch(accountRosterProvider.future);
   final operators = await ref.watch(_operatorListProvider.future);
   return roster == null
@@ -46,6 +48,7 @@ final statTileMatcherProvider =
       : StatTileMatcher(
           roster: roster,
           operators: operators,
+          obtain: obtain,
           includeUnreleased: includeUnreleased,
         );
 });

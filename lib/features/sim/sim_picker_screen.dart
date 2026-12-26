@@ -6,7 +6,9 @@ import '../../domain/packs/level_index.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../stages/stage_category_chips.dart';
 import '../stages/stage_format.dart';
+import '../stages/stage_providers.dart';
 import 'sim_controller.dart';
 import 'sim_help.dart';
 import 'sim_tool.dart';
@@ -35,6 +37,8 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
   String _search = '';
 
   List<StageSummary>? _source;
+  StageZoneNames? _names;
+  StageSearch? _searchIndex;
   List<StageSummary> _battles = const [];
   List<StageZone> _zones = const [];
 
@@ -44,28 +48,25 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
     super.dispose();
   }
 
-  void _use(List<StageSummary> stages) {
-    if (identical(_source, stages)) {
+  void _use(List<StageSummary> stages, StageZoneNames names) {
+    if (identical(_source, stages) && identical(_names, names)) {
       return;
     }
     _source = stages;
+    _names = names;
+    _searchIndex = null;
     _battles = [
       for (final stage in stages)
         if (stage.levelId != null && StageDifficulty.of(stage) != null) stage,
     ];
-    _zones = stageZones(_battles);
+    _zones = stageZones(_battles, names);
   }
 
-  List<StageSummary> get _results {
-    final query = _search.trim().toLowerCase();
-    return [
-      for (final stage in _battles)
-        if (StageDifficulty.of(stage) == StageDifficulty.normal &&
-            (stage.code.toLowerCase().contains(query) ||
-                stage.name.toLowerCase().contains(query)))
-          stage,
-    ].take(_maxResults).toList();
-  }
+  List<StageSummary> _results(StageZoneNames names) => [
+        for (final stage
+            in (_searchIndex ??= StageSearch(_battles, names)).find(_search))
+          if (StageDifficulty.of(stage) == StageDifficulty.normal) stage,
+      ].take(_maxResults).toList();
 
   void _open(StageSummary stage) => context.push(simPath(stage.stageId));
 
@@ -95,9 +96,16 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
         ],
       );
     } else if (stages.valueOrNull case final list?) {
-      _use(list);
+      final names = ref.watch(stageZoneNamesProvider);
+      _use(list, names);
       final last = _battles.where((s) => s.stageId == lastStageId).firstOrNull;
-      body = _list(i18n, compact: compact, index: index, last: last);
+      body = _list(
+        i18n,
+        names: names,
+        compact: compact,
+        index: index,
+        last: last,
+      );
     } else {
       body = RdToolLoading(i18n: i18n);
     }
@@ -121,13 +129,14 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
 
   Widget _list(
     NexusI18n i18n, {
+    required StageZoneNames names,
     required bool compact,
     required LevelIndex? index,
     required StageSummary? last,
   }) {
     final bottom = SizedBox(height: compact ? 24 : 48);
     if (_search.trim().isNotEmpty) {
-      final results = _results;
+      final results = _results(names);
       return results.isEmpty
           ? ListView(
               children: [
@@ -139,7 +148,7 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
             )
           : ListView(
               children: [
-                _tiles(i18n, results, index: index, showZone: true),
+                _tiles(i18n, results, index: index, zoneNames: names),
                 bottom,
               ],
             );
@@ -162,15 +171,16 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
     void selectZone(String zoneId) =>
         setState(() => _zoneByCategory[_category] = zoneId);
 
-    final categories = RdSegmented<StageCategory>(
-      semanticLabel: i18n.t('stages.category'),
-      height: compact ? 40 : 36,
-      segments: [
+    final categories = StageCategoryChips(
+      i18n: i18n,
+      categories: [
         for (final category in StageCategory.values)
-          RdSegment(category, i18n.t(category.labelKey)),
+          if (category != StageCategory.other ||
+              _zones.any((zone) => zone.category == category))
+            category,
       ],
       selected: _category,
-      onChanged: (category) => setState(() {
+      onSelect: (category) => setState(() {
         _category = category;
         _difficulty = StageDifficulty.normal;
       }),
@@ -219,7 +229,10 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
               fontSize: 14,
               options: [
                 for (final option in zones)
-                  RdSelectOption(option.zoneId, option.name),
+                  RdSelectOption(
+                    option.zoneId,
+                    names.labelOf(option.stages.first),
+                  ),
               ],
               onChanged: selectZone,
             ),
@@ -251,7 +264,7 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
                     padding: const EdgeInsets.only(bottom: 24),
                     itemCount: zones.length,
                     itemBuilder: (context, i) => _ZoneRow(
-                      name: zones[i].name,
+                      name: names.labelOf(zones[i].stages.first),
                       selected: zones[i].zoneId == zone?.zoneId,
                       onTap: () => selectZone(zones[i].zoneId),
                     ),
@@ -273,7 +286,7 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
                       child: Semantics(
                         header: true,
                         child: Text(
-                          zone.name,
+                          names.labelOf(zone.stages.first),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -299,7 +312,7 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
     NexusI18n i18n,
     List<StageSummary> stages, {
     required LevelIndex? index,
-    bool showZone = false,
+    StageZoneNames? zoneNames,
   }) {
     return RdAutoGrid(
       minTileWidth: 260,
@@ -310,7 +323,7 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
             key: ValueKey('sim-stage-${stage.stageId}'),
             i18n: i18n,
             stage: stage,
-            showZone: showZone,
+            zoneName: zoneNames?.labelOf(stage),
             hasMap: index == null || index.level(stage.levelId!) != null,
             onOpen: () => _open(stage),
           ),
@@ -428,7 +441,7 @@ class _StageTile extends StatelessWidget {
   const _StageTile({
     required this.i18n,
     required this.stage,
-    required this.showZone,
+    required this.zoneName,
     required this.hasMap,
     required this.onOpen,
     super.key,
@@ -436,7 +449,9 @@ class _StageTile extends StatelessWidget {
 
   final NexusI18n i18n;
   final StageSummary stage;
-  final bool showZone;
+
+  /// Shown where the stages of several zones are listed together.
+  final String? zoneName;
   final bool hasMap;
   final VoidCallback onOpen;
 
@@ -446,7 +461,7 @@ class _StageTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(RdRadii.control),
       side: const BorderSide(color: RdColors.hairline),
     );
-    final zoneName = showZone ? stage.zoneName : null;
+    final zoneName = this.zoneName;
     return Semantics(
       button: true,
       enabled: hasMap,

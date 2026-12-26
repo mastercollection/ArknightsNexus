@@ -478,6 +478,34 @@ void main() {
       });
     });
 
+    for (final (value, name) in [
+      ('recruitOnly', '공개모집 전용'),
+      ('limited', '한정')
+    ]) {
+      testWidgets('obtain $value agrees with the list', (tester) async {
+        await _open(tester, state: {
+          'tiles': [
+            {
+              'obtain': [value]
+            }
+          ]
+        }, overrides: [
+          operatorObtainFlagsProvider.overrideWithValue(
+              const OperatorObtainFlags(
+                  recruitOnly: {'char_172_svrash', 'char_123_fang'},
+                  limited: {'char_103_angel'})),
+        ]);
+        const tile = ValueKey('stat-tile-0');
+        expect(_in(tile, find.text(name)), findsOneWidget);
+        expect(_in(tile, find.text('2')), findsOneWidget);
+        await _tapTile(tester, 0);
+        expect(toolTopLocation(tester), '/operators');
+        expect(
+            tester.widget<Text>(find.byKey(const Key('operators-count'))).data,
+            '2명');
+      });
+    }
+
     testWidgets('are read again after an import', (tester) async {
       final userData = await _open(tester);
       userData.data = userData.data.copyWith(

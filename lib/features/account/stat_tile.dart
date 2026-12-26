@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../domain/operator.dart';
 import '../operators/operators_list_controller.dart';
+import '../shared/operator_obtain.dart';
 import 'roster.dart';
 
 /// Key of the account page in `UserData.toolState`.
@@ -169,14 +170,19 @@ class StatTileMatcher {
   factory StatTileMatcher({
     required Roster roster,
     required List<OperatorSummary> operators,
+    OperatorObtainFlags obtain = const OperatorObtainFlags(),
     bool includeUnreleased = true,
   }) {
-    final all = OperatorFilterOptions.from(operators);
+    final all = OperatorFilterOptions.from(operators, obtain: obtain);
     return StatTileMatcher._(
       roster: roster,
       options: includeUnreleased
           ? all
-          : OperatorFilterOptions.from(operators, includeUnreleased: false),
+          : OperatorFilterOptions.from(
+              operators,
+              obtain: obtain,
+              includeUnreleased: false,
+            ),
       all: all,
     );
   }

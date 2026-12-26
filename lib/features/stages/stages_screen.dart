@@ -12,6 +12,7 @@ import '../events/events_format.dart';
 import '../events/events_providers.dart';
 import '../events/events_tool.dart';
 import '../tools/tool_registry.dart';
+import 'stage_category_chips.dart';
 import 'stage_format.dart';
 import 'stage_providers.dart';
 
@@ -170,7 +171,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
       onChanged: (value) => setState(() => _search = value),
       onCleared: () => setState(() => _search = ''),
     );
-    final categories = _Categories(
+    final categories = StageCategoryChips(
       i18n: i18n,
       categories: [
         for (final category in StageCategory.values)
@@ -340,44 +341,6 @@ class _Header extends StatelessWidget {
                   ],
                 ),
               ),
-      ),
-    );
-  }
-}
-
-/// The category chips: too many, and of too different lengths, for a
-/// segmented switch.
-class _Categories extends StatelessWidget {
-  const _Categories({
-    required this.i18n,
-    required this.categories,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final NexusI18n i18n;
-  final List<StageCategory> categories;
-  final StageCategory selected;
-  final ValueChanged<StageCategory> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final compact = context.rdLayout == RdLayout.compact;
-    return Semantics(
-      container: true,
-      label: i18n.t('stages.category'),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final category in categories)
-            RdChip(
-              label: i18n.t(category.labelKey),
-              selected: category == selected,
-              height: compact ? 38 : 32,
-              onPressed: () => onSelect(category),
-            ),
-        ],
       ),
     );
   }
