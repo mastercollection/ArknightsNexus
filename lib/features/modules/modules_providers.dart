@@ -1,0 +1,135 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/providers.dart';
+import '../../domain/account_profile.dart';
+import '../../domain/packs/level_index.dart';
+import '../../i18n/nexus_i18n.dart';
+import '../../services/level_index_service.dart';
+import '../shared/app_prefs.dart';
+import '../shared/region_snapshot_providers.dart';
+import 'modules_data.dart';
+
+enum ModulesView { stage, operator }
+
+/// What the planner shows. Kept for the session.
+class ModulesFilters {
+  const ModulesFilters({
+    this.view = ModulesView.stage,
+    this.query = '',
+    this.professions = const {},
+    this.types = const {},
+    this.readyOnly,
+  });
+
+  final ModulesView view;
+
+  /// Picks stages or operators; it never takes missions out of a stage, so
+  /// the runs stay the same while the user types.
+  final String query;
+
+  /// As `OperatorDetail.profession`.
+  final Set<String> professions;
+
+  /// As `OperatorModule.typeName2`.
+  final Set<String> types;
+
+  /// Only modules the imported account can unlock now. Null until the user
+  /// chooses: on with an account, see [showsReadyOnly].
+  final bool? readyOnly;
+
+  bool showsReadyOnly(AccountProfile? account) =>
+      account != null && (readyOnly ?? true);
+
+  /// The filters of the panel in use; search, view and the account switch
+  /// are on the page itself.
+  int get activeCount =>
+      (professions.isEmpty ? 0 : 1) + (types.isEmpty ? 0 : 1);
+
+  ModulesFilters copyWith({
+    ModulesView? view,
+    String? query,
+    Set<String>? professions,
+    Set<String>? types,
+    bool? readyOnly,
+  }) {
+    return ModulesFilters(
+      view: view ?? this.view,
+      query: query ?? this.query,
+      professions: professions ?? this.professions,
+      types: types ?? this.types,
+      readyOnly: readyOnly ?? this.readyOnly,
+    );
+  }
+}
+
+final modulesFiltersProvider =
+    StateProvider<ModulesFilters>((ref) => const ModulesFilters());
+
+/// The selected region's modules; null while the region has no data.
+final modulesDataProvider = FutureProvider<ModulesData?>((ref) async {
+  final snapshot = await ref.watch(regionSnapshotProvider.future);
+  return snapshot == null ? null : ModulesData.of(snapshot);
+});
+
+/// The spawn counts of the stages with missions, by `levelIndexKey`. Fails
+/// where the level index pack cannot be had; the runs do not need it.
+final moduleLevelsProvider =
+    FutureProvider<Map<String, LevelIndexEntry>>((ref) async {
+  final region = ref.watch(regionProvider);
+  final service = ref.watch(levelIndexServiceProvider);
+  final data = await ref.watch(modulesDataProvider.future);
+  return service.levels(region, [
+    for (final group in data?.stages ?? const <ModuleStageGroup>[])
+      if (group.stage?.levelId case final levelId?) levelId,
+  ]);
+});
+
+/// Whether a module passes the filters (the search aside).
+final _moduleFilterProvider = Provider<bool Function(ModuleEntry)>((ref) {
+  final (professions, types) = ref.watch(
+    modulesFiltersProvider.select((f) => (f.professions, f.types)),
+  );
+  final account = ref.watch(accountProfileProvider).valueOrNull;
+  final readyOnly = ref.watch(
+    modulesFiltersProvider.select((f) => f.showsReadyOnly(account)),
+  );
+  final includeUnreleased = ref.watch(includeUnreleasedProvider);
+  return (entry) =>
+      (includeUnreleased || !entry.operator.isUnreleased) &&
+      // Amiya's modules belong to the class of their form.
+      (professions.isEmpty ||
+          professions.contains(entry.missions.first.profession)) &&
+      (types.isEmpty || types.contains(entry.module.typeName2)) &&
+      (!readyOnly || entry.accessIn(account) == ModuleAccess.ready);
+});
+
+/// The stages with a mission the filters let through, the most missions
+/// first, with the runs of exactly those missions. The search is applied by
+/// the page, so typing does not pack the runs again.
+final moduleStagePlansProvider = Provider<List<ModuleStagePlan>>((ref) {
+  final data = ref.watch(modulesDataProvider).valueOrNull;
+  final keep = ref.watch(_moduleFilterProvider);
+  final plans = [
+    for (final group in data?.stages ?? const <ModuleStageGroup>[])
+      group.plan(keep),
+  ].where((plan) => !plan.isEmpty).toList();
+  // List.sort is not stable: the stage table's order breaks ties.
+  final order = {for (final (index, plan) in plans.indexed) plan: index};
+  return plans
+    ..sort((a, b) {
+      final byCount = b.missionCount.compareTo(a.missionCount);
+      return byCount != 0 ? byCount : order[a]!.compareTo(order[b]!);
+    });
+});
+
+/// The operators with a module the filters let through, with only those.
+final moduleOperatorsProvider = Provider<List<ModuleOperatorGroup>>((ref) {
+  final data = ref.watch(modulesDataProvider).valueOrNull;
+  final keep = ref.watch(_moduleFilterProvider);
+  return [
+    for (final group in data?.operators ?? const <ModuleOperatorGroup>[])
+      if (group.modules.where(keep).toList() case final modules
+          when modules.isNotEmpty)
+        ModuleOperatorGroup(group.operator, modules),
+  ];
+});
