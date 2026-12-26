@@ -166,6 +166,30 @@ without the site and without a stored copy a pack is unavailable. A pack may
 be older or newer than the cached snapshot, so tools must tolerate ids either
 side lacks.
 
+Level index. The pack `level_index` lists, for every level file of a region,
+the enemies the level names (`enemyDbRefs`), each with its reinforcement
+level, whether the level changes it or defines it whole, and its spawns in
+four counts: fixed (every run), per hidden group (with the difficulties the
+level's own rules turn the group on in), random (an upper bound over random
+groups and the packs they draw) and branch (summons, boss phases). Spawns of
+enemies the level does not name, which only branches have, are kept apart per
+level (`unnamedSpawns`): where an enemy may appear, counted nowhere. The index
+is keyed by level, not stage: join it with `StageSummary.levelId` through
+`levelIndexKey`. One shard per folder under `obt` plus `activities` (15 files,
+about 1.3 MB and 145 KB gzipped per region). The pack is built only by the
+site generator, from a checkout of the upstream level files: `dart run
+tool/build_snapshots.dart --levels-dir DIR` (`DIR/{region}/gamedata/levels`),
+and `--list-level-regions` prints the regions whose index is not current, so
+the Pages workflow checks out only those. The hourly run also builds while a
+region lacks a pack named in the workflow's `REQUIRED_PACKS`. The app reads
+the pack through `levelIndexServiceProvider` (`LevelIndexService.level`,
+`levels`, and `index` with `appearancesOf(enemyId)` and
+`unnamedSpawnsOf(enemyId)`). Without the published site it fails with
+`PackUnavailableFailure`, which `ToolFailureView` shows; a native build still
+serves what it stored: single levels from their shard, the whole index once
+every shard was loaded. Upstream has no level file for some old events and for
+the story environment stages of the main story.
+
 ### Building snapshots locally
 
 ```sh
@@ -267,6 +291,145 @@ positions the map is painted with.
 Widget tests of a tool use `pumpTool` and `fakeTool` from
 `test/support/tool_test_support.dart`, which inject their own tool list; no
 test asserts which tools the app has registered or enabled.
+
+## Features by screen
+
+Main sections:
+
+Operator list: filter by rarity, class and branch (a class opens its
+branches), position, attack type, recruitment tags, affiliation (a nation >
+group > team tree), obtain category (recruitment, kernel, limited), modules,
+mechanic tags (summons, ammo-type skills, special badge; derived from the game
+data and labelled so), status terms, ownership and favourites. Sort by
+release, rarity, name (not in the CN and TW regions, whose names have no
+usable order in the data), class, max HP, ATK, DEF or cost in either
+direction, and by elite phase and level with an imported account; stat orders
+use the table's numbers without trust, potential or modules and say so. The
+search box matches names, code names, classes, branches, tags, terms,
+affiliations, skills and talents and suggests them as you type. Values only
+unreleased operators have carry the unreleased badge and disappear when
+unreleased content is hidden. Every tile has a favourite star. The unreleased
+switch is the app-wide preference. Filters can be linked:
+/operators?class=Guard&rarity=6&sort=maxHp.
+
+The operator page (`lib/features/operators/operator_detail_view.dart`) shows
+the code name, a melee / ranged chip and how the operator is obtained: the
+game's own line with badges for public recruitment, kernel headhunting and the
+handbook's limited flag. The recruitment badge links to the calculator's
+lookup once that tool is available. A tap on the portrait opens the full art
+in the kit's viewer (`charpor/<id>_2.png`, then `_1`); an operator whose art
+the image source lacks gets a message. The stats tab can add full trust, a
+potential rank and one module stage to the numbers. The sums come from
+`operatorEffectiveStats` in `lib/services/operator_stats.dart`, pure functions
+over `OperatorDetail` that later calculators share; talents and skills are not
+applied, and the page says so. The tables file the modules of all of Amiya's
+forms under the Caster, so the sums take only modules whose id ends like the
+operator's; the Modules tab lists them all. Module cards list their unlock
+missions with a link to the stage, a skill's range is drawn over the normal
+range with the added and removed cells marked, and a block under the tabs
+links the operators of the same branch. Sections beyond the page's own tabs
+live in `lib/features/operators/sections/`: `operatorSections` lists them,
+each in its own file with an `available` flag and an `appliesTo` test, and the
+page builds a section only while its tab is open. Base skills is the first;
+skins, files, voice lines, records and paradox simulation are stubs whose
+owners replace the file and switch it on without editing the list. Tests
+override `operatorSectionsProvider`.
+
+Stages now show what each variant really is. Challenge Mode, Adverse
+Environment, six-star stages and the Emergency Supply floors of the Stationary
+Security Service are variants of their operation, each with its own life
+points, deployment limit, DP numbers, devices and enemy stats as the level's
+rules set them; changed numbers are marked, the rules are listed in words, and
+anything the app does not read is listed as written. Where one rule adds to a
+stat and another multiplies it, the page says that the order is assumed. The
+header shows the EXP and LMD of a clear, the map marks and names its special
+tiles and devices (tap a tile to see what it is), and enemies link to the
+enemy codex. A six-star stage's selectable conditions are listed as the game's
+texts and are not applied to the numbers.
+
+Plan: skill levels 2-7 are charged once per operator and masteries per skill;
+the editor has one shared skill level (1-7) and a mastery picker per skill,
+and plans saved with one level per skill collapse to the furthest level any
+skill had reached (levels 8-10 stay that skill's mastery). The plan page has
+two bulk actions behind a confirmation, "all to Elite 2 Lv.60" (sets the
+target, so a higher target comes down to it) and "max everything", and the
+operator page a "max target" button; none puts a target below the current
+state. EXP is also shown as battle records against the owned ones, and the
+LS-6 and CE-6 run estimate counts only what the inventory lacks. A cost table
+lists EXP and LMD per rarity and elite phase, computed from the region's level
+tables. Operators the region has not released carry the unreleased badge on
+the plan pages too. `planShortageProvider`
+(`lib/features/plan/plan_shortage.dart`) gives other screens need, owned and
+shortage per item of the saved plan, as listed or expanded through the
+workshop recipes.
+
+Tools:
+
+Enemy codex (Tools > Enemies, `/tools/enemies`): every enemy of the region's
+in-game archive as a searchable grid (name, code, ability text; `?q=` in the
+URL), sortable by archive order, code, name or a base stat, with six
+multi-select filters (rank, race, attack method, movement, damage type, status
+immunity) and a switch for enemies with reinforced levels. An enemy's page
+(`/tools/enemies/<id>`, next to the list from 1000 px) shows its facts and
+description, Base / Reinforced tabs, abilities with sub-headings, a "removed
+by Silence" mark and tappable battle terms, stats with the archive's grade
+letters and a percentile bar computed against the archive's base stats (the
+letter of a value exactly on a bracket bound is the app's reading),
+minimum-damage hints, an attack-range diagram (reached tiles are an estimate),
+the nine statuses with the operators that apply each (unreleased ones badged,
+or left out with the "include unreleased" preference off), linked enemies and
+the raw skill/talent values (a reinforced level is completed from the base
+level and says so). The stage page's enemy panel is built from the same blocks
+and links to the codex. All data comes from snapshot schema 10 (`EnemyCodex`
+in `lib/services/enemy_service.dart`); page blocks are registered in
+`lib/features/enemies/sections/`, where the stage-appearances section is a
+stub until the level index is used.
+
+Recruitment calculator (Tools > Recruitment, `/tools/recruit`): mark up to
+five tags of a recruitment slot, by tap or by typing the start of their names,
+and see every one- to three-tag combination that matches someone, best
+guarantee first, with the candidates as portrait chips that open the operator.
+Results are for the longest recruitment time of the region's table; a
+combination that only matches one- or two-star operators (Robot, Starter) is
+judged at its own time band and says which timer to set. Top Operator and
+Senior Operator follow the table's `specialTagRarityTable`. Sheets hold the
+rules with the time bands read from the data, the shortest combinations that
+guarantee four or five stars, the combinations that can return a chosen
+operator (`recruitLookupPath`, `/tools/recruit?operator=<id>`) and the tags to
+watch for favourite operators. A lookup row that only holds at a shorter
+recruitment time takes that time to the calculator with its tags; the
+calculator then judges every combination at that time until its time pill is
+removed. With an imported account each candidate shows "not owned" or its
+potential. The logic is `RecruitEngine` (`lib/services/recruit_engine.dart`)
+over the snapshot's recruit block; the marked tags and the chosen time live
+for the session in `recruitSelectionProvider`. Every result assumes the game
+keeps the chosen tags, which the rules sheet says.
+
+Farming helper (More > Farming, /tools/farm): for every growth material the
+app ranks the stages that drop it by sanity per item, using the drop matrix of
+Penguin Statistics (penguin-stats.io) for the chosen server. The matrix is
+downloaded once per server, kept for four hours (on disk on native, in memory
+on the web), renewed after that while the page is open, and can be refreshed
+by hand; an older copy is used when the download fails. Cards show the drop
+rate and the number of reported clears, mark Adverse and limited-period
+stages, and hide stages with fewer than 100 reports unless the filter is
+lowered. Weekly stages show their weekdays and whether they are open on the
+server's current game day, craftable materials show their workshop or factory
+recipe with the base by-product chance, and materials nobody has reported yet
+fall back to the stages the game data lists. All efficiency figures are
+estimates from player reports and are labelled as such; for the permanent copy
+of a past event stage they rest on the event stage's sanity cost, which the
+page says too.
+
+Events (More > Events) lists every event of the selected region, newest first,
+with search over event, currency and reward operator names and filters for
+kind, contents and period. An event's page shows its dates and reward
+deadline, the link between the first run and the rerun, the Record Restoration
+date, the opening schedule, zones and stages (stages open their own page),
+tier 3+ material drops, missions, sign-in totals and reward operators. Events
+that only a server ahead has are listed as upcoming with that server's
+official name and an estimated month, unless unreleased content is turned off.
+The data comes from the published `events` and `events_missions` packs.
 
 ## Web build
 
