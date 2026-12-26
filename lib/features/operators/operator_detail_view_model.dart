@@ -3,8 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../../domain/operator.dart';
 import '../../domain/rich_text_segment.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../../services/operator_stats.dart';
 import '../../services/rich_description.dart';
 import 'potential_diff_display.dart';
+
+export '../../services/operator_stats.dart' show operatorStatsAt;
 
 /// Dart port of `src/composables/useOperatorDetailViewModel.ts`,
 /// `useSkillComparisonRows.ts`, `getOperatorStats` (`src/services/operators.ts`)
@@ -20,6 +23,15 @@ String potentialIconAsset(int rank) {
   return 'assets/icons/potential/$safe.png';
 }
 
+/// The image ids of the operator's full portrait (`charpor/<id>.png`), best
+/// first: the Elite 2 art for an operator that has the promotion, then its
+/// first art. The image source may lack either (it gets a new operator's art
+/// some time after the tables do), so a caller tries them in order.
+List<String> operatorPortraitCardIds(OperatorDetail operator) => [
+      if (operator.eliteCaps.length >= 3) '${operator.id}_2',
+      '${operator.id}_1',
+    ];
+
 int? elitePhaseFromCode(String? phase) {
   return switch (phase) {
     'PHASE_0' => 0,
@@ -33,78 +45,172 @@ int? elitePhaseFromCode(String? phase) {
 // Stats
 // ---------------------------------------------------------------------------
 
-/// JS `Math.round` (rounds .5 toward +infinity).
-int _jsRound(double value) => (value + 0.5).floorToDouble().toInt();
+/// The bonuses the stats tab adds to the numbers of the chosen level.
+class StatBonusSelection {
+  const StatBonusSelection({
+    this.trust = false,
+    this.potentialRank = 1,
+    this.moduleId,
+    this.moduleStage = 1,
+  });
 
-double _toFixed1(double value) => double.parse(value.toStringAsFixed(1));
+  /// Whether the bonus of full trust is added.
+  final bool trust;
 
-/// Port of `getOperatorStats`.
-OperatorStatPoint? operatorStatsAt(
-  OperatorDetail detail,
+  /// 1 (no potential) to 6.
+  final int potentialRank;
+
+  /// The module whose stage bonus is added; null for none.
+  final String? moduleId;
+  final int moduleStage;
+
+  bool get isEmpty => !trust && potentialRank <= 1 && moduleId == null;
+
+  StatBonusSelection withTrust(bool value) => StatBonusSelection(
+        trust: value,
+        potentialRank: potentialRank,
+        moduleId: moduleId,
+        moduleStage: moduleStage,
+      );
+
+  StatBonusSelection withPotentialRank(int value) => StatBonusSelection(
+        trust: trust,
+        potentialRank: value,
+        moduleId: moduleId,
+        moduleStage: moduleStage,
+      );
+
+  /// [moduleId] null takes the module off.
+  StatBonusSelection withModule(String? moduleId, {int? stage}) =>
+      StatBonusSelection(
+        trust: trust,
+        potentialRank: potentialRank,
+        moduleId: moduleId,
+        moduleStage: stage ?? moduleStage,
+      );
+}
+
+/// The module of [selection] when [operator] has it and it can be equipped
+/// at [elite] and [level]; null otherwise.
+OperatorModule? selectedStatModule(
+  OperatorDetail operator,
+  StatBonusSelection selection,
   int elite,
   int level,
 ) {
-  if (detail.stats.isEmpty) {
-    return null;
+  for (final module in operatorStatModules(operator)) {
+    if (module.uniEquipId == selection.moduleId) {
+      return operatorModuleUsableAt(module, elite, level) ? module : null;
+    }
   }
-  final safeElite = elite.clamp(0, detail.stats.length - 1);
-  final progression = detail.stats[safeElite];
-  final maxLevel = safeElite < detail.eliteCaps.length
-      ? detail.eliteCaps[safeElite]
-      : (detail.eliteCaps.isNotEmpty ? detail.eliteCaps.first : 1);
-  final safeLevel = level.clamp(1, maxLevel < 1 ? 1 : maxLevel);
-  final progress = maxLevel == 1 ? 1.0 : (safeLevel - 1) / (maxLevel - 1);
+  return null;
+}
 
-  int lerp(int start, int end) => _jsRound(start + (end - start) * progress);
-  final min = progression.min;
-  final max = progression.max;
-  return OperatorStatPoint(
-    hp: lerp(min.hp, max.hp),
-    attack: lerp(min.attack, max.attack),
-    defense: lerp(min.defense, max.defense),
-    resistance: lerp(min.resistance, max.resistance),
-    redeployTime: lerp(min.redeployTime, max.redeployTime),
-    dpCost: lerp(min.dpCost, max.dpCost),
-    block: lerp(min.block, max.block),
-    attackInterval: _toFixed1(
-      min.attackInterval + (max.attackInterval - min.attackInterval) * progress,
-    ),
-    hpRecoveryPerSec: _toFixed1(
-      min.hpRecoveryPerSec +
-          (max.hpRecoveryPerSec - min.hpRecoveryPerSec) * progress,
-    ),
+/// [operator]'s stats at [elite] and [level] with the bonuses of
+/// [selection]; a module that cannot be equipped at that level adds nothing.
+OperatorEffectiveStats? selectedEffectiveStats(
+  OperatorDetail operator,
+  int elite,
+  int level,
+  StatBonusSelection selection,
+) {
+  final module = selectedStatModule(operator, selection, elite, level);
+  return operatorEffectiveStats(
+    operator,
+    elite: elite,
+    level: level,
+    trust: selection.trust ? operatorFullTrust : 0,
+    potentialRank: selection.potentialRank,
+    moduleId: module?.uniEquipId,
+    moduleStage: selection.moduleStage,
   );
 }
 
 class StatCardItem {
-  const StatCardItem(this.key, this.value);
+  const StatCardItem(this.key, this.value, {this.delta});
 
+  /// A stat key of `NexusI18n.statLabel`, or [attackSpeedStatKey].
   final String key;
   final String value;
+
+  /// What the chosen bonuses add to the value (`+70`, `-2`); null when they
+  /// leave it as it is.
+  final String? delta;
+}
+
+/// Key of the attack speed card, which is shown only while a bonus changes
+/// the attack speed.
+const attackSpeedStatKey = 'attack_speed';
+
+String _signed(int value) => value > 0 ? '+$value' : '$value';
+
+/// `1.0`, `2.85`: one decimal, two when the table has them.
+String formatAttackInterval(double value) {
+  final two = value.toStringAsFixed(2);
+  return two.endsWith('0') ? two.substring(0, two.length - 1) : two;
 }
 
 List<StatCardItem> buildStatCards(
   OperatorDetail operator,
   int elite,
   int level,
-  NexusI18n i18n,
-) {
-  final stats = operatorStatsAt(operator, elite, level);
+  NexusI18n i18n, {
+  StatBonusSelection bonus = const StatBonusSelection(),
+}) {
+  final stats = selectedEffectiveStats(operator, elite, level, bonus);
   if (stats == null) {
     return const [];
   }
+  final added = stats.bonus;
+  String? delta(int value) => value == 0 ? null : _signed(value);
   return [
-    StatCardItem('hp', '${stats.hp}'),
-    StatCardItem('atk', '${stats.attack}'),
-    StatCardItem('def', '${stats.defense}'),
-    StatCardItem('magic_res', '${stats.resistance}'),
-    StatCardItem('cost', '${stats.dpCost}'),
-    StatCardItem('block_cnt', '${stats.block}'),
-    StatCardItem('respawn_time', i18n.secondsValue(stats.redeployTime)),
+    StatCardItem('hp', '${stats.hp}', delta: delta(added.hp)),
+    StatCardItem('atk', '${stats.attack}', delta: delta(added.attack)),
+    StatCardItem('def', '${stats.defense}', delta: delta(added.defense)),
+    StatCardItem(
+      'magic_res',
+      '${stats.resistance}',
+      delta: delta(added.resistance),
+    ),
+    StatCardItem('cost', '${stats.dpCost}', delta: delta(added.dpCost)),
+    StatCardItem('block_cnt', '${stats.block}', delta: delta(added.block)),
+    StatCardItem(
+      'respawn_time',
+      i18n.secondsValue(stats.redeployTime),
+      delta: delta(added.redeployTime),
+    ),
     StatCardItem(
       'attack_interval',
-      i18n.secondsValue(stats.attackInterval.toStringAsFixed(1)),
+      i18n.secondsValue(formatAttackInterval(stats.attackInterval)),
     ),
+    if (added.attackSpeed != 0)
+      StatCardItem(
+        attackSpeedStatKey,
+        '${stats.attackSpeed}',
+        delta: delta(added.attackSpeed),
+      ),
+  ];
+}
+
+/// What [bonus] adds, as `label value` pieces for a chip (`공격력 +70`).
+/// Stats without a change are left out.
+List<String> describeStatBonus(
+  OperatorStatBonus bonus,
+  NexusI18n i18n, {
+  required String attackSpeedLabel,
+}) {
+  String piece(String key, int value) =>
+      '${i18n.statLabel(key)} ${_signed(value)}';
+  return [
+    if (bonus.hp != 0) piece('hp', bonus.hp),
+    if (bonus.attack != 0) piece('atk', bonus.attack),
+    if (bonus.defense != 0) piece('def', bonus.defense),
+    if (bonus.resistance != 0) piece('magic_res', bonus.resistance),
+    if (bonus.dpCost != 0) piece('cost', bonus.dpCost),
+    if (bonus.block != 0) piece('block_cnt', bonus.block),
+    if (bonus.redeployTime != 0) piece('respawn_time', bonus.redeployTime),
+    if (bonus.attackSpeed != 0)
+      '$attackSpeedLabel ${_signed(bonus.attackSpeed)}',
   ];
 }
 
@@ -606,11 +712,30 @@ String _firstWords(String text) {
 // Attack ranges
 // ---------------------------------------------------------------------------
 
+/// How a cell of a skill's range differs from the operator's own range.
+enum RangeCellChange {
+  /// In both ranges, or in neither.
+  none,
+
+  /// The skill reaches the cell and a normal attack does not.
+  added,
+
+  /// A normal attack reaches the cell and the skill does not.
+  removed,
+}
+
 class RangeMatrixCell {
-  const RangeMatrixCell({required this.isActive, required this.isOrigin});
+  const RangeMatrixCell({
+    required this.isActive,
+    required this.isOrigin,
+    this.change = RangeCellChange.none,
+  });
 
   final bool isActive;
   final bool isOrigin;
+
+  /// Only set by [buildRangeDiffMatrix]. A removed cell is not active.
+  final RangeCellChange change;
 }
 
 class RangeMatrix {
@@ -623,34 +748,111 @@ class RangeMatrix {
   final String id;
   final int columnCount;
   final List<List<RangeMatrixCell>> rows;
+
+  int _count(RangeCellChange change) =>
+      rows.expand((row) => row).where((cell) => cell.change == change).length;
+
+  /// How many cells a skill adds to the normal range.
+  int get addedCount => _count(RangeCellChange.added);
+
+  /// How many cells of the normal range a skill leaves out.
+  int get removedCount => _count(RangeCellChange.removed);
 }
 
-RangeMatrix? buildRangeMatrix(OperatorRange? range) {
-  if (range == null) {
-    return null;
-  }
-  final active = {for (final grid in range.grids) '${grid.row}:${grid.col}'};
-  final allRows = [0, ...range.grids.map((grid) => grid.row)];
-  final allCols = [0, ...range.grids.map((grid) => grid.col)];
-  final minRow = allRows.reduce((a, b) => a < b ? a : b);
-  final maxRow = allRows.reduce((a, b) => a > b ? a : b);
-  final minCol = allCols.reduce((a, b) => a < b ? a : b);
-  final maxCol = allCols.reduce((a, b) => a > b ? a : b);
+Set<(int, int)> _rangeCells(OperatorRange range) =>
+    {for (final grid in range.grids) (grid.row, grid.col)};
 
+RangeMatrix _rangeMatrix(
+  String id,
+  Set<(int, int)> active, {
+  Set<(int, int)> added = const {},
+  Set<(int, int)> removed = const {},
+}) {
+  // The operator's own cell is always part of the picture.
+  final cells = {(0, 0), ...active, ...removed};
+  var minRow = 0, maxRow = 0, minCol = 0, maxCol = 0;
+  for (final (row, col) in cells) {
+    if (row < minRow) minRow = row;
+    if (row > maxRow) maxRow = row;
+    if (col < minCol) minCol = col;
+    if (col > maxCol) maxCol = col;
+  }
   return RangeMatrix(
-    id: range.id,
+    id: id,
     columnCount: maxCol - minCol + 1,
     rows: [
       for (var row = maxRow; row >= minRow; row--)
         [
           for (var col = minCol; col <= maxCol; col++)
             RangeMatrixCell(
-              isActive: active.contains('$row:$col'),
+              isActive: active.contains((row, col)),
               isOrigin: row == 0 && col == 0,
+              // The operator's own cell keeps its mark either way.
+              change: row == 0 && col == 0
+                  ? RangeCellChange.none
+                  : added.contains((row, col))
+                      ? RangeCellChange.added
+                      : removed.contains((row, col))
+                          ? RangeCellChange.removed
+                          : RangeCellChange.none,
             ),
         ],
     ],
   );
+}
+
+RangeMatrix? buildRangeMatrix(OperatorRange? range) {
+  if (range == null) {
+    return null;
+  }
+  return _rangeMatrix(range.id, _rangeCells(range));
+}
+
+/// Whether two ranges cover the same cells, whatever their ids.
+bool sameRangeCells(OperatorRange a, OperatorRange b) {
+  final left = _rangeCells(a);
+  final right = _rangeCells(b);
+  return left.length == right.length && left.containsAll(right);
+}
+
+/// [skill]'s range drawn over the operator's [normal] range: the cells the
+/// skill adds and the ones it leaves out are marked, and the matrix is large
+/// enough to show both. Null without a skill range; without a normal range
+/// it is the plain skill range.
+RangeMatrix? buildRangeDiffMatrix(OperatorRange? normal, OperatorRange? skill) {
+  if (skill == null) {
+    return null;
+  }
+  if (normal == null) {
+    return buildRangeMatrix(skill);
+  }
+  final before = _rangeCells(normal);
+  final after = _rangeCells(skill);
+  return _rangeMatrix(
+    skill.id,
+    after,
+    added: after.difference(before),
+    removed: before.difference(after),
+  );
+}
+
+/// The operator's own range a skill's range is compared with: the range of
+/// [elite] when given, else of the last elite phase that has one, with that
+/// phase.
+(int, OperatorRange)? normalRangeFor(OperatorDetail operator, {int? elite}) {
+  final stats = operator.stats;
+  if (elite != null) {
+    final range =
+        elite >= 0 && elite < stats.length ? stats[elite].range : null;
+    return range == null ? null : (elite, range);
+  }
+  for (var index = stats.length - 1; index >= 0; index--) {
+    final range = stats[index].range;
+    if (range != null) {
+      return (index, range);
+    }
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -766,7 +968,9 @@ List<ModuleStatBonusItem> buildModuleStatBonuses(
           key: entry.key.trim(),
           label: _moduleStatKeyMap[entry.key.trim()] != null
               ? i18n.statLabel(_moduleStatKeyMap[entry.key.trim()]!)
-              : humanizeModuleKey(entry.key.trim()),
+              : entry.key.trim() == attackSpeedStatKey
+                  ? i18n.t('rd.operators.detail2.stats.attackSpeed')
+                  : humanizeModuleKey(entry.key.trim()),
           value: _formatModuleStatValue(entry),
         ),
   ];
