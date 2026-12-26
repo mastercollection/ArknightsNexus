@@ -20,7 +20,8 @@ class RawIndexLevel {
   /// `branches.*.phases[].actions[]`.
   final List<RawIndexSpawn> spawns;
 
-  /// The `level_hidden_group_enable` and `level_hidden_group_disable` runes.
+  /// The `level_hidden_group_enable` and `level_hidden_group_disable` runes,
+  /// in the level's order: where two contradict, the later one holds.
   final List<RawIndexGroupRule> groupRules;
 
   /// Null when [json] is not a level: the levels folder also holds
@@ -63,15 +64,22 @@ class RawIndexLevel {
       for (final entry in _maps(rune['blackboard'])) {
         // The group's name is the string of the entry `key`; an entry
         // `rune_alias` beside it names the rule for the stage table.
-        final group = entry['valueStr'];
-        if (entry['key'] == 'key' && group is String && group.isNotEmpty) {
-          rules.add(
-            RawIndexGroupRule(
-              enable: enable,
-              group: group,
-              difficultyMask: '${rune['difficultyMask'] ?? ''}',
-            ),
-          );
+        final names = entry['valueStr'];
+        if (entry['key'] != 'key' || names is! String) {
+          continue;
+        }
+        // One name in every level so far; the game's other lists of ids are
+        // `a|b|c`.
+        for (final group in names.split('|')) {
+          if (group.trim().isNotEmpty) {
+            rules.add(
+              RawIndexGroupRule.ofMask(
+                enable: enable,
+                group: group.trim(),
+                difficultyMask: rune['difficultyMask'],
+              ),
+            );
+          }
         }
       }
     }
@@ -155,6 +163,7 @@ class RawIndexSpawn {
     required this.count,
     this.hiddenGroup,
     this.randomGroup,
+    this.randomPack,
     this.inBranch = false,
   });
 
@@ -165,13 +174,22 @@ class RawIndexSpawn {
   /// Set on spawns that only run while something turns the group on.
   final String? hiddenGroup;
 
-  /// `randomSpawnGroupKey`: set on spawns of which only some of the group
-  /// run, drawn per battle.
+  /// `randomSpawnGroupKey`: set on actions of which each battle draws one
+  /// per group, by weight.
   final String? randomGroup;
+
+  /// `randomSpawnGroupPackKey`: set on actions that run together. A pack
+  /// runs when the draw of a random group picks the one action of the pack
+  /// that is in the group; the others carry the pack's name alone.
+  final String? randomPack;
 
   /// Whether the action is in a branch (run by an event of the battle)
   /// rather than in a wave.
   final bool inBranch;
+
+  /// Whether a draw decides if the spawn happens: it is in a random group,
+  /// or in a pack that one picks.
+  bool get isRandom => randomGroup != null || randomPack != null;
 
   factory RawIndexSpawn.fromJson(
     Map<String, Object?> json, {
@@ -182,6 +200,7 @@ class RawIndexSpawn {
       count: rawInt(json, 'count'),
       hiddenGroup: _group(json['hiddenGroup']),
       randomGroup: _group(json['randomSpawnGroupKey']),
+      randomPack: _group(json['randomSpawnGroupPackKey']),
       inBranch: inBranch,
     );
   }
@@ -195,13 +214,69 @@ class RawIndexGroupRule {
   const RawIndexGroupRule({
     required this.enable,
     required this.group,
-    required this.difficultyMask,
+    this.everyDifficulty = false,
+    this.difficulties = const {},
   });
+
+  /// A rule of the rune whose `difficultyMask` is [difficultyMask]: `ALL`,
+  /// one difficulty (`NORMAL`, `FOUR_STAR`, `SIX_STAR`, `EASY`), several
+  /// (`NORMAL, FOUR_STAR`), `NONE`, or a number.
+  ///
+  /// A number is a sum of the game's difficulty flags ([difficultyFlags]),
+  /// written where the sum has no name of its own: a single level has one,
+  /// 7, every difficulty but `SIX_STAR`. The flag values are in no table.
+  /// They are the game's `Difficulty` enum as it is known (`ALL` is 15), an
+  /// assumption the files support only so far as 7 is not written `ALL`.
+  factory RawIndexGroupRule.ofMask({
+    required bool enable,
+    required String group,
+    required Object? difficultyMask,
+  }) {
+    final difficulties = <String>{};
+    var every = false;
+    if (difficultyMask is num) {
+      final mask = difficultyMask.toInt();
+      for (final MapEntry(key: name, value: flag) in difficultyFlags.entries) {
+        if (mask & flag != 0) {
+          difficulties.add(name);
+        }
+      }
+      every = difficulties.length == difficultyFlags.length;
+    } else if (difficultyMask is String) {
+      for (final part in difficultyMask.split(_maskSeparator)) {
+        if (part == _all) {
+          every = true;
+        } else if (part.isNotEmpty && part != _none) {
+          difficulties.add(part);
+        }
+      }
+    }
+    return RawIndexGroupRule(
+      enable: enable,
+      group: group,
+      everyDifficulty: every,
+      difficulties: every ? const {} : difficulties,
+    );
+  }
+
+  /// The game's difficulty flags, by the names the level files use.
+  static const difficultyFlags = {
+    'NORMAL': 1,
+    'FOUR_STAR': 2,
+    'EASY': 4,
+    'SIX_STAR': 8,
+  };
+
+  static const _all = 'ALL';
+  static const _none = 'NONE';
+  static final _maskSeparator = RegExp(r'[,|\s]+');
 
   final bool enable;
   final String group;
 
-  /// `ALL`, `NORMAL`, `FOUR_STAR`, `SIX_STAR`, `EASY`: the stage difficulty
-  /// the rule holds on. One upstream level has a number instead.
-  final String difficultyMask;
+  /// Whether the rule holds whatever the stage's difficulty is.
+  final bool everyDifficulty;
+
+  /// The difficulties the rule holds on; empty with [everyDifficulty].
+  final Set<String> difficulties;
 }

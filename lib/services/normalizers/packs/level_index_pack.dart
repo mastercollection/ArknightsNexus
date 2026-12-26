@@ -68,10 +68,10 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
 /// The index entry of the level file [level], stored as [levelId].
 ///
 /// Only the enemies of `enemyDbRefs` are listed: those are the ones the
-/// game loads for the level, so a spawn of anything else (branches left over
-/// from another level have some) cannot happen. A spawn is fixed unless it
-/// is in a branch, in a random draw or in a hidden group, in that order: a
-/// random spawn of a hidden group is counted as random.
+/// game loads for the level, and in the real files every spawn with a key
+/// is of one of them. A spawn is fixed unless it is in a branch, decided by
+/// a random draw or in a hidden group, in that order: a random spawn of a
+/// hidden group is counted as random.
 LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
   final tallies = <String, _Tally>{};
   for (final ref in level.enemyRefs) {
@@ -100,7 +100,7 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
     final group = spawn.hiddenGroup;
     if (spawn.inBranch) {
       tally.branch += spawn.count;
-    } else if (spawn.randomGroup != null) {
+    } else if (spawn.isRandom) {
       tally.random += spawn.count;
     } else if (group != null) {
       tally.hidden[group] = (tally.hidden[group] ?? 0) + spawn.count;
@@ -110,23 +110,17 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
     }
   }
 
-  // A group is on where a rule enables it and none disables it.
-  final enabled = <String, Set<String>>{};
-  final disabled = <String, Set<String>>{};
+  final states = <String, _GroupState>{};
   for (final rule in level.groupRules) {
     if (spawnedGroups.contains(rule.group)) {
-      ((rule.enable ? enabled : disabled)[rule.group] ??= {})
-          .add(rule.difficultyMask);
+      (states[rule.group] ??= _GroupState()).apply(rule);
     }
   }
   final hiddenGroups = <String, List<String>>{};
-  for (final group in enabled.keys.toList()..sort()) {
-    final off = disabled[group] ?? const <String>{};
-    final masks = off.contains(levelIndexAllDifficulties)
-        ? const <String>[]
-        : (enabled[group]!.difference(off).toList()..sort());
-    if (masks.isNotEmpty) {
-      hiddenGroups[group] = masks;
+  for (final group in states.keys.toList()..sort()) {
+    final difficulties = states[group]!.difficulties();
+    if (difficulties.isNotEmpty) {
+      hiddenGroups[group] = difficulties;
     }
   }
 
@@ -150,6 +144,40 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
     ],
     hiddenGroups: hiddenGroups,
   );
+}
+
+/// Where the rules of a level leave one hidden group: on or off per
+/// difficulty, each rule replacing what the ones before it said for the
+/// difficulties it holds on.
+class _GroupState {
+  /// The state on the difficulties no rule names.
+  bool _elsewhere = false;
+
+  /// The state on the difficulties rules name.
+  final _named = <String, bool>{};
+
+  void apply(RawIndexGroupRule rule) {
+    if (rule.everyDifficulty) {
+      _elsewhere = rule.enable;
+      _named.clear();
+    } else {
+      for (final difficulty in rule.difficulties) {
+        _named[difficulty] = rule.enable;
+      }
+    }
+  }
+
+  /// The difficulties the group is on in, sorted;
+  /// [levelIndexAllDifficulties] alone when it is on in every one.
+  List<String> difficulties() {
+    final on = <String>[
+      for (final difficulty in {...levelIndexDifficulties, ..._named.keys})
+        if (_named[difficulty] ?? _elsewhere) difficulty,
+    ]..sort();
+    final everywhere = _named.values.every((state) => state) &&
+        (_elsewhere || levelIndexDifficulties.every(_named.containsKey));
+    return everywhere && on.isNotEmpty ? const [levelIndexAllDifficulties] : on;
+  }
 }
 
 /// The enemy of a ref or spawn key: a level that uses an enemy twice gives

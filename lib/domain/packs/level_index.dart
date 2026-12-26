@@ -13,7 +13,7 @@ String levelIndexKey(String levelId) => levelId.toLowerCase();
 
 /// The shard that holds the level [levelId]: one per folder under `obt`
 /// (`obt_main`, `obt_roguelike`, ...) and one per other top folder
-/// (`activities`), so that a reader of everything asks for some twenty
+/// (`activities`), so that a reader of everything asks for some fifteen
 /// files and a reader of one mode for one.
 ///
 /// An event's own folder (`activities/act12side`) is not a shard: there
@@ -33,7 +33,12 @@ const levelIndexRootShard = 'root';
 
 final _notShardCharacter = RegExp('[^a-z0-9_]');
 
-/// The difficulty mask of a rule that holds on every difficulty.
+/// The difficulties a stage plays its level on, as the level files name
+/// them. Which one a stage is: see [LevelIndexEntry.spawnsOn].
+const levelIndexDifficulties = ['NORMAL', 'FOUR_STAR', 'EASY', 'SIX_STAR'];
+
+/// What [LevelIndexEntry.hiddenGroups] lists, alone, for a group that is on
+/// in every difficulty.
 const levelIndexAllDifficulties = 'ALL';
 
 /// One shard of the index: the levels of one folder group.
@@ -81,9 +86,9 @@ final class LevelIndexEntry {
   final List<LevelIndexEnemy> enemies;
 
   /// The hidden groups the level's own rules turn on, each with the
-  /// difficulties (`NORMAL`, `FOUR_STAR`, `SIX_STAR`, `EASY`, or
-  /// [levelIndexAllDifficulties]) it is on in. Only groups some spawn of
-  /// [enemies] belongs to are listed.
+  /// difficulties ([levelIndexDifficulties]) it is on in, sorted, or with
+  /// [levelIndexAllDifficulties] alone. Only groups some spawn of [enemies]
+  /// belongs to are listed.
   ///
   /// A group missing here is turned on by something outside the level file,
   /// if at all: a rule of the stage table, an Integrated Strategies
@@ -98,8 +103,8 @@ final class LevelIndexEntry {
   /// in a random draw, or in a branch.
   bool get hasOptionalSpawns => enemies.any((enemy) => enemy.hasOptional);
 
-  /// The hidden groups that are on for a stage of [difficulty]
-  /// (`StageSummary.difficulty`), going by the level's own rules alone.
+  /// The hidden groups that are on for a stage that plays the level on
+  /// [difficulty] (see [spawnsOn]), going by the level's own rules alone.
   Set<String> hiddenGroupsOn(String difficulty) => {
         for (final MapEntry(key: group, value: masks) in hiddenGroups.entries)
           if (masks.contains(levelIndexAllDifficulties) ||
@@ -107,8 +112,20 @@ final class LevelIndexEntry {
             group,
       };
 
-  /// The spawns a stage of [difficulty] always has: the fixed ones and those
-  /// of the hidden groups its difficulty turns on ([hiddenGroupsOn]).
+  /// The spawns a stage always has that plays the level on [difficulty]:
+  /// the fixed ones and those of the hidden groups the difficulty turns on
+  /// ([hiddenGroupsOn]).
+  ///
+  /// [difficulty] is one of [levelIndexDifficulties], and not always the
+  /// stage table's `difficulty` (`StageSummary.difficulty`):
+  /// - `FOUR_STAR` for a Challenge Mode stage, which shares the file of its
+  ///   normal stage, and for an Adverse Environment stage (`diffGroup`
+  ///   `TOUGH`), which has a file of its own that turns its groups on under
+  ///   that name while the table calls the stage `NORMAL`;
+  /// - `SIX_STAR` for a stage of that difficulty;
+  /// - `EASY` for a story environment stage (`diffGroup` `EASY`), which
+  ///   plays the file of its standard stage (see [LevelIndex.level]);
+  /// - `NORMAL` for every other stage.
   int spawnsOn(String difficulty) {
     final groups = hiddenGroupsOn(difficulty);
     return enemies.fold(0, (sum, enemy) => sum + enemy.countWith(groups));
@@ -185,7 +202,8 @@ final class LevelIndexEnemy {
   /// something turns the group on (see [LevelIndexEntry.hiddenGroups]).
   final Map<String, int> hiddenCounts;
 
-  /// How many the waves list in random draws, of which each run spawns only
+  /// How many the waves list in random draws (a random group, or a pack
+  /// that the draw of one brings along), of which each run spawns only
   /// some: an upper bound, not an expectation.
   final int randomCount;
 
@@ -281,7 +299,10 @@ final class LevelIndex {
   }();
 
   /// The entry of the level [levelId] (any casing), null when the index
-  /// lacks it: upstream has no file for some old levels.
+  /// lacks it. Upstream has no file for the levels of some old events, nor
+  /// for the story environment stages of the main story: their level ids
+  /// (`Obt/Main/level_easy_10-08`) name no file, the game plays the file of
+  /// the standard stage (`level_main_10-08`) under its `EASY` rules.
   LevelIndexEntry? level(String levelId) => levels[levelIndexKey(levelId)];
 
   /// Every level that names [enemyId], in the order of the level ids.

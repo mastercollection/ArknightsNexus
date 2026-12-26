@@ -61,7 +61,7 @@ class LevelIndexService {
   }
 
   /// Every level of [region], with the lookup by enemy: loads every shard,
-  /// about twenty files.
+  /// some fifteen files.
   Future<LevelIndex> index(RegionCode region) async {
     final shards = await _packs.shards(region, levelIndexPack);
     if (shards.isEmpty) {

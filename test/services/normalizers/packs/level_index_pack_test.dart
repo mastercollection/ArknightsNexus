@@ -27,6 +27,7 @@ const _fixtures = 'test/support/fixtures/packs/level_index/levels';
 const _main0301 = 'obt/main/level_main_03-01';
 const _main1716 = 'obt/main/level_main_17-16';
 const _rogue = 'obt/roguelike/ro1/level_rogue1_1-5';
+const _packs = 'obt/roguelike/ro5/level_rogue5_sv-7';
 const _act38 = 'activities/act38side/level_act38side_ex06';
 const _training = 'activities/act17d0/level_act17d0_tr01';
 const _cave = 'obt/sandbox/sandbox_2/level_sandbox2_13_02';
@@ -91,6 +92,7 @@ Map<String, Object?> _spawn(
   int count, {
   String? hiddenGroup,
   String? randomGroup,
+  String? randomPack,
 }) =>
     {
       'actionType': 'SPAWN',
@@ -98,11 +100,12 @@ Map<String, Object?> _spawn(
       'count': count,
       'hiddenGroup': hiddenGroup,
       'randomSpawnGroupKey': randomGroup,
+      'randomSpawnGroupPackKey': randomPack,
     };
 
 Map<String, Object?> _groupRune(
   String key,
-  String difficultyMask,
+  Object? difficultyMask,
   String group,
 ) =>
     {
@@ -135,7 +138,7 @@ void main() {
         {
           'activities': [_training, _act38],
           'obt_main': [_main0301, _main1716],
-          'obt_roguelike': [_rogue],
+          'obt_roguelike': [_rogue, _packs],
           'obt_sandbox': [_empty, _caves, _cave],
         },
       );
@@ -160,7 +163,7 @@ void main() {
 
       expect(index.level('enemydata/enemy_database'), isNull);
       expect(index.level('levels_meta'), isNull);
-      expect(index.levels, hasLength(8));
+      expect(index.levels, hasLength(9));
     });
 
     test('lower-cases the ids a directory gives in another case', () {
@@ -383,6 +386,28 @@ void main() {
       expect(level.spawnsOn('FOUR_STAR'), 20);
     });
 
+    test('counts a pack a random draw brings along as random', () {
+      // One draw (`g1`) picks the pack `a` or the pack `b`: an elite knight
+      // with a plain one behind it, or the other way round. Either way one
+      // of each comes, never the two of each the file lists.
+      final level = _entry(_packs);
+
+      final knight = level.enemy('enemy_1513_dekght')!;
+      final elite = level.enemy('enemy_1513_dekght_2')!;
+      expect(knight.fixedCount, 0);
+      expect(knight.randomCount, 2);
+      expect(elite.fixedCount, 0);
+      expect(elite.randomCount, 2);
+      expect(level.enemy('enemy_1144_merlgd_2')!.fixedCount, 2);
+      expect(level.fixedSpawns, 4);
+      expect(level.spawnsOn('NORMAL'), 4);
+      // The level uses the second reinforcement of one enemy.
+      expect(level.enemy('enemy_2085_skzjxd')!.level, 2);
+      expect(level.enemy('enemy_2085_skzjxd')!.overridden, isTrue);
+      expect(level.enemy('enemy_2119_dyshhj_2')!.hiddenCounts, {'copper_b': 1});
+      expect(level.enemy('enemy_2101_dyspll')!.isOnlyNamed, isTrue);
+    });
+
     test('reads a level written without the optional keys', () {
       // This file has no `hiddenGroup` keys, undefined fields without a
       // value, and `isValid: false` on every action, which the game ignores:
@@ -468,73 +493,137 @@ void main() {
             _spawn('enemy_a', 2, hiddenGroup: 'raid', randomGroup: 'g1'),
             _spawn('enemy_a', 3, hiddenGroup: 'raid'),
             _spawn('enemy_a', 4, hiddenGroup: ''),
+            // In a pack, with and without the group that draws it, and in
+            // a pack nothing in the level draws.
+            _spawn('enemy_a', 5, randomGroup: 'g2', randomPack: 'p1'),
+            _spawn('enemy_a', 6, randomPack: 'p1'),
+            _spawn('enemy_a', 7, hiddenGroup: 'raid', randomPack: 'p2'),
+            _spawn('enemy_a', 8, randomGroup: '', randomPack: ''),
           ],
           runes: [_groupRune('level_hidden_group_enable', 'ALL', 'raid')],
         ),
       );
 
       final enemy = level.enemies.single;
-      expect(enemy.randomCount, 2);
+      expect(enemy.randomCount, 2 + 5 + 6 + 7);
       expect(enemy.hiddenCounts, {'raid': 3});
-      // An empty group name is no group.
-      expect(enemy.fixedCount, 4);
-      expect(level.spawnsOn('NORMAL'), 7);
-      expect(level.spawnsOn('FOUR_STAR'), 7);
+      // An empty group or pack name is none.
+      expect(enemy.fixedCount, 4 + 8);
+      expect(level.spawnsOn('NORMAL'), 15);
+      expect(level.spawnsOn('FOUR_STAR'), 15);
     });
 
-    test('has a group on where a rule enables and none disables it', () {
+    group('has a hidden group on', () {
+      const enable = 'level_hidden_group_enable';
+      const disable = 'level_hidden_group_disable';
+
       LevelIndexEntry withRules(List<Map<String, Object?>> runes) => indexLevel(
             'obt/main/level_x',
             _level(
               refs: [_ref('enemy_a')],
               actions: [
                 _spawn('enemy_a', 1, hiddenGroup: 'g'),
+                _spawn('enemy_a', 2, hiddenGroup: 'h'),
               ],
               runes: runes,
             ),
           );
 
-      expect(
-        withRules([
-          _groupRune('level_hidden_group_enable', 'NORMAL', 'g'),
-          _groupRune('level_hidden_group_enable', 'FOUR_STAR', 'g'),
-          _groupRune('level_hidden_group_disable', 'FOUR_STAR', 'g'),
-          // A rule for a group no spawn is in.
-          _groupRune('level_hidden_group_enable', 'ALL', 'other'),
+      test('where the last rule for a difficulty enables it', () {
+        final level = withRules([
+          _groupRune(enable, 'NORMAL', 'g'),
+          _groupRune(enable, 'FOUR_STAR', 'g'),
+          _groupRune(disable, 'FOUR_STAR', 'g'),
+          _groupRune(disable, 'SIX_STAR', 'h'),
+          _groupRune(enable, 'SIX_STAR', 'h'),
+          // A rule for a group no spawn is in, and a rule of another kind.
+          _groupRune(enable, 'ALL', 'other'),
           {'difficultyMask': 'ALL', 'key': 'ebuff_attribute'},
-        ]).hiddenGroups,
-        {
+        ]);
+
+        expect(level.hiddenGroups, {
           'g': ['NORMAL'],
-        },
-      );
-      expect(
-        withRules([
-          _groupRune('level_hidden_group_enable', 'ALL', 'g'),
-          _groupRune('level_hidden_group_disable', 'ALL', 'g'),
-        ]).hiddenGroups,
-        isEmpty,
-      );
-      expect(
-        withRules([
-          _groupRune('level_hidden_group_disable', 'NORMAL', 'g'),
-        ]).hiddenGroups,
-        isEmpty,
-      );
-      // One upstream level has a number for a mask.
-      expect(
-        withRules([
-          {
-            'difficultyMask': 7,
-            'key': 'level_hidden_group_enable',
-            'blackboard': [
-              {'key': 'key', 'value': 0.0, 'valueStr': 'g'},
-            ],
-          },
-        ]).hiddenGroups,
-        {
-          'g': ['7'],
-        },
-      );
+          'h': ['SIX_STAR'],
+        });
+        expect(level.spawnsOn('NORMAL'), 1);
+        expect(level.spawnsOn('FOUR_STAR'), 0);
+        expect(level.spawnsOn('SIX_STAR'), 2);
+      });
+
+      test('everywhere but where a later rule disables it', () {
+        final level = withRules([
+          _groupRune(enable, 'ALL', 'g'),
+          _groupRune(disable, 'FOUR_STAR', 'g'),
+          // The other way round, the rule for every difficulty holds.
+          _groupRune(disable, 'FOUR_STAR', 'h'),
+          _groupRune(enable, 'ALL', 'h'),
+        ]);
+
+        expect(level.hiddenGroups, {
+          'g': ['EASY', 'NORMAL', 'SIX_STAR'],
+          'h': ['ALL'],
+        });
+        expect(level.hiddenGroupsOn('FOUR_STAR'), {'h'});
+        expect(level.hiddenGroupsOn('EASY'), {'g', 'h'});
+      });
+
+      test('nowhere when nothing enables it', () {
+        expect(
+          withRules([
+            _groupRune(enable, 'ALL', 'g'),
+            _groupRune(disable, 'ALL', 'g'),
+            _groupRune(disable, 'NORMAL', 'h'),
+          ]).hiddenGroups,
+          isEmpty,
+        );
+        expect(
+          withRules([
+            _groupRune(enable, 'NONE', 'g'),
+            _groupRune(enable, null, 'h'),
+          ]).hiddenGroups,
+          isEmpty,
+        );
+      });
+
+      test('on each difficulty of a mask that names several', () {
+        final level = withRules([
+          _groupRune(enable, 'NORMAL, FOUR_STAR', 'g'),
+          _groupRune(enable, 'NORMAL', 'h'),
+          _groupRune(enable, 'FOUR_STAR|EASY', 'h'),
+          _groupRune(enable, 'SIX_STAR', 'h'),
+        ]);
+
+        expect(level.hiddenGroups, {
+          'g': ['FOUR_STAR', 'NORMAL'],
+          // Each of the four by name is every one of them.
+          'h': ['ALL'],
+        });
+      });
+
+      test('on the difficulties whose flags a number sums', () {
+        // `level_act1multi_football_hard-01` has 7.
+        final level = withRules([
+          _groupRune(enable, 7, 'g'),
+          _groupRune(enable, 15, 'h'),
+          _groupRune(disable, 8, 'h'),
+        ]);
+
+        expect(level.hiddenGroups, {
+          'g': ['EASY', 'FOUR_STAR', 'NORMAL'],
+          'h': ['EASY', 'FOUR_STAR', 'NORMAL'],
+        });
+      });
+
+      test('for every group a rule names', () {
+        final level = withRules([
+          _groupRune(enable, 'FOUR_STAR', 'g|h'),
+        ]);
+
+        expect(level.hiddenGroups, {
+          'g': ['FOUR_STAR'],
+          'h': ['FOUR_STAR'],
+        });
+      });
     });
 
     test('takes skills, talents or skill points as an override', () {
@@ -645,6 +734,7 @@ void main() {
         _main0301,
         _main1716,
         _rogue,
+        _packs,
         _empty,
         _caves,
         _cave,
@@ -716,7 +806,7 @@ void main() {
     test('puts every shard together, once per content', () async {
       final index = await service.index(_kr);
 
-      expect(index.levels, hasLength(8));
+      expect(index.levels, hasLength(9));
       expect(index.appearancesOf('enemy_7064_xbostrch'), hasLength(2));
       expect(
         packs.loads,
@@ -738,7 +828,7 @@ void main() {
       );
       final next = await service.index(_kr);
       expect(next, isNot(same(index)));
-      expect(next.levels, hasLength(6));
+      expect(next.levels, hasLength(7));
     });
 
     test('fails the way the pack does where it is not published', () async {
@@ -789,7 +879,7 @@ void main() {
 
       expect((await online.level(_kr, _rogue))!.fixedSpawns, 20);
       final index = await online.index(_kr);
-      expect(index.levels, hasLength(8));
+      expect(index.levels, hasLength(9));
       expect(index.level(_main1716)!.spawnsOn('NORMAL'), 62);
 
       // Offline, same session: the manifest and the shards it remembers.
