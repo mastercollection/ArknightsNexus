@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/recruit_data.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
@@ -7,8 +8,10 @@ import 'package:arknight_nexus/features/recruit/recruit_screen.dart';
 import 'package:arknight_nexus/features/recruit/recruit_tool.dart';
 import 'package:arknight_nexus/features/recruit/recruit_widgets.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/recruit_engine.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -479,7 +482,7 @@ void main() {
         await tester.tap(row);
         await tester.pumpAndSettle();
 
-        expect(find.text('오퍼레이터로 찾기'), findsOneWidget); // the link
+        expect(find.text('다른 오퍼레이터'), findsNothing); // the sheet closed
         expect(_selected(tester), results.first.tagIds);
         expectNoErrors(tester);
       });
@@ -628,6 +631,50 @@ void main() {
         expect(_tag(_robot), findsNothing);
         expectNoErrors(tester);
       });
+    });
+  }
+
+  // The longest labels are the English and the Japanese ones.
+  for (final region in RegionCode.values) {
+    testWidgets('on a phone every list link is in view (${region.value})',
+        (tester) async {
+      final i18n = NexusI18n(region);
+      await _pump(
+        tester,
+        _phone,
+        overrides: [regionProvider.overrideWith((ref) => region)],
+      );
+
+      const screen = Rect.fromLTWH(0, 0, 390, 844);
+      for (final id in ['guaranteed', 'lookup', 'watch']) {
+        final link = find.byKey(Key('recruit-open-$id'));
+        final rect = tester.getRect(link);
+        expect(
+          screen.contains(rect.topLeft) && screen.contains(rect.bottomRight),
+          isTrue,
+          reason: '$id at $rect',
+        );
+        expect(
+          find.descendant(
+            of: link,
+            matching: find.text(i18n.t('recruit.$id.short')),
+          ),
+          findsOneWidget,
+        );
+        // No scrolling first: the link takes the tap where it is.
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byType(RdSheetFrame),
+            matching: find.text(i18n.t('recruit.$id.title')),
+          ),
+          findsOneWidget,
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+      expectNoErrors(tester);
     });
   }
 

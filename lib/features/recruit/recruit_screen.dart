@@ -194,7 +194,7 @@ class _OnePaneState extends ConsumerState<_OnePane> {
             _Shortcuts(
               i18n: i18n,
               onLookup: widget.onLookup,
-              singleRow: compact,
+              short: compact,
             ),
             const SizedBox(height: 12),
             _TagPicker(
@@ -274,54 +274,46 @@ class _Shortcuts extends StatelessWidget {
   const _Shortcuts({
     required this.i18n,
     required this.onLookup,
-    this.singleRow = false,
+    this.short = false,
   });
 
   final NexusI18n i18n;
   final ValueChanged<String> onLookup;
 
-  /// One row that scrolls sideways (phones) instead of wrapping.
-  final bool singleRow;
+  /// The short labels (phones), with which the three fit one row of a
+  /// 390 px screen in every language. A narrower screen wraps them: a link
+  /// is never out of view.
+  final bool short;
 
   @override
   Widget build(BuildContext context) {
     Widget link(String id, IconData icon, VoidCallback onPressed) => RdChip(
           key: Key('recruit-open-$id'),
-          label: i18n.t('recruit.$id.open'),
+          label: i18n.t(short ? 'recruit.$id.short' : 'recruit.$id.open'),
           leading: Icon(icon, size: 16, color: RdColors.text2),
           height: 40,
           onPressed: onPressed,
         );
-    final links = [
-      link(
-        'guaranteed',
-        Icons.verified_outlined,
-        () => showRecruitGuaranteedSheet(context),
-      ),
-      link(
-        'lookup',
-        Icons.person_search_outlined,
-        () => showRecruitLookupSheet(context),
-      ),
-      link(
-        'watch',
-        Icons.star_outline,
-        () => showRecruitWatchSheet(context, onLookup: onLookup),
-      ),
-    ];
-    if (!singleRow) {
-      return Wrap(spacing: 8, runSpacing: 8, children: links);
-    }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final (index, link) in links.indexed) ...[
-            if (index > 0) const SizedBox(width: 8),
-            link,
-          ],
-        ],
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        link(
+          'guaranteed',
+          Icons.verified_outlined,
+          () => showRecruitGuaranteedSheet(context),
+        ),
+        link(
+          'lookup',
+          Icons.person_search_outlined,
+          () => showRecruitLookupSheet(context),
+        ),
+        link(
+          'watch',
+          Icons.star_outline,
+          () => showRecruitWatchSheet(context, onLookup: onLookup),
+        ),
+      ],
     );
   }
 }
