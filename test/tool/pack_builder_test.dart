@@ -596,6 +596,151 @@ void main() {
       expect(dropped.entry, isNull);
       expect(await outFiles('third'), isEmpty);
     });
+
+    test('is built from level files of the version of the tables', () async {
+      final report = (await build(
+        'first',
+        [spec],
+        levels: const _VersionedLevels('68.2.0'),
+      ))
+          .single;
+
+      expect(report.outcome, PackBuildOutcome.generated);
+      expect(report.entry!.versionControl, '68.2.0');
+    });
+
+    test('is built from level files of an unknown version', () async {
+      final report = (await build(
+        'first',
+        [spec],
+        levels: const _VersionedLevels(null),
+      ))
+          .single;
+
+      expect(report.outcome, PackBuildOutcome.generated);
+    });
+
+    test('is skipped when its level files are another version', () async {
+      final report = (await build(
+        'first',
+        [spec],
+        levels: const _VersionedLevels('68.1.0'),
+      ))
+          .single;
+
+      expect(report.outcome, PackBuildOutcome.skipped);
+      expect(report.entry, isNull);
+      expect(report.message, contains('68.1.0'));
+      expect(report.message, contains('68.2.0'));
+      expect(spec.normalizeCalls, 0);
+      expect(tableRequests(), 0);
+      expect(await outFiles('first'), isEmpty);
+    });
+
+    test('keeps the previous copy when its level files are behind', () async {
+      final previous = await publish(
+        'first',
+        await build('first', [spec], levels: levels),
+      );
+      registerTestPackTable(http, _kr, {'a': 5}, versionControl: '68.3.0');
+
+      final report = (await build(
+        'second',
+        [spec],
+        previous: previous,
+        levels: const _VersionedLevels('68.2.0'),
+      ))
+          .single;
+
+      expect(report.outcome, PackBuildOutcome.skipped);
+      // Still listed under the version it was built from: behind its region,
+      // which is what makes the next run build it.
+      expect(report.entry!.versionControl, '68.2.0');
+      expect(spec.normalizeCalls, 1);
+      expect(await outFiles('second'), ['packs/kr/test_pack.json']);
+    });
+  });
+
+  group('a previous copy', () {
+    late TestPackSpec spec;
+    late PublishedPack previous;
+
+    setUp(() async {
+      spec = TestPackSpec(sources: [RegionCode.cn]);
+      registerTestPackTable(
+        http,
+        RegionCode.cn,
+        {'c': 3},
+        versionControl: '69.0.0',
+      );
+      previous = (await build('first', [spec])).single.entry!;
+    });
+
+    bool isCurrent({
+      String versionControl = '68.2.0',
+      Map<String, String> sourceVersions = const {'cn': '69.0.0'},
+      PublishedPack? pack,
+      bool none = false,
+    }) =>
+        PackBuilder.isCurrent(
+          _kr,
+          spec,
+          none ? null : pack ?? previous,
+          versionControl: versionControl,
+          sourceVersions: sourceVersions,
+        );
+
+    test('is current while the spec and the upstream versions are', () {
+      expect(isCurrent(), isTrue);
+      expect(PackBuilder.keepable(_kr, spec, previous), same(previous));
+    });
+
+    test('is not current after a change upstream', () {
+      expect(isCurrent(versionControl: '68.3.0'), isFalse);
+      expect(isCurrent(sourceVersions: const {'cn': '69.1.0'}), isFalse);
+      expect(isCurrent(sourceVersions: const {}), isFalse);
+      // It can still stand in for a build that fails.
+      expect(PackBuilder.keepable(_kr, spec, previous), same(previous));
+    });
+
+    test('is not current after a new build revision', () {
+      spec.buildRevision = 2;
+
+      expect(isCurrent(), isFalse);
+      expect(PackBuilder.keepable(_kr, spec, previous), same(previous));
+    });
+
+    test('is neither current nor kept in another format', () {
+      spec.formatVersion = 2;
+
+      expect(isCurrent(), isFalse);
+      expect(PackBuilder.keepable(_kr, spec, previous), isNull);
+    });
+
+    test('is neither current nor kept at a path that is not its own', () {
+      final foreign = PublishedPack(
+        formatVersion: previous.formatVersion,
+        buildRevision: previous.buildRevision,
+        versionControl: previous.versionControl,
+        sourceVersions: previous.sourceVersions,
+        files: {
+          '': PublishedFile(
+            path: 'packs/kr/other_pack.json',
+            sha256: previous.files['']!.sha256,
+            bytes: previous.files['']!.bytes,
+          ),
+        },
+      );
+
+      expect(isCurrent(pack: foreign), isFalse);
+      expect(PackBuilder.keepable(_kr, spec, foreign), isNull);
+      expect(PackBuilder.keepable(RegionCode.en, spec, previous), isNull);
+    });
+
+    test('that does not exist is neither', () {
+      expect(isCurrent(none: true), isFalse);
+      expect(PackBuilder.keepable(_kr, spec, null), isNull);
+    });
   });
 
   test('packs look ahead to the regions the operators come from', () {
@@ -675,4 +820,17 @@ void main() {
     ]);
     expect(packWarnings([generated, kept]), isEmpty);
   });
+}
+
+/// Two level files that say which data version they are.
+class _VersionedLevels extends FakeLevelDirectory
+    implements VersionedLevelDirectory {
+  const _VersionedLevels(this.versionControl)
+      : super(const {
+          'obt/main/level_main_00-01': {},
+          'obt/main/level_main_00-02': {},
+        });
+
+  @override
+  final String? versionControl;
 }

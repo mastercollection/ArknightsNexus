@@ -23,8 +23,9 @@ enum PackBuildOutcome {
   /// Generation failed; the previous site's copy was kept instead.
   keptPrevious,
 
-  /// Not built because the builder has no level files for the region; the
-  /// previous site's copy was kept when it is in the spec's format.
+  /// Not built because the builder has no level files for the region, or
+  /// has them at another data version than the region's tables; the previous
+  /// site's copy was kept when it is in the spec's format.
   skipped,
 
   /// Generation failed and there was no previous copy in the spec's format.
@@ -47,6 +48,19 @@ class PackBuildReport {
   /// The manifest entry; null when the pack is not published for the region.
   final PublishedPack? entry;
   final String? message;
+}
+
+/// A [LevelDirectory] that knows which data version its files are.
+///
+/// Level files come from a checkout made before the build, the tables and
+/// the version a pack is published under from requests made during it. When
+/// upstream moved in between, a pack built from both would carry a version
+/// its level files are not; the builder skips it instead and the next run
+/// builds it from a fresh checkout.
+abstract interface class VersionedLevelDirectory implements LevelDirectory {
+  /// The `VersionControl` the level files belong to; null when unknown,
+  /// which is not checked.
+  String? get versionControl;
 }
 
 /// Builds the data packs of the published `data/` directory, one region at
@@ -132,15 +146,8 @@ class PackBuilder {
     required PublishedPack? previous,
     required Uri? previousBaseUri,
   }) async {
-    // The previous copy this build may publish again: in the format the app
-    // of this build reads, and at the paths this builder writes (a manifest
-    // is input; it must not name a file outside the pack's own).
-    final kept = previous != null &&
-            previousBaseUri != null &&
-            previous.formatVersion == spec.formatVersion &&
-            _hasOwnPaths(region, spec, previous)
-        ? previous
-        : null;
+    final kept =
+        previousBaseUri == null ? null : keepable(region, spec, previous);
 
     /// Step back to [kept] after generation did not happen.
     Future<PackBuildReport> keepPrevious(
@@ -186,9 +193,10 @@ class PackBuilder {
       };
 
       if (kept != null &&
-          kept.matchesBuild(
-            formatVersion: spec.formatVersion,
-            buildRevision: spec.buildRevision,
+          isCurrent(
+            region,
+            spec,
+            kept,
             versionControl: version.versionControl,
             sourceVersions: sourceVersionControls,
           )) {
@@ -213,6 +221,15 @@ class PackBuilder {
           return await keepPrevious(
             PackBuildOutcome.skipped,
             'no level files for ${region.value}',
+          );
+        }
+        final levelVersion =
+            levels is VersionedLevelDirectory ? levels.versionControl : null;
+        if (levelVersion != null && levelVersion != version.versionControl) {
+          return await keepPrevious(
+            PackBuildOutcome.skipped,
+            'the level files of ${region.value} are $levelVersion, '
+            'its tables ${version.versionControl}',
           );
         }
       }
@@ -296,6 +313,43 @@ class PackBuilder {
       // rather than dropping the pack.
       return keepPrevious(PackBuildOutcome.keptPrevious, '$error');
     }
+  }
+
+  /// [previous] when a build of [spec] for [region] may publish it again
+  /// (as it is, or in place of a build that failed), else null: it must be
+  /// in the format the app of this build reads, and at the paths this
+  /// builder writes (a manifest is input; it must not name a file outside
+  /// the pack's own).
+  static PublishedPack? keepable(
+    RegionCode region,
+    PackSpec<Object?> spec,
+    PublishedPack? previous,
+  ) {
+    return previous != null &&
+            previous.formatVersion == spec.formatVersion &&
+            _hasOwnPaths(region, spec, previous)
+        ? previous
+        : null;
+  }
+
+  /// Whether [previous] is what a build of [spec] for [region] from these
+  /// upstream versions would write: the builder then copies it instead of
+  /// reading a table or a level file.
+  static bool isCurrent(
+    RegionCode region,
+    PackSpec<Object?> spec,
+    PublishedPack? previous, {
+    required String versionControl,
+    required Map<String, String> sourceVersions,
+  }) {
+    final kept = keepable(region, spec, previous);
+    return kept != null &&
+        kept.matchesBuild(
+          formatVersion: spec.formatVersion,
+          buildRevision: spec.buildRevision,
+          versionControl: versionControl,
+          sourceVersions: sourceVersions,
+        );
   }
 
   static bool _hasOwnPaths(
