@@ -1,0 +1,218 @@
+import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/building_formula.dart';
+import 'package:arknight_nexus/domain/item.dart';
+import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/plan/plan_shortage.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/services/item_service.dart';
+import 'package:arknight_nexus/services/plan_cost_service.dart';
+import 'package:arknight_nexus/services/user_data_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'plan_fixture.dart';
+import 'plan_test_support.dart';
+
+void main() {
+  group('planShortageProvider (KR costs)', () {
+    const costService = DartPlanCostService();
+    const owned = {
+      '30014': 1,
+      '30013': 5,
+      '30012': 100,
+      '3303': 7,
+      '3302': 30,
+      '4001': 1000000,
+      '2004': 100,
+    };
+
+    late PlanKrFixture fixture;
+    late PlanMemoryUserDataRepository repository;
+    late _CountingItemService itemService;
+
+    /// Exusiai's whole route, saved as the plan.
+    UserPlanOperator exusiaiPlan() {
+      final detail = fixture.operator(PlanKrFixture.exusiai);
+      return costService.maximizePlanTarget(
+        detail,
+        costService.createDefaultPlanOperator(detail),
+      );
+    }
+
+    ProviderContainer container() {
+      final container = ProviderContainer(
+        overrides: [
+          operatorServiceProvider.overrideWithValue(
+            PlanFakeOperatorService(fixture.operators),
+          ),
+          itemServiceProvider.overrideWithValue(itemService),
+          userDataServiceProvider.overrideWithValue(
+            UserDataService(repository),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    /// Keeps the auto-dispose provider alive for the length of the test.
+    Future<PlanShortage> read(
+      ProviderContainer container,
+      PlanShortageMode mode,
+    ) {
+      container.listen(planShortageProvider(mode), (previous, next) {});
+      return container.read(planShortageProvider(mode).future);
+    }
+
+    setUp(() {
+      fixture = PlanKrFixture.load(owned: owned);
+      itemService = _CountingItemService(fixture);
+      repository = PlanMemoryUserDataRepository(
+        UserData(
+          selectedOperatorIds: const [PlanKrFixture.exusiai],
+          operatorPlans: [exusiaiPlan()],
+        ),
+      );
+    });
+
+    test('planned: need minus owned of the items the plan lists', () async {
+      final shortage = await read(container(), PlanShortageMode.planned);
+
+      expect(shortage.expanded, isFalse);
+      expect(shortage.complete, isTrue);
+      expect(shortage.entries.length, 32);
+      expect(shortage.shortOf('30014'), 3);
+      expect(shortage.shortOf('3303'), 100);
+      expect(shortage.shortOf('4001'), 934796);
+      // Owned, but not something the plan uses directly.
+      expect(shortage.shortOf('30013'), 0);
+      // 1,111,400 EXP against 100 records of 2,000.
+      expect(shortage.exp.shortage, 911400);
+      // The recipes are not read for this mode.
+      expect(itemService.formulaReads, 0);
+    });
+
+    test('expanded: craftable items are passed down to what is farmed',
+        () async {
+      final shortage = await read(container(), PlanShortageMode.expanded);
+
+      expect(shortage.expanded, isTrue);
+      expect(shortage.entries.length, 59);
+      expect(shortage.shortOf('30014'), 0);
+      expect(shortage.entries['30014']!.crafted, 27);
+      expect(shortage.shortOf('30011'), 1737);
+      expect(shortage.shortOf('3301'), 892);
+      // The plan's LMD and the recipes' LMD, less the million owned.
+      expect(shortage.shortOf('4001'), 1312496);
+      expect(itemService.formulaReads, 1);
+    });
+
+    test('nothing planned: empty, and no game data is read', () async {
+      repository.data = const UserData();
+      final shortage = await read(container(), PlanShortageMode.expanded);
+
+      expect(shortage.isEmpty, isTrue);
+      expect(shortage.shortOf('4001'), 0);
+      expect(itemService.itemReads, 0);
+    });
+
+    test('operators the region does not have are skipped', () async {
+      repository.data = UserData(
+        selectedOperatorIds: const ['char_unknown', PlanKrFixture.exusiai],
+        operatorPlans: [exusiaiPlan()],
+      );
+      final some = await read(container(), PlanShortageMode.planned);
+      expect(some.entries.length, 32);
+
+      repository.data = const UserData(selectedOperatorIds: ['char_unknown']);
+      final none = await read(container(), PlanShortageMode.planned);
+      expect(none.isEmpty, isTrue);
+    });
+
+    test('an operator without a saved plan counts with its default', () async {
+      // Popukar, selected but never edited: Elite 1 Lv.55 by default.
+      final detail = fixture.operator(PlanKrFixture.popukar);
+      repository.data = const UserData(
+        selectedOperatorIds: [PlanKrFixture.popukar],
+      );
+      final shortage = await read(container(), PlanShortageMode.planned);
+
+      final expected = costService.computeShortage(
+        costService.calculatePlanCostsWithItems(
+          detail,
+          costService.createDefaultPlanOperator(detail),
+          fixture.itemsById,
+        ),
+        fixture.itemsById,
+      );
+      expect(shortage.entries.keys, expected.entries.keys);
+      expect(shortage.shortOf('4001'), expected.shortOf('4001'));
+      expect(shortage.isEmpty, isFalse);
+    });
+
+    test('recomputes after a plan save, a data refresh and a region switch',
+        () async {
+      final container0 = container();
+      expect(
+        (await read(container0, PlanShortageMode.planned)).shortOf('3303'),
+        100,
+      );
+
+      // The operator plan page saved a smaller plan.
+      final detail = fixture.operator(PlanKrFixture.exusiai);
+      repository.data = UserData(
+        selectedOperatorIds: const [PlanKrFixture.exusiai],
+        operatorPlans: [
+          costService.raisePlanTarget(
+            detail,
+            costService.createDefaultPlanOperator(detail).copyWith(
+                  target: costService.createDefaultPlanOperator(detail).current,
+                ),
+            elite: 1,
+            level: 1,
+          ),
+        ],
+      );
+      container0.read(planSaveRevisionProvider.notifier).state++;
+      final afterSave = await container0
+          .read(planShortageProvider(PlanShortageMode.planned).future);
+      expect(afterSave.shortOf('3303'), 0);
+      expect(afterSave.entries.containsKey('3303'), isFalse);
+
+      final reads = itemService.itemReads;
+      container0.read(dataRevisionProvider.notifier).state++;
+      await container0
+          .read(planShortageProvider(PlanShortageMode.planned).future);
+      expect(itemService.itemReads, reads + 1);
+
+      container0.read(regionProvider.notifier).state = RegionCode.en;
+      await container0
+          .read(planShortageProvider(PlanShortageMode.planned).future);
+      expect(itemService.lastRegion, RegionCode.en);
+    });
+  });
+}
+
+/// The fixture's items and recipes, counting how often they are read.
+class _CountingItemService extends PlanFakeItemService {
+  _CountingItemService(PlanKrFixture fixture)
+      : super(items: fixture.items, formulas: fixture.formulas);
+
+  int itemReads = 0;
+  int formulaReads = 0;
+  RegionCode? lastRegion;
+
+  @override
+  Future<List<ItemEntry>> listItems(ItemQuery query) {
+    itemReads++;
+    lastRegion = query.region;
+    return super.listItems(query);
+  }
+
+  @override
+  Future<BuildingFormulaBundle> listBuildingFormulas(RegionCode region) {
+    formulaReads++;
+    return super.listBuildingFormulas(region);
+  }
+}
