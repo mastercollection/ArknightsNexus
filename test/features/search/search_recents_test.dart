@@ -4,6 +4,7 @@ import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/search/search_recents.dart';
 import 'package:arknight_nexus/features/search/sources/search_source.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
@@ -56,8 +57,31 @@ void main() {
   Future<List<SearchHit>> shown(ProviderContainer container) async {
     final subscription = container.listen(recentSearchHitsProvider, (_, __) {});
     addTearDown(subscription.close);
+    // The stored rows come first, what they are now a moment later.
+    for (var turn = 0; turn < 5; turn++) {
+      await container.read(recentSearchHitsProvider.future);
+      await Future<void>.delayed(Duration.zero);
+    }
     return container.read(recentSearchHitsProvider.future);
   }
+
+  /// The stored form of a hit of the fixture's region.
+  UserData storedHit(String source, String id, {String? unreleased}) =>
+      UserData(
+        toolState: {
+          'search': {
+            'recent': [
+              {
+                'source': source,
+                'id': id,
+                'region': 'kr',
+                'title': 'stored',
+                if (unreleased != null) 'unreleased': unreleased,
+              },
+            ],
+          },
+        },
+      );
 
   test('keeps the last ten, newest first, each once', () async {
     final it = container();
@@ -90,6 +114,44 @@ void main() {
     expect(hit.art, SearchArt.item);
     expect(hit.artId, 'icon_1');
     expect(snapshotReads, 0);
+  });
+
+  test('an operator released since then loses its badge', () async {
+    final it = container(
+      userData: storedHit('operators', 'char_102_texas', unreleased: 'cn'),
+      // It is there for those who hide unreleased content, too.
+      overrides: [includeUnreleasedProvider.overrideWithValue(false)],
+    );
+    final hit = (await shown(it)).single;
+    expect(hit.title, '텍사스');
+    expect(hit.unreleasedSource, isNull);
+  });
+
+  test('an unreleased one keeps its row without the region data', () async {
+    final it = container(
+      userData: storedHit('operators', 'char_102_texas', unreleased: 'cn'),
+      overrides: [
+        regionSnapshotProvider.overrideWith((ref) async => null),
+        operatorServiceProvider.overrideWithValue(HomeFakeOperatorService()),
+      ],
+    );
+    final hit = (await shown(it)).single;
+    expect(hit.title, 'stored');
+    expect(hit.unreleasedSource, 'cn');
+  });
+
+  test('is looked up again once the region data is loaded', () async {
+    final it = container(userData: storedHit('items', '30012'));
+    expect((await shown(it)).single.title, 'stored');
+    expect(snapshotReads, 0);
+
+    final loaded = container(userData: storedHit('items', '30012'));
+    await loaded.read(regionSnapshotProvider.future);
+    expect((await shown(loaded)).single.title, '원암 큐브');
+
+    final gone = container(userData: storedHit('items', 'gone'));
+    await gone.read(regionSnapshotProvider.future);
+    expect(await shown(gone), isEmpty);
   });
 
   test('in another region the entry is looked up again', () async {

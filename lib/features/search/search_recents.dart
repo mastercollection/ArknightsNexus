@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../shared/app_prefs.dart';
+import '../shared/region_snapshot_providers.dart';
 import 'sources/search_source.dart';
 import 'sources/search_sources.dart';
 
@@ -179,11 +180,23 @@ final recentSearchesProvider =
   RecentSearchesNotifier.new,
 );
 
+/// What a recent hit's entry is now; null when the region does not have it.
+final _recentEntryProvider = FutureProvider.autoDispose
+    .family<SearchHit?, ({String sourceId, String hitId})>((ref, recent) async {
+  for (final source in ref.watch(availableSearchSourcesProvider)) {
+    if (source.id == recent.sourceId) {
+      return source.find(ref, recent.hitId);
+    }
+  }
+  return null;
+});
+
 /// The recent hits as the palette shows them now.
 ///
-/// A hit of the selected region is shown as it was stored, without loading
-/// the region's data for it. One of another region is looked up again, so
-/// its name follows the region; what this region does not have, and what
+/// One of another region is looked up in this one, so its name follows the
+/// region. One of the selected region shows at once as it was stored. It is
+/// looked up as well when the region's data is loaded anyway, or when it was
+/// not released: it may be by now. What this region does not have, and what
 /// belongs to a source that is not available, is left out.
 final recentSearchHitsProvider =
     FutureProvider.autoDispose<List<SearchHit>>((ref) async {
@@ -197,15 +210,32 @@ final recentSearchHitsProvider =
     for (final source in ref.watch(availableSearchSourcesProvider))
       source.id: source,
   };
+  final loaded = ref.exists(regionSnapshotProvider) &&
+      switch (ref.watch(regionSnapshotProvider)) {
+        AsyncData(:final value) => value != null,
+        _ => false,
+      };
   final hits = <SearchHit>[];
   for (final recent in recents) {
     final source = sources[recent.sourceId];
     if (source == null) {
       continue;
     }
-    final hit = source.usesRegionData && recent.region == region
-        ? recent.hit
-        : await source.find(ref, recent.hitId);
+    final entry = _recentEntryProvider(
+      (sourceId: recent.sourceId, hitId: recent.hitId),
+    );
+    final SearchHit? hit;
+    if (!source.usesRegionData || recent.region != region) {
+      hit = await ref.watch(entry.future);
+    } else if (loaded || recent.unreleasedSource != null) {
+      hit = switch (ref.watch(entry)) {
+        // Without the region's data nothing is found, which says nothing.
+        AsyncData(:final value) => value ?? (loaded ? null : recent.hit),
+        _ => recent.hit,
+      };
+    } else {
+      hit = recent.hit;
+    }
     if (hit != null && (unreleased || hit.unreleasedSource == null)) {
       hits.add(hit);
     }

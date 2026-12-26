@@ -92,8 +92,8 @@ abstract class SearchSource {
   /// has none.
   Future<SearchHit?> find(Ref ref, String hitId);
 
-  /// Whether [find] needs the region's data. A recent hit of the same region
-  /// is then shown as it was stored instead.
+  /// Whether [find] needs the region's data. While that is not loaded, a
+  /// recent hit of the same region is shown as it was stored instead.
   bool get usesRegionData => true;
 
   /// The page of [hitId]. A source whose hits are not all pages overrides
