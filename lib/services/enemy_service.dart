@@ -537,6 +537,172 @@ List<EnemyValueGroup> groupEnemyValues(List<EnemyValue> values) {
   ];
 }
 
+/// Where a raw value of a reinforced level stands against the base level.
+enum EnemyValueOrigin {
+  /// The level lists it with the base level's value.
+  same,
+
+  /// The level lists it with another value, or the base level lacks it.
+  changed,
+
+  /// The level does not list it: it is the base level's value.
+  inherited,
+}
+
+/// The skills and talent values of a reinforced level, completed with those
+/// of the base level.
+///
+/// A level's row replaces the base level's skill list and talent values
+/// only when it has its own, and then it mostly lists just what it changes
+/// (Patriot's reinforced level names one of his three skills). The rest is
+/// taken from the base level here, on the assumption that the game keeps
+/// it: every entry says where it comes from, so a page can show which.
+class EnemyLevelParameters {
+  const EnemyLevelParameters._({
+    required this.skills,
+    required this.talents,
+    required Map<String, EnemyValueOrigin> skillOrigins,
+    required Map<String, Map<String, EnemyValueOrigin>> skillValueOrigins,
+    required Map<String, EnemyValueOrigin> talentOrigins,
+  })  : _skillOrigins = skillOrigins,
+        _skillValueOrigins = skillValueOrigins,
+        _talentOrigins = talentOrigins;
+
+  /// [level] against [base]. Without a base (the base level itself, or an
+  /// enemy as a stage fields it) everything is [level]'s own.
+  factory EnemyLevelParameters.of(EnemyStats level, [EnemyStats? base]) {
+    if (base == null || identical(level, base)) {
+      return EnemyLevelParameters._(
+        skills: level.skills,
+        talents: level.talents,
+        skillOrigins: const {},
+        skillValueOrigins: const {},
+        talentOrigins: const {},
+      );
+    }
+    final talentOrigins = <String, EnemyValueOrigin>{};
+    final talents = _mergeValues(base.talents, level.talents, talentOrigins);
+
+    final skillOrigins = <String, EnemyValueOrigin>{};
+    final skillValueOrigins = <String, Map<String, EnemyValueOrigin>>{};
+    final own = {for (final skill in level.skills) skill.key: skill};
+    final known = {for (final skill in base.skills) skill.key};
+    final skills = <EnemySkill>[];
+    for (final before in base.skills) {
+      final skill = own[before.key];
+      if (skill == null) {
+        skills.add(before);
+        skillOrigins[before.key] = EnemyValueOrigin.inherited;
+        continue;
+      }
+      final origins = <String, EnemyValueOrigin>{};
+      final values = _mergeValues(before.values, skill.values, origins);
+      skills.add(
+        EnemySkill(
+          key: skill.key,
+          cooldown: skill.cooldown,
+          initCooldown: skill.initCooldown,
+          spCost: skill.spCost,
+          values: values,
+        ),
+      );
+      skillValueOrigins[skill.key] = origins;
+      skillOrigins[skill.key] = skill.cooldown != before.cooldown ||
+              skill.initCooldown != before.initCooldown ||
+              skill.spCost != before.spCost
+          ? EnemyValueOrigin.changed
+          : EnemyValueOrigin.same;
+    }
+    for (final skill in level.skills) {
+      if (!known.contains(skill.key)) {
+        skills.add(skill);
+        skillOrigins[skill.key] = EnemyValueOrigin.changed;
+      }
+    }
+    return EnemyLevelParameters._(
+      skills: skills,
+      talents: talents,
+      skillOrigins: skillOrigins,
+      skillValueOrigins: skillValueOrigins,
+      talentOrigins: talentOrigins,
+    );
+  }
+
+  /// The base level's skills in its order, each as the level has it, then
+  /// the skills only the level has.
+  final List<EnemySkill> skills;
+
+  /// The same for the talent values.
+  final List<EnemyValue> talents;
+
+  final Map<String, EnemyValueOrigin> _skillOrigins;
+  final Map<String, Map<String, EnemyValueOrigin>> _skillValueOrigins;
+  final Map<String, EnemyValueOrigin> _talentOrigins;
+
+  /// Of a skill as a whole: [EnemyValueOrigin.changed] when its timing or
+  /// cost differs or the base level lacks it.
+  EnemyValueOrigin skillOrigin(String skillKey) =>
+      _skillOrigins[skillKey] ?? EnemyValueOrigin.same;
+
+  /// Of one value of a skill; those of an inherited skill are inherited.
+  EnemyValueOrigin skillValueOrigin(String skillKey, String valueKey) =>
+      _skillOrigins[skillKey] == EnemyValueOrigin.inherited
+          ? EnemyValueOrigin.inherited
+          : _skillValueOrigins[skillKey]?[valueKey] ?? EnemyValueOrigin.same;
+
+  /// Of a talent value, by its whole key (`shield.atk`).
+  EnemyValueOrigin talentOrigin(String key) =>
+      _talentOrigins[key] ?? EnemyValueOrigin.same;
+
+  /// Whether anything shown is the base level's and not the level's own.
+  bool get hasInherited =>
+      _skillOrigins.containsValue(EnemyValueOrigin.inherited) ||
+      _talentOrigins.containsValue(EnemyValueOrigin.inherited) ||
+      _skillValueOrigins.values.any(
+        (origins) => origins.containsValue(EnemyValueOrigin.inherited),
+      );
+
+  /// Whether the level changes any skill or value.
+  bool get hasChanged =>
+      _skillOrigins.containsValue(EnemyValueOrigin.changed) ||
+      _talentOrigins.containsValue(EnemyValueOrigin.changed) ||
+      _skillValueOrigins.values.any(
+        (origins) => origins.containsValue(EnemyValueOrigin.changed),
+      );
+}
+
+/// [base] in its order with the values [level] has for the same keys, then
+/// the values only [level] has; [origins] gets where each key comes from.
+List<EnemyValue> _mergeValues(
+  List<EnemyValue> base,
+  List<EnemyValue> level,
+  Map<String, EnemyValueOrigin> origins,
+) {
+  final own = {for (final value in level) value.key: value};
+  final known = {for (final value in base) value.key};
+  final merged = <EnemyValue>[];
+  for (final before in base) {
+    final value = own[before.key];
+    if (value == null) {
+      merged.add(before);
+      origins[before.key] = EnemyValueOrigin.inherited;
+    } else {
+      merged.add(value);
+      origins[before.key] =
+          value.value == before.value && value.text == before.text
+              ? EnemyValueOrigin.same
+              : EnemyValueOrigin.changed;
+    }
+  }
+  for (final value in level) {
+    if (!known.contains(value.key)) {
+      merged.add(value);
+      origins[value.key] = EnemyValueOrigin.changed;
+    }
+  }
+  return merged;
+}
+
 /// A raw value as the table has it: its text when it has one (with the
 /// number when that says something too), else the number with up to four
 /// decimals.

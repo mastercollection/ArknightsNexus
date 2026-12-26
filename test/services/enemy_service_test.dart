@@ -497,6 +497,118 @@ void main() {
       );
     });
 
+    test('a level is completed with what only the base level lists', () {
+      // Patriot's reinforced row names one of his three skills.
+      final patriot = fixture.enemy('enemy_1506_patrt');
+      final level = EnemyLevelParameters.of(
+        patriot.levels[1]!,
+        patriot.levels[0],
+      );
+      expect(
+        [for (final skill in level.skills) skill.key],
+        ['Immo[Rage]', 'throwspear[Rage]', 'immo_trigger[reborning]'],
+      );
+      expect(level.skills.first.values.single.value, 0.05);
+      expect(level.skillOrigin('Immo[Rage]'), EnemyValueOrigin.same);
+      expect(
+        level.skillValueOrigin('Immo[Rage]', 'atk_scale'),
+        EnemyValueOrigin.changed,
+      );
+      expect(
+        level.skillOrigin('throwspear[Rage]'),
+        EnemyValueOrigin.inherited,
+      );
+      expect(
+        level.skillValueOrigin('throwspear[Rage]', 'atk_scale'),
+        EnemyValueOrigin.inherited,
+      );
+      // His talent values are the base level's.
+      expect(level.talents.length, patriot.levels[0]!.talents.length);
+      expect(level.talentOrigin('shield.atk'), EnemyValueOrigin.same);
+      expect(level.hasInherited, isTrue);
+      expect(level.hasChanged, isTrue);
+
+      // Pancho's reinforced row lists the one talent value it moves.
+      final pancho = fixture.enemy('enemy_1522_captan');
+      final reinforced = EnemyLevelParameters.of(
+        pancho.levels[1]!,
+        pancho.levels[0],
+      );
+      expect(
+        [for (final value in reinforced.talents) value.key],
+        [for (final value in pancho.levels[0]!.talents) value.key],
+      );
+      expect(
+        reinforced.talents
+            .firstWhere((value) => value.key == 'Reborn.location')
+            .text,
+        '(2,6)',
+      );
+      expect(
+        reinforced.talentOrigin('Reborn.location'),
+        EnemyValueOrigin.changed,
+      );
+      expect(
+        reinforced.talentOrigin('Reborn.duration'),
+        EnemyValueOrigin.inherited,
+      );
+      expect(reinforced.skillOrigin('Whirlwind'), EnemyValueOrigin.same);
+    });
+
+    test('a level adds what the base level lacks and marks new timings', () {
+      EnemyStats stats(List<EnemySkill> skills, List<EnemyValue> talents) =>
+          EnemyStats(
+            maxHp: 1,
+            atk: 1,
+            def: 0,
+            magicResistance: 0,
+            moveSpeed: 1,
+            attackSpeed: 100,
+            baseAttackTime: 1,
+            blockCnt: 1,
+            massLevel: 0,
+            rangeRadius: 0,
+            lifePointReduce: 1,
+            hpRecoveryPerSec: 0,
+            applyWay: 'MELEE',
+            motion: 'WALK',
+            skills: skills,
+            talents: talents,
+          );
+      final base = stats(
+        const [EnemySkill(key: 'dash', cooldown: 10, initCooldown: 5)],
+        const [EnemyValue(key: 'a', value: 1)],
+      );
+      final level = EnemyLevelParameters.of(
+        stats(
+          const [
+            EnemySkill(key: 'slam', cooldown: 8, initCooldown: 8),
+            EnemySkill(key: 'dash', cooldown: 6, initCooldown: 5),
+          ],
+          const [
+            EnemyValue(key: 'b', value: 2),
+            EnemyValue(key: 'a', value: 1),
+          ],
+        ),
+        base,
+      );
+      expect([for (final skill in level.skills) skill.key], ['dash', 'slam']);
+      expect(level.skills.first.cooldown, 6);
+      expect(level.skillOrigin('dash'), EnemyValueOrigin.changed);
+      expect(level.skillOrigin('slam'), EnemyValueOrigin.changed);
+      expect([for (final value in level.talents) value.key], ['a', 'b']);
+      expect(level.talentOrigin('a'), EnemyValueOrigin.same);
+      expect(level.talentOrigin('b'), EnemyValueOrigin.changed);
+      expect(level.hasInherited, isFalse);
+
+      // The base level itself, or a stage's enemy: nothing to compare.
+      final alone = EnemyLevelParameters.of(base);
+      expect(alone.skills, same(base.skills));
+      expect(alone.talentOrigin('a'), EnemyValueOrigin.same);
+      expect(alone.hasChanged, isFalse);
+      expect(alone.hasInherited, isFalse);
+    });
+
     test('show the text, the number, or both', () {
       expect(
         formatEnemyValue(const EnemyValue(key: 'k', value: 0, text: 'x-5')),
