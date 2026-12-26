@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter/material.dart';
@@ -178,6 +179,26 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('the header opens the search', (tester) async {
+        var opened = 0;
+        await pumpTool(
+          tester,
+          tool: fakeTool('x'),
+          location: '/tools',
+          size: size,
+          overrides: [
+            searchEnabledProvider.overrideWithValue(true),
+            searchOpenerProvider.overrideWithValue(
+              (context, {query = ''}) async => opened++,
+            ),
+          ],
+        );
+
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byKey(const Key('hub-search')));
+        expect(opened, 1);
       });
 
       testWidgets('without an available tool shows the empty state', (
