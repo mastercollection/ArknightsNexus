@@ -247,8 +247,12 @@ final class _Side {
       if (pool.limitedId.isNotEmpty) pool.limitedId,
   };
 
-  /// The handbook's `isLimited` marks the collaborations' operators only.
-  late final Set<String> collaboration = handbook.limitedIds;
+  /// The handbook's `isLimited` marks the collaborations' operators only,
+  /// those an event gave for free among them.
+  late final Set<String> collaboration = {
+    for (final id in handbook.limitedIds)
+      if (_fromHeadhunting(id)) id,
+  };
 
   late final Set<String> recruitOnly = _recruitOnly();
 
@@ -376,7 +380,7 @@ final class _Side {
         ],
       GachaBannerKind.collaboration => [
           for (final id in _debuts(raw.openTime))
-            if (collaboration.contains(id) && _fromHeadhunting(id)) id,
+            if (collaboration.contains(id)) id,
         ],
       _ => const <String>[],
     };

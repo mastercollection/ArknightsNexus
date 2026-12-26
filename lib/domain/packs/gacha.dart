@@ -306,7 +306,7 @@ final class GachaData {
   /// The operators of the LIMITED banners, unreleased ones included.
   final Set<String> festivalIds;
 
-  /// The collaborations' operators, unreleased ones included.
+  /// The operators of the collaborations' banners, unreleased ones included.
   final Set<String> collaborationIds;
 
   final List<GachaFreePulls> freePulls;

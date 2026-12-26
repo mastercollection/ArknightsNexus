@@ -24,7 +24,7 @@ void main() {
     final tables = gachaFixtureTables(region);
     return {
       ...tables,
-      table: change({...tables[table]!})
+      table: change({...tables[table]!}),
     };
   }
 
@@ -193,7 +193,9 @@ void main() {
 
       final first = pool('LINKAGE_KR_9_2_1').guarantee!;
       expect(
-          (first.pulls, first.operatorId, first.repeats), (120, null, false));
+        (first.pulls, first.operatorId, first.repeats),
+        (120, null, false),
+      );
       final loop = pool('LINKAGE_KR_42_0_7').guarantee!;
       expect(
         (loop.pulls, loop.operatorId, loop.repeats),
@@ -237,7 +239,7 @@ void main() {
   group('banners of the region ahead', () {
     List<GachaPool> ahead() => [
           for (final entry in data.pools)
-            if (entry.isUnreleased) entry
+            if (entry.isUnreleased) entry,
         ];
 
     test('are those that fall after the newest one here', () {
@@ -297,7 +299,7 @@ void main() {
                   'LIMITED_9_0_3',
                   'LIMITED_67_0_1',
                   'LIMITED_70_0_1',
-                  'LINKAGE_74_0_1'
+                  'LINKAGE_74_0_1',
                 }.contains((entry as Map)['gachaPoolId']))
                   entry,
             ];
@@ -447,7 +449,9 @@ void main() {
     final free = data.freePulls
         .singleWhere((entry) => entry.poolId == 'LIMITED_KR_42_0_1');
     expect(
-        (free.count, free.openTime, free.endTime), (1, 1791943200, 1793127599));
+      (free.count, free.openTime, free.endTime),
+      (1, 1791943200, 1793127599),
+    );
 
     GachaTicket ticket(String itemId) =>
         data.tickets.singleWhere((entry) => entry.itemId == itemId);
