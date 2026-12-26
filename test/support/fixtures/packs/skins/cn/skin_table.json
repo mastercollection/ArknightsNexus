@@ -1,0 +1,962 @@
+{
+ "charSkins": {
+  "char_504_rguard#1": {
+   "skinId": "char_504_rguard#1",
+   "charId": "char_504_rguard",
+   "tmplId": null,
+   "avatarId": "char_504_rguard",
+   "portraitId": "char_504_rguard_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": null,
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_212_ansel#1": {
+   "skinId": "char_212_ansel#1",
+   "charId": "char_212_ansel",
+   "tmplId": null,
+   "avatarId": "char_212_ansel",
+   "portraitId": "char_212_ansel_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "一立里子"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_002_amiya#1": {
+   "skinId": "char_002_amiya#1",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya",
+   "portraitId": "char_002_amiya_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_002_amiya#1+": {
+   "skinId": "char_002_amiya#1+",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_1+",
+   "portraitId": "char_002_amiya_1+",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "ILLUST_1",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_002_amiya#2": {
+   "skinId": "char_002_amiya#2",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_2",
+   "portraitId": "char_002_amiya_2",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_166_skfire#1": {
+   "skinId": "char_166_skfire#1",
+   "charId": "char_166_skfire",
+   "tmplId": null,
+   "avatarId": "char_166_skfire",
+   "portraitId": "char_166_skfire_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "TOKI"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_166_skfire#2": {
+   "skinId": "char_166_skfire#2",
+   "charId": "char_166_skfire",
+   "tmplId": null,
+   "avatarId": "char_166_skfire_2",
+   "portraitId": "char_166_skfire_2",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "TOKI"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1035_wisdel#1": {
+   "skinId": "char_1035_wisdel#1",
+   "charId": "char_1035_wisdel",
+   "tmplId": null,
+   "avatarId": "char_1035_wisdel",
+   "portraitId": "char_1035_wisdel_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "Liduke"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1035_wisdel#2": {
+   "skinId": "char_1035_wisdel#2",
+   "charId": "char_1035_wisdel",
+   "tmplId": null,
+   "avatarId": "char_1035_wisdel_2",
+   "portraitId": "char_1035_wisdel_2",
+   "dynIllustId": "dyn_illust_char_1035_wisdel_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "Liduke"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_249_mlyss#1": {
+   "skinId": "char_249_mlyss#1",
+   "charId": "char_249_mlyss",
+   "tmplId": null,
+   "avatarId": "char_249_mlyss",
+   "portraitId": "char_249_mlyss_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "NoriZC"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_249_mlyss#2": {
+   "skinId": "char_249_mlyss#2",
+   "charId": "char_249_mlyss",
+   "tmplId": null,
+   "avatarId": "char_249_mlyss_2",
+   "portraitId": "char_249_mlyss_2",
+   "dynIllustId": "dyn_illust_char_249_mlyss_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "NoriZC"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1045_svash2#1": {
+   "skinId": "char_1045_svash2#1",
+   "charId": "char_1045_svash2",
+   "tmplId": null,
+   "avatarId": "char_1045_svash2",
+   "portraitId": "char_1045_svash2_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "竜崎いち"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1045_svash2#2": {
+   "skinId": "char_1045_svash2#2",
+   "charId": "char_1045_svash2",
+   "tmplId": null,
+   "avatarId": "char_1045_svash2_2",
+   "portraitId": "char_1045_svash2_2",
+   "dynIllustId": "dyn_illust_char_1045_svash2_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "竜崎いち"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_2015_dusk#1": {
+   "skinId": "char_2015_dusk#1",
+   "charId": "char_2015_dusk",
+   "tmplId": null,
+   "avatarId": "char_2015_dusk",
+   "portraitId": "char_2015_dusk_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "幻象黑兔"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_2015_dusk#2": {
+   "skinId": "char_2015_dusk#2",
+   "charId": "char_2015_dusk",
+   "tmplId": null,
+   "avatarId": "char_2015_dusk_2",
+   "portraitId": "char_2015_dusk_2",
+   "dynIllustId": "dyn_illust_char_2015_dusk_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "幻象黑兔"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1026_gvial2#1": {
+   "skinId": "char_1026_gvial2#1",
+   "charId": "char_1026_gvial2",
+   "tmplId": null,
+   "avatarId": "char_1026_gvial2",
+   "portraitId": "char_1026_gvial2_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "LLC"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1026_gvial2#2": {
+   "skinId": "char_1026_gvial2#2",
+   "charId": "char_1026_gvial2",
+   "tmplId": null,
+   "avatarId": "char_1026_gvial2_2",
+   "portraitId": "char_1026_gvial2_2",
+   "dynIllustId": "dyn_illust_char_1026_gvial2_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "LLC"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_002_amiya@winter#1": {
+   "skinId": "char_002_amiya@winter#1",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_winter#1",
+   "portraitId": "char_002_amiya_winter#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "报童",
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "2018#sale",
+    "skinGroupName": "忒斯特收藏/I",
+    "obtainApproach": "任务奖励",
+    "getTime": 1558576800,
+    "content": "<color name=#ffffff>LIMITED EDITION\r\n忒斯特™收藏系列/报童。限定区域供应。经典款式复刻，采用绝佳材质，附加特别缝纫细节。附带特别设计的开信刀。</color>",
+    "usage": "阿米娅喜欢的打扮之一。",
+    "description": "伦蒂尼姆的天空总是灰色的。"
+   }
+  },
+  "char_002_amiya@epoque#4": {
+   "skinId": "char_002_amiya@epoque#4",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_epoque#4",
+   "portraitId": "char_002_amiya_epoque#4",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "见习联结者",
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "2020#sale",
+    "skinGroupName": "忒斯特收藏/II",
+    "obtainApproach": "活动获得",
+    "getTime": 1588276800,
+    "content": "<color name=#ffffff>忒斯特收藏系列/见习联结者。阿米娅在罗德岛餐厅打工时的穿着。蓬松外套很防寒，也能装进一只企鹅大小的东西。</color>",
+    "usage": "阿米娅的私服之一。",
+    "description": "神秘店主和少女阿米娅签了一个梦想协议，希望她能将热食与爱送到每位顾客手中。"
+   }
+  },
+  "char_002_amiya@test#1": {
+   "skinId": "char_002_amiya@test#1",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_test#1",
+   "portraitId": "char_002_amiya_test#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "播种者",
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "2020#sale#3",
+    "skinGroupName": "忒斯特收藏/IV",
+    "obtainApproach": "设定集兑换码兑换",
+    "getTime": 1615262400,
+    "content": "忒斯特收藏系列/播种者。宽松舒适的出游配搭，独家附赠小型登山包与一个育苗套装。设计师有一个小小的愿望，她希望大家能够帮忙实现。",
+    "usage": " 阿米娅的私服之一。",
+    "description": "栽种，培育，便是为了明日。"
+   }
+  },
+  "char_1037_amiya3@sale#13": {
+   "skinId": "char_1037_amiya3@sale#13",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1037_amiya3",
+   "avatarId": "char_1037_amiya3_sale#13",
+   "portraitId": "char_1037_amiya3_sale#13",
+   "dynIllustId": "dyn_illust_char_1037_amiya3_sale#13",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "寰宇独奏",
+    "drawerList": [
+     "min"
+    ],
+    "skinGroupId": "2024#sale#4",
+    "skinGroupName": "忒斯特收藏/XIV",
+    "obtainApproach": "采购中心",
+    "getTime": 1734957000,
+    "content": "<color name=#ffffff>忒斯特华诞珍藏1101/寰宇独奏。方舟载起梦茧，化入星河凝结成丝，众人的爱噙住针线，为阿米娅织就独一的衣裳。余下丝线伴着愿望，编成一把提琴。</color>",
+    "usage": "阿米娅的生日礼服之一。",
+    "description": "她缓缓拉着琴，将那愿望细细倾诉。她的曲子从未变化过，但她的心性、听众、舞台都已经更替多次。她还不想就此停下，直到大地与星空，都记住这曲旋律。"
+   }
+  },
+  "char_1035_wisdel@sale#14": {
+   "skinId": "char_1035_wisdel@sale#14",
+   "charId": "char_1035_wisdel",
+   "tmplId": null,
+   "avatarId": "char_1035_wisdel_sale#14",
+   "portraitId": "char_1035_wisdel_sale#14",
+   "dynIllustId": "dyn_illust_char_1035_wisdel_sale#14",
+   "voiceId": "char_1035_wisdel_sale#14",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "超新星",
+    "drawerList": [
+     "板板"
+    ],
+    "skinGroupId": "2025#sale",
+    "skinGroupName": "忒斯特收藏/XV",
+    "obtainApproach": "采购中心",
+    "getTime": 1746072000,
+    "content": "<color name=#ffffff>忒斯特收藏系列/超新星。维什戴尔为了解决失控的源石而踏足未知空间时的装扮。按本人的说法，既然是来清理垃圾的，那就要有相应的仪式感。</color>",
+    "usage": "维什戴尔的私服之一。",
+    "description": "“终于上来了，博士，这艘漂在太空里的船算是你的老家？心疼了吗？不过也由不得你了。‘维什戴尔’，来摧毁你们疯狂的源石计划了。”"
+   }
+  },
+  "char_1001_amiya2@sale#16": {
+   "skinId": "char_1001_amiya2@sale#16",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1001_amiya2",
+   "avatarId": "char_1001_amiya2_sale#16",
+   "portraitId": "char_1001_amiya2_sale#16",
+   "dynIllustId": "dyn_illust_char_1001_amiya2_sale#16",
+   "voiceId": "char_1001_amiya2_sale#16",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "于万千宇宙之中",
+    "drawerList": [
+     "三目YYB"
+    ],
+    "skinGroupId": "2025#sale#4",
+    "skinGroupName": "忒斯特收藏/XVIII",
+    "obtainApproach": "采购中心",
+    "getTime": 1766493000,
+    "content": "<color name=#ffffff>忒斯特收藏系列/于万千宇宙之中。阿米娅踏上的一段追寻之路。或许有失控的源石将整个世界毁灭，但于千千万万个宇宙之中，她终会找到你，找到希望。</color>",
+    "usage": "阿米娅的私服之一。",
+    "description": "“博士，时间在我前进时仍旧在流淌，我还不知道结局会是什么样，但我相信有你在，我们一定能达成最完满的那一个。”"
+   }
+  },
+  "char_1045_svash2@sale#20": {
+   "skinId": "char_1045_svash2@sale#20",
+   "charId": "char_1045_svash2",
+   "tmplId": null,
+   "avatarId": "char_1045_svash2_sale#20",
+   "portraitId": "char_1045_svash2_sale#20",
+   "dynIllustId": "dyn_illust_char_1045_svash2_sale#20",
+   "voiceId": "char_1045_svash2_sale#20",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "雪覆伦城",
+    "drawerList": [
+     "竜崎いち"
+    ],
+    "skinGroupId": "2026#sale#4",
+    "skinGroupName": "忒斯特收藏/XXII",
+    "obtainApproach": "采购中心",
+    "getTime": 1793487600,
+    "content": "<color name=#ffffff>忒斯特收藏系列/雪覆伦城。恩希欧迪斯·希瓦艾什成为维多利亚护国公后出席正式场合的着装之一。寒风化作暴雪，伦蒂尼姆改变了面目，终如他所愿。</color>",
+    "usage": "恩希欧迪斯·希瓦艾什的礼服之一。",
+    "description": "萨卡兹撤出伦蒂尼姆时，你与这位年轻的新任大公爵曾有一面之缘。如今踏入他的领地，你握住对方微笑伸出的手，双方便已了然这一局棋的赌注。"
+   }
+  },
+  "char_002_amiya@sale#21": {
+   "skinId": "char_002_amiya@sale#21",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_sale#21",
+   "portraitId": "char_002_amiya_sale#21",
+   "dynIllustId": "dyn_illust_char_002_amiya_sale#21",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "溶溶月",
+    "drawerList": [
+     "温泉瓜"
+    ],
+    "skinGroupId": "2026#sale#5",
+    "skinGroupName": "忒斯特收藏/XXIII",
+    "obtainApproach": "采购中心",
+    "getTime": 1798029000,
+    "content": "<color name=#ffffff>忒斯特收藏系列/溶溶月。情谊为带，祝福做纱，披上这件由大家心意织成的新衣，月也溶溶，心也融融，阿米娅因为开心而微微摇晃的双耳更是毛毛茸茸。</color>",
+    "usage": "阿米娅的私服之一。",
+    "description": "琼阁玉影，笑语融融。遥盛月光酿一梦，年年今日许愿同。"
+   }
+  },
+  "char_113_cqbw@epoque#7": {
+   "skinId": "char_113_cqbw@epoque#7",
+   "charId": "char_113_cqbw",
+   "tmplId": null,
+   "avatarId": "char_113_cqbw_epoque#7",
+   "portraitId": "char_113_cqbw_epoque#7",
+   "dynIllustId": "dyn_illust_char_113_cqbw_epoque#7",
+   "voiceId": "char_113_cqbw_epoque#7",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "恍惚",
+    "drawerList": [
+     "Liduke"
+    ],
+    "skinGroupId": "2020#epoque#6",
+    "skinGroupName": "时代/VII",
+    "obtainApproach": "采购中心",
+    "getTime": 1604203200,
+    "content": "EPOQUE子品牌 [昔时/Passe]系列精选款/恍惚。普通的萨卡兹佣兵装扮，便于修补，防护性良好，经过简单改装能携带更多爆炸物。",
+    "usage": "W的私服之一。",
+    "description": "在听闻特蕾西娅的事迹后，有那么一刻，W确实在思考这个问题：“真有人会去实践那样幼稚的理想吗？”"
+   }
+  },
+  "char_212_ansel@epoque#29": {
+   "skinId": "char_212_ansel@epoque#29",
+   "charId": "char_212_ansel",
+   "tmplId": null,
+   "avatarId": "char_212_ansel_epoque#29",
+   "portraitId": "char_212_ansel_epoque#29",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "晚间咖啡店",
+    "drawerList": [
+     "一立里子"
+    ],
+    "skinGroupId": "2023#epoque#11",
+    "skinGroupName": "时代/XXIX",
+    "obtainApproach": "活动获得",
+    "getTime": 1703361600,
+    "content": "<color name=#ffffff>EPOQUE系列新款/晚间咖啡店。做事永远井井有条的安赛尔，经营食堂咖啡店时的穿着也一丝不苟。不过，安赛尔坚决拒绝在晚上向任何干员出售咖啡。</color>",
+    "usage": "安赛尔的私服之一。",
+    "description": "“既然你说夜间活动是种族特性，那可不可以至少为卡特斯干员提供晚间咖啡？……不行吗？但是你自己每天晚上都会喝欸！”"
+   }
+  },
+  "char_2015_dusk@nian#7": {
+   "skinId": "char_2015_dusk@nian#7",
+   "charId": "char_2015_dusk",
+   "tmplId": null,
+   "avatarId": "char_2015_dusk_nian#7",
+   "portraitId": "char_2015_dusk_nian#7",
+   "dynIllustId": "dyn_illust_char_2015_dusk_nian#7",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "染尘烟",
+    "drawerList": [
+     "幻象黑兔"
+    ],
+    "skinGroupId": "2022#nian#2",
+    "skinGroupName": "0011制造/VI",
+    "obtainApproach": "采购中心",
+    "getTime": 1643083200,
+    "content": "<color name=#ffffff>0011新款/染尘烟。缎面丝滑细腻，完美贴合身形，苍青缠身，古意盎然。当完成衣物设计图后，客户提笔挥毫直接画出了成衣。</color>",
+    "usage": "夕的私服之一。",
+    "description": "远山如黛，移步生烟，落墨为画，素色当身。"
+   }
+  },
+  "char_2015_dusk@nian#12": {
+   "skinId": "char_2015_dusk@nian#12",
+   "charId": "char_2015_dusk",
+   "tmplId": null,
+   "avatarId": "char_2015_dusk_nian#12",
+   "portraitId": "char_2015_dusk_nian#12",
+   "dynIllustId": "dyn_illust_char_2015_dusk_nian#12",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "青玉砚",
+    "drawerList": [
+     "Studio Montagne"
+    ],
+    "skinGroupId": "2026#nian",
+    "skinGroupName": "0011制造/XII",
+    "obtainApproach": "采购中心",
+    "getTime": 1770678000,
+    "content": "<color name=#ffffff>0011定制品牌[群瑰博辑]系列珍藏/青玉砚。玉色丝绸包裹绘制百态之身，素黛罗绮缠绕泼墨万物之魂。此刻，眼前轻纱延展供她尽情挥毫。</color>",
+    "usage": "夕的私服之一。",
+    "description": "静玉有意，墨砚无言，春风又过雕栏，芳华自现笔端。"
+   }
+  },
+  "char_166_skfire@summer#1": {
+   "skinId": "char_166_skfire@summer#1",
+   "charId": "char_166_skfire",
+   "tmplId": null,
+   "avatarId": "char_166_skfire_summer#1",
+   "portraitId": "char_166_skfire_summer#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "温差 RT.RX01",
+    "drawerList": [
+     "TOKI"
+    ],
+    "skinGroupId": "2019#summer",
+    "skinGroupName": "珊瑚海岸/I",
+    "obtainApproach": "采购中心",
+    "getTime": 1566892800,
+    "content": "<color name=#ffffff>MARTHE [珊瑚海岸/CoralCoast]温差系列泳衣RX01款。附带各种实用部件，舒适便捷，采用特殊材质耐火耐寒，适合于各种环境的水域。</color>",
+    "usage": "天火的海边装扮之一。",
+    "description": "请不要将泳衣靠近明火。"
+   }
+  },
+  "char_311_mudrok@summer#6": {
+   "skinId": "char_311_mudrok@summer#6",
+   "charId": "char_311_mudrok",
+   "tmplId": null,
+   "avatarId": "char_311_mudrok_summer#6",
+   "portraitId": "char_311_mudrok_summer#6",
+   "dynIllustId": null,
+   "voiceId": "char_311_mudrok#1",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "静谧午夜 DN06",
+    "drawerList": [
+     "m9nokuro"
+    ],
+    "skinGroupId": "2021#summer#2",
+    "skinGroupName": "珊瑚海岸/VI",
+    "obtainApproach": "采购中心",
+    "getTime": 1627963200,
+    "content": "<color name=#ffffff>MARTHE [珊瑚海岸/CoralCoast]静谧午夜系列泳衣06款。材质轻便透气，舒适耐磨。采用尖端设计，神秘典雅，高贵。</color>",
+    "usage": "泥岩的夏日装扮之一。",
+    "description": "是的，这位是泥岩，我们青春靓丽的萨卡兹大姑娘。"
+   }
+  },
+  "char_1026_gvial2@summer#12": {
+   "skinId": "char_1026_gvial2@summer#12",
+   "charId": "char_1026_gvial2",
+   "tmplId": null,
+   "avatarId": "char_1026_gvial2_summer#12",
+   "portraitId": "char_1026_gvial2_summer#12",
+   "dynIllustId": "dyn_illust_char_1026_gvial2_summer#12",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "悠然假日 HD26",
+    "drawerList": [
+     "SculLhunter"
+    ],
+    "skinGroupId": "2023#summer#2",
+    "skinGroupName": "珊瑚海岸/XII",
+    "obtainApproach": "采购中心",
+    "getTime": 1690862400,
+    "content": "<color name=#000000>MARTHE [珊瑚海岸/CoralCoast]悠然假日系列泳衣26款。舒适放松，透气轻盈。让您可以在闲适的环境中享受最完美的沙滩体验。</color>",
+    "usage": "百炼嘉维尔的夏日装扮之一。",
+    "description": "去晒出一条色泽均匀的漂亮尾巴，还是享受挥舞巨斧劈开波浪的乐趣，这是一个值得嘉维尔思考的问题。"
+   }
+  },
+  "char_123_fang@winter#1": {
+   "skinId": "char_123_fang@winter#1",
+   "charId": "char_123_fang",
+   "tmplId": null,
+   "avatarId": "char_123_fang_winter#1",
+   "portraitId": "char_123_fang_winter#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "十字郡",
+    "drawerList": [
+     "下野宏铭"
+    ],
+    "skinGroupId": "2018#winter",
+    "skinGroupName": "寒武纪/I",
+    "obtainApproach": "采购中心",
+    "getTime": 1556676000,
+    "content": "<color name=#ffffff>LIMITED EDITION\n寒武纪™1096冬季新款/十字郡。特别手工细节填充，使用防水材质，含袖口部特殊设计、可拆卸部件与拉链口袋。</color>",
+    "usage": "芬的常服之一。",
+    "description": "想要平稳度过的每一天。"
+   }
+  },
+  "char_249_mlyss@boc#8": {
+   "skinId": "char_249_mlyss@boc#8",
+   "charId": "char_249_mlyss",
+   "tmplId": null,
+   "avatarId": "char_249_mlyss_boc#8",
+   "portraitId": "char_249_mlyss_boc#8",
+   "dynIllustId": "dyn_illust_char_249_mlyss_boc#8",
+   "voiceId": "char_249_mlyss_boc#8",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "新枝",
+    "drawerList": [
+     "NoriZC"
+    ],
+    "skinGroupId": "2024#boc",
+    "skinGroupName": "斗争血脉/VIII",
+    "obtainApproach": "采购中心",
+    "getTime": 1714536000,
+    "content": "<color name=#1d1d1d>斗争血脉系列/新枝。归壤的水融开冰川，飘游的叶重访林地。可血脉之源已陷入永恒的沉睡，答案早已远去，当下又在何方？</color>",
+    "usage": "缪尔赛思在重要时刻的装扮之一。",
+    "description": "“但祂还是留下了一些回忆给我们。那是纪念吗，是哀叹吗……我不知道……”"
+   }
+  },
+  "char_1001_amiya2@casc#1": {
+   "skinId": "char_1001_amiya2@casc#1",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1001_amiya2",
+   "avatarId": "char_1001_amiya2_casc#1",
+   "portraitId": "char_1001_amiya2_casc#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "触及星辰",
+    "drawerList": [
+     "Mag42"
+    ],
+    "skinGroupId": "2023#casc",
+    "skinGroupName": "CASC",
+    "obtainApproach": "采购中心",
+    "getTime": 1688025600,
+    "content": "<color name=#ffffff>由阿米娅参与设计的CASC合作服装/触及星辰。配备精密的生命保障系统，兼顾维生性能与舒适性，足以应对外层空间的极端环境。</color>",
+    "usage": "CASC合作的服装。",
+    "description": "她曾梦见过星星的模样。那群星长眠的深空彼岸，或许有一日会留下她的足迹。"
+   }
+  },
+  "char_1001_amiya2#2": {
+   "skinId": "char_1001_amiya2#2",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1001_amiya2",
+   "avatarId": "char_1001_amiya2_2",
+   "portraitId": "char_1001_amiya2_2",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1037_amiya3#2": {
+   "skinId": "char_1037_amiya3#2",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1037_amiya3",
+   "avatarId": "char_1037_amiya3_2",
+   "portraitId": "char_1037_amiya3_2",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "Mag42"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "token_10000_silent_healrb#1": {
+   "skinId": "token_10000_silent_healrb#1",
+   "charId": "token_10000_silent_healrb",
+   "tmplId": null,
+   "avatarId": "token_10000_silent_healrb",
+   "portraitId": "token_10000_silent_healrb_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": null,
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "trap_001_crate#1": {
+   "skinId": "trap_001_crate#1",
+   "charId": "trap_001_crate",
+   "tmplId": null,
+   "avatarId": "trap_001_crate",
+   "portraitId": "trap_001_crate_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": null,
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "默认服装",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  }
+ },
+ "brandList": {
+  "sale": {
+   "brandId": "sale",
+   "groupList": [
+    {
+     "skinGroupId": "2026#sale#5",
+     "publishTime": 1798029000
+    },
+    {
+     "skinGroupId": "2026#sale#4",
+     "publishTime": 1793487600
+    },
+    {
+     "skinGroupId": "2025#sale#4",
+     "publishTime": 1766493000
+    },
+    {
+     "skinGroupId": "2025#sale",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2024#sale#4",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2020#sale#3",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2020#sale",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2018#sale",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "忒斯特收藏",
+   "brandCapitalName": "TEST COLLECTION",
+   "sortId": 24
+  },
+  "epoque": {
+   "brandId": "epoque",
+   "groupList": [
+    {
+     "skinGroupId": "2023#epoque#11",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2020#epoque#6",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "时代",
+   "brandCapitalName": "EPOQUE",
+   "sortId": 86
+  },
+  "nian": {
+   "brandId": "nian",
+   "groupList": [
+    {
+     "skinGroupId": "2026#nian",
+     "publishTime": 1770678000
+    },
+    {
+     "skinGroupId": "2022#nian#2",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "0011™制造",
+   "brandCapitalName": "0011 CRAFT",
+   "sortId": 98
+  },
+  "summer": {
+   "brandId": "summer",
+   "groupList": [
+    {
+     "skinGroupId": "2023#summer#2",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2021#summer#2",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2019#summer",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "珊瑚海岸",
+   "brandCapitalName": "CORAL COAST",
+   "sortId": 144
+  },
+  "winter": {
+   "brandId": "winter",
+   "groupList": [
+    {
+     "skinGroupId": "2018#winter",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "寒武纪™系列",
+   "brandCapitalName": "CAMBRIAN",
+   "sortId": 168
+  },
+  "boc": {
+   "brandId": "boc",
+   "groupList": [
+    {
+     "skinGroupId": "2024#boc",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "斗争血脉",
+   "brandCapitalName": "BLOODLINE OF COMBAT",
+   "sortId": 206
+  },
+  "crossover": {
+   "brandId": "crossover",
+   "groupList": [
+    {
+     "skinGroupId": "2023#casc",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "合作款",
+   "brandCapitalName": "CROSSOVER",
+   "sortId": 273
+  }
+ }
+}
