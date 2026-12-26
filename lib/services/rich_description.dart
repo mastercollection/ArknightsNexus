@@ -16,17 +16,29 @@ List<RichTextSegment> parseRichDescription(
 /// `lv` (stage texts). A `<@tag>` of any other family loses its tag and
 /// keeps its text; every `<$...>` is a term link whatever its family.
 ///
+/// With [colors] the texts of Integrated Strategies, Stationary Security
+/// Service and outfits read right: `<color=#RRGGBB>...</color>` and
+/// `<color name=#RRGGBB>...</color>` become a [RichHighlightRun] with that
+/// colour, nested in either order with the tags above. A colour written in
+/// any other way (`#fffff` in four KR outfits) loses its tag and keeps its
+/// text, and one that is never closed runs to the end.
+///
+/// Any other `<...>` is literal text: names in game texts have such brackets
+/// (`<활성 오리지늄>`).
+///
 /// A separate function because Dart does not allow optional positional and
 /// named parameters on one.
 List<RichTextSegment> parseRichMarkup(
   String text, {
   List<OperatorBlackboardEntry> blackboard = const [],
   Set<String> highlightFamilies = const {'ba'},
+  bool colors = false,
 }) {
   List<RichTextSegment> parse(String inner) => parseRichMarkup(
         inner,
         blackboard: blackboard,
         highlightFamilies: highlightFamilies,
+        colors: colors,
       );
 
   final segments = <RichTextSegment>[];
@@ -40,6 +52,28 @@ List<RichTextSegment> parseRichMarkup(
     }
 
     _appendPlainText(segments, text.substring(cursor, start), blackboard);
+    final colorTag = colors ? _colorTag.matchAsPrefix(text, start) : null;
+    if (colorTag != null) {
+      final closingTag = _findClosingColor(text, colorTag.end);
+      final children = parse(
+        text.substring(
+          colorTag.end,
+          closingTag == -1 ? text.length : closingTag,
+        ),
+      );
+      final color = _parseColor(colorTag[1]!);
+      if (color == null) {
+        _appendAll(segments, children);
+      } else {
+        segments.add(RichHighlightRun(children, color: color));
+      }
+      if (closingTag == -1) {
+        return segments;
+      }
+      cursor = closingTag + _colorEnd.length;
+      continue;
+    }
+
     final rest = text.substring(start);
     if (!(rest.startsWith('<@') || rest.startsWith(r'<$'))) {
       _appendText(segments, '<');
@@ -74,16 +108,11 @@ List<RichTextSegment> parseRichMarkup(
       segments.add(
         RichHighlightRun(parse(content), tag: tagName.substring(1)),
       );
-    } else if (_containsTag(content)) {
+    } else if (_containsTag(content) ||
+        (colors && content.contains(_colorTag))) {
       // `<@cc.kw><$cc.bd_malist>공사용 로봇</></>` read without the `cc`
       // family: the tag goes, the term inside it stays a term.
-      for (final segment in parse(content)) {
-        if (segment is RichTextRun) {
-          _appendText(segments, segment.text);
-        } else {
-          segments.add(segment);
-        }
-      }
+      _appendAll(segments, parse(content));
     } else {
       _appendPlainText(
         segments,
@@ -124,6 +153,37 @@ int _findClosingTag(String text, int from) {
       return close;
     }
     cursor = close + 3;
+  }
+}
+
+/// `<color=#2fac78>` (Integrated Strategies, Stationary Security Service)
+/// or `<color name=#ffffff>` (outfits, five of them in JP with a no-break
+/// space).
+final _colorTag = RegExp(r'<color(?:\s+name)?\s*=\s*([^<>]*)>');
+const _colorEnd = '</color>';
+final _hexColor = RegExp(r'^#([0-9a-fA-F]{6})$');
+
+/// The opaque ARGB value of `#RRGGBB`, or null.
+int? _parseColor(String value) {
+  final digits = _hexColor.firstMatch(value.trim())?[1];
+  return digits == null ? null : 0xFF000000 | int.parse(digits, radix: 16);
+}
+
+/// Index of the `</color>` that closes the colour whose content starts at
+/// [from], skipping colours nested inside it; -1 when it is never closed.
+int _findClosingColor(String text, int from) {
+  var depth = 1;
+  var cursor = from;
+  while (true) {
+    final close = text.indexOf(_colorEnd, cursor);
+    if (close == -1) {
+      return -1;
+    }
+    depth += _colorTag.allMatches(text.substring(cursor, close)).length - 1;
+    if (depth == 0) {
+      return close;
+    }
+    cursor = close + _colorEnd.length;
   }
 }
 
@@ -288,6 +348,17 @@ void _appendText(List<RichTextSegment> segments, String text) {
     segments[segments.length - 1] = RichTextRun(previous.text + text);
   } else {
     segments.add(RichTextRun(text));
+  }
+}
+
+/// Appends [added], joining text with the text before it.
+void _appendAll(List<RichTextSegment> segments, List<RichTextSegment> added) {
+  for (final segment in added) {
+    if (segment is RichTextRun) {
+      _appendText(segments, segment.text);
+    } else {
+      segments.add(segment);
+    }
   }
 }
 

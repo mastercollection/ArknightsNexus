@@ -15,15 +15,15 @@ const detailBodyStyle = TextStyle(
 
 /// Colour of a highlight span by the [tag] that opened it. Every `ba.*` tag
 /// and a run without a tag keep the one highlight colour of operator pages.
-/// In the other families a worsened value (`.vdown`) is red and a remark
-/// (`.rem`) amber, as `richTextStyles` of `gamedata_const` colours
-/// `cc.vdown` and `cc.rem`.
+/// In the other families a worsened value (`.vdown`) or a loss (`.lose`) is
+/// red and a remark (`.rem`) amber, as `richTextStyles` of `gamedata_const`
+/// colours `cc.vdown` and `cc.rem`.
 Color rdHighlightColor(String? tag) {
   // The parser's own test for the `ba` family.
   if (tag == null || tag.contains('ba.')) {
     return RdColors.accentHover;
   }
-  if (tag.endsWith('.vdown')) {
+  if (tag.endsWith('.vdown') || tag.endsWith('.lose')) {
     return RdColors.danger;
   }
   if (tag.endsWith('.rem')) {
@@ -32,11 +32,26 @@ Color rdHighlightColor(String? tag) {
   return RdColors.accentHover;
 }
 
+/// Colour of a `<color=...>` span on the app's dark surfaces, or null when it
+/// says nothing here: white is the body colour of the game's own pages, and
+/// a colour below 3:1 against surface-1 (the black of a light outfit page)
+/// could not be read.
+Color? rdMarkupColor(int argb) {
+  if (argb == 0xFFFFFFFF) {
+    return null;
+  }
+  final color = Color(argb);
+  final a = color.computeLuminance() + 0.05;
+  final b = RdColors.surface1.computeLuminance() + 0.05;
+  return (a > b ? a / b : b / a) < 3 ? null : color;
+}
+
 /// Port of `components/RichTextContent.vue`.
 ///
 /// Values render as plain text with potential-diff badges appended inline;
-/// highlights are 600 weight in [rdHighlightColor]; `<$...>` terms are
-/// underlined links that open the term sheet.
+/// highlights are 600 weight in [rdHighlightColor], or in the colour their
+/// markup names ([rdMarkupColor]); `<$...>` terms are underlined links that
+/// open the term sheet.
 class RichTextContent extends StatefulWidget {
   const RichTextContent({
     required this.segments,
@@ -115,13 +130,14 @@ class _RichTextContentState extends State<RichTextContent> {
           case RichValueRun(:final text, :final badges):
             spans.add(TextSpan(text: text));
             spans.addAll(badgesFor(badges));
-          case RichHighlightRun(:final children, :final tag):
+          case RichHighlightRun(:final children, :final tag, color: final argb):
+            final color =
+                argb == null ? rdHighlightColor(tag) : rdMarkupColor(argb);
             spans.add(
               TextSpan(
-                style: TextStyle(
-                  color: rdHighlightColor(tag),
-                  fontWeight: FontWeight.w600,
-                ),
+                style: color == null
+                    ? null
+                    : TextStyle(color: color, fontWeight: FontWeight.w600),
                 children: spansFor(children),
               ),
             );

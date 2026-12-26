@@ -49,22 +49,34 @@ abstract interface class ImageCacheService {
 /// Dart port of the Tauri `resolveImageSource` flow. Downloads images to a
 /// `.part` file and atomically promotes them, falling back across candidate
 /// URLs and caching successful resolutions in memory.
+///
+/// The large images ([budgetedImageDirectories]) share [largeImageBytes] on
+/// disk: once a new one is written, the oldest of them go until they fit.
 class DartImageCacheService implements ImageCacheService {
   DartImageCacheService({
     required NexusHttpClient httpClient,
     required ImageCacheRepository repository,
     AppLogger? logger,
+    this.largeImageBytes = defaultLargeImageBytes,
   })  : _httpClient = httpClient,
         _repository = repository,
         _logger = logger;
+
+  /// 256 MiB: some 250 full arts, or 1,300 map previews.
+  static const defaultLargeImageBytes = 256 * 1024 * 1024;
+
+  /// Disk space the folders of [budgetedImageDirectories] may take together.
+  final int largeImageBytes;
 
   final NexusHttpClient _httpClient;
   final ImageCacheRepository _repository;
   final AppLogger? _logger;
 
+  /// Images found or downloaded this session, by cache-relative path: two
+  /// ids can name one file (`..._summer#6` and `..._summer_6`).
   final Map<String, ResolvedImage> _resolved = {};
 
-  /// Downloads under way, by cache key. Two requests for one image (the
+  /// Downloads under way, by cache-relative path. Two requests for one image (the
   /// same icon twice on a page) share one download: each would otherwise
   /// write and promote the same `.part` file and break the other's.
   final Map<String, Future<ResolvedImage>> _inFlight = {};
@@ -80,7 +92,7 @@ class DartImageCacheService implements ImageCacheService {
       return const ResolvedImage.missing();
     }
 
-    final cacheKey = request.cacheKey;
+    final cacheKey = descriptor.relativePath;
     if (!request.forceRefresh && _resolved.containsKey(cacheKey)) {
       return _resolved[cacheKey]!;
     }
@@ -104,7 +116,7 @@ class DartImageCacheService implements ImageCacheService {
     ImageRequest request,
     ImageDescriptor descriptor,
   ) async {
-    final cacheKey = request.cacheKey;
+    final cacheKey = descriptor.relativePath;
     if (!request.forceRefresh &&
         await _repository.exists(descriptor.relativePath)) {
       final path = await _repository.pathFor(descriptor.relativePath);
@@ -126,6 +138,7 @@ class DartImageCacheService implements ImageCacheService {
         );
         final result = ResolvedImage.file(path);
         _resolved[cacheKey] = result;
+        await _trimLargeImages(descriptor);
         return result;
       } on Object catch (error) {
         _logger?.severe(
@@ -142,6 +155,24 @@ class DartImageCacheService implements ImageCacheService {
       '{kind: ${request.kind.name}, id: ${request.id}}',
     );
     return const ResolvedImage.missing();
+  }
+
+  /// Makes room after the image of [written] was stored, when it is one of
+  /// the large ones. A failure costs disk space, never the image.
+  Future<void> _trimLargeImages(ImageDescriptor written) async {
+    if (!budgetedImageDirectories.contains(written.parentRelativePath)) {
+      return;
+    }
+    try {
+      final removed = await _repository.trim(
+        budgetedImageDirectories,
+        maxBytes: largeImageBytes,
+        keep: written.relativePath,
+      );
+      removed.forEach(_resolved.remove);
+    } on Object catch (error) {
+      _logger?.warning('[image-cache] trimming the large images failed', error);
+    }
   }
 
   @override

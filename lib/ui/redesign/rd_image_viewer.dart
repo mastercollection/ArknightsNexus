@@ -1,26 +1,57 @@
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data_sources/image_source.dart';
 import '../../services/image_cache_service.dart';
+import '../../widgets/cached_image.dart';
 import '../../widgets/resolved_image_provider.dart';
 import 'rd_widgets.dart';
 
-/// Longer side, in pixels, an image is decoded at for the viewer.
-const _maxDecodedSide = 2048;
+/// Longer side, in pixels, an image is decoded at for the viewer. The
+/// largest originals upstream are some 2,500 px, so in practice the zoom is
+/// measured in the image's own pixels.
+const _maxDecodedSide = 3072;
 
-const _minScale = 1.0;
-const _maxScale = 5.0;
+const _minZoom = 0.1;
+const _maxZoom = 4.0;
 
-/// Scale a double tap zooms to (and back from).
+/// Times the fitted size a double tap zooms to (and back from).
 const _doubleTapScale = 2.5;
 
-/// Full-window viewer with pinch, wheel and double-tap zoom. Opens only from
-/// an explicit tap (decisions.md Q7).
-///
-/// The close button, Esc and the system back gesture close it. [title] is
-/// shown beside the close button and names the route for screen readers.
+/// Holds four digits and the sign, also with somewhat larger text.
+const _pillWidth = 80.0;
+
+/// Wheel distance that zooms by a factor of e, as `InteractiveViewer` has it.
+const _wheelToZoom = 200.0;
+
+/// One image of [showRdImageGallery].
+final class RdViewerImage {
+  const RdViewerImage({
+    required this.kind,
+    required this.id,
+    this.title,
+    this.previewKind,
+    this.previewId,
+  });
+
+  final CachedImageKind kind;
+  final String id;
+
+  /// Shown beside the close button; names the image for screen readers.
+  final String? title;
+
+  /// A small image shown under the spinner while the large one loads.
+  final CachedImageKind? previewKind;
+  final String? previewId;
+}
+
+/// Full-window viewer of one image: a [showRdImageGallery] of one.
 Future<void> showRdImageViewer(
   BuildContext context, {
   required CachedImageKind kind,
@@ -28,11 +59,37 @@ Future<void> showRdImageViewer(
   String? title,
   required String closeLabel,
 }) {
-  // Resolved here: the dialog lives on the root navigator, above a provider
-  // scope the caller may be in.
-  final image = ProviderScope.containerOf(context, listen: false)
-      .read(imageCacheServiceProvider)
-      .resolve(ImageRequest(kind: kind, id: id));
+  return showRdImageGallery(
+    context,
+    images: [RdViewerImage(kind: kind, id: id, title: title)],
+    closeLabel: closeLabel,
+    // One image has no such buttons.
+    previousLabel: '',
+    nextLabel: '',
+  );
+}
+
+/// Full-window viewer. Opens only from an explicit tap (decisions.md Q7),
+/// and downloads only the image it shows.
+///
+/// The image opens fitted to the window. Pinch, wheel and double tap zoom
+/// it between 10% and 400% of its own pixels (one image pixel on one pixel
+/// of the screen is 100%); a tap on the percentage fits it again. The
+/// buttons, the arrow keys and, while the image is no larger than its fit, a
+/// swipe go to the previous and the next one. The close button, Esc and the
+/// system back gesture close the viewer.
+Future<void> showRdImageGallery(
+  BuildContext context, {
+  required List<RdViewerImage> images,
+  int initialIndex = 0,
+  required String closeLabel,
+  required String previousLabel,
+  required String nextLabel,
+}) {
+  assert(images.isNotEmpty);
+  // The dialog lives on the root navigator, above a provider scope the
+  // caller may be in.
+  final container = ProviderScope.containerOf(context, listen: false);
   return showGeneralDialog<void>(
     context: context,
     useRootNavigator: true,
@@ -48,103 +105,642 @@ Future<void> showRdImageViewer(
       child: child,
     ),
     pageBuilder: (dialogContext, animation, secondaryAnimation) =>
-        _RdImageViewer(image: image, title: title, closeLabel: closeLabel),
+        UncontrolledProviderScope(
+      container: container,
+      child: _RdImageGallery(
+        images: images,
+        initialIndex: initialIndex.clamp(0, images.length - 1),
+        closeLabel: closeLabel,
+        previousLabel: previousLabel,
+        nextLabel: nextLabel,
+      ),
+    ),
   );
 }
 
-class _RdImageViewer extends StatelessWidget {
-  const _RdImageViewer({
-    required this.image,
-    required this.title,
+/// Where the image lies in the window.
+///
+/// Offsets run from the centre of the window to the centre of the image, in
+/// logical pixels. A side of the image that fits the window stays centred;
+/// a longer one can be moved until its edge meets the window's.
+class _ImageView extends ChangeNotifier {
+  Size? _image;
+  Size _window = Size.zero;
+  double _pixelRatio = 1;
+
+  /// Null while fitted, so the image stays fitted when the window changes.
+  double? _zoom;
+  Offset _offset = Offset.zero;
+  double _swipe = 0;
+
+  /// Size of the image in its own pixels; null until it is decoded. Every
+  /// image brings an object of its own.
+  Size? get image => _image;
+
+  set image(Size? value) {
+    _image = value;
+    _zoom = null;
+    _offset = Offset.zero;
+    notifyListeners();
+  }
+
+  /// Takes the window's measures. Called while building, before anything
+  /// that shows the view is built, so it tells no listener.
+  void layout(Size window, double pixelRatio) {
+    _window = window;
+    _pixelRatio = pixelRatio;
+  }
+
+  /// Screen pixels per image pixel that show the whole image.
+  double get fit {
+    final image = _image;
+    if (image == null || _window.isEmpty) {
+      return 1;
+    }
+    return math.min(
+          _window.width / image.width,
+          _window.height / image.height,
+        ) *
+        _pixelRatio;
+  }
+
+  /// A small image (a 180 px portrait card) already opens beyond 400% on
+  /// some screens; it can still be doubled.
+  double get _upperZoom => math.max(_maxZoom, fit * _doubleTapScale);
+  double get _lowerZoom => math.min(_minZoom, fit);
+
+  double get zoom => _zoom?.clamp(_lowerZoom, _upperZoom) ?? fit;
+  Offset get offset => _within(_offset, zoom);
+  bool get isFitted => _zoom == null;
+  bool get isAtMostFit => zoom <= fit * 1.001;
+
+  /// How far a swipe has pulled the image aside.
+  double get swipe => _swipe;
+
+  set swipe(double value) {
+    _swipe = value;
+    notifyListeners();
+  }
+
+  void moveTo({required double zoom, required Offset offset}) {
+    final next = zoom.clamp(_lowerZoom, _upperZoom);
+    _zoom = (next / fit - 1).abs() < 0.001 ? null : next;
+    _offset = _within(offset, next);
+    notifyListeners();
+  }
+
+  /// The offset that keeps the image's point under [from] under [to] when
+  /// the zoom goes from [startZoom] at [startOffset] to [zoom].
+  Offset offsetFor({
+    required double zoom,
+    required double startZoom,
+    required Offset startOffset,
+    required Offset from,
+    required Offset to,
+  }) {
+    final next = zoom.clamp(_lowerZoom, _upperZoom);
+    return to - (from - startOffset) * (next / startZoom);
+  }
+
+  Offset _within(Offset offset, double zoom) {
+    final size = _sizeAt(zoom);
+    final x = math.max(0.0, (size.width - _window.width) / 2);
+    final y = math.max(0.0, (size.height - _window.height) / 2);
+    return Offset(offset.dx.clamp(-x, x), offset.dy.clamp(-y, y));
+  }
+
+  Size _sizeAt(double zoom) => (_image ?? Size.zero) * (zoom / _pixelRatio);
+
+  /// The image's place in the window.
+  Rect get rect {
+    final size = _sizeAt(zoom);
+    return Rect.fromCenter(
+      center: _window.center(offset) + Offset(_swipe, 0),
+      width: size.width,
+      height: size.height,
+    );
+  }
+}
+
+class _RdImageGallery extends ConsumerStatefulWidget {
+  const _RdImageGallery({
+    required this.images,
+    required this.initialIndex,
     required this.closeLabel,
+    required this.previousLabel,
+    required this.nextLabel,
   });
 
-  final Future<ResolvedImage> image;
-  final String? title;
+  final List<RdViewerImage> images;
+  final int initialIndex;
   final String closeLabel;
+  final String previousLabel;
+  final String nextLabel;
+
+  @override
+  ConsumerState<_RdImageGallery> createState() => _RdImageGalleryState();
+}
+
+class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
+    with SingleTickerProviderStateMixin {
+  final _view = _ImageView();
+  late final AnimationController _motion = AnimationController(vsync: this)
+    ..addListener(_applyMotion);
+
+  late int _index = widget.initialIndex;
+  late Future<ResolvedImage> _image;
+
+  // The motion under way.
+  Animation<double>? _progress;
+  Size? _motionImage;
+  double _fromZoom = 1;
+  double _toZoom = 1;
+  Offset _fromOffset = Offset.zero;
+  Offset _toOffset = Offset.zero;
+  double _fromSwipe = 0;
+
+  // The gesture under way.
+  Size? _gestureImage;
+  double _startScale = 1;
+  double _startZoom = 1;
+  Offset _startOffset = Offset.zero;
+  Offset _startFocal = Offset.zero;
+  bool _swiping = false;
+  Offset _doubleTapAt = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    _view.dispose();
+    super.dispose();
+  }
+
+  void _load() {
+    final image = widget.images[_index];
+    _image = ref
+        .read(imageCacheServiceProvider)
+        .resolve(ImageRequest(kind: image.kind, id: image.id));
+  }
+
+  bool _has(int step) =>
+      _index + step >= 0 && _index + step < widget.images.length;
+
+  void _go(int step) {
+    if (!_has(step)) {
+      return;
+    }
+    _motion.stop();
+    setState(() {
+      _index += step;
+      _view
+        ..swipe = 0
+        ..image = null;
+      _load();
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Motion
+  // -------------------------------------------------------------------------
+
+  void _moveTo({
+    required double zoom,
+    required Offset offset,
+    Duration duration = const Duration(milliseconds: 180),
+    Curve curve = Curves.easeOut,
+  }) {
+    _motionImage = _view.image;
+    _fromZoom = _view.zoom;
+    _toZoom = zoom;
+    _fromOffset = _view.offset;
+    _toOffset = offset;
+    _fromSwipe = _view.swipe;
+    _motion.duration = duration;
+    _progress = _motion.drive(CurveTween(curve: curve));
+    _motion.forward(from: 0);
+  }
+
+  void _applyMotion() {
+    final t = _progress!.value;
+    if (_fromSwipe != 0) {
+      _view.swipe = _fromSwipe * (1 - t);
+    }
+    // An image that arrived since is at its fit, which the motion does not
+    // know; only the swipe still springs back.
+    final image = _view.image;
+    if (image != null && identical(image, _motionImage)) {
+      _view.moveTo(
+        zoom: lerpDouble(_fromZoom, _toZoom, t)!,
+        offset: Offset.lerp(_fromOffset, _toOffset, t)!,
+      );
+    }
+  }
+
+  void _fitAgain() => _moveTo(zoom: _view.fit, offset: Offset.zero);
+
+  // -------------------------------------------------------------------------
+  // Gestures
+  // -------------------------------------------------------------------------
+
+  /// [position] from the centre of the window.
+  Offset _fromCentre(Offset position) =>
+      position - _view._window.center(Offset.zero);
+
+  /// The fit and 2.5 times the fit in turn; zooming in keeps the tapped
+  /// point where it is.
+  void _toggleZoom() {
+    if (_view.image == null) {
+      return;
+    }
+    if (!_view.isFitted) {
+      _fitAgain();
+      return;
+    }
+    final zoom = _view.fit * _doubleTapScale;
+    final at = _fromCentre(_doubleTapAt);
+    _moveTo(
+      zoom: zoom,
+      offset: _view.offsetFor(
+        zoom: zoom,
+        startZoom: _view.zoom,
+        startOffset: _view.offset,
+        from: at,
+        to: at,
+      ),
+    );
+  }
+
+  void _zoomBy(double factor, Offset position) {
+    if (_view.image == null) {
+      return;
+    }
+    _motion.stop();
+    final at = _fromCentre(position);
+    final zoom = _view.zoom * factor;
+    _view.moveTo(
+      zoom: zoom,
+      offset: _view.offsetFor(
+        zoom: zoom,
+        startZoom: _view.zoom,
+        startOffset: _view.offset,
+        from: at,
+        to: at,
+      ),
+    );
+  }
+
+  void _onPointerSignal(PointerSignalEvent event) {
+    final double factor;
+    if (event is PointerScrollEvent) {
+      if (event.scrollDelta.dy == 0) {
+        return;
+      }
+      factor = math.exp(-event.scrollDelta.dy / _wheelToZoom);
+    } else if (event is PointerScaleEvent) {
+      factor = event.scale;
+    } else {
+      return;
+    }
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => _zoomBy(factor, event.localPosition),
+    );
+  }
+
+  void _onScaleStart(ScaleStartDetails details) {
+    _motion.stop();
+    _measureFrom(_fromCentre(details.localFocalPoint), 1);
+    _swiping = widget.images.length > 1 && _view.isAtMostFit;
+  }
+
+  /// Makes the image as it lies now the start of what the fingers do.
+  void _measureFrom(Offset focal, double scale) {
+    _gestureImage = _view.image;
+    _startScale = scale;
+    _startZoom = _view.zoom;
+    _startOffset = _view.offset;
+    _startFocal = focal;
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails details) {
+    final focal = _fromCentre(details.localFocalPoint);
+    if (_swiping && (details.scale - 1).abs() < 0.05) {
+      final distance = focal.dx - _startFocal.dx;
+      // Heavier where there is no image to go to.
+      _view.swipe = _has(distance < 0 ? 1 : -1) ? distance : distance * 0.25;
+      return;
+    }
+    if (_swiping) {
+      _swiping = false;
+      _view.swipe = 0;
+    }
+    if (_view.image == null) {
+      return;
+    }
+    if (!identical(_view.image, _gestureImage)) {
+      // It arrived under the fingers.
+      _measureFrom(focal, details.scale);
+    }
+    final zoom = _startZoom * details.scale / _startScale;
+    _view.moveTo(
+      zoom: zoom,
+      offset: _view.offsetFor(
+        zoom: zoom,
+        startZoom: _startZoom,
+        startOffset: _startOffset,
+        from: _startFocal,
+        to: focal,
+      ),
+    );
+  }
+
+  void _onScaleEnd(ScaleEndDetails details) {
+    final velocity = details.velocity.pixelsPerSecond;
+    if (_swiping) {
+      _swiping = false;
+      final distance = _view.swipe;
+      final step = distance < 0 ? 1 : -1;
+      final far = distance.abs() > _view._window.width * 0.2;
+      final fast = velocity.dx.abs() > 600 &&
+          velocity.dx.sign == distance.sign &&
+          velocity.dx.abs() > velocity.dy.abs();
+      // A second finger that joins ends this gesture and begins another.
+      if (details.pointerCount == 0 && (far || fast) && _has(step)) {
+        _go(step);
+      } else if (distance != 0) {
+        _moveTo(zoom: _view.zoom, offset: _view.offset);
+      }
+      return;
+    }
+    if (_view.image == null || velocity.distance < 50 || _view.isAtMostFit) {
+      return;
+    }
+    _moveTo(
+      zoom: _view.zoom,
+      // Where the friction of `InteractiveViewer` would let it stop.
+      offset: _view.offset + velocity * 0.09,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.decelerate,
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Widgets
+  // -------------------------------------------------------------------------
+
+  Widget _picture(RdViewerImage image) {
+    return FutureBuilder<ResolvedImage>(
+      key: ValueKey(_index),
+      future: _image,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return _ViewerLoading(image: image);
+        }
+        final resolved = snapshot.data;
+        final provider =
+            resolved == null ? null : resolvedImageProvider(resolved);
+        if (provider == null) {
+          return const _ViewerMissing();
+        }
+        return _ViewerPicture(
+          provider: ResizeImage(
+            provider,
+            width: _maxDecodedSide,
+            height: _maxDecodedSide,
+            policy: ResizeImagePolicy.fit,
+          ),
+          image: image,
+          view: _view,
+        );
+      },
+    );
+  }
+
+  Widget _stepButton(int step) => RdIconButton(
+        key: ValueKey(
+          step < 0 ? 'rd-image-viewer-previous' : 'rd-image-viewer-next',
+        ),
+        icon: step < 0 ? Icons.chevron_left : Icons.chevron_right,
+        iconSize: 24,
+        tooltip: step < 0 ? widget.previousLabel : widget.nextLabel,
+        onPressed: _has(step) ? () => _go(step) : null,
+      );
+
+  /// The number of the image and the zoom; the previous and next buttons
+  /// around them on a phone. On wider windows those stand at the sides, off
+  /// the art, which is square or upright.
+  Widget _bottomBar({required bool compact}) {
+    final count = widget.images.length;
+    final steps = compact && count > 1;
+    return Align(
+      alignment: steps ? Alignment.bottomCenter : Alignment.bottomRight,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            if (steps) _stepButton(-1),
+            if (count > 1)
+              _ViewerPill(
+                key: const ValueKey('rd-image-viewer-position'),
+                label: '${_index + 1} / $count',
+              ),
+            ListenableBuilder(
+              listenable: _view,
+              // The room stays free, so the buttons do not move when the
+              // image arrives.
+              builder: (context, _) => _view.image == null
+                  ? const SizedBox(width: _pillWidth)
+                  : _ViewerPill(
+                      key: const ValueKey('rd-image-viewer-zoom'),
+                      label: '${(_view.zoom * 100).round()}%',
+                      onPressed: _fitAgain,
+                    ),
+            ),
+            if (steps) _stepButton(1),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _topBar(String? title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: title == null
+                ? const SizedBox.shrink()
+                // The title lies over the image: a drag, double tap or wheel
+                // turn that starts on it belongs to the image.
+                : IgnorePointer(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: RdText.sectionTitle.copyWith(
+                        // Some art is white up here.
+                        shadows: const [
+                          Shadow(color: RdColors.bg, blurRadius: 6),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 12),
+          RdIconButton(
+            key: const ValueKey('rd-image-viewer-close'),
+            icon: Icons.close,
+            tooltip: widget.closeLabel,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final title = this.title;
+    final image = widget.images[_index];
+    final compact = context.rdLayout == RdLayout.compact;
     return Material(
       type: MaterialType.transparency,
       child: Semantics(
         scopesRoute: true,
         namesRoute: true,
         explicitChildNodes: true,
-        label: title ?? closeLabel,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              // Opaque in every state: beside the spinner or the missing
-              // glyph a tap would otherwise reach the barrier and close the
-              // viewer, which a tap beside the image does not.
-              child: Listener(
-                behavior: HitTestBehavior.opaque,
-                child: FutureBuilder<ResolvedImage>(
-                  future: image,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState != ConnectionState.done) {
-                      return const _ViewerLoading();
-                    }
-                    final resolved = snapshot.data;
-                    final provider = resolved == null
-                        ? null
-                        : resolvedImageProvider(resolved);
-                    if (provider == null) {
-                      return const _ViewerMissing();
-                    }
-                    return _ZoomableImage(
-                      image: ResizeImage(
-                        provider,
-                        width: _maxDecodedSide,
-                        height: _maxDecodedSide,
-                        policy: ResizeImagePolicy.fit,
+        label: image.title ?? widget.closeLabel,
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(-1),
+            const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(1),
+          },
+          // A scope of its own keeps the arrow keys here when the button
+          // that has the focus is disabled at the last image.
+          child: FocusScope(
+            autofocus: true,
+            // Every step starts a download, so a key that is held down, an
+            // arrow or Enter on a button, counts once.
+            onKeyEvent: (_, event) => event is KeyRepeatEvent
+                ? KeyEventResult.handled
+                : KeyEventResult.ignored,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                _view.layout(
+                  constraints.biggest,
+                  MediaQuery.devicePixelRatioOf(context),
+                );
+                return Stack(
+                  children: [
+                    Positioned.fill(
+                      // Opaque in every state: beside the spinner or the
+                      // missing glyph a tap would otherwise reach the
+                      // barrier and close the viewer, which a tap beside
+                      // the image does not.
+                      child: Listener(
+                        behavior: HitTestBehavior.opaque,
+                        onPointerSignal: _onPointerSignal,
+                        child: GestureDetector(
+                          key: const ValueKey('rd-image-viewer-area'),
+                          behavior: HitTestBehavior.opaque,
+                          onDoubleTapDown: (details) =>
+                              _doubleTapAt = details.localPosition,
+                          onDoubleTap: _toggleZoom,
+                          onScaleStart: _onScaleStart,
+                          onScaleUpdate: _onScaleUpdate,
+                          onScaleEnd: _onScaleEnd,
+                          child: _picture(image),
+                        ),
                       ),
-                      label: title,
-                    );
-                  },
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        bottom: false,
+                        child: _topBar(image.title),
+                      ),
+                    ),
+                    if (!compact && widget.images.length > 1)
+                      for (final step in const [-1, 1])
+                        Positioned(
+                          top: 0,
+                          bottom: 0,
+                          left: step < 0 ? 12 : null,
+                          right: step > 0 ? 12 : null,
+                          child: SafeArea(
+                            child: Center(child: _stepButton(step)),
+                          ),
+                        ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: SafeArea(
+                        top: false,
+                        child: _bottomBar(compact: compact),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Text on the viewer's button surface; a button with [onPressed].
+class _ViewerPill extends StatelessWidget {
+  const _ViewerPill({required this.label, this.onPressed, super.key});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(RdRadii.control);
+    return Semantics(
+      button: onPressed != null,
+      child: Material(
+        color: RdColors.surface3,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: const BorderSide(color: RdColors.border),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onPressed,
+          child: Container(
+            constraints: const BoxConstraints(
+              minWidth: _pillWidth,
+              minHeight: 44,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: RdColors.text2,
                 ),
               ),
             ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 12, 0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: title == null
-                            ? const SizedBox.shrink()
-                            // The title lies over the image: a drag, double
-                            // tap or wheel turn that starts on it belongs
-                            // to the image.
-                            : IgnorePointer(
-                                child: Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: RdText.sectionTitle,
-                                ),
-                              ),
-                      ),
-                      const SizedBox(width: 12),
-                      RdIconButton(
-                        key: const ValueKey('rd-image-viewer-close'),
-                        icon: Icons.close,
-                        tooltip: closeLabel,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -152,20 +748,45 @@ class _RdImageViewer extends StatelessWidget {
 }
 
 class _ViewerLoading extends StatelessWidget {
-  const _ViewerLoading();
+  const _ViewerLoading({required this.image, this.spinner = true});
+
+  final RdViewerImage image;
+  final bool spinner;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: SizedBox(
-        width: 22,
-        height: 22,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.4,
-          color: RdColors.accent,
-          backgroundColor: RdColors.accentSoft,
-        ),
-      ),
+    final previewKind = image.previewKind;
+    final previewId = image.previewId;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // Not over the whole window: a 180 px picture would be a blur.
+        if (previewKind != null && previewId != null)
+          Opacity(
+            opacity: 0.45,
+            child: CachedImage(
+              key: const ValueKey('rd-image-viewer-preview'),
+              kind: previewKind,
+              id: previewId,
+              width: 280,
+              height: 360,
+              fit: BoxFit.contain,
+              shape: BoxShape.rectangle,
+              borderRadius: BorderRadius.zero,
+              placeholder: const SizedBox.shrink(),
+            ),
+          ),
+        if (spinner)
+          const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.4,
+              color: RdColors.accent,
+              backgroundColor: RdColors.accentSoft,
+            ),
+          ),
+      ],
     );
   }
 }
@@ -188,78 +809,97 @@ class _ViewerMissing extends StatelessWidget {
   }
 }
 
-class _ZoomableImage extends StatefulWidget {
-  const _ZoomableImage({required this.image, required this.label});
+/// The image where [view] puts it, once its size is known.
+class _ViewerPicture extends StatefulWidget {
+  const _ViewerPicture({
+    required this.provider,
+    required this.image,
+    required this.view,
+  });
 
-  final ImageProvider image;
-  final String? label;
+  final ImageProvider provider;
+  final RdViewerImage image;
+  final _ImageView view;
 
   @override
-  State<_ZoomableImage> createState() => _ZoomableImageState();
+  State<_ViewerPicture> createState() => _ViewerPictureState();
 }
 
-class _ZoomableImageState extends State<_ZoomableImage>
-    with SingleTickerProviderStateMixin {
-  final _transform = TransformationController();
-  late final AnimationController _zoom = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 180),
-  )..addListener(_applyZoom);
-  Animation<Matrix4>? _zoomTween;
-  Offset _doubleTapAt = Offset.zero;
+class _ViewerPictureState extends State<_ViewerPicture> {
+  late final ImageStreamListener _listener =
+      ImageStreamListener(_onImage, onError: _onError);
+  ImageStream? _stream;
+  bool _failed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // One stream for the life of this widget: a new image is a new widget.
+    // Listening keeps the decoded image for the [Image] below.
+    _stream ??= widget.provider.resolve(createLocalImageConfiguration(context))
+      ..addListener(_listener);
+  }
 
   @override
   void dispose() {
-    _zoom.dispose();
-    _transform.dispose();
+    _stream?.removeListener(_listener);
     super.dispose();
   }
 
-  void _applyZoom() {
-    final tween = _zoomTween;
-    if (tween != null) {
-      _transform.value = tween.value;
+  void _onImage(ImageInfo info, bool synchronous) {
+    final size = Size(
+      info.image.width.toDouble(),
+      info.image.height.toDouble(),
+    );
+    info.dispose();
+    if (!synchronous) {
+      widget.view.image = size;
+      return;
     }
+    // Decoded before: this runs while the viewer is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.view.image = size;
+      }
+    });
   }
 
-  /// 1x and 2.5x in turn; zooming in keeps the tapped point where it is.
-  void _toggleZoom() {
-    final zoomed = _transform.value.getMaxScaleOnAxis() > _minScale + 0.01;
-    final at = _doubleTapAt;
-    final target = zoomed
-        ? Matrix4.identity()
-        : (Matrix4.diagonal3Values(_doubleTapScale, _doubleTapScale, 1)
-          ..setTranslationRaw(
-            -at.dx * (_doubleTapScale - 1),
-            -at.dy * (_doubleTapScale - 1),
-            0,
-          ));
-    _zoomTween = Matrix4Tween(begin: _transform.value, end: target).animate(
-      CurvedAnimation(parent: _zoom, curve: Curves.easeOut),
-    );
-    _zoom.forward(from: 0);
+  void _onError(Object error, StackTrace? stackTrace) {
+    if (mounted) {
+      setState(() => _failed = true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onDoubleTapDown: (details) => _doubleTapAt = details.localPosition,
-      onDoubleTap: _toggleZoom,
-      child: InteractiveViewer(
-        transformationController: _transform,
-        minScale: _minScale,
-        maxScale: _maxScale,
-        child: SizedBox.expand(
-          child: Image(
-            image: widget.image,
-            fit: BoxFit.contain,
-            semanticLabel: widget.label,
-            excludeFromSemantics: widget.label == null,
-            errorBuilder: (context, error, stackTrace) =>
-                const _ViewerMissing(),
-          ),
-        ),
-      ),
+    if (_failed) {
+      return const _ViewerMissing();
+    }
+    final title = widget.image.title;
+    return ListenableBuilder(
+      listenable: widget.view,
+      builder: (context, _) {
+        if (widget.view.image == null) {
+          // Decoding takes a moment only. A spinner here would keep widget
+          // tests, whose clock never lets it end, from settling.
+          return _ViewerLoading(image: widget.image, spinner: false);
+        }
+        return Stack(
+          children: [
+            Positioned.fromRect(
+              rect: widget.view.rect,
+              child: Image(
+                image: widget.provider,
+                fit: BoxFit.contain,
+                semanticLabel: title,
+                excludeFromSemantics: title == null,
+                errorBuilder: (context, error, stackTrace) =>
+                    const _ViewerMissing(),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
