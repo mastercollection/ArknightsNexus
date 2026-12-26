@@ -19,6 +19,7 @@ import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_body.dart';
 import 'package:arknight_nexus/features/stages/stage_format.dart';
+import 'package:arknight_nexus/features/stages/stage_map_preview.dart';
 import 'package:arknight_nexus/features/stages/stage_player.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/raw_models/enemy_database.dart';
@@ -40,6 +41,7 @@ import 'package:go_router/go_router.dart';
 import '../../support/fake_http_client.dart';
 import '../../support/fake_image_cache_service.dart';
 import '../../support/noop_app_logger.dart';
+import 'stage_page_fakes.dart';
 
 const _i18n = NexusI18n(RegionCode.kr);
 
@@ -105,6 +107,7 @@ void main() {
         expect(find.textContaining(RegExp('이성|권장')), findsNothing);
         expect(find.byType(RdSegmented<String>), findsNothing);
         expect(find.text(_i18n.t('stages.rewards')), findsNothing);
+        expect(find.byType(StageMapPreview), findsNothing);
 
         // The map with its playback, labelled with the header title.
         expect(find.text(_i18n.t('stages.map')), findsOneWidget);
@@ -696,6 +699,7 @@ Widget _scope(StageService service, {required Widget child, Key? key}) {
       itemServiceProvider.overrideWithValue(const _CountingItemService()),
       imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
       appLoggerProvider.overrideWithValue(NoopAppLogger()),
+      ...stagePageFakes(),
       // The tile and device names come from the region's snapshot, which
       // these tests do not go through.
       regionReferenceProvider.overrideWith((ref) => const RegionReference()),
