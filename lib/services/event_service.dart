@@ -30,12 +30,18 @@ class EventService {
       (await load(region)).event(eventId);
 
   /// The events running at [now] (the device's time when null), the one
-  /// ending first first.
+  /// ending first first. A mode that stays has no end to count down to
+  /// (`EventEntry.isPermanent`) and is listed only with [includePermanent],
+  /// after the others.
   Future<List<EventEntry>> openEvents(
     RegionCode region, {
     DateTime? now,
+    bool includePermanent = false,
   }) async {
-    return (await load(region)).openAt(epochSecondsOf(now ?? DateTime.now()));
+    return (await load(region)).openAt(
+      epochSecondsOf(now ?? DateTime.now()),
+      includePermanent: includePermanent,
+    );
   }
 
   /// The event a stage zone belongs to; null for a zone of no event.

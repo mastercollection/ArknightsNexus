@@ -369,6 +369,11 @@ final class EventRetro {
       };
 }
 
+/// The tables have no flag for a mode that stays: its end is a placeholder
+/// decades away (2099). No event runs for years, so a period this long is
+/// taken for "no end".
+const _permanentSeconds = 5 * 365 * 24 * 60 * 60;
+
 /// One event of the region, as its activity table lists it.
 final class EventEntry {
   const EventEntry({
@@ -401,7 +406,8 @@ final class EventEntry {
   /// The table's own type (`TYPE_ACT9D0`, `CHECKIN_ONLY`, ...).
   final String type;
 
-  /// Epoch seconds.
+  /// Epoch seconds. [endTime] is the table's own, also when it is only a
+  /// placeholder; see [isPermanent].
   final int startTime;
   final int endTime;
 
@@ -452,6 +458,11 @@ final class EventEntry {
   }
 
   bool get hasStages => zones.any((zone) => zone.stages.isNotEmpty);
+
+  /// Whether the event has no end: a mode that stays once it opened. Its
+  /// [endTime] is a placeholder, not a date to show or to count down to.
+  /// Inferred from the length of the period; the tables do not say it.
+  bool get isPermanent => endTime - startTime > _permanentSeconds;
 
   /// Whether the event runs at [epochSeconds].
   bool isOpenAt(int epochSeconds) =>
@@ -545,6 +556,10 @@ final class UpcomingEvent {
   /// When it ran in the source region, in epoch seconds.
   final int sourceStartTime;
   final int sourceEndTime;
+
+  /// Whether it has no end in the source region; see
+  /// [EventEntry.isPermanent].
+  bool get isPermanent => sourceEndTime - sourceStartTime > _permanentSeconds;
 
   /// An estimate, never a date the game gave: [sourceStartTime] plus the
   /// usual delay between the two regions. Null without enough shared events
@@ -726,10 +741,16 @@ final class EventsData {
   }
 
   /// The events that run at [epochSeconds], the one ending first first.
-  List<EventEntry> openAt(int epochSeconds) {
+  ///
+  /// A mode that stays ([EventEntry.isPermanent]) has no end to count down
+  /// to and is left out unless [includePermanent] is set; it then comes
+  /// last.
+  List<EventEntry> openAt(int epochSeconds, {bool includePermanent = false}) {
     return [
       for (final event in events)
-        if (event.isOpenAt(epochSeconds)) event,
+        if (event.isOpenAt(epochSeconds) &&
+            (includePermanent || !event.isPermanent))
+          event,
     ]..sort((a, b) => a.endTime.compareTo(b.endTime));
   }
 

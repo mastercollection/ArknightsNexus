@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 import 'package:flutter/widgets.dart';
@@ -38,6 +41,25 @@ FakePackService eventsFakePacks({
       eventsMissionsPack,
       missions ?? eventMissionsFixtureData(),
     );
+}
+
+/// The placeholder the tables give a mode without an end (2099-09).
+const eventsNoEnd = 4092580799;
+
+/// The fixture with the entry [id], released or upcoming, changed by [change]
+/// in the pack's own JSON.
+EventsData eventsFixtureWith(
+  String id,
+  void Function(Map<String, Object?> entry) change,
+) {
+  final json = jsonDecode(jsonEncode(eventsPack.encode(eventsFixtureData())))
+      as Map<String, Object?>;
+  final entries = [
+    ...(json['events']! as List).cast<Map<String, Object?>>(),
+    ...(json['upcoming']! as List).cast<Map<String, Object?>>(),
+  ];
+  change(entries.singleWhere((entry) => entry['id'] == id));
+  return eventsPack.decode(json);
 }
 
 ItemEntry _item(String id, String name) {
@@ -85,6 +107,7 @@ Future<void> pumpEvents(
   EventsLookup? lookup,
   RegionCode region = RegionCode.kr,
   int nowSeconds = eventsTestNowSeconds,
+  bool includeUnreleased = true,
   bool settle = true,
 }) {
   final shown = lookup ?? eventsTestLookup();
@@ -100,6 +123,8 @@ Future<void> pumpEvents(
       eventsClockProvider.overrideWithValue(
         () => DateTime.fromMillisecondsSinceEpoch(nowSeconds * 1000),
       ),
+      if (!includeUnreleased)
+        includeUnreleasedProvider.overrideWithValue(false),
       if (region != RegionCode.kr) regionProvider.overrideWith((ref) => region),
     ],
   );

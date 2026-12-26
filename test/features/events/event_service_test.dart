@@ -60,6 +60,31 @@ void main() {
       expect(none, isEmpty);
     });
 
+    test('lists a mode that stays only when asked for', () async {
+      final service = EventService(
+        eventsFakePacks(
+          events: eventsFixtureWith(
+            'act59sign',
+            (entry) => entry['end'] = eventsNoEnd,
+          ),
+        ),
+      );
+
+      Future<List<String>> open({required bool includePermanent}) async => [
+            for (final event in await service.openEvents(
+              RegionCode.kr,
+              now: eventsTestNow(),
+              includePermanent: includePermanent,
+            ))
+              event.id,
+          ];
+      expect(await open(includePermanent: false), ['act4signvs']);
+      expect(
+        await open(includePermanent: true),
+        ['act4signvs', 'act59sign'],
+      );
+    });
+
     test('names the event of a stage zone', () async {
       final service = EventService(eventsFakePacks());
 
