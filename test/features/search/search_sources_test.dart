@@ -95,6 +95,16 @@ void main() {
       );
     });
 
+    test('by code name, typed without the apostrophe', () async {
+      final chen = await hits(container(), 'operators', 'chen');
+      expect(ids(chen), ['char_010_chen', 'char_1013_chen2']);
+      expect(chen.first.rank, SearchRank.exact);
+      expect(
+        ids(await hits(container(), 'operators', 'kaltsit')),
+        ['char_003_kalts'],
+      );
+    });
+
     test('by class, in Korean and in English, and by branch', () async {
       const medics = {
         'char_003_kalts',
@@ -215,6 +225,10 @@ void main() {
       expect(found.map((hit) => hit.subtitle).toSet(), hasLength(3));
     });
 
+    test('a code without its hyphen is another text', () async {
+      expect(await hits(container(), 'stages', '1017'), isEmpty);
+    });
+
     test('a nameless zone takes its name from the events', () async {
       expect(
         (await hits(container(), 'stages', 'LT-8')).single.subtitle,
@@ -231,6 +245,22 @@ void main() {
         ],
       );
       expect((await hits(named, 'stages', 'LT-8')).single.subtitle, '어느 탑');
+      // The name its row shows finds it as well.
+      final byZone = await hits(named, 'stages', '어느');
+      expect(ids(byZone), ['lt_04_08']);
+      expect(byZone.single.subtitle, '어느 탑');
+      expect(await hits(container(), 'stages', '어느'), isEmpty);
+    });
+
+    test('events that fail to load leave the stages usable', () async {
+      final without = container(
+        overrides: [
+          eventsDataProvider.overrideWith(
+            (ref) async => throw StateError('test'),
+          ),
+        ],
+      );
+      expect(ids(await hits(without, 'stages', 'LT-8')), ['lt_04_08']);
     });
   });
 
