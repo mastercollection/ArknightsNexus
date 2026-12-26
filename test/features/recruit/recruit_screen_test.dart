@@ -93,6 +93,15 @@ Future<void> _reveal(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// The calculator's quick input.
+Finder _field() => find.descendant(
+      of: find.byKey(const Key('recruit-input')),
+      matching: find.byType(EditableText),
+    );
+
+String _typed(WidgetTester tester) =>
+    tester.widget<EditableText>(_field()).controller.text;
+
 String _counter(WidgetTester tester) => tester
     .widget<Text>(
       find.descendant(
@@ -306,6 +315,43 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.widget<EditableText>(field).controller.text, isEmpty);
         expect(_selected(tester), [_robot, _melee]);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the typed text goes when its tag is taken away elsewhere',
+          (tester) async {
+        await _pump(tester, size);
+        await tester.enterText(_field(), '로');
+        await tester.pumpAndSettle();
+        expect(_selected(tester), [_robot]);
+
+        // Another tag by a tap leaves the text alone.
+        await _tap(tester, _tag(_melee));
+        expect(_typed(tester), '로');
+
+        // The chip of the typed tag: the text would name a tag that is not
+        // marked.
+        await _tap(tester, _tag(_robot));
+        expect(_selected(tester), [_melee]);
+        expect(_typed(tester), isEmpty);
+
+        // A list's row replaces the selection.
+        await tester.enterText(_field(), '로');
+        await tester.pumpAndSettle();
+        expect(_selected(tester), [_melee, _robot]);
+        final row = RecruitEngine(recruitFixture).guaranteed(4).first;
+        await _tap(tester, find.byKey(const Key('recruit-open-guaranteed')));
+        await tester.tap(
+          find.byKey(Key('recruit-guaranteed-row-${row.tagIds.join('-')}')),
+        );
+        await tester.pumpAndSettle();
+        expect(_selected(tester), row.tagIds);
+        expect(_typed(tester), isEmpty);
+
+        // What is typed next is read afresh: Robot is marked again.
+        await tester.enterText(_field(), '로 신');
+        await tester.pumpAndSettle();
+        expect(_selected(tester), [...row.tagIds, _robot, _starter]);
         expectNoErrors(tester);
       });
 

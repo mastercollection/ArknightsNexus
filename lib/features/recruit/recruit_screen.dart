@@ -350,6 +350,9 @@ class _TagPickerState extends ConsumerState<_TagPicker> {
   /// tag again; a tag marked by a tap is not touched.
   List<int> _typed = const [];
 
+  /// Whether the selection is changing because of the text in the field.
+  bool _typing = false;
+
   @override
   void dispose() {
     _input.dispose();
@@ -360,19 +363,34 @@ class _TagPickerState extends ConsumerState<_TagPicker> {
     final notifier = ref.read(recruitSelectionProvider.notifier);
     final named = matchRecruitTags(text, widget.view.engine.data.tags);
     final kept = <int>[];
-    for (final tagId in _typed) {
-      if (named.contains(tagId)) {
-        kept.add(tagId);
-      } else {
-        notifier.deselect(tagId);
+    _typing = true;
+    try {
+      for (final tagId in _typed) {
+        if (named.contains(tagId)) {
+          kept.add(tagId);
+        } else {
+          notifier.deselect(tagId);
+        }
       }
-    }
-    for (final tagId in named) {
-      if (!kept.contains(tagId) && notifier.select(tagId)) {
-        kept.add(tagId);
+      for (final tagId in named) {
+        if (!kept.contains(tagId) && notifier.select(tagId)) {
+          kept.add(tagId);
+        }
       }
+    } finally {
+      _typing = false;
     }
     _typed = kept;
+  }
+
+  /// A tap on a chip or a row of a list took away a tag the field's text
+  /// had marked: the text no longer says what is marked, so it goes, and
+  /// what is typed next is read afresh.
+  void _onSelection(RecruitSelection selection) {
+    if (!_typing && _typed.any((id) => !selection.tagIds.contains(id))) {
+      _typed = const [];
+      _input.clear();
+    }
   }
 
   /// Enter keeps what was typed and empties the field for the next tags.
@@ -391,6 +409,7 @@ class _TagPickerState extends ConsumerState<_TagPicker> {
   Widget build(BuildContext context) {
     final i18n = widget.i18n;
     final engine = widget.view.engine;
+    ref.listen(recruitSelectionProvider, (_, next) => _onSelection(next));
     final selection = ref.watch(recruitSelectionProvider);
     final marked = {
       for (final tagId in selection.tagIds)
