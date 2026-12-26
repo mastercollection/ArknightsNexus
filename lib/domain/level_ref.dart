@@ -2,7 +2,12 @@
 /// stage table points at it (a mode's operation, a contract map, a paradox
 /// simulation).
 final class LevelRef {
-  const LevelRef({required this.levelId, this.code, this.title});
+  const LevelRef({
+    required this.levelId,
+    this.code,
+    this.title,
+    this.difficulty = 'NORMAL',
+  });
 
   /// Upstream level id as a table gives it (`Obt/Main/level_main_01-07`).
   final String levelId;
@@ -13,6 +18,10 @@ final class LevelRef {
   /// Name shown next to the code, when the caller knows one.
   final String? title;
 
+  /// Whose rules of the level file hold (`NORMAL`, `FOUR_STAR`, ...). Not
+  /// part of [key]: every difficulty plays the same file.
+  final String difficulty;
+
   /// Lower-cased [levelId]: cache key and file path.
   String get key => levelId.toLowerCase();
 
@@ -21,7 +30,12 @@ final class LevelRef {
 
   /// Null when [param] is not a level id (empty, or it contains `..`, `\`,
   /// `:`, `?`, `#`, `%`, whitespace, or a leading or trailing separator).
-  static LevelRef? tryParse(String param, {String? code, String? title}) {
+  static LevelRef? tryParse(
+    String param, {
+    String? code,
+    String? title,
+    String difficulty = 'NORMAL',
+  }) {
     // The id ends up in a download URL: nothing that could leave the
     // levels folder or change the request may pass.
     final levelId = param.replaceAll('~', '/');
@@ -32,7 +46,12 @@ final class LevelRef {
         _forbidden.hasMatch(levelId)) {
       return null;
     }
-    return LevelRef(levelId: levelId, code: code, title: title);
+    return LevelRef(
+      levelId: levelId,
+      code: code,
+      title: title,
+      difficulty: difficulty,
+    );
   }
 
   static final _forbidden = RegExp(r'[\\:?#%\s]');
@@ -42,8 +61,9 @@ final class LevelRef {
       other is LevelRef &&
       other.key == key &&
       other.code == code &&
-      other.title == title;
+      other.title == title &&
+      other.difficulty == difficulty;
 
   @override
-  int get hashCode => Object.hash(key, code, title);
+  int get hashCode => Object.hash(key, code, title, difficulty);
 }

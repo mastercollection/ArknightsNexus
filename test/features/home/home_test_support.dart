@@ -10,6 +10,7 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/home/home_screen.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
@@ -25,6 +26,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../support/fake_diagnostics_service.dart';
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/noop_app_logger.dart';
 
 const phoneSize = Size(390, 844);
@@ -47,6 +49,7 @@ Future<GoRouter> pumpHomeArea(
   FakeDiagnosticsService? diagnostics,
   UserDataFileService? userDataFiles,
   String initialLocation = '/',
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -110,6 +113,9 @@ Future<GoRouter> pumpHomeArea(
         ),
         if (userDataFiles != null)
           userDataFileServiceProvider.overrideWithValue(userDataFiles),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
+        ...overrides,
       ],
       child: MaterialApp.router(
         theme: NexusTheme.dark(),

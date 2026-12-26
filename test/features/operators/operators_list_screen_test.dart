@@ -14,6 +14,7 @@ import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/operators/operators_filters.dart';
 import 'package:arknight_nexus/features/operators/operators_list_view.dart';
 import 'package:arknight_nexus/features/operators/operators_screen.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/shared/operator_search.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
@@ -30,6 +31,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/noop_app_logger.dart';
 import 'operators_list_fixture_test.dart';
 
@@ -165,6 +167,8 @@ Future<KeyValueUserDataRepository> _pump(
         operatorSearchNamesProvider.overrideWith(
           (ref) async => fixtureSearchNames(),
         ),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
       ],
       child: const ArknightNexusApp(),
     ),

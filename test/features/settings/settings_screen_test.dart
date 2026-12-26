@@ -4,6 +4,7 @@ import 'package:arknight_nexus/core/platform/app_platform.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/diagnostics_service.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_diagnostics_service.dart';
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 
 void main() {
   group('settings screen', () {
@@ -287,6 +289,8 @@ Future<void> _pumpApp(
         userDataFileServiceProvider.overrideWithValue(
           userDataFiles ?? _FakeUserDataFileService(),
         ),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
       ],
       child: const ArknightNexusApp(),
     ),

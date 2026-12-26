@@ -25,6 +25,8 @@ class StagePlayer extends StatefulWidget {
     this.legend = const [],
     this.overlays = const [],
     this.onTileTap,
+    this.tileTapsOnly = false,
+    this.mapKey,
     super.key,
   });
 
@@ -43,6 +45,14 @@ class StagePlayer extends StatefulWidget {
 
   /// A tap on the map that picked no enemy: the tile under it.
   final ValueChanged<GridPosition>? onTileTap;
+
+  /// True sends every tap to [onTileTap]; it then picks no enemy and no
+  /// legend entry.
+  final bool tileTapsOnly;
+
+  /// Put on the box that is exactly the map, so a caller can turn a global
+  /// position into a tile with `StageMapGeometry.fit(map, size).tileAt(...)`.
+  final Key? mapKey;
 
   @override
   State<StagePlayer> createState() => _StagePlayerState();
@@ -266,6 +276,13 @@ class _StagePlayerState extends State<StagePlayer>
                 if (geometry.cell <= 0) {
                   return;
                 }
+                if (widget.tileTapsOnly) {
+                  final tile = geometry.tileAt(local);
+                  if (tile != null) {
+                    widget.onTileTap?.call(tile);
+                  }
+                  return;
+                }
                 EnemyOnMap? nearest;
                 var best = 0.8;
                 for (final enemy in enemies) {
@@ -295,6 +312,7 @@ class _StagePlayerState extends State<StagePlayer>
                 child: GestureDetector(
                   onTapUp: (details) => pick(details.localPosition),
                   child: SizedBox.fromSize(
+                    key: widget.mapKey,
                     size: geometry.size,
                     child: CustomPaint(
                       painter: StageMapPainter(

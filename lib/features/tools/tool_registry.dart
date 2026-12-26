@@ -1,9 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../dps/dps_tool.dart';
 import '../enemies/enemies_tool.dart';
 import '../events/events_tool.dart';
 import '../farm/farm_tool.dart';
+import '../gacha/gacha_tool.dart';
+import '../modules/modules_tool.dart';
 import '../recruit/recruit_tool.dart';
+import '../rogue/rogue_tool.dart';
+import '../sim/sim_tool.dart';
+import '../skins/skins_tool.dart';
+import '../sss/sss_tool.dart';
 import 'nexus_tool.dart';
 
 /// Every tool of the app. A tool stays hidden until its owner sets
@@ -13,6 +20,13 @@ const List<NexusTool> nexusTools = [
   eventsTool,
   recruitTool,
   farmTool,
+  skinsTool,
+  dpsTool,
+  gachaTool,
+  modulesTool,
+  simTool,
+  rogueTool,
+  sssTool,
 ];
 
 /// The registered tools. Tests override this; nothing reads `nexusTools`

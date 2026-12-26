@@ -1,19 +1,27 @@
 import 'extra/account.dart';
 import 'extra/common.dart';
+import 'extra/dps.dart';
 import 'extra/enemies.dart';
 import 'extra/events.dart';
 import 'extra/farm.dart';
+import 'extra/gacha.dart';
 import 'extra/home.dart';
 import 'extra/items.dart';
 import 'extra/kit.dart';
 import 'extra/levels.dart';
+import 'extra/modules.dart';
 import 'extra/operators.dart';
 import 'extra/operators_detail.dart';
 import 'extra/operators_list.dart';
 import 'extra/plan.dart';
 import 'extra/recruit.dart';
+import 'extra/rogue.dart';
+import 'extra/search.dart';
 import 'extra/settings.dart';
 import 'extra/shell.dart';
+import 'extra/sim.dart';
+import 'extra/skins.dart';
+import 'extra/sss.dart';
 import 'extra/stages.dart';
 import 'extra/tools.dart';
 
@@ -38,4 +46,12 @@ const List<Map<String, Map<String, String>>> nexusExtraMessages = [
   farmExtraMessages,
   operatorsListExtraMessages,
   operatorsDetailExtraMessages,
+  searchExtraMessages,
+  dpsExtraMessages,
+  modulesExtraMessages,
+  simExtraMessages,
+  gachaExtraMessages,
+  skinsExtraMessages,
+  rogueExtraMessages,
+  sssExtraMessages,
 ];

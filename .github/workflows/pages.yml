@@ -259,7 +259,9 @@ jobs:
         # CanvasKit is served from this site rather than Google's CDN; no
         # service worker, so a reload always picks up a new deploy.
         run: |
-          defines=()
+          # The commit, not the run: an hourly data build deploys the same app
+          # and must not ask anyone to reload.
+          defines=(--dart-define=NEXUS_BUILD="$GITHUB_SHA")
           if [ -n "$ACCOUNT_PROXY_URL" ]; then
             defines+=(--dart-define=NEXUS_ACCOUNT_PROXY_URL="$ACCOUNT_PROXY_URL")
           fi
@@ -276,6 +278,7 @@ jobs:
           fi
           cp -R build/web/. build/site/
           cp -R site/. build/site/
+          printf '{"build":"%s"}\n' "$GITHUB_SHA" > build/site/app_build.json
           touch build/site/.nojekyll
           find build/site -type f -printf '%8s %p\n'
 

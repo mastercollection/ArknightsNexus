@@ -1,7 +1,14 @@
+import 'package:arknight_nexus/features/dps/dps_tool.dart';
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/farm/farm_tool.dart';
+import 'package:arknight_nexus/features/gacha/gacha_tool.dart';
+import 'package:arknight_nexus/features/modules/modules_tool.dart';
 import 'package:arknight_nexus/features/recruit/recruit_tool.dart';
+import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
+import 'package:arknight_nexus/features/sim/sim_tool.dart';
+import 'package:arknight_nexus/features/skins/skins_tool.dart';
+import 'package:arknight_nexus/features/sss/sss_tool.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_messages.g.dart';
@@ -100,6 +107,14 @@ void main() {
         '${recruitTool.path}?operator=char_002_amiya',
       );
       expect(farmItemPath('30012'), '${farmTool.path}?item=30012');
+      expect(skinsOperatorPath('x_1'), '${skinsTool.path}?operator=x_1');
+      expect(dpsOperatorPath('x_1'), '${dpsTool.path}?operator=x_1');
+      expect(gachaPoolPath('x_1'), '${gachaTool.path}?pool=x_1');
+      expect(modulesStagePath('x_1'), '${modulesTool.path}?stage=x_1');
+      expect(modulesOperatorPath('x_1'), '${modulesTool.path}?operator=x_1');
+      expect(simPath('x_1'), '${simTool.path}/x_1');
+      expect(roguePath('x_1'), '${rogueTool.path}/x_1');
+      expect(sssTowerPath('x_1'), '${sssTool.path}/x_1');
     });
 
     test('encode ids so they stay one segment or one value', () {
@@ -108,6 +123,9 @@ void main() {
       for (final (path, tool) in [
         (enemyPath(id), enemiesTool),
         (eventPath(id), eventsTool),
+        (simPath(id), simTool),
+        (roguePath(id), rogueTool),
+        (sssTowerPath(id), sssTool),
       ]) {
         final uri = Uri.parse(path);
         expect(uri.pathSegments, ['tools', tool.slug, id]);
@@ -117,6 +135,11 @@ void main() {
       for (final (path, tool, name) in [
         (recruitLookupPath(id), recruitTool, 'operator'),
         (farmItemPath(id), farmTool, 'item'),
+        (skinsOperatorPath(id), skinsTool, 'operator'),
+        (dpsOperatorPath(id), dpsTool, 'operator'),
+        (gachaPoolPath(id), gachaTool, 'pool'),
+        (modulesStagePath(id), modulesTool, 'stage'),
+        (modulesOperatorPath(id), modulesTool, 'operator'),
       ]) {
         final uri = Uri.parse(path);
         expect(uri.path, tool.path);

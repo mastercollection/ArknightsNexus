@@ -353,6 +353,37 @@ void main() {
       expect(_painter(tester).focus, enemy.spawn.enemyId);
     });
 
+    testWidgets('with tileTapsOnly a tap on an enemy is a tap on its tile',
+        (tester) async {
+      final taps = <GridPosition>[];
+      const mapKey = Key('the-map');
+      await _pumpPlayer(
+        tester,
+        detail,
+        onTileTap: taps.add,
+        tileTapsOnly: true,
+        mapKey: mapKey,
+      );
+      final bar = tester.getRect(
+        find.bySemanticsLabel(_i18n.t('stages.position')).first,
+      );
+      await tester.tapAt(Offset(bar.left + bar.width * 0.3, bar.center.dy));
+      await tester.pump();
+
+      // The keyed box is exactly the map.
+      final map = tester.getRect(find.byKey(mapKey));
+      expect(map, tester.getRect(_map));
+      final geometry = StageMapGeometry.fit(detail.map, map.size);
+      final enemy = _painter(tester).enemies.first;
+      final point = geometry.centre(enemy.row, enemy.col);
+      await tester.tapAt(map.topLeft + point);
+      await tester.pump();
+
+      expect(taps, [geometry.tileAt(point)]);
+      expect(_painter(tester).focus, isNull);
+      expect(find.byType(StageEnemyDetails), findsNothing);
+    });
+
     testWidgets('without a listener a tap on a tile does nothing',
         (tester) async {
       await _pumpPlayer(tester, detail);
@@ -380,6 +411,8 @@ Future<void> _pumpPlayer(
   StageDetail detail, {
   List<StageMapOverlay> overlays = const [],
   ValueChanged<GridPosition>? onTileTap,
+  bool tileTapsOnly = false,
+  Key? mapKey,
 }) async {
   // Room for the whole card, so every tap lands.
   tester.view.physicalSize = const Size(1000, 1600);
@@ -402,6 +435,8 @@ Future<void> _pumpPlayer(
               i18n: _i18n,
               overlays: overlays,
               onTileTap: onTileTap,
+              tileTapsOnly: tileTapsOnly,
+              mapKey: mapKey,
             ),
           ),
         ),

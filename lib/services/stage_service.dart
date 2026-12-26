@@ -100,11 +100,12 @@ class CachedStageService implements StageService {
     return _detail(
       region,
       snapshot,
-      // Apart from the stage entries, and one per file however the id is
-      // cased.
-      entry: 'level:${ref.key}',
+      // Apart from the stage entries, and one per file and difficulty
+      // however the id is cased.
+      entry: 'level:${ref.key}|${ref.difficulty}',
       detailId: ref.levelId,
       levelId: ref.levelId,
+      difficulty: ref.difficulty,
       missing: '${ref.levelId}: no level file',
     );
   }
@@ -112,7 +113,7 @@ class CachedStageService implements StageService {
   /// The detail cached as [entry] for the snapshot's data version, else
   /// built from the level file [levelId] with its rules for [difficulty],
   /// sharing a download in flight. A level without a stage is played at
-  /// the normal difficulty.
+  /// the difficulty its [LevelRef] names.
   Future<StageDetail> _detail(
     RegionCode region,
     RegionSnapshot snapshot, {

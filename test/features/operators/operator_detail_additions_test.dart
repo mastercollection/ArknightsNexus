@@ -18,6 +18,8 @@ import 'package:arknight_nexus/features/operators/sections/operator_sections.dar
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/i18n/nexus_messages.g.dart';
+import 'package:arknight_nexus/i18n/nexus_messages_extra.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/image_cache_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
@@ -427,6 +429,9 @@ void main() {
                 rooms: {'DORMITORY': '숙소', 'TRAINING': '훈련실'},
               ),
             ),
+            // Only the page's own tabs, whatever the app has turned on.
+            operatorSectionsProvider
+                .overrideWithValue(const [operatorBaseSkillsSection]),
             ...overrides,
           ],
           child: MaterialApp.router(
@@ -1102,21 +1107,20 @@ void main() {
       expect(find.byKey(const ValueKey('stat-hp')), findsOneWidget);
     });
 
-    testWidgets('the real registry keeps its stubs off the page',
-        (tester) async {
-      await pumpDetail(tester);
-      final labels = [
-        for (final text in tester.widgetList<Text>(
-          find.descendant(
-            of: find.byKey(const ValueKey('detail-tabs')),
-            matching: find.byType(Text),
-          ),
-        ))
-          text.data!,
+    test('every available section has a title in all five locales', () {
+      final missing = [
+        for (final section in operatorSections)
+          if (section.available)
+            for (final locale in const ['kr', 'cn', 'jp', 'tw', 'en'])
+              if (!(nexusMessages[locale]?.containsKey(section.titleKey) ??
+                      false) &&
+                  !nexusExtraMessages.any(
+                    (extra) =>
+                        extra[locale]?.containsKey(section.titleKey) ?? false,
+                  ))
+                '$locale: ${section.titleKey}',
       ];
-      // No tab shows a bare string key.
-      expect(labels.where((label) => label.contains('.')), isEmpty);
-      expect(labels.last, _t('sections.base'));
+      expect(missing, isEmpty);
     });
 
     testWidgets('tabs share the width while they fit, else the strip scrolls',

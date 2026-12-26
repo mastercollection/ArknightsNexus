@@ -40,6 +40,21 @@ void main() {
     }
   });
 
+  test('the difficulty tells two refs apart, not their files', () {
+    const normal = LevelRef(levelId: 'level_x');
+    const challenge = LevelRef(levelId: 'level_x', difficulty: 'FOUR_STAR');
+
+    expect(normal.difficulty, 'NORMAL');
+    expect(challenge, isNot(normal));
+    expect(challenge.key, normal.key);
+    expect(challenge.toParam(), normal.toParam());
+    expect(
+      LevelRef.tryParse(challenge.toParam(), difficulty: 'FOUR_STAR'),
+      challenge,
+    );
+    expect(LevelRef.tryParse(challenge.toParam()), normal);
+  });
+
   test('accepts an id written with slashes and keeps its case', () {
     final parsed = LevelRef.tryParse('Obt/Main/level_main_01-07');
 

@@ -47,6 +47,7 @@ dependencies:
   flutter_svg: ^2.0.10
   file_picker: ^8.1.7
   crypto: ^3.0.7
+  archive: ^3.6.1
   # Browser APIs (localStorage, file download) for the web build only.
   web: ^1.1.1
 
@@ -93,6 +94,7 @@ flutter:
     - assets/icons/home/
     - assets/icons/potential/
     - assets/icons/skill/
+    - assets/changelog/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

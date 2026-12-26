@@ -1,5 +1,7 @@
+import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../support/tool_test_support.dart';
 
@@ -284,6 +286,44 @@ void main() {
       await _back(tester);
       expect(toolLocation(tester), '/');
     });
+  });
+
+  testWidgets('a page deep in a guide climbs to its theme first', (
+    tester,
+  ) async {
+    Widget body(String label) => Material(child: Text(label));
+    final guide = NexusTool(
+      id: 'x',
+      slug: 'x',
+      group: NexusToolGroup.modes,
+      icon: Icons.build_outlined,
+      available: true,
+      routes: (page) => [
+        GoRoute(
+          path: '/tools/x',
+          pageBuilder: (context, state) => page(state, body('x')),
+        ),
+        GoRoute(
+          path: '/tools/x/:theme',
+          pageBuilder: (context, state) => page(state, body('theme')),
+        ),
+        GoRoute(
+          path: '/tools/x/:theme/op/:id',
+          pageBuilder: (context, state) => page(state, body('op')),
+        ),
+      ],
+    );
+    await pumpTool(
+      tester,
+      tool: guide,
+      location: '/tools/x/one/op/two',
+      size: _desktop,
+    );
+
+    await _back(tester);
+    expect(toolLocation(tester), '/tools/x/one');
+    await _back(tester);
+    expect(toolLocation(tester), '/tools/x');
   });
 
   group('icon rail', () {

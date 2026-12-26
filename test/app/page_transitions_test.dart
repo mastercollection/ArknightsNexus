@@ -6,6 +6,7 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/features/home/home_screen.dart';
 import 'package:arknight_nexus/features/operators/operators_screen.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
@@ -15,12 +16,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_pack_service.dart';
+
 Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         operatorServiceProvider.overrideWithValue(_EmptyOperatorService()),
         regionSyncServiceProvider.overrideWithValue(_NoopRegionSyncService()),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
       ],
       child: const ArknightNexusApp(),
     ),

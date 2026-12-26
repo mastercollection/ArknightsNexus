@@ -1,6 +1,7 @@
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/app/router.dart';
 import 'package:arknight_nexus/app/theme.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
@@ -13,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import '../features/home/home_test_support.dart';
 import 'fake_diagnostics_service.dart';
 import 'fake_image_cache_service.dart';
+import 'fake_pack_service.dart';
 import 'noop_app_logger.dart';
 
 /// Pumps the app shell with [tool] registered at [location] in a window of
@@ -64,6 +66,8 @@ Future<void> pumpTool(
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         diagnosticsServiceProvider.overrideWithValue(FakeDiagnosticsService()),
         nexusToolsProvider.overrideWithValue(tools),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
         ...overrides,
       ],
       child: MaterialApp.router(
@@ -95,6 +99,11 @@ GoRouter toolRouter(WidgetTester tester) =>
 /// The location the router of [pumpTool] shows now.
 String toolLocation(WidgetTester tester) =>
     toolRouter(tester).routerDelegate.currentConfiguration.uri.toString();
+
+/// The page on top: unlike [toolLocation], this sees a page that was pushed
+/// over the one the address names.
+String toolTopLocation(WidgetTester tester) =>
+    toolRouter(tester).routerDelegate.currentConfiguration.last.matchedLocation;
 
 /// A tool with one page showing `tool:<id>` at `/tools/<id>`, for shell and
 /// hub tests, plus an inner page showing `tool:<id>/child` at

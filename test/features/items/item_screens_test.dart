@@ -9,9 +9,10 @@ import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
-import 'package:arknight_nexus/features/items/item_format.dart';
 import 'package:arknight_nexus/features/items/item_detail_screen.dart';
+import 'package:arknight_nexus/features/items/item_format.dart';
 import 'package:arknight_nexus/features/items/items_screen.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/item_service.dart';
@@ -25,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/fake_penguin_stats_service.dart';
 
 void main() {
@@ -718,6 +720,8 @@ Future<void> _pumpApp(
           penguinStatsService ?? FakePenguinStatsService(),
         ),
         if (router != null) routerProvider.overrideWithValue(router),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
       ],
       child: const ArknightNexusApp(),
     ),

@@ -3,11 +3,14 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fake_pack_service.dart';
 
 void main() {
   testWidgets('starts on the Korean home hub', (tester) async {
@@ -16,6 +19,8 @@ void main() {
         overrides: [
           operatorServiceProvider.overrideWithValue(_EmptyOperatorService()),
           regionSyncServiceProvider.overrideWithValue(_NoopRegionSyncService()),
+          packServiceProvider.overrideWithValue(FakePackService()),
+          searchEnabledProvider.overrideWithValue(false),
         ],
         child: const ArknightNexusApp(),
       ),
@@ -45,6 +50,8 @@ void main() {
         overrides: [
           operatorServiceProvider.overrideWithValue(_EmptyOperatorService()),
           regionSyncServiceProvider.overrideWithValue(_NoopRegionSyncService()),
+          packServiceProvider.overrideWithValue(FakePackService()),
+          searchEnabledProvider.overrideWithValue(false),
         ],
         child: const ArknightNexusApp(),
       ),

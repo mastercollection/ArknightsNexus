@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/home/home_sidebar_panel.dart';
+import '../features/settings/app_notices.dart';
 import '../features/shared/region_sync.dart';
 import '../features/tools/tool_registry.dart';
 import '../i18n/nexus_i18n.dart';
@@ -152,12 +153,13 @@ class NexusShell extends ConsumerWidget {
       }
     }
 
+    final page = AppNotices(child: child);
     Widget body;
     switch (layout) {
       case RdLayout.compact:
         body = Column(
           children: [
-            Expanded(child: child),
+            Expanded(child: page),
             _BottomTabs(
               i18n: i18n,
               tabs: [
@@ -190,7 +192,7 @@ class NexusShell extends ConsumerWidget {
                 current: section,
                 onSelect: select,
               ),
-            Expanded(child: child),
+            Expanded(child: page),
           ],
         );
     }
@@ -233,6 +235,11 @@ String _backTarget(
       for (final segment in path.split('/'))
         if (segment.isNotEmpty) segment,
     ];
+    // A guide's own pages (`/tools/<slug>/<theme>/<page>/<id>`) lead back to
+    // the theme they belong to.
+    if (segments.length > 4) {
+      return '${section.path}/${segments[1]}/${segments[2]}';
+    }
     if (segments.length > 2) {
       return '${section.path}/${segments[1]}';
     }

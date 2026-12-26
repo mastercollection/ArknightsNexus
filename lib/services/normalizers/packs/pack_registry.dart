@@ -1,6 +1,13 @@
 import '../../../domain/packs/pack_spec.dart';
+import 'archive_pack.dart';
 import 'events_pack.dart';
+import 'gacha_pack.dart';
+import 'item_extras_pack.dart';
 import 'level_index_pack.dart';
+import 'rogue_pack.dart';
+import 'skins_pack.dart';
+import 'tower_pack.dart';
+import 'voice_pack.dart';
 
 /// Every data pack of the app, enabled or not. The site generator builds the
 /// enabled ones for each region (`tool/src/pack_builder.dart`); the app loads
@@ -12,4 +19,14 @@ const List<PackSpec<Object?>> nexusPackSpecs = [
   eventsPack,
   eventsMissionsPack,
   levelIndexPack,
+  gachaPack,
+  skinsPack,
+  skinsTextPack,
+  archivePack,
+  voicePack,
+  roguePack,
+  rogueGuidePack,
+  rogueEventsPack,
+  towerPack,
+  itemExtrasPack,
 ];

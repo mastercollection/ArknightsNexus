@@ -79,6 +79,15 @@ void main() {
     expect(level.difficulty, 'NORMAL');
     expect(level.options.maxLifePoint, 10);
     expect(level.enemies.first.stats.maxHp, 1700);
+
+    // Unless its ref names another one, which is an entry of its own.
+    final hard = await service.levelDetail(
+      RegionCode.kr,
+      const LevelRef(levelId: levelId, difficulty: 'FOUR_STAR'),
+    );
+    expect(hard.difficulty, 'FOUR_STAR');
+    expect(hard.options.maxLifePoint, 1);
+    expect(hard.enemies.first.stats.maxHp, 2040);
   });
 
   test('reports a stage whose level file is missing', () async {
