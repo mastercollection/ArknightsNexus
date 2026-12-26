@@ -186,7 +186,7 @@ class _GalleryState extends ConsumerState<_Gallery> {
             ? ToolFailureView(
                 i18n: i18n,
                 error: async.error!,
-                onRetry: () => ref.invalidate(skinsDataProvider),
+                onRetry: () => retrySkinsData(ref),
               )
             : RdToolLoading(i18n: i18n),
       );

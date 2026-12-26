@@ -25,6 +25,7 @@ Future<void> showOutfitSheet(BuildContext context, Outfit outfit) {
 class _OutfitSheet extends ConsumerWidget {
   const _OutfitSheet({required this.outfit, required this.router});
 
+  /// As the gallery had it.
   final Outfit outfit;
   final GoRouter router;
 
@@ -32,6 +33,8 @@ class _OutfitSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
     final data = ref.watch(skinsDataProvider).valueOrNull;
+    // In the words of the region selected now.
+    final outfit = data?.outfit(this.outfit.id) ?? this.outfit;
     final operators = ref.watch(skinOperatorsProvider).valueOrNull;
     final texts = ref.watch(skinTextsProvider);
     final operator = operators?[outfit.operatorId];
@@ -90,7 +93,7 @@ class _OutfitSheet extends ConsumerWidget {
               i18n: i18n,
               error: texts.error!,
               layout: RdStateLayout.left,
-              onRetry: () => ref.invalidate(skinTextsProvider),
+              onRetry: () => retrySkinTexts(ref),
             ),
           ],
           const SizedBox(height: 18),

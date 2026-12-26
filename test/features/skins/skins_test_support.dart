@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/skins.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/skins/skins_filter.dart';
@@ -10,7 +14,7 @@ import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/image_cache_service.dart';
 import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/services/skin_service.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +39,13 @@ const skinsTestOperators = {
   'char_212_ansel': SkinOperator(name: '안셀', codename: 'Ansel'),
 };
 
+/// Selects JP, which has the packs of [skinsFakePacks] only when a test puts
+/// them there.
+void selectOtherRegion(WidgetTester tester) => ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+      listen: false,
+    ).read(regionProvider.notifier).state = RegionCode.jp;
+
 /// Both packs of the fixture for KR.
 FakePackService skinsFakePacks({SkinsData? data, SkinTextsData? texts}) {
   return FakePackService()
@@ -42,8 +53,41 @@ FakePackService skinsFakePacks({SkinsData? data, SkinTextsData? texts}) {
     ..put(RegionCode.kr, skinsTextPack, texts ?? skinTextsFixtureData());
 }
 
+final _pixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+  '60e6kgAAAABJRU5ErkJggg==',
+);
+
+/// [skinsFakePacks] whose packs of [slowRegion] never arrive.
+class SlowRegionPacks extends FakePackService {
+  SlowRegionPacks(this.slowRegion) {
+    put(RegionCode.kr, skinsPack, skinsFixtureData());
+    put(RegionCode.kr, skinsTextPack, skinTextsFixtureData());
+  }
+
+  final RegionCode slowRegion;
+
+  @override
+  Future<T> load<T>(
+    RegionCode region,
+    PackSpec<T> spec, {
+    String shard = '',
+  }) =>
+      region == slowRegion
+          ? Completer<T>().future
+          : super.load(region, spec, shard: shard);
+}
+
 /// Images that are all missing, recording what was asked for.
 class RecordingImages implements ImageCacheService {
+  RecordingImages({this.ready = const {}, this.loading = const {}});
+
+  /// Kinds that are there, as one transparent pixel.
+  final Set<CachedImageKind> ready;
+
+  /// Kinds that never arrive.
+  final Set<CachedImageKind> loading;
+
   final requests = <ImageRequest>[];
 
   List<String> ids(CachedImageKind kind) => [
@@ -54,7 +98,12 @@ class RecordingImages implements ImageCacheService {
   @override
   Future<ResolvedImage> resolve(ImageRequest request) async {
     requests.add(request);
-    return const ResolvedImage.missing();
+    if (loading.contains(request.kind)) {
+      return Completer<ResolvedImage>().future;
+    }
+    return ready.contains(request.kind)
+        ? ResolvedImage.bytes(_pixel)
+        : const ResolvedImage.missing();
   }
 
   @override
@@ -68,7 +117,8 @@ List<Override> skinsOverrides({
 }) =>
     [
       packServiceProvider.overrideWithValue(packs ?? skinsFakePacks()),
-      skinOperatorsProvider.overrideWith((ref) async => skinsTestOperators),
+      skinOperatorsProvider
+          .overrideWithValue(const AsyncData(skinsTestOperators)),
       skinsClockProvider
           .overrideWithValue(() => skinTimeOf(skinsTestNowSeconds)),
       if (images != null) imageCacheServiceProvider.overrideWithValue(images),

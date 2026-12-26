@@ -5,6 +5,8 @@ import 'package:arknight_nexus/domain/packs/skins.dart';
 import 'package:arknight_nexus/features/skins/skins_filter.dart';
 import 'package:arknight_nexus/features/skins/skins_format.dart';
 import 'package:arknight_nexus/features/skins/skins_tool.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -257,6 +259,55 @@ void main() {
     await _openSheet(tester, 'char_2015_dusk@nian#7');
     expect(find.text(formatOutfitSale(_dusk.sales.last)), findsOneWidget);
     expect(find.text(_t('kit.pack.network')), findsOneWidget);
+  });
+
+  group('another region', () {
+    const jp = NexusI18n(RegionCode.jp);
+
+    testWidgets('without its pack shows the failure, not the last outfits',
+        (tester) async {
+      final packs = skinsFakePacks()
+        ..fail(RegionCode.jp, 'skins', PackUnavailableReason.network);
+      await pumpSkins(
+        tester,
+        location: skinsOperatorPath('char_2015_dusk'),
+        packs: packs,
+      );
+      expect(find.text('속세의 연기'), findsOneWidget);
+      selectOtherRegion(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('속세의 연기'), findsNothing);
+      expect(find.text(jp.t('kit.pack.network')), findsOneWidget);
+
+      final before = packs.loads.length;
+      await tester.tap(find.text(jp.t('kit.retry')));
+      await tester.pumpAndSettle();
+      expect(packs.loads.sublist(before), ['jp|skins|']);
+    });
+
+    testWidgets('empties the gallery as well', (tester) async {
+      await pumpSkins(tester);
+      expect(_gallery, findsOneWidget);
+      selectOtherRegion(tester);
+      await tester.pumpAndSettle();
+      expect(_gallery, findsNothing);
+      expect(find.text(jp.t('kit.pack.notPublished')), findsOneWidget);
+    });
+
+    testWidgets('without its texts leaves none of the last ones in the sheet',
+        (tester) async {
+      final packs = skinsFakePacks()
+        ..put(RegionCode.jp, skinsPack, skinsFixtureData())
+        ..fail(RegionCode.jp, 'skins_text', PackUnavailableReason.network);
+      await pumpSkins(tester, packs: packs);
+      await _openSheet(tester, 'char_2015_dusk@nian#7');
+      expect(find.text('시의 사복 중 하나.'), findsOneWidget);
+      selectOtherRegion(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(RdSheetFrame), findsOneWidget);
+      expect(find.text('시의 사복 중 하나.'), findsNothing);
+      expect(find.text(jp.t('kit.pack.network')), findsOneWidget);
+    });
   });
 
   testWidgets('a region without outfits says so', (tester) async {

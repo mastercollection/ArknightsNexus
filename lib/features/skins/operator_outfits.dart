@@ -56,7 +56,7 @@ class OperatorOutfits extends ConsumerWidget {
           ? ToolFailureView(
               i18n: i18n,
               error: async.error!,
-              onRetry: () => ref.invalidate(skinsDataProvider),
+              onRetry: () => retrySkinsData(ref),
             )
           : RdToolLoading(i18n: i18n);
     }
@@ -109,7 +109,7 @@ class OperatorOutfits extends ConsumerWidget {
             i18n: i18n,
             error: texts.error!,
             layout: RdStateLayout.left,
-            onRetry: () => ref.invalidate(skinTextsProvider),
+            onRetry: () => retrySkinTexts(ref),
           ),
           const SizedBox(height: 12),
         ],

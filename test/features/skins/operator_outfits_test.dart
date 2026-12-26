@@ -6,6 +6,8 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_section.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_skins_section.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,6 +172,50 @@ void main() {
         ..fail(RegionCode.kr, 'skins', PackUnavailableReason.notPublished),
     );
     expect(find.text(_t('kit.pack.notPublished')), findsOneWidget);
+  });
+
+  testWidgets('another region whose pack is slow or missing shows no old art',
+      (tester) async {
+    const jp = NexusI18n(RegionCode.jp);
+    await _pump(
+      tester,
+      _operator('char_2015_dusk', '시'),
+      packs: SlowRegionPacks(RegionCode.jp),
+    );
+    expect(find.text('속세의 연기'), findsOneWidget);
+    selectOtherRegion(tester);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('속세의 연기'), findsNothing);
+    expect(find.byType(RdToolLoading), findsOneWidget);
+
+    // Unmounted first: the overrides of a scope cannot change.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(
+      tester,
+      _operator('char_2015_dusk', '시'),
+      packs: skinsFakePacks()
+        ..fail(RegionCode.jp, 'skins', PackUnavailableReason.network),
+    );
+    selectOtherRegion(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('속세의 연기'), findsNothing);
+    expect(find.text(jp.t('kit.pack.network')), findsOneWidget);
+  });
+
+  testWidgets('a sync that cannot load the pack again leaves the outfits',
+      (tester) async {
+    final packs = skinsFakePacks();
+    await _pump(tester, _operator('char_2015_dusk', '시'), packs: packs);
+    packs.fail(RegionCode.kr, 'skins', PackUnavailableReason.network);
+    final before = packs.loads.length;
+    ProviderScope.containerOf(tester.element(find.byType(Scaffold)))
+        .read(dataRevisionProvider.notifier)
+        .state++;
+    await tester.pumpAndSettle();
+    expect(packs.loads.length, greaterThan(before));
+    expect(find.text('속세의 연기'), findsOneWidget);
+    expect(find.text(_t('kit.pack.network')), findsNothing);
   });
 
   testWidgets('without the texts the failure shows once', (tester) async {
