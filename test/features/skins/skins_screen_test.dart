@@ -3,6 +3,7 @@ import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/skins.dart';
 import 'package:arknight_nexus/features/skins/skins_filter.dart';
+import 'package:arknight_nexus/features/skins/skins_format.dart';
 import 'package:arknight_nexus/features/skins/skins_tool.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,11 @@ import 'skins_test_support.dart';
 
 String _t(String key, [Map<String, Object?> params = const {}]) =>
     skinsTestI18n.t(key, params);
+
+/// Dates show in the zone of the machine the test runs on, so what a page
+/// should show is made from the outfit; `skins_format_test.dart` has the
+/// form itself.
+final _dusk = skinsFixtureData().outfit('char_2015_dusk@nian#7')!;
 
 final _gallery = find.byKey(const Key('skins-gallery'));
 
@@ -108,9 +114,11 @@ void main() {
       expect(inSheet('시'), findsOneWidget);
       expect(inSheet('0011 디자인/VI'), findsOneWidget);
       expect(inSheet('구매센터'), findsOneWidget);
-      expect(inSheet('2022-07-29'), findsOneWidget);
-      expect(inSheet('2024-07-18 – 08-08'), findsOneWidget);
-      expect(inSheet('2022-07-29 – 08-19'), findsOneWidget);
+      expect(inSheet(formatSkinDate(_dusk.releasedAt)), findsOneWidget);
+      expect(_dusk.sales, hasLength(3));
+      for (final sale in _dusk.sales) {
+        expect(inSheet(formatOutfitSale(sale)), findsOneWidget);
+      }
       expect(inSheet('시의 사복 중 하나.'), findsOneWidget);
       expect(inSheet(_t('skins.trait.dynamicArt')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -193,7 +201,9 @@ void main() {
       (tester) async {
     await pumpSkins(tester, grouping: SkinsGrouping.newest);
     await _openSheet(tester, 'char_1045_svash2@sale#20');
-    expect(find.text('2026-11-01 (CN)'), findsOneWidget);
+    final released =
+        skinsFixtureData().outfit('char_1045_svash2@sale#20')!.releasedAt;
+    expect(find.text('${formatSkinDate(released)} (CN)'), findsOneWidget);
     expect(find.text('采购中心'), findsOneWidget);
     // The operator is not in the snapshot: no link to a page without one.
     expect(find.text(_t('skins.openOperator')), findsNothing);
@@ -245,7 +255,7 @@ void main() {
     // The gallery does without them.
     expect(packs.loads, isNot(contains('kr|skins_text|')));
     await _openSheet(tester, 'char_2015_dusk@nian#7');
-    expect(find.text('2024-07-18 – 08-08'), findsOneWidget);
+    expect(find.text(formatOutfitSale(_dusk.sales.last)), findsOneWidget);
     expect(find.text(_t('kit.pack.network')), findsOneWidget);
   });
 
