@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../domain/item.dart';
+import '../../domain/packs/item_extras.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/nexus_ui.dart'
     show ItemIcon, NexusMessageType, showNexusMessage;
@@ -27,6 +28,7 @@ import 'item_detail_drops.dart';
 import 'item_detail_sections.dart';
 import 'item_detail_widgets.dart';
 import 'item_format.dart';
+import 'item_refs.dart';
 import 'item_usage.dart';
 import 'items_filter_panel.dart' show itemKindLabel;
 import 'items_providers.dart';
@@ -412,24 +414,23 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           key: const Key('item-contents'),
           title: i18n.t('rd.items.section.contents'),
           codex: codex,
-          itemIds: [for (final entry in contents.items) entry.itemId],
-          amountOf: (index) =>
-              '×${formatWholeNumber(contents.items[index].count)}',
+          refs: [
+            for (final entry in contents.items)
+              ItemRef(
+                entry.itemId,
+                amount: '×${formatWholeNumber(entry.count)}',
+              ),
+          ],
           footer: contents.otherCount == 0
               ? null
-              : i18n.t(
-                  contents.otherCount == 1
-                      ? 'rd.items.otherRewardsOne'
-                      : 'rd.items.otherRewards',
-                  {'count': contents.otherCount},
-                ),
+              : itemOtherRewards(i18n, contents.otherCount),
         ),
       if (choices.isNotEmpty)
         ItemRefsSection(
           key: const Key('item-choices'),
           title: i18n.t('rd.items.section.choices'),
           codex: codex,
-          itemIds: choices,
+          refs: [for (final id in choices) ItemRef(id)],
         ),
       if (furniture != null && furniture.isNotEmpty)
         ItemFurnitureSection(pieces: furniture),
@@ -449,18 +450,23 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           key: const Key('item-versions'),
           title: i18n.t('rd.items.section.versions'),
           codex: codex,
-          itemIds: versions,
-          // They share the name: what tells them apart is where each is from.
-          subtitleOf: (index) {
-            final events =
-                ref.read(itemEventIndexProvider).eventsOf(versions[index]);
-            return events.isEmpty
-                ? codex.byId[versions[index]]?.obtainApproach
-                : events.map((event) => event.name).join(', ');
-          },
+          refs: itemRefs(
+            versions,
+            codex: codex,
+            factsOf: _factsOf(i18n, codex, extras),
+            versionOf: item,
+          ),
         ),
     ];
   }
+
+  ItemFacts _factsOf(NexusI18n i18n, ItemCodex codex, ItemExtras? extras) =>
+      itemFactsOf(
+        i18n: i18n,
+        codex: codex,
+        events: ref.watch(itemEventIndexProvider),
+        extras: extras,
+      );
 
   /// The card is there while the operators are counted, but only for the
   /// items they can need: a furniture set would flash an empty one.
@@ -502,6 +508,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
     final events = ref.watch(itemEventIndexProvider).eventsOf(itemId);
     final sources = codex.stageSourcesOf(item);
     final material = _isDepotItem(item);
+    final factsOf = _factsOf(i18n, codex, extras);
     return [
       if (events.isNotEmpty)
         ItemEventsSection(events: events)
@@ -534,7 +541,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           key: const Key('item-vouchers'),
           title: i18n.t('rd.items.section.vouchers'),
           codex: codex,
-          itemIds: vouchers,
+          refs: itemRefs(vouchers, codex: codex, factsOf: factsOf),
           initial: 4,
         ),
       if (packs.isNotEmpty)
@@ -542,7 +549,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           key: const Key('item-packs'),
           title: i18n.t('rd.items.section.inPacks'),
           codex: codex,
-          itemIds: packs,
+          refs: itemRefs(packs, codex: codex, factsOf: factsOf),
           initial: 4,
         ),
     ];

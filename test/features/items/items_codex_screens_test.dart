@@ -399,6 +399,38 @@ void main() {
       });
     }
 
+    for (final size in [_phone, _pc]) {
+      testWidgets(
+          'opens each Annihilation map by its name at '
+          '${size.width.toInt()}px', (tester) async {
+        await pump(tester, '/items/4003', size: size);
+        expect(find.text('우르수스'), findsOneWidget);
+        expect(find.text('체르노보그'), findsOneWidget);
+        await tap(tester, find.text('북툰드라 얼어붙은 유령 도시'));
+        expect(toolTopLocation(tester), '/stages/camp_r_02');
+      });
+    }
+
+    testWidgets('names a closed Security Service area', (tester) async {
+      await pump(tester, '/items/mod_update_token_1');
+      final all = find.text('전체 보기 (4)');
+      if (all.evaluate().isNotEmpty) {
+        await tap(tester, all);
+      }
+      expect(find.text('종료된 보안 파견 구역 1'), findsOneWidget);
+      expect(find.textContaining('tower_n_'), findsNothing);
+    });
+
+    testWidgets('tells items of one name apart', (tester) async {
+      await pump(tester, '/items/renamingCard');
+      final row = find.descendant(
+        of: find.byKey(const Key('item-versions')),
+        matching: find.textContaining('유효 기간 180일'),
+      );
+      await tap(tester, row);
+      expect(toolTopLocation(tester), '/items/renamingCard_0_018');
+    });
+
     testWidgets('orders the measured stages by sanity per item',
         (tester) async {
       await pump(tester, '/items/30012');

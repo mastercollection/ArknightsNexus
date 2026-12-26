@@ -21,6 +21,7 @@ import '../tools/tool_registry.dart';
 import 'item_codex.dart';
 import 'item_detail_widgets.dart';
 import 'item_format.dart';
+import 'item_refs.dart';
 import 'item_usage.dart';
 import 'items_providers.dart';
 
@@ -273,9 +274,7 @@ class ItemRefsSection extends ConsumerWidget {
   const ItemRefsSection({
     required this.title,
     required this.codex,
-    required this.itemIds,
-    this.amountOf,
-    this.subtitleOf,
+    required this.refs,
     this.footer,
     this.initial = 6,
     super.key,
@@ -283,9 +282,7 @@ class ItemRefsSection extends ConsumerWidget {
 
   final String title;
   final ItemCodex codex;
-  final List<String> itemIds;
-  final String? Function(int index)? amountOf;
-  final String? Function(int index)? subtitleOf;
+  final List<ItemRef> refs;
 
   /// A line under the rows.
   final String? footer;
@@ -298,20 +295,25 @@ class ItemRefsSection extends ConsumerWidget {
     return ItemSectionCard(
       title: title,
       children: [
-        if (itemIds.isNotEmpty)
+        if (refs.isNotEmpty)
           ItemMoreList(
             i18n: i18n,
-            count: itemIds.length,
+            count: refs.length,
             initial: initial,
             minTileWidth: 260,
-            builder: (context, index) => ItemLinkRow.item(
-              i18n: i18n,
-              itemId: itemIds[index],
-              item: codex.byId[itemIds[index]],
-              subtitle: subtitleOf?.call(index),
-              amount: amountOf?.call(index),
-              onOpen: (itemId) => pushItem(context, itemId),
-            ),
+            builder: (context, index) {
+              final ref = refs[index];
+              return ItemLinkRow.item(
+                i18n: i18n,
+                itemId: ref.itemId,
+                item: codex.byId[ref.itemId],
+                subtitle: ref.note,
+                amount: ref.count > 1
+                    ? i18n.t('rd.items.sameItems', {'count': ref.count})
+                    : ref.amount,
+                onOpen: (itemId) => pushItem(context, itemId),
+              );
+            },
           ),
         if (footer != null)
           Text(
