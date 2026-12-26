@@ -31,6 +31,9 @@ class _DpsLoadoutListState extends ConsumerState<DpsLoadoutList> {
   /// An addition reads each operator's data.
   bool _adding = false;
 
+  /// What the last addition left out.
+  List<DpsRefused> _refused = const [];
+
   Future<void> _add() async {
     final i18n = ref.read(i18nProvider);
     final controller = ref.read(dpsControllerProvider);
@@ -45,9 +48,12 @@ class _DpsLoadoutListState extends ConsumerState<DpsLoadoutList> {
     if (picked == null || picked.isEmpty || !mounted) {
       return;
     }
-    setState(() => _adding = true);
+    setState(() {
+      _adding = true;
+      _refused = const [];
+    });
     try {
-      await controller.addOperators(picked);
+      _refused = await controller.addOperators(picked);
     } finally {
       if (mounted) {
         setState(() => _adding = false);
@@ -96,6 +102,10 @@ class _DpsLoadoutListState extends ConsumerState<DpsLoadoutList> {
             style: RdText.muted,
           ),
         ],
+        if (_refused.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          DpsRefusedNotice(i18n: i18n, refused: _refused),
+        ],
         const SizedBox(height: 12),
         if (entries.isEmpty)
           RdStatePanel(
@@ -134,6 +144,41 @@ class _DpsLoadoutListState extends ConsumerState<DpsLoadoutList> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Which operators were not added, a line for each reason.
+class DpsRefusedNotice extends StatelessWidget {
+  const DpsRefusedNotice({
+    required this.i18n,
+    required this.refused,
+    super.key,
+  });
+
+  final NexusI18n i18n;
+  final List<DpsRefused> refused;
+
+  @override
+  Widget build(BuildContext context) {
+    final names = <DpsRefusal, List<String>>{};
+    for (final (:name, :reason) in refused) {
+      (names[reason] ??= []).add(name);
+    }
+    return RdNotice(
+      tone: RdNoticeTone.warn,
+      text: [
+        for (final MapEntry(:key, :value) in names.entries)
+          i18n.t(
+            switch (key) {
+              DpsRefusal.noDamage => 'dps.list.refused',
+              DpsRefusal.missing => 'dps.list.missing',
+              DpsRefusal.unread => 'dps.list.unread',
+              DpsRefusal.noRoom => 'dps.list.noRoom',
+            },
+            {'names': value.join(', '), 'max': DpsPageState.maxLoadouts},
+          ),
+      ].join('\n'),
     );
   }
 }
@@ -195,7 +240,11 @@ class DpsLoadoutCard extends ConsumerWidget {
               Text(
                 detail == null
                     ? i18n.t(
-                        entry.isLoading ? 'kit.loading' : 'dps.loadout.missing',
+                        switch (entry) {
+                          DpsEntry(isLoading: true) => 'kit.loading',
+                          DpsEntry(isUnread: true) => 'dps.loadout.unread',
+                          _ => 'dps.loadout.missing',
+                        },
                       )
                     : _summary(i18n, detail),
                 maxLines: detail == null ? 3 : 1,
@@ -206,6 +255,16 @@ class DpsLoadoutCard extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: 4),
+        if (entry.isUnread)
+          RdIconButton(
+            key: Key('dps-retry-${loadout.id}'),
+            icon: Icons.refresh,
+            tooltip: i18n.t('kit.retry'),
+            filled: false,
+            size: 40,
+            onPressed: () =>
+                ref.invalidate(dpsOperatorProvider(loadout.operatorId)),
+          ),
         if (detail == null)
           RdIconButton(
             key: Key('dps-remove-${loadout.id}'),

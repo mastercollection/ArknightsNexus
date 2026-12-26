@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
@@ -37,6 +38,18 @@ const _ansel = 'char_212_ansel';
 class _Operators extends HomeFakeOperatorService {
   _Operators() : super(details: dpsOperators.values.toList());
 
+  /// Whether reading an operator fails.
+  bool broken = false;
+
+  @override
+  Future<OperatorDetail?> getOperatorDetail(
+    RegionCode region,
+    String operatorId,
+  ) async =>
+      broken
+          ? throw StateError('read')
+          : await super.getOperatorDetail(region, operatorId);
+
   @override
   Future<List<OperatorSummary>> listOperators(OperatorQuery query) async => [
         for (final detail in details)
@@ -59,6 +72,7 @@ Future<void> _pump(
   Size size, {
   String? location,
   UserData userData = const UserData(),
+  _Operators? operators,
   List<Override> overrides = const [],
 }) {
   _repository = HomeMemoryUserDataRepository(userData);
@@ -69,7 +83,7 @@ Future<void> _pump(
     size: size,
     location: location,
     overrides: [
-      operatorServiceProvider.overrideWithValue(_Operators()),
+      operatorServiceProvider.overrideWithValue(operators ?? _Operators()),
       regionSnapshotProvider.overrideWith((ref) async => enemies.snapshot()),
       userDataRepositoryProvider.overrideWithValue(_repository),
       userDataServiceProvider.overrideWithValue(UserDataService(_repository)),
@@ -413,7 +427,7 @@ void main() {
         expect(_controller(tester).freeSlots, 0);
         expect(
           await _controller(tester).addOperators([_kroos]),
-          isEmpty,
+          [(name: '크루스', reason: DpsRefusal.noRoom)],
         );
         expect(_controller(tester).loadouts, hasLength(24));
         await _openTab(tester, 'results');
@@ -510,6 +524,78 @@ void main() {
       await _pump(tester, _phone, location: dpsOperatorPath(_ansel));
       expect(_controller(tester).loadouts, isEmpty);
       expect(find.textContaining('안셀: 공격으로'), findsOneWidget);
+    });
+
+    testWidgets('says when the list is full', (tester) async {
+      await _pump(
+        tester,
+        _phone,
+        userData: _saved(List.filled(24, _exusiai)),
+        location: dpsOperatorPath(_kroos),
+      );
+      expect(_controller(tester).loadouts, hasLength(24));
+      expect(_controller(tester).open, isNull);
+      expect(
+        find.textContaining('크루스: 목록이 24명으로 가득 차').hitTestable(),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says when this server does not have it', (tester) async {
+      await _pump(tester, _phone, location: dpsOperatorPath('char_999_none'));
+      expect(_controller(tester).loadouts, isEmpty);
+      expect(
+        find.textContaining('char_999_none: 현재 서버의 데이터에 없는'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('an operator that cannot be read', () {
+    testWidgets('can be read again from its card', (tester) async {
+      final operators = _Operators()..broken = true;
+      await _pump(
+        tester,
+        _phone,
+        userData: _saved([_exusiai]),
+        operators: operators,
+      );
+      expect(find.text('오퍼레이터 데이터를 읽지 못했습니다.'), findsOneWidget);
+      expect(find.textContaining('데이터에 없는'), findsNothing);
+      expect(_key('remove-1'), findsOneWidget);
+
+      operators.broken = false;
+      await _tap(tester, _key('retry-1'));
+      expect(find.text('오퍼레이터 데이터를 읽지 못했습니다.'), findsNothing);
+      expect(find.text('엑시아'), findsOneWidget);
+      await _openTab(tester, 'results');
+      expect(_row(1), findsOneWidget);
+    });
+
+    testWidgets('is not added by its link', (tester) async {
+      await _pump(
+        tester,
+        _phone,
+        operators: _Operators()..broken = true,
+        location: dpsOperatorPath(_kroos),
+      );
+      expect(_controller(tester).loadouts, isEmpty);
+      expect(find.textContaining('$_kroos: 데이터를 읽지 못해'), findsOneWidget);
+    });
+
+    testWidgets('is named after an addition from the list', (tester) async {
+      final operators = _Operators();
+      await _pump(tester, _phone, operators: operators);
+      await _tap(tester, _key('add'));
+      await tester.tap(
+        find.byKey(const ValueKey('operator-picker-$_exusiai')),
+      );
+      await tester.pumpAndSettle();
+      operators.broken = true;
+      await tester.tap(find.byKey(const ValueKey('operator-picker-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('데이터를 읽지 못해'), findsOneWidget);
+      expect(find.textContaining('공격으로 피해를'), findsNothing);
     });
   });
 

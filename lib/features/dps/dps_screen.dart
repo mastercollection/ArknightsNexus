@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/providers.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/dps/dps_engine.dart';
 import '../../ui/redesign/rd_widgets.dart';
@@ -36,8 +35,8 @@ class _DpsScreenState extends ConsumerState<DpsScreen> {
   /// The operator whose link this page already followed.
   String? _linked;
 
-  /// The name of a linked operator without numbers.
-  String? _refused;
+  /// The linked operator when it was not added.
+  List<DpsRefused> _refused = const [];
 
   /// Which half a narrow window shows.
   bool _showResults = false;
@@ -65,18 +64,8 @@ class _DpsScreenState extends ConsumerState<DpsScreen> {
       return;
     }
     final refused = await controller.addOperators([operatorId], openLast: true);
-    if (!mounted) {
-      return;
-    }
-    if (refused.isEmpty) {
-      setState(() => _refused = null);
-      return;
-    }
-    final detail = await ref
-        .read(operatorServiceProvider)
-        .getOperatorDetail(ref.read(regionProvider), operatorId);
     if (mounted) {
-      setState(() => _refused = detail?.name ?? operatorId);
+      setState(() => _refused = refused);
     }
   }
 
@@ -89,13 +78,9 @@ class _DpsScreenState extends ConsumerState<DpsScreen> {
     }
     final expanded = context.rdLayout == RdLayout.expanded;
 
-    final refused = _refused;
     final setup = [
-      if (refused != null) ...[
-        RdNotice(
-          text: i18n.t('dps.list.refused', {'names': refused}),
-          tone: RdNoticeTone.warn,
-        ),
+      if (_refused.isNotEmpty) ...[
+        DpsRefusedNotice(i18n: i18n, refused: _refused),
         const SizedBox(height: 12),
       ],
       const DpsEnemyPanel(),

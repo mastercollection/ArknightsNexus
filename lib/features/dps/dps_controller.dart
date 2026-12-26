@@ -34,6 +34,24 @@ final dpsPlansProvider =
 /// Where the numbers of a loadout come from.
 enum DpsPreset { account, plan, full }
 
+/// Why an operator was not added to the list.
+enum DpsRefusal {
+  /// The calculator has no numbers for it.
+  noDamage,
+
+  /// The region does not have it.
+  missing,
+
+  /// Its data could not be read.
+  unread,
+
+  /// The list has as many loadouts as it takes.
+  noRoom,
+}
+
+/// An operator that was not added; the name is its id when nothing gave one.
+typedef DpsRefused = ({String name, DpsRefusal reason});
+
 /// The enemy and the loadouts of the page, saved in `toolState['dps']`, and
 /// how the results are shown, which is not.
 ///
@@ -118,35 +136,45 @@ class DpsController extends ChangeNotifier {
   /// full. The first operator of an empty list gets a line for each skill,
   /// any other one for its last skill.
   ///
-  /// Returns the ids of those the calculator has no numbers for.
-  Future<List<String>> addOperators(
+  /// Returns those that were not added, with the reason.
+  Future<List<DpsRefused>> addOperators(
     List<String> operatorIds, {
     bool openLast = false,
   }) async {
     final region = _ref.read(regionProvider);
     final service = _ref.read(operatorServiceProvider);
-    final account = await _read(_ref.read(accountProfileProvider.future));
-    final plans = await _read(
+    final (account, _) = await _read(_ref.read(accountProfileProvider.future));
+    final (plans, _) = await _read(
       _ref.read(userDataServiceProvider).getUserPlan().then(
             (plan) => {
               for (final entry in plan.operators) entry.operatorId: entry,
             },
           ),
     );
-    final refused = <String>[];
+    final refused = <DpsRefused>[];
     for (final operatorId in operatorIds) {
-      final detail = await _read(
+      final (detail, failed) = await _read(
         service.getOperatorDetail(region, operatorId),
       );
       if (_disposed) {
         return refused;
       }
-      if (detail == null || !dpsSupports(detail)) {
-        refused.add(operatorId);
+      if (detail == null) {
+        refused.add(
+          (
+            name: operatorId,
+            reason: failed ? DpsRefusal.unread : DpsRefusal.missing,
+          ),
+        );
+        continue;
+      }
+      if (!dpsSupports(detail)) {
+        refused.add((name: detail.name, reason: DpsRefusal.noDamage));
         continue;
       }
       if (freeSlots <= 0) {
-        break;
+        refused.add((name: detail.name, reason: DpsRefusal.noRoom));
+        continue;
       }
       final owned = dpsOwned(account, operatorId);
       final plan = plans?[operatorId];
@@ -178,16 +206,17 @@ class DpsController extends ChangeNotifier {
     return refused;
   }
 
-  Future<T?> _read<T>(Future<T> value) async {
+  /// What [value] gives and whether reading it failed.
+  Future<(T?, bool)> _read<T>(Future<T> value) async {
     try {
-      return await value;
+      return (await value, false);
     } catch (error, stackTrace) {
       if (!_disposed) {
         _ref
             .read(appLoggerProvider)
             .warning('dps: adding an operator failed', error, stackTrace);
       }
-      return null;
+      return (null, true);
     }
   }
 
@@ -356,6 +385,7 @@ class DpsEntry {
     required this.loadout,
     required this.detail,
     required this.isLoading,
+    required this.isUnread,
     required this.copy,
     required this.rows,
   });
@@ -363,9 +393,13 @@ class DpsEntry {
   /// Within what the operator allows in this region.
   final DpsLoadout loadout;
 
-  /// Null while it loads and when the region does not have the operator.
+  /// Null while it loads, when it could not be read and when the region does
+  /// not have the operator.
   final OperatorDetail? detail;
   final bool isLoading;
+
+  /// Whether reading the operator failed.
+  final bool isUnread;
 
   /// 1, 2, ... when the operator is in the list several times, else 0.
   final int copy;
@@ -439,6 +473,7 @@ DpsEntry _entry(
       loadout: saved,
       detail: null,
       isLoading: value.isLoading,
+      isUnread: value.hasError && !value.isLoading,
       copy: copy,
       rows: const [],
     );
@@ -449,6 +484,7 @@ DpsEntry _entry(
     loadout: loadout,
     detail: detail,
     isLoading: false,
+    isUnread: false,
     copy: copy,
     rows: [
       for (final skill in open.isEmpty ? const [null] : open)
