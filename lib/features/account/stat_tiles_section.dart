@@ -8,6 +8,8 @@ import '../../app/providers.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import '../operators/operators_list_controller.dart';
 import '../shared/tool_state_persister.dart';
 import 'account_providers.dart';
@@ -118,6 +120,14 @@ class _StatTilesSectionState extends ConsumerState<StatTilesSection> {
     ]);
   }
 
+  /// Text of the badge of [tile]; null for conditions the region has.
+  String? _unreleased(StatTileMatcher matcher, StatTile tile) {
+    final source = matcher.unreleasedSourceOf(tile);
+    return source == null
+        ? null
+        : unreleasedLabel(ref.read(i18nProvider), source);
+  }
+
   void _open(StatTileMatcher matcher, StatTile tile, String title) {
     if (matcher.opensList(tile)) {
       context.push(OperatorsListLink.of(filters: tile.filters).location);
@@ -129,6 +139,7 @@ class _StatTilesSectionState extends ConsumerState<StatTilesSection> {
         i18n: ref.read(i18nProvider),
         title: title,
         operators: matcher.matches(tile),
+        unreleased: _unreleased(matcher, tile),
       ),
     );
   }
@@ -142,7 +153,7 @@ class _StatTilesSectionState extends ConsumerState<StatTilesSection> {
     if (matcher == null || tiles == null) {
       return const SizedBox.shrink();
     }
-    final labels = StatTileLabels(i18n, matcher.options.branchNames);
+    final labels = StatTileLabels(i18n, matcher.all.branchNames);
     final full = tiles.length >= maxStatTiles;
     return Padding(
       padding: EdgeInsets.only(bottom: compact ? 12 : 16),
@@ -192,6 +203,7 @@ class _StatTilesSectionState extends ConsumerState<StatTilesSection> {
                     key: ValueKey('stat-tile-$index'),
                     count: matcher.matches(tile).length,
                     label: labels.of(tile),
+                    unreleased: _unreleased(matcher, tile),
                     editLabel: i18n.t('account.tiles.edit'),
                     onTap: () => _open(matcher, tile, labels.of(tile)),
                     onEdit: () => unawaited(_edit(matcher, tile)),
@@ -239,6 +251,7 @@ class _Tile extends StatelessWidget {
   const _Tile({
     required this.count,
     required this.label,
+    required this.unreleased,
     required this.editLabel,
     required this.onTap,
     required this.onEdit,
@@ -247,6 +260,10 @@ class _Tile extends StatelessWidget {
 
   final int count;
   final String label;
+
+  /// Text of the badge when a condition is one only unreleased operators
+  /// meet.
+  final String? unreleased;
   final String editLabel;
   final VoidCallback onTap;
   final VoidCallback onEdit;
@@ -262,7 +279,10 @@ class _Tile extends StatelessWidget {
           Positioned.fill(
             child: Semantics(
               button: true,
-              label: '$label: $count',
+              label: [
+                '$label: $count',
+                if (unreleased case final unreleased?) unreleased,
+              ].join(', '),
               child: InkWell(onTap: onTap),
             ),
           ),
@@ -301,6 +321,14 @@ class _Tile extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (unreleased case final unreleased?) ...[
+                  const SizedBox(height: 6),
+                  IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: UnreleasedBadge(label: unreleased, small: true),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

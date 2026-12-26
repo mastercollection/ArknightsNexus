@@ -162,16 +162,48 @@ Map<String, Object?> statTilesToJson(List<StatTile> tiles) => {
       'tiles': [for (final tile in tiles) tile.toJson()],
     };
 
-/// Finds the operators of a tile. [options] and [operators] are what the
-/// operator list works on, so that a tile and the list it opens agree.
+/// Finds the operators of a tile. [options], made of `operators` and
+/// `includeUnreleased` (the preference), are what the operator list works on,
+/// so that a tile and the list it opens agree.
 class StatTileMatcher {
-  StatTileMatcher({
-    required this.roster,
+  factory StatTileMatcher({
+    required Roster roster,
     required List<OperatorSummary> operators,
-  }) : options = OperatorFilterOptions.from(operators);
+    bool includeUnreleased = true,
+  }) {
+    final all = OperatorFilterOptions.from(operators);
+    return StatTileMatcher._(
+      roster: roster,
+      options: includeUnreleased
+          ? all
+          : OperatorFilterOptions.from(operators, includeUnreleased: false),
+      all: all,
+    );
+  }
+
+  const StatTileMatcher._({
+    required this.roster,
+    required this.options,
+    required this.all,
+  });
 
   final Roster roster;
   final OperatorFilterOptions options;
+
+  /// The options of every operator, also while the preference hides the
+  /// unreleased ones: a stored tile can still name what only those have.
+  final OperatorFilterOptions all;
+
+  /// The source region(s), upper case, of the values in [tile] that only
+  /// unreleased operators have; null without such a value.
+  String? unreleasedSourceOf(StatTile tile) {
+    final sources = {
+      for (final dimension in statTileDimensions)
+        for (final value in tile.filters.of(dimension))
+          ...?all.unreleasedSourceOf(dimension, value)?.split(' · '),
+    };
+    return sources.isEmpty ? null : sources.join(' · ');
+  }
 
   /// Whether [tile] opens the operator list: the list cannot filter by
   /// training, and it drops a value no operator of the region has.
@@ -218,7 +250,7 @@ class StatTileMatcher {
     if (!filters.matchesClass(
       detail.profession,
       branch,
-      options.branchesByProfession,
+      all.branchesByProfession,
     )) {
       return false;
     }

@@ -4,6 +4,7 @@ import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/account/profile_card.dart';
 import 'package:arknight_nexus/features/account/roster_share.dart';
 import 'package:arknight_nexus/features/recruit/recruit_tool.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/shared/operator_obtain.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
@@ -424,6 +425,59 @@ void main() {
       expect(find.byKey(const Key('stat-tile-save')), findsNothing);
     });
 
+    group('with a branch only an unreleased operator has', () {
+      Future<MemoryRegionCacheRepository> cache() => accountCache(
+            data: accountSnapshot(operators: accountOperatorsAhead),
+          );
+      const stored = {
+        'tiles': [
+          {
+            'branch': ['dispatcher'],
+          },
+        ],
+      };
+      const tile = ValueKey('stat-tile-0');
+
+      testWidgets('the editor does not offer it', (tester) async {
+        await _open(tester, cache: await cache());
+        await _tap(tester, find.byKey(const Key('stat-tile-add')));
+        await _tap(tester, find.text('스페셜리스트').last);
+        expect(find.text('후크마스터'), findsOneWidget);
+        expect(find.text('调度者'), findsNothing);
+      });
+
+      for (final MapEntry(key: name, value: size) in _allSizes.entries) {
+        testWidgets('a stored tile has the badge on a $name', (tester) async {
+          await _open(tester, size: size, cache: await cache(), state: stored);
+          expect(_in(tile, find.text('调度者')), findsOneWidget);
+          expect(_in(tile, find.text('미실장 · CN')), findsOneWidget);
+          expect(_in(tile, find.text('0')), findsOneWidget);
+
+          // The editor shows it under the badge, to be taken off.
+          await _tap(tester, _in(tile, find.byIcon(Icons.tune)));
+          expect(find.text('미실장 · CN'), findsNWidgets(2));
+          await _tap(tester, find.text('调度者').last);
+          expect(find.text('조건을 하나 이상 골라 주세요.'), findsOneWidget);
+          expect(find.text('미실장 · CN'), findsOneWidget);
+          expectNoErrors(tester);
+        });
+      }
+
+      testWidgets('a stored tile opens no list that drops it', (tester) async {
+        await _open(
+          tester,
+          cache: await cache(),
+          state: stored,
+          overrides: [includeUnreleasedProvider.overrideWithValue(false)],
+        );
+        expect(_in(tile, find.text('调度者')), findsOneWidget);
+        await _tapTile(tester, 0);
+        expect(toolTopLocation(tester), '/account');
+        expect(find.text('해당하는 오퍼가 없습니다.'), findsOneWidget);
+        expect(find.text('미실장 · CN'), findsNWidgets(2));
+      });
+    });
+
     testWidgets('are read again after an import', (tester) async {
       final userData = await _open(tester);
       userData.data = userData.data.copyWith(
@@ -480,10 +534,12 @@ void main() {
 
   group('depot', () {
     testWidgets('lists the items by class and opens one', (tester) async {
-      final userData = await _open(tester);
+      final userData = await _open(
+        tester,
+        itemCounts: const {...accountItemCounts, '4002': 42},
+      );
       const rocks = ValueKey('account-item-30012');
       expect(_in(rocks, find.text('345')), findsOneWidget);
-      // Prime comes from the profile, orundum from the depot.
       expect(
         _in(const ValueKey('account-item-4002'), find.text('42')),
         findsOneWidget,

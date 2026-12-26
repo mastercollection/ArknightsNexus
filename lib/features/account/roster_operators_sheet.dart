@@ -3,16 +3,19 @@ import 'package:go_router/go_router.dart';
 
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart' show UnreleasedBadge;
 import 'account_widgets.dart';
 import 'roster.dart';
 
 /// The operators behind a number of the account page, with their training. A
-/// tap opens the operator over the page below.
+/// tap opens the operator over the page below. [unreleased] is the text of the
+/// badge when [title] names something only unreleased operators have.
 Future<void> showRosterOperatorsSheet(
   BuildContext context, {
   required NexusI18n i18n,
   required String title,
   required List<RosterOperator> operators,
+  String? unreleased,
 }) async {
   final sorted = sortedByTraining(operators);
   final picked = await showRdSheet<String>(
@@ -25,6 +28,13 @@ Future<void> showRosterOperatorsSheet(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (unreleased != null) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: UnreleasedBadge(label: unreleased),
+            ),
+            const SizedBox(height: 10),
+          ],
           Text(
             i18n.t('account.tiles.count', {'count': sorted.length}),
             style: RdText.secondary,

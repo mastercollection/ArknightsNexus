@@ -148,6 +148,66 @@ void main() {
     );
   });
 
+  group('a branch only an unreleased operator has', () {
+    final dispatcher = _filters({
+      OperatorFilterDimension.subProfession: {'dispatcher'},
+    });
+
+    Future<StatTileMatcher> matcherOf({required bool includeUnreleased}) async {
+      final data = accountSnapshot(operators: accountOperatorsAhead);
+      return StatTileMatcher(
+        roster: Roster.of(
+          accountOperatorsAhead,
+          accountProfile.operators,
+          includeUnreleased: includeUnreleased,
+        ),
+        operators: await CachedOperatorService(await accountCache(data: data))
+            .listOperators(const OperatorQuery(region: RegionCode.kr)),
+        includeUnreleased: includeUnreleased,
+      );
+    }
+
+    test('opens the list while the preference shows them', () async {
+      final shown = await matcherOf(includeUnreleased: true);
+      expect(shown.matches(dispatcher), isEmpty);
+      expect(shown.opensList(dispatcher), isTrue);
+      expect(shown.unreleasedSourceOf(dispatcher), 'CN');
+    });
+
+    test('does not open the list, which drops it, while they are hidden',
+        () async {
+      final hidden = await matcherOf(includeUnreleased: false);
+      expect(hidden.matches(dispatcher), isEmpty);
+      expect(hidden.opensList(dispatcher), isFalse);
+      // The stored tile keeps its name and its badge.
+      expect(hidden.all.branchNames['dispatcher'], '调度者');
+      expect(hidden.unreleasedSourceOf(dispatcher), 'CN');
+      // It still narrows its own class: not the specialist of the region.
+      final counted = hidden.matches(
+        _filters({
+          OperatorFilterDimension.profession: {'Specialist', 'Sniper'},
+          OperatorFilterDimension.subProfession: {'dispatcher'},
+        }),
+      );
+      expect(
+        [for (final operator in counted) operator.detail.codename],
+        ['angel'],
+      );
+    });
+
+    test('is the only kind of value with a source', () {
+      expect(
+        matcher.unreleasedSourceOf(
+          _filters({
+            OperatorFilterDimension.rarity: {'6'},
+            OperatorFilterDimension.subProfession: {'lord', 'gone'},
+          }),
+        ),
+        isNull,
+      );
+    });
+  });
+
   test('is stored and read back', () {
     final tiles = [
       _filters(

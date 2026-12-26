@@ -38,11 +38,16 @@ final _operatorListProvider =
 /// Null without an account or without data of the region.
 final statTileMatcherProvider =
     FutureProvider.autoDispose<StatTileMatcher?>((ref) async {
+  final includeUnreleased = ref.watch(includeUnreleasedProvider);
   final roster = await ref.watch(accountRosterProvider.future);
   final operators = await ref.watch(_operatorListProvider.future);
   return roster == null
       ? null
-      : StatTileMatcher(roster: roster, operators: operators);
+      : StatTileMatcher(
+          roster: roster,
+          operators: operators,
+          includeUnreleased: includeUnreleased,
+        );
 });
 
 /// The stored item amounts: the account's depot and what was typed in since.

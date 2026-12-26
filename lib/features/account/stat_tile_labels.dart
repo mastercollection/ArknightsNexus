@@ -9,14 +9,16 @@ class StatTileLabels {
 
   final NexusI18n i18n;
 
-  /// `OperatorFilterOptions.branchNames`.
+  /// `OperatorFilterOptions.branchNames` of `StatTileMatcher.all`.
   final Map<String, String> branchNames;
 
   String value(OperatorFilterDimension dimension, String value) {
     String named(String group, {String? otherwise}) {
-      final key = 'rd.operators.list2.$group.${value.toLowerCase()}';
-      if (i18n.has(key)) {
-        return i18n.t(key);
+      for (final name in {value, value.toLowerCase()}) {
+        final key = 'rd.operators.list2.$group.$name';
+        if (i18n.has(key)) {
+          return i18n.t(key);
+        }
       }
       return otherwise == null ? value : i18n.t(otherwise, {'value': value});
     }

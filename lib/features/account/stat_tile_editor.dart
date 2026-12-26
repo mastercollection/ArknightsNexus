@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import '../operators/operators_list_controller.dart';
 import 'stat_tile.dart';
 import 'stat_tile_labels.dart';
@@ -67,13 +69,16 @@ class _StatTileEditorState extends State<_StatTileEditor> {
 
   OperatorFilterOptions get _options => widget.matcher.options;
 
+  /// Knows the values of a stored tile that [_options] may leave out.
+  OperatorFilterOptions get _all => widget.matcher.all;
+
   void _setFilter(OperatorFilterDimension dimension, Set<String> values) {
     var filters = _tile.filters.withSelection(dimension, values);
     if (dimension == OperatorFilterDimension.profession) {
       // As in the operator list: a class takes its branches with it.
       filters = filters.withSelection(OperatorFilterDimension.subProfession, {
         for (final branch in filters.of(OperatorFilterDimension.subProfession))
-          if (values.contains(_options.professionOf(branch))) branch,
+          if (values.contains(_all.professionOf(branch))) branch,
       });
     }
     setState(() => _tile = _tile.copyWith(filters: filters));
@@ -90,27 +95,54 @@ class _StatTileEditorState extends State<_StatTileEditor> {
     );
   }
 
+  /// A value only unreleased operators have is not offered: a tile of list
+  /// conditions never counts them. One the tile has already is shown last,
+  /// with the badge, because its name is the source region's text.
   Widget _list(
     OperatorFilterDimension dimension,
     StatTileLabels labels, {
     bool Function(String value)? where,
   }) {
     final picked = _tile.filters.of(dimension);
+    final offered = _options.values[dimension] ?? const <String>[];
+    bool isAhead(String value) =>
+        _all.unreleasedSourceOf(dimension, value) != null;
     final values = [
-      for (final value in _options.values[dimension] ?? const <String>[])
-        if (where == null || where(value) || picked.contains(value)) value,
+      for (final value in offered)
+        if (!isAhead(value) &&
+            (where == null || where(value) || picked.contains(value)))
+          value,
       // Saved in a region that has values this one does not.
       for (final value in picked)
-        if (!(_options.values[dimension]?.contains(value) ?? false)) value,
+        if (!isAhead(value) && !offered.contains(value)) value,
     ];
-    if (values.isEmpty) {
+    final ahead = [
+      for (final value in picked)
+        if (isAhead(value)) value,
+    ];
+    if (values.isEmpty && ahead.isEmpty) {
       return const SizedBox.shrink();
     }
-    return _facet<String>(
-      dimension.title(_i18n),
-      {for (final value in values) value: labels.value(dimension, value)},
-      picked,
-      (values) => _setFilter(dimension, values),
+    Map<String, String> named(List<String> values) =>
+        {for (final value in values) value: labels.value(dimension, value)};
+    void onChanged(Set<String> values) => _setFilter(dimension, values);
+    final own =
+        _facet(dimension.title(_i18n), named(values), picked, onChanged);
+    if (ahead.isEmpty) {
+      return own;
+    }
+    final sources = {
+      for (final value in ahead)
+        ..._all.unreleasedSourceOf(dimension, value)!.split(' · '),
+    }.join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        own,
+        UnreleasedBadge(label: unreleasedLabel(_i18n, sources)),
+        const SizedBox(height: 8),
+        _facet('', named(ahead), picked, onChanged),
+      ],
     );
   }
 
@@ -143,7 +175,7 @@ class _StatTileEditorState extends State<_StatTileEditor> {
   Widget build(BuildContext context) {
     final i18n = _i18n;
     final sheet = RdSheetFrame.isSheet(context);
-    final labels = StatTileLabels(i18n, _options.branchNames);
+    final labels = StatTileLabels(i18n, _all.branchNames);
     final owned = _tile.filters.owned;
     final professions = _tile.filters.of(OperatorFilterDimension.profession);
     Map<int, String> range(int from, int to, String Function(int) label) => {
