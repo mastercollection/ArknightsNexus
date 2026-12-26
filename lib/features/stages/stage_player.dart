@@ -1,12 +1,17 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import 'stage_enemy_portraits.dart';
 import 'stage_enemy_view.dart';
 import 'stage_format.dart';
 import 'stage_legend.dart';
@@ -16,7 +21,7 @@ import 'stage_playback.dart';
 /// The map card of a stage: route filter, the map with the enemies' paths
 /// and positions, the playback controls over the spawn schedule, and the
 /// map's special tiles and devices.
-class StagePlayer extends StatefulWidget {
+class StagePlayer extends ConsumerStatefulWidget {
   const StagePlayer({
     required this.detail,
     required this.code,
@@ -55,16 +60,25 @@ class StagePlayer extends StatefulWidget {
   final Key? mapKey;
 
   @override
-  State<StagePlayer> createState() => _StagePlayerState();
+  ConsumerState<StagePlayer> createState() => _StagePlayerState();
 }
 
-class _StagePlayerState extends State<StagePlayer>
+class _StagePlayerState extends ConsumerState<StagePlayer>
     with SingleTickerProviderStateMixin {
   static const _speeds = [1.0, 2.0, 4.0];
 
   late StagePlayback _playback;
   late List<int> _laneOrder;
   late final Ticker _ticker;
+
+  /// The enemies' pictures, decoded: the map is painted synchronously.
+  late final _portraits = StageEnemyPortraits(
+    onChanged: () {
+      if (mounted) {
+        setState(() {});
+      }
+    },
+  );
   Duration _lastTick = Duration.zero;
 
   double _time = 0;
@@ -108,6 +122,7 @@ class _StagePlayerState extends State<StagePlayer>
 
   @override
   void dispose() {
+    _portraits.dispose();
     _ticker.dispose();
     super.dispose();
   }
@@ -115,6 +130,12 @@ class _StagePlayerState extends State<StagePlayer>
   void _setDetail() {
     _playback = StagePlayback(widget.detail);
     _laneOrder = laneOrder(widget.detail.lanes);
+    unawaited(
+      _portraits.load(
+        ref.read(imageCacheServiceProvider),
+        {for (final enemy in widget.detail.enemies) enemy.enemyId},
+      ),
+    );
   }
 
   void _onTick(Duration elapsed) {
@@ -322,6 +343,7 @@ class _StagePlayerState extends State<StagePlayer>
                         laneNumbers: numbers,
                         focus: _focus,
                         overlays: overlays,
+                        portraits: _portraits.images,
                       ),
                     ),
                   ),
@@ -762,6 +784,7 @@ class StageMapPainter extends CustomPainter {
     required this.laneNumbers,
     this.focus,
     this.overlays = const [],
+    this.portraits = const {},
   });
 
   static const ground = Color(0xFF2A303B);
@@ -782,6 +805,10 @@ class StageMapPainter extends CustomPainter {
 
   /// Painted after the tiles and paths, before the enemies.
   final List<StageMapOverlay> overlays;
+
+  /// The enemies' pictures by enemy id; an enemy without one is a ring with
+  /// its archive number.
+  final Map<String, ui.Image> portraits;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -928,6 +955,20 @@ class StageMapPainter extends CustomPainter {
         );
       }
       canvas.drawCircle(point, radius, Paint()..color = RdColors.surface2);
+      final portrait = portraits[enemy.spawn.enemyId];
+      if (portrait != null) {
+        final bounds = Rect.fromCircle(center: point, radius: radius - 1);
+        canvas.save();
+        canvas.clipPath(Path()..addOval(bounds));
+        paintImage(
+          canvas: canvas,
+          rect: bounds,
+          image: portrait,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+        );
+        canvas.restore();
+      }
       canvas.drawCircle(
         point,
         radius - 1,
@@ -937,7 +978,7 @@ class StageMapPainter extends CustomPainter {
           ..strokeWidth = focused ? 3 : 2,
       );
       final label = enemy.enemy?.enemyIndex ?? '';
-      if (label.isNotEmpty && radius >= 10) {
+      if (portrait == null && label.isNotEmpty && radius >= 10) {
         _label(canvas, label, point, radius * 0.62, RdColors.text);
       }
     }
@@ -975,6 +1016,7 @@ class StageMapPainter extends CustomPainter {
       oldDelegate.lane != lane ||
       oldDelegate.laneNumbers != laneNumbers ||
       oldDelegate.focus != focus ||
+      !identical(oldDelegate.portraits, portraits) ||
       _overlaysChanged(oldDelegate.overlays);
 
   bool _overlaysChanged(List<StageMapOverlay> previous) {
