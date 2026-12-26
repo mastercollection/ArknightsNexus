@@ -103,6 +103,9 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.help.limits': '반영하지 않는 것',
     'gacha.help.limits.selection':
         '일정 횟수 뒤 픽업을 확정하는 "셀렉션" 규칙은 이름만 있고 수치가 없어 반영하지 않습니다.',
+    'gacha.help.limits.celebration':
+        '셀러브레이션 헤드헌팅은 정해진 6★ 명단에서 같은 확률로 뽑습니다. 명단에 딸린 획득 횟수(1명)는 규칙 '
+            '설명이 데이터에 없어 반영하지 않습니다.',
     'gacha.help.limits.past':
         '한정 배너에 함께 나오는 지난 한정 오퍼레이터는 넣지 않았습니다. 지난 배너도 지금의 오퍼레이터 목록으로 '
             '계산합니다.',
@@ -204,6 +207,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
         '次之后的提升幅度，以及标准、限定、联动、中坚的概率提升占比不在数据中，由本应用设定。',
     'gacha.help.limits': '未计入的内容',
     'gacha.help.limits.selection': '达到一定次数后必得概率提升干员的“选调”规则，数据中只有名称而无数值，因此未计入。',
+    'gacha.help.limits.celebration':
+        '庆典寻访按相同概率从指定的 6★ 名单中抽取。名单附带的获得数量（1 名）在数据中没有规则说明，因此未计入。',
     'gacha.help.limits.past': '限定卡池中同时出现的往期限定干员未计入。往期卡池也按当前的干员名单计算。',
     'gacha.help.limits.inferred': '概率提升为空的卡池，是因为数据中没有相关信息，可自行选择。',
   },
@@ -308,6 +313,9 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.help.limits': '反映していないこと',
     'gacha.help.limits.selection':
         '一定回数でピックアップが確定する「指名」のルールは、データに名称しかなく数値がないため反映していません。',
+    'gacha.help.limits.celebration':
+        'スペシャルスカウトは、指定の★6一覧から同じ確率で選びます。一覧に付いている獲得数（1名）はデータにルールの説明がないため反'
+            '映していません。',
     'gacha.help.limits.past':
         'リミテッドで一緒に出る過去の限定オペレーターは含めていません。過去のスカウトも現在のオペレーター一覧で計算します。',
     'gacha.help.limits.inferred': 'ピックアップが空のスカウトは、データに記載がないものです。自分で選んで入れられます。',
@@ -407,6 +415,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
         '次之後的提升幅度，以及標準、限定、聯動、中堅的機率提升佔比不在資料中，由本應用設定。',
     'gacha.help.limits': '未計入的內容',
     'gacha.help.limits.selection': '達到一定次數後必得機率提升幹員的「指名」規則，資料中只有名稱而無數值，因此未計入。',
+    'gacha.help.limits.celebration':
+        '羅德島歡慶依相同機率從指定的 6★ 名單中抽取。名單附帶的獲得數量（1 名）在資料中沒有規則說明，因此未計入。',
     'gacha.help.limits.past': '限定卡池中同時出現的往期限定幹員未計入。往期卡池也依目前的幹員名單計算。',
     'gacha.help.limits.inferred': '機率提升為空的卡池，是因為資料中沒有相關資訊，可自行選擇。',
   },
@@ -532,6 +542,10 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
         'The “Selection” rules that make a rate-up certain after some '
             'pulls are named in the data without numbers, so they are not '
             'simulated.',
+    'gacha.help.limits.celebration':
+        'Celebration banners draw their 6★ evenly from a set list. The '
+            'data also gives that list a number to obtain (1) without '
+            'explaining the rule, so it is not simulated.',
     'gacha.help.limits.past':
         'Earlier limited operators that also appear on limited banners '
             'are not included. Past banners use today’s operators too.',

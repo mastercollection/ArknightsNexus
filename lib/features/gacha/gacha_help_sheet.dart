@@ -99,7 +99,12 @@ class _Help extends StatelessWidget {
         _section(
           'limits',
           [
-            for (final part in const ['selection', 'past', 'inferred'])
+            for (final part in const [
+              'selection',
+              'celebration',
+              'past',
+              'inferred',
+            ])
               _text('gacha.help.limits.$part'),
           ],
           last: true,

@@ -329,6 +329,7 @@ void main() {
           }
         }
         expect(find.textContaining('앱이 정한 값입니다'), findsOneWidget);
+        expect(find.textContaining('셀러브레이션 헤드헌팅은'), findsOneWidget);
         expectNoErrors(tester);
       });
 
