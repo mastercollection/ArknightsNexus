@@ -8,6 +8,7 @@ import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/features/modules/modules_filter_panel.dart';
+import 'package:arknight_nexus/features/modules/modules_providers.dart';
 import 'package:arknight_nexus/features/modules/modules_tool.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/stages/stages_screen.dart';
@@ -15,6 +16,7 @@ import 'package:arknight_nexus/i18n/extra/modules.dart';
 import 'package:arknight_nexus/repositories/blob_store.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -110,6 +112,34 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// What the search box of the page on top says.
+  String searchText(WidgetTester tester) =>
+      tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+  ModulesView? shownView(WidgetTester tester) => tester
+      .widget<RdSegmented<ModulesView>>(find.byType(RdSegmented<ModulesView>))
+      .selected;
+
+  /// Taps a chip of the filters, in the side column or in the sheet.
+  Future<void> tapFilter(WidgetTester tester, String label) async {
+    final sheet = find.byKey(const Key('modules-filters'));
+    final inSheet = sheet.evaluate().isNotEmpty;
+    if (inSheet) {
+      await tap(tester, sheet);
+    }
+    await tap(
+      tester,
+      find.descendant(
+        of: find.byType(ModulesFilterPanel),
+        matching: find.text(label),
+      ),
+    );
+    if (inSheet) {
+      await tester.tapAt(const Offset(195, 40));
+      await tester.pumpAndSettle();
+    }
+  }
+
   for (final (name, size) in [('phone', _phone), ('PC', _desktop)]) {
     group(name, () {
       testWidgets('lists the stages with the most missions first',
@@ -183,25 +213,51 @@ void main() {
 
       testWidgets('the class filter', (tester) async {
         await open(tester, size: size);
-        if (size == _phone) {
-          await tap(tester, find.byKey(const Key('modules-filters')));
-        }
-        await tap(
-          tester,
-          find.descendant(
-            of: find.byType(ModulesFilterPanel),
-            matching: find.text('스나이퍼'),
-          ),
-        );
-        if (size == _phone) {
-          await tester.tapAt(const Offset(195, 40));
-          await tester.pumpAndSettle();
-        }
+        await tapFilter(tester, '스나이퍼');
         // One sniper each is left of 3-1 and 3-8.
         expect(mission('uniequip_002_kroos2_2'), findsOneWidget);
         expect(stage('main_03-01'), findsOneWidget);
         expect(mission('uniequip_002_mitm_2'), findsNothing);
         expect(stage('main_05-10'), findsNothing);
+      });
+
+      testWidgets('a page over another leaves it as it was', (tester) async {
+        await open(tester, size: size);
+        await tap(tester, key('modules-view-operator'));
+        await search(tester, '비질');
+        await tap(tester, key('module-show-runs-uniequip_002_vigil_2'));
+        expect(stage('main_03-08'), findsOneWidget);
+        expect(searchText(tester), isEmpty);
+
+        await tap(tester, find.byKey(const Key('modules-clear-focus')));
+        await tapFilter(tester, '스나이퍼');
+        await search(tester, '3-8');
+        expect(stage('main_03-08'), findsOneWidget);
+        expect(stage('main_03-01'), findsNothing);
+
+        toolRouter(tester).pop();
+        await tester.pumpAndSettle();
+        expect(shownView(tester), ModulesView.operator);
+        expect(searchText(tester), '비질');
+        expect(operator('char_427_vigil'), findsOneWidget);
+        expect(operator('char_1021_kroos2'), findsNothing);
+        await search(tester, '');
+        // No class filter has come over.
+        expect(operator('char_4058_pepe'), findsOneWidget);
+      });
+
+      testWidgets('a filter on a linked page shows the filtered list',
+          (tester) async {
+        await open(
+          tester,
+          size: size,
+          location: modulesStagePath('main_03-08'),
+        );
+        await tapFilter(tester, '스나이퍼');
+        expect(find.byKey(const Key('modules-clear-focus')), findsNothing);
+        expect(mission('uniequip_002_kroos2_2'), findsOneWidget);
+        expect(mission('uniequip_002_pepe_2'), findsNothing);
+        expect(stage('main_03-01'), findsOneWidget);
       });
     });
   }
@@ -254,6 +310,31 @@ void main() {
       await search(tester, '지나간 시간');
       expect(stage('act21side_06'), findsOneWidget);
       expect(stage('main_03-01'), findsNothing);
+    });
+
+    testWidgets('an event name finds its stages in both views', (tester) async {
+      await open(tester);
+      await search(tester, '계속되는 우기');
+      expect(stage('act21side_06'), findsOneWidget);
+      expect(stage('main_03-01'), findsNothing);
+      await tap(tester, key('modules-view-operator'));
+      expect(operator('char_427_vigil'), findsOneWidget);
+      expect(operator('char_4058_pepe'), findsNothing);
+    });
+
+    testWidgets('the module type filter', (tester) async {
+      await open(tester);
+      await tapFilter(tester, 'Y');
+      // Of 3-8 one is left, so the card is open; S2-3 has only an X module.
+      expect(mission('uniequip_002_amiya_2'), findsOneWidget);
+      expect(mission('uniequip_002_pepe_2'), findsNothing);
+      expect(stage('sub_02-03'), findsNothing);
+      await search(tester, 'IS-6');
+      expect(mission('uniequip_003_vigil_2'), findsOneWidget);
+      await tap(tester, key('modules-view-operator'));
+      await search(tester, '비질');
+      expect(key('module-entry-uniequip_003_vigil'), findsOneWidget);
+      expect(key('module-entry-uniequip_002_vigil'), findsNothing);
     });
 
     testWidgets('nothing found, and back', (tester) async {
@@ -359,7 +440,35 @@ void main() {
         location: modulesStagePath('main_03-08'),
       );
       expect(mission('uniequip_002_vigil_2'), findsOneWidget);
-      expect(find.byKey(const Key('modules-ready-only')), findsNothing);
+      await tap(tester, find.byKey(const Key('modules-ready-only')));
+      expect(mission('uniequip_002_vigil_2'), findsNothing);
+      expect(mission('uniequip_002_pepe_2'), findsOneWidget);
+      // Still the one stage.
+      expect(find.byKey(const Key('modules-clear-focus')), findsOneWidget);
+    });
+
+    testWidgets('a stage with nothing to unlock offers its missions',
+        (tester) async {
+      await open(
+        tester,
+        account: account,
+        location: modulesStagePath('main_03-01', readyOnly: true),
+      );
+      expect(stage('main_03-01'), findsNothing);
+      await tap(tester, find.text('모두 보기'));
+      expect(stage('main_03-01'), findsOneWidget);
+      expect(stage('main_03-08'), findsNothing);
+    });
+
+    testWidgets('the runs opened from the list keep to what can be unlocked',
+        (tester) async {
+      await open(tester, account: account);
+      await tap(tester, key('modules-view-operator'));
+      await tap(tester, key('module-show-runs-uniequip_002_pepe_2'));
+      expect(mission('uniequip_002_pepe_2'), findsOneWidget);
+      expect(mission('uniequip_002_vigil_2'), findsNothing);
+      await tap(tester, find.byKey(const Key('modules-ready-only')));
+      expect(mission('uniequip_002_vigil_2'), findsOneWidget);
     });
 
     testWidgets('nothing to unlock offers the whole list', (tester) async {
@@ -391,6 +500,10 @@ void main() {
     test('escape their id', () {
       expect(modulesStagePath('a b'), '/tools/modules?stage=a%20b');
       expect(modulesOperatorPath('x'), '/tools/modules?operator=x');
+      expect(
+        modulesStagePath('x', readyOnly: true),
+        '/tools/modules?stage=x&ready=1',
+      );
     });
 
     testWidgets('show one stage, and the chip leads to all', (tester) async {
@@ -399,6 +512,26 @@ void main() {
       expect(stage('main_03-01'), findsNothing);
       await tap(tester, find.byKey(const Key('modules-clear-focus')));
       expect(stage('main_03-01'), findsOneWidget);
+    });
+
+    testWidgets('the same page follows a new link', (tester) async {
+      await open(tester);
+      await search(tester, '카제마루');
+      toolRouter(tester).go(modulesStagePath('main_03-08'));
+      await tester.pumpAndSettle();
+      expect(stage('main_03-08'), findsOneWidget);
+      expect(searchText(tester), isEmpty);
+
+      toolRouter(tester).go(modulesOperatorPath('char_427_vigil'));
+      await tester.pumpAndSettle();
+      expect(operator('char_427_vigil'), findsOneWidget);
+
+      // The planner itself still has the search of the session.
+      toolRouter(tester).go('/tools/modules');
+      await tester.pumpAndSettle();
+      expect(searchText(tester), '카제마루');
+      expect(stage('main_03-01'), findsOneWidget);
+      expect(stage('main_03-08'), findsNothing);
     });
 
     testWidgets('an operator leads to the runs of a stage', (tester) async {
