@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'operator_detail_view.dart';
-import '../shared/region_operator_counts.dart';
 import 'operators_filters.dart';
 import 'operators_list_controller.dart';
 import 'operators_list_view.dart';
@@ -40,64 +40,35 @@ class OperatorsWorkspace extends ConsumerStatefulWidget {
 }
 
 class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
-  late final TextEditingController _search;
-
   @override
   void initState() {
     super.initState();
-    final list = ref.read(operatorsListControllerProvider);
-    _search = TextEditingController(text: list.filters.query);
-    list.ensureLoaded();
+    ref.read(operatorsListControllerProvider).ensureLoaded();
   }
 
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
+  void _open(OperatorSummary operator) =>
+      context.go('/operators/${operator.id}');
 
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    // The grid and the sidebar watch the list themselves; this frame only
-    // needs what its header shows, so paging the grid (`loadMore`) does not
-    // rebuild the detail pane.
+    // The grid, the search box and the sidebar watch the list themselves;
+    // this frame only needs what its header shows, so paging the grid
+    // (`loadMore`) does not rebuild the detail pane.
     ref.watch(
       operatorsListControllerProvider.select(
-        (list) => (
-          list.filters,
-          list.isLoading,
-          list.errorMessage,
-          list.counts,
-        ),
+        (list) => (list.filters, list.options),
       ),
     );
     final list = ref.read(operatorsListControllerProvider);
-    // Keep the field in sync when the query changes elsewhere (?q=).
-    if (_search.text != list.filters.query) {
-      _search.value = TextEditingValue(
-        text: list.filters.query,
-        selection: TextSelection.collapsed(offset: list.filters.query.length),
-      );
-    }
     // Expanded windows get the filter sidebar; narrower ones carry the
-    // title, a filter button and the phone chip row over the list instead.
+    // title, the sort and filter buttons and the phone chip row over the
+    // list instead.
     final withSidebar = context.rdLayout == RdLayout.expanded;
-    final count = list.isLoading || list.errorMessage.isNotEmpty
-        ? ''
-        : formatOperatorCounts(i18n, list.counts);
-    final search = RdSearchField(
-      controller: _search,
+    final search = OperatorsSearchField(
       height: withSidebar ? 44 : 42,
-      hintText: i18n.t('operatorsList.search.placeholder'),
-      onChanged: list.setQuery,
-      trailing: count.isEmpty
-          ? null
-          : Text(
-              count,
-              key: const Key('operators-count'),
-              style: const TextStyle(fontSize: 12, color: RdColors.text2),
-            ),
+      showCount: true,
+      onOpenOperator: _open,
     );
 
     final Widget top;
@@ -110,21 +81,41 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
           spacing: 10,
           children: [
             search,
-            Semantics(
-              container: true,
-              child: chips.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Text(
-                        i18n.t('operatorsList.states.noFilters'),
-                        style: RdText.small,
-                      ),
-                    )
-                  : Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [for (final chip in chips) _ActiveChip(chip)],
-                    ),
+            // The applied filters, each removable, next to the order.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    child: chips.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              i18n.t('operatorsList.states.noFilters'),
+                              style: RdText.small,
+                            ),
+                          )
+                        : Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final chip in chips)
+                                _ActiveChip(
+                                  key: ValueKey('operators-chip-${chip.id}'),
+                                  chip: chip,
+                                  removeLabel: i18n.t(
+                                    'rd.operators.list2.chip.remove',
+                                    {'value': chip.label},
+                                  ),
+                                ),
+                            ],
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const OperatorsSortControl(),
+              ],
             ),
           ],
         ),
@@ -137,6 +128,7 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
           spacing: 10,
           children: [
             Row(
+              spacing: 6,
               children: [
                 Expanded(
                   child: Semantics(
@@ -149,6 +141,7 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
                     ),
                   ),
                 ),
+                const OperatorsSortButton(size: 40),
                 RdIconButton(
                   key: const Key('operators-filter-button'),
                   icon: Icons.filter_alt_outlined,
@@ -160,12 +153,7 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
               ],
             ),
             search,
-            OperatorsFilterChipRow(
-              onClearQuery: () {
-                _search.clear();
-                list.setQuery('');
-              },
-            ),
+            const OperatorsFilterChipRow(),
           ],
         ),
       );
@@ -186,7 +174,7 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
               withSidebar ? 20 : 16,
               24,
             ),
-            onSelect: (operator) => context.go('/operators/${operator.id}'),
+            onSelect: _open,
           ),
         ),
       ],
@@ -214,7 +202,7 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
       color: RdColors.bg,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final sidebar = withSidebar ? 240.0 : 0.0;
+          final sidebar = withSidebar ? OperatorsFilterSidebar.width : 0.0;
           final rest = constraints.maxWidth - sidebar;
           final bounds =
               withSidebar ? _PaneBounds.wide(rest) : _PaneBounds.narrow(rest);
@@ -408,23 +396,58 @@ class _ShrinkIntent extends Intent {
   const _ShrinkIntent();
 }
 
+/// An applied filter above the list; its ✕ removes it.
 class _ActiveChip extends StatelessWidget {
-  const _ActiveChip(this.label);
+  const _ActiveChip({
+    required this.chip,
+    required this.removeLabel,
+    super.key,
+  });
 
-  final String label;
+  final OperatorActiveChip chip;
+  final String removeLabel;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: RdColors.surface2,
-        borderRadius: BorderRadius.circular(RdRadii.chip),
-        border: Border.all(color: RdColors.border),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 12, color: RdColors.text2),
+    return Tooltip(
+      message: removeLabel,
+      waitDuration: const Duration(milliseconds: 600),
+      child: Semantics(
+        button: true,
+        label: removeLabel,
+        excludeSemantics: true,
+        child: Material(
+          color: RdColors.surface2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RdRadii.chip),
+            side: const BorderSide(color: RdColors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: chip.onRemove,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 5, 7, 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      chip.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: RdColors.text2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  const Icon(Icons.close, size: 13, color: RdColors.text3),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

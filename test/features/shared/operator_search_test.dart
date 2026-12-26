@@ -123,15 +123,21 @@ void main() {
     test('names the field that matched, the name first', () {
       expect(hit('char_003_kalts', 'kal')!.field, OperatorSearchField.codename);
       expect(
-          hit('char_003_kalts', '메딕')!.field, OperatorSearchField.profession);
+        hit('char_003_kalts', '메딕')!.field,
+        OperatorSearchField.profession,
+      );
       expect(hit('char_103_angel', '명사수')!.field, OperatorSearchField.branch);
       expect(hit('char_322_lmlee', '쾌속부활')!.field, OperatorSearchField.tag);
       expect(hit('char_322_lmlee', '빙결')!.field, OperatorSearchField.term);
-      expect(hit('char_322_lmlee', '탐정사무소')!.field,
-          OperatorSearchField.affiliation);
+      expect(
+        hit('char_322_lmlee', '탐정사무소')!.field,
+        OperatorSearchField.affiliation,
+      );
       expect(hit('char_293_thorns', '데스트레자')!.field, OperatorSearchField.skill);
       expect(
-          hit('char_003_kalts', 'mon3tr')!.field, OperatorSearchField.talent);
+        hit('char_003_kalts', 'mon3tr')!.field,
+        OperatorSearchField.talent,
+      );
       expect(hit('char_003_kalts', '빙결'), isNull);
       expect(hit('char_003_kalts', ''), isNull);
     });

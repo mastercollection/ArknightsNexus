@@ -14,14 +14,20 @@ import 'operators_workspace.dart';
 /// `/operators` (port of `src/pages/operators.vue`, redesigned).
 ///
 /// From [operatorsMasterDetailWidth]: the master-detail [OperatorsWorkspace]
-/// with nothing selected. Narrower: the list page with a condensing header, filter chips
-/// and filter sheets; tapping an operator pushes its detail page.
+/// with nothing selected. Narrower: the list page with a condensing header,
+/// filter chips and filter sheets; tapping an operator pushes its detail
+/// page.
+///
+/// The address can name a search, filters and an order
+/// (`/operators?class=Guard&rarity=6&sort=maxAtk`, see [OperatorsListLink]),
+/// so other pages can link to a filtered list.
 class OperatorsScreen extends ConsumerStatefulWidget {
   const OperatorsScreen({this.initialQuery, super.key});
 
   static const routeName = 'operators';
 
-  /// `?q=` from the home search.
+  /// `?q=` from the home search. The router passes only this parameter; the
+  /// others are read from the route here.
   final String? initialQuery;
 
   @override
@@ -29,31 +35,76 @@ class OperatorsScreen extends ConsumerStatefulWidget {
 }
 
 class _OperatorsScreenState extends ConsumerState<OperatorsScreen> {
+  /// The address whose parameters were applied last.
+  Uri? _appliedUri;
+
   @override
   void initState() {
     super.initState();
-    final list = ref.read(operatorsListControllerProvider);
-    // A fresh `?q=` replaces the search; returning without one (PC
-    // deselect) keeps the current search like the Vue child route.
-    // Runs during the build phase, so it must not notify listeners.
-    if (widget.initialQuery != null) {
-      list.setQuery(widget.initialQuery!, notify: false);
+    ref.read(operatorsListControllerProvider).ensureLoaded();
+  }
+
+  /// The address of this page; one made of [OperatorsScreen.initialQuery]
+  /// when the page is not shown by the router.
+  Uri _routeUri() {
+    try {
+      final uri = GoRouterState.of(context).uri;
+      if (uri.path == '/operators') {
+        return uri;
+      }
+    } catch (_) {
+      // No route around the page (a test that pumps it alone).
     }
-    list.ensureLoaded();
+    final query = widget.initialQuery;
+    return Uri(
+      path: '/operators',
+      queryParameters: query == null ? null : {'q': query},
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _applyRoute();
   }
 
   @override
   void didUpdateWidget(OperatorsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // `watch(() => route.query.q)`.
-    if (oldWidget.initialQuery != widget.initialQuery) {
-      final query = widget.initialQuery ?? '';
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          ref.read(operatorsListControllerProvider).setQuery(query);
-        }
-      });
+    _applyRoute();
+  }
+
+  /// Applies the address once, and again whenever it changes.
+  void _applyRoute() {
+    final uri = _routeUri();
+    final previous = _appliedUri;
+    if (uri == previous) {
+      return;
     }
+    _appliedUri = uri;
+    final link = OperatorsListLink.parse(uri.queryParametersAll);
+    final list = ref.read(operatorsListControllerProvider);
+    if (previous == null) {
+      // A fresh address replaces what it names; returning without
+      // parameters (PC deselect) keeps the current search and filters like
+      // the Vue child route. This runs while the page builds, so it must not
+      // notify listeners.
+      list.applyLink(link, notify: false);
+      return;
+    }
+    // `watch(() => route.query.q)`: the address changed under the page.
+    final clearsQuery =
+        link.query == null && previous.queryParameters.containsKey('q');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final list = ref.read(operatorsListControllerProvider);
+      list.applyLink(link);
+      if (clearsQuery && link.filters == null) {
+        list.setQuery('');
+      }
+    });
   }
 
   @override
@@ -76,8 +127,6 @@ class OperatorsListPage extends ConsumerStatefulWidget {
 }
 
 class _OperatorsListPageState extends ConsumerState<OperatorsListPage> {
-  late final TextEditingController _search;
-
   // Condensed header state (mirrors `handleScroll` in operators.vue).
   bool _isCondensed = false;
   double _lastScrollY = 0;
@@ -88,15 +137,7 @@ class _OperatorsListPageState extends ConsumerState<OperatorsListPage> {
   @override
   void initState() {
     super.initState();
-    final list = ref.read(operatorsListControllerProvider);
-    _search = TextEditingController(text: list.filters.query);
-    _lastScrollY = list.scrollOffset;
-  }
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
+    _lastScrollY = ref.read(operatorsListControllerProvider).scrollOffset;
   }
 
   /// Condenses after scrollY > 140 with 52px of downward travel, expands
@@ -140,26 +181,21 @@ class _OperatorsListPageState extends ConsumerState<OperatorsListPage> {
     }
   }
 
-  void _clearQuery() {
-    _search.clear();
-    ref.read(operatorsListControllerProvider).setQuery('');
-  }
-
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final list = ref.watch(operatorsListControllerProvider);
-    if (_search.text != list.filters.query) {
-      _search.value = TextEditingValue(
-        text: list.filters.query,
-        selection: TextSelection.collapsed(offset: list.filters.query.length),
-      );
-    }
+    // The grid, the search box and the chip row watch the list themselves.
+    final (hasDimension, count) = ref.watch(
+      operatorsListControllerProvider.select(
+        (list) => (
+          list.filters.hasDimension,
+          list.isLoading || list.errorMessage.isNotEmpty
+              ? ''
+              : formatOperatorCounts(i18n, list.counts),
+        ),
+      ),
+    );
     final compact = context.rdLayout == RdLayout.compact;
-    final hasDimension = list.filters.hasDimension;
-    final count = list.isLoading || list.errorMessage.isNotEmpty
-        ? ''
-        : formatOperatorCounts(i18n, list.counts);
     final side = compact ? 12.0 : rdPagePadding(context).left;
 
     final header = Container(
@@ -194,6 +230,7 @@ class _OperatorsListPageState extends ConsumerState<OperatorsListPage> {
                   Text(count, style: RdText.muted),
                 ],
                 const SizedBox(width: 6),
+                const OperatorsSortButton(filled: false),
                 RdIconButton(
                   key: const Key('operators-filter-button'),
                   icon: Icons.filter_alt_outlined,
@@ -215,28 +252,21 @@ class _OperatorsListPageState extends ConsumerState<OperatorsListPage> {
                   opacity: _isCondensed ? 0 : 1,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ExcludeFocus(
-                          excluding: _isCondensed,
-                          child: RdSearchField(
-                            controller: _search,
-                            hintText:
-                                i18n.t('operatorsList.search.placeholder'),
-                            onChanged: list.setQuery,
-                          ),
-                        ),
-                      ],
+                    child: ExcludeFocus(
+                      excluding: _isCondensed,
+                      child: OperatorsSearchField(
+                        onOpenOperator: (operator) =>
+                            context.push('/operators/${operator.id}'),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: OperatorsFilterChipRow(onClearQuery: _clearQuery),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: OperatorsFilterChipRow(),
             ),
           ],
         ),
