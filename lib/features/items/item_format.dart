@@ -53,29 +53,6 @@ int ownedCountHoldStep(Duration elapsed) {
   return 1;
 }
 
-/// JavaScript `String(number)` for counts that are usually integral.
-String formatJsNumber(num value) {
-  if (value == value.truncate()) {
-    return '${value.truncate()}';
-  }
-  return '$value';
-}
-
-/// Penguin stage ids may carry a `_perm` suffix that the stage-code map omits.
-String penguinStageLabel(String stageId, Map<String, String> stageCodeMap) {
-  final normalized =
-      stageId.replaceAll(RegExp(r'_perm$', caseSensitive: false), '');
-  final direct = stageCodeMap[stageId];
-  if (direct != null && direct.isNotEmpty) {
-    return direct;
-  }
-  final fallback = stageCodeMap[normalized];
-  if (fallback != null && fallback.isNotEmpty) {
-    return fallback;
-  }
-  return stageId;
-}
-
 /// Lazy incremental rendering state from `useInfiniteSlice.ts`.
 class InfiniteSlice {
   InfiniteSlice({required this.initialCount, required this.batchSize})

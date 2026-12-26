@@ -3,20 +3,25 @@ import 'dart:async';
 import 'package:arknight_nexus/app/app.dart';
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/app/router.dart';
+import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/building_formula.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
+import 'package:arknight_nexus/domain/region_snapshot.dart';
+import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/farm/farm_providers.dart';
 import 'package:arknight_nexus/features/items/item_detail_screen.dart';
 import 'package:arknight_nexus/features/items/item_format.dart';
 import 'package:arknight_nexus/features/items/items_screen.dart';
 import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
+import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/item_service.dart';
-import 'package:arknight_nexus/services/penguin_stats_service.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_tokens.dart';
@@ -49,14 +54,6 @@ void main() {
       expect(ownedCountHoldStep(const Duration(milliseconds: 200)), 1);
       expect(ownedCountHoldStep(const Duration(milliseconds: 1600)), 5);
       expect(ownedCountHoldStep(const Duration(seconds: 3)), 10);
-    });
-
-    test('resolves penguin stage labels with _perm fallback', () {
-      const map = {'main_01-07': '1-7'};
-      expect(penguinStageLabel('main_01-07_perm', map), '1-7');
-      expect(penguinStageLabel('unknown', map), 'unknown');
-      expect(formatJsNumber(2.0), '2');
-      expect(formatJsNumber(0.5), '0.5');
     });
 
     test('derives item kinds and tiers from the game data', () {
@@ -223,7 +220,7 @@ void main() {
       expect(find.text('Orirock'), findsOneWidget);
       expect(find.text('T2 · 재료'), findsOneWidget);
       expect(find.text('×2'), findsOneWidget);
-      expect(find.text('제조소'), findsOneWidget);
+      expect(find.text('제조소 Lv.3'), findsOneWidget);
       // Header chips and the item's own text.
       expect(find.text('T3'), findsOneWidget);
       expect(find.text('Upgrade material'), findsOneWidget);
@@ -260,7 +257,7 @@ void main() {
       for (final label in ['전체', '재화', '작전기록', '칩', '재료']) {
         expect(_inItems(find.text(label)), findsWidgets, reason: label);
       }
-      for (final label in ['스킬', '모듈', '증표']) {
+      for (final label in ['스킬', '모듈', '직군 증표']) {
         expect(_inItems(find.text(label)), findsNothing, reason: label);
       }
       // "All" is grouped by kind: the tab and the section header.
@@ -289,12 +286,16 @@ void main() {
         isTrue,
       );
 
-      // A kind without sub-sections lists its items alone.
+      // Kinds add up; one without sub-sections lists its items alone.
       await tester.tap(_inItems(find.text('칩')).first);
       await tester.pumpAndSettle();
       expect(find.text('Vanguard Chip'), findsOneWidget);
+      expect(find.text('Oriron'), findsOneWidget);
+      await tester.tap(_inItems(find.text('재료')).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Vanguard Chip'), findsOneWidget);
       expect(find.text('Oriron'), findsNothing);
-      expect(find.text('T3'), findsNothing);
+      expect(find.text('T4'), findsNothing);
 
       // Search filters inside the selected tab.
       await tester.tap(_inItems(find.text('전체')).first);
@@ -335,17 +336,21 @@ void main() {
 
     testWidgets('shows the item and recipe while Penguin Stats is pending',
         (tester) async {
-      final penguin = _BlockingPenguinStatsService();
+      final gate = Completer<void>();
+      final farming = FakeFarmingService({
+        PenguinServer.kr: _matrix(const {'main_02-07': (40, 100)}),
+      })
+        ..gate = gate;
       await _pumpApp(
         tester,
         itemService,
         userDataRepository,
-        penguinStatsService: penguin,
-        stageCodes: const {'main_02-07': '2-7'},
+        farmingService: farming,
+        stages: [_stage('main_02-07', '2-7')],
       );
       await _openItems(tester);
       await tester.tap(find.text('Oriron'));
-      // The loading row spins, so advance frame by frame instead of settling.
+      // The placeholder rows pulse, so advance frame by frame.
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -355,21 +360,13 @@ void main() {
       expect(find.text('Orirock'), findsOneWidget);
       expect(find.byTooltip('수량 늘리기 (길게 누르면 가속)'), findsOneWidget);
       expect(find.text('Penguin Stats에서 불러오는 중'), findsOneWidget);
-      expect(find.text('40.00%'), findsNothing);
+      expect(find.text('40.0%'), findsNothing);
 
-      penguin.complete([
-        const PenguinMatrixEntry(
-          stageId: 'main_02-07',
-          itemId: '30012',
-          quantity: 40,
-          times: 100,
-          dropRate: 0.4,
-        ),
-      ]);
+      gate.complete();
       await tester.pumpAndSettle();
       expect(find.text('Penguin Stats에서 불러오는 중'), findsNothing);
       expect(find.text('2-7'), findsOneWidget);
-      expect(find.text('40.00%'), findsOneWidget);
+      expect(find.textContaining('40.0%'), findsOneWidget);
     });
 
     testWidgets('edits the owned count inline on the detail page',
@@ -417,55 +414,47 @@ void main() {
 
     testWidgets('shows, sorts and re-fetches penguin drops per server',
         (tester) async {
-      final penguin = FakePenguinStatsService({
-        '30012': [
-          const PenguinMatrixEntry(
-            stageId: 'main_02-07',
-            itemId: '30012',
-            quantity: 40,
-            times: 100,
-            dropRate: 0.4,
+      final farming = FakeFarmingService({
+        for (final server in [PenguinServer.kr, PenguinServer.cn])
+          server: _matrix(
+            const {'main_02-07': (40, 100), 'main_03-01_perm': (100, 1000)},
+            server: server,
           ),
-          const PenguinMatrixEntry(
-            stageId: 'main_03-01_perm',
-            itemId: '30012',
-            quantity: 100,
-            times: 1000,
-            dropRate: 0.1,
-          ),
-        ],
       });
 
       await _pumpApp(
         tester,
         itemService,
         userDataRepository,
-        penguinStatsService: penguin,
-        stageCodes: const {'main_02-07': '2-7', 'main_03-01': '3-1'},
+        farmingService: farming,
+        stages: [_stage('main_02-07', '2-7'), _stage('main_03-01', '3-1')],
       );
       await _openItems(tester);
       await tester.tap(find.text('Oriron'));
       await tester.pumpAndSettle();
 
-      expect(find.text('40.00%'), findsOneWidget);
-      expect(find.text('100'), findsOneWidget);
-      expect(find.text('Penguin Stats · CN'), findsOneWidget);
+      expect(find.textContaining('· KR 서버 ·'), findsOneWidget);
       expect(_readsBefore(tester, find.text('2-7'), find.text('3-1')), isTrue);
 
       // Sort by sample count.
-      await tester.tap(find.text('드랍률').first);
+      await tester.ensureVisible(find.byTooltip('정렬'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('정렬'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('표본 수').last);
       await tester.pumpAndSettle();
       expect(_readsBefore(tester, find.text('3-1'), find.text('2-7')), isTrue);
 
-      // Switch Penguin server.
-      await tester.tap(find.text('CN'));
+      // Switch Penguin server: the choice every drop page shares.
+      await tester.tap(find.byTooltip('서버'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('KR').last);
+      await tester.tap(find.text('CN').last);
       await tester.pumpAndSettle();
-      expect(penguin.requestedServers, [PenguinServer.cn, PenguinServer.kr]);
-      expect(find.text('Penguin Stats · KR'), findsOneWidget);
+      expect(
+        [for (final (server, _) in farming.requests) server],
+        [PenguinServer.kr, PenguinServer.cn],
+      );
+      expect(find.textContaining('· CN 서버 ·'), findsOneWidget);
     });
 
     testWidgets('reloads items in the selected region language',
@@ -540,18 +529,14 @@ void main() {
             tester,
             itemService,
             repository,
-            penguinStatsService: FakePenguinStatsService({
-              '30012': [
-                for (var i = 1; i <= 5; i++)
-                  PenguinMatrixEntry(
-                    stageId: 'main_0$i-07',
-                    itemId: '30012',
-                    quantity: 10 * i,
-                    times: 100,
-                    dropRate: i / 10,
-                  ),
-              ],
+            farmingService: FakeFarmingService({
+              PenguinServer.kr: _matrix({
+                for (var i = 1; i <= 5; i++) 'main_0$i-07': (10 * i, 100),
+              }),
             }),
+            stages: [
+              for (var i = 1; i <= 5; i++) _stage('main_0$i-07', '$i-7'),
+            ],
             // On phones the screens are pumped without the shell, whose bottom
             // tab bar currently throws "No Material widget found" in tests.
             router: size.width < 720 ? _plainItemsRouter() : null,
@@ -591,8 +576,8 @@ void main() {
           expect(itemErrors(), isEmpty);
           expect(find.byTooltip('아이템 목록으로'), findsOneWidget);
           expect(find.text('제조 레시피'), findsOneWidget);
-          expect(find.text('Penguin Stats · CN'), findsOneWidget);
-          expect(find.text('50.00%'), findsOneWidget);
+          expect(find.textContaining('· KR 서버 ·'), findsOneWidget);
+          expect(find.textContaining('50.0%'), findsOneWidget);
           // The inline owned-count stepper sits in the header.
           expect(find.byTooltip('수량 늘리기 (길게 누르면 가속)'), findsOneWidget);
           expect(find.byTooltip('정렬'), findsOneWidget);
@@ -633,27 +618,41 @@ ItemEntry _entry(
   );
 }
 
-/// Holds every Penguin Stats request until [complete].
-class _BlockingPenguinStatsService implements PenguinStatsService {
-  final _pending = <Completer<List<PenguinMatrixEntry>>>[];
-
-  void complete(List<PenguinMatrixEntry> entries) {
-    for (final completer in _pending) {
-      completer.complete(entries);
-    }
-    _pending.clear();
-  }
-
-  @override
-  Future<List<PenguinMatrixEntry>> getItemMatrix(
-    String itemId, {
-    PenguinServer server = PenguinServer.cn,
-  }) {
-    final completer = Completer<List<PenguinMatrixEntry>>();
-    _pending.add(completer);
-    return completer.future;
-  }
+/// Drops of 30012: `(quantity, clears)` by stage id.
+PenguinMatrix _matrix(
+  Map<String, (int, int)> drops, {
+  PenguinServer server = PenguinServer.kr,
+}) {
+  return PenguinMatrix(
+    server: server,
+    fetchedAt: _now,
+    rows: [
+      for (final MapEntry(key: stageId, value: (quantity, times))
+          in drops.entries)
+        PenguinMatrixEntry(
+          stageId: stageId,
+          itemId: '30012',
+          quantity: quantity,
+          times: times,
+          dropRate: quantity / times,
+        ),
+    ],
+  );
 }
+
+final _now = DateTime.utc(2026, 12, 26, 12);
+
+StageSummary _stage(String stageId, String code) => StageSummary(
+      stageId: stageId,
+      code: code,
+      name: code,
+      zoneId: stageId.split('-').first,
+      zoneType: 'MAINLINE',
+      stageType: 'MAIN',
+      difficulty: 'NORMAL',
+      diffGroup: 'NONE',
+      apCost: 12,
+    );
 
 /// [finder] limited to the items list screen (the shell has its own labels).
 Finder _inItems(Finder finder) =>
@@ -698,26 +697,46 @@ Future<void> _pumpApp(
   WidgetTester tester,
   ItemService itemService,
   UserDataRepository userDataRepository, {
-  PenguinStatsService? penguinStatsService,
-  Map<String, String> stageCodes = const {},
+  FakeFarmingService? farmingService,
+  List<StageSummary> stages = const [],
   GoRouter? router,
 }) async {
   if (itemService is _FakeItemService) {
     itemService.userData = userDataRepository;
   }
+  final cache = MemoryRegionCacheRepository();
+  if (itemService is _FakeItemService) {
+    for (final region in [RegionCode.kr, RegionCode.cn]) {
+      await cache.writeSnapshot(
+        RegionSnapshot(
+          schemaVersionValue: RegionSnapshot.schemaVersion,
+          region: region,
+          sourceRevision: 'test',
+          sourceVersion: const DataVersion(versionControl: 'test'),
+          fetchedAt: _now,
+          items: itemService._items,
+          buildingFormulas: await itemService.listBuildingFormulas(region),
+          stages: stages,
+        ),
+      );
+    }
+  }
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        regionCacheRepositoryProvider.overrideWithValue(cache),
+        farmingServiceProvider.overrideWithValue(
+          farmingService ??
+              FakeFarmingService({PenguinServer.kr: _matrix(const {})}),
+        ),
+        farmClockProvider.overrideWithValue(() => _now),
         itemServiceProvider.overrideWithValue(itemService),
         userDataServiceProvider.overrideWithValue(
           UserDataService(userDataRepository),
         ),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         regionSyncServiceProvider.overrideWithValue(
-          _FakeRegionSyncService(stageCodes),
-        ),
-        penguinStatsServiceProvider.overrideWithValue(
-          penguinStatsService ?? FakePenguinStatsService(),
+          _FakeRegionSyncService(),
         ),
         if (router != null) routerProvider.overrideWithValue(router),
         packServiceProvider.overrideWithValue(FakePackService()),
@@ -730,13 +749,9 @@ Future<void> _pumpApp(
 }
 
 class _FakeRegionSyncService implements RegionSyncService {
-  _FakeRegionSyncService(this._stageCodes);
-
-  final Map<String, String> _stageCodes;
-
   @override
   Future<Map<String, String>> getRegionStageCodes(RegionCode region) async {
-    return _stageCodes;
+    return const {};
   }
 
   @override
@@ -834,6 +849,13 @@ class _FakeItemService implements ItemService {
           costPoint: 60,
           formulaType: 'NORMAL',
           buffType: 'NONE',
+          requireRooms: [
+            FormulaRoomRequirement(
+              roomId: 'MANUFACTURE',
+              roomLevel: 3,
+              roomCount: 1,
+            ),
+          ],
           costs: [
             FormulaCost(id: '30013', count: 2, type: 'MATERIAL'),
           ],
