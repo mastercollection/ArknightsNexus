@@ -23,6 +23,40 @@ void main() {
     expect(AppUpdate.build, isEmpty);
   });
 
+  test('a reload refreshes what keeps its name from build to build', () {
+    const site = 'https://example.test/ArknightsNexus/';
+    final files = AppUpdate.filesToRefresh(Uri.parse(site), [
+      '${site}flutter_bootstrap.js',
+      '${site}canvaskit/chromium/canvaskit.js',
+      '${site}canvaskit/chromium/canvaskit.wasm',
+      '${site}assets/fonts/MaterialIcons-Regular.otf',
+      '${site}assets/assets/icons/app/logo.png',
+      '${site}data/v10/kr/snapshot.json',
+      '${site}app_build.json?t=1',
+      'https://example.test/canvaskit/canvaskit.wasm',
+      'https://images.example/assets/char_002_amiya.png',
+    ]).map((file) => '$file').toSet();
+    expect(files, {
+      '${site}flutter_bootstrap.js',
+      '${site}main.dart.js',
+      '${site}assets/AssetManifest.bin.json',
+      '${site}assets/FontManifest.json',
+      '${site}assets/fonts/MaterialIcons-Regular.otf',
+      '${site}assets/assets/changelog/changelog.json',
+      '${site}canvaskit/chromium/canvaskit.js',
+      '${site}canvaskit/chromium/canvaskit.wasm',
+      '${site}assets/assets/icons/app/logo.png',
+    });
+  });
+
+  test('the icon font is refreshed when the page does not list it', () {
+    final base = Uri.parse('http://localhost:8080/');
+    expect(
+      AppUpdate.filesToRefresh(base, const []),
+      contains(base.resolve('assets/fonts/MaterialIcons-Regular.otf')),
+    );
+  });
+
   group('update checks', () {
     late FakeAppUpdateSource source;
     late FakeClock clock;
