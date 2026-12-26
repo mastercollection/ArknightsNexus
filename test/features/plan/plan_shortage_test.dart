@@ -151,6 +151,33 @@ void main() {
       expect(shortage.isEmpty, isFalse);
     });
 
+    test('a failing item service is one error, with none left unhandled',
+        () async {
+      // Items and recipes are read side by side: the second failure must
+      // not escape as an unhandled error (which fails a test by itself).
+      itemService
+        ..failItems = true
+        ..failFormulas = true;
+      final container0 = container();
+
+      await expectLater(
+        read(container0, PlanShortageMode.expanded),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'items failed',
+          ),
+        ),
+      );
+      await pumpEventQueue();
+      expect(itemService.formulaReads, 1);
+      expect(
+        container0.read(planShortageProvider(PlanShortageMode.expanded)),
+        isA<AsyncError<PlanShortage>>(),
+      );
+    });
+
     test('recomputes after a plan save, a data refresh and a region switch',
         () async {
       final container0 = container();
@@ -203,16 +230,28 @@ class _CountingItemService extends PlanFakeItemService {
   int formulaReads = 0;
   RegionCode? lastRegion;
 
+  /// Make the two reads fail, each after a turn of the event loop.
+  bool failItems = false;
+  bool failFormulas = false;
+
   @override
-  Future<List<ItemEntry>> listItems(ItemQuery query) {
+  Future<List<ItemEntry>> listItems(ItemQuery query) async {
     itemReads++;
     lastRegion = query.region;
+    if (failItems) {
+      await Future<void>.delayed(Duration.zero);
+      throw StateError('items failed');
+    }
     return super.listItems(query);
   }
 
   @override
-  Future<BuildingFormulaBundle> listBuildingFormulas(RegionCode region) {
+  Future<BuildingFormulaBundle> listBuildingFormulas(RegionCode region) async {
     formulaReads++;
+    if (failFormulas) {
+      await Future<void>.delayed(Duration.zero);
+      throw StateError('formulas failed');
+    }
     return super.listBuildingFormulas(region);
   }
 }

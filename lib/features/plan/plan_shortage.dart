@@ -64,6 +64,13 @@ final planShortageProvider = FutureProvider.autoDispose
   final formulasFuture = mode == PlanShortageMode.expanded
       ? itemService.listBuildingFormulas(region)
       : null;
+  // Together: a future that fails while an earlier one is still being
+  // awaited would report its error as unhandled.
+  await Future.wait<void>([
+    detailsFuture,
+    itemsFuture,
+    if (formulasFuture != null) formulasFuture,
+  ]);
   final details = (await detailsFuture).whereType<OperatorDetail>().toList();
   final itemsById = <String, ItemEntry>{
     for (final item in await itemsFuture) item.itemId: item,
