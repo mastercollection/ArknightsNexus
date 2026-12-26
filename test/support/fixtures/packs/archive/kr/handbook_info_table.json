@@ -1,0 +1,898 @@
+{
+ "handbookDict": {
+  "char_002_amiya": {
+   "charID": "char_002_amiya",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 아미야\n[성별] 여\n[전투 경험] 3년\n[출신지] 림 빌리턴\n[생일] 12월 23일\n[종족] 카우투스/키메라\n[신장] 142cm\n[광석병 감염 상황]\n체표면에 오리지늄 결정 분포, 의학 테스트 보고서 참고 결과 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_002_amiya",
+        "char_1001_amiya2"
+       ]
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 보통\n[전장 기동력] 표준\n[생체 인내도] 보통\n[전술 계획력] 우수\n[전투 기술력] 표준\n[오리지늄 아츠 적응성] ■■",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_002_amiya",
+        "char_1001_amiya2"
+       ]
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    로도스 아일랜드의 공식 리더이며, 내부에서 가장 강력한 집행권을 가지고 있다. 겉으로는 미숙한 소녀처럼 보이지만, 실제로는 신뢰받는 리더이다. 현재 아미야는 로도스 아일랜드를 이끌며, 감염자의 미래를 위해, 이 거대한 대지가 광석병이라는 한 치 앞도 알 수 없는 안갯속을 벗어날 수 있도록 끊임없이 노력하고 있다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_002_amiya",
+        "char_1001_amiya2"
+       ]
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 흐릿하며, 비정상적인 음영이 존재하는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 확인, 광석병 감염 증세 발견. 현 단계로서는 광석병 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_002_amiya",
+        "char_1001_amiya2"
+       ]
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    역사 기록에 의하면, 살카즈 군왕 콜람이 사용했던 패검의 길이는 약 0.9~1.2m, 폭은 대략 5cm였으며, 온통 검은색을 띤 재질 불명의 검이라고 한다. 검신에는 살카즈 고유의 문자가 새겨져 있는데, 해석하면 \"투쟁을 여기서 멈추노라\"라는 뜻이다.",
+       "unLockType": "PATCH",
+       "unLockParam": "char_1001_amiya2",
+       "patchIdList": [
+        "char_002_amiya",
+        "char_1001_amiya2"
+       ]
+      }
+     ],
+     "storyTitle": "프로모션 파일 자료 1"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 아미야\n[성별] 여\n[전투 경험] 4년\n[출신지] 림 빌리턴\n[생일] 12월 23일\n[종족] 카우투스/키메라\n[신장] 150cm\n[광석병 감염 상황]\n체표면에 오리지늄 결정 분포, 의학 테스트 보고서 참고 결과 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_1037_amiya3"
+       ]
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 보통\n[전장 기동력] 표준\n[생체 인내도] 보통\n[전술 계획력] 우수\n[전투 기술력] 표준\n[오리지늄 아츠 적응성] ■■",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_1037_amiya3"
+       ]
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    로도스 아일랜드의 공식 리더이며, 내부에서 가장 강력한 집행권을 가지고 있다. 겉으로는 미숙한 소녀처럼 보이지만, 실제로는 신뢰받는 리더이다. 현재 아미야는 로도스 아일랜드를 이끌며, 감염자의 미래를 위해, 이 거대한 대지가 광석병이라는 한 치 앞도 알 수 없는 안갯속을 벗어날 수 있도록 끊임없이 노력하고 있다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_1037_amiya3"
+       ]
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 흐릿하며, 비정상적인 음영이 존재하는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 확인, 광석병 감염 증세 발견. 현 단계로서는 광석병 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_1037_amiya3"
+       ]
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    전하 말입니까? 박사님, 제가 이 질문에 대답할 적임자인 건 확실합니까? 저는 일개 살카즈 보일러공에 불과한데, 어찌 로도스 아일랜드 박사님 앞에서 감히 제 식견을 자랑하겠습니까…… 네? 로도스 아일랜드의 평범한 살카즈가 마왕을 어떻게 생각하는지 알고 싶다고요?",
+       "unLockType": "PATCH",
+       "unLockParam": "char_1037_amiya3",
+       "patchIdList": [
+        "char_002_amiya",
+        "char_1037_amiya3"
+       ]
+      }
+     ],
+     "storyTitle": "프로모션 파일 자료 2"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "？？？？？？",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": [
+        "char_002_amiya",
+        "char_1001_amiya2",
+        "char_1037_amiya3"
+       ]
+      }
+     ],
+     "storyTitle": "？？？"
+    }
+   ]
+  },
+  "char_340_shwaz": {
+   "charID": "char_340_shwaz",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 슈바르츠\n[성별] 여\n[전투 경험] 20년\n[출신지] 림 빌리턴\n[생일] 본인이 잊었다고 함\n[종족] 필라인\n[신장] 169cm\n[광석병 감염 상황]\n체표면에 오리지늄 결정 분포, 의학 테스트 보고서 참고 결과 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 표준\n[전장 기동력] 우수\n[생체 인내도] 표준\n[전술 계획력] 우수\n[전투 기술력] 우수\n[오리지늄 아츠 적응성] 표준",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    과거 시에스타 시장의 경호원이자 도시치안국 국장으로 활약했었다. 오퍼레이터 실론과 함께 로도스 아일랜드에 합류했다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 흐릿하며, 비정상적인 음영이 존재하는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 확인, 광석병 감염 증세 발견. 현 단계로서는 광석병 감염자로 확인.",
+       "unLockType": "FAVOR",
+       "unLockParam": "25",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    과묵한 보디가드.",
+       "unLockType": "FAVOR",
+       "unLockParam": "50",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 1"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    슈바르츠에게는 두 가지 모습이 있다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 2"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    시에스타 사건 중 비교적 쉽게 지나치는 부분이 하나 있는데, 이는 바로 슈바르츠가 평소에 실론을 무척이나 아끼기는 하지만, 사건 중 뜻밖에도 실론과는 다른 편에 서기를 선택했었다는 점이다. 비록 그럴만한 사정이 있긴 했지만, 이는 근본적으로는 일종의 배신이라고 볼 수 있었기에, 사건이 종결된 뒤에도 어느 정도의 연쇄 반응이 일어났다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "150",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 3"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "\"……사실 익숙해진 후로는 살인에 대해 아무런 느낌이 없습니다. 특히, 제가 죽인 사람이 모두 저의 원수일 때는 더욱 그랬죠. 제가 어떻게 혼자서 그 가문을 파멸시켰는지는, 듣고 싶지 않을 겁니다. 박사님, 사실 제가 잠복했을 때 본 꽃과 풀, 나무같은 것 외에, 별로 이야기할 만한 건 없습니다. 대기, 그리고 공격, 이게 다였으니까요.",
+       "unLockType": "FAVOR",
+       "unLockParam": "200",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 4"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    슈바르츠 같은 사람이 빛 속에 머문다면, 그녀를 둘러싼 어둠도 점차 사라질 것이라고 보는 견해가 있다.",
+       "unLockType": "AWAKE",
+       "unLockParam": "2;1",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "승진 기록"
+    }
+   ]
+  },
+  "char_2023_ling": {
+   "charID": "char_2023_ling",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 링\n[성별] 여\n[전투 경험] 미공개\n[출신지] 염\n[생일] 3월 3일\n[종족] 미공개\n[신장] 166cm\n[광석병 감염 상황]\n의학 테스트 보고서 참고 결과 비감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 표준\n[전장 기동력] 보통\n[생체 인내도] 표준\n[전술 계획력] 우수\n[전투 기술력] 보통\n[오리지늄 아츠 적응성] 부족",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    링은 상촉에 사는 시인으로, 염국 사세대 등의 정부 기관과 모두 연관되어 있는 인물이다. 상촉 사건 도중 로도스 아일랜드와 접촉, 현재는 심사를 거쳐 방문객 신분으로 본함에 머물고 있다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 선명하며, 비정상적인 음영이 존재하지 않는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 없음, 광석병 감염 증세 없음. 현 단계로서는 광석병 비감염자로 확인.",
+       "unLockType": "FAVOR",
+       "unLockParam": "25",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    “이 아가씨 대단하네! 술버릇도 없어!”호시구마는 이렇게 평가했다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "50",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 1"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    오퍼레이터들의 보고에 따르면 링이 로도스 아일랜드에 온 후 니엔이 많이 얌전해져 사람들에게 마작하자거나 영화를 찍자며 귀찮게 하는 일이 줄어든 대신, 반대로 비밀스럽게 자신만의 '소일거리'를 시작하거나 외근을 나가는 차수가 늘었다고 한다. 시의 경우는 니엔이 장난을 치지 않으니 더 즐겁게 자신의 그림 속에 머물고 있다. 자매 사이의 관계 문제로 꽤 곤란해했던 오퍼레이터 히비스커스는 이것이 '큰언니의 위엄' 때문이라 생각하고 특별히 가르침을 청하러 링을 찾아갔다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 2"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    '소요(자유롭게 거닐다)'.",
+       "unLockType": "FAVOR",
+       "unLockParam": "150",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 3"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[제한된 기록]",
+       "unLockType": "FAVOR",
+       "unLockParam": "200",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 4"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    “홀로 있는 평온한 짐승이 산을 받치고 잠들었구나",
+       "unLockType": "AWAKE",
+       "unLockParam": "2;1",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "승진 기록"
+    }
+   ]
+  },
+  "char_311_mudrok": {
+   "charID": "char_311_mudrok",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 머드락\n[성별] 여\n[전투 경험] 4년\n[출신지] 카즈델\n[생일] 9월 21일\n[종족] 살카즈\n[신장] 163cm\n[광석병 감염 상황]\n체표면에 오리지늄 결정 분포, 의학 테스트 보고서 참고 결과 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 우수\n[전장 기동력] 보통\n[생체 인내도] 우수\n[전술 계획력] 표준\n[전투 기술력] 표준\n[오리지늄 아츠 적응성] 우수",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    살카즈 용병 머드락은 군대를 따라 리유니온에 합류했으나, 의견이 맞지 않아 소대원들과 함께 우르수스를 떠났다. 체르노보그 및 용문에서 진행된 리유니온의 작전에는 전혀 개입하지 않았다. 거점을 마련하기 위해 소대를 이끌고 라이타니엔으로 향한 머드락은 현지에서 대량의 라이타니엔 감염자를 받아들인 뒤 소대원들로부터 리더로 추대되었고, 이때부터 '머드락 소대'라는 이름으로 알려지기 시작했다. 다른 세력과의 충돌을 피하고자 하는 그녀의 노력에도 불구하고, 그녀와 소대원들은 계속해서 분쟁에 휘말렸으며, 결국 더 이상의 무의미한 희생을 피하기 위해 이들은 카즈델로 도주하게 된다. 이후 카즈델에서 정예 오퍼레이터 로고스와 접촉, 로도스 아일랜드로 향하게 된다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 흐릿하며, 비정상적인 음영이 존재하는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 확인, 광석병 감염 증세 발견. 현 단계로서는 광석병 감염자로 확인.",
+       "unLockType": "FAVOR",
+       "unLockParam": "25",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    그 거대한 투구와 갑옷을 지탱하기 위해 머드락은 완충재 사이에 오리지늄 아츠를 채워 넣었다. 이런 거대한 몸집이 적에게 어떤 위협감을 줄 수 있을지는 모르겠으나, 많은 사람들로 하여금 그녀의 체형과 힘을 정확히 가늠할 수 없게끔 만들었단 점은 확실하다. 이러한 오리지늄 아츠를 통해 머드락은 빈틈없는 '완전 무장'을 하였고, 착용하고 있는 투구는 그녀의 목소리를 중후하고 작게 만들어, 그녀가 투구를 벗기 전까지는 인사부의 오퍼레이터 중 어느 누구도 그녀의 성별을 가늠할 수 없었다. 게다가 머드락의 오랜 살카즈 동료들을 제외하고, 나머지 머드락 소대 인원들이 신체검사 현장에서 보여준 벙찐 표정은 그들 역시도 이전까지는 자신들 대장의 실체를 몰랐었다는 사실을 말해주었다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "50",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 1"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    머드락은 오리지늄 아츠를 사용해 흙과 암석을 조종할 수 있는데, 남다른 재능을 가지고 태어난 그녀는 이 외에도 여러 종류의 라이타니엔 특색의 고대 아츠, 그리고 혈통과 연관된 오래된 살카즈의 주술 한 가지를 다룰 수 있다. 머드락은 이런 주술을 통해 의식을 강제적으로 직접 만들어낸 피조물에 주입시켜, 원래는 아무 의식도 없는 암석과 흙을 그녀의 수족처럼 부릴 수 있다. 예를 들자면, 양손으로 검을 움켜쥔 것과 양손이 검 자체로 변한 것 정도의 차이라 할 수 있겠다. 다만 작전의 효율성 측면을 고려해 보자면 큰 차이는 없다. 이런 특수한 오리지늄 아츠는 머드락의 핏속에 흐르는 살카즈의 피의 순도가 꽤나 높은 편이라는 점을 증명해 줄 수는 있지만, 그녀의 피조물의 작전 능력을 강화하는 데는 별 도움이 되지 않는다. 하지만 이는 현재의 머드락이 구사하는 아츠 능력에 대한 평가고, 이후의 성장 가능성과 라이타니엔 아츠 체계를 독학하며 보여준 천부적인 재능을 고려한다면, 어쩌면 혈통에서 유래한 이 오래된 방법이 승리를 결정짓는 비장의 카드가 될지도 모른다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 2"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    머드락 일행의 감염 정도는 매우 심각한 상태였고, 머드락은 감염된 동료들이 제대로 된 치료를 받을 수 있게 하기 위해 어쩔 수 없이 로도스 아일랜드와 접촉하게 되었다. 머드락 본인은 다른 세력에 의지하는 것을 기피하는 성향이 뚜렷해 보이지만, 로도스 아일랜드와의 초보적 협상을 마친 뒤, 감염된 동료들에게 제대로 된 의료 서비스를 제공해 줄 수만 있다면 기꺼이 로도스 아일랜드를 위해 일하겠다는 의사를 밝혔다. 로도스 아일랜드는 이미 이전에 '살카즈 용병'과 접촉한 선례가 있기에, 인사부 오퍼레이터는 계속해서 머드락과 세부적인 사항에 대한 협상을 진행하려 하였다. 다만 머드락은 감염된 동료들에게 최대한 빨리 의료 서비스를 제공해 주기 위해, 자신이 요청할 수 있는 여러 사항들을 제쳐두고, 협력자 신분으로 로도스 아일랜드에 합류하기로 하였다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "150",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 3"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    라이타니엔에서 머드락 소대의 여정은 그다지 순탄치 못했다. 리유니온의 폭력적인 사상에 동조하지 않았던 머드락은 이들이 우르수스에서 벌였던 테러 작전에도 참여하지 않았다. 머드락은 일찍이 뜻을 함께하는 살카즈 동료들을 이끌고 라이타니엔으로 향했다. 머드락은 오리지늄 아츠가 고도로 발달한, 번영했지만 부패한 라이타니엔에서 자신이 몸을 숨길 만한 장소를 찾길 바랐다. 머드락은 라이타니엔의 주요 도시들이 전쟁에 참여했던 살카즈 용병을 쉽사리 받아들여 주지 않을 것임을 잘 알고 있었기에, 비교적 외딴 지역에 있는 도시들을 둘러보며 거점을 찾기로 하였다. 해당 기간 동안 라이타니엔의 감염자들이 계속해서 머드락 일행에 합류했고, 다른 용병들에게서는 보기 힘든 그녀만이 가진 인자함 덕분에 꽤 유명해지게 되었다. 그리고 어느샌가 '머드락 소대'는 일부 지역의 감염자들 사이에서 꽤 유명해지게 되었는데, 정작 본인은 그 일을 이야기할 때면 얼굴을 붉히며, 아무래도 그 '영광'의 역사에 대해 이야기하는 것을 즐기는 것 같아 보이지는 않았다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "200",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 4"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    머드락이 예전에 오퍼레이터 폴리닉에게 월루몽드는 이후에 어떻게 됐느냐고 물어본 적이 있다.",
+       "unLockType": "AWAKE",
+       "unLockParam": "2;1",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "승진 기록"
+    }
+   ]
+  },
+  "char_427_vigil": {
+   "charID": "char_427_vigil",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 비질\n[성별] 남\n[전투 경험] 8년\n[출신지] 시라쿠사\n[생일] 1월 15일\n[종족] 루포\n[신장] 174cm\n[광석병 감염 상황]\n의학 테스트 보고서 참고 결과 비감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 표준\n[전장 기동력] 표준\n[생체 인내도] 표준\n[전술 계획력] 우수\n[전투 기술력] 우수\n[오리지늄 아츠 적응성] 표준",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    시라쿠사 벨로네 패밀리의 마지막 대부. 시라쿠사 특별 행정 도시인 뉴 볼시니 시장 후보 중 하나로, 오퍼레이터 텍사스를 통해 소속 도시를 대표하는 자격으로 로도스 아일랜드와 협력 관계를 맺었다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 선명하며, 비정상적인 음영이 존재하지 않는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 없음, 광석병 감염 증세 없음. 현 단계로서는 광석병 비감염자로 확인.",
+       "unLockType": "FAVOR",
+       "unLockParam": "25",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    과묵한 루포 청년.",
+       "unLockType": "FAVOR",
+       "unLockParam": "50",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 1"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    로도스 아일랜드에게 있어 뉴 볼시니와의 연계는 예상치 못한 일이며, 동시에 꽤나 위험한 일이기도 하다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 2"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    만약 비질과 페넌스가 함께 함내에 있다면, 종종 두 사람이 함께 식사하는 모습을 볼 수 있을 것이다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "150",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 3"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    비질은 불안했다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "200",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 4"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    로도스 아일랜드의 식당은 각기 다른 문화권의 오퍼레이터들의 입맛을 충족시키기 위해 최선을 다하고 있으며, 종종 특정 국가의 미식 체험 주간을 개최하곤 한다. 그리고 시라쿠사인이 로도스 아일랜드에서 자신의 음식 전통을 가장 중요시하는 집단 중 하나라는 점에는 의심의 여지가 없다. 식당에서 공개한 메뉴에 시라쿠사 음식이 있을 때면, 비질은 종종 주방에 모습을 드러내 요리의 오리지널리티를 위해 자신의 냉혹함과 위압감을 아낌없이 드러내곤 한다. 어쩌면 이것이 새로움과 변화를 추구하는 청년에게 남아있는 유일한 보수적인 모습일지도 모른다.",
+       "unLockType": "AWAKE",
+       "unLockParam": "2;1",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "승진 기록"
+    }
+   ]
+  },
+  "char_285_medic2": {
+   "charID": "char_285_medic2",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[모델명] Lancet-2\n[성별 설정] 여\n[출하 기간] 2년\n[제조 업체] 레이시언 공업\n[생산지] 컬럼비아\n[출하 일자] 5월 12일\n[높이] 149cm\n[중량] 기밀\n[점검 검사 보고]\n    외부에 마모된 흔적이 소량 있으나 부품 구성은 완벽한 편. 강도 정상. 엔진 및 보드 상태 양호. 의료 설비가 정상적으로 작동하며, 의료 소모품 또한 교체가 완료되어있음. ECU 상태 또한 양호.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[최고시속] 15km/h\n[등반 능력] 보통\n[제동 효율] 보통\n[퍼포먼스] 보통\n[지속 시간] 우수\n[구조 안정성] 표준",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "종합 성능 테스트 결과"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    Lancet-2는 클로저가 커스터마이징 한 레이시언 익시스터 S Typer 62 6륜 작업 플랫폼이다. 동글동글하고 귀여운 외형 때문에 어떤 의미로는 로도스 아일랜드의 마스코트라고도 할 수 있겠다. 말을 할 때 매우 소극적이긴 하지만, 모두가 Lancet-2를 좋아한다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    클로저가 자신을 개조한 사실에 대해 약간 신경쓰고 있는데, 자신이 가장 좋아하는 것이 클로저로 세팅된 것에 대하여 의문을 품고 있다. 클로저는 이런 Lancet-2의 소극적인 성격이 재미있다고 생각하여, Lancet-2의 자조적 단어 사용 빈도를 높여놓았다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 1"
+    }
+   ]
+  },
+  "char_4019_ncdeer": {
+   "charID": "char_4019_ncdeer",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 나인컬러드 디어\n[성별] 여\n[전투 경험] 없음\n[출신지] 염\n[생일] 12월 8일\n[종족] 엘라피아\n[신장] 172cm\n[광석병 감염 상황]\n의학 테스트 보고서 참고 결과 비감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 보통\n[전장 기동력] 보통\n[생체 인내도] 표준\n[전술 계획력] 우수\n[전투 기술력] 표준\n[오리지늄 아츠 적응성] 표준",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    나인컬러드 디어는 자신이 염국의 한 숲에서 왔다고 했으나 그곳의 구체적인 위치는 알려지지 않았다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 선명하며, 비정상적인 음영이 존재하지 않는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 없음, 광석병 감염 증세 없음. 현 단계로서는 광석병 비감염자로 확인.",
+       "unLockType": "FAVOR",
+       "unLockParam": "25",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    정규 훈련을 받지 않았다곤 하지만 나인컬러드 디어는 전장에 대해 잘 알고 있다. 그녀가 무슨 일을 겪었는지 우리로서는 알 수 없지만, 그녀가 상처를 응급처치하는 방식이나 부상자를 운반하는 기술로 미루어 볼 때, 굉장히 참혹한 일을 겪었던 것이 분명하다. 사람마다 재난 속에서 얻는 것이 다른데, 누군가는 도망가는 것을 선택하고 다른 누군가는 적극적으로 맞서는 것을 선택한다. 나인컬러드 디어는 그중 후자로서, 로도스 아일랜드에 도착한 후 항상 적극적으로 의료부 오퍼레이터와 학문적 교류를 나누었다. 그녀의 끊임없는 학습 정신은 다른 사람에게 전파되어 어느덧 다른 부서의 오퍼레이터들도 다 같이 응급처치에 대한 지식을 배우기 시작했다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "50",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 1"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    아, 그래. 내가 염국에서 약초 샘플을 채집할 때 우연히 나인컬러드 디어 씨를 만난 적이 있어. 갑자기 그녀가 곁에 나타나 깜짝 놀랐었지. 아니…… 그녀의 발소리는 들었었어. 하지만…… 그때 그녀 어깨에 파울비스트 몇 마리가 내려앉아 있어서 정말 깜짝 놀랐었지. 세상에 어느 누가 파울비스트를 데리고 산에 오르겠어? ……아, 맞다, 당시 나인컬러드 디어 씨는 자신이 산 위에서 산 지 오래됐다고 했었어. 그래서 어떻게 오랫동안 산에서 살 수 있었는지, 산에서 혼자 살면 답답하지는 않은지 호기심이 들더라고……",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 2"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    일찍이 나인컬러드 디어는 염국을 돌아다니며 각지에서 의술을 행해 사람들을 구해준 적이 있었다. 죽어가는 사람을 살릴 뿐 보답을 바라지 않는다는 것이 그녀의 철칙이었다. 그러던 중 막 재앙이 휩쓸고 간 마을을 지나가게 되었는데, 그녀는 그곳에 머무르며 부상자를 치료했다. 그녀는 최고의 선의로 사람들을 대했지만, 안타깝게도 그들의 호의를 얻지는 못했다. 당시 마을의 통신은 두절된 상태였고, 남아있는 의료 물자와 약품은 너무나 부족한 터라 약물 치료를 받지 못해 쓰러지는 환자는 갈수록 늘어났다. 그녀와 마을에 남은 유일한 의사는 부족한 약품을 메우기 위해 어쩔 수 없이 인근 숲을 뒤져 약초를 찾았다. 그녀는 이것으로 아무것도 없는 마을을 위기에서 구할 수 있으리라 생각했다. 하지만 그녀의 생각과는 달리 헛소문이 약해진 사람들 사이에 퍼져나갔고, 그 유언비어 속에서 나인컬러드 디어는 어느새 의사가 아닌 마을에 재앙을 가져온 악인으로 바뀌었다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "150",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 3"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    “이제야 돌아왔구나~ 이번 외근은 어땠어? 윽…… 너 괜찮아?”",
+       "unLockType": "FAVOR",
+       "unLockParam": "200",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 4"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    나인컬러드 디어는 식물의 싱그러운 향기를 맡는 것을 좋아하고, 완성된 지 얼마 되지 않은 서화 감상을 즐기며, 신선하고 부드러운 향의 새로운 차를 좋아한다.",
+       "unLockType": "AWAKE",
+       "unLockParam": "2;1",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "승진 기록"
+    }
+   ]
+  },
+  "char_278_orchid": {
+   "charID": "char_278_orchid",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 오키드\n[성별] 여\n[전투 경험] 없음\n[출신지] 컬럼비아\n[생일] 1월 15일\n[종족] 리베리\n[신장] 164cm\n[광석병 감염 상황]\n체표면에 오리지늄 결정 분포, 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 보통\n[전장 기동력] 보통\n[생체 인내도] 보통\n[전술 계획력] 표준\n[전투 기술력] 표준\n[오리지늄 아츠 적응성] 우수",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    전 컬럼비아 패션 잡지의 편집자. 광석병에 감염된 뒤 로도스 아일랜드에 합류하여 치료를 받게 되었다. 자신의 바람에 따라 입단 테스트를 받은 후 정식으로 로도스 아일랜드의 오퍼레이터가 되었으며, 현재는 예비작전팀 A6의 팀장을 맡게 되었다. 팀의 총괄을 맡고 있으며, 전투 시에는 자신의 아츠로 팀을 지원해준다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 흐릿하며, 비정상적인 음영이 존재하는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 확인, 광석병 감염 증세 발견. 현 단계로서는 광석병 감염자로 확인.",
+       "unLockType": "FAVOR",
+       "unLockParam": "25",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    일상생활로의 회귀를 꿈꾸는 예비작전팀 A6의 팀장. 원래는 직장 생활을 했었기에 상식 수준은 로도스 아일랜드에서 거의 탑 급으로 뽑힌다. 항상 부하들의 사건 사고로 골머리를 앓고 있어 팀장이라기 보단, 이들의 보모 역할을 하고 있다는 느낌이다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "50",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 1"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    패션 잡지의 편집자였던 오키드는 유행을 따르기보다는 자신만의 독특한 안목과 감각을 고수하여, 그녀의 스타일이 로도스 아일랜드 내의 패션 트렌드 지표가 되곤 한다. 더욱 중요한 점은, 그녀는 타인의 피부에 난 오리지늄 결정을 개개인의 개성을 살리면서 교묘하게 가려주는 손재주를 가졌다는 것이다. 이는 광석병을 앓는 많은 환자들, 특히 현대사회의 문화에 영향을 받는 도시 여성들에게 큰 영향을 미치고 있다. 이로 인해 오키드는 로도스 아일랜드의 많은 여성들의 마음속에 독특한 존재로 자리매김하고 있다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 2"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    원래 오키드 같은 도시 여성들은 오퍼레이터 같은 위험한 직업은 잘 선택하지 않는다. 하지만 로도스 아일랜드에서 받는 치료는 무료(물론 많은 할인과 할부 제도가 있지만)이기도 하고, 광석병 때문에 직장을 잃은 그녀는 한동안의 테스트 끝에 결국 로도스 아일랜드의 오퍼레이터라는 직업을 받아들이게 되었다. 물론, 그때 만약 A6라는 괴짜팀을 맡게 될 줄 알았다면, 그녀는 아마 선택을 바꿨을지도 모른다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "150",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 3"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    오키드 역시 A6에 괴짜는 많지만 사실 나쁜 사람은 없다는 걸 잘 알고 있다. 허세가 있지만 진지한 미드나이트, 덜렁대지만 악의는 없는 포푸카, 겉은 차가워 보여도 속은 따뜻한 스팟, 그리고 캐터펄트는… 넘어가도록 하자. 아무튼, 이 사람들은 모두 오키드의 보물이다.",
+       "unLockType": "FAVOR",
+       "unLockParam": "200",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 4"
+    }
+   ]
+  },
+  "char_513_apionr": {
+   "charID": "char_513_apionr",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[코드네임] 튤립\n[성별] 여\n[전투 경험] 12년\n[출신지] 이베리아\n[생일] 11월 8일\n[종족] 피디아\n[신장] 177cm\n[광석병 감염 상황]\n의학 테스트 보고서 참고 결과 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "기본정보"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "[물리적 강도] 표준\n[전장 기동력] 월등\n[생체 인내도] 우수\n[전술 계획력] 표준\n[전투 기술력] 월등\n[오리지늄 아츠 적응성] 표준",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "종합검진"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    튤립은 로도스 아일랜드의 이베리아 사무 책임자이다. 이베리아는 특수한 상황이기에 그녀는 개인적인 신분으로 현지 감염자 구조 및 치료 관련 업무를 수행한다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "프로필"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    방사선 검사 결과 본 오퍼레이터는 내장 기관의 윤곽이 흐릿하며, 비정상적인 음영이 존재하는 것으로 확인. 순환계통 내 오리지늄 입자 검사 결과 이상 확인, 광석병 감염 증세 발견. 현 단계로서는 광석병 감염자로 확인.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "임상 진단 분석"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "    튤립은 해적의 후예다. 고요함 이전에 해적들은 국왕의 배를 강탈하고 이베리아 해안을 약탈했는데, 그중 일부는 빼앗은 재물을 가난한 자들에게 나눠주며 해안 주민들 사이에서 의적의 미명을 남기기도 했다. 고요함 이후에는 시본이 바다를 점거함에 따라 이베리아에는 더 이상 해적이 보이지 않게 되었다. 하지만 해적이 자취를 감춘 지 오래된 지금도 케케묵은 이야기는 그들의 후손 사이에 전해져 내려왔는데, 그로 인해 튤립의 어린 시절은 바다를 누비는 선조에 대한 동경으로 가득 차 있었고 이에 비하면 교사들의 수업은 따분하고 지루했다. 하지만 튤립은 중학생 시절부터 많은 것을 배웠으며, 책을 읽고 글을 배우기 시작하면서부터 현지 재판소 치하에서 발생한 수많은 비참한 진실을 이해하게 되었다.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "파일 자료 1"
+    }
+   ]
+  },
+  "npc_003_kalts": {
+   "charID": "npc_003_kalts",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "[켈시]\n    로도스 아일랜드의 최고 관리자 중 한 명. 아미야의 멘토이자, 로도스 아일랜드 의료부의 총책임자이기도 하다.\n    로도스 아일랜드의 베테랑 멤버인 켈시는 아미야의 뒤에서 언제나 든든한 지원자 역할을 맡고 있지만, 아미야의 행동에 대한 피드백부터 건강 상태 감독까지, 켈시의 관리는 엄격하다 못해 '병적인 수준'에 가깝다.\n    비록 한 번도 드러낸 적은 없지만, 아미야도 분명히 이해하고 있다. 닥터 켈시가 이렇게 하는 것은 모두 자신을 위해서라는 것을.",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "정보 자료 1"
+    }
+   ]
+  }
+ }
+}

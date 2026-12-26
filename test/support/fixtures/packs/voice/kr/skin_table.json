@@ -1,0 +1,172 @@
+{
+ "charSkins": {
+  "char_285_medic2#1": {
+   "charId": "char_285_medic2",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_278_orchid#1": {
+   "charId": "char_278_orchid",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_513_apionr#1": {
+   "charId": "char_513_apionr",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_002_amiya#1": {
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_4019_ncdeer#1": {
+   "charId": "char_4019_ncdeer",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_340_shwaz#1": {
+   "charId": "char_340_shwaz",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_427_vigil#1": {
+   "charId": "char_427_vigil",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_2023_ling#1": {
+   "charId": "char_2023_ling",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_311_mudrok#1": {
+   "charId": "char_311_mudrok",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_311_mudrok#2": {
+   "charId": "char_311_mudrok",
+   "tmplId": null,
+   "voiceId": "char_311_mudrok#1",
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_002_amiya@winter#1": {
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": "신문팔이 소녀"
+   }
+  },
+  "char_002_amiya@test#1": {
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": "플랜터"
+   }
+  },
+  "char_1001_amiya2@sale#16": {
+   "charId": "char_002_amiya",
+   "tmplId": "char_1001_amiya2",
+   "voiceId": "char_1001_amiya2_sale#16",
+   "displaySkin": {
+    "skinName": "천만 개의 우주 속에서"
+   }
+  },
+  "char_2023_ling@nian#12": {
+   "charId": "char_2023_ling",
+   "tmplId": null,
+   "voiceId": "char_2023_ling_nian#12",
+   "displaySkin": {
+    "skinName": "웅장한 서적"
+   }
+  },
+  "char_311_mudrok@summer#6": {
+   "charId": "char_311_mudrok",
+   "tmplId": null,
+   "voiceId": "char_311_mudrok#1",
+   "displaySkin": {
+    "skinName": "고요한 자정 DN06"
+   }
+  },
+  "char_340_shwaz@snow#1": {
+   "charId": "char_340_shwaz",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": "프레젠트"
+   }
+  },
+  "char_311_mudrok@wild#10": {
+   "charId": "char_311_mudrok",
+   "tmplId": null,
+   "voiceId": "char_311_mudrok#1",
+   "displaySkin": {
+    "skinName": "러블"
+   }
+  },
+  "char_340_shwaz@striker#1": {
+   "charId": "char_340_shwaz",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": "스카이라인"
+   }
+  },
+  "char_311_mudrok@ambienceSynesthesia#2": {
+   "charId": "char_311_mudrok",
+   "tmplId": null,
+   "voiceId": "char_311_mudrok#1",
+   "displaySkin": {
+    "skinName": "옵시디언"
+   }
+  },
+  "char_2023_ling@ncg#1": {
+   "charId": "char_2023_ling",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": "높은 절벽 머나먼 꿈"
+   }
+  },
+  "char_4019_ncdeer@ncdeer#1": {
+   "charId": "char_4019_ncdeer",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": "변치 않는 달"
+   }
+  }
+ }
+}

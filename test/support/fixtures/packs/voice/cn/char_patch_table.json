@@ -1,0 +1,22 @@
+{
+ "infos": {
+  "char_002_amiya": {
+   "tmplIds": [
+    "char_002_amiya",
+    "char_1001_amiya2",
+    "char_1037_amiya3"
+   ],
+   "default": "char_002_amiya"
+  }
+ },
+ "patchChars": {
+  "char_1001_amiya2": {
+   "name": "阿米娅",
+   "profession": "WARRIOR"
+  },
+  "char_1037_amiya3": {
+   "name": "阿米娅",
+   "profession": "MEDIC"
+  }
+ }
+}
