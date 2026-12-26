@@ -5,10 +5,12 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'operator_detail_view_model.dart';
 import 'operator_detail_widgets.dart';
+import 'operator_module_story_sheet.dart';
 
 /// Modules panel of the operator detail: module picker pills, the selected
-/// module card (equip icon, unlock / trust chips, the unlock missions, stage
-/// segmented control), stat bonuses and trait/talent override cards.
+/// module card (story button, equip icon, unlock / trust chips, the unlock
+/// missions, stage segmented control), stat bonuses and trait/talent override
+/// cards.
 class OperatorModuleSection extends StatefulWidget {
   const OperatorModuleSection({
     required this.modules,
@@ -315,13 +317,35 @@ class _ModuleCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          Text(
-            module.uniEquipName,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: RdColors.text,
-            ),
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: Text(
+                  module.uniEquipName,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: RdColors.text,
+                  ),
+                ),
+              ),
+              RdChip(
+                key: const ValueKey('module-story-open'),
+                label: i18n.t('rd.operators.detail2.story.open'),
+                height: compact ? 40 : 34,
+                leading: const Icon(
+                  Icons.menu_book_outlined,
+                  size: 16,
+                  color: RdColors.text2,
+                ),
+                onPressed: () => showOperatorModuleStory(
+                  context,
+                  module: module,
+                  i18n: i18n,
+                ),
+              ),
+            ],
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
