@@ -102,6 +102,7 @@ class StageEvent {
     required this.name,
     required this.startTime,
     this.isPermanent = false,
+    this.hasRecord = false,
   });
 
   final String id;
@@ -114,16 +115,22 @@ class StageEvent {
   /// is open, or it is a mode without an end.
   final bool isPermanent;
 
+  /// Whether its permanent record (Record Restoration) is open. The stages
+  /// of the region's table are the event's own: the record may drop other
+  /// items and cost another amount of sanity.
+  final bool hasRecord;
+
   @override
   bool operator ==(Object other) =>
       other is StageEvent &&
       other.id == id &&
       other.name == name &&
       other.startTime == startTime &&
-      other.isPermanent == isPermanent;
+      other.isPermanent == isPermanent &&
+      other.hasRecord == hasRecord;
 
   @override
-  int get hashCode => Object.hash(id, name, startTime, isPermanent);
+  int get hashCode => Object.hash(id, name, startTime, isPermanent, hasRecord);
 }
 
 /// What the stage pages call a zone. The stage table names most of them;
@@ -188,12 +195,13 @@ class StageZoneNames {
       return null;
     }
     final retro = events.retros[event.retroId];
+    final hasRecord = retro != null && retro.startTime <= nowSeconds;
     return StageEvent(
       id: event.id,
       name: events.zoneTitle(stage.zoneId) ?? event.name,
       startTime: event.startTime,
-      isPermanent:
-          event.isPermanent || (retro != null && retro.startTime <= nowSeconds),
+      isPermanent: event.isPermanent || hasRecord,
+      hasRecord: hasRecord,
     );
   }
 

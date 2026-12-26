@@ -9,8 +9,11 @@ enum StageDropGroup {
   special('stages.rewards.special'),
   extra('stages.rewards.extra'),
 
-  /// Not in the stage's reward list, but in what players reported.
-  measured('stages.rewards.measured');
+  /// Measured in the permanent copy of an event stage (Record Restoration)
+  /// and not in the stage's reward list. The region's stages have the list
+  /// of the event run only; the copy has one of its own, often with other
+  /// drops, which the app's data does not carry.
+  record('stages.rewards.recordDrops');
 
   const StageDropGroup(this.labelKey);
 
@@ -39,8 +42,8 @@ class StageDrop {
   final String id;
   final StageDropGroup group;
 
-  /// The entry of the stage's reward list; null for a [StageDropGroup.measured]
-  /// drop.
+  /// The entry of the stage's reward list; null for a drop that only the
+  /// matrix has.
   final StageReward? reward;
 
   /// The measured drop; null while there is none for this stage, and the
@@ -62,7 +65,9 @@ class StageDrop {
 ///
 /// [table] adds the measured drops. Only stages with [minSamples] reported
 /// clears are ranked. A reward listed as a regular and as an extra drop has
-/// one measured rate for both, shown at the first of them.
+/// one measured rate for both, shown at the first of them. A measured drop
+/// the reward list lacks is a [StageDropGroup.record] drop when it was
+/// counted in the permanent copy, most frequent first, else an extra one.
 Map<StageDropGroup, List<StageDrop>> stageDrops(
   StageSummary stage,
   FarmingTable? table, {
@@ -113,12 +118,17 @@ Map<StageDropGroup, List<StageDrop>> stageDrops(
       if (!ids.contains(entry.stageId) || measured.contains(entry.itemId)) {
         continue;
       }
-      final found = drop(entry.itemId, StageDropGroup.measured, null);
+      final group = entry.stageId == stage.stageId
+          ? StageDropGroup.extra
+          : StageDropGroup.record;
+      final found = drop(entry.itemId, group, null);
       // A row of a drop period that is over is not one of this table.
       if (found.row != null) {
-        byGroup[StageDropGroup.measured]!.add(found);
+        byGroup[group]!.add(found);
       }
     }
+    byGroup[StageDropGroup.record]!
+        .sort((a, b) => b.row!.dropRate.compareTo(a.row!.dropRate));
   }
   byGroup.removeWhere((_, drops) => drops.isEmpty);
   return byGroup;

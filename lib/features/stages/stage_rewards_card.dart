@@ -22,12 +22,17 @@ import 'stage_section.dart';
 ///
 /// Before the drop matrix is there, and for a reward it has no row of, the
 /// game's own word for the chance stands in.
+///
+/// The reward list of an event stage is the event run's. Where the permanent
+/// record can be played instead, the card says so: its drops and its sanity
+/// cost may be others.
 class StageRewardsCard extends ConsumerStatefulWidget {
   const StageRewardsCard({
     required this.i18n,
     required this.stage,
     required this.items,
     required this.operatorNames,
+    this.hasRecord = false,
     super.key,
   });
 
@@ -35,6 +40,9 @@ class StageRewardsCard extends ConsumerStatefulWidget {
   final StageSummary stage;
   final Map<String, ItemEntry> items;
   final Map<String, String> operatorNames;
+
+  /// Whether the stage's event has an open permanent record.
+  final bool hasRecord;
 
   @override
   ConsumerState<StageRewardsCard> createState() => _StageRewardsCardState();
@@ -65,15 +73,21 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
     }
     final drops = groups.values.expand((drops) => drops);
     final measured = drops.where((drop) => drop.row != null);
+    final copies = measured.where((drop) => drop.row!.permanentCopy);
     final matrix = data?.table.matrix;
+    final fromEvent = widget.hasRecord || copies.isNotEmpty;
+    final recordNotes = [
+      if (fromEvent) i18n.t('stages.rewards.recordLists'),
+      if (copies.isNotEmpty) i18n.t('stages.rewards.recordRates'),
+      if (copies.any((drop) => drop.row!.sanityPerItem != null))
+        i18n.t('stages.rewards.recordCost'),
+    ];
     final notes = [
       if (drops.any((drop) => drop.rank != null))
         i18n.t(
           'stages.rewards.rankNote',
           {'count': FarmFilters.defaultMinSamples},
         ),
-      if (measured.any((drop) => drop.row!.permanentCopy))
-        i18n.t('stages.rewards.record'),
       if (drops.any((drop) => shortOf(drop.id) > 0))
         i18n.t('stages.rewards.shortNote'),
       if (data?.matrixError != null && groups.keys.any(_isDrop))
@@ -85,6 +99,10 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (recordNotes.isNotEmpty) ...[
+            RdNotice(text: recordNotes.join('\n')),
+            const SizedBox(height: 14),
+          ],
           for (final (index, MapEntry(key: group, value: drops))
               in groups.entries.indexed) ...[
             if (index > 0) const SizedBox(height: 16),
@@ -106,16 +124,17 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
                   children: [
                     for (final (index, drop) in drops.indexed) ...[
                       if (index > 0) const SizedBox(height: 8),
-                      _row(drop, shortOf(drop.id)),
+                      _row(drop, shortOf(drop.id), fromEvent),
                     ],
                   ],
                 ),
-              StageDropGroup.extra || StageDropGroup.measured => RdAutoGrid(
+              StageDropGroup.extra || StageDropGroup.record => RdAutoGrid(
                   minTileWidth: 150,
                   gap: 8,
                   equalHeight: true,
                   children: [
-                    for (final drop in drops) _tile(drop, shortOf(drop.id)),
+                    for (final drop in drops)
+                      _tile(drop, shortOf(drop.id), fromEvent),
                   ],
                 ),
             },
@@ -190,15 +209,23 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
   }
 
   /// The game's word for the chance; nothing for a reward it has none for.
-  String? _word(StageDrop drop) {
+  /// [fromEvent] says that it is the event run's: the record may not drop
+  /// the item at all.
+  String? _word(StageDrop drop, bool fromEvent) {
     final reward = drop.reward;
-    return reward == null ? null : i18n.t('stages.occ.${reward.occPercent}');
+    if (reward == null) {
+      return null;
+    }
+    final word = i18n.t('stages.occ.${reward.occPercent}');
+    return fromEvent
+        ? i18n.t('stages.rewards.eventWord', {'word': word})
+        : word;
   }
 
   /// The rate where one is measured, else the game's word.
-  String? _chance(StageDrop drop) {
+  String? _chance(StageDrop drop, bool fromEvent) {
     final row = drop.row;
-    return row == null ? _word(drop) : formatDropRate(row.dropRate);
+    return row == null ? _word(drop, fromEvent) : formatDropRate(row.dropRate);
   }
 
   String? _sanity(StageDrop drop) {
@@ -304,9 +331,9 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
   }
 
   /// A regular or special drop: the materials a stage is played for.
-  Widget _row(StageDrop drop, int short) {
+  Widget _row(StageDrop drop, int short, bool fromEvent) {
     final row = drop.row;
-    final chance = _chance(drop);
+    final chance = _chance(drop, fromEvent);
     final sanity = _sanity(drop);
     return _box(
       drop,
@@ -419,8 +446,8 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
       showFarmSourcesSheet(context, itemId: drop.id);
 
   /// An extra drop: there are many of them, so each is small.
-  Widget _tile(StageDrop drop, int short) {
-    final chance = _chance(drop);
+  Widget _tile(StageDrop drop, int short, bool fromEvent) {
+    final chance = _chance(drop, fromEvent);
     final sanity = _sanity(drop);
     final rank = drop.rank;
     return _box(

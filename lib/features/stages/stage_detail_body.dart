@@ -318,6 +318,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             i18n,
             code: stage.code,
             stage: stage,
+            hasRecord: event?.hasRecord ?? false,
             codex: available(enemiesTool),
           );
         }
@@ -344,12 +345,14 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
 
   /// The battle's cards. [stage] adds what the stage table knows (briefing,
   /// rewards); a level file alone has [code] and its own numbers. With
+  /// [hasRecord] the stage's event stays open as a permanent record. With
   /// [codex] an enemy opens in the enemy codex.
   Widget _body(
     NexusI18n i18n, {
     required String code,
     required StageSummary? stage,
     required bool codex,
+    bool hasRecord = false,
   }) {
     final detail = _detail;
     final storyOnly = stage != null && stage.levelId == null;
@@ -431,6 +434,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         stage: stage,
         items: _items,
         operatorNames: _operatorNames,
+        hasRecord: hasRecord,
       );
     }
     final enemies = detail == null || detail.enemies.isEmpty
@@ -603,7 +607,13 @@ class _Header extends StatelessWidget {
         : [
             // The floors of the Stationary Security Service cost none.
             if (stage.apCost > 0)
-              RdPill(label: i18n.t('stages.ap', {'ap': stage.apCost})),
+              RdPill(
+                label: i18n.t(
+                  // The permanent record may cost another amount.
+                  event?.hasRecord ?? false ? 'farm.row.apEvent' : 'stages.ap',
+                  {'ap': stage.apCost},
+                ),
+              ),
             // The table writes `-` or nothing for a stage without one.
             if (_known(stage.dangerLevel) case final level? when level != '-')
               RdPill(

@@ -154,6 +154,81 @@ void main() {
         expect(find.text(_i18n.t('stages.rewards.shortNote')), findsOneWidget);
       });
 
+      testWidgets('a permanent record says what is the event\'s',
+          (tester) async {
+        await pump(tester, 'act16d5_08', farm: farm);
+
+        // Its sanity cost, in the header.
+        expect(
+          find.text(_i18n.t('farm.row.apEvent', {'ap': 15})),
+          findsOneWidget,
+        );
+        expect(find.text(_i18n.t('stages.ap', {'ap': 15})), findsNothing);
+        // The reward list, the rates of another stage, and the cost that
+        // the sanity per item and the rank rest on.
+        for (final key in ['recordLists', 'recordRates', 'recordCost']) {
+          expect(
+            find.textContaining(_i18n.t('stages.rewards.$key')),
+            findsOneWidget,
+          );
+        }
+        // The token is certain in the event; nothing says the record has it.
+        expect(find.text(_i18n.t('stages.occ.ALWAYS')), findsNothing);
+        expect(
+          find.text(
+            _i18n.t(
+              'stages.rewards.eventWord',
+              {'word': _i18n.t('stages.occ.ALWAYS')},
+            ),
+          ),
+          findsOneWidget,
+        );
+        // 92 alloys in 228 clears, and the drops only the record lists.
+        expect(find.text('40.4%'), findsOneWidget);
+        expect(
+          find.text(_i18n.t('stages.rewards.recordDrops')),
+          findsOneWidget,
+        );
+        expect(find.byType(FarmAttribution), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('without rates the record note is about the list only',
+          (tester) async {
+        await pump(tester, 'act16d5_08');
+        expect(
+          find.text(_i18n.t('stages.rewards.recordLists')),
+          findsOneWidget,
+        );
+        expect(find.text(_i18n.t('stages.occ.ALWAYS')), findsNothing);
+      });
+
+      testWidgets('without the pack the measured copy tells the record',
+          (tester) async {
+        await pump(
+          tester,
+          'act16d5_08',
+          farm: farm,
+          packs: FakePackService(),
+        );
+        expect(
+          find.textContaining(_i18n.t('stages.rewards.recordCost')),
+          findsOneWidget,
+        );
+        expect(find.text(_i18n.t('stages.occ.ALWAYS')), findsNothing);
+      });
+
+      testWidgets('an event whose record is not open has no such note',
+          (tester) async {
+        await pump(tester, 'act43side_04', farm: farm);
+        expect(find.text(_i18n.t('stages.ap', {'ap': 12})), findsOneWidget);
+        expect(
+          find.textContaining(_i18n.t('stages.rewards.recordLists')),
+          findsNothing,
+        );
+        expect(find.text(_i18n.t('stages.occ.ALWAYS')), findsAtLeast(1));
+      });
+
       testWidgets('an Annihilation operation shows its reward ladder',
           (tester) async {
         await pump(tester, 'camp_01');
@@ -257,14 +332,17 @@ void main() {
       'stages.rewards.regular',
       'stages.rewards.special',
       'stages.rewards.extra',
-      'stages.rewards.measured',
+      'stages.rewards.recordDrops',
       'stages.rewards.rank',
       'stages.rewards.rankNote',
       'stages.rewards.rankLabel',
       'stages.rewards.short',
       'stages.rewards.shortNote',
       'stages.rewards.fewSamples',
-      'stages.rewards.record',
+      'stages.rewards.recordLists',
+      'stages.rewards.recordRates',
+      'stages.rewards.recordCost',
+      'stages.rewards.eventWord',
       'stages.rewards.noRates',
       'stages.annihilation.rewards',
       'stages.annihilation.rewardsNote',

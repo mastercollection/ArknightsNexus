@@ -337,11 +337,16 @@ void main() {
     });
 
     test('an event is permanent once its record is open', () {
-      bool permanent(String stageId, int now) => StageZoneNames(
-            _i18n,
-            events: fixture.events,
-            nowSeconds: now,
-          ).eventOf(fixture.stage(stageId))!.isPermanent;
+      bool permanent(String stageId, int now) {
+        final event = StageZoneNames(
+          _i18n,
+          events: fixture.events,
+          nowSeconds: now,
+        ).eventOf(fixture.stage(stageId))!;
+        // None of them is a mode without an end.
+        expect(event.hasRecord, event.isPermanent);
+        return event.isPermanent;
+      }
 
       const now = 1798254000;
       expect(permanent('act16d5_08', now), isTrue);
