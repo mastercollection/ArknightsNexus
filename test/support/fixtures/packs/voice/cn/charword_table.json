@@ -1,0 +1,204 @@
+{
+ "charWords": {
+  "char_340_shwaz_CN_001": {
+   "wordKey": "char_340_shwaz",
+   "charId": "char_340_shwaz",
+   "voiceId": "CN_001",
+   "voiceText": "日程安排我都记录好了，需要的话，随时可以向我确认。",
+   "voiceTitle": "任命助理",
+   "voiceIndex": 1,
+   "unlockType": "DIRECT",
+   "unlockParam": {}
+  },
+  "char_340_shwaz_CN_002": {
+   "wordKey": "char_340_shwaz",
+   "charId": "char_340_shwaz",
+   "voiceId": "CN_002",
+   "voiceText": "会见血的任务，别让小姐去，让只能在阴影里生存的人去就够了。",
+   "voiceTitle": "交谈1",
+   "voiceIndex": 2,
+   "unlockType": "DIRECT",
+   "unlockParam": {}
+  },
+  "char_340_shwaz_CN_005": {
+   "wordKey": "char_340_shwaz",
+   "charId": "char_340_shwaz",
+   "voiceId": "CN_005",
+   "voiceText": "我擅长的东西？杀人，保护人，还有……泡红茶。别露出那种表情，毕竟小姐的手艺……咳，总之，我很擅长。",
+   "voiceTitle": "晋升后交谈1",
+   "voiceIndex": 5,
+   "unlockType": "AWAKE",
+   "unlockParam": [
+    {
+     "valueStr": null,
+     "valueInt": 1
+    },
+    {
+     "valueStr": null,
+     "valueInt": 1
+    }
+   ]
+  },
+  "char_340_shwaz_CN_007": {
+   "wordKey": "char_340_shwaz",
+   "charId": "char_340_shwaz",
+   "voiceId": "CN_007",
+   "voiceText": "……一旦手上沾染鲜血，就再也不能回头了，博士，我不希望你也跨出这一步，会脏手的事，就交给我来吧。",
+   "voiceTitle": "信赖提升后交谈1",
+   "voiceIndex": 7,
+   "unlockType": "FAVOR",
+   "unlockParam": [
+    {
+     "valueStr": null,
+     "valueInt": 40
+    }
+   ]
+  },
+  "char_4241_renatu_CN_001": {
+   "wordKey": "char_4241_renatu",
+   "charId": "char_4241_renatu",
+   "voiceId": "CN_001",
+   "voiceText": "今天预计需要您处理的文件和可能用到的资料，我都已经分门别类整理好了，给您放在这里——啊啊啊？！……呃，对不起，都掉地上了，哈哈。",
+   "voiceTitle": "任命助理",
+   "voiceIndex": 1,
+   "unlockType": "DIRECT",
+   "unlockParam": {}
+  },
+  "char_4241_renatu_CN_002": {
+   "wordKey": "char_4241_renatu",
+   "charId": "char_4241_renatu",
+   "voiceId": "CN_002",
+   "voiceText": "唉……刚才我在走廊上遇到了阿米娅小姐，本想和她多聊几句，但我一紧张，说话就颠三倒四的……要是人能和动物一样只靠肢体语言和叫声沟通就好了。",
+   "voiceTitle": "交谈1",
+   "voiceIndex": 2,
+   "unlockType": "DIRECT",
+   "unlockParam": {}
+  },
+  "char_4241_renatu_CN_005": {
+   "wordKey": "char_4241_renatu",
+   "charId": "char_4241_renatu",
+   "voiceId": "CN_005",
+   "voiceText": "嗯，饲养员的工作，我以后不打算再做了。我确实喜欢和动物打交道，但相比之下，我还是更想看它们自由自在的样子。",
+   "voiceTitle": "晋升后交谈1",
+   "voiceIndex": 5,
+   "unlockType": "AWAKE",
+   "unlockParam": [
+    {
+     "valueStr": null,
+     "valueInt": 1
+    },
+    {
+     "valueStr": null,
+     "valueInt": 1
+    }
+   ]
+  },
+  "char_4241_renatu_CN_007": {
+   "wordKey": "char_4241_renatu",
+   "charId": "char_4241_renatu",
+   "voiceId": "CN_007",
+   "voiceText": "唉，博士，您是不是也觉得我时常“没个大人的样子”？小时候我一直以为，成人后大家就会“嘭”地一下变得稳重又可靠……但我的那声“嘭”好像一直没来，真怪呀。",
+   "voiceTitle": "信赖提升后交谈1",
+   "voiceIndex": 7,
+   "unlockType": "FAVOR",
+   "unlockParam": [
+    {
+     "valueStr": null,
+     "valueInt": 40
+    }
+   ]
+  }
+ },
+ "voiceLangDict": {
+  "char_340_shwaz": {
+   "dict": {
+    "CN_MANDARIN": {
+     "wordkey": "char_340_shwaz",
+     "cvName": [
+      "梁上飞猫"
+     ]
+    },
+    "JP": {
+     "wordkey": "char_340_shwaz",
+     "cvName": [
+      "伊藤静"
+     ]
+    },
+    "KR": {
+     "wordkey": "char_340_shwaz",
+     "cvName": [
+      "朴信姬"
+     ]
+    },
+    "EN": {
+     "wordkey": "char_340_shwaz",
+     "cvName": [
+      "Katelyn Gault"
+     ]
+    }
+   }
+  },
+  "char_4241_renatu": {
+   "dict": {
+    "CN_MANDARIN": {
+     "wordkey": "char_4241_renatu",
+     "cvName": [
+      "金喵儿"
+     ]
+    },
+    "JP": {
+     "wordkey": "char_4241_renatu",
+     "cvName": [
+      "种市桃子"
+     ]
+    }
+   }
+  }
+ },
+ "voiceLangTypeDict": {
+  "CN_MANDARIN": {
+   "name": "中文-普通话",
+   "groupType": "CN_MANDARIN"
+  },
+  "CN_TOPOLECT": {
+   "name": "中文-方言",
+   "groupType": "CUSTOM"
+  },
+  "JP": {
+   "name": "日文",
+   "groupType": "JP"
+  },
+  "EN": {
+   "name": "英文",
+   "groupType": "EN"
+  },
+  "KR": {
+   "name": "韩文",
+   "groupType": "KR"
+  },
+  "LINKAGE": {
+   "name": "联动",
+   "groupType": "LINKAGE"
+  },
+  "ITA": {
+   "name": "意大利语",
+   "groupType": "CUSTOM"
+  },
+  "GER": {
+   "name": "德文",
+   "groupType": "CUSTOM"
+  },
+  "RUS": {
+   "name": "俄文",
+   "groupType": "CUSTOM"
+  },
+  "FRE": {
+   "name": "法语",
+   "groupType": "CUSTOM"
+  },
+  "SPA": {
+   "name": "西班牙语",
+   "groupType": "CUSTOM"
+  }
+ }
+}

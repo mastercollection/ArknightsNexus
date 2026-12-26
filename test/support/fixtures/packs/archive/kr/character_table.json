@@ -1,0 +1,74 @@
+{
+ "char_002_amiya": {
+  "name": "아미야",
+  "itemUsage": "로도스 아일랜드 공개적인 리더인 아미야는 당신과 함께 싸울 것입니다.",
+  "itemDesc": "힘내요, 박사님.",
+  "potentialItemId": "p_char_002_amiya",
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ },
+ "char_340_shwaz": {
+  "name": "슈바르츠",
+  "itemUsage": "로도스 아일랜드 오퍼레이터 슈바르츠는 그림자 속에 숨어 당신을 지켜줄 것입니다.",
+  "itemDesc": "될 수 있으면 담이 작은 오퍼레이터는 그녀와 함께 임무에 출격시키지 않도록 하자.",
+  "potentialItemId": "p_char_340_shwaz",
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ },
+ "char_2023_ling": {
+  "name": "링",
+  "itemUsage": "염국에서 온 시인 링. 소탈하고 당당하며 유쾌하기까지 하여, 술만 있으면 모든 걸 다 시로 표현합니다.",
+  "itemDesc": "시를 쓰는 데 붓이 어디 있냐고? 그녀의 꼬리를 잘 봐봐.",
+  "potentialItemId": "p_char_2023_ling",
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ },
+ "char_311_mudrok": {
+  "name": "머드락",
+  "itemUsage": "살카즈 용병 머드락은 옥토와 암석의 오랜 친구입니다.",
+  "itemDesc": "많은 사람이 그녀의 진짜 모습에 놀랐다. 정말 모두 똑같은 모습으로 말이다.",
+  "potentialItemId": "p_char_311_mudrok",
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ },
+ "char_427_vigil": {
+  "name": "비질",
+  "itemUsage": "전 벨로네 패밀리의 도련님이던 레온투초가 지금은 시라쿠사의 일개 평범한 시민일 뿐입니다.",
+  "itemDesc": "비질은 자신이 일으킨 물결 속에서 끝까지 웃을 수 있을지, 비관적인 태도지만 포기할 생각은 없다.",
+  "potentialItemId": null,
+  "activityPotentialItemId": "voucher_vigil",
+  "isNotObtainable": false
+ },
+ "char_285_medic2": {
+  "name": "Lancet-2",
+  "itemUsage": "로도스 아일랜드 메딕 로봇 Lancet-2. 엔지니어 클로저가 전장에서의 의료 임무를 위해 파견하였습니다.",
+  "itemDesc": "그녀도 자신이 로봇이란 사실을 인지하고 있다.",
+  "potentialItemId": "p_char_285_medic2",
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ },
+ "char_4019_ncdeer": {
+  "name": "나인컬러드 디어",
+  "itemUsage": "수호자 나인컬러드 디어. 영원히 당신 곁을 지킬 것입니다.",
+  "itemDesc": "숲이 조용히 대나무 잎을 달이고, 해가 뜨니 구름이 도시를 지나가네.",
+  "potentialItemId": null,
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ },
+ "char_278_orchid": {
+  "name": "오키드",
+  "itemUsage": "로도스 아일랜드 서포터 오퍼레이터 오키드. 오리지늄 아츠를 사용하여 각 팀에 서포트를 제공합니다.",
+  "itemDesc": "그녀의 업무 시간 계산에 늘 주의하도록.",
+  "potentialItemId": "p_char_278_orchid",
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ },
+ "char_513_apionr": {
+  "name": "튤립",
+  "itemUsage": "[보류 텍스트]",
+  "itemDesc": "[보류 텍스트]",
+  "potentialItemId": "p_char_513_apionr",
+  "activityPotentialItemId": null,
+  "isNotObtainable": true
+ }
+}
