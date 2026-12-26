@@ -11,8 +11,10 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/building_formula.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_screen.dart';
 import 'package:arknight_nexus/features/stages/stage_format.dart';
 import 'package:arknight_nexus/features/stages/stage_player.dart';
@@ -105,12 +107,31 @@ void main() {
           _i18n.t('stages.enemyTotal'): '$total',
           _i18n.t('stages.initialCost'): '10',
           _i18n.t('stages.maxCost'): '99',
+          _i18n.t('stages.costRecovery'):
+              _i18n.t('stages.perSecond', {'value': '1'}),
           _i18n.t('stages.lastSpawn'): formatStageTime(detail.lastSpawnTime),
         });
         expect(
           find.text(plainStageText(stage.description!)),
           findsOneWidget,
         );
+        // What a clear gives: the table's number and the three-star one.
+        expect(
+          find.text(_i18n.t('stages.exp', {'exp': '60', 'full': '72'})),
+          findsOneWidget,
+        );
+        expect(
+          find.text(_i18n.t('stages.lmd', {'lmd': '60', 'full': '72'})),
+          findsOneWidget,
+        );
+        // The normal stage has no rule. The fixture level sets the HP of
+        // one slug itself: that row says so, and what the asterisk means.
+        expect(find.text(_i18n.t('stages.rules')), findsNothing);
+        expect(find.text(_i18n.t('stages.statsChanged')), findsOneWidget);
+        expect(find.text('*'), findsOneWidget);
+        expect(find.text(_i18n.t('stages.changed.stage')), findsOneWidget);
+        expect(find.text(_i18n.t('stages.changed.rule')), findsNothing);
+        expect(find.byIcon(Icons.arrow_drop_up), findsNothing);
 
         // The map card with its playback controls.
         expect(find.text(_i18n.t('stages.map')), findsOneWidget);
@@ -140,7 +161,7 @@ void main() {
         expect(
           compact
               ? _enemyCards(tester, {for (final e in enemies) e.name})
-              : _enemyTableRows(tester),
+              : _enemyTableRows(tester, {for (final e in enemies) e.name}),
           [for (final enemy in enemies) (enemy.name, enemy.count)],
         );
 
@@ -296,6 +317,12 @@ void main() {
         expect(screen.stageId, _challengeId);
         // The challenge stage has no recommended level, and its own text.
         expect(find.textContaining('LV.10'), findsNothing);
+        // Its level is the normal stage's, played by its own rules.
+        expect(
+          _infoValues(tester)[_i18n.t('stages.lifePoint')],
+          '1',
+        );
+        expect(find.text(_i18n.t('stages.rules')), findsOneWidget);
         expect(
           find.textContaining('Deployment Points recover at half'),
           findsOneWidget,
@@ -366,6 +393,9 @@ Future<GoRouter> _pumpStage(
         itemServiceProvider.overrideWithValue(const _FakeItemService()),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
+        // The tile and device names come from the region's snapshot, which
+        // these tests do not go through.
+        regionReferenceProvider.overrideWith((ref) => const RegionReference()),
       ],
       child: MaterialApp.router(
         theme: NexusTheme.dark(),
@@ -457,18 +487,20 @@ Map<String, String> _infoValues(WidgetTester tester) {
   return {
     for (final inset in insets.evaluate())
       for (final texts in [_texts(tester, find.byWidget(inset.widget))])
-        texts.first: texts.last,
+        texts[0]: texts[1],
   };
 }
 
-/// Name and count of every row of the enemy table (PC).
-List<(String, int)> _enemyTableRows(WidgetTester tester) {
+/// Name and count of every row of the enemy table (PC). [names] are the
+/// names to look for: the cell also has the icon, whose placeholder is the
+/// handbook index, and the row's pills.
+List<(String, int)> _enemyTableRows(WidgetTester tester, Set<String> names) {
   final table = tester.widget<Table>(find.byType(Table));
   return [
     for (final row in table.children.skip(1))
       (
-        // After the icon, whose placeholder is the handbook index.
-        _texts(tester, find.byWidget(row.children[1])).last,
+        _texts(tester, find.byWidget(row.children[1]))
+            .singleWhere(names.contains),
         int.parse(_texts(tester, find.byWidget(row.children[3])).single),
       ),
   ];

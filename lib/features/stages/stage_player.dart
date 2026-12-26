@@ -9,17 +9,20 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'stage_enemy_view.dart';
 import 'stage_format.dart';
+import 'stage_legend.dart';
 import 'stage_map_geometry.dart';
 import 'stage_playback.dart';
 
 /// The map card of a stage: route filter, the map with the enemies' paths
-/// and positions, and the playback controls over the spawn schedule.
+/// and positions, the playback controls over the spawn schedule, and the
+/// map's special tiles and devices.
 class StagePlayer extends StatefulWidget {
   const StagePlayer({
     required this.detail,
     required this.code,
     required this.i18n,
     this.immunity = const StageImmunityInfo(),
+    this.legend = const [],
     this.overlays = const [],
     this.onTileTap,
     super.key,
@@ -29,6 +32,11 @@ class StagePlayer extends StatefulWidget {
   final String code;
   final NexusI18n i18n;
   final StageImmunityInfo immunity;
+
+  /// What the region's data says of the map's tiles and devices
+  /// (`stageLegend`): the special ones are marked on the map and listed
+  /// under it, and a tapped tile shows what it is.
+  final List<StageLegendEntry> legend;
 
   /// Drawn on the map above the tiles and paths, below the enemies.
   final List<StageMapOverlay> overlays;
@@ -60,6 +68,13 @@ class _StagePlayerState extends State<StagePlayer>
   /// or in the next spawns.
   String? _focus;
 
+  /// The legend entries whose tiles the map rings.
+  Set<String> _picked = const {};
+
+  /// The tile they were picked by on the map, whose text then shows under
+  /// it; null when they were picked in the list.
+  GridPosition? _pickedTile;
+
   @override
   void initState() {
     super.initState();
@@ -75,6 +90,8 @@ class _StagePlayerState extends State<StagePlayer>
       _time = 0;
       _lane = null;
       _focus = null;
+      _picked = const {};
+      _pickedTile = null;
       _setDetail();
     }
   }
@@ -123,6 +140,27 @@ class _StagePlayerState extends State<StagePlayer>
     setState(() => _time = time.clamp(0, _playback.duration).toDouble());
   }
 
+  /// A tap on a tile: what the legend knows there, or nothing.
+  void _pickTile(GridPosition tile) {
+    setState(() {
+      _picked = {
+        for (final entry in widget.legend)
+          if (entry.positions.contains(tile)) entry.key,
+      };
+      _pickedTile = tile;
+    });
+  }
+
+  /// A tap on a legend row; a second one lets go.
+  void _pickEntry(StageLegendEntry entry) {
+    setState(() {
+      _picked = _picked.length == 1 && _picked.contains(entry.key)
+          ? const {}
+          : {entry.key};
+      _pickedTile = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final i18n = widget.i18n;
@@ -143,6 +181,33 @@ class _StagePlayerState extends State<StagePlayer>
     final enemyById = {
       for (final enemy in detail.enemies) enemy.enemyId: enemy,
     };
+    final legend = widget.legend;
+    final listed = [
+      for (final entry in legend)
+        if (entry.listed) entry,
+    ];
+    final picked = [
+      for (final entry in legend)
+        if (_picked.contains(entry.key)) entry,
+    ];
+    final pickedTile = _pickedTile;
+    final overlays = [
+      if (legend.isNotEmpty)
+        StageLegendOverlay(
+          tiles: [
+            for (final entry in listed)
+              if (!entry.isDevice) ...entry.positions,
+          ],
+          // Every tile of a special kind; of a plain kind only the tile
+          // that was tapped.
+          picked: {
+            for (final entry in picked)
+              if (entry.listed) ...entry.positions,
+            if (pickedTile != null && picked.isNotEmpty) pickedTile,
+          }.toList(),
+        ),
+      ...widget.overlays,
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,10 +281,12 @@ class _StagePlayerState extends State<StagePlayer>
                   setState(() => _focus = nearest!.spawn.enemyId);
                   return;
                 }
-                final onTileTap = widget.onTileTap;
-                final tile = onTileTap == null ? null : geometry.tileAt(local);
+                final tile = geometry.tileAt(local);
                 if (tile != null) {
-                  onTileTap!(tile);
+                  if (legend.isNotEmpty) {
+                    _pickTile(tile);
+                  }
+                  widget.onTileTap?.call(tile);
                 }
               }
 
@@ -236,7 +303,7 @@ class _StagePlayerState extends State<StagePlayer>
                         lane: _lane,
                         laneNumbers: numbers,
                         focus: _focus,
-                        overlays: widget.overlays,
+                        overlays: overlays,
                       ),
                     ),
                   ),
@@ -245,6 +312,17 @@ class _StagePlayerState extends State<StagePlayer>
             },
           ),
         ),
+        if (pickedTile != null && picked.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          StageTileInfo(
+            i18n: i18n,
+            entries: picked,
+            onClose: () => setState(() {
+              _picked = const {};
+              _pickedTile = null;
+            }),
+          ),
+        ],
         const SizedBox(height: 14),
         Row(
           children: [
@@ -327,9 +405,24 @@ class _StagePlayerState extends State<StagePlayer>
           ),
         ],
         const SizedBox(height: 10),
-        _Legend(i18n: i18n),
+        _Legend(
+          i18n: i18n,
+          tiles: listed.any((entry) => !entry.isDevice),
+          devices: detail.devices.isNotEmpty,
+        ),
         const SizedBox(height: 6),
         Text(i18n.t('stages.mapHint'), style: RdText.caption),
+        if (legend.isNotEmpty)
+          Text(i18n.t('stages.tileHint'), style: RdText.caption),
+        if (listed.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          StageLegendList(
+            i18n: i18n,
+            entries: listed,
+            picked: _picked,
+            onPick: _pickEntry,
+          ),
+        ],
         const SizedBox(height: 8),
         Text(i18n.t('stages.estimate'), style: RdText.caption),
         if (detail.hasVariableSpawns) ...[
@@ -564,9 +657,17 @@ class _TimelinePainter extends CustomPainter {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend({required this.i18n});
+  const _Legend({
+    required this.i18n,
+    required this.tiles,
+    required this.devices,
+  });
 
   final NexusI18n i18n;
+
+  /// Whether the map marks special tiles, and whether it has devices.
+  final bool tiles;
+  final bool devices;
 
   @override
   Widget build(BuildContext context) {
@@ -607,6 +708,16 @@ class _Legend extends StatelessWidget {
           box(StageMapPainter.goalFill, outline: RdColors.accent),
         ),
         entry('stages.legend.path', box(StageMapPainter.pathColor)),
+        if (tiles)
+          entry(
+            'stages.legend.tile',
+            const StageLegendSwatch(isDevice: false),
+          ),
+        if (devices)
+          entry(
+            'stages.legend.device',
+            const StageLegendSwatch(isDevice: true),
+          ),
         entry(
           'stages.legend.enemy',
           Container(
@@ -673,7 +784,12 @@ class StageMapPainter extends CustomPainter {
     for (final (index, stageLane) in detail.lanes.indexed) {
       starts.putIfAbsent(stageLane.start, () => laneNumbers[index] ?? 0);
     }
-    final devices = {for (final device in detail.devices) device.position};
+    // A device that is not there at the start is drawn fainter.
+    final devices = <GridPosition, bool>{};
+    for (final device in detail.devices) {
+      devices[device.position] =
+          device.hidden && (devices[device.position] ?? true);
+    }
 
     for (var row = 0; row < map.height; row++) {
       for (var col = 0; col < map.width; col++) {
@@ -714,11 +830,13 @@ class StageMapPainter extends CustomPainter {
               ..strokeWidth = 1.5,
           );
         }
-        if (devices.contains(position)) {
+        if (devices[position] case final later?) {
           canvas.drawRRect(
             rect.deflate(0.75),
             Paint()
-              ..color = RdColors.warningText
+              ..color = later
+                  ? RdColors.warningText.withValues(alpha: 0.45)
+                  : RdColors.warningText
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1.5,
           );

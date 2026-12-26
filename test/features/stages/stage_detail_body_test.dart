@@ -13,8 +13,10 @@ import 'package:arknight_nexus/domain/building_formula.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_body.dart';
 import 'package:arknight_nexus/features/stages/stage_format.dart';
 import 'package:arknight_nexus/features/stages/stage_player.dart';
@@ -135,9 +137,13 @@ void main() {
           '10',
           _i18n.t('stages.maxCost'),
           '99',
+          _i18n.t('stages.costRecovery'),
+          _i18n.t('stages.perSecond', {'value': '1'}),
           _i18n.t('stages.lastSpawn'),
           formatStageTime(detail.lastSpawnTime),
         ]);
+        // A level alone is played at the normal difficulty: no rule.
+        expect(find.text(_i18n.t('stages.rules')), findsNothing);
 
         // The enemies, named from the region's snapshot.
         expect(find.text(_i18n.t('stages.enemies')), findsOneWidget);
@@ -690,6 +696,9 @@ Widget _scope(StageService service, {required Widget child, Key? key}) {
       itemServiceProvider.overrideWithValue(const _CountingItemService()),
       imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
       appLoggerProvider.overrideWithValue(NoopAppLogger()),
+      // The tile and device names come from the region's snapshot, which
+      // these tests do not go through.
+      regionReferenceProvider.overrideWith((ref) => const RegionReference()),
     ],
     child: child,
   );

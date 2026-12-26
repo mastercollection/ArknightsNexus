@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,15 +9,21 @@ import '../../app/providers.dart';
 import '../../core/errors/app_failure.dart';
 import '../../domain/item.dart';
 import '../../domain/level_ref.dart';
+import '../../domain/region_reference.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/item_service.dart';
+import '../../services/normalizers/stage_rune_applier.dart';
 import '../../services/operator_service.dart';
 import '../../ui/nexus_ui.dart' show ItemIcon;
 import '../../ui/redesign/rd_widgets.dart';
+import '../enemies/enemies_tool.dart';
 import '../shared/number_format.dart';
+import '../shared/region_snapshot_providers.dart';
+import '../tools/tool_registry.dart';
 import 'stage_enemy_view.dart';
 import 'stage_format.dart';
+import 'stage_legend.dart';
 import 'stage_player.dart';
 
 sealed class StageViewSource {
@@ -38,7 +45,9 @@ final class LevelSource extends StageViewSource {
 }
 
 /// Everything the stage page shows under the app shell: header, numbers,
-/// rewards, map with playback, enemies. It changes no route itself.
+/// the rules of the difficulty, rewards, map with playback, enemies. It
+/// changes no route itself, except that an enemy opens in the enemy codex
+/// once that tool is available.
 ///
 /// A [StageSource] gives the stage page: briefing and rewards from the
 /// stage table, the map from the stage's level file, fetched when the page
@@ -305,6 +314,13 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   }) {
     final detail = _detail;
     final storyOnly = stage != null && stage.levelId == null;
+    // The names and texts of tiles and devices; empty until the region's
+    // data is read, and the legend then simply has nothing to list.
+    final reference = ref.watch(regionReferenceProvider).valueOrNull ??
+        const RegionReference();
+    final codex = ref.watch(nexusToolsProvider).any(
+          (tool) => tool.id == enemiesTool.id && tool.available,
+        );
     final Widget mapCard;
     if (detail != null) {
       mapCard = _Section(
@@ -314,6 +330,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           code: code,
           i18n: i18n,
           immunity: _immunity,
+          legend: stageLegend(detail, reference),
         ),
       );
     } else if (_missingLevel || storyOnly) {
@@ -350,6 +367,18 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             description: stage?.description,
             detail: detail,
           );
+    final sixStarRules = stage?.sixStarRules ?? const <String>[];
+    final hasRules = detail != null &&
+        (detail.rules.isNotEmpty || detail.baseOptions != null);
+    final rules = !hasRules && sixStarRules.isEmpty
+        ? null
+        : _RulesCard(
+            i18n: i18n,
+            detail: detail,
+            optional: sixStarRules,
+            // A rule names the player's units by id: devices, operators.
+            unitNames: {..._operatorNames, ...reference.traps},
+          );
     final rewards = stage == null || stage.rewards.isEmpty
         ? null
         : _RewardsCard(
@@ -360,7 +389,12 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           );
     final enemies = detail == null || detail.enemies.isEmpty
         ? null
-        : _EnemiesCard(i18n: i18n, detail: detail, immunity: _immunity);
+        : _EnemiesCard(
+            i18n: i18n,
+            detail: detail,
+            immunity: _immunity,
+            codex: codex,
+          );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -378,6 +412,10 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (info != null) info,
+                        if (rules != null) ...[
+                          const SizedBox(height: 16),
+                          rules,
+                        ],
                         if (rewards != null) ...[
                           const SizedBox(height: 16),
                           rewards,
@@ -396,6 +434,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           children: [
             mapCard,
             if (info != null) ...[const SizedBox(height: 14), info],
+            if (rules != null) ...[const SizedBox(height: 14), rules],
             if (enemies != null) ...[const SizedBox(height: 14), enemies],
             if (rewards != null) ...[const SizedBox(height: 14), rewards],
           ],
@@ -430,6 +469,24 @@ String _levelTitle(NexusI18n i18n, LevelRef ref) {
   final name =
       file.toLowerCase().startsWith('level_') ? file.substring(6) : file;
   return name.isEmpty ? i18n.t('levels.untitled') : name;
+}
+
+/// What a three-star clear gives for the stage table's [gain]: the game's
+/// `completeGainBonus` (1.2 in the constants table of every region).
+int _threeStarGain(int gain) => (gain * 1.2).round();
+
+/// DP per second for the seconds one point takes; a rule that stops the
+/// natural recovery writes a huge number of seconds.
+String _costRecovery(NexusI18n i18n, double secondsPerPoint) {
+  if (secondsPerPoint <= 0) {
+    return '-';
+  }
+  if (secondsPerPoint >= 9999) {
+    return i18n.t('stages.costRecovery.none');
+  }
+  return i18n.t('stages.perSecond', {
+    'value': formatStageWhole(1 / secondsPerPoint),
+  });
 }
 
 class _Header extends StatelessWidget {
@@ -473,10 +530,23 @@ class _Header extends StatelessWidget {
         ? const <Widget>[]
         : [
             RdPill(label: i18n.t('stages.ap', {'ap': stage.apCost})),
-            if (stage.dangerLevel != null && stage.dangerLevel != '-')
+            // The table writes `-` or nothing for a stage without one.
+            if (_known(stage.dangerLevel) case final level? when level != '-')
               RdPill(
-                label: i18n.t('stages.recommended', {
-                  'level': stage.dangerLevel,
+                label: i18n.t('stages.recommended', {'level': level}),
+              ),
+            if (stage.expGain > 0)
+              RdPill(
+                label: i18n.t('stages.exp', {
+                  'exp': formatWholeNumber(stage.expGain),
+                  'full': formatWholeNumber(_threeStarGain(stage.expGain)),
+                }),
+              ),
+            if (stage.goldGain > 0)
+              RdPill(
+                label: i18n.t('stages.lmd', {
+                  'lmd': formatWholeNumber(stage.goldGain),
+                  'full': formatWholeNumber(_threeStarGain(stage.goldGain)),
                 }),
               ),
           ];
@@ -484,7 +554,9 @@ class _Header extends StatelessWidget {
         variants.length < 2 || stage == null || onVariant == null
             ? null
             : SizedBox(
-                width: variants.length * (compact ? 84.0 : 88.0),
+                // Four variants still fit a phone's width.
+                width: variants.length *
+                    (compact ? (variants.length > 3 ? 80.0 : 84.0) : 88.0),
                 child: RdSegmented<String>(
                   semanticLabel: i18n.t('stages.difficulty'),
                   height: compact ? 40 : 36,
@@ -566,10 +638,10 @@ class _Header extends StatelessWidget {
                       Expanded(child: title),
                     ],
                   ),
-                  if (stage?.zoneName != null)
+                  if (_known(stage?.zoneName) case final zoneName?)
                     Padding(
                       padding: const EdgeInsets.only(left: 12, top: 2),
-                      child: Text(stage!.zoneName!, style: RdText.small),
+                      child: Text(zoneName, style: RdText.small),
                     ),
                   if (chips.isNotEmpty || variantSwitch != null) ...[
                     const SizedBox(height: 10),
@@ -610,13 +682,10 @@ class _Header extends StatelessWidget {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (stage?.zoneName != null)
+                            if (_known(stage?.zoneName) case final zoneName?)
                               Padding(
                                 padding: const EdgeInsets.only(right: 4),
-                                child: Text(
-                                  stage!.zoneName!,
-                                  style: RdText.muted,
-                                ),
+                                child: Text(zoneName, style: RdText.muted),
                               ),
                             ...chips,
                           ],
@@ -686,19 +755,62 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final detail = this.detail;
     final description = this.description;
-    final values = detail == null
-        ? const <(String, String)>[]
-        : [
-            ('stages.characterLimit', '${detail.options.characterLimit}'),
-            ('stages.lifePoint', '${detail.options.maxLifePoint}'),
+    final values = <_InfoValue>[];
+    if (detail != null) {
+      final options = detail.options;
+      final base = detail.baseOptions;
+      // [before] is the level's own number, shown when a rule changed it.
+      void add(String key, String value, [String? before]) => values.add(
             (
-              'stages.enemyTotal',
-              '${detail.enemies.fold(0, (sum, enemy) => sum + enemy.count)}',
+              key: key,
+              value: value,
+              base: before == null || before == value ? null : before,
+              note: null,
             ),
-            ('stages.initialCost', '${detail.options.initialCost}'),
-            ('stages.maxCost', '${detail.options.maxCost}'),
-            ('stages.lastSpawn', formatStageTime(detail.lastSpawnTime)),
-          ];
+          );
+      add(
+        'stages.characterLimit',
+        '${options.characterLimit}',
+        base == null ? null : '${base.characterLimit}',
+      );
+      add(
+        'stages.lifePoint',
+        '${options.maxLifePoint}',
+        base == null ? null : '${base.maxLifePoint}',
+      );
+      add(
+        'stages.enemyTotal',
+        '${detail.enemies.fold(0, (sum, enemy) => sum + enemy.count)}',
+      );
+      add(
+        'stages.initialCost',
+        '${options.initialCost}',
+        base == null ? null : '${base.initialCost}',
+      );
+      add(
+        'stages.maxCost',
+        '${options.maxCost}',
+        base == null ? null : '${base.maxCost}',
+      );
+      add(
+        'stages.costRecovery',
+        _costRecovery(i18n, options.costIncreaseTime),
+        base == null ? null : _costRecovery(i18n, base.costIncreaseTime),
+      );
+      add('stages.lastSpawn', formatStageTime(detail.lastSpawnTime));
+      if (detail.initialDangerLevel case final level?) {
+        // The briefings of a few floors name another number, and nothing
+        // says which one is out of date: this one says where it is from.
+        values.add(
+          (
+            key: 'stages.initialDanger',
+            value: '$level',
+            base: null,
+            note: i18n.t('stages.fromLevelData'),
+          ),
+        );
+      }
+    }
     return _Section(
       title: i18n.t('stages.info'),
       child: Column(
@@ -708,8 +820,9 @@ class _InfoCard extends StatelessWidget {
             RdAutoGrid(
               columns: 3,
               gap: 8,
+              equalHeight: true,
               children: [
-                for (final (key, value) in values)
+                for (final entry in values)
                   RdInset(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -718,15 +831,34 @@ class _InfoCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(i18n.t(key), style: RdText.small),
+                        Text(i18n.t(entry.key), style: RdText.small),
                         const SizedBox(height: 2),
                         Text(
-                          value,
+                          entry.value,
                           style: RdText.mono(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
+                            color: entry.base == null
+                                ? RdColors.text
+                                : RdColors.warningText,
                           ),
                         ),
+                        if (entry.base case final base?)
+                          Text(
+                            i18n.t('stages.changedFrom', {'value': base}),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: RdColors.muted,
+                            ),
+                          ),
+                        if (entry.note case final note?)
+                          Text(
+                            note,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: RdColors.muted,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -735,14 +867,341 @@ class _InfoCard extends StatelessWidget {
             const SizedBox(height: 14),
           ],
           if (description != null && description.trim().isNotEmpty)
-            Text(
-              plainStageText(description),
-              style: RdText.body.copyWith(height: 1.55),
+            Text.rich(
+              stageTextSpan(
+                description,
+                style: RdText.body.copyWith(height: 1.55),
+              ),
             ),
         ],
       ),
     );
   }
+}
+
+/// One number of the info card; [base] is the level's own value when a rule
+/// of the difficulty changed it, [note] says where the value is from.
+typedef _InfoValue = ({String key, String value, String? base, String? note});
+
+/// The stat names of the enemy columns, by `EnemyStats` field.
+const _statLabels = {
+  'maxHp': 'stages.col.hp',
+  'atk': 'stages.col.atk',
+  'def': 'stages.col.def',
+  'magicResistance': 'stages.col.res',
+  'moveSpeed': 'stages.col.speed',
+  'attackSpeed': 'stages.col.attackSpeed',
+  'massLevel': 'stages.col.weight',
+  'rangeRadius': 'stages.col.range',
+};
+
+/// The same names for the attributes of the player's units, by the name a
+/// rule gives them (`StageRuneApplier.allyAttributeNames`).
+const _allyStatLabels = {
+  'max_hp': 'stages.col.hp',
+  'atk': 'stages.col.atk',
+  'def': 'stages.col.def',
+  'magic_resistance': 'stages.col.res',
+  'attack_speed': 'stages.col.attackSpeed',
+};
+
+/// The enemy stats the table and the cards have a column for: a change of
+/// one shows there, a change of another only in the row's pill.
+const _shownStats = {
+  'maxHp',
+  'atk',
+  'def',
+  'magicResistance',
+  'blockCnt',
+  'moveSpeed',
+  'rangeRadius',
+};
+
+/// The rules of the stage's difficulty: what they change, the rules the
+/// page does not interpret as the level writes them, and for a six-star
+/// stage the conditions the player picks from.
+class _RulesCard extends StatefulWidget {
+  const _RulesCard({
+    required this.i18n,
+    required this.detail,
+    required this.optional,
+    this.unitNames = const {},
+  });
+
+  final NexusI18n i18n;
+
+  /// Null while the level is not read: only [optional] shows then.
+  final StageDetail? detail;
+
+  /// The texts of a six-star stage's selectable conditions.
+  final List<String> optional;
+
+  /// The names of the devices and operators a rule may list, by id.
+  final Map<String, String> unitNames;
+
+  @override
+  State<_RulesCard> createState() => _RulesCardState();
+}
+
+class _RulesCardState extends State<_RulesCard> {
+  bool _rawOpen = false;
+
+  NexusI18n get i18n => widget.i18n;
+
+  /// Whether [rule] is for enemies of which the stage has none. Then it
+  /// changes nothing here and stays with the rules listed as written.
+  static bool _missesStage(StageRule rule, StageDetail detail) {
+    if (rule.kind != StageRuleKind.enemyAttributes &&
+        rule.kind != StageRuleKind.enemyAttributeAdds) {
+      return false;
+    }
+    final only = rule.ids('enemy');
+    return only.isNotEmpty &&
+        !detail.enemies.any((enemy) => only.contains(enemy.enemyId));
+  }
+
+  /// The lines of the rules the numbers and the enemies already include.
+  List<String> _applied(StageDetail detail) {
+    final lines = <String>[];
+    final options = detail.options;
+    final base = detail.baseOptions;
+    if (base != null) {
+      void change(String key, String before, String after) {
+        if (before != after) {
+          lines.add('${i18n.t(key)}: $before → $after');
+        }
+      }
+
+      change(
+        'stages.characterLimit',
+        '${base.characterLimit}',
+        '${options.characterLimit}',
+      );
+      change(
+        'stages.lifePoint',
+        '${base.maxLifePoint}',
+        '${options.maxLifePoint}',
+      );
+      change(
+        'stages.initialCost',
+        '${base.initialCost}',
+        '${options.initialCost}',
+      );
+      change('stages.maxCost', '${base.maxCost}', '${options.maxCost}');
+      change(
+        'stages.costRecovery',
+        _costRecovery(i18n, base.costIncreaseTime),
+        _costRecovery(i18n, options.costIncreaseTime),
+      );
+    }
+    final names = {
+      for (final enemy in detail.enemies) enemy.enemyId: enemy.name,
+    };
+    String named(Iterable<String> ids) =>
+        ids.map((id) => names[id] ?? id).join(', ');
+    for (final rule in detail.rules) {
+      if (_missesStage(rule, detail)) {
+        continue;
+      }
+      switch (rule.kind) {
+        case StageRuleKind.enemyAttributes || StageRuleKind.enemyAttributeAdds:
+          final adds = rule.kind == StageRuleKind.enemyAttributeAdds;
+          final changes = [
+            for (final value in rule.values)
+              if (StageRuneApplier.enemyField(rule.key, value.key)
+                  case final field?)
+                if (value.value case final change?
+                    when change != (adds ? 0 : 1))
+                  '${i18n.t(_statLabels[field]!)} '
+                      '${adds ? (change > 0 ? '+' : '') : '×'}'
+                      '${formatStageWhole(change)}',
+          ];
+          if (changes.isEmpty) {
+            continue;
+          }
+          // Six-star stages share one rule that lists every enemy of their
+          // episode: only the ones this stage has are named.
+          final only = rule.ids('enemy').where(names.containsKey);
+          final except = rule.ids('enemy_exclude').where(names.containsKey);
+          var who = only.isEmpty || only.toSet().containsAll(names.keys)
+              ? i18n.t('stages.rule.allEnemies')
+              : named(only);
+          if (except.isNotEmpty) {
+            who += ' (${i18n.t('stages.rule.except', {
+                  'names': named(except),
+                })})';
+          }
+          lines.add('$who: ${changes.join(' · ')}');
+        case StageRuleKind.enemyReplace:
+          lines.add(
+            i18n.t('stages.rule.replace', {
+              'from': named(rule.ids('key')),
+              'to': named(rule.ids('value')),
+            }),
+          );
+        case StageRuleKind.allyAttributes:
+          final changes = [
+            for (final value in rule.values)
+              if (_allyStatLabels[value.key] case final label?)
+                if (value.value case final factor? when factor != 1)
+                  '${i18n.t(label)} ×${formatStageWhole(factor)}',
+          ];
+          if (changes.isEmpty) {
+            continue;
+          }
+          final units = rule.ids('char');
+          final who = units.isEmpty
+              ? i18n.t('stages.rule.allAllies')
+              : units.map((id) => widget.unitNames[id] ?? id).join(', ');
+          lines.add('$who: ${changes.join(' · ')}');
+        case StageRuleKind.lifePoint ||
+              StageRuleKind.costRecovery ||
+              StageRuleKind.initialCost ||
+              StageRuleKind.deployLimit ||
+              StageRuleKind.maxCost ||
+              StageRuleKind.other:
+          // The numbers above say the first five; the last are listed raw.
+          break;
+      }
+    }
+    return lines;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = widget.detail;
+    final applied = detail == null ? const <String>[] : _applied(detail);
+    final raw = [
+      if (detail != null)
+        for (final rule in detail.rules)
+          if (rule.kind == StageRuleKind.other || _missesStage(rule, detail))
+            rule,
+    ];
+    final assumed = [
+      if (detail != null)
+        for (final enemy in detail.enemies)
+          if (enemy.assumedStats.isNotEmpty)
+            '${enemy.name} (${[
+              for (final field in enemy.assumedStats)
+                i18n.t(_statLabels[field]!),
+            ].join(', ')})',
+    ];
+    const line = TextStyle(fontSize: 13, height: 1.5, color: RdColors.text);
+    Widget bullet(Widget child) => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('· ', style: line),
+              Expanded(child: child),
+            ],
+          ),
+        );
+    return _Section(
+      title: i18n.t('stages.rules'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (applied.isNotEmpty) ...[
+            for (final text in applied) bullet(Text(text, style: line)),
+            const SizedBox(height: 2),
+            Text(i18n.t('stages.rules.note'), style: RdText.caption),
+            if (assumed.isNotEmpty)
+              Text(
+                i18n.t('stages.rules.assumed', {'names': assumed.join(', ')}),
+                style: RdText.caption,
+              ),
+          ],
+          if (widget.optional.isNotEmpty) ...[
+            if (applied.isNotEmpty) const SizedBox(height: 14),
+            Text(i18n.t('stages.rules.optional'), style: RdText.small),
+            const SizedBox(height: 6),
+            for (final text in widget.optional)
+              bullet(Text.rich(stageTextSpan(text, style: line))),
+            const SizedBox(height: 2),
+            Text(i18n.t('stages.rules.optionalNote'), style: RdText.caption),
+          ],
+          if (raw.isNotEmpty) ...[
+            if (applied.isNotEmpty || widget.optional.isNotEmpty)
+              const SizedBox(height: 10),
+            Semantics(
+              button: true,
+              expanded: _rawOpen,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(RdRadii.control),
+                onTap: () => setState(() => _rawOpen = !_rawOpen),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          i18n.t('stages.rule.raw', {'count': raw.length}),
+                          style: RdText.secondary.copyWith(fontSize: 13),
+                        ),
+                      ),
+                      Icon(
+                        _rawOpen ? Icons.expand_less : Icons.expand_more,
+                        size: 20,
+                        color: RdColors.muted,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (_rawOpen) ...[
+              Text(i18n.t('stages.rule.rawNote'), style: RdText.caption),
+              const SizedBox(height: 8),
+              for (final rule in raw)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: RdInset(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          rule.key,
+                          style: RdText.mono(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (rule.values.isNotEmpty)
+                          Text(
+                            [
+                              for (final value in rule.values)
+                                '${value.key} = ${_rawValue(value)}',
+                            ].join('\n'),
+                            style: RdText.mono(
+                              fontSize: 12,
+                              color: RdColors.secondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A rule's value as the level writes it: its text, else its number.
+String _rawValue(EnemyValue value) {
+  final text = value.text;
+  if (text != null && text.isNotEmpty) {
+    return text;
+  }
+  final number = value.value;
+  return number == null ? '-' : formatStageWhole(number);
 }
 
 class _RewardsCard extends StatelessWidget {
@@ -804,20 +1263,24 @@ class _RewardsCard extends StatelessWidget {
         children: [
           icon,
           const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                name,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: target == null ? RdColors.text : RdColors.link,
+          // A reward the region's data has no name for shows its id, which
+          // may be wider than a phone.
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: target == null ? RdColors.text : RdColors.link,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(_label(reward), style: RdText.small),
-            ],
+                const SizedBox(height: 2),
+                Text(_label(reward), style: RdText.small),
+              ],
+            ),
           ),
         ],
       ),
@@ -841,16 +1304,23 @@ class _RewardsCard extends StatelessWidget {
 
 /// The stage's enemies: a table (PC) or cards (phones), and the details of
 /// the chosen one (archive text, abilities, the stats the table leaves out).
+///
+/// A number the stage changes is marked in the rows: an arrow for a rule of
+/// the difficulty, an asterisk for a value the stage itself sets.
 class _EnemiesCard extends StatefulWidget {
   const _EnemiesCard({
     required this.i18n,
     required this.detail,
     required this.immunity,
+    required this.codex,
   });
 
   final NexusI18n i18n;
   final StageDetail detail;
   final StageImmunityInfo immunity;
+
+  /// Whether the enemy codex is there to open an enemy in.
+  final bool codex;
 
   @override
   State<_EnemiesCard> createState() => _EnemiesCardState();
@@ -869,6 +1339,133 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       ? i18n.t('stages.melee')
       : formatStageDecimal(stats.rangeRadius);
 
+  /// Whether the codex has a page for [enemy]: one only the level defines
+  /// is not in the region's data.
+  bool _linked(StageEnemy enemy) => widget.codex && enemy.inRegionData;
+
+  void _openCodex(StageEnemy enemy) => context.push(enemyPath(enemy.enemyId));
+
+  /// Whether [enemy] gets the pill that says its stats are this stage's:
+  /// when the stage itself sets one, or a rule changes one the row has no
+  /// column for. A rule on a shown stat is marked at the number, and one
+  /// pill per row would say the same on every row of a Challenge Mode.
+  bool _changed(StageEnemy enemy) =>
+      enemy.overridden.isNotEmpty ||
+      enemy.ruleBase.keys.any((field) => !_shownStats.contains(field));
+
+  /// The pills after an enemy's name: the level it comes at when that is
+  /// not its first, and that its stats are this stage's.
+  List<Widget> _marks(StageEnemy enemy) => [
+        if (enemy.level > 0)
+          RdPill(
+            label: i18n.t('stages.enemyLevel', {'level': enemy.level}),
+            color: RdColors.accentSoft,
+            textColor: RdColors.accentText,
+          ),
+        if (_changed(enemy))
+          RdPill(
+            label: i18n.t('stages.statsChanged'),
+            color: RdColors.warningFill,
+            textColor: RdColors.warningText,
+          ),
+      ];
+
+  /// A stat of [enemy] ([field] of `EnemyStats`, now [value]) with its
+  /// marks.
+  Widget _stat(
+    StageEnemy enemy,
+    String field,
+    num value,
+    String text, {
+    required double fontSize,
+  }) {
+    final before = enemy.ruleBase[field];
+    final own = enemy.overridden.contains(field);
+    final color = before != null
+        ? RdColors.warningText
+        : own
+            ? RdColors.accentText
+            : RdColors.text;
+    // A long number with both marks is wider than a narrow column: it
+    // shrinks rather than wrap.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(text, style: RdText.mono(fontSize: fontSize, color: color)),
+          if (before != null)
+            Icon(
+              value < before ? Icons.arrow_drop_down : Icons.arrow_drop_up,
+              size: 16,
+              color: RdColors.warningText,
+              semanticLabel: i18n.t('stages.changed.rule'),
+            ),
+          if (own)
+            Text(
+              '*',
+              semanticsLabel: i18n.t('stages.changed.stage'),
+              style:
+                  RdText.mono(fontSize: fontSize, color: RdColors.accentText),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// What the marks mean; null when no row has one.
+  Widget? _markLegend(List<StageEnemy> enemies) {
+    // A changed stat without a column has the pill, not a mark.
+    final rule =
+        enemies.any((enemy) => enemy.ruleBase.keys.any(_shownStats.contains));
+    final own =
+        enemies.any((enemy) => enemy.overridden.any(_shownStats.contains));
+    if (!rule && !own) {
+      return null;
+    }
+    return Wrap(
+      spacing: 14,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (rule)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.arrow_drop_up,
+                size: 16,
+                color: RdColors.warningText,
+              ),
+              Flexible(
+                child: Text(
+                  i18n.t('stages.changed.rule'),
+                  style: RdText.caption,
+                ),
+              ),
+            ],
+          ),
+        if (own)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '* ',
+                style: RdText.mono(fontSize: 12, color: RdColors.accentText),
+              ),
+              Flexible(
+                child: Text(
+                  i18n.t('stages.changed.stage'),
+                  style: RdText.caption,
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final enemies = _enemies;
@@ -879,6 +1476,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       (enemy) => enemy.enemyId == selectedId,
       orElse: () => enemies.first,
     );
+    final markLegend = _markLegend(enemies);
     return _Section(
       title: i18n.t('stages.enemies'),
       trailing: Text(
@@ -889,13 +1487,23 @@ class _EnemiesCardState extends State<_EnemiesCard> {
         style: RdText.small,
       ),
       child: compact
-          ? _cards(enemies)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _cards(enemies),
+                if (markLegend != null) markLegend,
+              ],
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _table(enemies, selected),
                 const SizedBox(height: 8),
                 Text(i18n.t('stages.enemyHint'), style: RdText.caption),
+                if (markLegend != null) ...[
+                  const SizedBox(height: 4),
+                  markLegend,
+                ],
                 const SizedBox(height: 12),
                 StageEnemyDetails(
                   i18n: i18n,
@@ -925,91 +1533,187 @@ class _EnemiesCardState extends State<_EnemiesCard> {
         );
     Widget number(StageEnemy enemy, String text) =>
         cell(enemy, Text(text, textAlign: numeric, style: mono));
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 960),
-        child: Table(
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          columnWidths: const {1: FlexColumnWidth(2.6)},
-          children: [
-            TableRow(
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: RdColors.border)),
-              ),
-              children: [
-                head('stages.col.index'),
-                head('stages.col.enemy'),
-                head('stages.col.level'),
-                head('stages.col.count', align: numeric),
-                head('stages.col.hp', align: numeric),
-                head('stages.col.atk', align: numeric),
-                head('stages.col.def', align: numeric),
-                head('stages.col.res', align: numeric),
-                head('stages.col.block', align: numeric),
-                head('stages.col.speed', align: numeric),
-                head('stages.col.range', align: numeric),
-              ],
-            ),
-            for (final enemy in enemies)
+    Widget stat(StageEnemy enemy, String field, num value, String text) => cell(
+          enemy,
+          Align(
+            alignment: Alignment.centerRight,
+            child: _stat(enemy, field, value, text, fontSize: 13),
+          ),
+        );
+    // As wide as the card, and scrolling where that is too narrow for the
+    // eleven columns.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: math.max(960, constraints.maxWidth),
+            maxWidth: math.max(960, constraints.maxWidth),
+          ),
+          child: Table(
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            columnWidths: const {1: FlexColumnWidth(2.6)},
+            children: [
               TableRow(
-                decoration: BoxDecoration(
-                  color: enemy.enemyId == selected.enemyId
-                      ? RdColors.accentSoft
-                      : null,
-                  border: const Border(
-                    bottom: BorderSide(color: RdColors.hairline),
-                  ),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: RdColors.border)),
                 ),
                 children: [
-                  cell(
-                    enemy,
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: RdPill(label: enemy.enemyIndex ?? '-'),
-                    ),
-                  ),
-                  cell(
-                    enemy,
-                    Row(
-                      children: [
-                        StageEnemyIcon(enemy: enemy, size: 32),
-                        const SizedBox(width: 10),
-                        Flexible(child: Text(enemy.name, style: RdText.body)),
-                      ],
-                    ),
-                  ),
-                  cell(
-                    enemy,
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: StageLevelPill(
-                        i18n: i18n,
-                        levelType: enemy.levelType,
-                      ),
-                    ),
-                  ),
-                  number(enemy, '${enemy.count}'),
-                  number(enemy, formatWholeNumber(enemy.stats.maxHp)),
-                  number(enemy, formatWholeNumber(enemy.stats.atk)),
-                  number(enemy, formatWholeNumber(enemy.stats.def)),
-                  number(enemy, formatStageWhole(enemy.stats.magicResistance)),
-                  number(enemy, '${enemy.stats.blockCnt}'),
-                  number(enemy, formatStageDecimal(enemy.stats.moveSpeed)),
-                  number(enemy, _range(enemy.stats)),
+                  head('stages.col.index'),
+                  head('stages.col.enemy'),
+                  head('stages.col.level'),
+                  head('stages.col.count', align: numeric),
+                  head('stages.col.hp', align: numeric),
+                  head('stages.col.atk', align: numeric),
+                  head('stages.col.def', align: numeric),
+                  head('stages.col.res', align: numeric),
+                  head('stages.col.block', align: numeric),
+                  head('stages.col.speed', align: numeric),
+                  head('stages.col.range', align: numeric),
                 ],
               ),
-          ],
+              for (final enemy in enemies)
+                TableRow(
+                  decoration: BoxDecoration(
+                    color: enemy.enemyId == selected.enemyId
+                        ? RdColors.accentSoft
+                        : null,
+                    border: const Border(
+                      bottom: BorderSide(color: RdColors.hairline),
+                    ),
+                  ),
+                  children: [
+                    cell(
+                      enemy,
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: RdPill(label: enemy.enemyIndex ?? '-'),
+                      ),
+                    ),
+                    cell(
+                      enemy,
+                      Row(
+                        children: [
+                          StageEnemyIcon(enemy: enemy, size: 32),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if (_linked(enemy))
+                                  // A node of its own: the row around it
+                                  // is a button too, and would take the
+                                  // link's label for its own.
+                                  Semantics(
+                                    container: true,
+                                    link: true,
+                                    label: i18n.t('stages.openCodex', {
+                                      'name': enemy.name,
+                                    }),
+                                    onTap: () => _openCodex(enemy),
+                                    excludeSemantics: true,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(4),
+                                      onTap: () => _openCodex(enemy),
+                                      child: Text(
+                                        enemy.name,
+                                        style: RdText.body
+                                            .copyWith(color: RdColors.link),
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  Text(enemy.name, style: RdText.body),
+                                ..._marks(enemy),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    cell(
+                      enemy,
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: StageLevelPill(
+                          i18n: i18n,
+                          levelType: enemy.levelType,
+                        ),
+                      ),
+                    ),
+                    number(enemy, '${enemy.count}'),
+                    stat(
+                      enemy,
+                      'maxHp',
+                      enemy.stats.maxHp,
+                      formatWholeNumber(enemy.stats.maxHp),
+                    ),
+                    stat(
+                      enemy,
+                      'atk',
+                      enemy.stats.atk,
+                      formatWholeNumber(enemy.stats.atk),
+                    ),
+                    stat(
+                      enemy,
+                      'def',
+                      enemy.stats.def,
+                      formatWholeNumber(enemy.stats.def),
+                    ),
+                    stat(
+                      enemy,
+                      'magicResistance',
+                      enemy.stats.magicResistance,
+                      formatStageWhole(enemy.stats.magicResistance),
+                    ),
+                    stat(
+                      enemy,
+                      'blockCnt',
+                      enemy.stats.blockCnt,
+                      '${enemy.stats.blockCnt}',
+                    ),
+                    stat(
+                      enemy,
+                      'moveSpeed',
+                      enemy.stats.moveSpeed,
+                      formatStageDecimal(enemy.stats.moveSpeed),
+                    ),
+                    stat(
+                      enemy,
+                      'rangeRadius',
+                      enemy.stats.rangeRadius,
+                      _range(enemy.stats),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _cards(List<StageEnemy> enemies) {
-    Widget stat(String key, String value) => Row(
+    Widget stat(
+      StageEnemy enemy,
+      String key,
+      String field,
+      num value,
+      String text,
+    ) =>
+        Row(
           children: [
-            Expanded(child: Text(i18n.t(key), style: RdText.small)),
-            Text(value, style: RdText.mono(fontSize: 12)),
+            Text(i18n.t(key), style: RdText.small),
+            const SizedBox(width: 4),
+            // The number takes what the label leaves, and shrinks there.
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: _stat(enemy, field, value, text, fontSize: 12),
+              ),
+            ),
           ],
         );
     final open = _selected ?? '';
@@ -1071,29 +1775,65 @@ class _EnemiesCardState extends State<_EnemiesCard> {
                         gap: 6,
                         children: [
                           stat(
+                            enemy,
                             'stages.col.hp',
+                            'maxHp',
+                            enemy.stats.maxHp,
                             formatWholeNumber(enemy.stats.maxHp),
                           ),
                           stat(
+                            enemy,
                             'stages.col.atk',
+                            'atk',
+                            enemy.stats.atk,
                             formatWholeNumber(enemy.stats.atk),
                           ),
                           stat(
+                            enemy,
                             'stages.col.def',
+                            'def',
+                            enemy.stats.def,
                             formatWholeNumber(enemy.stats.def),
                           ),
                           stat(
+                            enemy,
                             'stages.col.res',
+                            'magicResistance',
+                            enemy.stats.magicResistance,
                             formatStageWhole(enemy.stats.magicResistance),
                           ),
                           stat(
+                            enemy,
                             'stages.col.speed',
+                            'moveSpeed',
+                            enemy.stats.moveSpeed,
                             formatStageDecimal(enemy.stats.moveSpeed),
                           ),
-                          stat('stages.col.range', _range(enemy.stats)),
+                          stat(
+                            enemy,
+                            'stages.col.range',
+                            'rangeRadius',
+                            enemy.stats.rangeRadius,
+                            _range(enemy.stats),
+                          ),
                         ],
                       ),
+                      if (_marks(enemy) case final marks
+                          when marks.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Wrap(spacing: 6, runSpacing: 4, children: marks),
+                      ],
                       if (open == enemy.enemyId) ...[
+                        if (_linked(enemy)) ...[
+                          const SizedBox(height: 10),
+                          RdButton(
+                            label: i18n.t('stages.codex'),
+                            icon: Icons.menu_book_outlined,
+                            height: 40,
+                            expand: true,
+                            onPressed: () => _openCodex(enemy),
+                          ),
+                        ],
                         const SizedBox(height: 12),
                         StageEnemyDetails(
                           i18n: i18n,

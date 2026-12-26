@@ -16,6 +16,7 @@ import 'package:arknight_nexus/raw_models/level_data.dart';
 import 'package:arknight_nexus/raw_models/stage_table.dart';
 import 'package:arknight_nexus/raw_models/zone_table.dart';
 import 'package:arknight_nexus/services/normalizers/stage_normalizer.dart';
+import 'package:arknight_nexus/services/normalizers/stage_rune_applier.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _root = 'build/gamedata';
@@ -84,7 +85,14 @@ Future<void> _checkRegion(String region, String dir) async {
     final StageDetail detail;
     try {
       level = RawLevelData.fromJson(_read(file.path));
-      detail = normalizer.detail(stage.stageId, level, enemies);
+      // At the stage's own difficulty, as the app builds it: the rules of
+      // Challenge Mode, Adverse Environment and the six-star stages apply.
+      detail = normalizer.detail(
+        stage.stageId,
+        level,
+        enemies,
+        difficulty: stageRuneDifficulty(stage),
+      );
     } catch (error) {
       issue('failed to normalize', '${stage.stageId}: $error');
       continue;
@@ -199,6 +207,45 @@ void _checkDetail(
     if (enemy.count > 0 && enemy.stats.maxHp <= 0) {
       issue('spawned enemy without HP', '$stageId ${enemy.enemyId}');
     }
+    // A stat the page would show as nonsense is a rule read wrong.
+    final stats = enemy.stats.toJson();
+    for (final field in enemy.ruleBase.keys) {
+      final value = stats[field]! as num;
+      if (!value.isFinite || value < 0) {
+        issue('ruled stat out of range', '$stageId ${enemy.enemyId} $field');
+      }
+    }
+  }
+
+  final options = detail.options;
+  if (options.characterLimit < 0 ||
+      options.maxLifePoint < 0 ||
+      options.initialCost < 0 ||
+      options.maxCost < 0 ||
+      !options.costIncreaseTime.isFinite ||
+      options.costIncreaseTime < 0) {
+    issue('battle number out of range', stageId);
+  }
+  for (final rune in [
+    ...level.runes,
+    for (final runes in level.optionalRunes.values) ...runes,
+  ]) {
+    if (!isKnownDifficultyMask(rune.difficultyMask)) {
+      issue('unknown difficulty mask', '$stageId ${rune.difficultyMask}');
+    }
+  }
+  // Nothing of a level's rules is dropped: what the page does not read is
+  // listed as written.
+  for (final rule in detail.rules) {
+    if (rule.key.isEmpty) {
+      issue('rule without a key', stageId);
+    }
+    if (rule.kind != StageRuleKind.other && rule.values.isEmpty) {
+      issue('read rule without a value', '$stageId ${rule.key}');
+    }
+  }
+  if (detail.rules.isEmpty && detail.baseOptions != null) {
+    issue('changed numbers without a rule', stageId);
   }
 }
 
