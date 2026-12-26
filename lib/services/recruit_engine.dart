@@ -22,20 +22,34 @@ class RecruitCombination {
   RecruitCombination({
     required this.tagIds,
     required this.band,
+    required this.minMinutes,
+    required this.maxMinutes,
     required this.shorterTime,
+    required this.anyShorterTime,
     required this.candidates,
   }) : assert(candidates.isNotEmpty);
 
   /// In the order of the region's tag list.
   final List<int> tagIds;
 
-  /// The recruitment times the result holds for.
+  /// The time band the tags were judged in.
   final RecruitBand band;
 
-  /// Whether [band] is not the longest one: the tags match nobody the
-  /// longest recruitment can return, so the timer has to stay at or below
-  /// `band.maxMinutes`.
+  /// The recruitment times the tags return exactly [candidates] for: those
+  /// of [band] and of every band next to it that gives the same.
+  final int minMinutes;
+  final int maxMinutes;
+
+  /// Whether the result does not hold for the longest recruitment, so the
+  /// timer has to stay at or below [maxMinutes]. Without a chosen time that
+  /// is the case when the tags match nobody the longest recruitment can
+  /// return.
   final bool shorterTime;
+
+  /// Whether the result holds from the shortest recruitment on, so "at most
+  /// [maxMinutes]" says it all. When false, a time below [minMinutes]
+  /// returns other operators.
+  final bool anyShorterTime;
 
   /// Everyone the tags can return in [band], highest rarity first.
   final List<RecruitPoolEntry> candidates;
@@ -61,7 +75,9 @@ class RecruitCombination {
 ///   reaches, only comes with Top Operator);
 /// - a combination is judged at the longest band it matches anyone in. Only
 ///   tags of operators below that band's rarities (Robot, Starter) fall to
-///   a shorter one, which the result says.
+///   a shorter one, which the result says;
+/// - a result names the times it holds for, as the same tags can return
+///   other operators in another band.
 ///
 /// The game can cancel a kept tag; every result assumes it does not.
 class RecruitEngine {
@@ -126,6 +142,21 @@ class RecruitEngine {
   /// Whether the region's time table was read, so times can be shown.
   bool get hasTimes => data.bands.isNotEmpty;
 
+  /// The band a timer set to [minutes] falls in when that is not the
+  /// longest one; null for the longest, for no time and without a time
+  /// table.
+  RecruitBand? shorterBand(int? minutes) {
+    if (minutes == null || !hasTimes) {
+      return null;
+    }
+    for (final band in _bands) {
+      if (minutes <= band.maxMinutes) {
+        return identical(band, _bands.last) ? null : band;
+      }
+    }
+    return null;
+  }
+
   RecruitTag? tag(int tagId) => _tagsById[tagId];
 
   RecruitPoolEntry? entry(String operatorId) => _entriesById[operatorId];
@@ -168,9 +199,15 @@ class RecruitEngine {
 
   /// What [tagIds] return, or null when they match nobody at any time.
   ///
-  /// With [including], the longest band in which that operator is among the
-  /// candidates is used instead, and the result is null when there is none.
-  RecruitCombination? evaluate(Iterable<int> tagIds, {String? including}) {
+  /// With [atMost] (one of [bands]) the timer is set in that band, so the
+  /// longer ones are not tried. With [including], the longest band in which
+  /// that operator is among the candidates is used instead, and the result
+  /// is null when there is none.
+  RecruitCombination? evaluate(
+    Iterable<int> tagIds, {
+    String? including,
+    RecruitBand? atMost,
+  }) {
     final tags = _ordered(tagIds);
     if (tags.isEmpty) {
       return null;
@@ -182,27 +219,45 @@ class RecruitEngine {
     final forced = <int>{
       for (final tagId in tags) ...?data.specialTagRarities[tagId],
     };
-    for (var index = _bands.length - 1; index >= 0; index--) {
+    List<RecruitPoolEntry> inBand(int index) {
       final band = _bands[index];
-      final candidates = [
+      return [
         for (final entry in matching)
           if ((entry.rarity >= band.minRarity &&
                   entry.rarity <= band.maxRarity) ||
               forced.contains(entry.rarity))
             entry,
       ];
+    }
+
+    final last = _bands.length - 1;
+    final chosen = atMost == null ? -1 : _bands.indexOf(atMost);
+    for (var index = chosen < 0 ? last : chosen; index >= 0; index--) {
+      final candidates = inBand(index);
       if (candidates.isEmpty ||
           (including != null &&
               !candidates.any((entry) => entry.operatorId == including))) {
         continue;
+      }
+      // The neighbouring bands that return the same operators.
+      var shortest = index;
+      while (shortest > 0 && _sameEntries(inBand(shortest - 1), candidates)) {
+        shortest--;
+      }
+      var longest = index;
+      while (longest < last && _sameEntries(inBand(longest + 1), candidates)) {
+        longest++;
       }
       // Operators of one rarity keep the pool's order.
       final rarities = {for (final entry in candidates) entry.rarity}.toList()
         ..sort((left, right) => right.compareTo(left));
       return RecruitCombination(
         tagIds: tags,
-        band: band,
-        shorterTime: index != _bands.length - 1,
+        band: _bands[index],
+        minMinutes: _bands[shortest].minMinutes,
+        maxMinutes: _bands[longest].maxMinutes,
+        shorterTime: longest != last,
+        anyShorterTime: shortest == 0,
         candidates: [
           for (final rarity in rarities)
             for (final entry in candidates)
@@ -215,11 +270,15 @@ class RecruitEngine {
 
   /// Every combination of one to [recruitCombinationSize] of the [selected]
   /// tags that matches someone: highest guarantee first, then the fewest
-  /// candidates (the result that says most), then the fewest tags.
-  List<RecruitCombination> combinations(Iterable<int> selected) {
+  /// candidates (the result that says most), then the fewest tags. [atMost]
+  /// is the band the timer is set in, as for [evaluate].
+  List<RecruitCombination> combinations(
+    Iterable<int> selected, {
+    RecruitBand? atMost,
+  }) {
     final results = [
       for (final subset in _subsets(_ordered(selected)))
-        if (evaluate(subset) case final result?) result,
+        if (evaluate(subset, atMost: atMost) case final result?) result,
     ];
     results.sort(_byGuarantee);
     return results;
@@ -269,6 +328,10 @@ class RecruitEngine {
   /// The tag combinations that can return [operatorId], the narrowest
   /// first. A combination is left out when a part of it has the same
   /// candidates: the extra tag would only be one more to lose.
+  ///
+  /// Each is judged in the longest band that returns the operator. A
+  /// two-star operator also comes at shorter times, where the same tags can
+  /// have other candidates: the result's `minMinutes` says where it ends.
   List<RecruitCombination> combinationsFor(String operatorId) {
     final entry = _entriesById[operatorId];
     if (entry == null) {
@@ -321,6 +384,23 @@ class RecruitEngine {
       for (final index in first)
         if (tags.skip(1).every(_entryTags[index].contains)) data.pool[index],
     ];
+  }
+
+  /// Both lists come from one filter over the same entries, so equal
+  /// lists have equal entries at every place.
+  static bool _sameEntries(
+    List<RecruitPoolEntry> left,
+    List<RecruitPoolEntry> right,
+  ) {
+    if (left.length != right.length) {
+      return false;
+    }
+    for (var index = 0; index < left.length; index++) {
+      if (!identical(left[index], right[index])) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// The non-empty parts of [tags] with at most [recruitCombinationSize]

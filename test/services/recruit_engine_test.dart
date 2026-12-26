@@ -140,6 +140,150 @@ void main() {
     });
   });
 
+  group('the times a result holds for', () {
+    (int, int) times(RecruitCombination combination) =>
+        (combination.minMinutes, combination.maxMinutes);
+
+    test('end where another band returns other operators', () {
+      // Below 7:40 the two-star Rangers joins the snipers.
+      final sniper = engine.evaluate([_sniper])!;
+      expect(times(sniper), (460, 540));
+      expect(sniper.anyShorterTime, isFalse);
+
+      // Five-stars whatever the time.
+      final senior = engine.evaluate([_seniorOperator])!;
+      expect(times(senior), (10, 540));
+      expect(senior.anyShorterTime, isTrue);
+    });
+
+    test('reach down to the shortest time for Robot and Starter', () {
+      final robot = engine.evaluate([_robot])!;
+      expect(times(robot), (10, 230));
+      expect(robot.anyShorterTime, isTrue);
+
+      // The same three two-stars in the two shorter bands.
+      final starter = engine.evaluate([_starter])!;
+      expect(starter.band.minMinutes, 240);
+      expect(times(starter), (10, 450));
+      expect(starter.anyShorterTime, isTrue);
+      expect(starter.shorterTime, isTrue);
+    });
+
+    test('are one band when the next one changes the candidates', () {
+      // Yato among the vanguards: with Texas between 4:00 and 7:30, without
+      // her at 3:50 or less.
+      final vanguard = engine.evaluate(
+        [_vanguard],
+        including: 'char_502_nblade',
+      )!;
+      expect(times(vanguard), (240, 450));
+      expect(vanguard.anyShorterTime, isFalse);
+      expect(vanguard.shorterTime, isTrue);
+      expect(vanguard.candidates, hasLength(4));
+      expect(
+        engine.evaluate([_vanguard], atMost: engine.bands.first)!.candidates,
+        hasLength(3),
+      );
+
+      // With Starter it is Yato alone at any time that returns two-stars.
+      final starter = engine.evaluate(
+        [_vanguard, _starter],
+        including: 'char_502_nblade',
+      )!;
+      expect(times(starter), (10, 450));
+      expect(starter.anyShorterTime, isTrue);
+    });
+  });
+
+  group('at a chosen time', () {
+    final shortest = engine.bands.first;
+    final middle = engine.bands[1];
+
+    test('a timer falls in a shorter band or in none', () {
+      expect(engine.shorterBand(null), isNull);
+      expect(engine.shorterBand(540), isNull);
+      expect(engine.shorterBand(460), isNull);
+      expect(engine.shorterBand(450), same(middle));
+      expect(engine.shorterBand(300), same(middle));
+      expect(engine.shorterBand(230), same(shortest));
+      expect(engine.shorterBand(1), same(shortest));
+      // Past the table: nothing to choose.
+      expect(engine.shorterBand(600), isNull);
+    });
+
+    test('judges the tags in that band', () {
+      // Medic at 3:50 or less: Perfumer, Ansel and Lancet-2, no Ptilopsis.
+      final medic = engine.evaluate([_medic], atMost: shortest)!;
+      expect(ids(medic), [
+        'char_181_flower',
+        'char_212_ansel',
+        'char_285_medic2',
+      ]);
+      expect(medic.band, same(shortest));
+      expect(medic.shorterTime, isTrue);
+      expect(medic.guaranteedRarity, 1);
+
+      // What the lookup of Lancet-2 lists is what that band gives.
+      for (final row in engine.combinationsFor('char_285_medic2')) {
+        final judged = engine.evaluate(row.tagIds, atMost: row.band)!;
+        expect(ids(judged), ids(row), reason: '${row.tagIds}');
+      }
+      for (final row in engine.combinationsFor('char_502_nblade')) {
+        final judged = engine.evaluate(row.tagIds, atMost: row.band)!;
+        expect(ids(judged), ids(row), reason: '${row.tagIds}');
+        expect(judged.contains('char_502_nblade'), isTrue);
+      }
+    });
+
+    test('a result that the longest time gives too needs no shorter time', () {
+      final senior = engine.evaluate([_seniorOperator], atMost: shortest)!;
+      expect(senior.band, same(shortest));
+      expect(senior.candidates, hasLength(8));
+      expect(senior.shorterTime, isFalse);
+      expect((senior.minMinutes, senior.maxMinutes), (10, 540));
+    });
+
+    test('still falls to a shorter band when nobody matches', () {
+      final robot = engine.evaluate([_robot], atMost: middle)!;
+      expect(robot.band, same(shortest));
+      expect(robot.candidates, hasLength(4));
+    });
+
+    test('lists the combinations of that band', () {
+      final results = engine.combinations(
+        [_medic, _robot, _seniorOperator],
+        atMost: shortest,
+      );
+      expect(
+        [for (final result in results) result.tagIds],
+        [
+          [_medic, _seniorOperator],
+          [_seniorOperator],
+          [_medic, _robot],
+          [_medic],
+          [_robot],
+        ],
+      );
+      expect(
+        [for (final result in results) result.shorterTime],
+        [false, false, true, true, true],
+      );
+    });
+
+    test('a band the table does not have is no choice', () {
+      const unknown = RecruitBand(
+        minMinutes: 10,
+        maxMinutes: 60,
+        minRarity: 1,
+        maxRarity: 1,
+      );
+
+      final medic = engine.evaluate([_medic], atMost: unknown)!;
+      expect(medic.band, same(engine.longestBand));
+      expect(medic.shorterTime, isFalse);
+    });
+  });
+
   group('combinations', () {
     test('lists every part of the selection that matches someone', () {
       final results = engine.combinations([
@@ -435,6 +579,7 @@ void main() {
       expect(sniper.shorterTime, isFalse);
       expect(engine.evaluate([_robot])!.shorterTime, isFalse);
       expect(engine.evaluate([_topOperator])!.guaranteedRarity, 6);
+      expect(engine.shorterBand(230), isNull);
     });
   });
 
@@ -595,11 +740,22 @@ void main() {
           );
           expect(engine.guaranteed(6), isEmpty);
           for (final entry in data.pool) {
-            expect(
-              engine.combinationsFor(entry.operatorId),
-              isNotEmpty,
-              reason: entry.operatorId,
-            );
+            final rows = engine.combinationsFor(entry.operatorId);
+            expect(rows, isNotEmpty, reason: entry.operatorId);
+            // The calculator, set to a row's time, shows the row.
+            for (final row in rows) {
+              final judged = engine.evaluate(
+                row.tagIds,
+                atMost: engine.shorterBand(
+                  row.shorterTime ? row.band.maxMinutes : null,
+                ),
+              );
+              expect(
+                [for (final candidate in judged!.candidates) candidate],
+                row.candidates,
+                reason: '${entry.operatorId} ${row.tagIds}',
+              );
+            }
           }
         },
         tags: 'full-data',
