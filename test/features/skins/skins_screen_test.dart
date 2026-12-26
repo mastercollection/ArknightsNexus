@@ -2,12 +2,15 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/skins.dart';
+import 'package:arknight_nexus/features/skins/outfit_widgets.dart';
 import 'package:arknight_nexus/features/skins/skins_filter.dart';
 import 'package:arknight_nexus/features/skins/skins_format.dart';
 import 'package:arknight_nexus/features/skins/skins_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
+import 'package:arknight_nexus/widgets/cached_image.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -309,6 +312,66 @@ void main() {
       expect(find.text(jp.t('kit.pack.network')), findsOneWidget);
     });
   });
+
+  testWidgets('the marks on a card explain themselves and pass a tap on',
+      (tester) async {
+    await pumpSkins(tester);
+    const id = 'char_1001_amiya2@sale#16';
+    await _scrollTo(tester, _card(id));
+    final mark = find.descendant(
+      of: _card(id),
+      matching: find.byIcon(skinTraitIcon(SkinTrait.ownVoice)),
+    );
+    final label = _t('skins.trait.ownVoice');
+    // The filter column has the word once.
+    expect(find.text(label), findsOneWidget);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(mark));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text(label), findsNWidgets(2));
+
+    await tester.tap(mark);
+    await tester.pumpAndSettle();
+    expect(find.byType(RdSheetFrame), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  for (final (name, ready, kind, id) in [
+    (
+      'its card',
+      {CachedImageKind.portraitCard},
+      CachedImageKind.portraitCard,
+      'char_2015_dusk_nian#7',
+    ),
+    (
+      'the avatar without a card',
+      <CachedImageKind>{},
+      CachedImageKind.portrait,
+      'char_2015_dusk_nian#7',
+    ),
+  ]) {
+    testWidgets('until the full art is there the viewer shows $name',
+        (tester) async {
+      await pumpSkins(
+        tester,
+        images: RecordingImages(
+          ready: ready,
+          loading: const {CachedImageKind.fullArt},
+        ),
+      );
+      await _openSheet(tester, 'char_2015_dusk@nian#7');
+      await tester.tap(find.text(_t('skins.openArt')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final preview = tester.widget<CachedImage>(
+        find.byKey(const ValueKey('rd-image-viewer-preview')),
+      );
+      expect((preview.kind, preview.id), (kind, id));
+    });
+  }
 
   testWidgets('a region without outfits says so', (tester) async {
     await pumpSkins(tester, packs: skinsFakePacks(data: SkinsData()));
