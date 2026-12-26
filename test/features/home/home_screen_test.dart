@@ -1,14 +1,25 @@
 import 'dart:async';
 
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/events/events_providers.dart';
+import 'package:arknight_nexus/features/home/home_account_card.dart';
 import 'package:arknight_nexus/features/home/home_sidebar_panel.dart';
+import 'package:arknight_nexus/features/home/home_tool_shortcuts.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
 import 'package:arknight_nexus/features/shared/region_data_label.dart';
+import 'package:arknight_nexus/features/tools/nexus_tool.dart';
+import 'package:arknight_nexus/features/tools/tool_registry.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/tool_test_support.dart' show fakeTool;
 import 'home_test_support.dart';
 
 OperatorSummary _summary(String id, {String? source, int rarity = 5}) =>
@@ -45,8 +56,9 @@ void main() {
       expect(find.byKey(const Key('home-search-button')), findsNothing);
       expect(find.text('육성 계획 요약'), findsOneWidget);
       expect(find.text('아직 육성 계획에 오퍼레이터가 없습니다.'), findsOneWidget);
-      // No shortcut tiles: the tabs are the navigation.
+      // Shortcuts lead to tools only: the tabs are the navigation.
       expect(find.byKey(const Key('home-menu-operators')), findsNothing);
+      expect(find.byKey(const Key('home-tools')), findsNothing);
       expect(find.byKey(const Key('tab-home')), findsOneWidget);
       expect(find.byType(HomeSidebarPanel), findsNothing);
 
@@ -103,20 +115,32 @@ void main() {
       expect(find.text('2명 · 미실장 1명'), findsOneWidget);
     });
 
-    testWidgets('medium: region and sync in the data card, no tiles',
+    testWidgets('medium: region and sync in the data card, cards stacked',
         (tester) async {
-      await pumpHomeArea(tester, size: const Size(800, 600));
+      await pumpHomeArea(
+        tester,
+        size: const Size(800, 600),
+        overrides: [
+          nexusToolsProvider.overrideWithValue([fakeTool('one')]),
+        ],
+      );
       expectNoErrors(tester);
 
       expect(find.byKey(const Key('region-select')), findsOneWidget);
       expect(find.byKey(const Key('home-sync-button')), findsOneWidget);
       expect(find.byType(HomeSidebarPanel), findsNothing);
       expect(find.byKey(const Key('home-menu-operators')), findsNothing);
-      // The cards stack in the narrow column: data above the plan.
-      expect(
-        tester.getTopLeft(find.text('데이터')).dy,
-        lessThan(tester.getTopLeft(find.text('육성 계획 요약')).dy),
-      );
+      // The cards stack in the narrow column: data, account, plan, tools.
+      final tops = [
+        for (final finder in [
+          find.text('데이터'),
+          find.byKey(const Key('home-account')),
+          find.text('육성 계획 요약'),
+          find.byKey(const Key('home-tools')),
+        ])
+          tester.getTopLeft(finder).dy,
+      ];
+      expect(tops, [...tops]..sort());
     });
   });
 
@@ -219,7 +243,241 @@ void main() {
     });
   });
 
+  group('home search button', () {
+    for (final size in [phoneSize, desktopSize]) {
+      testWidgets(
+          'opens the palette by tap and by keyboard at '
+          '${size.width.toInt()}px', (tester) async {
+        final opened = <String>[];
+        await pumpHomeArea(
+          tester,
+          size: size,
+          overrides: [
+            searchEnabledProvider.overrideWithValue(true),
+            searchOpenerProvider.overrideWithValue(
+              (context, {query = ''}) async => opened.add(query),
+            ),
+          ],
+        );
+        expectNoErrors(tester);
+
+        // One button in place of the field and its own button.
+        final button = find.byKey(const Key('home-search-field'));
+        expect(button, findsOneWidget);
+        expect(find.byKey(const Key('home-search-button')), findsNothing);
+        expect(find.byType(TextField), findsNothing);
+        expect(find.text('오퍼레이터, 스테이지, 아이템, 적 검색'), findsOneWidget);
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
+
+        await tester.tap(button);
+        await tester.pump();
+        expect(opened, ['']);
+
+        Focus.of(
+          tester.element(
+            find.descendant(of: button, matching: find.byType(Text)),
+          ),
+        ).requestFocus();
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(opened, ['', '']);
+      });
+    }
+  });
+
+  group('home account card', () {
+    final now = DateTime(2026, 12, 26, 20);
+    final overrides = [eventsClockProvider.overrideWithValue(() => now)];
+
+    AccountProfile profile({int maxAp = 135}) => AccountProfile(
+          region: 'en',
+          uid: '1234',
+          nickName: 'Doctor',
+          nickNumber: '5678',
+          level: 87,
+          syncedAt: now.subtract(const Duration(hours: 5, minutes: 10)),
+          ap: 40,
+          maxAp: maxAp,
+          // 50 points in five hours.
+          lastApAddTime: now.subtract(const Duration(hours: 5)),
+        );
+
+    for (final size in [phoneSize, desktopSize]) {
+      testWidgets('not linked: leads to the account page at $size',
+          (tester) async {
+        await pumpHomeArea(tester, size: size, overrides: overrides);
+        expectNoErrors(tester);
+
+        expect(find.text('게임 계정'), findsOneWidget);
+        expect(find.byKey(const Key('home-account-sanity')), findsNothing);
+        final link = find.byKey(const Key('home-account-link'));
+        await tester.ensureVisible(link);
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(find.text('stub account'), findsOneWidget);
+      });
+
+      testWidgets('linked: name, level, sanity by now and age at $size',
+          (tester) async {
+        final router = await pumpHomeArea(
+          tester,
+          size: size,
+          userData: HomeMemoryUserDataRepository(UserData(account: profile())),
+          overrides: overrides,
+        );
+        expectNoErrors(tester);
+
+        expect(find.text('Doctor'), findsOneWidget);
+        expect(find.text('Lv.87'), findsOneWidget);
+        expect(find.text('90/135'), findsOneWidget);
+        expect(find.text('현재 이성 (추정)'), findsOneWidget);
+        expect(find.text('5시간 전 동기화'), findsOneWidget);
+        expect(find.byKey(const Key('home-account-link')), findsNothing);
+
+        final open = find.byKey(const Key('home-account-open'));
+        await tester.ensureVisible(open);
+        await tester.tap(open);
+        await tester.pumpAndSettle();
+        expect(find.text('stub account'), findsOneWidget);
+        expect(router.canPop(), isTrue);
+      });
+    }
+
+    testWidgets('sanity goes up while the page stays open', (tester) async {
+      var time = now;
+      await pumpHomeArea(
+        tester,
+        size: desktopSize,
+        userData: HomeMemoryUserDataRepository(UserData(account: profile())),
+        overrides: [eventsClockProvider.overrideWithValue(() => time)],
+      );
+      expect(find.text('90/135'), findsOneWidget);
+
+      time = now.add(const Duration(minutes: 6));
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text('91/135'), findsOneWidget);
+    });
+
+    testWidgets('no sanity line without a cap', (tester) async {
+      await pumpHomeArea(
+        tester,
+        size: desktopSize,
+        userData:
+            HomeMemoryUserDataRepository(UserData(account: profile(maxAp: 0))),
+        overrides: overrides,
+      );
+      expect(find.text('Doctor'), findsOneWidget);
+      expect(find.byKey(const Key('home-account-sanity')), findsNothing);
+    });
+
+    test('the age is told in the largest whole unit', () {
+      const i18n = NexusI18n(RegionCode.kr);
+      expect(homeSyncAge(i18n, const Duration(minutes: -5)), '방금 동기화');
+      expect(homeSyncAge(i18n, const Duration(seconds: 59)), '방금 동기화');
+      expect(homeSyncAge(i18n, const Duration(minutes: 59)), '59분 전 동기화');
+      expect(homeSyncAge(i18n, const Duration(hours: 23)), '23시간 전 동기화');
+      expect(homeSyncAge(i18n, const Duration(hours: 49)), '2일 전 동기화');
+    });
+  });
+
+  group('home tool shortcuts', () {
+    List<Override> tools(List<NexusTool> tools) =>
+        [nexusToolsProvider.overrideWithValue(tools)];
+
+    test('are the available tools in the order of the hub, at most eight', () {
+      final shortcuts = homeShortcutTools([
+        fakeTool('mode', group: NexusToolGroup.modes),
+        fakeTool('late', order: 20),
+        fakeTool('hidden', available: false),
+        fakeTool('calc', group: NexusToolGroup.calculators),
+        fakeTool('early', order: 10),
+      ]);
+      expect(
+        [for (final tool in shortcuts) tool.id],
+        ['early', 'late', 'calc', 'mode'],
+      );
+      expect(
+        homeShortcutTools([for (var i = 0; i < 11; i++) fakeTool('t$i')]),
+        hasLength(8),
+      );
+    });
+
+    for (final size in [phoneSize, desktopSize]) {
+      testWidgets('open a tool over home, and the hub, at $size',
+          (tester) async {
+        final router = await pumpHomeArea(
+          tester,
+          size: size,
+          overrides: tools([
+            fakeTool('one'),
+            fakeTool('two', order: 1),
+            fakeTool('hidden', available: false),
+          ]),
+        );
+        expectNoErrors(tester);
+        expect(find.byKey(const Key('home-tool-hidden')), findsNothing);
+
+        final two = find.byKey(const Key('home-tool-two'));
+        await tester.ensureVisible(two);
+        expect(tester.getSize(two).height, greaterThanOrEqualTo(48));
+        await tester.tap(two);
+        await tester.pumpAndSettle();
+        expect(find.text('stub tool:two'), findsOneWidget);
+
+        router.pop();
+        await tester.pumpAndSettle();
+        final all = find.byKey(const Key('home-tools-all'));
+        await tester.ensureVisible(all);
+        await tester.tap(all);
+        await tester.pumpAndSettle();
+        expect(find.text('stub tools'), findsOneWidget);
+      });
+    }
+
+    testWidgets('are left out while no tool is available', (tester) async {
+      await pumpHomeArea(
+        tester,
+        size: desktopSize,
+        overrides: tools([fakeTool('hidden', available: false)]),
+      );
+      expect(find.byKey(const Key('home-tools')), findsNothing);
+    });
+  });
+
   group('home behaviour', () {
+    testWidgets('phone: pulling the page down syncs like the button',
+        (tester) async {
+      final sync = HomeFakeRegionSyncService()..failSync = true;
+      await pumpHomeArea(tester, size: phoneSize, regionSync: sync);
+
+      await tester.fling(
+        find.text('육성 계획 요약'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(sync.syncCalls, 1);
+      expect(find.textContaining('sync exploded'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+
+      sync.failSync = false;
+      await tester.fling(
+        find.text('육성 계획 요약'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(sync.syncCalls, 2);
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
+    });
+
+    testWidgets('desktop: no pull to refresh', (tester) async {
+      await pumpHomeArea(tester, size: desktopSize);
+      expect(find.byType(RefreshIndicator), findsNothing);
+    });
+
     testWidgets('Enter in the search opens operators with ?q=', (tester) async {
       await pumpHomeArea(tester, size: phoneSize);
 
