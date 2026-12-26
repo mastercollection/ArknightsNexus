@@ -209,7 +209,8 @@ class ItemEventIndex {
 enum ItemSource { stage, craft, shop, event }
 
 /// The sources of [group]. [extras] knows the shops: without the pack no
-/// item has one.
+/// item has one. [codex] knows the stages of the few items whose own row
+/// names none.
 Set<ItemSource> itemSourcesOf(
   ItemGroup group, {
   required ItemCodex? codex,
@@ -218,8 +219,11 @@ Set<ItemSource> itemSourcesOf(
 }) {
   final versions = group.versions;
   return {
-    if (codex != null &&
-        versions.any((item) => codex.stageSourcesOf(item).isNotEmpty))
+    if (versions.any(
+      (item) => codex == null
+          ? item.stageDropList.isNotEmpty
+          : codex.stageSourcesOf(item).isNotEmpty,
+    ))
       ItemSource.stage,
     if (versions.any((item) => item.buildingProductList.isNotEmpty))
       ItemSource.craft,

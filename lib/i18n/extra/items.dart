@@ -41,7 +41,6 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.penguinLoading': 'Penguin Stats에서 불러오는 중',
     'rd.items.room.manufacture': '제조소',
     'rd.items.room.workshop': '가공소',
-    'rd.items.stageColumn': '스테이지',
     'rd.items.kind.operatorToken': '오퍼레이터 증표',
     'rd.items.kind.voucher': '허가증·교환권',
     'rd.items.kind.pack': '패키지·보급 상자',
@@ -116,6 +115,8 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.drops.running': '진행 중',
     'rd.items.drops.note': '게임이 알려 주는 드랍 빈도입니다. 실제 확률은 펭귄 통계를 참고하세요.',
     'rd.items.sort.sanity': '이성 효율',
+    'rd.items.showMore': '더 보기 ({shown}/{count})',
+    'rd.items.fewSamples': '표본 {count}개 미만: 참고용',
   },
   'cn': {
     'rd.items.backToList': '返回道具列表',
@@ -155,7 +156,6 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.penguinLoading': '正在从 Penguin Stats 加载',
     'rd.items.room.manufacture': '制造站',
     'rd.items.room.workshop': '加工站',
-    'rd.items.stageColumn': '关卡',
     'rd.items.kind.operatorToken': '干员信物',
     'rd.items.kind.voucher': '凭证与兑换券',
     'rd.items.kind.pack': '礼包与补给箱',
@@ -229,6 +229,8 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.drops.running': '进行中',
     'rd.items.drops.note': '此处为游戏给出的掉落频率，实际概率请参考企鹅物流数据。',
     'rd.items.sort.sanity': '理智效率',
+    'rd.items.showMore': '显示更多（{shown}/{count}）',
+    'rd.items.fewSamples': '样本不足 {count}：仅供参考',
   },
   'jp': {
     'rd.items.backToList': 'アイテム一覧へ',
@@ -269,7 +271,6 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.penguinLoading': 'Penguin Stats から読み込み中',
     'rd.items.room.manufacture': '製造所',
     'rd.items.room.workshop': '加工所',
-    'rd.items.stageColumn': 'ステージ',
     'rd.items.kind.operatorToken': 'オペレーターの印',
     'rd.items.kind.voucher': '許可証・引換券',
     'rd.items.kind.pack': 'パック・補給箱',
@@ -343,6 +344,8 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.drops.running': '開催中',
     'rd.items.drops.note': 'ゲーム内で示されるドロップ頻度です。実際の確率は Penguin Stats を参照してください。',
     'rd.items.sort.sanity': '理性効率',
+    'rd.items.showMore': 'さらに表示（{shown}/{count}）',
+    'rd.items.fewSamples': 'サンプル {count} 未満：参考値',
   },
   'tw': {
     'rd.items.backToList': '返回道具列表',
@@ -382,7 +385,6 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.penguinLoading': '正在從 Penguin Stats 載入',
     'rd.items.room.manufacture': '製造站',
     'rd.items.room.workshop': '加工站',
-    'rd.items.stageColumn': '關卡',
     'rd.items.kind.operatorToken': '幹員信物',
     'rd.items.kind.voucher': '憑證與兌換券',
     'rd.items.kind.pack': '禮包與補給箱',
@@ -456,6 +458,8 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.drops.running': '進行中',
     'rd.items.drops.note': '此處為遊戲給出的掉落頻率，實際機率請參考企鵝物流數據。',
     'rd.items.sort.sanity': '理智效率',
+    'rd.items.showMore': '顯示更多（{shown}/{count}）',
+    'rd.items.fewSamples': '樣本不足 {count}：僅供參考',
   },
   'en': {
     'rd.items.backToList': 'Back to items',
@@ -497,7 +501,6 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.penguinLoading': 'Loading from Penguin Stats',
     'rd.items.room.manufacture': 'Factory',
     'rd.items.room.workshop': 'Workshop',
-    'rd.items.stageColumn': 'Stage',
     'rd.items.kind.operatorToken': 'Operator tokens',
     'rd.items.kind.voucher': 'Permits & vouchers',
     'rd.items.kind.pack': 'Packs & crates',
@@ -553,7 +556,7 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.recipe.byproductNote':
         "Each item's share when a by-product drops. Operator base skills are not included.",
     'rd.items.uses.formulas': 'As an ingredient',
-    'rd.items.uses.perCraft': '{count} for {output}',
+    'rd.items.uses.perCraft': '{count} to make {output}',
     'rd.items.uses.operators': '{count} operators',
     'rd.items.uses.operatorsOne': '{count} operator',
     'rd.items.uses.note':
@@ -576,5 +579,7 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.drops.note':
         'How often the game says it drops. See Penguin Stats for measured rates.',
     'rd.items.sort.sanity': 'Sanity',
+    'rd.items.showMore': 'Show more ({shown}/{count})',
+    'rd.items.fewSamples': 'Fewer than {count} samples: rough figures only',
   },
 };

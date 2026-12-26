@@ -130,11 +130,19 @@ void main() {
     // Without the packs the shops are unknown, the event items are not.
     expect(
       itemSourcesOf(
-        groupOf('act43side_token_phantom'),
+        groupOf('act17side_token_compass_rep_1'),
         codex: null,
         events: ItemEventIndex.empty,
       ),
       {ItemSource.event},
+    );
+    expect(
+      itemSourcesOf(
+        groupOf('30012'),
+        codex: null,
+        events: ItemEventIndex.empty,
+      ),
+      {ItemSource.stage, ItemSource.craft},
     );
   });
 
