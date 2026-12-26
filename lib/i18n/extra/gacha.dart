@@ -451,7 +451,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.none': 'No banner matches',
     'gacha.pools.group.open': 'Open {count}',
     'gacha.pools.group.upcoming': 'Upcoming {count}',
-    'gacha.pools.group.ahead': 'Unreleased {count}',
+    'gacha.pools.group.ahead': 'CN only {count}',
     'gacha.pools.group.past': 'Past {count}',
     'gacha.pools.ahead.note':
         'Banners of the CN server that have not opened here yet. Names '

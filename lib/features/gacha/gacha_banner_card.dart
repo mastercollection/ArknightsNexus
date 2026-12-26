@@ -354,14 +354,17 @@ class _Slots extends StatelessWidget {
           children: [
             for (var index = 0; index < _max; index++) ...[
               if (index > 0) const SizedBox(width: 8),
-              _Slot(
-                key: Key('gacha-slot-$rarity-$index'),
-                view: view,
-                operatorId: ids.elementAtOrNull(index),
-                rarity: rarity,
-                inferred: pool?.inferred ?? const {},
-                i18n: i18n,
-                onTap: () => _pick(context),
+              // Four of them are wider than a narrow phone.
+              Flexible(
+                child: _Slot(
+                  key: Key('gacha-slot-$rarity-$index'),
+                  view: view,
+                  operatorId: ids.elementAtOrNull(index),
+                  rarity: rarity,
+                  inferred: pool?.inferred ?? const {},
+                  i18n: i18n,
+                  onTap: () => _pick(context),
+                ),
               ),
             ],
           ],

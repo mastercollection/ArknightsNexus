@@ -16,6 +16,7 @@ import 'package:arknight_nexus/services/normalizers/packs/gacha_pack.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -127,6 +128,25 @@ List<String> _stats(WidgetTester tester) => [
         stat.value,
     ];
 
+/// The label in [of] has the room it needs in a real font. The test font
+/// draws every character as a square, so its own cut says nothing.
+void _expectRoom(WidgetTester tester, Finder of, RegionCode region) {
+  final text = tester.renderObject<RenderParagraph>(
+    _within(of, find.byType(RichText)),
+  );
+  final label = text.text.toPlainText();
+  final needed = label.runes.fold<double>(
+        0,
+        (sum, rune) => sum + (rune == 0x20 ? 0.3 : (rune < 0x300 ? 0.6 : 1)),
+      ) *
+      text.text.style!.fontSize!;
+  expect(
+    text.constraints.maxWidth,
+    greaterThanOrEqualTo(needed),
+    reason: '"$label" (${region.value})',
+  );
+}
+
 void main() {
   for (final MapEntry(key: name, value: size) in _sizes.entries) {
     group(name, () {
@@ -179,11 +199,11 @@ void main() {
           findsOneWidget,
         );
 
-        await tester.tap(_key('gacha-reset'));
-        await tester.pumpAndSettle();
+        await _tap(tester, _key('gacha-reset'));
         expect(_play(tester).pulls, isEmpty);
         expect(_play(tester).setup.poolId, 'SINGLE_KR_43_0_1');
         expect(_key('gacha-empty'), findsOneWidget);
+        expect(_key('gacha-reset'), findsNothing);
         expectNoErrors(tester);
       });
 
@@ -461,19 +481,37 @@ void main() {
     expect(allows(GachaBannerType.standard, 'char_155_tiger'), isFalse);
   });
 
-  testWidgets('fits a phone in every language', (tester) async {
-    for (final region in RegionCode.values) {
-      await tester.pumpWidget(const SizedBox.shrink());
-      await _pump(
-        tester,
-        _phone,
-        location: gachaPoolPath('LIMITED_KR_42_0_1'),
-        overrides: [regionProvider.overrideWith((ref) => region)],
-      );
-      await tester.tap(_key('gacha-pull-10'));
-      await tester.pumpAndSettle();
-      await _tap(tester, _key('gacha-pools'));
-      expect(tester.takeException(), isNull, reason: region.value);
-    }
-  });
+  for (final width in const [390.0, 360.0]) {
+    testWidgets('fits a phone ${width.toInt()} wide in every language',
+        (tester) async {
+      for (final region in RegionCode.values) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await _pump(
+          tester,
+          Size(width, 844),
+          location: gachaPoolPath('LIMITED_KR_4_3_1'),
+          overrides: [regionProvider.overrideWith((ref) => region)],
+        );
+        for (final count in gachaPullCounts) {
+          _expectRoom(tester, _key('gacha-pull-$count'), region);
+        }
+        await tester.tap(_key('gacha-pull-10'));
+        await tester.pumpAndSettle();
+        await _tap(tester, _key('gacha-pools'));
+        for (final group in GachaPoolGroup.values) {
+          _expectRoom(tester, _key('gacha-pools-${group.name}'), region);
+        }
+        expect(tester.takeException(), isNull, reason: region.value);
+      }
+    });
+
+    testWidgets('has room for every slot on a phone ${width.toInt()} wide',
+        (tester) async {
+      await _pump(tester, Size(width, 844));
+      for (final type in GachaBannerType.values) {
+        await _tap(tester, _key('gacha-type-${type.name}'));
+        expect(tester.takeException(), isNull, reason: type.name);
+      }
+    });
+  }
 }

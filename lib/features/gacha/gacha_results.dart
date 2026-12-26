@@ -67,7 +67,8 @@ class GachaStatusCard extends StatelessWidget {
   }
 }
 
-/// The buttons that pull, and the one that starts over.
+/// The buttons that pull. The larger numbers get more of the row, so that a
+/// narrow phone shows them whole.
 class GachaPullBar extends ConsumerWidget {
   const GachaPullBar({
     required this.view,
@@ -86,8 +87,10 @@ class GachaPullBar extends ConsumerWidget {
     final usable = GachaBanner.of(view.data, play.setup).isUsable;
     return Row(
       children: [
-        for (final count in gachaPullCounts) ...[
+        for (final (index, count) in gachaPullCounts.indexed) ...[
+          if (index > 0) const SizedBox(width: 8),
           Expanded(
+            flex: 4 + '$count'.length,
             child: Semantics(
               label: i18n.t('gacha.pull.semantics', {'count': count}),
               child: RdButton(
@@ -102,21 +105,14 @@ class GachaPullBar extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
         ],
-        RdIconButton(
-          key: const Key('gacha-reset'),
-          icon: Icons.restart_alt,
-          tooltip: i18n.t('gacha.reset'),
-          onPressed: play.pulls.isEmpty ? null : notifier.reset,
-        ),
       ],
     );
   }
 }
 
 /// The latest pulls and everyone who came so far.
-class GachaResults extends StatelessWidget {
+class GachaResults extends ConsumerWidget {
   const GachaResults({
     required this.view,
     required this.play,
@@ -131,7 +127,7 @@ class GachaResults extends StatelessWidget {
   final ValueChanged<String> onOpenOperator;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (play.batch.isEmpty) {
       return RdStatePanel(
         key: const Key('gacha-empty'),
@@ -167,6 +163,14 @@ class GachaResults extends StatelessWidget {
                 view: view,
                 play: play,
               ),
+            ),
+            const SizedBox(width: 8),
+            RdIconButton(
+              key: const Key('gacha-reset'),
+              icon: Icons.restart_alt,
+              tooltip: i18n.t('gacha.reset'),
+              size: 40,
+              onPressed: ref.read(gachaPlayProvider.notifier).reset,
             ),
           ],
         ),
