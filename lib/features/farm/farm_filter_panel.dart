@@ -34,7 +34,11 @@ const _servers = [
 ///
 /// Watches the filter state itself, so it follows the taps inside a sheet.
 class FarmFilterPanel extends ConsumerWidget {
-  const FarmFilterPanel({super.key});
+  const FarmFilterPanel({this.dense = false, super.key});
+
+  /// Smaller chips, for the side column: all six groups then fit a window
+  /// 900 px tall without scrolling.
+  final bool dense;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,6 +71,7 @@ class FarmFilterPanel extends ConsumerWidget {
       ),
       children: [
         RdFacetChips<FarmSort>(
+          compact: dense,
           facet: RdFacet(
             label: i18n.t('farm.sort.label'),
             single: true,
@@ -86,82 +91,9 @@ class FarmFilterPanel extends ConsumerWidget {
             },
           ),
         ),
-        RdFacetChips<FarmMaterialKind>(
-          facet: RdFacet(
-            label: i18n.t('farm.filter.kind'),
-            options: [
-              for (final kind in _kindOrder)
-                if (kindCounts.containsKey(kind))
-                  RdFacetOption(
-                    value: kind,
-                    label: farmKindLabel(i18n, kind),
-                    count: kindCounts[kind],
-                  ),
-            ],
-            selected: filters.kinds,
-            onChanged: (selected) =>
-                update((filters) => filters.copyWith(kinds: selected)),
-          ),
-        ),
-        RdFacetChips<int>(
-          facet: RdFacet(
-            label: i18n.t('farm.filter.tier'),
-            options: [
-              for (final tier in tiers)
-                RdFacetOption(
-                  value: tier,
-                  label: 'T$tier',
-                  count: tierCounts[tier],
-                ),
-            ],
-            selected: filters.tiers,
-            onChanged: (selected) =>
-                update((filters) => filters.copyWith(tiers: selected)),
-          ),
-        ),
-        RdFacetChips<int>(
-          facet: RdFacet(
-            label: i18n.t('farm.filter.samples'),
-            single: true,
-            options: [
-              for (final step in FarmFilters.sampleSteps)
-                RdFacetOption(
-                  value: step,
-                  label: step == 0
-                      ? i18n.t('farm.filter.samplesAny')
-                      : i18n.t(
-                          'farm.filter.samplesValue',
-                          {'count': formatFarmCount(step)},
-                        ),
-                ),
-            ],
-            selected: {filters.minSamples},
-            onChanged: (selected) {
-              if (selected.isNotEmpty) {
-                update(
-                  (filters) => filters.copyWith(minSamples: selected.first),
-                );
-              }
-            },
-          ),
-        ),
-        RdFacetChips<bool>(
-          facet: RdFacet(
-            label: i18n.t('farm.filter.period'),
-            single: true,
-            options: [
-              RdFacetOption(
-                value: true,
-                label: i18n.t('farm.filter.permanentOnly'),
-              ),
-            ],
-            selected: {if (filters.permanentOnly) true},
-            onChanged: (selected) => update(
-              (filters) => filters.copyWith(permanentOnly: selected.isNotEmpty),
-            ),
-          ),
-        ),
+        // Right under the order: the help sends the user here for it.
         RdFacetChips<PenguinServer>(
+          compact: dense,
           facet: RdFacet(
             label: i18n.t('farm.filter.server'),
             single: true,
@@ -181,6 +113,85 @@ class FarmFilterPanel extends ConsumerWidget {
                   .read(userPrefsProvider.notifier)
                   .setPenguinServer(chosen == own ? null : chosen);
             },
+          ),
+        ),
+        RdFacetChips<FarmMaterialKind>(
+          compact: dense,
+          facet: RdFacet(
+            label: i18n.t('farm.filter.kind'),
+            options: [
+              for (final kind in _kindOrder)
+                if (kindCounts.containsKey(kind))
+                  RdFacetOption(
+                    value: kind,
+                    label: farmKindLabel(i18n, kind),
+                    count: kindCounts[kind],
+                  ),
+            ],
+            selected: filters.kinds,
+            onChanged: (selected) =>
+                update((filters) => filters.copyWith(kinds: selected)),
+          ),
+        ),
+        RdFacetChips<int>(
+          compact: dense,
+          facet: RdFacet(
+            label: i18n.t('farm.filter.tier'),
+            options: [
+              for (final tier in tiers)
+                RdFacetOption(
+                  value: tier,
+                  label: 'T$tier',
+                  count: tierCounts[tier],
+                ),
+            ],
+            selected: filters.tiers,
+            onChanged: (selected) =>
+                update((filters) => filters.copyWith(tiers: selected)),
+          ),
+        ),
+        RdFacetChips<int>(
+          compact: dense,
+          facet: RdFacet(
+            label: i18n.t('farm.filter.samples'),
+            single: true,
+            options: [
+              for (final step in FarmFilters.sampleSteps)
+                RdFacetOption(
+                  value: step,
+                  label: step == 0
+                      ? i18n.t('farm.filter.samplesAny')
+                      : i18n.t(
+                          'farm.filter.samplesChip',
+                          {'count': formatFarmCount(step)},
+                        ),
+                ),
+            ],
+            selected: {filters.minSamples},
+            onChanged: (selected) {
+              if (selected.isNotEmpty) {
+                update(
+                  (filters) => filters.copyWith(minSamples: selected.first),
+                );
+              }
+            },
+          ),
+        ),
+        RdFacetChips<bool>(
+          compact: dense,
+          facet: RdFacet(
+            label: i18n.t('farm.filter.period'),
+            single: true,
+            options: [
+              RdFacetOption(
+                value: true,
+                label: i18n.t('farm.filter.permanentOnly'),
+              ),
+            ],
+            selected: {if (filters.permanentOnly) true},
+            onChanged: (selected) => update(
+              (filters) => filters.copyWith(permanentOnly: selected.isNotEmpty),
+            ),
           ),
         ),
       ],

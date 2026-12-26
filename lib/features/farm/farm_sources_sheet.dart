@@ -302,7 +302,6 @@ class _SourcesBody extends StatelessWidget {
     }
 
     if (rows.isNotEmpty) {
-      final schedule = rows.first.schedule;
       sections.add(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -315,21 +314,12 @@ class _SourcesBody extends StatelessWidget {
               descriptionStyle: RdText.small,
             ),
             const SizedBox(height: 6),
-            for (final (index, row) in rows.indexed)
-              FarmStageTile(
-                i18n: i18n,
-                row: row,
-                rank: index + 1,
-                sort: filters.sort,
-                onOpen: onOpenStage,
-              ),
-            if (schedule != null) ...[
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: FarmScheduleStrip(i18n: i18n, schedule: schedule),
-              ),
-            ],
+            ...farmStageTiles(
+              i18n: i18n,
+              rows: rows,
+              sort: filters.sort,
+              onOpen: onOpenStage,
+            ),
           ],
         ),
       );

@@ -207,7 +207,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 24),
                     child: RdCard.tile(
-                      child: const FarmFilterPanel(),
+                      child: const FarmFilterPanel(dense: true),
                     ),
                   ),
                 ),

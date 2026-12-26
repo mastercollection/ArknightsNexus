@@ -16,9 +16,45 @@ typedef FarmItemOpener = void Function(String itemId);
 
 const _captionStyle = TextStyle(fontSize: 12, color: RdColors.text3);
 
+/// [rows] as tiles numbered from 1, with the week of a weekly zone under the
+/// first of its stages: a weekly stage further down says "open today" too,
+/// and its days belong next to it.
+List<Widget> farmStageTiles({
+  required NexusI18n i18n,
+  required Iterable<FarmStageRow> rows,
+  required FarmSort sort,
+  required FarmStageOpener onOpen,
+}) {
+  final shownZones = <String>{};
+  final tiles = <Widget>[];
+  for (final (index, row) in rows.indexed) {
+    tiles.add(
+      FarmStageTile(
+        i18n: i18n,
+        row: row,
+        rank: index + 1,
+        sort: sort,
+        onOpen: onOpen,
+      ),
+    );
+    final schedule = row.schedule;
+    if (schedule != null && shownZones.add(row.stage.zoneId)) {
+      tiles.add(
+        Padding(
+          key: ValueKey('farm-week-${row.stage.zoneId}'),
+          padding: const EdgeInsets.fromLTRB(28, 2, 6, 6),
+          child: FarmScheduleStrip(i18n: i18n, schedule: schedule),
+        ),
+      );
+    }
+  }
+  return tiles;
+}
+
 /// One ranked stage. The first line has the rank, the code (the whole row
 /// opens the stage), the badges and the number the list is ordered by; the
-/// second the stage's cost and zone and the other measured numbers.
+/// second the stage's cost and zone and the other measured numbers, which
+/// move to a third line where the row is too narrow for them.
 class FarmStageTile extends StatelessWidget {
   const FarmStageTile({
     required this.i18n,
@@ -61,13 +97,23 @@ class FarmStageTile extends StatelessWidget {
       secondary = '${i18n.t('farm.row.sanityValue', {'value': sanityText})} · '
           '$samples';
     }
+    // The clears of a permanent copy were paid with the copy's cost, which
+    // the region's data lacks: the event stage's cost is named as such, and
+    // a ticket stage's "no cost" would be wrong for the copy.
+    final String cost;
+    if (row.costUnknown) {
+      cost = i18n.t('farm.row.unknownSanity');
+    } else if (stage.apCost <= 0) {
+      cost = i18n.t('farm.row.noSanity');
+    } else if (row.permanentCopy) {
+      cost = i18n.t('farm.row.apEvent', {'ap': stage.apCost});
+    } else {
+      cost = i18n.t('farm.row.ap', {'ap': stage.apCost});
+    }
     // The cost first: a long zone name is what the ellipsis may cut.
     final zone = stage.zoneName;
     final where = [
-      if (stage.apCost > 0)
-        i18n.t('farm.row.ap', {'ap': stage.apCost})
-      else
-        i18n.t('farm.row.noSanity'),
+      cost,
       if (zone != null && zone.isNotEmpty) zone,
     ].join(' · ');
 
@@ -169,30 +215,42 @@ class FarmStageTile extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                where,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: _captionStyle,
+                        // The measured numbers are never cut: they stand
+                        // beside the cost while both fit whole (the zone
+                        // gives way), and below it otherwise.
+                        if (_captionWidth(context, secondary) +
+                                _captionGap +
+                                _captionWidth(context, cost) <=
+                            width)
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  where,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: _captionStyle,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            ConstrainedBox(
-                              constraints:
-                                  BoxConstraints(maxWidth: width * 0.6),
-                              child: Text(
+                              const SizedBox(width: _captionGap),
+                              Text(
                                 secondary,
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.end,
+                                softWrap: false,
                                 style: _captionStyle,
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          )
+                        else ...[
+                          Text(
+                            where,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _captionStyle,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(secondary, style: _captionStyle),
+                        ],
                       ],
                     );
                   },
@@ -204,6 +262,26 @@ class FarmStageTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Space between the cost and zone of a stage and its measured numbers.
+const _captionGap = 12.0;
+
+/// The width [text] takes on one line in the caption style, rounded up.
+double _captionWidth(BuildContext context, String text) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(_captionStyle),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  // A little air for what a `Text` adds on some devices (bold text).
+  return width.ceilToDouble() + 2;
 }
 
 /// A stage code drawn as a link.

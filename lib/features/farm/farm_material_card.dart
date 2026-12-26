@@ -56,37 +56,16 @@ class FarmMaterialCard extends StatelessWidget {
 
     final body = <Widget>[];
     if (rows.isNotEmpty) {
-      final best = rows.first;
-      body.add(
-        FarmStageTile(
+      // The best stage; the next ones once the card is opened.
+      body.addAll(
+        farmStageTiles(
           i18n: i18n,
-          row: best,
-          rank: 1,
+          rows: rows.take(expanded ? farmCardStageLimit : 1),
           sort: filters.sort,
           onOpen: onOpenStage,
         ),
       );
-      final schedule = best.schedule;
-      if (schedule != null) {
-        body.add(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 2, 6, 6),
-            child: FarmScheduleStrip(i18n: i18n, schedule: schedule),
-          ),
-        );
-      }
       if (expanded) {
-        for (var i = 1; i < rows.length && i < farmCardStageLimit; i++) {
-          body.add(
-            FarmStageTile(
-              i18n: i18n,
-              row: rows[i],
-              rank: i + 1,
-              sort: filters.sort,
-              onOpen: onOpenStage,
-            ),
-          );
-        }
         if (recipe != null) {
           body.add(
             Padding(

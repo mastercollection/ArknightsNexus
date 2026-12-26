@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/features/farm/farm_filter_panel.dart';
@@ -8,10 +11,12 @@ import 'package:arknight_nexus/features/farm/farm_sources_sheet.dart';
 import 'package:arknight_nexus/features/farm/farm_tool.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/stages/stages_screen.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -49,11 +54,16 @@ void main() {
   List<Override> overrides({
     List<ItemEntry> owned = const [],
     DateTime? now,
+    DateTime Function()? clock,
+    RegionCode? locale,
   }) =>
       [
         regionCacheRepositoryProvider.overrideWithValue(cache),
         farmingServiceProvider.overrideWithValue(farming),
-        farmClockProvider.overrideWithValue(() => now ?? farmFixtureNow),
+        farmClockProvider.overrideWithValue(
+          clock ?? () => now ?? farmFixtureNow,
+        ),
+        if (locale != null) i18nProvider.overrideWithValue(NexusI18n(locale)),
         if (owned.isNotEmpty)
           itemServiceProvider.overrideWithValue(
             HomeFakeItemService(items: owned),
@@ -66,13 +76,22 @@ void main() {
     String? location,
     List<ItemEntry> owned = const [],
     DateTime? now,
+    DateTime Function()? clock,
+    RegionCode? locale,
+    bool settle = true,
   }) {
     return pumpTool(
       tester,
       tool: farmTool,
       location: location,
       size: size,
-      overrides: overrides(owned: owned, now: now),
+      settle: settle,
+      overrides: overrides(
+        owned: owned,
+        now: now,
+        clock: clock,
+        locale: locale,
+      ),
     );
   }
 
@@ -160,7 +179,7 @@ void main() {
         expect(inCard('30013', find.text('6-5')), findsOneWidget);
         // The standard and the tough 10-6 are two rows; one has the badge.
         expect(inCard('30013', find.text('10-6')), findsNWidgets(2));
-        expect(inCard('30013', find.text('어드버스')), findsOneWidget);
+        expect(inCard('30013', find.text('고난')), findsOneWidget);
         expect(inCard('30013', find.textContaining('제작법')), findsWidgets);
         expect(inCard('30013', find.textContaining('200')), findsWidgets);
         expect(tester.takeException(), isNull);
@@ -381,12 +400,12 @@ void main() {
 
     // RI-6 has 105 reports: 500 and up drops it for the next best stage.
     expect(inCard('30013', find.text('RI-6')), findsOneWidget);
-    await tester.tap(filterChip('500회 이상'));
+    await tester.tap(filterChip('500+'));
     await tester.pumpAndSettle();
     expect(container.read(farmFiltersProvider).minSamples, 500);
     expect(inCard('30013', find.text('RI-6')), findsNothing);
     expect(inCard('30013', find.text('10-6')), findsOneWidget);
-    expect(inCard('30013', find.text('어드버스')), findsOneWidget);
+    expect(inCard('30013', find.text('고난')), findsOneWidget);
 
     await tester.tap(filterChip('드랍률순'));
     await tester.pumpAndSettle();
@@ -513,7 +532,7 @@ void main() {
   testWidgets('filters that hide every stage say so', (tester) async {
     await open(tester, location: farmItemPath('30013'));
 
-    await tester.tap(filterChip('1,000회 이상'));
+    await tester.tap(filterChip('1,000+'));
     await tester.pumpAndSettle();
     // 10-6 has thousands of reports on both difficulties.
     expect(inCard('30013', find.text('10-6')), findsNWidgets(2));
@@ -529,6 +548,246 @@ void main() {
       findsOneWidget,
     );
     expect(inCard('30013', find.text('10-6')), findsNothing);
+  });
+
+  /// A clock that reads [start] now and runs with the test's own time.
+  DateTime Function() clockFrom(WidgetTester tester, DateTime start) {
+    final opened = tester.binding.clock.now();
+    return () => start.add(tester.binding.clock.now().difference(opened));
+  }
+
+  group('while the page stays open', () {
+    testWidgets('a new game day opens and closes the weekly stages',
+        (tester) async {
+      farming.matrices[PenguinServer.kr] =
+          loadFarmMatrix(fetchedAt: DateTime.utc(2026, 12, 25, 18, 40));
+      // Saturday 03:50 in Korea: still Friday's game day.
+      await open(
+        tester,
+        clock: clockFrom(tester, DateTime.utc(2026, 12, 25, 18, 50)),
+      );
+      expect(inCard('4001', find.text('오늘 닫힘')), findsOneWidget);
+      expect(inCard('3303', find.text('오늘 개방')), findsOneWidget);
+
+      await tester.pump(const Duration(minutes: 9));
+      await tester.pumpAndSettle();
+      expect(inCard('4001', find.text('오늘 닫힘')), findsOneWidget);
+
+      await tester.pump(const Duration(minutes: 2));
+      await tester.pumpAndSettle();
+      expect(inCard('4001', find.text('오늘 개방')), findsOneWidget);
+      expect(inCard('3303', find.text('오늘 닫힘')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the matrix is asked for again at the end of its age',
+        (tester) async {
+      // Fetched half an hour before the page opens.
+      await open(tester, clock: clockFrom(tester, farmFixtureNow));
+      await tester.pump(const Duration(hours: 3, minutes: 29));
+      await tester.pumpAndSettle();
+      expect(farming.requests, hasLength(1));
+
+      farming.matrices[PenguinServer.kr] =
+          loadFarmMatrix(fetchedAt: DateTime.utc(2026, 12, 25, 15, 30));
+      await tester.pump(const Duration(minutes: 2));
+      await tester.pumpAndSettle();
+      // Not a forced refresh: the service decides by the copy's age.
+      expect(
+        farming.requests,
+        [(PenguinServer.kr, false), (PenguinServer.kr, false)],
+      );
+      expect(card('4001'), findsOneWidget);
+
+      // The new copy is good for hours again.
+      await tester.pump(const Duration(hours: 1));
+      await tester.pumpAndSettle();
+      expect(farming.requests, hasLength(2));
+    });
+
+    testWidgets('a failed download is tried again after a while',
+        (tester) async {
+      farming.error = const NetworkFailure('offline');
+      await open(tester, clock: clockFrom(tester, farmFixtureNow));
+      expect(find.byKey(const Key('farm-matrix-error')), findsOneWidget);
+
+      farming.error = null;
+      await tester.pump(farmMatrixRetry + const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(farming.requests, hasLength(2));
+      expect(find.byKey(const Key('farm-matrix-error')), findsNothing);
+    });
+
+    testWidgets('a device that slept over the change of day catches up',
+        (tester) async {
+      var now = farmFixtureNow;
+      await open(tester, clock: () => now);
+      expect(inCard('4001', find.text('오늘 닫힘')), findsOneWidget);
+
+      // The clock moved on, the timers did not.
+      void go(AppLifecycleState state) =>
+          tester.binding.handleAppLifecycleStateChanged(state);
+      go(AppLifecycleState.inactive);
+      now = farmFixtureNow.add(const Duration(minutes: 1));
+      go(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      // Nothing ran out in a minute.
+      expect(farming.requests, hasLength(1));
+
+      go(AppLifecycleState.inactive);
+      now = farmFixtureNow.add(const Duration(hours: 24));
+      go(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(farming.requests, hasLength(2));
+      expect(inCard('4001', find.text('오늘 개방')), findsOneWidget);
+    });
+  });
+
+  testWidgets('a page opened again starts from the time it is then',
+      (tester) async {
+    var now = farmFixtureNow;
+    await open(tester, clock: () => now);
+    expect(inCard('4001', find.text('오늘 닫힘')), findsOneWidget);
+
+    toolRouter(tester).go('/tools');
+    await tester.pumpAndSettle();
+    expect(card('4001'), findsNothing);
+    now = farmFixtureNow.add(const Duration(hours: 30));
+    toolRouter(tester).go(farmTool.path);
+    await tester.pumpAndSettle();
+
+    expect(inCard('4001', find.text('오늘 개방')), findsOneWidget);
+    expect(farming.requests, hasLength(2));
+  });
+
+  testWidgets('a page closed during the download leaves nothing running',
+      (tester) async {
+    final gate = farming.gate = Completer<void>();
+    await open(tester, settle: false);
+    await pumpToolFrames(tester);
+    expect(farming.requests, hasLength(1));
+    expect(card('4001'), findsNothing);
+
+    toolRouter(tester).go('/tools');
+    await tester.pumpAndSettle();
+    gate.complete();
+    await tester.pumpAndSettle();
+    // A timer set by the build that is over would still be pending when the
+    // test ends, which fails it.
+    expect(farming.requests, hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (locale, samples) in [
+    (RegionCode.en, 'Samples 19,247'),
+    (RegionCode.jp, 'サンプル 19,247'),
+  ]) {
+    testWidgets('a phone shows the sample count whole in ${locale.value}',
+        (tester) async {
+      await open(
+        tester,
+        size: _phone,
+        location: farmItemPath('30013'),
+        locale: locale,
+      );
+
+      final line = inCard('30013', find.textContaining(samples));
+      expect(line, findsOneWidget);
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: line, matching: find.byType(RichText)),
+      );
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(tester.getRect(line).right, lessThanOrEqualTo(_phone.width));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('permanent copies name the cost their figure rests on',
+      (tester) async {
+    await open(
+      tester,
+      location: farmItemPath('30012'),
+      now: farmFixtureNow,
+    );
+    await tester.tap(filterChip('50+'));
+    await tester.pumpAndSettle();
+
+    // OF-F3 took tickets in the event; its copy does cost sanity.
+    final copy = find.byKey(const ValueKey('farm-stage-a003_f03_perm'));
+    Finder inCopy(Finder matching) =>
+        find.descendant(of: copy, matching: matching);
+    expect(inCopy(find.textContaining('이성 소모량 알 수 없음')), findsOneWidget);
+    expect(inCopy(find.textContaining('이성 소모 없음')), findsNothing);
+
+    await tester.tap(filterChip('제한 없음'));
+    await tester.pumpAndSettle();
+    final event = find.byKey(const ValueKey('farm-stage-a001_01_perm'));
+    expect(
+      find.descendant(
+        of: event,
+        matching: find.textContaining('이성 9 (이벤트 기준)'),
+      ),
+      findsOneWidget,
+    );
+    final mainline = find.byKey(const ValueKey('farm-stage-main_01-07'));
+    expect(
+      find.descendant(of: mainline, matching: find.textContaining('이벤트 기준')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a weekly stage below the best one shows its week',
+      (tester) async {
+    PenguinMatrixEntry row(String stageId, int times) => PenguinMatrixEntry(
+          stageId: stageId,
+          itemId: '3303',
+          quantity: 1000,
+          times: times,
+          dropRate: 1000 / times,
+        );
+    farming.matrices[PenguinServer.kr] = PenguinMatrix(
+      server: PenguinServer.kr,
+      fetchedAt: farmFixtureFetchedAt,
+      rows: [
+        row('main_01-07', 1000),
+        row('wk_fly_5', 1000),
+        row('wk_fly_4', 5000),
+      ],
+    );
+    await open(tester, size: _phone, location: farmItemPath('3303'));
+
+    Finder stage(String id) => find.byKey(ValueKey('farm-stage-$id'));
+    void expectOneWeek() {
+      // Once for the zone, right under its first stage.
+      final week = find.byKey(const ValueKey('farm-week-weekly_6')).last;
+      final top = tester.getTopLeft(week).dy;
+      expect(top, greaterThan(tester.getTopLeft(stage('wk_fly_5').last).dy));
+      expect(top, lessThan(tester.getTopLeft(stage('wk_fly_4').last).dy));
+    }
+
+    expect(find.byKey(const ValueKey('farm-week-weekly_6')), findsOneWidget);
+    expectOneWeek();
+
+    await tester.tap(find.byKey(const ValueKey('farm-sources-3303')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(FarmSourcesSheet),
+        matching: find.byKey(const ValueKey('farm-week-weekly_6')),
+      ),
+      findsOneWidget,
+    );
+    expectOneWeek();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the statistics server stands right under the order',
+      (tester) async {
+    await open(tester);
+
+    final server = tester.getTopLeft(filterChip('KR')).dy;
+    expect(server, greaterThan(tester.getTopLeft(filterChip('드랍률순')).dy));
+    expect(server, lessThan(tester.getTopLeft(filterChip('육성 재료')).dy));
   });
 
   testWidgets('a region without data offers a retry', (tester) async {
