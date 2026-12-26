@@ -62,7 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  /// Pages pushed from home (plan, operator detail) can change the plan while
+  /// Pages pushed from home (plan, items, tools) can change the plan while
   /// home stays mounted underneath; recompute the summary when home is the
   /// visible page again so its numbers are never stale.
   void _onRouteChanged() {
@@ -70,7 +70,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (router == null || !mounted) {
       return;
     }
-    final onHome = router.routerDelegate.currentConfiguration.uri.path == '/';
+    // The page on top, not the uri: a pushed page leaves the uri of the page
+    // below it in place.
+    final top = router.routerDelegate.currentConfiguration.lastOrNull;
+    final onHome = top?.matchedLocation == '/';
     if (onHome && !_wasOnHome) {
       ref.invalidate(homePlanSummaryProvider);
     }

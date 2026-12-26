@@ -6,8 +6,10 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/home/home_account_card.dart';
+import 'package:arknight_nexus/features/home/home_plan_summary.dart';
 import 'package:arknight_nexus/features/home/home_sidebar_panel.dart';
 import 'package:arknight_nexus/features/home/home_tool_shortcuts.dart';
+import 'package:arknight_nexus/features/plan/plan_shortage.dart';
 import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
 import 'package:arknight_nexus/features/shared/region_data_label.dart';
@@ -614,6 +616,82 @@ void main() {
       await tester.tap(planned);
       await tester.pumpAndSettle();
       expect(find.text('stub plan:char_x'), findsOneWidget);
+    });
+
+    const emptyPlan = '아직 육성 계획에 오퍼레이터가 없습니다.';
+    final planned = UserData(
+      selectedOperatorIds: const ['char_x'],
+      operatorPlans: [homePlan('char_x')],
+    );
+
+    for (final size in [phoneSize, desktopSize]) {
+      testWidgets(
+          'plan summary is up to date after a pushed page changed the plan '
+          'at $size', (tester) async {
+        final userData = HomeMemoryUserDataRepository();
+        final router = await pumpHomeArea(
+          tester,
+          size: size,
+          operators: HomeFakeOperatorService(
+            details: [homeOperatorDetail('char_x', 'Mon3tr')],
+          ),
+          items: HomeFakeItemService(items: [homeLmdItem()]),
+          userData: userData,
+          overrides: [
+            nexusToolsProvider.overrideWithValue([fakeTool('one')]),
+          ],
+        );
+        expect(find.text(emptyPlan), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('home-open-plan')));
+        await tester.pumpAndSettle();
+        expect(find.text('stub plan'), findsOneWidget);
+        userData.data = planned;
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(find.text(emptyPlan), findsNothing);
+        expect(find.byKey(const Key('home-planned-char_x')), findsOneWidget);
+
+        // The same through a tool shortcut.
+        final tool = find.byKey(const Key('home-tool-one'));
+        await tester.ensureVisible(tool);
+        await tester.tap(tool);
+        await tester.pumpAndSettle();
+        expect(find.text('stub tool:one'), findsOneWidget);
+        userData.data = const UserData();
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(find.text(emptyPlan), findsOneWidget);
+        expect(find.byKey(const Key('home-planned-char_x')), findsNothing);
+        expectNoErrors(tester);
+      });
+    }
+
+    testWidgets('plan summary follows a save that ends after the way back',
+        (tester) async {
+      final userData = HomeMemoryUserDataRepository();
+      await pumpHomeArea(
+        tester,
+        size: desktopSize,
+        operators: HomeFakeOperatorService(
+          details: [homeOperatorDetail('char_x', 'Mon3tr')],
+        ),
+        items: HomeFakeItemService(items: [homeLmdItem()]),
+        userData: userData,
+      );
+      expect(find.text(emptyPlan), findsOneWidget);
+
+      userData.data = planned;
+      final container =
+          ProviderScope.containerOf(tester.element(find.text(emptyPlan)));
+      container.read(planSaveRevisionProvider.notifier).state++;
+      // The old state stays until the new one is there.
+      final summary = container.read(homePlanSummaryProvider);
+      expect(summary.hasValue, isTrue);
+      expect(summary.isRefreshing, isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text(emptyPlan), findsNothing);
+      expect(find.byKey(const Key('home-planned-char_x')), findsOneWidget);
     });
 
     testWidgets('plan summary on the phone keeps the planned operator',
