@@ -292,6 +292,14 @@ enum StageRuleKind {
   /// Adds to the deployment limit (`value`).
   deployLimit,
 
+  /// Sets the most DP the player can hold when the battle starts
+  /// (`max_cost`).
+  maxCost,
+
+  /// Multiplies attributes of the player's units, of every one or of those
+  /// `char` lists (devices and operators by id).
+  allyAttributes,
+
   /// Spawns the enemy `value` wherever the level names `key`.
   enemyReplace,
 

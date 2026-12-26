@@ -189,8 +189,8 @@ void main() {
         [
           ('global_lifepoint', StageRuleKind.lifePoint),
           ('enemy_attribute_mul', StageRuleKind.enemyAttributes),
-          // A rule for the players' side: shown as written.
-          ('char_attribute_mul', StageRuleKind.other),
+          // The level's own devices, which fight for the player.
+          ('char_attribute_mul', StageRuleKind.allyAttributes),
           ('enemy_attribute_mul', StageRuleKind.enemyAttributes),
         ],
       );
@@ -201,8 +201,9 @@ void main() {
       );
       expect(
         rules.rules[2].values.map((value) => value.key),
-        ['max_hp', 'atk', 'def', 'rune_alias', 'char'],
+        ['max_hp', 'atk', 'def', 'char'],
       );
+      expect(rules.rules[2].ids('char'), hasLength(6));
     });
 
     test('a group only a selectable condition switches on stays off', () {
@@ -362,10 +363,14 @@ void main() {
       String key,
       Map<String, Object> values, {
       String mask = 'ALL',
+      String? professionMask,
+      String? buildableMask,
     }) =>
         RawLevelRune(
           difficultyMask: mask,
           key: key,
+          professionMask: professionMask,
+          buildableMask: buildableMask,
           blackboard: [
             for (final MapEntry(:key, :value) in values.entries)
               RawBlackboard(
@@ -463,6 +468,116 @@ void main() {
       expect(rules.placesDevice('trap_118_rockfl#3'), isFalse);
       expect(rules.placesDevice(null), isFalse);
       expect(rules.rules, isEmpty);
+    });
+
+    test('a DP limit, as the supply stages of episode 12 have it', () {
+      // 12-13: "the most DP is far lower", and supplies raise it again.
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('cbuff_max_cost', {'max_cost': 20, 'max_cost_ceil': 99}),
+        ]),
+      );
+
+      expect(rules.changesOptions, isTrue);
+      expect(rules.options(_options).maxCost, 20);
+      expect(
+        [
+          for (final rule in rules.rules)
+            (rule.kind, rule.values.map((value) => value.key).join(' ')),
+        ],
+        [
+          (StageRuleKind.maxCost, 'max_cost'),
+          (StageRuleKind.other, 'max_cost_ceil'),
+        ],
+      );
+    });
+
+    test('lists the attribute multipliers of the player\'s units', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          // DV-EX-5 Challenge Mode: the level's own devices are stronger.
+          rune(
+            'char_attribute_mul',
+            {
+              'max_hp': 1.8,
+              'char': 'trap_076_bgarms|trap_078_rmtarms',
+              'atk': 1.2,
+              'rune_alias': 'basic',
+            },
+            professionMask: '1023',
+            buildableMask: 'ALL',
+          ),
+          // 4-2 Challenge Mode: every unit, half the DEF.
+          rune('cbuff_attribute', {'def': 0.5, 'side': 1}),
+        ]),
+      );
+
+      // Nothing the page shows is a number of the player's units.
+      expect(rules.changesOptions, isFalse);
+      expect(rules.enemyFactors('x'), isEmpty);
+      final [devices, all, rest] = rules.rules;
+      expect(devices.kind, StageRuleKind.allyAttributes);
+      expect(devices.ids('char'), ['trap_076_bgarms', 'trap_078_rmtarms']);
+      expect(devices.number('max_hp'), 1.8);
+      expect(devices.number('atk'), 1.2);
+      expect(all.kind, StageRuleKind.allyAttributes);
+      expect(all.ids('char'), isEmpty);
+      expect(all.number('def'), 0.5);
+      // A value the kind does not read is listed as written.
+      expect(rest.kind, StageRuleKind.other);
+      expect(rest.key, 'cbuff_attribute');
+      expect(rest.values.single.key, 'side');
+    });
+
+    test('a rule for some classes or positions is listed with its masks', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          // 5-1 Challenge Mode: "melee units deal half the damage".
+          rune(
+            'cbuff_attribute',
+            {'atk': 0.5},
+            professionMask: '1023',
+            buildableMask: 'MELEE',
+          ),
+          rune('char_cost_mul', {'scale': 1.5}, professionMask: 'TANK'),
+          rune('char_respawntime_mul', {'scale': 2}, professionMask: '1023'),
+        ]),
+      );
+
+      expect(
+        [
+          for (final rule in rules.rules)
+            (
+              rule.kind,
+              [
+                for (final value in rule.values)
+                  value.text == null ? value.key : '${value.key}=${value.text}',
+              ].join(' '),
+            ),
+        ],
+        [
+          (StageRuleKind.other, 'atk professionMask=1023 buildableMask=MELEE'),
+          (StageRuleKind.other, 'scale professionMask=TANK'),
+          (StageRuleKind.other, 'scale'),
+        ],
+      );
+    });
+
+    test('reads the masks of a rune as a number or a name', () {
+      RawLevelRune read(Map<String, Object?> json) => RawLevelRune.fromJson({
+            'difficultyMask': 'ALL',
+            'key': 'char_exclude',
+            'blackboard': const <Object?>[],
+            ...json,
+          });
+
+      final every = read({'professionMask': 1023, 'buildableMask': 'ALL'});
+      expect(every.professionMask, '1023');
+      expect(every.isScoped, isFalse);
+      expect(read({}).isScoped, isFalse);
+      expect(read({'professionMask': 'MEDIC'}).isScoped, isTrue);
+      expect(read({'professionMask': 34}).professionMask, '34');
+      expect(read({'buildableMask': 'RANGED'}).isScoped, isTrue);
     });
 
     test('negative totals stop at zero', () {

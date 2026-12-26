@@ -390,6 +390,8 @@ class RawLevelRune {
     required this.difficultyMask,
     required this.key,
     this.blackboard = const [],
+    this.professionMask,
+    this.buildableMask,
   });
 
   /// `ALL`, `NORMAL`, `FOUR_STAR`, `SIX_STAR` or `EASY`: the difficulty the
@@ -399,14 +401,40 @@ class RawLevelRune {
   final String key;
   final List<RawBlackboard> blackboard;
 
+  /// The classes of the player's units the rune is for, as the level
+  /// writes it: a bit set (`1023` is every class) or one class name
+  /// (`TANK`). Null when the file has none.
+  final String? professionMask;
+
+  /// `ALL`, `MELEE` or `RANGED`: the positions of the player's units the
+  /// rune is for. Null when the file has none.
+  final String? buildableMask;
+
+  /// Whether the rune holds for only some of the player's units. The masks
+  /// say nothing about enemies.
+  bool get isScoped =>
+      !_everyUnit.contains(professionMask) ||
+      !_everyUnit.contains(buildableMask);
+
+  static const _everyUnit = {null, '', 'ALL', '1023'};
+
   factory RawLevelRune.fromJson(Map<String, Object?> json) {
     return RawLevelRune(
       difficultyMask: rawString(json, 'difficultyMask'),
       key: rawString(json, 'key'),
       blackboard: _blackboard(json['blackboard']),
+      professionMask: _mask(json['professionMask']),
+      buildableMask: _mask(json['buildableMask']),
     );
   }
 }
+
+/// A mask as text: the level writes a name or a whole number.
+String? _mask(Object? value) => switch (value) {
+      final String text => text,
+      final num number => '${number.toInt()}',
+      _ => null,
+    };
 
 /// An effect of the level that holds whatever the difficulty.
 class RawLevelGlobalBuff {

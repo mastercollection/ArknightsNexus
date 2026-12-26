@@ -36,15 +36,18 @@ bool runeAppliesAt(String mask, String difficulty) {
 /// numbers the stage page shows.
 ///
 /// Read: life points, enemy attribute multipliers (for every enemy or the
-/// listed ones), DP recovery, initial DP, the deployment limit, enemies
-/// replaced by others, spawn groups and devices switched on or off. Every
-/// other rune comes back in [rules] as the level writes it, uninterpreted.
+/// listed ones), DP recovery, initial and maximum DP, the deployment limit,
+/// enemies replaced by others, spawn groups and devices switched on or off,
+/// and the attribute multipliers of the player's units (listed, not
+/// applied: the page shows no number of theirs). Every other rune comes
+/// back in [rules] as the level writes it, uninterpreted.
 class StageRuneApplier {
   StageRuneApplier._({
     required this.difficulty,
     required this.rules,
     required this.initialDangerLevel,
     required int? lifePoint,
+    required int? maxCost,
     required double costRecoveryScale,
     required int initialCostAdd,
     required int deployLimitAdd,
@@ -54,6 +57,7 @@ class StageRuneApplier {
     required Map<String, String> replacements,
     required Set<String> enabledAliases,
   })  : _lifePoint = lifePoint,
+        _maxCost = maxCost,
         _costRecoveryScale = costRecoveryScale,
         _initialCostAdd = initialCostAdd,
         _deployLimitAdd = deployLimitAdd,
@@ -66,6 +70,7 @@ class StageRuneApplier {
   factory StageRuneApplier(RawLevelData level, {String difficulty = 'NORMAL'}) {
     final rules = <StageRule>[];
     int? lifePoint;
+    int? maxCost;
     var costRecoveryScale = 1.0;
     var initialCostAdd = 0;
     var deployLimitAdd = 0;
@@ -140,6 +145,36 @@ class StageRuneApplier {
             initialCostAdd += value.round();
             read.add(_entry(rune.blackboard, 'value')!);
           }
+        case 'cbuff_max_cost':
+          // What is left of it (`max_cost_ceil`, how far the level itself
+          // lets the limit grow again) is listed as written.
+          final value = _number(rune.blackboard, 'max_cost');
+          if (value != null && value >= 0) {
+            kind = StageRuleKind.maxCost;
+            maxCost = value.round();
+            read.add(_entry(rune.blackboard, 'max_cost')!);
+          }
+        case 'char_attribute_mul' || 'cbuff_attribute':
+          // For every unit of the player, or for those `char` lists. One
+          // for some classes or positions only is listed as written: the
+          // page does not read the masks.
+          if (rune.isScoped) {
+            break;
+          }
+          for (final entry in rune.blackboard) {
+            if (allyAttributeNames.contains(entry.key) &&
+                entry.valueStr == null &&
+                entry.value != null) {
+              read.add(entry);
+            }
+          }
+          if (read.isNotEmpty) {
+            kind = StageRuleKind.allyAttributes;
+            final units = _entry(rune.blackboard, 'char');
+            if (units?.valueStr != null) {
+              read.add(units!);
+            }
+          }
         case 'global_placable_char_num_add':
           final value = _number(rune.blackboard, 'value');
           if (value != null) {
@@ -183,6 +218,13 @@ class StageRuneApplier {
           if (!read.contains(entry) &&
               (kind == StageRuleKind.other || !_labels.contains(entry.key)))
             entry,
+        // Which of the player's units an uninterpreted rule is for.
+        if (kind == StageRuleKind.other && rune.isScoped) ...[
+          if (rune.professionMask case final mask?)
+            RawBlackboard(key: 'professionMask', valueStr: mask),
+          if (rune.buildableMask case final mask?)
+            RawBlackboard(key: 'buildableMask', valueStr: mask),
+        ],
       ];
       if (kind == StageRuleKind.other || rest.isNotEmpty) {
         rules.add(StageRule(key: rune.key, values: _values(rest)));
@@ -204,6 +246,7 @@ class StageRuneApplier {
       rules: rules,
       initialDangerLevel: dangerLevel,
       lifePoint: lifePoint,
+      maxCost: maxCost,
       costRecoveryScale: costRecoveryScale,
       initialCostAdd: initialCostAdd,
       deployLimitAdd: deployLimitAdd,
@@ -228,6 +271,16 @@ class StageRuneApplier {
     'mass_level': 'massLevel',
   };
 
+  /// The attributes of the player's units a rune multiplies, by the names
+  /// the rune gives them.
+  static const allyAttributeNames = {
+    'max_hp',
+    'atk',
+    'def',
+    'magic_resistance',
+    'attack_speed',
+  };
+
   static const _groupKeys = {
     'level_hidden_group_enable',
     'level_hidden_group_disable',
@@ -246,6 +299,7 @@ class StageRuneApplier {
   final int? initialDangerLevel;
 
   final int? _lifePoint;
+  final int? _maxCost;
   final double _costRecoveryScale;
   final int _initialCostAdd;
   final int _deployLimitAdd;
@@ -258,6 +312,7 @@ class StageRuneApplier {
   /// Whether a rule changes one of the level's own numbers.
   bool get changesOptions =>
       _lifePoint != null ||
+      _maxCost != null ||
       _costRecoveryScale != 1 ||
       _initialCostAdd != 0 ||
       _deployLimitAdd != 0;
@@ -268,7 +323,7 @@ class StageRuneApplier {
       characterLimit: math.max(0, base.characterLimit + _deployLimitAdd),
       maxLifePoint: _lifePoint ?? base.maxLifePoint,
       initialCost: math.max(0, base.initialCost + _initialCostAdd),
-      maxCost: base.maxCost,
+      maxCost: _maxCost ?? base.maxCost,
       costIncreaseTime: base.costIncreaseTime * _costRecoveryScale,
       moveMultiplier: base.moveMultiplier,
     );
