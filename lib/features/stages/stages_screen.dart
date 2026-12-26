@@ -728,6 +728,8 @@ class _GroupStages extends StatelessWidget {
           RdAutoGrid(
             minTileWidth: 220,
             gap: 12,
+            // A stage without a sanity cost has no row of chips.
+            equalHeight: true,
             children: [
               for (final stage in stages)
                 _StageTile(i18n: i18n, stage: stage, onOpen: onOpen),

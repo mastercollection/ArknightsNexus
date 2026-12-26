@@ -331,6 +331,35 @@ void main() {
     });
   }
 
+  testWidgets('tiles of one row are as high as each other', (tester) async {
+    await _pumpList(
+      tester,
+      const Size(1440, 900),
+      stages: [
+        _stage('s_1', 'X-1', '첫째', zone: 'main_1', zoneName: '에피소드 1'),
+        // A training stage costs no sanity, so its tile has no chips.
+        _stage(
+          's_2',
+          'X-TR-1',
+          '훈련',
+          zone: 'main_1',
+          zoneName: '에피소드 1',
+          apCost: 0,
+        ),
+        _stage('s_3', 'X-2', '둘째', zone: 'main_1', zoneName: '에피소드 1'),
+      ],
+    );
+
+    double heightOf(String code) => tester
+        .getSize(
+          find.ancestor(of: find.text(code), matching: find.byType(InkWell)),
+        )
+        .height;
+    expect(find.textContaining('이성'), findsNWidgets(2));
+    expect(heightOf('X-TR-1'), heightOf('X-1'));
+    expect(heightOf('X-2'), heightOf('X-1'));
+  });
+
   testWidgets('a search has no upper limit and builds only what shows',
       (tester) async {
     await _pumpList(
@@ -451,6 +480,7 @@ StageSummary _stage(
   String stageType = 'MAIN',
   String difficulty = 'NORMAL',
   String diffGroup = 'NONE',
+  int apCost = 6,
 }) =>
     StageSummary(
       stageId: stageId,
@@ -463,5 +493,5 @@ StageSummary _stage(
       difficulty: difficulty,
       diffGroup: diffGroup,
       levelId: 'Obt/level_$stageId',
-      apCost: 6,
+      apCost: apCost,
     );
