@@ -1,6 +1,12 @@
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/stages/stage_format.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'stage_lists_fixture.dart';
+
+const _i18n = NexusI18n(RegionCode.kr);
 
 void main() {
   group('the difficulty of a stage', () {
@@ -127,46 +133,112 @@ void main() {
   });
 
   group('the zones of the list', () {
-    test('a zone the tables give no name falls back to its id', () {
-      final zones = stageZones([
-        _stage(
-          'lt_05_01',
-          zoneId: 'tower_n_05',
-          zoneName: '',
-          zoneType: 'CLIMB_TOWER',
-          stageType: 'CLIMB_TOWER',
-        ),
-        _stage(
-          'lt_05_01_ex',
-          zoneId: 'tower_n_05',
-          zoneName: '',
-          zoneType: 'CLIMB_TOWER',
-          stageType: 'CLIMB_TOWER',
-        ),
-        _stage('guide_01', zoneId: 'guide_1', zoneType: 'GUIDE'),
-        _stage(
-          'main_01-07',
-          zoneId: 'main_1',
-          zoneName: 'Episode 1',
-          zoneType: 'MAINLINE',
-        ),
-      ]);
+    final fixture = StageListsFixture.read();
+    final names = StageZoneNames(
+      _i18n,
+      events: fixture.events,
+      nowSeconds: StageListsFixture.nowSeconds,
+    );
+    const unnamed = StageZoneNames(_i18n);
 
+    Map<String, String> namesOf(StageZoneNames names) => {
+          for (final zone in stageZones(fixture.stages, names))
+            zone.zoneId: zone.name,
+        };
+
+    test('every zone has a name once the events pack is there', () {
+      final byZone = namesOf(names);
+
+      expect(byZone['main_1'], '에피소드 1 암흑 시대·하');
+      // From the pack: Annihilation, a tower.
+      expect(byZone['camp_zone_3'], '우르수스');
+      expect(byZone['tower_n_05'], '도솔레스 건설부지');
+      // No table has a name for these.
+      expect(byZone['guide_1'], '튜토리얼');
+      expect(byZone['tower_n_01'], '종료된 보안 파견 구역 1');
+      expect(byZone['act1vecb_zone2'], '구역 2');
+      expect(byZone['act1vecb_zone3'], '구역 3');
+      for (final MapEntry(key: zoneId, value: name) in byZone.entries) {
+        expect(name, isNot(zoneId));
+        expect(name.trim(), isNotEmpty);
+      }
+    });
+
+    test('without the pack a zone the tables leave nameless shows its id', () {
+      final byZone = namesOf(unnamed);
+
+      expect(byZone['main_1'], '에피소드 1 암흑 시대·하');
+      expect(byZone['act43sre_zone1'], '공연 시작');
+      for (final zoneId in [
+        'camp_zone_3',
+        'tower_n_01',
+        'tower_n_05',
+        'act1vecb_zone2',
+      ]) {
+        expect(byZone[zoneId], zoneId);
+      }
+    });
+
+    test('each zone is in the category of its type', () {
+      Set<String> of(StageCategory category) => {
+            for (final zone in stageZones(fixture.stages, names))
+              if (zone.category == category) zone.zoneId,
+          };
+
+      expect(of(StageCategory.annihilation), {'camp_zone_3', 'camp_zone_15'});
+      expect(of(StageCategory.supplies), {'weekly_7', 'weekly_9'});
+      expect(of(StageCategory.chips), {'weekly_1'});
+      expect(of(StageCategory.security), {'tower_n_01', 'tower_n_05'});
+      expect(of(StageCategory.other), isEmpty);
+      expect(of(StageCategory.event), contains('act43sre_zone1'));
+      expect(of(StageCategory.main), contains('act4mainss_zone1'));
+    });
+
+    test('a zone type of the future is listed, and a missing one is guessed',
+        () {
+      StageCategory of(String stageId, {String? zoneType, String? stageType}) =>
+          StageCategory.of(
+            _stage(stageId, zoneType: zoneType, stageType: stageType ?? 'MAIN'),
+          );
+
+      expect(of('x_1', zoneType: 'SOMETHING_NEW'), StageCategory.other);
+      expect(of('main_01-07'), StageCategory.main);
+      expect(of('pro_a_1', stageType: 'DAILY'), StageCategory.chips);
+      expect(of('wk_kc_1', stageType: 'DAILY'), StageCategory.supplies);
+      expect(of('camp_01', stageType: 'CAMPAIGN'), StageCategory.annihilation);
+      expect(of('x_1', stageType: 'SOMETHING_NEW'), StageCategory.other);
+    });
+
+    test('the main story goes by episode, the tutorial last', () {
       expect(
-        {for (final zone in zones) zone.zoneId: zone.name},
-        {
-          'main_1': 'Episode 1',
-          'tower_n_05': 'tower_n_05',
-          'guide_1': 'guide_1',
-        },
+        [
+          for (final zone
+              in stageZones(fixture.stages.reversed.toList(), names))
+            if (zone.category == StageCategory.main) zone.zoneId,
+        ],
+        [
+          'main_0',
+          'main_1',
+          'main_2',
+          'main_5',
+          'main_7',
+          'main_10',
+          'main_14',
+          // Episode 17: its zone is named after the event it opened with.
+          'act4mainss_zone1',
+          'guide_1',
+        ],
       );
-      final tower = zones.firstWhere((zone) => zone.zoneId == 'tower_n_05');
-      expect(tower.category, StageCategory.other);
+    });
+
+    test('a floor is listed once per variant, not twice in one list', () {
+      final tower = stageZones(fixture.stages, names)
+          .firstWhere((zone) => zone.zoneId == 'tower_n_05');
+
       expect(
         tower.difficulties,
         {StageDifficulty.normal, StageDifficulty.emergency},
       );
-      // A floor is listed once per variant, not twice in one list.
       expect(
         [
           for (final stage in tower.stagesOf(StageDifficulty.normal))
@@ -184,21 +256,24 @@ void main() {
     });
 
     test('six-star stages stay in the zone of their episode', () {
-      final zones = stageZones([
-        _stage('main_15-02', zoneId: 'main_15', zoneType: 'MAINLINE'),
-        _stage(
-          'main_15-02#s#',
-          zoneId: 'main_15',
-          zoneType: 'MAINLINE',
-          difficulty: 'SIX_STAR',
-        ),
-        _stage(
-          'easy_15-02',
-          zoneId: 'main_15',
-          zoneType: 'MAINLINE',
-          diffGroup: 'EASY',
-        ),
-      ]);
+      final zones = stageZones(
+        [
+          _stage('main_15-02', zoneId: 'main_15', zoneType: 'MAINLINE'),
+          _stage(
+            'main_15-02#s#',
+            zoneId: 'main_15',
+            zoneType: 'MAINLINE',
+            difficulty: 'SIX_STAR',
+          ),
+          _stage(
+            'easy_15-02',
+            zoneId: 'main_15',
+            zoneType: 'MAINLINE',
+            diffGroup: 'EASY',
+          ),
+        ],
+        names,
+      );
 
       expect(zones.single.difficulties, {
         StageDifficulty.normal,
@@ -206,6 +281,157 @@ void main() {
       });
       expect(zones.single.stages, hasLength(2));
     });
+
+    test('event zones are grouped under their event, the latest first', () {
+      final groups = stageGroups(
+        stageZones(fixture.stages, names),
+        StageCategory.event,
+      );
+
+      expect(
+        {
+          for (final group in groups)
+            group.event!.id: [for (final zone in group.zones) zone.zoneId],
+        },
+        {
+          'act43sre': ['act43sre_zone1', 'act43sre_zone2'],
+          'act6bossrush': ['act6bossrush_zone1'],
+          'act1vecb': ['act1vecb_zone1', 'act1vecb_zone2', 'act1vecb_zone3'],
+          'act9sre': ['act9sre_zone1', 'act9sre_zone2'],
+          'act1bossrush': ['act1bossrush_zone1'],
+        },
+      );
+      final starts = [for (final group in groups) group.event!.startTime];
+      expect(starts, [...starts]..sort((a, b) => b.compareTo(a)));
+      // The same name twice: the dates tell them apart.
+      final trials = groups.where((group) => group.name == '인도자의 시련').toList();
+      expect(trials, hasLength(2));
+      expect(
+        trials.first.event!.startTime,
+        isNot(trials.last.event!.startTime),
+      );
+
+      // Without the pack a zone stands alone, in the order of the table.
+      final alone = stageGroups(
+        stageZones(fixture.stages, unnamed),
+        StageCategory.event,
+      );
+      expect(alone.every((group) => group.zones.length == 1), isTrue);
+      expect(alone.every((group) => group.event == null), isTrue);
+    });
+
+    test('a group counts the stages of all its zones', () {
+      final group = stageGroups(
+        stageZones(fixture.stages, names),
+        StageCategory.event,
+      ).firstWhere((group) => group.event!.id == 'act43sre');
+
+      expect(group.holds('act43sre_zone2'), isTrue);
+      expect(group.holds('act9sre_zone1'), isFalse);
+      expect(group.difficulties, {
+        StageDifficulty.normal,
+        StageDifficulty.challenge,
+      });
+      expect(group.countOf(StageDifficulty.normal), 3);
+      expect(group.countOf(StageDifficulty.challenge), 1);
+    });
+
+    test('an event is permanent once its record is open', () {
+      bool permanent(String stageId, int now) => StageZoneNames(
+            _i18n,
+            events: fixture.events,
+            nowSeconds: now,
+          ).eventOf(fixture.stage(stageId))!.isPermanent;
+
+      const now = 1798254000;
+      expect(permanent('act16d5_08', now), isTrue);
+      // Announced for January 2027, and never recorded.
+      expect(permanent('act43side_01', now), isFalse);
+      expect(permanent('act43side_01', 1799434800), isTrue);
+      expect(permanent('act6bossrush_01', now), isFalse);
+    });
+
+    test('where a zone stands alone it carries its event', () {
+      String of(String stageId) => names.labelOf(fixture.stage(stageId));
+
+      expect(of('act43side_01'), '붉게 물든 벨벳 (재개방) · 공연 시작');
+      expect(of('act1vecb_06'), '벡터 돌파 · 구역 2');
+      // Annihilation belongs to no event.
+      expect(of('camp_01'), '우르수스');
+      // Episode 17 opened as an event and is main story since.
+      expect(names.eventOf(fixture.stage('main_17-01')), isNull);
+      expect(of('main_01-07'), '에피소드 1 암흑 시대·하');
+      expect(unnamed.labelOf(fixture.stage('act43side_01')), '공연 시작');
+    });
+  });
+
+  group('the search', () {
+    final fixture = StageListsFixture.read();
+    final search = StageSearch(
+      fixture.stages,
+      StageZoneNames(_i18n, events: fixture.events),
+    );
+    List<String> find(String query) =>
+        [for (final stage in search.find(query)) stage.stageId];
+
+    test('finds a code in every variant, Story Mode aside', () {
+      expect(find('1-7'), ['main_01-07', 'main_01-07#f#']);
+      expect(find('lt-1'), containsAll(['lt_05_01', 'lt_05_01_ex']));
+      expect(find('14-'), isNot(contains('easy_14-17')));
+    });
+
+    test('puts the code itself before codes that start with it', () {
+      final codes = [for (final stage in search.find('ad-1')) stage.code];
+      expect(codes.first, 'AD-1');
+      expect(find('폭군'), ['main_01-07', 'main_01-07#f#']);
+    });
+
+    test('finds the stages of a zone and of an event', () {
+      expect(
+        find('붉게 물든'),
+        ['act43side_01', 'act43side_04', 'act43side_ex01', 'act43side_ex01#f#'],
+      );
+      expect(find('공연 시작'), ['act43side_01', 'act43side_04']);
+      expect(find('도솔레스'), ['lt_05_01', 'lt_05_01_ex']);
+      expect(find('우르수스'), ['camp_01']);
+      expect(find('벡터 돌파'), hasLength(3));
+    });
+
+    test('takes the words in any place: the variant, the event', () {
+      expect(
+        find('붉게 챌린지'),
+        ['act43side_ex01#f#'],
+      );
+      expect(find('  '), isEmpty);
+      expect(find('nothing has this'), isEmpty);
+    });
+  });
+
+  test('a variant has the map picture of its normal stage', () {
+    String of(
+      String stageId, {
+      String stageType = 'MAIN',
+      String difficulty = 'NORMAL',
+      String diffGroup = 'NONE',
+    }) =>
+        mapPreviewId(
+          _stage(
+            stageId,
+            stageType: stageType,
+            difficulty: difficulty,
+            diffGroup: diffGroup,
+          ),
+        );
+
+    expect(of('main_01-07'), 'main_01-07');
+    expect(of('main_01-07#f#', difficulty: 'FOUR_STAR'), 'main_01-07');
+    expect(of('main_15-02#s', difficulty: 'SIX_STAR'), 'main_15-02');
+    expect(of('tough_14-19', diffGroup: 'TOUGH'), 'main_14-19');
+    expect(of('easy_10-06', diffGroup: 'EASY'), 'main_10-06');
+    expect(of('lt_05_01_ex', stageType: 'CLIMB_TOWER'), 'lt_05_01');
+    // Not a variant: an event names its EX stages so.
+    expect(of('act1d0_ex', stageType: 'ACTIVITY'), 'act1d0_ex');
+    expect(of('hard_15-01'), 'hard_15-01');
   });
 
   group('the markup of a game text', () {

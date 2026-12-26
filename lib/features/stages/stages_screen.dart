@@ -8,11 +8,17 @@ import '../../app/providers.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../events/events_format.dart';
+import '../events/events_providers.dart';
+import '../events/events_tool.dart';
+import '../tools/tool_registry.dart';
 import 'stage_format.dart';
+import 'stage_providers.dart';
 
-/// Every stage of the selected region, by category and zone: a zone list
-/// beside the stage tiles on wider windows, a zone picker above a stage list
-/// on phones. A search shows matches from every zone.
+/// Every stage of the selected region, by category and zone (the zones of an
+/// event together): a zone list beside the stage tiles on wider windows, a
+/// zone picker above a stage list on phones. A search shows matches from
+/// every zone, whatever their variant.
 class StagesScreen extends ConsumerStatefulWidget {
   const StagesScreen({super.key});
 
@@ -30,15 +36,22 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
   final _searchController = TextEditingController();
 
   List<StageSummary> _stages = const [];
-  List<StageZone> _zones = const [];
   bool _isLoading = true;
   String _errorMessage = '';
   int _loadToken = 0;
 
   StageCategory _category = StageCategory.main;
+
+  /// The first zone of the group picked in each category: the groups change
+  /// when the events arrive, their zones do not.
   final _zoneByCategory = <StageCategory, String>{};
   StageDifficulty _difficulty = StageDifficulty.normal;
   String _search = '';
+
+  /// What [_index] made of [_stages], and the names it used.
+  StageZoneNames? _names;
+  List<StageZone> _zones = const [];
+  StageSearch? _searchIndex;
 
   @override
   void initState() {
@@ -69,7 +82,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
       }
       setState(() {
         _stages = stages;
-        _zones = stageZones(stages);
+        _names = null;
       });
     } catch (error, stackTrace) {
       ref
@@ -80,7 +93,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
       }
       setState(() {
         _stages = const [];
-        _zones = const [];
+        _names = null;
         _errorMessage = '$error';
       });
     } finally {
@@ -90,38 +103,31 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
     }
   }
 
-  List<StageZone> get _categoryZones => [
-        for (final zone in _zones)
-          if (zone.category == _category) zone,
-      ];
-
-  StageZone? get _zone {
-    final zones = _categoryZones;
-    if (zones.isEmpty) {
-      return null;
+  /// Groups the stages again when they or the [names] changed.
+  void _index(StageZoneNames names) {
+    if (identical(names, _names)) {
+      return;
     }
-    final id = _zoneByCategory[_category];
-    return zones.where((zone) => zone.zoneId == id).firstOrNull ?? zones.first;
+    _names = names;
+    _zones = stageZones(_stages, names);
+    _searchIndex = null;
   }
 
-  void _selectZone(StageZone zone) {
+  StageGroup? _groupOf(List<StageGroup> groups) {
+    final id = _zoneByCategory[_category];
+    return id == null
+        ? groups.firstOrNull
+        : groups.where((group) => group.holds(id)).firstOrNull ??
+            groups.firstOrNull;
+  }
+
+  void _selectGroup(StageGroup group) {
     setState(() {
-      _zoneByCategory[_category] = zone.zoneId;
-      if (!zone.difficulties.contains(_difficulty)) {
+      _zoneByCategory[_category] = group.zones.first.zoneId;
+      if (!group.difficulties.contains(_difficulty)) {
         _difficulty = StageDifficulty.normal;
       }
     });
-  }
-
-  List<StageSummary> get _searchResults {
-    final query = _search.trim().toLowerCase();
-    return [
-      for (final stage in _stages)
-        if (StageDifficulty.of(stage) == StageDifficulty.normal &&
-            (stage.code.toLowerCase().contains(query) ||
-                stage.name.toLowerCase().contains(query)))
-          stage,
-    ].take(120).toList();
   }
 
   void _open(StageSummary stage) {
@@ -132,6 +138,31 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final compact = context.rdLayout == RdLayout.compact;
+    final names = ref.watch(stageZoneNamesProvider);
+    _index(names);
+    final groups = stageGroups(_zones, _category);
+    final group = _groupOf(groups);
+    // Shown where the names are missed: the main story has its own.
+    final namesFailed = names.events == null &&
+        ref.watch(eventsDataProvider).hasError &&
+        const {
+          StageCategory.event,
+          StageCategory.annihilation,
+          StageCategory.security,
+        }.contains(_category);
+    final notice = namesFailed
+        ? _NamesNotice(
+            i18n: i18n,
+            onRetry: () => ref.invalidate(eventsDataProvider),
+          )
+        : null;
+    final event = group?.event;
+    final onEvent = event != null &&
+            ref.watch(nexusToolsProvider).any(
+                  (tool) => tool.id == eventsTool.id && tool.available,
+                )
+        ? () => unawaited(context.push(eventPath(event.id)))
+        : null;
     final search = RdSearchField(
       controller: _searchController,
       hintText: i18n.t('stages.search'),
@@ -139,15 +170,16 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
       onChanged: (value) => setState(() => _search = value),
       onCleared: () => setState(() => _search = ''),
     );
-    final categories = RdSegmented<StageCategory>(
-      semanticLabel: i18n.t('stages.category'),
-      height: compact ? 44 : 40,
-      segments: [
+    final categories = _Categories(
+      i18n: i18n,
+      categories: [
         for (final category in StageCategory.values)
-          RdSegment(category, i18n.t(category.labelKey)),
+          if (category != StageCategory.other ||
+              _zones.any((zone) => zone.category == category))
+            category,
       ],
       selected: _category,
-      onChanged: (category) => setState(() {
+      onSelect: (category) => setState(() {
         _category = category;
         _difficulty = StageDifficulty.normal;
       }),
@@ -169,20 +201,22 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
         ],
       );
     } else if (_search.trim().isNotEmpty) {
-      body = _StageList(
+      body = _SearchResults(
         i18n: i18n,
-        stages: _searchResults,
+        stages: (_searchIndex ??= StageSearch(_stages, names)).find(_search),
+        names: names,
         compact: compact,
-        showZone: true,
         onOpen: _open,
       );
     } else if (compact) {
-      body = _CompactZoneBody(
+      body = _CompactGroupBody(
         i18n: i18n,
-        zones: _categoryZones,
-        zone: _zone,
+        groups: groups,
+        group: group,
         difficulty: _difficulty,
-        onZone: _selectZone,
+        notice: notice,
+        onGroup: _selectGroup,
+        onEvent: onEvent,
         onDifficulty: (difficulty) => setState(() => _difficulty = difficulty),
         onOpen: _open,
       );
@@ -192,19 +226,21 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
         children: [
           SizedBox(
             width: 260,
-            child: _ZoneSidebar(
+            child: _GroupSidebar(
               i18n: i18n,
               categories: categories,
-              zones: _categoryZones,
-              selected: _zone,
-              onSelect: _selectZone,
+              groups: groups,
+              selected: group,
+              notice: notice,
+              onSelect: _selectGroup,
             ),
           ),
           Expanded(
-            child: _ZoneStages(
+            child: _GroupStages(
               i18n: i18n,
-              zone: _zone,
+              group: group,
               difficulty: _difficulty,
+              onEvent: onEvent,
               onDifficulty: (difficulty) =>
                   setState(() => _difficulty = difficulty),
               onOpen: _open,
@@ -225,7 +261,8 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
                 ? null
                 : i18n.t('stages.count', {'count': _stages.length}),
             search: search,
-            categories: compact ? categories : null,
+            // A search looks at every category.
+            categories: compact && _search.trim().isEmpty ? categories : null,
           ),
           Expanded(child: body),
         ],
@@ -308,23 +345,119 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _ZoneSidebar extends StatelessWidget {
-  const _ZoneSidebar({
+/// The category chips: too many, and of too different lengths, for a
+/// segmented switch.
+class _Categories extends StatelessWidget {
+  const _Categories({
     required this.i18n,
     required this.categories,
-    required this.zones,
     required this.selected,
     required this.onSelect,
   });
 
   final NexusI18n i18n;
-  final Widget categories;
-  final List<StageZone> zones;
-  final StageZone? selected;
-  final ValueChanged<StageZone> onSelect;
+  final List<StageCategory> categories;
+  final StageCategory selected;
+  final ValueChanged<StageCategory> onSelect;
 
   @override
   Widget build(BuildContext context) {
+    final compact = context.rdLayout == RdLayout.compact;
+    return Semantics(
+      container: true,
+      label: i18n.t('stages.category'),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final category in categories)
+            RdChip(
+              label: i18n.t(category.labelKey),
+              selected: category == selected,
+              height: compact ? 38 : 32,
+              onPressed: () => onSelect(category),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Says why zones are listed by their ids.
+class _NamesNotice extends StatelessWidget {
+  const _NamesNotice({required this.i18n, required this.onRetry});
+
+  final NexusI18n i18n;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: RdInset(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(i18n.t('stages.zone.namesFailed'), style: RdText.small),
+            const SizedBox(height: 8),
+            RdButton(
+              label: i18n.t('kit.retry'),
+              height: 36,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// When the event of [group] was first held, and whether it stays: several
+/// events share a name, and only the date tells them apart.
+String? _eventCaption(NexusI18n i18n, StageEvent? event) =>
+    event == null ? null : formatEventMonth(i18n, event.startTime);
+
+class _PermanentPill extends StatelessWidget {
+  const _PermanentPill({required this.i18n, this.fontSize = 12});
+
+  final NexusI18n i18n;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: i18n.t('stages.event.permanentNote'),
+      child: RdPill(
+        label: i18n.t('stages.event.permanent'),
+        color: RdColors.successFill,
+        textColor: RdColors.success,
+        fontSize: fontSize,
+      ),
+    );
+  }
+}
+
+class _GroupSidebar extends StatelessWidget {
+  const _GroupSidebar({
+    required this.i18n,
+    required this.categories,
+    required this.groups,
+    required this.selected,
+    required this.notice,
+    required this.onSelect,
+  });
+
+  final NexusI18n i18n;
+  final Widget categories;
+  final List<StageGroup> groups;
+  final StageGroup? selected;
+  final Widget? notice;
+  final ValueChanged<StageGroup> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final notice = this.notice;
     return Container(
       decoration: const BoxDecoration(
         border: Border(right: BorderSide(color: RdColors.hairline)),
@@ -336,58 +469,79 @@ class _ZoneSidebar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
             child: categories,
           ),
+          if (notice != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: notice,
+            ),
           Expanded(
             child: Semantics(
               container: true,
               label: i18n.t('stages.zones'),
               child: ListView.builder(
+                // Another category starts at its top.
+                key: ValueKey(groups.firstOrNull?.zones.first.category),
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
-                itemCount: zones.length,
-                itemBuilder: (context, index) {
-                  final zone = zones[index];
-                  final on = zone.zoneId == selected?.zoneId;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Semantics(
-                      button: true,
-                      selected: on,
-                      child: Material(
-                        color: on ? RdColors.accentSoft : Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(RdRadii.control),
-                          side: on
-                              ? const BorderSide(color: RdColors.accentLine)
-                              : BorderSide.none,
-                        ),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(RdRadii.control),
-                          onTap: () => onSelect(zone),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            child: Text(
-                              zone.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight:
-                                    on ? FontWeight.w700 : FontWeight.w500,
-                                color: RdColors.text,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                itemCount: groups.length,
+                itemBuilder: (context, index) => _entry(groups[index]),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _entry(StageGroup group) {
+    final on = identical(group, selected);
+    final event = group.event;
+    final caption = _eventCaption(i18n, event);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Semantics(
+        button: true,
+        selected: on,
+        child: Material(
+          color: on ? RdColors.accentSoft : Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RdRadii.control),
+            side: on
+                ? const BorderSide(color: RdColors.accentLine)
+                : BorderSide.none,
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(RdRadii.control),
+            onTap: () => onSelect(group),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    group.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                      color: RdColors.text,
+                    ),
+                  ),
+                  if (caption != null) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Expanded(child: Text(caption, style: RdText.small)),
+                        if (event!.isPermanent)
+                          _PermanentPill(i18n: i18n, fontSize: 11),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -396,19 +550,19 @@ class _ZoneSidebar extends StatelessWidget {
 class _DifficultySwitch extends StatelessWidget {
   const _DifficultySwitch({
     required this.i18n,
-    required this.zone,
+    required this.group,
     required this.difficulty,
     required this.onChanged,
   });
 
   final NexusI18n i18n;
-  final StageZone zone;
+  final StageGroup group;
   final StageDifficulty difficulty;
   final ValueChanged<StageDifficulty> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final available = zone.difficulties;
+    final available = group.difficulties;
     if (available.length < 2) {
       return const SizedBox.shrink();
     }
@@ -433,29 +587,100 @@ class _DifficultySwitch extends StatelessWidget {
   }
 }
 
-class _ZoneStages extends StatelessWidget {
-  const _ZoneStages({
+/// What is under the name of a group: its number of operations, and for an
+/// event when it was held, whether it stays and the way to its page.
+class _GroupFacts extends StatelessWidget {
+  const _GroupFacts({
     required this.i18n,
-    required this.zone,
+    required this.group,
+    required this.difficulty,
+    required this.onEvent,
+  });
+
+  final NexusI18n i18n;
+  final StageGroup group;
+  final StageDifficulty difficulty;
+  final VoidCallback? onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final event = group.event;
+    final caption = _eventCaption(i18n, event);
+    final onEvent = this.onEvent;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          [
+            i18n.t(
+              'stages.zoneStages',
+              {'count': group.countOf(difficulty)},
+            ),
+            if (caption != null) caption,
+          ].join(' · '),
+          style: RdText.muted,
+        ),
+        if (event != null && event.isPermanent) _PermanentPill(i18n: i18n),
+        if (event != null && onEvent != null)
+          Semantics(
+            button: true,
+            label: i18n.t('stages.event.open', {'name': event.name}),
+            onTap: onEvent,
+            excludeSemantics: true,
+            child: RdChip(
+              label: i18n.t('stages.event.info'),
+              leading: Icon(
+                eventsTool.icon,
+                size: 16,
+                color: RdColors.text2,
+              ),
+              height: 32,
+              onPressed: onEvent,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The zones of [group] that have stages at [difficulty].
+List<(StageZone, List<StageSummary>)> _zoneStages(
+  StageGroup group,
+  StageDifficulty difficulty,
+) =>
+    [
+      for (final zone in group.zones)
+        if (zone.stagesOf(difficulty) case final stages when stages.isNotEmpty)
+          (zone, stages),
+    ];
+
+class _GroupStages extends StatelessWidget {
+  const _GroupStages({
+    required this.i18n,
+    required this.group,
     required this.difficulty,
     required this.onDifficulty,
+    required this.onEvent,
     required this.onOpen,
   });
 
   final NexusI18n i18n;
-  final StageZone? zone;
+  final StageGroup? group;
   final StageDifficulty difficulty;
   final ValueChanged<StageDifficulty> onDifficulty;
+  final VoidCallback? onEvent;
   final ValueChanged<StageSummary> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final zone = this.zone;
-    if (zone == null) {
+    final group = this.group;
+    if (group == null) {
       return Center(child: Text(i18n.t('stages.empty'), style: RdText.muted));
     }
-    final stages = zone.stagesOf(difficulty);
     return ListView(
+      key: ValueKey(group.zones.first.zoneId),
       padding: const EdgeInsets.fromLTRB(32, 24, 32, 32),
       children: [
         Row(
@@ -467,7 +692,7 @@ class _ZoneStages extends StatelessWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      zone.name,
+                      group.name,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -476,106 +701,146 @@ class _ZoneStages extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    i18n.t('stages.zoneStages', {'count': stages.length}),
-                    style: RdText.muted,
+                  _GroupFacts(
+                    i18n: i18n,
+                    group: group,
+                    difficulty: difficulty,
+                    onEvent: onEvent,
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: 16),
             _DifficultySwitch(
               i18n: i18n,
-              zone: zone,
+              group: group,
               difficulty: difficulty,
               onChanged: onDifficulty,
             ),
           ],
         ),
-        const SizedBox(height: 20),
-        RdAutoGrid(
-          minTileWidth: 220,
-          gap: 12,
-          children: [
-            for (final stage in stages)
-              _StageTile(i18n: i18n, stage: stage, onOpen: onOpen),
+        for (final (zone, stages) in _zoneStages(group, difficulty)) ...[
+          const SizedBox(height: 20),
+          if (group.zones.length > 1) ...[
+            RdHeading(zone.name),
+            const SizedBox(height: 10),
           ],
-        ),
+          RdAutoGrid(
+            minTileWidth: 220,
+            gap: 12,
+            children: [
+              for (final stage in stages)
+                _StageTile(i18n: i18n, stage: stage, onOpen: onOpen),
+            ],
+          ),
+        ],
       ],
     );
   }
 }
 
-class _CompactZoneBody extends StatelessWidget {
-  const _CompactZoneBody({
+class _CompactGroupBody extends StatelessWidget {
+  const _CompactGroupBody({
     required this.i18n,
-    required this.zones,
-    required this.zone,
+    required this.groups,
+    required this.group,
     required this.difficulty,
-    required this.onZone,
+    required this.notice,
+    required this.onGroup,
     required this.onDifficulty,
+    required this.onEvent,
     required this.onOpen,
   });
 
   final NexusI18n i18n;
-  final List<StageZone> zones;
-  final StageZone? zone;
+  final List<StageGroup> groups;
+  final StageGroup? group;
   final StageDifficulty difficulty;
-  final ValueChanged<StageZone> onZone;
+  final Widget? notice;
+  final ValueChanged<StageGroup> onGroup;
   final ValueChanged<StageDifficulty> onDifficulty;
+  final VoidCallback? onEvent;
   final ValueChanged<StageSummary> onOpen;
+
+  /// The menu has one line per group, so an event's month and mark go behind
+  /// its name.
+  String _optionLabel(StageGroup group) => [
+        group.name,
+        if (_eventCaption(i18n, group.event) case final caption?) caption,
+        if (group.event?.isPermanent ?? false) i18n.t('stages.event.permanent'),
+      ].join(' · ');
 
   @override
   Widget build(BuildContext context) {
-    final zone = this.zone;
-    if (zone == null) {
+    final group = this.group;
+    if (group == null) {
       return Center(child: Text(i18n.t('stages.empty'), style: RdText.muted));
     }
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
+        if (notice != null) notice!,
         RdSelect<String>(
           label: i18n.t('stages.zones'),
-          value: zone.zoneId,
+          value: group.zones.first.zoneId,
           height: 48,
           fontSize: 14,
           options: [
-            for (final option in zones)
-              RdSelectOption(option.zoneId, option.name),
+            for (final option in groups)
+              RdSelectOption(
+                option.zones.first.zoneId,
+                _optionLabel(option),
+                shortLabel: option.name,
+              ),
           ],
           onChanged: (id) =>
-              onZone(zones.firstWhere((option) => option.zoneId == id)),
+              onGroup(groups.firstWhere((option) => option.holds(id))),
+        ),
+        const SizedBox(height: 10),
+        _GroupFacts(
+          i18n: i18n,
+          group: group,
+          difficulty: difficulty,
+          onEvent: onEvent,
         ),
         const SizedBox(height: 10),
         Align(
           alignment: Alignment.centerLeft,
           child: _DifficultySwitch(
             i18n: i18n,
-            zone: zone,
+            group: group,
             difficulty: difficulty,
             onChanged: onDifficulty,
           ),
         ),
         const SizedBox(height: 6),
-        for (final stage in zone.stagesOf(difficulty))
-          _StageRow(i18n: i18n, stage: stage, showZone: false, onOpen: onOpen),
+        for (final (zone, stages) in _zoneStages(group, difficulty)) ...[
+          if (group.zones.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
+              child: RdHeading(zone.name, fontSize: 14),
+            ),
+          for (final stage in stages)
+            _StageRow(i18n: i18n, stage: stage, onOpen: onOpen),
+        ],
       ],
     );
   }
 }
 
-class _StageList extends StatelessWidget {
-  const _StageList({
+class _SearchResults extends StatelessWidget {
+  const _SearchResults({
     required this.i18n,
     required this.stages,
+    required this.names,
     required this.compact,
-    required this.showZone,
     required this.onOpen,
   });
 
   final NexusI18n i18n;
   final List<StageSummary> stages;
+  final StageZoneNames names;
   final bool compact;
-  final bool showZone;
   final ValueChanged<StageSummary> onOpen;
 
   @override
@@ -587,13 +852,31 @@ class _StageList extends StatelessWidget {
       padding: compact
           ? const EdgeInsets.fromLTRB(16, 8, 16, 24)
           : const EdgeInsets.fromLTRB(32, 16, 32, 32),
-      itemCount: stages.length,
-      itemBuilder: (context, index) => _StageRow(
-        i18n: i18n,
-        stage: stages[index],
-        showZone: showZone,
-        onOpen: onOpen,
-      ),
+      itemCount: stages.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+            child: Text(
+              i18n.t('stages.searchCount', {'count': stages.length}),
+              style: RdText.small,
+            ),
+          );
+        }
+        final stage = stages[index - 1];
+        return _StageRow(
+          i18n: i18n,
+          stage: stage,
+          // Several events share a name and their stages a code: the month
+          // tells them apart.
+          zone: [
+            names.labelOf(stage),
+            if (_eventCaption(i18n, names.eventOf(stage)) case final caption?)
+              caption,
+          ].join(' · '),
+          onOpen: onOpen,
+        );
+      },
     );
   }
 }
@@ -602,7 +885,7 @@ List<Widget> _stageChips(NexusI18n i18n, StageSummary stage) {
   return [
     if (stage.levelId == null)
       RdPill(label: i18n.t('stages.story'), textColor: RdColors.muted)
-    else
+    else if (stage.apCost > 0)
       RdPill(label: i18n.t('stages.ap', {'ap': stage.apCost})),
     if (stage.bossMark)
       RdPill(
@@ -626,6 +909,7 @@ class _StageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chips = _stageChips(i18n, stage);
     return Semantics(
       button: true,
       label: i18n.t('stages.openStage', {
@@ -671,12 +955,10 @@ class _StageTile extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: _stageChips(i18n, stage),
-                  ),
+                  if (chips.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 6, runSpacing: 6, children: chips),
+                  ],
                 ],
               ),
             ),
@@ -691,23 +973,33 @@ class _StageRow extends StatelessWidget {
   const _StageRow({
     required this.i18n,
     required this.stage,
-    required this.showZone,
     required this.onOpen,
+    this.zone,
   });
 
   final NexusI18n i18n;
   final StageSummary stage;
-  final bool showZone;
+
+  /// The zone's name, for a list of stages from several zones; such a list
+  /// also says which variant the stage is.
+  final String? zone;
   final ValueChanged<StageSummary> onOpen;
 
   @override
   Widget build(BuildContext context) {
+    final zone = this.zone;
+    final difficulty = StageDifficulty.of(stage);
+    final variant = zone == null ||
+            difficulty == null ||
+            difficulty == StageDifficulty.normal
+        ? null
+        : i18n.t(difficulty.labelKey);
     return Semantics(
       button: true,
-      label: i18n.t('stages.openStage', {
-        'code': stage.code,
-        'name': stage.name,
-      }),
+      label: [
+        i18n.t('stages.openStage', {'code': stage.code, 'name': stage.name}),
+        if (variant != null) variant,
+      ].join(' · '),
       excludeSemantics: true,
       child: InkWell(
         onTap: () => onOpen(stage),
@@ -719,11 +1011,17 @@ class _StageRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              SizedBox(
-                width: 64,
-                child: Text(
-                  stage.code,
-                  style: RdText.mono(fontSize: 16, fontWeight: FontWeight.w700),
+              // `AD-TR-1` is wider than the column the short codes line up
+              // in.
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 68),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: Text(
+                    stage.code,
+                    style:
+                        RdText.mono(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
               Expanded(
@@ -741,9 +1039,21 @@ class _StageRow extends StatelessWidget {
                             : RdColors.text,
                       ),
                     ),
-                    if (showZone && stage.zoneName != null)
-                      Text(
-                        stage.zoneName!,
+                    if (zone != null)
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            if (variant != null)
+                              TextSpan(
+                                text: '$variant · ',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: RdColors.accentText,
+                                ),
+                              ),
+                            TextSpan(text: zone),
+                          ],
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: RdText.small,

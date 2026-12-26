@@ -1,0 +1,35 @@
+import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/features/events/events_providers.dart';
+import 'package:arknight_nexus/features/farm/farm_providers.dart';
+import 'package:arknight_nexus/features/plan/plan_shortage.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
+import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
+import 'package:arknight_nexus/services/plan_cost_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../support/fake_pack_service.dart';
+import 'stage_lists_fixture.dart';
+
+/// What the stage pages read besides the stages themselves: the events pack,
+/// the farming data and the plan. Nothing of it is there by default, and
+/// nothing reaches the disk or the network.
+List<Override> stagePageFakes({
+  EventsData? events,
+  FakePackService? packs,
+  FarmData? farm,
+  PlanShortage shortage = const PlanShortage(),
+}) {
+  final service = packs ?? FakePackService();
+  if (events != null) {
+    service.put(RegionCode.kr, eventsPack, events);
+  }
+  return [
+    packServiceProvider.overrideWithValue(service),
+    eventsClockProvider.overrideWithValue(() => StageListsFixture.now),
+    regionSnapshotProvider.overrideWith((ref) => null),
+    farmDataProvider.overrideWith((ref) => farm),
+    planShortageProvider.overrideWith((ref, mode) => shortage),
+  ];
+}
