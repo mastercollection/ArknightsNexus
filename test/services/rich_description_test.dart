@@ -265,6 +265,108 @@ void main() {
       );
     });
 
+    group('colors', () {
+      List<String> outline(String text,
+              [Set<String> families = const {'ba'}]) =>
+          _outline(
+            parseRichMarkup(text, colors: true, highlightFamilies: families),
+          );
+
+      test('are literal text unless asked for', () {
+        const text = '<color=#ffb525>{0}</color> 박사님';
+        expect(_outline(parseRichMarkup(text)), [
+          'text:<color=#ffb525>',
+          'value:{0}',
+          'text:</color> 박사님',
+        ]);
+      });
+
+      test('read both ways of writing them', () {
+        // An ending of Integrated Strategies, and an outfit.
+        expect(outline('당신은 코인을 <color=#ffb525>{0}</color>회 투입했습니다'), [
+          'text:당신은 코인을 ',
+          '#ffffb525[value:{0}]',
+          'text:회 투입했습니다',
+        ]);
+        // char_1026_gvial2@summer#12, shortened.
+        expect(outline('<color name=#000000>MARTHE [코랄코스트]</color>'), [
+          '#ff000000[text:MARTHE [코랄코스트]]',
+        ]);
+        expect(outline('<color name=#1D1d1d>새로운 가지</color>'), [
+          '#ff1d1d1d[text:새로운 가지]',
+        ]);
+        // A JP outfit writes the space as a no-break one.
+        expect(outline('<color\u00a0name=#ffffff>『BanG Dream!』</color>'), [
+          '#ffffffff[text:『BanG Dream!』]',
+        ]);
+      });
+
+      test('nest with the other tags in either order', () {
+        expect(
+          outline(
+            '<color=#2fac78>소모 <@ro.lose>2</> 획득</color> '
+            '<@ro.get>희망 <color=#FF4200>+3</color></>',
+            const {'ba', 'ro'},
+          ),
+          [
+            '#ff2fac78[text:소모 , ro.lose[text:2], text: 획득]',
+            'text: ',
+            'ro.get[text:희망 , #ffff4200[text:+3]]',
+          ],
+        );
+        expect(outline('<color=#2fac78>a<color=#c23361>b</color>c</color>d'), [
+          '#ff2fac78[text:a, #ffc23361[text:b], text:c]',
+          'text:d',
+        ]);
+        // A family that was not asked for goes, the colour inside stays.
+        expect(outline('<@ro.get>희망 <color=#FF4200>+3</color></>!'), [
+          'text:희망 ',
+          '#ffff4200[text:+3]',
+          'text:!',
+        ]);
+        expect(outline(r'<$ba.stun><color=#FF4200>기절</color></>'), [
+          'term:ba.stun:기절',
+        ]);
+      });
+
+      test('that are never closed run to the end', () {
+        expect(outline('가 <color=#FF4200>나 <@ba.kw>다</> 라'), [
+          'text:가 ',
+          '#ffff4200[text:나 , ba.kw[text:다], text: 라]',
+        ]);
+      });
+
+      test('of another form lose their tag only', () {
+        // Four KR outfits (`ambienceSynesthesia#6`).
+        expect(outline('<color name=#fffff>앰비언스 시네스티시아</color> 시리즈'), [
+          'text:앰비언스 시네스티시아 시리즈',
+        ]);
+        for (final value in ['red', '#12345678', '', '#gggggg']) {
+          expect(outline('a<color=$value>b</color>c'), ['text:abc']);
+        }
+      });
+
+      test('leave names in angle brackets alone', () {
+        expect(
+          outline(
+            '<@lv.item><염괴포></> 포탄 <활성 오리지늄> <colorful> </color>',
+            const {'lv'},
+          ),
+          [
+            'lv.item[text:<염괴포>]',
+            'text: 포탄 <활성 오리지늄> <colorful> </color>',
+          ],
+        );
+        expect(outline('<품상: 녹빛> <{0}·{1}>'), [
+          'text:<품상: 녹빛> <',
+          'value:{0}',
+          'text:·',
+          'value:{1}',
+          'text:>',
+        ]);
+      });
+    });
+
     test('parseRichDescription is parseRichMarkup with the ba family', () {
       const blackboard = [
         OperatorBlackboardEntry(key: 'atk', value: 0.1),
@@ -299,7 +401,8 @@ List<String> _outline(List<RichTextSegment> segments) => [
           RichTextRun(:final text) => 'text:$text',
           RichValueRun(:final text) => 'value:$text',
           RichTermRun(:final key, :final text) => 'term:$key:$text',
-          RichHighlightRun(:final children, :final tag) =>
-            '$tag[${_outline(children).join(', ')}]',
+          RichHighlightRun(:final children, :final tag, :final color) =>
+            '${color == null ? tag : '#${color.toRadixString(16)}'}'
+                '[${_outline(children).join(', ')}]',
         },
     ];
