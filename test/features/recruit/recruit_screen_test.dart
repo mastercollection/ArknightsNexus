@@ -1,0 +1,654 @@
+import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/domain/account_profile.dart';
+import 'package:arknight_nexus/domain/recruit_data.dart';
+import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/recruit/recruit_providers.dart';
+import 'package:arknight_nexus/features/recruit/recruit_screen.dart';
+import 'package:arknight_nexus/features/recruit/recruit_tool.dart';
+import 'package:arknight_nexus/features/recruit/recruit_widgets.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
+import 'package:arknight_nexus/services/recruit_engine.dart';
+import 'package:arknight_nexus/services/user_data_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/tool_test_support.dart';
+import '../home/home_test_support.dart';
+import 'recruit_fixture.dart';
+
+const _phone = Size(390, 844);
+const _pc = Size(1440, 900);
+const _sizes = {'phone': _phone, 'PC': _pc};
+
+const _specialist = 7;
+const _melee = 9;
+const _topOperator = 11;
+const _starter = 17;
+const _robot = 28;
+
+Future<void> _pump(
+  WidgetTester tester,
+  Size size, {
+  String? location,
+  RecruitData data = recruitFixture,
+  UserData userData = const UserData(),
+  List<Override> overrides = const [],
+}) {
+  final repository = HomeMemoryUserDataRepository(userData);
+  return pumpTool(
+    tester,
+    tool: recruitTool,
+    size: size,
+    location: location,
+    overrides: [
+      recruitDataProvider.overrideWith((ref) async => data),
+      operatorServiceProvider.overrideWithValue(
+        HomeFakeOperatorService(summaries: recruitFixtureOperators),
+      ),
+      userDataRepositoryProvider.overrideWithValue(repository),
+      userDataServiceProvider.overrideWithValue(UserDataService(repository)),
+      ...overrides,
+    ],
+  );
+}
+
+ProviderContainer _container(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(RecruitScreen)));
+
+List<int> _selected(WidgetTester tester) =>
+    _container(tester).read(recruitSelectionProvider).tagIds;
+
+Finder _tag(int id) => find.byKey(Key('recruit-tag-$id'));
+
+/// The guarantee label of a result card.
+Finder _badge(Finder card) => find.descendant(
+      of: card,
+      matching: find.byType(RecruitGuaranteeBadge),
+    );
+
+Finder _card(List<int> tagIds) =>
+    find.byKey(ValueKey('recruit-result-${tagIds.join('-')}'));
+
+/// Taps a widget of the page's list after bringing it into view.
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls the results until [finder] is built and in view.
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  final list = find.byType(ListView).last;
+  await tester.scrollUntilVisible(
+    finder,
+    200,
+    scrollable:
+        find.descendant(of: list, matching: find.byType(Scrollable)).first,
+  );
+  await tester.pumpAndSettle();
+}
+
+String _counter(WidgetTester tester) => tester
+    .widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('recruit-count')),
+        matching: find.byType(Text),
+      ),
+    )
+    .data!;
+
+void main() {
+  test('the tool is on and keeps its lookup link', () {
+    expect(recruitTool.available, isTrue);
+    expect(recruitTool.path, '/tools/recruit');
+    expect(
+      recruitLookupPath('char_144_red'),
+      '/tools/recruit?operator=char_144_red',
+    );
+  });
+
+  group('selection', () {
+    ProviderContainer container() {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('takes at most five tags, each once', () {
+      final box = container();
+      final notifier = box.read(recruitSelectionProvider.notifier);
+      for (final tagId in [1, 2, 2, 3, 4, 5]) {
+        notifier.select(tagId);
+      }
+      expect(box.read(recruitSelectionProvider).tagIds, [1, 2, 3, 4, 5]);
+      expect(box.read(recruitSelectionProvider).isFull, isTrue);
+      expect(notifier.select(6), isFalse);
+      expect(notifier.toggle(6), isFalse);
+      expect(box.read(recruitSelectionProvider).tagIds, [1, 2, 3, 4, 5]);
+
+      expect(notifier.toggle(3), isTrue);
+      expect(box.read(recruitSelectionProvider).tagIds, [1, 2, 4, 5]);
+      expect(notifier.toggle(6), isTrue);
+      expect(box.read(recruitSelectionProvider).tagIds, [1, 2, 4, 5, 6]);
+    });
+
+    test('replace and clear keep the switch that hides low results', () {
+      final box = container();
+      final notifier = box.read(recruitSelectionProvider.notifier)
+        ..setHideLow(true)
+        ..replace([9, 9, 12, 1, 2, 3, 4]);
+      expect(box.read(recruitSelectionProvider).tagIds, [9, 12, 1, 2, 3]);
+      notifier.clear();
+      expect(box.read(recruitSelectionProvider).tagIds, isEmpty);
+      expect(box.read(recruitSelectionProvider).hideLow, isTrue);
+    });
+  });
+
+  test('times read as hours and minutes', () {
+    expect(recruitTime(540), '9:00');
+    expect(recruitTime(230), '3:50');
+    expect(recruitTime(10), '0:10');
+  });
+
+  for (final MapEntry(key: label, value: size) in _sizes.entries) {
+    group('on a $label', () {
+      testWidgets('shows every tag in four groups and no result yet',
+          (tester) async {
+        await _pump(tester, size);
+
+        for (final tag in recruitFixture.tags) {
+          expect(_tag(tag.id), findsOneWidget, reason: tag.name);
+        }
+        for (final group in ['등급', '위치', '직군', '특성']) {
+          expect(find.text(group), findsOneWidget);
+        }
+        expect(_counter(tester), '0/5');
+        await _reveal(tester, find.text('태그를 선택하세요'));
+        expect(find.text('태그를 선택하세요'), findsOneWidget);
+        expect(find.byKey(const Key('recruit-summary')), findsNothing);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('lists the combinations of the marked tags, best first',
+          (tester) async {
+        await _pump(tester, size);
+        await _tap(tester, _tag(_specialist));
+        await _tap(tester, _tag(_robot));
+
+        expect(_selected(tester), [_specialist, _robot]);
+        expect(_counter(tester), '2/5');
+        expect(find.text('조합 3개'), findsOneWidget);
+
+        // Specialists at the longest time: 그라벨, 로프 (4★), 레드 (5★).
+        await _reveal(tester, _card([_specialist]));
+        final specialists = _card([_specialist]);
+        expect(
+          find.descendant(of: _badge(specialists), matching: find.text('4★+')),
+          findsOneWidget,
+        );
+        for (final name in ['레드', '그라벨', '로프']) {
+          expect(
+            find.descendant(of: specialists, matching: find.text(name)),
+            findsOneWidget,
+          );
+        }
+        expect(
+          find.descendant(of: specialists, matching: find.text('THRM-EX')),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: specialists,
+            matching: find.textContaining('모집 시간'),
+          ),
+          findsNothing,
+        );
+
+        // The robots come only at the short time, which the card says.
+        await _reveal(tester, _card([_specialist, _robot]));
+        final robotSpecialist = _card([_specialist, _robot]);
+        expect(
+          find.descendant(
+            of: _badge(robotSpecialist),
+            matching: find.text('1★'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: robotSpecialist,
+            matching: find.text('모집 시간 3:50 이하'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(_card([_specialist])).dy,
+          lessThan(tester.getTopLeft(robotSpecialist).dy),
+        );
+
+        await _reveal(tester, _card([_robot]));
+        expect(
+          find.descendant(of: _card([_robot]), matching: find.text('후보 4명')),
+          findsOneWidget,
+        );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('refuses a sixth tag and clears', (tester) async {
+        await _pump(tester, size);
+        for (final tagId in [1, 2, 3, 4, 5]) {
+          await _tap(tester, _tag(tagId));
+        }
+        expect(_counter(tester), '5/5');
+        expect(find.text('태그는 5개까지 선택할 수 있습니다.'), findsOneWidget);
+
+        await _tap(tester, _tag(6));
+        expect(_selected(tester), [1, 2, 3, 4, 5]);
+
+        await _tap(tester, _tag(5));
+        await _tap(tester, _tag(6));
+        expect(_selected(tester), [1, 2, 3, 4, 6]);
+
+        await _tap(tester, find.byKey(const Key('recruit-clear')));
+        expect(_selected(tester), isEmpty);
+        expect(_counter(tester), '0/5');
+        expectNoErrors(tester);
+      });
+
+      testWidgets('hides the results below four stars on request',
+          (tester) async {
+        await _pump(tester, size);
+        await _tap(tester, _tag(_specialist));
+        await _tap(tester, _tag(_robot));
+        await _tap(tester, find.byKey(const Key('recruit-hide-low')));
+
+        expect(_container(tester).read(recruitSelectionProvider).hideLow, true);
+        expect(find.text('조합 1개'), findsOneWidget);
+        await _reveal(tester, find.byKey(const Key('recruit-hidden')));
+        expect(find.text('4★ 미만 조합 2개를 숨겼습니다.'), findsOneWidget);
+        expect(_card([_specialist]), findsOneWidget);
+        expect(_card([_robot]), findsNothing);
+        expect(_card([_specialist, _robot]), findsNothing);
+
+        // Only low results: the list says why it is empty.
+        await _tap(tester, _tag(_specialist));
+        expect(find.text('4★ 이상이 확정되는 조합이 없습니다'), findsOneWidget);
+
+        await _tap(tester, find.byKey(const Key('recruit-hide-low')));
+        await _reveal(tester, _card([_robot]));
+        expect(_card([_robot]), findsOneWidget);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('typing the start of tag names marks them', (tester) async {
+        await _pump(tester, size);
+        final field = find.descendant(
+          of: find.byKey(const Key('recruit-input')),
+          matching: find.byType(EditableText),
+        );
+
+        await tester.enterText(field, '로 신');
+        await tester.pumpAndSettle();
+        expect(_selected(tester), [_robot, _starter]);
+
+        // Taking a word away clears its tag; a tapped tag stays.
+        await _tap(tester, _tag(_melee));
+        await tester.enterText(field, '로');
+        await tester.pumpAndSettle();
+        expect(_selected(tester), [_robot, _melee]);
+
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(tester.widget<EditableText>(field).controller.text, isEmpty);
+        expect(_selected(tester), [_robot, _melee]);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('a candidate opens the operator and the tags are kept',
+          (tester) async {
+        await _pump(tester, size);
+        await _tap(tester, _tag(_specialist));
+        await _reveal(tester, _card([_specialist]));
+        await _tap(
+          tester,
+          find.descendant(
+            of: _card([_specialist]),
+            matching: find.text('레드'),
+          ),
+        );
+        expect(
+          toolRouter(tester)
+              .routerDelegate
+              .currentConfiguration
+              .last
+              .matchedLocation,
+          '/operators/char_144_red',
+        );
+
+        toolRouter(tester).go('/');
+        await tester.pumpAndSettle();
+        toolRouter(tester).go(recruitTool.path);
+        await tester.pumpAndSettle();
+        expect(_selected(tester), [_specialist]);
+        expect(_counter(tester), '1/5');
+        expectNoErrors(tester);
+      });
+
+      testWidgets('marks what the imported account owns and the favourites',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          userData: UserData(
+            favorites: const ['char_144_red'],
+            account: AccountProfile(
+              region: 'kr',
+              uid: '1',
+              nickName: 'Doctor',
+              nickNumber: '0001',
+              level: 120,
+              syncedAt: DateTime(2026),
+              operators: const [
+                AccountOperator(
+                  operatorId: 'char_144_red',
+                  elite: 2,
+                  level: 60,
+                  potential: 2,
+                ),
+              ],
+            ),
+          ),
+        );
+        await _tap(tester, _tag(_specialist));
+        await _reveal(tester, _card([_specialist]));
+
+        final card = _card([_specialist]);
+        expect(
+          find.descendant(of: card, matching: find.textContaining('잠재 3')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.textContaining('미보유')),
+          findsNWidgets(2),
+        );
+        expect(
+          find.descendant(of: card, matching: find.byIcon(Icons.star)),
+          findsOneWidget,
+        );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('without an account says nothing about ownership',
+          (tester) async {
+        await _pump(tester, size);
+        await _tap(tester, _tag(_specialist));
+        await _reveal(tester, _card([_specialist]));
+
+        expect(find.textContaining('미보유'), findsNothing);
+        expect(find.textContaining('잠재'), findsNothing);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the rules sheet reads the time bands from the data',
+          (tester) async {
+        await _pump(tester, size);
+        await tester.tap(find.byKey(const Key('recruit-rules')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('공개모집 규칙'), findsOneWidget);
+        for (final time in ['0:10 ~ 3:50', '4:00 ~ 7:30', '7:40 ~ 9:00']) {
+          expect(find.text(time), findsOneWidget);
+        }
+        expect(
+          find.text('고급 특별 채용: 모집 시간 9:00에서 6★ 확정'),
+          findsOneWidget,
+        );
+        expect(find.text('특별 채용: 모집 시간 9:00에서 5★ 확정'), findsOneWidget);
+        expect(find.text('모집 시간 7:30 이하'), findsOneWidget);
+        expect(find.text('모집 시간 3:50 이하'), findsWidgets);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the guaranteed list marks a combination in the calculator',
+          (tester) async {
+        final engine = RecruitEngine(recruitFixture);
+        final fourStar = engine.guaranteed(4);
+        final fiveStar = engine.guaranteed(5);
+        expect(fourStar, isNotEmpty);
+        expect(fiveStar, isNotEmpty);
+
+        await _pump(tester, size);
+        await _tap(tester, find.byKey(const Key('recruit-open-guaranteed')));
+        expect(find.text('확정 조합 목록'), findsOneWidget);
+        expect(find.text('4★ 이상 · ${fourStar.length}'), findsOneWidget);
+        expect(find.text('5★ 이상 · ${fiveStar.length}'), findsOneWidget);
+        expect(
+          find.byKey(
+            Key('recruit-guaranteed-row-${fourStar.first.tagIds.join('-')}'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const Key('recruit-guaranteed-5')));
+        await tester.pumpAndSettle();
+        final row = find.byKey(
+          Key('recruit-guaranteed-row-${fiveStar.first.tagIds.join('-')}'),
+        );
+        expect(row, findsOneWidget);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+
+        expect(find.text('확정 조합 목록'), findsNothing);
+        expect(_selected(tester), fiveStar.first.tagIds);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the lookup finds an operator and its combinations',
+          (tester) async {
+        await _pump(tester, size);
+        await _tap(tester, find.byKey(const Key('recruit-open-lookup')));
+        expect(
+          find.text('공개모집에 나오는 오퍼레이터 ${recruitFixture.pool.length}명'),
+          findsOneWidget,
+        );
+
+        // The sheet's field is above the calculator's.
+        await tester.enterText(find.byType(EditableText).last, '엑시');
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('recruit-lookup-char_144_red')),
+          findsNothing,
+        );
+        await tester
+            .tap(find.byKey(const Key('recruit-lookup-char_103_angel')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('고급 특별 채용 태그가 있어야만 나옵니다.'), findsOneWidget);
+        final results =
+            RecruitEngine(recruitFixture).combinationsFor('char_103_angel');
+        expect(
+          results.every((result) => result.tagIds.contains(_topOperator)),
+          isTrue,
+        );
+        final row = find.byKey(
+          Key('recruit-lookup-row-${results.first.tagIds.join('-')}'),
+        );
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+
+        expect(find.text('오퍼레이터로 찾기'), findsOneWidget); // the link
+        expect(_selected(tester), results.first.tagIds);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('an operator link opens the lookup for that operator',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          location: recruitLookupPath('char_285_medic2'),
+        );
+
+        expect(find.text('Lancet-2'), findsOneWidget);
+        expect(
+          find.text('모집 시간을 3:50 이하로 맞춰야 나옵니다.'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('recruit-lookup-row-4-28')),
+          findsOneWidget,
+        );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('a link to an operator recruitment does not return says so',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          location: recruitLookupPath('char_002_amiya'),
+        );
+
+        expect(find.text('공개모집에 나오지 않는 오퍼레이터입니다'), findsOneWidget);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the watch list covers the favourites recruitment returns',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          userData: const UserData(
+            favorites: ['char_144_red', 'char_002_amiya'],
+          ),
+        );
+        await _tap(tester, find.byKey(const Key('recruit-open-watch')));
+
+        expect(find.text('즐겨찾기 오퍼레이터의 태그'), findsOneWidget);
+        expect(
+          find.byKey(const Key('recruit-watch-char_144_red')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('recruit-watch-char_002_amiya')),
+          findsNothing,
+        );
+
+        final all = find.descendant(
+          of: find.byKey(const Key('recruit-watch-char_144_red')),
+          matching: find.textContaining('모두 보기'),
+        );
+        expect(all, findsOneWidget);
+        await tester.tap(all);
+        await tester.pumpAndSettle();
+        expect(find.text('즐겨찾기 오퍼레이터의 태그'), findsNothing);
+        expect(find.text('다른 오퍼레이터'), findsOneWidget);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the watch list asks for favourites when there are none',
+          (tester) async {
+        await _pump(tester, size);
+        await _tap(tester, find.byKey(const Key('recruit-open-watch')));
+
+        expect(find.text('즐겨찾기한 오퍼레이터가 없습니다'), findsOneWidget);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('says what is wrong when the region has no recruitment data',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          data: const RecruitData(problem: 'gacha_table: no recruitment pool'),
+        );
+
+        expect(find.text('이 지역의 공개모집 데이터가 없습니다'), findsOneWidget);
+        expect(find.text('gacha_table: no recruitment pool'), findsOneWidget);
+        expect(find.byKey(const Key('recruit-rules')), findsNothing);
+        expect(_tag(_robot), findsNothing);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('warns and names no time when the time table is missing',
+          (tester) async {
+        const warning = '공개모집 데이터 일부를 읽지 못했습니다. 결과가 실제와 다를 수 있습니다.';
+        await _pump(
+          tester,
+          size,
+          data: RecruitData(
+            tags: recruitFixture.tags,
+            pool: recruitFixture.pool,
+            specialTagRarities: recruitFixture.specialTagRarities,
+            problem: 'no recruitRarityTable',
+          ),
+        );
+        await _tap(tester, _tag(_specialist));
+        await _tap(tester, _tag(_robot));
+
+        expect(find.text(warning), findsOneWidget);
+        // Every rarity is in the one band left: the robot counts as a
+        // specialist, and nothing says which timer to set.
+        expect(find.text('조합 3개'), findsOneWidget);
+        await _reveal(tester, _card([_specialist]));
+        expect(
+          find.descendant(
+            of: _card([_specialist]),
+            matching: find.text('THRM-EX'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('모집 시간'), findsNothing);
+
+        await tester.tap(find.byKey(const Key('recruit-rules')));
+        await tester.pumpAndSettle();
+        expect(find.text(warning), findsNWidgets(2));
+        expect(find.text('고급 특별 채용: 6★ 확정'), findsOneWidget);
+        expect(find.text('모집 시간별 등급'), findsNothing);
+        expect(find.textContaining('모집 시간'), findsNothing);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('shows the failure when the data cannot be read',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          overrides: [
+            recruitDataProvider.overrideWith(
+              (ref) async => throw StateError('snapshot unreadable'),
+            ),
+          ],
+        );
+
+        expect(find.textContaining('snapshot unreadable'), findsWidgets);
+        expect(_tag(_robot), findsNothing);
+        expectNoErrors(tester);
+      });
+    });
+  }
+
+  testWidgets('on a phone the summary jumps to the results', (tester) async {
+    await _pump(tester, _phone);
+    await _tap(tester, _tag(_specialist));
+    await _tap(tester, _tag(_robot));
+
+    final summary = find.byKey(const Key('recruit-summary'));
+    expect(
+      find.descendant(
+        of: summary,
+        matching: find.text('조합 3개 · 최고 4★ 이상 확정'),
+      ),
+      findsOneWidget,
+    );
+    // The picker takes most of the screen: the results start low on it.
+    final heading = find.text('조합 3개');
+    final before = tester.getTopLeft(heading).dy;
+    await _tap(tester, summary);
+    expect(tester.getTopLeft(heading).dy, lessThan(before - 100));
+    expectNoErrors(tester);
+  });
+}
