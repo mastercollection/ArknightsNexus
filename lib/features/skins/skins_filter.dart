@@ -21,7 +21,7 @@ enum SkinTrait {
   /// In the store now.
   onSale,
 
-  /// Sold more than once, or about to be.
+  /// Sold more than once, or about to be ([Outfit.hasRerun]).
   rerun,
   dynamicArt,
   ownVoice,

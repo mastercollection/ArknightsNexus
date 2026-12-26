@@ -228,8 +228,17 @@ final class Outfit extends SkinArt {
     return null;
   }
 
-  /// Whether it was, or will be, on sale again.
-  bool get hasRerun => sales.length > 1;
+  /// Whether it was, or will be, on sale again. The tables have lost the
+  /// first sale of some outfits: one that starts long after the release is a
+  /// rerun although no earlier one is listed.
+  bool get hasRerun =>
+      sales.length > 1 ||
+      (sales.isNotEmpty && sales.first.start - releasedAt > _firstSaleDelay);
+
+  /// A month. In every region's tables the first listed sale starts within
+  /// a day of the release or, where the first one is lost, more than half a
+  /// year after it.
+  static const _firstSaleDelay = 30 * 24 * 60 * 60;
 
   factory Outfit.fromJson(Map<String, Object?> json) => Outfit(
         id: json['id']! as String,

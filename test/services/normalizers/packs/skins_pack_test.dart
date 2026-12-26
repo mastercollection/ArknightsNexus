@@ -333,6 +333,21 @@ void main() {
     });
   });
 
+  test('an outfit whose first sale is lost has a rerun all the same', () {
+    // As the KR tables have it: released in 2022, one sale left, of 2024.
+    const id = 'char_474_glady@boc#5';
+    Outfit outfit(int release) => _normalize(
+          _tables(
+            [_skin(id, getTime: release)],
+            sales: [_sale(id, 1714460400, 1716836399, id: 'SS_${id}_r1')],
+          ),
+        ).outfits.single;
+    expect(outfit(1669359600).sales, hasLength(1));
+    expect(outfit(1669359600).hasRerun, isTrue);
+    // A first sale that starts some days late is none.
+    expect(outfit(1714460400 - 7 * _day).hasRerun, isFalse);
+  });
+
   group('texts', () {
     test('are those of the outfits, with the game\'s markup', () {
       final texts = skinTextsFixtureData().texts;
