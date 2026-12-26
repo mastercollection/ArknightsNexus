@@ -44,11 +44,11 @@ class RawItemExtrasTable {
     for (final entry in rawMap(json['fullPotentialCharacters']).entries) {
       link(rawString(rawMap(entry.value), 'itemId'), entry.key);
     }
-    for (final key in const [
-      'activityPotentialCharacters',
-      'favorCharacters'
+    for (final characters in [
+      rawMap(json['activityPotentialCharacters']),
+      rawMap(json['favorCharacters']),
     ]) {
-      for (final entry in rawMap(json[key]).entries) {
+      for (final entry in characters.entries) {
         link(entry.key, rawString(rawMap(entry.value), 'charId'));
       }
     }
