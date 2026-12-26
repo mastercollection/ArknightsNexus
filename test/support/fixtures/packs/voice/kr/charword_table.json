@@ -824,6 +824,46 @@
    "voiceIndex": 1,
    "unlockType": "DIRECT",
    "unlockParam": {}
+  },
+  "char_1052_kalts2_CN_001": {
+   "wordKey": "char_1052_kalts2",
+   "charId": "char_1052_kalts2",
+   "voiceId": "CN_001",
+   "voiceText": "내 상태를 지나치게 염려할 필요는 없어. 생리 기능의 사소한 변화에는 금세 적응할 생각이니까. 그게 업무에 지장을 주는 일도 없을 거야. 오늘부터는 다시, 내가 네 주치의를 맡을게.",
+   "voiceTitle": "어시스턴트 임명",
+   "voiceIndex": 1,
+   "unlockType": "DIRECT",
+   "unlockParam": {}
+  },
+  "char_1052_kalts2_CN_002": {
+   "wordKey": "char_1052_kalts2",
+   "charId": "char_1052_kalts2",
+   "voiceId": "CN_002",
+   "voiceText": "석관 코어 장치가 내 생명 활동을 유지하고 있어. 당분간은 이 장치에 대한 의존을 해소할 수는 없겠지. 자신의 생명 활동 상태를 이토록 신중하게 마주하는 것은 나도 처음 체험하는 거야. 많은 사안에 대해 다시 한번 인식을 확립해야겠지. 어쩌면 이번에도, 나는 네 인도를 필요로 하고 있는지도 모르겠군.",
+   "voiceTitle": "대화 1",
+   "voiceIndex": 2,
+   "unlockType": "DIRECT",
+   "unlockParam": {}
+  }
+ },
+ "charExtraWords": {
+  "char_1052_kalts2_EX_CN_101": {
+   "wordKey": "char_1052_kalts2",
+   "charId": "char_1052_kalts2",
+   "voiceId": "EX_CN_101",
+   "voiceText": "너는 이 이야기를 기억하지 못하겠지."
+  },
+  "char_1052_kalts2_EX_CN_102": {
+   "wordKey": "char_1052_kalts2",
+   "charId": "char_1052_kalts2",
+   "voiceId": "EX_CN_102",
+   "voiceText": "이 우주는 한때 찬란한 문명을 꽃피웠어. 그 시대에 지식의 경계는 거의 우주 그 자체와 다름없었지."
+  },
+  "char_1052_kalts2_EX_CN_201": {
+   "wordKey": "char_1052_kalts2",
+   "charId": "char_1052_kalts2",
+   "voiceId": "EX_CN_201",
+   "voiceText": "현자들이나 학자들은 결국 관측 가능한 세계에서 답을 도출하는 것을 포기했고, 우리의 본능에 신념을 맡기는 것을 선택했어."
   }
  },
  "voiceLangDict": {
@@ -1143,6 +1183,34 @@
      "wordkey": "char_1001_amiya2_sale#16",
      "cvName": [
       "Emma Ballantine"
+     ]
+    }
+   }
+  },
+  "char_1052_kalts2": {
+   "dict": {
+    "CN_MANDARIN": {
+     "wordkey": "char_1052_kalts2",
+     "cvName": [
+      "Xue Liu"
+     ]
+    },
+    "JP": {
+     "wordkey": "char_1052_kalts2",
+     "cvName": [
+      "히카사 요코"
+     ]
+    },
+    "KR": {
+     "wordkey": "char_1052_kalts2",
+     "cvName": [
+      "한채언"
+     ]
+    },
+    "EN": {
+     "wordkey": "char_1052_kalts2",
+     "cvName": [
+      "Sura Siu"
      ]
     }
    }

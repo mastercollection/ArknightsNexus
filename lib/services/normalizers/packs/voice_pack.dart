@@ -93,23 +93,50 @@ final class _VoiceTables {
   final skins = <String, List<RawVoiceSkin>>{};
 
   Map<String, OperatorVoices> voices({String? source}) {
+    final extras = _byOperator(words.extraLines);
+    return {
+      for (final MapEntry(:key, :value) in _byOperator(words.lines).entries)
+        key: OperatorVoices(
+          unreleasedSource: source,
+          sets: [
+            ..._sets(key, value),
+            for (final MapEntry(key: wordKey, value: lines)
+                in (extras[key] ?? const {}).entries)
+              VoiceSet(
+                key: '${wordKey}_EX',
+                kind: VoiceSetKind.other,
+                actors: _cast(key, wordKey),
+                lines: _lines(lines),
+              ),
+          ],
+          forms: forms[key] ?? const {},
+        ),
+    };
+  }
+
+  /// [lines] by operator, then by word key.
+  static Map<String, Map<String, List<RawVoiceLine>>> _byOperator(
+    List<RawVoiceLine> lines,
+  ) {
     final byOperator = <String, Map<String, List<RawVoiceLine>>>{};
-    for (final line in words.lines) {
+    for (final line in lines) {
       // The shop assistant and other voices of the game have no operator page.
       if (!line.charId.startsWith('char_') || line.text.trim().isEmpty) {
         continue;
       }
       ((byOperator[line.charId] ??= {})[line.wordKey] ??= []).add(line);
     }
-    return {
-      for (final MapEntry(:key, :value) in byOperator.entries)
-        key: OperatorVoices(
-          unreleasedSource: source,
-          sets: _sets(key, value),
-          forms: forms[key] ?? const {},
-        ),
-    };
+    return byOperator;
   }
+
+  /// Who speaks the set [key]. A dialect is a language of the operator's own
+  /// cast whose recordings have another key; every other set has a cast entry
+  /// of its own.
+  List<VoiceActor> _cast(String charId, String key) => [
+        for (final entry in words.casts[key] ?? words.casts[charId] ?? const [])
+          if (entry.wordKey == key && entry.names.isNotEmpty)
+            VoiceActor(language: entry.language, names: entry.names),
+      ];
 
   List<VoiceSet> _sets(
     String charId,
@@ -135,13 +162,7 @@ final class _VoiceTables {
   ) {
     final ownForms = forms[charId] ?? const <String, String>{};
     final arts = skins[key] ?? const <RawVoiceSkin>[];
-    // A dialect is a language of the operator's own cast whose recordings
-    // have another key; every other set has a cast entry of its own.
-    final cast = [
-      for (final entry in words.casts[key] ?? words.casts[charId] ?? const [])
-        if (entry.wordKey == key && entry.names.isNotEmpty)
-          VoiceActor(language: entry.language, names: entry.names),
-    ];
+    final cast = _cast(charId, key);
     String? formId;
     if (ownForms.containsKey(key)) {
       formId = key;

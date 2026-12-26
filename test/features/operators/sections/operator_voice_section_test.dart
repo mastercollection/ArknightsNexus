@@ -84,6 +84,28 @@ void main() {
     expect(find.text(_t('voice.same')), findsOneWidget);
   });
 
+  testWidgets('lines without a title are a card of texts alone',
+      (tester) async {
+    const id = 'char_1052_kalts2';
+    await pumpOperatorTab(
+      tester,
+      operator: sectionOperator(id, '켈시'),
+      tab: 'voice',
+      packs: fixturePacks(),
+    );
+    expect(_line('${id}_EX', 0), findsNothing);
+
+    await tapShown(tester, find.text(_t('voice.other')));
+    expect(_line('${id}_EX', 2), findsOneWidget);
+    expect(
+      find.descendant(of: _line('${id}_EX', 0), matching: find.byType(Text)),
+      findsOneWidget,
+    );
+    // The voice actors are those of the card above.
+    expect(find.text('한채언'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the forms of Amiya are named by their class', (tester) async {
     await pumpOperatorTab(
       tester,

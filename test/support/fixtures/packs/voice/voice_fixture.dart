@@ -13,7 +13,7 @@ const _root = 'test/support/fixtures/packs/voice';
 const voiceUnreleasedId = 'char_4241_renatu';
 
 /// The tables under [_root]: the KR tables of 2026-12 trimmed to a few
-/// lines per set of six operators, and the CN ones trimmed to an operator KR
+/// lines per set of seven operators, and the CN ones trimmed to an operator KR
 /// has and one it lacks.
 Map<String, Map<String, Object?>> voiceFixtureTables(String region) {
   return {

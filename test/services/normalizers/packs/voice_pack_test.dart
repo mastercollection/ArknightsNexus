@@ -134,6 +134,28 @@ void main() {
     expect(unarmored.sameLines, isTrue);
   });
 
+  test('the lines without a title are a last set of their own', () {
+    final kaltsit = voices('char_1052_kalts2');
+    expect(
+      [for (final set in kaltsit.sets) (set.key, set.kind)],
+      [
+        ('char_1052_kalts2', VoiceSetKind.standard),
+        ('char_1052_kalts2_EX', VoiceSetKind.other),
+      ],
+    );
+    expect(kaltsit.sets.first.lines, hasLength(2));
+    final extra = kaltsit.sets.last;
+    expect(
+      [for (final line in extra.lines) line.text.substring(0, 6)],
+      ['너는 이 이', '이 우주는 ', '현자들이나 '],
+    );
+    for (final line in extra.lines) {
+      expect(line.title, isEmpty);
+      expect(line.unlock, OperatorTextUnlock.direct);
+    }
+    expect(actors(extra), actors(kaltsit.sets.first));
+  });
+
   test('an unreleased operator speaks the language of its source', () {
     final renature = voices(voiceUnreleasedId);
     expect(renature.unreleasedSource, 'cn');

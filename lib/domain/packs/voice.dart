@@ -14,7 +14,8 @@ enum VoiceSetKind {
   /// The lines of a dialect or another language of the operator's homeland.
   language,
 
-  /// A set the tables do not explain.
+  /// The lines the game has no title for, and any set the tables do not
+  /// explain.
   other;
 
   static VoiceSetKind parse(Object? name) {
@@ -57,7 +58,8 @@ final class VoiceLine {
     this.unlock = OperatorTextUnlock.direct,
   });
 
-  /// When it is said, in the game's words ("Talk 1", "Deployed 2").
+  /// When it is said, in the game's words ("Talk 1", "Deployed 2"); empty
+  /// where the game does not say.
   final String title;
 
   /// With the game's `{@nickname}` where it says the player's name.
@@ -81,7 +83,7 @@ final class VoiceSet {
     this.lines = const [],
   });
 
-  /// The game's id of the set.
+  /// The game's id of the set, with `_EX` after it for the untitled lines.
   final String key;
   final VoiceSetKind kind;
 

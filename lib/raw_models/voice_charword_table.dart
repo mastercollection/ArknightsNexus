@@ -4,11 +4,16 @@ import 'raw_helpers.dart';
 class RawVoiceTable {
   const RawVoiceTable({
     this.lines = const [],
+    this.extraLines = const [],
     this.casts = const {},
     this.languages = const {},
   });
 
   final List<RawVoiceLine> lines;
+
+  /// `charExtraWords`: lines outside the voice records, which have neither a
+  /// title nor a number nor an unlock rule.
+  final List<RawVoiceLine> extraLines;
 
   /// `voiceLangDict`: who speaks, by operator id or, for the sets of outfits
   /// and forms, by the set's own key.
@@ -21,6 +26,10 @@ class RawVoiceTable {
     return RawVoiceTable(
       lines: [
         for (final value in rawMap(json['charWords']).values)
+          RawVoiceLine.fromJson(rawMap(value)),
+      ],
+      extraLines: [
+        for (final value in rawMap(json['charExtraWords']).values)
           RawVoiceLine.fromJson(rawMap(value)),
       ],
       casts: rawMapOf(json['voiceLangDict'], (entry) {
@@ -49,7 +58,7 @@ class RawVoiceTable {
 /// under its name.
 String _languageId(String key) => key == '11' ? 'SPA' : key;
 
-/// One entry of `charWords`.
+/// One entry of `charWords` or `charExtraWords`.
 class RawVoiceLine {
   const RawVoiceLine({
     this.charId = '',

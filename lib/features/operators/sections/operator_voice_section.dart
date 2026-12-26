@@ -299,24 +299,26 @@ class _VoiceLinesState extends State<_VoiceLines> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 4,
               children: [
-                DetailHeaderWrap(
-                  children: [
-                    Text(
-                      line.title,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        fontWeight: FontWeight.w600,
-                        color: RdColors.accentHover,
+                // The lines of `VoiceSetKind.other` have no title.
+                if (line.title.isNotEmpty)
+                  DetailHeaderWrap(
+                    children: [
+                      Text(
+                        line.title,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          fontWeight: FontWeight.w600,
+                          color: RdColors.accentHover,
+                        ),
                       ),
-                    ),
-                    ...operatorTextUnlockChips(
-                      line.unlock,
-                      widget.voices.forms,
-                      i18n,
-                    ),
-                  ],
-                ),
+                      ...operatorTextUnlockChips(
+                        line.unlock,
+                        widget.voices.forms,
+                        i18n,
+                      ),
+                    ],
+                  ),
                 OperatorGameText(
                   line.text,
                   source: widget.voices.unreleasedSource,
