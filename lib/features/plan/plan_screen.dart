@@ -369,7 +369,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         'count': _selectedOperatorIds.length,
       }),
       change: (costService, detail, plan) =>
-          costService.raisePlanTarget(detail, plan, elite: 2, level: 60),
+          costService.setPlanTargetLevel(detail, plan, elite: 2, level: 60),
     );
   }
 

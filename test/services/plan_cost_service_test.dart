@@ -480,9 +480,9 @@ void main() {
     });
 
     test('Elite 2 Lv.60, or the nearest the operator reaches', () {
-      (int, int) raised(String id, {UserPlanOperatorState? current}) {
+      (int, int) preset(String id, {UserPlanOperatorState? current}) {
         final target = service
-            .raisePlanTarget(
+            .setPlanTargetLevel(
               fixture.operator(id),
               planOf(id, current: current),
               elite: 2,
@@ -492,20 +492,22 @@ void main() {
         return (target.elite, target.level);
       }
 
-      expect(raised(PlanKrFixture.exusiai), (2, 60));
-      expect(raised(PlanKrFixture.windscoot), (2, 60));
-      expect(raised(PlanKrFixture.popukar), (1, 55));
-      expect(raised(PlanKrFixture.lancet2), (0, 30));
-      // Never below what the operator already is.
+      // The default target (the last phase at its cap) comes down to it.
+      expect(preset(PlanKrFixture.exusiai), (2, 60));
+      expect(preset(PlanKrFixture.windscoot), (2, 60));
+      expect(preset(PlanKrFixture.popukar), (1, 55));
+      expect(preset(PlanKrFixture.lancet2), (0, 30));
+      // Never below what the operator already is: past Lv.60 the current
+      // state becomes the target, and the levels planned beyond it go.
       expect(
-        raised(
+        preset(
           PlanKrFixture.exusiai,
           current: const UserPlanOperatorState(elite: 2, level: 75),
         ),
         (2, 75),
       );
       expect(
-        raised(
+        preset(
           PlanKrFixture.exusiai,
           current: const UserPlanOperatorState(elite: 1, level: 80),
         ),
@@ -519,15 +521,15 @@ void main() {
       final edited = plan.copyWith(
         target: service.withSkillMastery(detail, plan.target, 2, 3),
       );
-      final raised = service.raisePlanTarget(
+      final preset = service.setPlanTargetLevel(
         detail,
         edited,
         elite: 2,
         level: 60,
       );
-      expect(raised.target.skillLevels, [7, 7, 10]);
+      expect(preset.target.skillLevels, [7, 7, 10]);
       expect(
-        [for (final module in raised.target.modules) module.targetStage],
+        [for (final module in preset.target.modules) module.targetStage],
         [for (final module in edited.target.modules) module.targetStage],
       );
     });

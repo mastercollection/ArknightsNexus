@@ -164,7 +164,7 @@ void main() {
       repository.data = UserData(
         selectedOperatorIds: const [PlanKrFixture.exusiai],
         operatorPlans: [
-          costService.raisePlanTarget(
+          costService.setPlanTargetLevel(
             detail,
             costService.createDefaultPlanOperator(detail).copyWith(
                   target: costService.createDefaultPlanOperator(detail).current,

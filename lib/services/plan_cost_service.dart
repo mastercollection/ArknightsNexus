@@ -69,9 +69,11 @@ abstract interface class PlanCostService {
 
   /// [plan] with the target's elite phase and level set to [elite] and
   /// [level], or to the nearest the operator reaches (a 3-star operator has
-  /// no Elite 2). A current state that is already further stays the target.
-  /// Skill and module targets are left alone.
-  UserPlanOperator raisePlanTarget(
+  /// no Elite 2). This sets the target, so one that was further comes down
+  /// to it; a current state that is already further becomes the target
+  /// instead, which ends that operator's level plan. Skill and module
+  /// targets are left alone.
+  UserPlanOperator setPlanTargetLevel(
     OperatorDetail detail,
     UserPlanOperator plan, {
     required int elite,
@@ -315,7 +317,7 @@ class DartPlanCostService implements PlanCostService {
   }
 
   @override
-  UserPlanOperator raisePlanTarget(
+  UserPlanOperator setPlanTargetLevel(
     OperatorDetail detail,
     UserPlanOperator plan, {
     required int elite,
