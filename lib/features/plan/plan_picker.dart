@@ -96,6 +96,8 @@ class _PlanOperatorPickerState extends ConsumerState<PlanOperatorPicker> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
+    // The search widens when the skill and talent names arrive.
+    ref.watch(operatorSearchNamesProvider);
     final operators = widget.operators();
     final compact = widget.compact;
     final closeLabel = i18n.t('common.close');
@@ -127,7 +129,7 @@ class _PlanOperatorPickerState extends ConsumerState<PlanOperatorPicker> {
 
     final search = RdSearchField(
       controller: _controller,
-      hintText: i18n.t('planPage.picker.searchPlaceholder'),
+      hintText: i18n.t('rd.plan.picker.search'),
       height: compact ? 44 : 46,
       onChanged: (value) {
         widget.onQueryChanged(value);
@@ -323,19 +325,26 @@ class _PickerRow extends StatelessWidget {
 }
 
 /// `pickerOperators`: not yet in the plan and matching the query
-/// ([operatorMatchesQuery]).
+/// ([operatorMatchesQuery]: the name, the code name, the class and, with
+/// [names], the skills and talents).
 List<OperatorSummary> filterPlanPickerOperators({
   required List<OperatorSummary> operators,
   required List<String> selectedIds,
   required String query,
   required NexusI18n i18n,
+  Map<String, OperatorSearchNames> names = const {},
 }) {
   final needle = operatorSearchNeedle(query);
   return operators
       .where(
         (operator) =>
             !selectedIds.contains(operator.id) &&
-            operatorMatchesQuery(operator, needle, i18n),
+            operatorMatchesQuery(
+              operator,
+              needle,
+              i18n,
+              names: names[operator.id],
+            ),
       )
       .toList();
 }

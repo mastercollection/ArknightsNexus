@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
+import '../../domain/account_profile.dart';
 import '../../domain/building_formula.dart';
 import '../../domain/item.dart';
 import '../../domain/operator.dart';
@@ -13,26 +16,46 @@ import '../../domain/user_data.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
 import '../../services/plan_cost_service.dart';
+import '../../services/plan_share_code.dart';
+import '../../services/share_code.dart';
+import '../../services/user_data_service.dart';
+import '../../ui/nexus_overlays.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
+import '../shared/app_prefs.dart';
 import '../shared/operator_favorites.dart';
+import '../shared/operator_search.dart';
 import 'plan_auto_persist.dart';
 import 'plan_cost_reference_sheet.dart';
+import 'plan_edit_saver.dart';
+import 'plan_farm_section.dart';
+import 'plan_import.dart';
+import 'plan_import_sheet.dart';
 import 'plan_materials_grid.dart';
+import 'plan_operator_block.dart';
 import 'plan_picker.dart';
+import 'plan_share_sheet.dart';
 import 'plan_shortage.dart';
 import 'plan_widgets.dart';
 import 'plan_totals.dart';
 
 enum _PlanTab { operators, summary }
 
+/// Whether the plan page shows its operators as tiles that open the operator
+/// plan page, instead of blocks edited in place. Kept for the session.
+final planTilesProvider = StateProvider<bool>((ref) => false);
+
 /// Plan page (`src/pages/plan/index.vue`) in the redesign layout.
 ///
-/// Two tabs: the plan's operators (tap = open the operator plan; selection
-/// mode removes several at once; the bulk actions set every operator's
-/// target after a confirmation; favorites offer a one-tap start when the
-/// plan is empty) and the aggregated summary across all planned operators.
+/// Two tabs: the plan's operators and the aggregated summary across all of
+/// them. An operator opens in place into its steps ([PlanOperatorBlock]);
+/// edits save themselves. Selection mode removes several at once, the bulk
+/// actions set every operator's target after a confirmation, and favorites
+/// offer a one-tap start when the plan is empty. On wide windows the totals
+/// stay in view beside the operators.
+///
+/// `/plan?p=<code>` shows a shared plan before anything is changed.
 class PlanScreen extends ConsumerStatefulWidget {
   const PlanScreen({super.key});
 
@@ -57,6 +80,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   UserPlan _userPlan = const UserPlan();
   Map<String, ItemEntry> _itemsById = const {};
   BuildingFormulaBundle _buildingFormulas = const BuildingFormulaBundle();
+
+  /// The planned operators' data, in plan order; those not loaded yet are
+  /// missing.
   List<OperatorDetail> _summaryDetails = const [];
   bool _summaryExpandRecipes = false;
 
@@ -70,10 +96,88 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   int _summaryToken = 0;
   PlanPickerController? _picker;
 
+  /// The operators whose steps, and whose "I already have progress", are
+  /// open.
+  final _expandedIds = <String>{};
+  final _progressIds = <String>{};
+
+  String? _toastMessage;
+  Timer? _toastTimer;
+
+  /// The code of the link that was opened last, so it is shown once.
+  String? _handledCode;
+
+  /// Whether no other page lies over this one.
+  bool _wasOnTop = true;
+
+  /// Captured up front so that [dispose] can save without `ref`.
+  late final UserDataService _userDataService;
+  late final ProviderContainer _container;
+
+  late final PlanEditSaver _saver = PlanEditSaver(
+    save: (plan) => _userDataService.saveUserPlanOperator(plan),
+    onSaved: () {
+      try {
+        _container.read(planSaveRevisionProvider.notifier).state++;
+      } on StateError {
+        // The app is closing: nobody is left to tell.
+      }
+    },
+    onError: (error, stackTrace) {
+      ref
+          .read(appLoggerProvider)
+          .warning('plan autosave failed', error, stackTrace);
+      _showToast(
+        ref
+            .read(i18nProvider)
+            .t('rd.plan.edit.saveFailed', {'error': '$error'}),
+      );
+    },
+  );
+
   @override
   void initState() {
     super.initState();
+    _userDataService = ref.read(userDataServiceProvider);
+    _container = ProviderScope.containerOf(context, listen: false);
     Future.microtask(_loadPlanOperators);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The item and operator pages opened from here change owned counts
+    // without telling anyone.
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (onTop && !_wasOnTop && !_isLoading) {
+      Future.microtask(_reloadItems);
+    }
+    _wasOnTop = onTop;
+    _openSharedPlan();
+  }
+
+  @override
+  void dispose() {
+    _toastTimer?.cancel();
+    _saver.dispose();
+    super.dispose();
+  }
+
+  void _showToast(String message) {
+    if (!mounted) {
+      return;
+    }
+    _toastTimer?.cancel();
+    setState(() => _toastMessage = message);
+    _toastTimer = Timer(const Duration(seconds: 6), _dismissToast);
+  }
+
+  void _dismissToast() {
+    _toastTimer?.cancel();
+    _toastTimer = null;
+    if (mounted && _toastMessage != null) {
+      setState(() => _toastMessage = null);
+    }
   }
 
   RegionCode get _region => ref.read(regionProvider);
@@ -85,6 +189,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final token = ++_loadToken;
     final region = _region;
     _closePicker();
+    await _saver.flush();
+    if (!mounted || token != _loadToken) {
+      return;
+    }
     setState(() {
       _isLoading = true;
       _errorMessage = '';
@@ -122,7 +230,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       final known = {for (final operator in operatorList) operator.id};
       setState(() {
         _operators = operatorList;
-        _userPlan = plan;
+        _summaryDetails = const [];
+        _userPlan = _saver.overlay(plan);
         _itemsById = references.itemsById;
         _buildingFormulas = references.formulas;
         _selectedOperatorIds =
@@ -150,21 +259,49 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         setState(() => _isLoading = false);
       }
     }
-    _onSummaryInputsChanged();
+    if (mounted && token == _loadToken) {
+      _onSelectionChanged();
+      _openSharedPlan();
+    }
   }
 
-  /// `watch([activeTab, selectedOperatorIds, region], ...)`.
-  void _onSummaryInputsChanged() {
-    if (mounted && _activeTab == _PlanTab.summary) {
+  /// Loads the data of the planned operators that have none yet.
+  void _onSelectionChanged() {
+    if (mounted) {
       _loadSummaryEntries();
+    }
+  }
+
+  /// Reads the inventory again, without a loading state.
+  Future<void> _reloadItems() async {
+    final token = _loadToken;
+    try {
+      final references =
+          await loadPlanReferenceData(ref.read(itemServiceProvider), _region);
+      if (mounted && token == _loadToken) {
+        setState(() => _itemsById = references.itemsById);
+      }
+    } catch (error, stackTrace) {
+      if (mounted) {
+        ref
+            .read(appLoggerProvider)
+            .warning('plan item reload failed', error, stackTrace);
+      }
     }
   }
 
   Future<void> _loadSummaryEntries() async {
     final token = ++_summaryToken;
-    if (_selectedOperatorIds.isEmpty) {
+    final ids = _selectedOperatorIds;
+    final loaded = {for (final detail in _summaryDetails) detail.id: detail};
+    final missing = ids.where((id) => !loaded.containsKey(id)).toList();
+    if (missing.isEmpty) {
       setState(() {
-        _summaryDetails = const [];
+        final ordered = [for (final id in ids) loaded[id]!];
+        // The same list while nothing changed: the totals hang on it.
+        if (!listEquals(ordered, _summaryDetails)) {
+          _summaryDetails = ordered;
+        }
         _summaryErrorMessage = '';
         _summaryLoading = false;
       });
@@ -180,14 +317,19 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final service = ref.read(operatorServiceProvider);
     try {
       final details = await Future.wait([
-        for (final id in _selectedOperatorIds)
-          service.getOperatorDetail(region, id),
+        for (final id in missing) service.getOperatorDetail(region, id),
       ]);
       if (!mounted || token != _summaryToken) {
         return;
       }
+      for (final detail in details.whereType<OperatorDetail>()) {
+        loaded[detail.id] = detail;
+      }
       setState(() {
-        _summaryDetails = details.whereType<OperatorDetail>().toList();
+        _summaryDetails = [
+          for (final id in ids)
+            if (loaded[id] case final detail?) detail,
+        ];
       });
     } catch (error) {
       if (!mounted || token != _summaryToken) {
@@ -204,30 +346,99 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     }
   }
 
+  /// [detail] untrained and with the default target or, when the imported
+  /// game account has the operator, with its state there.
+  UserPlanOperator _startOf(OperatorDetail detail, AccountProfile? account) {
+    final costService = ref.read(planCostServiceProvider);
+    final start = costService.createDefaultPlanOperator(detail);
+    final owned = account?.operator(detail.id);
+    return owned == null
+        ? start
+        : costService.raiseTargetToCurrent(
+            detail,
+            applyAccountOperator(start, owned),
+          );
+  }
+
+  /// The imported game account; none when it cannot be read.
+  Future<AccountProfile?> _readAccount() async {
+    try {
+      return await ref.read(accountProfileProvider.future);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Takes an edit of an operator's block: shown at once, saved in a moment.
+  void _updatePlan(UserPlanOperator plan) {
+    setState(() {
+      _userPlan = _withPlan(_userPlan, plan);
+      _bulkNotice = null;
+    });
+    _saver.put(plan);
+  }
+
+  UserPlan _withPlan(UserPlan userPlan, UserPlanOperator plan) => UserPlan(
+        selectedOperatorIds: userPlan.selectedOperatorIds,
+        operators: [
+          for (final entry in userPlan.operators)
+            if (entry.operatorId != plan.operatorId) entry,
+          plan,
+        ],
+      );
+
   Future<void> _addOperator(String operatorId) async {
     if (_selectedOperatorIds.contains(operatorId)) {
       return;
     }
-    final saved = await ref
-        .read(userDataServiceProvider)
-        .saveUserPlanSelection([..._selectedOperatorIds, operatorId]);
+    final region = _region;
+    final account = await _readAccount();
+    if (!mounted) {
+      return;
+    }
+    // An operator the account has starts from what it has there.
+    final detail = account?.operator(operatorId) == null
+        ? null
+        : await ref
+            .read(operatorServiceProvider)
+            .getOperatorDetail(region, operatorId);
+    if (!mounted) {
+      return;
+    }
+    // On top of what is stored: the plan may hold operators this region does
+    // not have.
+    UserPlanOperator? start;
+    if (detail == null) {
+      final stored = await _userDataService.getUserPlan();
+      await _userDataService
+          .saveUserPlanSelection([...stored.selectedOperatorIds, operatorId]);
+    } else {
+      start = await _userDataService
+          .saveUserPlanOperator(_startOf(detail, account));
+    }
     if (!mounted) {
       return;
     }
     setState(() {
-      _selectedOperatorIds = saved;
-      _userPlan = UserPlan(
-        selectedOperatorIds: [...saved],
-        operators: _userPlan.operators,
-      );
+      _selectedOperatorIds = {..._selectedOperatorIds, operatorId}.toList();
+      if (start != null) {
+        _userPlan = _withPlan(_userPlan, start);
+      }
+      _expandedIds
+        ..clear()
+        ..add(operatorId);
       _bulkNotice = null;
     });
     ref.invalidate(planShortageProvider);
     _picker?.refresh();
-    _onSummaryInputsChanged();
+    _onSelectionChanged();
   }
 
   Future<void> _removeOperator(String operatorId) async {
+    await _saver.discard([operatorId]);
+    if (!mounted) {
+      return;
+    }
     await ref.read(userDataServiceProvider).removeUserPlanOperator(operatorId);
     if (!mounted) {
       return;
@@ -280,6 +491,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       _bulkBusy = true;
       _bulkNotice = null;
     });
+    await _saver.flush();
+    if (!mounted) {
+      return;
+    }
     final region = _region;
     final operatorService = ref.read(operatorServiceProvider);
     final costService = ref.read(planCostServiceProvider);
@@ -351,11 +566,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       }
       final known = {for (final operator in _operators) operator.id};
       setState(() {
-        _userPlan = plan;
+        _userPlan = _saver.overlay(plan);
         _selectedOperatorIds =
             plan.selectedOperatorIds.where(known.contains).toList();
       });
-      _onSummaryInputsChanged();
+      _onSelectionChanged();
     } catch (error, stackTrace) {
       ref
           .read(appLoggerProvider)
@@ -402,7 +617,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       _selectionMode = false;
       _pendingRemovalIds = const [];
     });
-    _onSummaryInputsChanged();
+    _onSelectionChanged();
   }
 
   void _toggleSelectionMode() {
@@ -424,7 +639,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     });
   }
 
-  void _openOperatorPlan(String operatorId) {
+  Future<void> _openOperatorPlan(String operatorId) async {
     if (_selectionMode) {
       _togglePendingRemoval(operatorId);
       return;
@@ -432,7 +647,156 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     if (_bulkNotice != null) {
       setState(() => _bulkNotice = null);
     }
-    context.push('/plan/$operatorId');
+    // The operator page reads the stored plan.
+    await _saver.flush();
+    if (mounted) {
+      unawaited(context.push('/plan/$operatorId'));
+    }
+  }
+
+  void _toggle(Set<String> ids, String operatorId) {
+    setState(() {
+      if (!ids.remove(operatorId)) {
+        ids.add(operatorId);
+      }
+    });
+  }
+
+  Future<void> _openShareSheet() async {
+    final costService = ref.read(planCostServiceProvider);
+    final loaded = {for (final detail in _summaryDetails) detail.id};
+    final pasted = await showPlanShareSheet(
+      context,
+      incomplete: !loaded.containsAll(_selectedOperatorIds),
+      entries: [
+        for (final entry
+            in _summaryTotals()?.entries ?? const <PlanCostEntry>[])
+          PlanShareEntry.of(costService, entry.detail, entry.plan),
+      ],
+    );
+    if (pasted != null && mounted) {
+      await _previewSharedPlan(pasted);
+    }
+  }
+
+  /// Shows the plan of a `/plan?p=<code>` link, once the page is loaded, and
+  /// takes the code out of the address when that is over.
+  void _openSharedPlan() {
+    final code = GoRouterState.of(context)
+        .uri
+        .queryParameters[planShareParameter]
+        ?.trim();
+    if (code == null) {
+      _handledCode = null;
+      return;
+    }
+    if (_isLoading || _errorMessage.isNotEmpty || code == _handledCode) {
+      return;
+    }
+    _handledCode = code;
+    Future.microtask(() async {
+      if (!mounted) {
+        return;
+      }
+      try {
+        await _previewSharedPlan(decodePlanShareCode(code));
+      } on ShareCodeException catch (error) {
+        _showToast(planShareErrorText(ref.read(i18nProvider), error.error));
+      }
+      if (mounted &&
+          GoRouterState.of(context)
+                  .uri
+                  .queryParameters[planShareParameter]
+                  ?.trim() ==
+              code) {
+        context.replace('/plan');
+      }
+    });
+  }
+
+  Future<void> _previewSharedPlan(List<PlanShareEntry> entries) async {
+    final i18n = ref.read(i18nProvider);
+    final costService = ref.read(planCostServiceProvider);
+    final operatorService = ref.read(operatorServiceProvider);
+    final region = _region;
+    final known = {for (final operator in _operators) operator.id};
+    try {
+      final details = await Future.wait([
+        for (final entry in entries)
+          if (known.contains(entry.operatorId))
+            operatorService.getOperatorDetail(region, entry.operatorId),
+      ]);
+      if (!mounted) {
+        return;
+      }
+      final import = PlanImport.of(
+        costService,
+        entries: entries,
+        details: {
+          for (final detail in details.whereType<OperatorDetail>())
+            detail.id: detail,
+        },
+        plannedIds: _selectedOperatorIds,
+      );
+      final mode = await showPlanImportSheet(
+        context,
+        import: import,
+        hasPlan: _selectedOperatorIds.isNotEmpty,
+      );
+      if (mode == null || !mounted) {
+        return;
+      }
+      await _applyImport(import, mode);
+      if (mounted) {
+        showNexusMessage(
+          context,
+          i18n.t('rd.plan.import.done', {'count': import.rows.length}),
+          type: NexusMessageType.success,
+        );
+      }
+    } catch (error, stackTrace) {
+      if (!mounted) {
+        return;
+      }
+      ref
+          .read(appLoggerProvider)
+          .warning('plan import failed', error, stackTrace);
+      _showToast(i18n.t('rd.plan.import.failed', {'error': '$error'}));
+    }
+  }
+
+  Future<void> _applyImport(PlanImport import, PlanImportMode mode) async {
+    final costService = ref.read(planCostServiceProvider);
+    final account = await _readAccount();
+    await _saver.flush();
+    final stored = await _userDataService.getUserPlan();
+    if (!mounted) {
+      return;
+    }
+    final next = import.apply(
+      costService,
+      stored,
+      mode,
+      startOf: (detail) => _startOf(detail, account),
+    );
+    final imported = {for (final row in import.rows) row.detail.id};
+    try {
+      // One write per operator: the user data service has no bulk save. The
+      // selection comes last, as it is what drops the operators of a
+      // replaced plan: a failure before it leaves all of them.
+      for (final plan in next.operators) {
+        if (imported.contains(plan.operatorId)) {
+          await _userDataService.saveUserPlanOperator(plan);
+        }
+      }
+      await _userDataService.saveUserPlanSelection(next.selectedOperatorIds);
+    } finally {
+      if (mounted) {
+        setState(() => _bulkNotice = null);
+        ref.invalidate(planShortageProvider);
+        await _reloadUserPlan();
+      }
+    }
   }
 
   void _setTab(_PlanTab tab) {
@@ -447,7 +811,6 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         _pendingRemovalIds = const [];
       }
     });
-    _onSummaryInputsChanged();
   }
 
   List<OperatorSummary> get _selectedOperators => [
@@ -459,16 +822,21 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   List<OperatorSummary> get _favoriteOperators => [
         for (final id in _favoriteOperatorIds)
           if (!_selectedOperatorIds.contains(id))
-            if (_operators.where((op) => op.id == id).firstOrNull
-                case final op?)
+            if (_operators.where((op) => op.id == id).firstOrNull case final op?
+                when _isListed(op))
               op,
       ];
 
+  /// Whether the page offers [operator] for the plan.
+  bool _isListed(OperatorSummary operator) =>
+      operator.unreleasedSource == null || ref.read(includeUnreleasedProvider);
+
   List<OperatorSummary> get _pickerOperators => filterPlanPickerOperators(
-        operators: _operators,
+        operators: _operators.where(_isListed).toList(),
         selectedIds: _selectedOperatorIds,
         query: _pickerQuery,
         i18n: ref.read(i18nProvider),
+        names: ref.read(operatorSearchNamesProvider).valueOrNull ?? const {},
       );
 
   void _closePicker() {
@@ -498,7 +866,13 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     ref.listen(regionProvider, (previous, next) => _loadPlanOperators());
-    ref.listen(dataRevisionProvider, (previous, next) => _loadPlanOperators());
+    ref.watch(includeUnreleasedProvider);
+    ref.listen(dataRevisionProvider, (previous, next) {
+      // The user data was imported or restored: an edit that waits belongs
+      // to what was there before.
+      unawaited(_saver.discard());
+      _loadPlanOperators();
+    });
     ref.listen(planSaveRevisionProvider, (previous, next) {
       if (!_isLoading) {
         _reloadUserPlan();
@@ -541,6 +915,13 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           icon: Icons.table_chart_outlined,
           tooltip: i18n.t('rd.plan.reference.title'),
           onPressed: () => showPlanCostReferenceSheet(context),
+        ),
+      if (!_selectionMode && !_isLoading && _errorMessage.isEmpty)
+        RdIconButton(
+          key: const Key('plan-share'),
+          icon: Icons.share_outlined,
+          tooltip: i18n.t('rd.plan.share.title'),
+          onPressed: _openShareSheet,
         ),
       if (!_selectionMode && onOperatorsTab && selectedOperators.isNotEmpty)
         RdIconButton(
@@ -616,8 +997,22 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       body = _buildSummaryTab(i18n, compact);
     }
 
+    final toastMessage = _toastMessage;
     return PlanPageFrame(
       header: header,
+      side: onOperatorsTab &&
+              !_selectionMode &&
+              !_isLoading &&
+              PlanPageFrame.sideFits(context)
+          ? _buildSidePanel(i18n)
+          : null,
+      overlay: toastMessage == null
+          ? null
+          : PlanErrorToast(
+              message: toastMessage,
+              dismissLabel: i18n.t('rd.plan.dismissAlert'),
+              onDismiss: _dismissToast,
+            ),
       children: [
         if (!compact)
           Align(
@@ -656,8 +1051,12 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           null => operator.name,
         };
 
+    final tiles = ref.watch(planTilesProvider);
+    final asBlocks = hasSelected && !_selectionMode && !tiles;
     final Widget content;
-    if (hasSelected) {
+    if (asBlocks) {
+      content = _buildBlocks(i18n, selectedOperators, compact);
+    } else if (hasSelected) {
       content = grid([
         for (final operator in selectedOperators)
           PlanOperatorTile(
@@ -711,19 +1110,43 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RdHeading(
-            hasSelected
-                ? i18n.t('planPage.sections.selected')
-                : i18n.t('planPage.sections.favorites'),
-            description: _selectionMode
-                ? i18n.t('planPage.states.selectionDescription')
-                : hasSelected
-                    ? i18n.t('planPage.states.selectedDescription')
-                    : i18n.t('planPage.states.favoritesDescription'),
-            fontSize: compact ? 16 : 17,
-            descriptionStyle: compact
-                ? RdText.caption
-                : RdText.caption.copyWith(fontSize: 13),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: RdHeading(
+                  hasSelected
+                      ? i18n.t('planPage.sections.selected')
+                      : i18n.t('planPage.sections.favorites'),
+                  description: _selectionMode
+                      ? i18n.t('planPage.states.selectionDescription')
+                      : asBlocks
+                          ? i18n.t('rd.plan.edit.description')
+                          : hasSelected
+                              ? i18n.t('planPage.states.selectedDescription')
+                              : i18n.t('planPage.states.favoritesDescription'),
+                  fontSize: compact ? 16 : 17,
+                  descriptionStyle: compact
+                      ? RdText.caption
+                      : RdText.caption.copyWith(fontSize: 13),
+                ),
+              ),
+              if (hasSelected && !_selectionMode) ...[
+                const SizedBox(width: 8),
+                RdIconButton(
+                  key: const Key('plan-view-toggle'),
+                  icon: tiles
+                      ? Icons.view_agenda_outlined
+                      : Icons.grid_view_outlined,
+                  tooltip: i18n.t(
+                    tiles ? 'rd.plan.view.list' : 'rd.plan.view.tiles',
+                  ),
+                  size: compact ? 44 : 40,
+                  onPressed: () =>
+                      ref.read(planTilesProvider.notifier).state = !tiles,
+                ),
+              ],
+            ],
           ),
           SizedBox(height: compact ? 12 : 14),
           content,
@@ -735,6 +1158,196 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       ),
     );
   }
+
+  /// The planned operators, each opening into its steps.
+  Widget _buildBlocks(
+    NexusI18n i18n,
+    List<OperatorSummary> operators,
+    bool compact,
+  ) {
+    final costService = ref.read(planCostServiceProvider);
+    final account = ref.watch(accountProfileProvider).valueOrNull;
+    final entries = {
+      for (final entry in _summaryTotals()?.entries ?? const <PlanCostEntry>[])
+        entry.detail.id: entry,
+    };
+    if (_summaryErrorMessage.isNotEmpty) {
+      return RdStatePanel(
+        kind: RdStateKind.error,
+        layout: RdStateLayout.left,
+        surface: RdStateSurface.inset,
+        title: i18n.t('planPage.states.errorTitle'),
+        detail: _summaryErrorMessage,
+        action: RdButton(
+          label: i18n.t('planPage.actions.retry'),
+          onPressed: _loadSummaryEntries,
+          variant: RdButtonVariant.tonal,
+          height: compact ? 44 : 40,
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, operator) in operators.indexed) ...[
+          if (index > 0) const SizedBox(height: 8),
+          if (entries[operator.id]
+              case PlanCostEntry(:final detail, :final plan))
+            PlanOperatorBlock(
+              key: ValueKey('plan-block-${operator.id}'),
+              i18n: i18n,
+              costService: costService,
+              detail: detail,
+              plan: plan,
+              itemsById: _itemsById,
+              expanded: _expandedIds.contains(operator.id),
+              progressOpen: _progressIds.contains(operator.id),
+              onToggle: () => _toggle(_expandedIds, operator.id),
+              onToggleProgress: () => _toggle(_progressIds, operator.id),
+              onChanged: _updatePlan,
+              onOpenDetail: () => _openOperatorPlan(operator.id),
+              onUseAccount: switch (account?.operator(operator.id)) {
+                final owned? => () => _updatePlan(
+                      costService.raiseTargetToCurrent(
+                        detail,
+                        applyAccountOperator(plan, owned),
+                      ),
+                    ),
+                null => null,
+              },
+            )
+          else
+            const RdPulse(
+              child: RdSkeleton(height: 60, radius: RdRadii.card),
+            ),
+        ],
+      ],
+    );
+  }
+
+  /// The plan's totals beside the operators; null while there are none.
+  Widget? _buildSidePanel(NexusI18n i18n) {
+    final totals = _summaryTotals();
+    if (totals == null || _summaryErrorMessage.isNotEmpty) {
+      return null;
+    }
+    final issues = planIssueMessages(i18n, totals.breakdown.issues);
+    return RdCard.tile(
+      key: const Key('plan-totals-panel'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RdHeading(
+            i18n.t('rd.plan.totals.title'),
+            description: i18n.t('rd.plan.totals.operators', {
+              'count': formatPlanNumber(totals.breakdown.operatorCount),
+            }),
+            fontSize: 17,
+            descriptionStyle: RdText.caption,
+          ),
+          if (totals.showExp || totals.showLmd) ...[
+            const SizedBox(height: 12),
+            _buildResources(i18n, totals, inset: true),
+          ],
+          if (issues.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            PlanValidationBox(messages: issues),
+          ],
+          const SizedBox(height: 16),
+          _buildFarming(totals),
+          const SizedBox(height: 18),
+          RdHeading(i18n.t('planPage.summary.materialsTitle')),
+          const SizedBox(height: 8),
+          _buildMaterials(i18n, totals, columns: 3),
+        ],
+      ),
+    );
+  }
+
+  /// EXP and LMD of the plan with what the inventory lacks.
+  Widget _buildResources(
+    NexusI18n i18n,
+    PlanTotals<PlanAggregateBreakdown> totals, {
+    required bool inset,
+  }) {
+    final compact = context.rdLayout == RdLayout.compact;
+    final farming = totals.farming;
+    final lmdItemId = totals.lmdId;
+    final lmdShortage = totals.lmdShortage;
+    final expShortage = totals.expRecords.shortage;
+    final expLabel = i18n.t('rd.plan.exp');
+    final lmdLabel = i18n.t('rd.plan.lmd');
+    return RdAutoGrid(
+      columns: 2,
+      gap: compact || inset ? 10 : 12,
+      children: [
+        if (totals.showExp)
+          PlanResourceCard(
+            inset: inset,
+            label: expLabel,
+            itemId: expItemId,
+            iconId: _itemsById[expItemId]?.iconId,
+            itemName: _itemsById[expItemId]?.name ?? expLabel,
+            value: formatPlanNumber(farming.exp),
+            tint: PlanColors.expTint,
+            linkLabel: i18n.t('rd.plan.itemDetail', {
+              'name': _itemsById[expItemId]?.name ?? expLabel,
+            }),
+            shortageLabel: expShortage > 0
+                ? i18n.t('planPage.summary.shortageOnly', {
+                    'shortage': formatPlanNumber(expShortage),
+                  })
+                : null,
+            onOpenItem: () => context.push('/items/$expItemId'),
+          ),
+        if (totals.showLmd)
+          PlanResourceCard(
+            inset: inset,
+            label: lmdLabel,
+            itemId: lmdItemId,
+            iconId: farming.lmdItem?.iconId,
+            itemName: farming.lmdItem?.name ?? lmdLabel,
+            value: formatPlanNumber(farming.lmd),
+            tint: PlanColors.lmdTint,
+            linkLabel: i18n.t('rd.plan.itemDetail', {
+              'name': farming.lmdItem?.name ?? lmdLabel,
+            }),
+            shortageLabel: lmdShortage > 0
+                ? i18n.t('planPage.summary.shortageOnly', {
+                    'shortage': formatPlanNumber(lmdShortage),
+                  })
+                : null,
+            onOpenItem: () => context.push('/items/$lmdItemId'),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildFarming(PlanTotals<PlanAggregateBreakdown> totals) =>
+      PlanFarmSection(
+        breakdown: totals.breakdown,
+        farming: totals.farming,
+        itemsById: _itemsById,
+        formulas: _buildingFormulas,
+      );
+
+  Widget _buildMaterials(
+    NexusI18n i18n,
+    PlanTotals<PlanAggregateBreakdown> totals, {
+    int? columns,
+  }) =>
+      PlanMaterialsGrid(
+        materials: totals.breakdown.materials,
+        emptyLabel: i18n.t('planPage.detail.noMaterials'),
+        itemsById: _itemsById,
+        formulas: _buildingFormulas,
+        columns: columns,
+        expanded: _summaryExpandRecipes,
+        showShortage: true,
+        onToggleExpand: () =>
+            setState(() => _summaryExpandRecipes = !_summaryExpandRecipes),
+      );
 
   /// "Everyone to Elite 2 Lv.60" and "max everything"; each asks first.
   Widget _buildBulkActions(NexusI18n i18n, bool compact) {
@@ -847,15 +1460,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
 
     final entries = totals.entries;
     final breakdown = totals.breakdown;
-    final farming = totals.farming;
     final showExp = totals.showExp;
-    final showLmd = totals.showLmd;
-    final showOverview = showExp || showLmd;
-    final lmdItemId = totals.lmdId;
-    final lmdShortage = totals.lmdShortage;
-    final expShortage = totals.expRecords.shortage;
+    final showOverview = showExp || totals.showLmd;
     final expLabel = i18n.t('rd.plan.exp');
-    final lmdLabel = i18n.t('rd.plan.lmd');
     final gap = compact ? 10.0 : 14.0;
 
     final countCard = _CountCard(
@@ -864,69 +1471,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       compact: compact,
     );
 
-    final resources = RdAutoGrid(
-      columns: 2,
-      gap: compact ? 10 : 12,
-      children: [
-        if (showExp)
-          PlanResourceCard(
-            label: expLabel,
-            itemId: expItemId,
-            iconId: _itemsById[expItemId]?.iconId,
-            itemName: _itemsById[expItemId]?.name ?? expLabel,
-            value: formatPlanNumber(farming.exp),
-            tint: PlanColors.expTint,
-            linkLabel: i18n.t('rd.plan.itemDetail', {
-              'name': _itemsById[expItemId]?.name ?? expLabel,
-            }),
-            shortageLabel: expShortage > 0
-                ? i18n.t('planPage.summary.shortageOnly', {
-                    'shortage': formatPlanNumber(expShortage),
-                  })
-                : null,
-            onOpenItem: () => context.push('/items/$expItemId'),
-          ),
-        if (showLmd)
-          PlanResourceCard(
-            label: lmdLabel,
-            itemId: lmdItemId,
-            iconId: farming.lmdItem?.iconId,
-            itemName: farming.lmdItem?.name ?? lmdLabel,
-            value: formatPlanNumber(farming.lmd),
-            tint: PlanColors.lmdTint,
-            linkLabel: i18n.t('rd.plan.itemDetail', {
-              'name': farming.lmdItem?.name ?? lmdLabel,
-            }),
-            shortageLabel: lmdShortage > 0
-                ? i18n.t('planPage.summary.shortageOnly', {
-                    'shortage': formatPlanNumber(lmdShortage),
-                  })
-                : null,
-            onOpenItem: () => context.push('/items/$lmdItemId'),
-          ),
-      ],
-    );
+    final resources = _buildResources(i18n, totals, inset: false);
 
     final farmingCard = RdCard.tile(
       padding: EdgeInsets.all(compact ? 14 : 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          RdHeading(
-            i18n.t('planPage.summary.farmingTitle'),
-            description: i18n.t('rd.plan.farming.description'),
-            descriptionStyle: RdText.caption,
-          ),
-          const SizedBox(height: 10),
-          PlanFarmingRows(
-            boxed: true,
-            farming: farming,
-            i18n: i18n,
-            expLabel: expLabel,
-            lmdLabel: lmdLabel,
-          ),
-        ],
-      ),
+      child: _buildFarming(totals),
     );
 
     final Widget? records = showExp && totals.expRecords.records.isNotEmpty
@@ -953,16 +1502,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       descriptionStyle:
           compact ? RdText.caption : RdText.caption.copyWith(fontSize: 13),
     );
-    final materialsGrid = PlanMaterialsGrid(
-      materials: breakdown.materials,
-      emptyLabel: i18n.t('planPage.detail.noMaterials'),
-      itemsById: _itemsById,
-      formulas: _buildingFormulas,
-      expanded: _summaryExpandRecipes,
-      showShortage: true,
-      onToggleExpand: () =>
-          setState(() => _summaryExpandRecipes = !_summaryExpandRecipes),
-    );
+    final materialsGrid = _buildMaterials(i18n, totals);
 
     final routes = Semantics(
       label: i18n.t('rd.plan.routesLabel'),
@@ -1010,7 +1550,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           countCard,
           if (showOverview) resources,
           records,
-          if (showOverview) farmingCard,
+          if (showOverview || breakdown.materials.isNotEmpty) farmingCard,
           validation,
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1031,7 +1571,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         countCard,
         if (showOverview) resources,
         records,
-        if (showOverview) farmingCard,
+        if (showOverview || breakdown.materials.isNotEmpty) farmingCard,
         validation,
         routes,
       ]),

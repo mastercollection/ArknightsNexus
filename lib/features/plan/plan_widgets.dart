@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../domain/item.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/plan_cost_service.dart';
 import '../../ui/nexus_media.dart';
@@ -100,16 +101,26 @@ bool _isCompact(BuildContext context) => context.rdLayout == RdLayout.compact;
 /// Page body of a plan screen: the header stays pinned above the scrolling
 /// content on phones and scrolls with it on wider layouts, as the canvas
 /// draws it. [overlay] (the autosave error toast) floats above everything.
+///
+/// [side] stands beside the content and scrolls on its own, so it stays in
+/// view; a caller gives it on wide windows only ([sideFits]).
 class PlanPageFrame extends StatelessWidget {
   const PlanPageFrame({
     required this.header,
     required this.children,
+    this.side,
     this.overlay,
     super.key,
   });
 
+  static const sideWidth = 380.0;
+
+  static bool sideFits(BuildContext context) =>
+      context.rdLayout == RdLayout.expanded;
+
   final Widget header;
   final List<Widget> children;
+  final Widget? side;
   final Widget? overlay;
 
   @override
@@ -142,13 +153,30 @@ class PlanPageFrame extends StatelessWidget {
         ],
       );
     } else {
-      body = SingleChildScrollView(
-        padding: padding,
+      final side = this.side;
+      final main = SingleChildScrollView(
+        padding:
+            side == null ? padding : padding.copyWith(right: padding.right / 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [header, SizedBox(height: gap), ...content],
         ),
       );
+      body = side == null
+          ? main
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: main),
+                SizedBox(
+                  width: sideWidth,
+                  child: SingleChildScrollView(
+                    padding: padding.copyWith(left: padding.left / 2),
+                    child: side,
+                  ),
+                ),
+              ],
+            );
     }
 
     // A plain Scaffold only provides a ScaffoldMessenger target and text
@@ -452,6 +480,36 @@ class PlanItemIconLink extends StatelessWidget {
   }
 }
 
+/// The icon of [item] in its tier's outline, without a tap of its own.
+class PlanItemThumb extends StatelessWidget {
+  const PlanItemThumb({required this.item, required this.size, super.key});
+
+  final ItemEntry item;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: RdColors.portrait,
+        borderRadius: BorderRadius.circular(size * 0.27),
+        border: Border.all(
+          color: PlanColors.tierTint(planTierOf(item.rarity)),
+        ),
+      ),
+      child: ItemIcon(
+        itemId: item.itemId,
+        iconId: item.iconId,
+        name: item.name,
+        size: size,
+      ),
+    );
+  }
+}
+
 /// EXP / LMD total with its item icon and the LMD shortage line.
 class PlanResourceCard extends StatelessWidget {
   const PlanResourceCard({
@@ -568,43 +626,48 @@ class PlanFarmingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = _isCompact(context);
     final fontSize = boxed && !compact ? 14.0 : 13.0;
-    final row = Row(
-      children: [
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              text: code == null ? label : '$label ',
-              children: [
-                if (code != null)
-                  TextSpan(
-                    text: code,
-                    style: RdText.mono(
-                      fontSize: fontSize,
-                      color: RdColors.secondary,
+    // The chip keeps room for the label in a narrow panel or at a large
+    // text scale.
+    final row = LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                text: code == null ? label : '$label ',
+                children: [
+                  if (code != null)
+                    TextSpan(
+                      text: code,
+                      style: RdText.mono(
+                        fontSize: fontSize,
+                        color: RdColors.secondary,
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            style: TextStyle(fontSize: fontSize, color: RdColors.secondary),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: gold ? RdColors.warningFill : RdColors.accentSoft,
-            borderRadius: BorderRadius.circular(RdRadii.chip),
-          ),
-          child: Text(
-            chip,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: gold ? FontWeight.w700 : FontWeight.w400,
-              color: gold ? RdColors.warningText : RdColors.accentText,
+                ],
+              ),
+              style: TextStyle(fontSize: fontSize, color: RdColors.secondary),
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Container(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.65),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: gold ? RdColors.warningFill : RdColors.accentSoft,
+              borderRadius: BorderRadius.circular(RdRadii.chip),
+            ),
+            child: Text(
+              chip,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: gold ? FontWeight.w700 : FontWeight.w400,
+                color: gold ? RdColors.warningText : RdColors.accentText,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
     if (!boxed) {
       return row;
@@ -1450,11 +1513,17 @@ class PlanLevelStepper extends StatelessWidget {
     required this.decreaseLabel,
     required this.increaseLabel,
     required this.fieldLabel,
+    this.min = 1,
     this.inputKey,
     super.key,
   });
 
   final int value;
+
+  /// The lowest level the field reports. A number below it counts as [min],
+  /// but its text stays while it is typed: it may be the start of a higher
+  /// one.
+  final int min;
   final int max;
   final ValueChanged<int> onChanged;
   final String decreaseLabel;
@@ -1465,7 +1534,7 @@ class PlanLevelStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = _isCompact(context);
-    final upper = math.max(1, max);
+    final upper = math.max(min, max);
     return Row(
       children: [
         RdStepButton(
@@ -1473,14 +1542,15 @@ class PlanLevelStepper extends StatelessWidget {
           tooltip: decreaseLabel,
           width: compact ? 44 : 40,
           height: 44,
-          onPressed: value > 1 ? () => onChanged(math.max(1, value - 1)) : null,
+          onPressed:
+              value > min ? () => onChanged(math.max(min, value - 1)) : null,
         ),
         const SizedBox(width: 6),
         Expanded(
           child: RdNumberInput(
             key: inputKey,
             value: value,
-            min: 1,
+            min: min,
             max: upper,
             semanticLabel: fieldLabel,
             onChanged: onChanged,

@@ -5,11 +5,16 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/building_formula.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/penguin_matrix.dart';
+import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/farm/farm_providers.dart';
 import 'package:arknight_nexus/features/plan/operator_plan_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
+import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/item_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
@@ -19,10 +24,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_penguin_stats_service.dart';
+import '../farm/farm_test_support.dart' show farmFixtureNow;
 
 /// Pumps the full app with in-memory plan data and opens the Plan page from
 /// the home menu. [size] picks the layout (phone 390x844, PC 1440x900...);
-/// [inShell] wraps the plan routes in the app's [NexusShell].
+/// [inShell] wraps the plan routes in the app's [NexusShell]. [location]
+/// opens that address instead, as a link does.
+///
+/// Without a [snapshot] the region has no farming data. With one, [matrix]
+/// is what the drop statistics answer; without it they fail to load.
 Future<void> pumpPlanPage(
   WidgetTester tester, {
   required PlanFakeOperatorService operatorService,
@@ -30,6 +41,10 @@ Future<void> pumpPlanPage(
   required PlanMemoryUserDataRepository userDataRepository,
   Size size = const Size(1000, 2400),
   bool inShell = false,
+  String? location,
+  RegionSnapshot? snapshot,
+  PenguinMatrix? matrix,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -47,21 +62,30 @@ Future<void> pumpPlanPage(
           UserDataService(userDataRepository),
         ),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
+        regionSnapshotProvider.overrideWith((ref) async => snapshot),
+        farmClockProvider.overrideWithValue(() => farmFixtureNow),
+        farmingServiceProvider.overrideWithValue(
+          FakeFarmingService({if (matrix != null) matrix.server: matrix}),
+        ),
+        ...overrides,
       ],
       child: MaterialApp.router(
         theme: NexusTheme.dark(),
-        routerConfig: _planTestRouter(inShell: inShell),
+        routerConfig: _planTestRouter(inShell: inShell, location: location),
       ),
     ),
   );
   await tester.pumpAndSettle();
+  if (location != null) {
+    return;
+  }
   await tester.tap(find.text('Open plan'));
   await tester.pumpAndSettle();
 }
 
 /// Router limited to the plan feature so these tests do not depend on other
-/// screens. `/items/:itemId` is a stub target for material links.
-GoRouter _planTestRouter({required bool inShell}) {
+/// screens. `/items/:itemId` and `/stages/:stageId` are stub targets.
+GoRouter _planTestRouter({required bool inShell, String? location}) {
   final planRoutes = <RouteBase>[
     GoRoute(
       path: '/plan',
@@ -78,8 +102,14 @@ GoRouter _planTestRouter({required bool inShell}) {
       builder: (context, state) =>
           Scaffold(body: Text('item:${state.pathParameters['itemId']}')),
     ),
+    GoRoute(
+      path: '/stages/:stageId',
+      builder: (context, state) =>
+          Scaffold(body: Text('stage:${state.pathParameters['stageId']}')),
+    ),
   ];
   return GoRouter(
+    initialLocation: location,
     routes: [
       GoRoute(
         path: '/',
@@ -104,6 +134,25 @@ GoRouter _planTestRouter({required bool inShell}) {
   );
 }
 
+/// Opens the plan page's block of [operatorId] and follows its link to the
+/// operator plan page.
+Future<void> openPlanDetail(WidgetTester tester, String operatorId) async {
+  final link = find.byKey(ValueKey('plan-open-detail-$operatorId'));
+  if (link.evaluate().isEmpty) {
+    await tapPlanKey(tester, 'plan-operator-$operatorId');
+  }
+  await tapPlanKey(tester, 'plan-open-detail-$operatorId');
+}
+
+/// Scrolls to the widget with the string key [key] and taps it.
+Future<void> tapPlanKey(WidgetTester tester, String key) async {
+  final finder = find.byKey(ValueKey(key));
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 /// Finds text inside plain [Text] widgets and [Text.rich] spans.
 Finder findPlanText(String text) => find.text(text, findRichText: true);
 
@@ -115,6 +164,9 @@ class PlanFakeOperatorService implements OperatorService {
   /// Makes [listOperators] throw (page load error).
   bool failList = false;
 
+  /// Makes [getOperatorDetail] throw.
+  bool failDetail = false;
+
   @override
   Future<List<OperatorSummary>> listOperators(OperatorQuery query) async {
     if (failList) {
@@ -125,6 +177,7 @@ class PlanFakeOperatorService implements OperatorService {
           (operator) => OperatorSummary(
             id: operator.id,
             name: operator.name,
+            codename: operator.codename,
             rarity: operator.rarity,
             profession: operator.profession,
             branch: operator.branch,
@@ -140,6 +193,9 @@ class PlanFakeOperatorService implements OperatorService {
     RegionCode region,
     String operatorId,
   ) async {
+    if (failDetail) {
+      throw StateError('detail failed');
+    }
     for (final operator in operators) {
       if (operator.id == operatorId) {
         return operator;
