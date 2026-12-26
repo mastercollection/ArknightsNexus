@@ -16,7 +16,9 @@ import '../../services/user_data_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
 import 'plan_auto_persist.dart';
+import 'plan_cost_reference_sheet.dart';
 import 'plan_materials_grid.dart';
+import 'plan_shortage.dart';
 import 'plan_widgets.dart';
 import 'plan_totals.dart';
 
@@ -24,11 +26,12 @@ const _autosaveDelay = Duration(milliseconds: 400);
 const _toastDuration = Duration(seconds: 3);
 
 /// Operator plan page (`src/pages/plan/[operatorId].vue`) in the redesign
-/// layout: current/target elite, level, skill levels 1-10 (8-10 = mastery
-/// M1-M3) and module stages on the left, the live cost breakdown on the
-/// right (stacked on narrow screens). Edits autosave after a 400ms debounce;
-/// the header pill shows the save state and a failed save also raises a
-/// toast with the error message.
+/// layout: current/target elite, level, the skill level all skills share
+/// (1-7), a mastery per skill (M1-M3) and module stages on the left, the
+/// live cost breakdown on the right (stacked on narrow screens). "Max
+/// target" sets every target to the operator's maximum. Edits autosave
+/// after a 400ms debounce; the header pill shows the save state and a
+/// failed save also raises a toast with the error message.
 class OperatorPlanScreen extends ConsumerStatefulWidget {
   const OperatorPlanScreen({
     required this.operatorId,
@@ -68,7 +71,9 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
       if (plan == null) {
         return null;
       }
-      return _userDataService.saveUserPlanOperator(plan);
+      final saved = await _userDataService.saveUserPlanOperator(plan);
+      _announceSave();
+      return saved;
     },
     applyPersisted: (saved) {
       if (saved != null && mounted) {
@@ -89,11 +94,24 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
 
   /// Captured up front so a flush during [dispose] does not touch `ref`.
   late final UserDataService _userDataService;
+  late final ProviderContainer _container;
+
+  /// Tells the pages under this one (the plan page, anything showing the
+  /// plan's shortage) that the saved plan changed. Also runs for the flush
+  /// on dispose, when `ref` is gone.
+  void _announceSave() {
+    try {
+      _container.read(planSaveRevisionProvider.notifier).state++;
+    } on StateError {
+      // The app's container is gone too: nobody is left to tell.
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _userDataService = ref.read(userDataServiceProvider);
+    _container = ProviderScope.containerOf(context, listen: false);
     Future.microtask(_loadDetailPage);
   }
 
@@ -358,7 +376,8 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     final hasModules = _visibleModules(operator).isNotEmpty;
     final mainCards = [
       _buildStateCard(i18n, operator, plan, compact),
-      _buildSkillsCard(i18n, operator, plan, compact),
+      if (operator.skills.isNotEmpty)
+        _buildSkillsCard(i18n, operator, plan, compact),
       if (hasModules) _buildModulesCard(i18n, operator, plan, compact),
     ];
     final asideCards = _buildAside(i18n, operator, plan, compact);
@@ -417,12 +436,14 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
       return state.copyWith(elite: elite, level: math.min(state.level, cap));
     }
 
+    final elitePhases = operator.eliteCaps.length.clamp(1, 3);
     Widget elitePicker({required bool target}) {
       final side = target ? 'target' : 'current';
       return RdSegmented<int>(
         key: Key('plan-$side-elite'),
         segments: [
-          for (final elite in const [0, 1, 2])
+          // Only the phases the operator has: a 3-star stops at Elite 1.
+          for (var elite = 0; elite < elitePhases; elite++)
             RdSegment(
               elite,
               '',
@@ -521,6 +542,33 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
       );
     }
 
+    final stateHeading = RdHeading(
+      i18n.t('planPage.detail.stateTitle'),
+      description: i18n.t('planPage.detail.stateDescription'),
+      descriptionStyle: RdText.caption,
+    );
+    final maxButton = Tooltip(
+      message: i18n.t('rd.plan.maxTargetHint'),
+      child: RdButton(
+        key: const Key('plan-target-max'),
+        label: i18n.t('rd.plan.maxTarget'),
+        icon: Icons.keyboard_double_arrow_up,
+        variant: RdButtonVariant.tonal,
+        height: compact ? 44 : 40,
+        expand: compact,
+        onPressed: () => _updatePlan(
+          (plan) => costService.maximizePlanTarget(operator, plan),
+        ),
+      ),
+    );
+    final referenceButton = RdIconButton(
+      key: const Key('plan-cost-reference'),
+      icon: Icons.table_chart_outlined,
+      tooltip: i18n.t('rd.plan.reference.title'),
+      size: compact ? 44 : 40,
+      onPressed: () => showPlanCostReferenceSheet(context),
+    );
+
     return RdCard.tile(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -571,11 +619,27 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                RdHeading(
-                  i18n.t('planPage.detail.stateTitle'),
-                  description: i18n.t('planPage.detail.stateDescription'),
-                  descriptionStyle: RdText.caption,
-                ),
+                if (compact) ...[
+                  stateHeading,
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(child: maxButton),
+                      const SizedBox(width: 8),
+                      referenceButton,
+                    ],
+                  ),
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: stateHeading),
+                      const SizedBox(width: 12),
+                      referenceButton,
+                      const SizedBox(width: 8),
+                      maxButton,
+                    ],
+                  ),
                 SizedBox(height: compact ? 10 : 12),
                 comparison,
               ],
@@ -592,30 +656,136 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     UserPlanOperator plan,
     bool compact,
   ) {
-    final currentLabel = i18n.t('planPage.detail.currentSkill');
-    final targetLabel = i18n.t('planPage.detail.targetSkill');
+    final costService = ref.read(planCostServiceProvider);
+    final currentSkills = costService.readSkillState(operator, plan.current);
+    final targetSkills = costService.readSkillState(operator, plan.target);
+    final maxLevel = costService.getMaxSkillLevel(operator);
+    final levelTitle = i18n.t('rd.plan.skills.level');
+    final noneLabel = i18n.t('rd.plan.masteryNone');
     String masteryLabel(int rank) =>
         i18n.t('rd.plan.masteryRank', {'rank': rank});
 
-    Widget picker(int index, {required bool target}) {
-      final side = target ? 'target' : 'current';
-      final skill = operator.skills[index];
-      final state = target ? plan.target : plan.current;
-      return PlanSkillLevelPicker(
-        key: Key('plan-$side-skill-$index'),
-        chipKeyPrefix: 'plan-$side-skill-$index',
-        selected: state.skillLevels.elementAtOrNull(index),
-        semanticLabel: '${skill.name} ${target ? targetLabel : currentLabel}',
-        masteryLabel: masteryLabel,
-        onChanged: (level) => _updatePlan((plan) {
-          final source = target ? plan.target : plan.current;
-          final next = source.withSkillLevel(index, level);
-          return target
-              ? plan.copyWith(target: next)
-              : plan.copyWith(current: next);
-        }),
+    void update(
+      bool target,
+      UserPlanOperatorState Function(UserPlanOperatorState state) change,
+    ) {
+      _updatePlan(
+        (plan) => target
+            ? plan.copyWith(target: change(plan.target))
+            : plan.copyWith(current: change(plan.current)),
       );
     }
+
+    Widget levelPicker({required bool target}) {
+      final side = target ? 'target' : 'current';
+      final skills = target ? targetSkills : currentSkills;
+      return PlanSkillLevelPicker(
+        key: Key('plan-$side-skill-level'),
+        chipKeyPrefix: 'plan-$side-skill-level',
+        selected: skills.level,
+        maxLevel: maxLevel,
+        locked: skills.hasMastery,
+        semanticLabel: i18n.t(
+          target ? 'rd.plan.skills.targetLevel' : 'rd.plan.skills.currentLevel',
+        ),
+        onChanged: (level) => update(
+          target,
+          (state) => costService.withSkillLevel(operator, state, level),
+        ),
+      );
+    }
+
+    Widget masteryPicker(int index, {required bool target}) {
+      final side = target ? 'target' : 'current';
+      final skills = target ? targetSkills : currentSkills;
+      final label = i18n.t(
+        target
+            ? 'rd.plan.skills.targetMastery'
+            : 'rd.plan.skills.currentMastery',
+      );
+      return PlanMasteryPicker(
+        key: Key('plan-$side-mastery-$index'),
+        chipKeyPrefix: 'plan-$side-mastery-$index',
+        selected: skills.masteries[index],
+        maxRank: costService.getMaxMastery(operator, index),
+        semanticLabel: '${operator.skills[index].name} $label',
+        masteryLabel: masteryLabel,
+        noneLabel: noneLabel,
+        onChanged: (rank) => update(
+          target,
+          (state) => costService.withSkillMastery(operator, state, index, rank),
+        ),
+      );
+    }
+
+    /// Current above target on phones, label beside the control on PC.
+    List<Widget> pair({
+      required String currentLabel,
+      required String targetLabel,
+      required Widget current,
+      required Widget target,
+    }) {
+      if (compact) {
+        return [
+          _SmallLabel(currentLabel),
+          const SizedBox(height: 6),
+          current,
+          const SizedBox(height: 8),
+          _SmallLabel(targetLabel),
+          const SizedBox(height: 6),
+          target,
+        ];
+      }
+      return [
+        _LabeledRow(label: currentLabel, width: 88, child: current),
+        const SizedBox(height: 8),
+        _LabeledRow(label: targetLabel, width: 88, child: target),
+      ];
+    }
+
+    Widget blockTitle(String title, {String? eyebrow, required Widget route}) {
+      return Row(
+        children: [
+          if (eyebrow != null && !compact) ...[
+            Text(
+              eyebrow,
+              style: const TextStyle(
+                fontSize: 11,
+                letterSpacing: 0.88,
+                color: RdColors.muted,
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: compact ? 14 : 15,
+                fontWeight: FontWeight.w700,
+                color: RdColors.text,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          route,
+        ],
+      );
+    }
+
+    final masterable = [
+      for (var index = 0; index < operator.skills.length; index++)
+        if (costService.getMaxMastery(operator, index) > 0) index,
+    ];
+    final routeFontSize = compact ? 11.0 : 12.0;
+    final inset = EdgeInsets.all(compact ? 12 : 14);
+    final hint = currentSkills.hasMastery || targetSkills.hasMastery
+        ? i18n.t('rd.plan.skills.lockedHint')
+        : masterable.isEmpty
+            ? i18n.t('rd.plan.skills.noMastery')
+            : null;
 
     return RdCard.tile(
       child: Column(
@@ -623,75 +793,84 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
         children: [
           RdHeading(
             i18n.t('planPage.detail.skillsTitle'),
-            description: '${i18n.t('planPage.detail.skillsDescription')} '
-                '${i18n.t('planPage.detail.skillLevelHint')}',
+            description: i18n.t('rd.plan.skills.description'),
             descriptionStyle: RdText.caption,
           ),
-          for (var index = 0; index < operator.skills.length; index++) ...[
+          SizedBox(height: compact ? 10 : 12),
+          RdInset(
+            padding: inset,
+            radius: RdRadii.card,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                blockTitle(
+                  levelTitle,
+                  route: _PlanRoute(
+                    from: PlanSkillLevelBadge(
+                      level: currentSkills.level,
+                      masteryLabel: masteryLabel,
+                      fontSize: routeFontSize,
+                    ),
+                    to: PlanSkillLevelBadge(
+                      level: targetSkills.level,
+                      masteryLabel: masteryLabel,
+                      fontSize: routeFontSize,
+                    ),
+                    fontSize: routeFontSize,
+                  ),
+                ),
+                SizedBox(height: compact ? 8 : 10),
+                ...pair(
+                  currentLabel: i18n.t('rd.plan.skills.currentLevel'),
+                  targetLabel: i18n.t('rd.plan.skills.targetLevel'),
+                  current: levelPicker(target: false),
+                  target: levelPicker(target: true),
+                ),
+                if (hint != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    hint,
+                    key: const Key('plan-skill-hint'),
+                    style: const TextStyle(fontSize: 11, color: RdColors.muted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          for (final index in masterable) ...[
             SizedBox(height: compact ? 10 : 12),
             RdInset(
-              padding: EdgeInsets.all(compact ? 12 : 14),
+              padding: inset,
               radius: RdRadii.card,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      if (!compact) ...[
-                        Text(
-                          i18n.t('rd.plan.skillIndex', {'index': index + 1}),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 0.88,
-                            color: RdColors.muted,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                      Expanded(
-                        child: Text(
-                          operator.skills[index].name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: compact ? 14 : 15,
-                            fontWeight: FontWeight.w700,
-                            color: RdColors.text,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      _SkillRoute(
-                        from: plan.current.skillLevels.elementAtOrNull(index) ??
-                            1,
-                        to: plan.target.skillLevels.elementAtOrNull(index) ?? 1,
+                  blockTitle(
+                    operator.skills[index].name,
+                    eyebrow: i18n.t('rd.plan.skillIndex', {'index': index + 1}),
+                    route: _PlanRoute(
+                      from: PlanMasteryBadge(
+                        rank: currentSkills.masteries[index],
                         masteryLabel: masteryLabel,
-                        fontSize: compact ? 11 : 12,
+                        noneLabel: noneLabel,
+                        fontSize: routeFontSize,
                       ),
-                    ],
+                      to: PlanMasteryBadge(
+                        rank: targetSkills.masteries[index],
+                        masteryLabel: masteryLabel,
+                        noneLabel: noneLabel,
+                        fontSize: routeFontSize,
+                      ),
+                      fontSize: routeFontSize,
+                    ),
                   ),
                   SizedBox(height: compact ? 8 : 10),
-                  if (compact) ...[
-                    _SmallLabel(currentLabel),
-                    const SizedBox(height: 6),
-                    picker(index, target: false),
-                    const SizedBox(height: 8),
-                    _SmallLabel(targetLabel),
-                    const SizedBox(height: 6),
-                    picker(index, target: true),
-                  ] else ...[
-                    _LabeledRow(
-                      label: currentLabel,
-                      width: 88,
-                      child: picker(index, target: false),
-                    ),
-                    const SizedBox(height: 8),
-                    _LabeledRow(
-                      label: targetLabel,
-                      width: 88,
-                      child: picker(index, target: true),
-                    ),
-                  ],
+                  ...pair(
+                    currentLabel: i18n.t('rd.plan.skills.currentMastery'),
+                    targetLabel: i18n.t('rd.plan.skills.targetMastery'),
+                    current: masteryPicker(index, target: false),
+                    target: masteryPicker(index, target: true),
+                  ),
                 ],
               ),
             ),
@@ -873,8 +1052,10 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     final showOverview = showExp || showLmd;
     final lmdItemId = totals.lmdId;
     final lmdShortage = totals.lmdShortage;
+    final expShortage = totals.expRecords.shortage;
     final expLabel = i18n.t('planPage.summary.expLabel');
     final lmdLabel = i18n.t('planPage.summary.lmdLabel');
+    final issues = planIssueMessages(i18n, breakdown.issues);
 
     final result = RdCard.tile(
       child: Column(
@@ -903,6 +1084,11 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                     linkLabel: i18n.t('rd.plan.itemDetail', {
                       'name': _itemsById[expItemId]?.name ?? expLabel,
                     }),
+                    shortageLabel: expShortage > 0
+                        ? i18n.t('planPage.summary.shortageOnly', {
+                            'shortage': formatPlanNumber(expShortage),
+                          })
+                        : null,
                     onOpenItem: () => context.push('/items/$expItemId'),
                   ),
                 if (showLmd)
@@ -926,6 +1112,15 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                   ),
               ],
             ),
+            if (showExp && totals.expRecords.records.isNotEmpty) ...[
+              SizedBox(height: compact ? 10 : 12),
+              PlanExpRecordsBlock(
+                inset: true,
+                records: totals.expRecords,
+                i18n: i18n,
+                onOpenItem: (itemId) => context.push('/items/$itemId'),
+              ),
+            ],
             SizedBox(height: compact ? 10 : 12),
             RdInset(
               child: Column(
@@ -941,47 +1136,26 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    i18n.t('planPage.summary.farmingDescription'),
+                    i18n.t('rd.plan.farming.description'),
                     style: TextStyle(
                       fontSize: compact ? 11 : 12,
                       color: RdColors.secondary2,
                     ),
                   ),
-                  if (showExp) ...[
-                    const SizedBox(height: 8),
-                    PlanFarmingRow(
-                      label: expLabel,
-                      code: farming.expStage.code,
-                      chip: i18n.t('planPage.summary.runs', {
-                        'count': farming.expStage.runs,
-                      }),
-                    ),
-                  ],
-                  if (showLmd) ...[
-                    const SizedBox(height: 8),
-                    PlanFarmingRow(
-                      label: lmdLabel,
-                      code: farming.lmdStage.code,
-                      chip: i18n.t('planPage.summary.runs', {
-                        'count': farming.lmdStage.runs,
-                      }),
-                    ),
-                  ],
                   const SizedBox(height: 8),
-                  PlanFarmingRow(
-                    gold: true,
-                    label: '$expLabel + $lmdLabel',
-                    chip: i18n.t('planPage.summary.totalSanity', {
-                      'count': formatPlanNumber(farming.totalSanity),
-                    }),
+                  PlanFarmingRows(
+                    farming: farming,
+                    i18n: i18n,
+                    expLabel: expLabel,
+                    lmdLabel: lmdLabel,
                   ),
                 ],
               ),
             ),
           ],
-          if (breakdown.errors.isNotEmpty) ...[
+          if (issues.isNotEmpty) ...[
             SizedBox(height: compact ? 10 : 12),
-            PlanValidationBox(messages: breakdown.errors),
+            PlanValidationBox(messages: issues),
           ],
         ],
       ),
@@ -1019,18 +1193,16 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
   }
 }
 
-/// `Lv.1 → Rank 3` with the mastery images in place of the Rank labels.
-class _SkillRoute extends StatelessWidget {
-  const _SkillRoute({
+/// `from → to` of a skill level or a mastery.
+class _PlanRoute extends StatelessWidget {
+  const _PlanRoute({
     required this.from,
     required this.to,
-    required this.masteryLabel,
     required this.fontSize,
   });
 
-  final int from;
-  final int to;
-  final String Function(int rank) masteryLabel;
+  final Widget from;
+  final Widget to;
   final double fontSize;
 
   @override
@@ -1038,11 +1210,7 @@ class _SkillRoute extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        PlanSkillLevelBadge(
-          level: from,
-          masteryLabel: masteryLabel,
-          fontSize: fontSize,
-        ),
+        from,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
@@ -1050,11 +1218,7 @@ class _SkillRoute extends StatelessWidget {
             style: TextStyle(fontSize: fontSize, color: RdColors.secondary),
           ),
         ),
-        PlanSkillLevelBadge(
-          level: to,
-          masteryLabel: masteryLabel,
-          fontSize: fontSize,
-        ),
+        to,
       ],
     );
   }

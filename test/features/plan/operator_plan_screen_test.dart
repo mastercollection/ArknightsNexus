@@ -1,11 +1,14 @@
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/plan/plan_cost_reference_sheet.dart';
 import 'package:arknight_nexus/features/plan/plan_materials_grid.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'plan_fixture.dart';
 import 'plan_test_support.dart';
 
 const _phone = Size(390, 844);
@@ -121,14 +124,70 @@ void main() {
       // Level caps and the idle autosave pill.
       expect(find.text('/ 50'), findsNWidgets(2));
       expect(saveStatusText(tester), '자동 저장');
-      // Mastery chips use the M1-M3 images.
+      // One level for all skills, then a mastery per skill: the mastery
+      // chips use the M1-M3 images.
+      expect(find.text('스킬 레벨 (공통)'), findsOneWidget);
+      expect(
+        find.byKey(const Key('plan-target-skill-level-7')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('plan-target-skill-level-8')), findsNothing);
       expect(
         find.descendant(
-          of: find.byKey(const Key('plan-target-skill-0-8')),
+          of: find.byKey(const Key('plan-target-mastery-0-1')),
           matching: find.byType(Image),
         ),
         findsOneWidget,
       );
+      expect(find.byKey(const Key('plan-skill-hint')), findsNothing);
+    });
+
+    testWidgets('shows the EXP as battle records against the owned ones', (
+      tester,
+    ) async {
+      // 300 EXP needed; one 200 EXP record is owned.
+      itemService = PlanFakeItemService(owned: {'2001': 1});
+      await openDetail(tester);
+
+      final block = find.byKey(const Key('plan-exp-records'));
+      expect(block, findsOneWidget);
+      Finder inBlock(String text) =>
+          find.descendant(of: block, matching: find.text(text));
+      expect(inBlock('작전기록 환산'), findsOneWidget);
+      expect(inBlock('300 EXP'), findsOneWidget);
+      expect(inBlock('200 EXP'), findsOneWidget);
+      expect(inBlock('100 EXP'), findsOneWidget);
+      // Need and shortage in the largest record of the data.
+      expect(inBlock('Strategic Battle Record 1개 분량'), findsNWidgets(2));
+      expect(inBlock('보유 1'), findsOneWidget);
+      expect(inBlock('보유 0'), findsNWidgets(3));
+      // One more 200 EXP record covers the rest.
+      expect(inBlock('부족 1'), findsOneWidget);
+      // The EXP card names the shortage, and LS-6 runs are for it.
+      expect(find.text('부족 100'), findsOneWidget);
+      expect(find.text('72 이성 소모'), findsOneWidget);
+    });
+
+    testWidgets('owned records and LMD leave nothing to farm', (tester) async {
+      itemService = PlanFakeItemService(owned: {'2002': 1, '4001': 30});
+      await openDetail(tester);
+
+      expect(find.byKey(const Key('plan-exp-records-covered')), findsOneWidget);
+      expect(find.byKey(const Key('plan-exp-records-short')), findsNothing);
+      expect(find.byKey(const Key('plan-farming-covered')), findsOneWidget);
+      expect(find.textContaining('이성 소모'), findsNothing);
+      expect(find.textContaining('회 클리어'), findsNothing);
+    });
+
+    testWidgets('only the missing resource is farmed', (tester) async {
+      itemService = PlanFakeItemService(owned: {'2003': 1});
+      await openDetail(tester);
+
+      // EXP is covered: one CE-6 run for the LMD is left.
+      expect(find.text('1회 클리어'), findsOneWidget);
+      expect(find.text('36 이성 소모'), findsOneWidget);
+      expect(find.textContaining('LS-6'), findsNothing);
+      expect(find.text('용문폐 CE-6'), findsOneWidget);
     });
 
     testWidgets('autosaves level, skill and module edits after a debounce', (
@@ -159,7 +218,7 @@ void main() {
       // 100 + 200 + 300 EXP for Lv.1 -> Lv.4.
       expect(find.text('600'), findsOneWidget);
 
-      await tapSegment(tester, 'plan-target-skill-0-3');
+      await tapSegment(tester, 'plan-target-skill-level-3');
       await waitForAutosave(tester);
 
       await tapSegment(tester, 'plan-target-module-uniequip_002_amiya-2');
@@ -180,24 +239,133 @@ void main() {
       expect(find.text('Lv.3'), findsOneWidget);
     });
 
-    testWidgets('saves mastery levels picked from the M1-M3 chips', (
+    testWidgets('a mastery raises the shared level to 7 and holds it there', (
       tester,
     ) async {
       await openDetail(tester);
 
-      await tapSegment(tester, 'plan-target-skill-0-10');
+      await tapSegment(tester, 'plan-target-mastery-0-3');
       await waitForAutosave(tester);
 
-      expect(
-        (await userDataRepository.read())
-            .operatorPlans
-            .single
-            .target
-            .skillLevels
-            .first,
-        10,
-      );
+      List<int> stored() =>
+          userDataRepository.data.operatorPlans.single.target.skillLevels;
+      // Stored as before: 7 + the mastery rank for the skill.
+      expect(stored().first, 10);
       expect(find.bySemanticsLabel('특화 3'), findsWidgets);
+      expect(find.byKey(const Key('plan-skill-hint')), findsOneWidget);
+      expect(
+        find.text('특화한 스킬이 있으면 스킬 레벨은 7로 고정됩니다. 낮추려면 먼저 특화를 해제하세요.'),
+        findsOneWidget,
+      );
+      // Skill Book x7 for levels 2 and 3 (the fixture prices no others) and
+      // Skill Page x15 for M1-M3.
+      expect(findPlanText('필요 7 / 부족 6'), findsOneWidget);
+      expect(findPlanText('필요 15 / 부족 15'), findsOneWidget);
+
+      // A lower level is not offered while the mastery stands.
+      await tapSegment(tester, 'plan-target-skill-level-3');
+      await waitForAutosave(tester);
+      expect(stored().first, 10);
+
+      // Without the mastery the level stays at 7 and can be lowered again.
+      await tapSegment(tester, 'plan-target-mastery-0-0');
+      await waitForAutosave(tester);
+      expect(stored().first, 7);
+      expect(find.byKey(const Key('plan-skill-hint')), findsNothing);
+      await tapSegment(tester, 'plan-target-skill-level-3');
+      await waitForAutosave(tester);
+      expect(stored().first, 3);
+    });
+
+    testWidgets('"max target" sets every target to the operator maximum', (
+      tester,
+    ) async {
+      await openDetail(tester);
+
+      await tapSegment(tester, 'plan-target-max');
+      await waitForAutosave(tester);
+
+      final plan = userDataRepository.data.operatorPlans.single;
+      expect(plan.target.elite, 2);
+      expect(plan.target.level, 90);
+      expect(plan.target.skillLevels.first, 10);
+      expect(plan.target.modules.single.targetStage, 3);
+      // The current state is left alone.
+      expect(plan.current.elite, 0);
+      expect(plan.current.level, 1);
+      expect(plan.current.skillLevels.first, 1);
+      expect(saveStatusText(tester), '플랜을 저장했습니다.');
+    });
+
+    testWidgets('an operator without skills has no skill section', (
+      tester,
+    ) async {
+      operatorService = PlanFakeOperatorService([
+        planOperatorDetail(
+          'char_002_amiya',
+          'Amiya',
+          'Caster',
+          withSkills: false,
+        ),
+      ]);
+      await openDetail(tester);
+
+      expect(find.text('상태 비교'), findsOneWidget);
+      expect(find.text('스킬 설정'), findsNothing);
+      expect(find.byKey(const Key('plan-target-skill-level')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a skill without mastery costs gets no mastery picker', (
+      tester,
+    ) async {
+      final fixture = PlanKrFixture.load();
+      operatorService = PlanFakeOperatorService([
+        fixture.operator(PlanKrFixture.popukar),
+      ]);
+      itemService = PlanFakeItemService(items: fixture.items);
+      userDataRepository.data = const UserData(
+        selectedOperatorIds: [PlanKrFixture.popukar],
+      );
+      await pumpPlanPage(
+        tester,
+        operatorService: operatorService,
+        itemService: itemService,
+        userDataRepository: userDataRepository,
+      );
+      await tester.tap(find.text('포푸카'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('plan-target-skill-level')), findsOneWidget);
+      expect(find.byKey(const Key('plan-target-mastery-0')), findsNothing);
+      expect(find.text('이 오퍼레이터의 스킬은 특화할 수 없습니다.'), findsOneWidget);
+    });
+
+    testWidgets('the cost table lists EXP and LMD per phase from the data', (
+      tester,
+    ) async {
+      await openDetail(tester);
+
+      await tapSegment(tester, 'plan-cost-reference');
+      await tester.pumpAndSettle();
+
+      final sheet = find.byKey(const Key('plan-cost-reference-sheet'));
+      expect(sheet, findsOneWidget);
+      Finder inSheet(String text) =>
+          find.descendant(of: sheet, matching: find.text(text));
+      expect(inSheet('육성 비용표'), findsOneWidget);
+      // The fixture prices Lv.1-4 of Elite 0: 600 EXP and 60 LMD.
+      expect(find.byKey(const Key('plan-cost-reference-6')), findsOneWidget);
+      expect(inSheet('Lv.1 → 50'), findsOneWidget);
+      expect(inSheet('Lv.1 → 80'), findsOneWidget);
+      expect(inSheet('Lv.1 → 90'), findsOneWidget);
+      expect(inSheet('600'), findsOneWidget);
+      expect(inSheet('60'), findsOneWidget);
+      expect(inSheet('합계 EXP 600 · 용문폐 60'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('닫기'));
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
     });
 
     testWidgets('level steppers respect the elite level cap', (tester) async {
@@ -264,7 +432,7 @@ void main() {
       );
       await waitForAutosave(tester);
 
-      expect(find.text('Amiya: 초기 육성 단계가 목표보다 높습니다.'), findsOneWidget);
+      expect(find.text('Amiya: 초기 정예화·레벨이 목표보다 높습니다.'), findsOneWidget);
       expect(find.text('추가 재료가 없습니다.'), findsOneWidget);
     });
 
@@ -380,7 +548,12 @@ void main() {
         expect(find.byType(PlanSaveStatusPill), findsOneWidget);
         expect(find.byKey(const Key('plan-current-elite')), findsOneWidget);
         expect(find.byKey(const Key('plan-target-level')), findsOneWidget);
-        expect(find.byKey(const Key('plan-target-skill-0')), findsOneWidget);
+        expect(find.byKey(const Key('plan-target-max')), findsOneWidget);
+        expect(
+          find.byKey(const Key('plan-target-skill-level')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('plan-target-mastery-0')), findsOneWidget);
         expect(
           find.byKey(const Key('plan-target-module-uniequip_002_amiya')),
           findsOneWidget,
@@ -400,5 +573,172 @@ void main() {
         expect(find.text('선택한 오퍼레이터'), findsOneWidget);
       });
     }
+  });
+
+  group('operator plan screen with KR costs', () {
+    for (final (label, size) in [('phone', _phone), ('PC', _pc)]) {
+      testWidgets('edits a three-skill operator on $label', (tester) async {
+        final fixture = PlanKrFixture.load(
+          owned: {'2004': 100, '2003': 10, '2001': 3, '4001': 1000000},
+        );
+        final repository = PlanMemoryUserDataRepository(
+          const UserData(selectedOperatorIds: [PlanKrFixture.exusiai]),
+        );
+        await pumpPlanPage(
+          tester,
+          operatorService: PlanFakeOperatorService(fixture.operators),
+          itemService: PlanFakeItemService(
+            items: fixture.items,
+            formulas: fixture.formulas,
+          ),
+          userDataRepository: repository,
+          size: size,
+          inShell: true,
+        );
+        await tester.tap(find.text('엑시아'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        // One shared level picker, a mastery picker for each of the three
+        // skills.
+        expect(
+          find.byKey(const Key('plan-target-skill-level')),
+          findsOneWidget,
+        );
+        for (var index = 0; index < 3; index++) {
+          expect(
+            find.byKey(Key('plan-target-mastery-$index')),
+            findsOneWidget,
+          );
+        }
+        expect(find.byKey(const Key('plan-target-mastery-3')), findsNothing);
+
+        final max = find.byKey(const Key('plan-target-max'));
+        await tester.ensureVisible(max);
+        await tester.tap(max);
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final plan = repository.data.operatorPlans.single;
+        expect(plan.target.elite, 2);
+        expect(plan.target.level, 90);
+        expect(plan.target.skillLevels, [10, 10, 10]);
+        // The original badge has no stages; the two modules have three.
+        expect(
+          [for (final module in plan.target.modules) module.targetStage],
+          [0, 3, 3],
+        );
+
+        // The whole route: 1,111,400 EXP and 1,934,796 LMD, against 210,600
+        // EXP in records and 1,000,000 LMD.
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('plan-exp-records')),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('1,111,400'), findsOneWidget);
+        expect(find.text('1,934,796'), findsOneWidget);
+        expect(find.text('부족 900,800'), findsOneWidget);
+        expect(find.text('부족 934,796'), findsOneWidget);
+        expect(find.text('900,800 EXP'), findsOneWidget);
+        expect(find.text('고급작전기록 451개 분량'), findsOneWidget);
+        // 450 x 2,000 and 2 x 400.
+        Finder inRecords(String text) => find.descendant(
+              of: find.byKey(const Key('plan-exp-records')),
+              matching: find.text(text),
+            );
+        expect(inRecords('부족 450'), findsOneWidget);
+        expect(inRecords('부족 2'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('필요 재료'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('91회 클리어'), findsOneWidget);
+        expect(find.text('94회 클리어'), findsOneWidget);
+        expect(find.text('6,660 이성 소모'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('the cost table fits on $label', (tester) async {
+        final fixture = PlanKrFixture.load();
+        await pumpPlanPage(
+          tester,
+          operatorService: PlanFakeOperatorService(fixture.operators),
+          itemService: PlanFakeItemService(items: fixture.items),
+          userDataRepository: PlanMemoryUserDataRepository(
+            const UserData(selectedOperatorIds: [PlanKrFixture.exusiai]),
+          ),
+          size: size,
+          inShell: true,
+        );
+        await tester.tap(find.byKey(const Key('plan-cost-reference')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        expect(
+          find.byType(BottomSheet),
+          size == _phone ? findsOneWidget : findsNothing,
+        );
+        // Every rarity of the data, six stars first.
+        final container = ProviderScope.containerOf(
+          tester.element(find.byKey(const Key('plan-cost-reference-sheet'))),
+        );
+        final references =
+            container.read(planCostReferenceProvider).requireValue;
+        expect([for (final r in references) r.rarity], [6, 4, 3, 2, 1]);
+        expect(find.text('24,400'), findsOneWidget);
+        expect(find.text('750,000'), findsOneWidget);
+        expect(find.text('합계 EXP 1,111,400 · 용문폐 1,334,796'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('plan-cost-reference-1')),
+          200,
+          scrollable: find.descendant(
+            of: find.byKey(const Key('plan-cost-reference-sheet')),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(find.text('합계 EXP 9,800 · 용문폐 6,043'), findsNWidgets(2));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the elite picker offers the phases the operator has', (
+      tester,
+    ) async {
+      final fixture = PlanKrFixture.load();
+      for (final (name, phases) in [('포푸카', 2), ('12F', 1), ('엑시아', 3)]) {
+        await pumpPlanPage(
+          tester,
+          operatorService: PlanFakeOperatorService(fixture.operators),
+          itemService: PlanFakeItemService(items: fixture.items),
+          userDataRepository: PlanMemoryUserDataRepository(
+            const UserData(
+              selectedOperatorIds: [
+                PlanKrFixture.exusiai,
+                PlanKrFixture.popukar,
+                PlanKrFixture.twelveF,
+              ],
+            ),
+          ),
+          size: _phone,
+        );
+        await tester.tap(find.text(name));
+        await tester.pumpAndSettle();
+
+        for (var elite = 0; elite < 3; elite++) {
+          for (final side in ['current', 'target']) {
+            expect(
+              find.byKey(Key('plan-$side-elite-$elite')),
+              elite < phases ? findsOneWidget : findsNothing,
+              reason: '$name $side elite $elite',
+            );
+          }
+        }
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
   });
 }

@@ -45,10 +45,7 @@ class PlanMaterialsGrid extends ConsumerWidget {
   final bool showShortage;
   final VoidCallback? onToggleExpand;
 
-  static int tierOf(String? rarity) {
-    final matched = RegExp(r'\d+').firstMatch(rarity ?? '');
-    return matched == null ? 0 : int.parse(matched.group(0)!);
-  }
+  static int tierOf(String? rarity) => planTierOf(rarity);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

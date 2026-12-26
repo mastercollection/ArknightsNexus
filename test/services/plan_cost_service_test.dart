@@ -401,9 +401,13 @@ void main() {
         [7, 8, 7],
       );
       expect(
-          service.withSkillMastery(exusiai, low, 1, 0).skillLevels, [3, 3, 3]);
+        service.withSkillMastery(exusiai, low, 1, 0).skillLevels,
+        [3, 3, 3],
+      );
       expect(
-          service.withSkillMastery(popukar, low, 0, 3).skillLevels, [3, 3, 3]);
+        service.withSkillMastery(popukar, low, 0, 3).skillLevels,
+        [3, 3, 3],
+      );
       // Below 7 nothing is mastered.
       expect(service.withSkillLevel(exusiai, state, 5).skillLevels, [5, 5, 5]);
       expect(service.withSkillLevel(exusiai, state, 7).skillLevels, [7, 9, 7]);
@@ -595,14 +599,10 @@ void main() {
       expect(records.needInLargest, 556);
       expect(records.shortageInLargest, 451);
       // 450 x 2000 + 2 x 400 = 900,800 exactly.
-      expect([
-        for (final record in records.records) record.short
-      ], [
-        450,
-        0,
-        2,
-        0,
-      ]);
+      expect(
+        [for (final record in records.records) record.short],
+        [450, 0, 2, 0],
+      );
     });
 
     test('the record mix rounds up to one small record at most', () {
