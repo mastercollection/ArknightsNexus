@@ -1263,20 +1263,24 @@ class _RewardsCard extends StatelessWidget {
         children: [
           icon,
           const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                name,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: target == null ? RdColors.text : RdColors.link,
+          // A reward the region's data has no name for shows its id, which
+          // may be wider than a phone.
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: target == null ? RdColors.text : RdColors.link,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(_label(reward), style: RdText.small),
-            ],
+                const SizedBox(height: 2),
+                Text(_label(reward), style: RdText.small),
+              ],
+            ),
           ),
         ],
       ),
