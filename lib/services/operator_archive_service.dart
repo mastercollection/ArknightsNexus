@@ -87,11 +87,13 @@ String addressOperatorText(
 /// A stretch of a text in one style.
 typedef OperatorTextRun = ({String text, bool italic});
 
-final _italic = RegExp(r'<(/?)i>|</>');
+final _italic = RegExp(r'<i>|</i>|</>');
 
 /// The runs of [text]. The English texts set words in italics with `<i>`;
 /// the tables have no other tag here, and any other text in angle brackets
-/// is a title the text names (`<Ruby Wing>`) and stays as it is.
+/// is a title the text names (`<Ruby Wing>`) and stays as it is. Two module
+/// stories close with a tag of their own: one with `</>`, one with a second
+/// `<i>`.
 List<OperatorTextRun> operatorTextRuns(String text) {
   final runs = <OperatorTextRun>[];
   var italic = false;
@@ -104,7 +106,7 @@ List<OperatorTextRun> operatorTextRuns(String text) {
 
   for (final tag in _italic.allMatches(text)) {
     add(tag.start);
-    italic = tag.group(0) == '<i>';
+    italic = !italic && tag.group(0) == '<i>';
     start = tag.end;
   }
   add(text.length);

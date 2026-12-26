@@ -225,5 +225,37 @@ void main() {
       await tapShown(tester, find.byKey(const ValueKey('module-story-open')));
       expect(find.text(_t('story.empty')), findsOneWidget);
     });
+
+    testWidgets('of an unreleased operator says where it is from',
+        (tester) async {
+      await pumpOperatorTab(
+        tester,
+        operator: sectionOperator(
+          archiveUnreleasedId,
+          '初旬',
+          modules: const [
+            OperatorModule(
+              uniEquipId: 'uniequip_001_renatu',
+              uniEquipName: '初旬证章',
+              uniEquipIcon: 'original',
+              typeIcon: 'original',
+              unlockEvolvePhase: 'PHASE_0',
+              charId: archiveUnreleasedId,
+              unlockLevel: 0,
+              isSpecialEquip: false,
+            ),
+          ],
+        ),
+        tab: 'modules',
+        packs: fixturePacks(),
+      );
+      await tapShown(tester, find.byKey(const ValueKey('module-story-open')));
+      final story = find.byKey(const ValueKey('module-story'));
+      expect(
+        find.descendant(of: story, matching: find.byType(UnreleasedBadge)),
+        findsOneWidget,
+      );
+      expect(find.text(_t('text.source', {'source': 'CN'})), findsOneWidget);
+    });
   });
 }

@@ -91,6 +91,20 @@ void main() {
       (text: 'odd', italic: true),
       (text: '.', italic: false),
     ]);
+    // And one with a second `<i>`.
+    expect(
+      operatorTextRuns("'<i>Uchitel<i> Rankin: The pocket watch"),
+      [
+        (text: "'", italic: false),
+        (text: 'Uchitel', italic: true),
+        (text: ' Rankin: The pocket watch', italic: false),
+      ],
+    );
+    expect(operatorTextRuns('<i>a</i> b <i>c</i>'), [
+      (text: 'a', italic: true),
+      (text: ' b ', italic: false),
+      (text: 'c', italic: true),
+    ]);
     expect(operatorTextRuns('<태양찬가>를 읽었다'), [
       (text: '<태양찬가>를 읽었다', italic: false),
     ]);
