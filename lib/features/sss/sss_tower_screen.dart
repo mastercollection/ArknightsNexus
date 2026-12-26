@@ -41,7 +41,8 @@ class SssTowerScreen extends ConsumerWidget {
           ? ToolFailureView(
               i18n: i18n,
               error: async.error!,
-              onRetry: () => ref.invalidate(sssDataProvider),
+              onRetry: () =>
+                  ref.invalidate(sssPackProvider(ref.read(regionProvider))),
             )
           : RdToolLoading(i18n: i18n);
     } else if (tower != null) {
@@ -208,6 +209,11 @@ class _Overview extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The page header cuts a long name on phones.
+          if (context.rdLayout == RdLayout.compact) ...[
+            RdHeading(tower.name, fontSize: 17),
+            const SizedBox(height: 10),
+          ],
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -272,12 +278,10 @@ class _Boss extends ConsumerWidget {
     final i18n = ref.watch(i18nProvider);
     final id = tower.bossId!;
     final name = tower.bossName ?? id;
-    final linked =
-        (ref.watch(sssLookupProvider).valueOrNull?.enemyCodes.containsKey(id) ??
-                false) &&
-            ref
-                .watch(nexusToolsProvider)
-                .any((tool) => tool.id == enemiesTool.id && tool.available);
+    final linked = ref.watch(sssLookupProvider).enemyCodes.containsKey(id) &&
+        ref
+            .watch(nexusToolsProvider)
+            .any((tool) => tool.id == enemiesTool.id && tool.available);
     return EventLinkBox(
       target: linked ? enemyPath(id) : null,
       semanticLabel: i18n.t('events.open', {'name': name}),
@@ -329,7 +333,7 @@ class _FloorsState extends ConsumerState<_Floors> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final lookup = ref.watch(sssLookupProvider).valueOrNull ?? SssLookup.empty;
+    final lookup = ref.watch(sssLookupProvider);
     final tower = widget.tower;
     final emergency = _emergency && tower.hasEmergency;
     final sum = sumOfDrops(tower, emergency: emergency);
@@ -523,7 +527,7 @@ class _FloorTile extends ConsumerWidget {
   }
 }
 
-/// The one-time rewards for reaching each floor.
+/// The rewards for reaching each floor for the first time.
 class _Ladder extends ConsumerWidget {
   const _Ladder({required this.data, required this.tower});
 
@@ -685,7 +689,7 @@ class _RetiredBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final lookup = ref.watch(sssLookupProvider).valueOrNull ?? SssLookup.empty;
+    final lookup = ref.watch(sssLookupProvider);
     final stages = lookup.zones[towerId] ?? const <StageSummary>[];
     final medals = data.retiredMedals[towerId] ?? const <TowerMedal>[];
     return Column(

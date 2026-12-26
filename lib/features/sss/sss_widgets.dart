@@ -121,7 +121,7 @@ class SssRewardChip extends ConsumerWidget {
         id: reward.itemId,
         count: reward.count,
       ),
-      lookup: ref.watch(eventsLookupProvider).valueOrNull ?? EventsLookup.empty,
+      lookup: EventsLookup(items: ref.watch(sssLookupProvider).items),
       i18n: ref.watch(i18nProvider),
       dense: true,
     );
@@ -144,7 +144,7 @@ class SssItemCount extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(eventsLookupProvider).valueOrNull?.items[itemId];
+    final item = ref.watch(sssLookupProvider).items[itemId];
     final name = item?.name ?? itemId;
     final count = min == max
         ? formatWholeNumber(min)
@@ -224,7 +224,7 @@ class SssTowerIcon extends ConsumerWidget {
       return EnemyPortrait(
         enemyId: bossId,
         size: size,
-        code: ref.watch(sssLookupProvider).valueOrNull?.enemyCodes[bossId],
+        code: ref.watch(sssLookupProvider).enemyCodes[bossId],
       );
     }
     return Container(

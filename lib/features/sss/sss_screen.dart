@@ -43,7 +43,8 @@ class _SssScreenState extends ConsumerState<SssScreen> {
           ? ToolFailureView(
               i18n: i18n,
               error: async.error!,
-              onRetry: () => ref.invalidate(sssDataProvider),
+              onRetry: () =>
+                  ref.invalidate(sssPackProvider(ref.read(regionProvider))),
             )
           : RdToolLoading(i18n: i18n);
     } else {
@@ -388,8 +389,7 @@ class _RetiredTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final stages =
-        ref.watch(sssLookupProvider).valueOrNull?.zones[towerId]?.length ?? 0;
+    final stages = ref.watch(sssLookupProvider).zones[towerId]?.length ?? 0;
     return SssTile(
       onTap: () => context.push(sssTowerPath(towerId)),
       child: Row(

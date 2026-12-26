@@ -20,7 +20,11 @@ void main() {
       testWidgets('shows everything of an area', (tester) async {
         await pumpSss(tester, location: '/tools/sss/tower_n_09', size: size);
 
-        expect(find.text('알스테리 디저트 제작 플랫폼'), findsOneWidget);
+        // Again in the page on phones, whose header cuts a long name.
+        expect(
+          find.text('알스테리 디저트 제작 플랫폼'),
+          findsNWidgets(size == sssPhone ? 2 : 1),
+        );
         expect(
           find.text(t('sss.area.client', {'name': '알스테리 수도원'})),
           findsOneWidget,

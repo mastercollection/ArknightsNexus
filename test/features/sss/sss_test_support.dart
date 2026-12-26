@@ -1,16 +1,20 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/item.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/tower.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
-import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/sss/sss_providers.dart';
 import 'package:arknight_nexus/features/sss/sss_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/tower_pack.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_pack_service.dart';
@@ -54,10 +58,14 @@ StageSummary _stage(int number) {
   );
 }
 
-/// What a snapshot knows of the fixture: the stages of `tower_n_09` and of
-/// the retired `tower_n_01`, and the boss of the first.
+/// What a snapshot knows of the fixture: two items, the stages of
+/// `tower_n_09` and of the retired `tower_n_01`, and the boss of the first.
 SssLookup sssTestLookup() {
   return SssLookup(
+    items: {
+      '30054': _item('30054', '아케톤 팩'),
+      'mod_update_token_1': _item('mod_update_token_1', '데이터 메모리'),
+    },
     stageIds: const {'lt_01_01', 'lt_01_02', 'lt_09_01', 'lt_09_01_ex'},
     zones: {
       'tower_n_01': [_stage(1), _stage(2)],
@@ -66,6 +74,30 @@ SssLookup sssTestLookup() {
     enemyCodes: const {'enemy_6015_ictruck': 'DL15'},
   );
 }
+
+/// A [FakePackService] whose loads of [region] wait for [gate].
+class GatedPackService extends FakePackService {
+  GatedPackService(this.region);
+
+  final RegionCode region;
+  final gate = Completer<void>();
+
+  @override
+  Future<T> load<T>(
+    RegionCode region,
+    PackSpec<T> spec, {
+    String shard = '',
+  }) async {
+    if (region == this.region) {
+      await gate.future;
+    }
+    return super.load(region, spec, shard: shard);
+  }
+}
+
+/// The container of the pumped app.
+ProviderContainer sssContainer(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(RdToolPage)));
 
 /// Opens the tool at [location] (the season when null) with the fixture
 /// pack, the pinned clock and [lookup].
@@ -94,15 +126,7 @@ Future<void> pumpSss(
             (FakePackService()
               ..put(RegionCode.kr, towerPack, data ?? towerFixtureData())),
       ),
-      sssLookupProvider.overrideWith((ref) async => lookup ?? sssTestLookup()),
-      eventsLookupProvider.overrideWith(
-        (ref) async => EventsLookup(
-          items: {
-            '30054': _item('30054', '아케톤 팩'),
-            'mod_update_token_1': _item('mod_update_token_1', '데이터 메모리'),
-          },
-        ),
-      ),
+      sssLookupProvider.overrideWithValue(lookup ?? sssTestLookup()),
       sssClockProvider.overrideWithValue(
         () => DateTime.fromMillisecondsSinceEpoch(nowSeconds * 1000),
       ),
