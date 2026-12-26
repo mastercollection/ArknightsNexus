@@ -73,6 +73,31 @@ enum AppearanceMode {
   }
 }
 
+/// The trials of a boss event ("Trials for Navigator") that repeat one code
+/// and name with a level file each. The team trial between the first two
+/// plays the file of [basic].
+enum AppearanceTrial {
+  basic,
+  spectacular,
+
+  /// The hardest one, of the last operation only; the tables do not name it.
+  last;
+
+  static final _pattern = RegExp(r'^act\d+bossrush_(ex|fin)?\d+$');
+
+  /// Null for a stage of anything else.
+  static AppearanceTrial? of(String stageId) {
+    final match = _pattern.firstMatch(stageId);
+    return match == null
+        ? null
+        : switch (match.group(1)) {
+            'ex' => spectacular,
+            'fin' => last,
+            _ => basic,
+          };
+  }
+}
+
 /// How sure the level file is that an enemy comes.
 enum AppearanceSpawn {
   /// The waves spawn it in every run.
@@ -95,7 +120,10 @@ class AppearanceVariant {
     this.count = 0,
     this.more = false,
     this.level = 0,
+    this.maySwap = false,
     this.difficulty,
+    this.trial,
+    this.map,
     this.label,
   });
 
@@ -112,18 +140,49 @@ class AppearanceVariant {
   /// The reinforcement level the stage uses; 0 is the plain enemy.
   final int level;
 
+  /// Whether a rule of the stage may put another enemy in the place of this
+  /// one, or this one in the place of another: [count] and
+  /// [AppearanceSpawn.listed] then hold for the waves as written only. The
+  /// index does not carry the rules (`level_enemy_replace`).
+  final bool maySwap;
+
   /// What tells the variant from the others of its row: its difficulty, or
-  /// [label] where two stages play one level at the same difficulty. Both
-  /// are null for a row that is only the ordinary stage.
+  /// one of [trial], [map] and [label] where stages of one difficulty share
+  /// the row. All are null for a row that is only the ordinary stage.
   final StageDifficulty? difficulty;
+
+  final AppearanceTrial? trial;
+
+  /// The place, from 1, among the maps the stage table gives one code and
+  /// name.
+  final int? map;
 
   /// The code or name that tells the variant from the others.
   final String? label;
+
+  AppearanceVariant _marked({
+    StageDifficulty? difficulty,
+    AppearanceTrial? trial,
+    int? map,
+    String? label,
+  }) =>
+      AppearanceVariant(
+        stage: stage,
+        spawn: spawn,
+        count: count,
+        more: more,
+        level: level,
+        maySwap: maySwap,
+        difficulty: difficulty,
+        trial: trial,
+        map: map,
+        label: label,
+      );
 }
 
 /// One operation with its variants: the stages that share a level file, and
 /// the ones that play a file of their own under the same code (Adverse
-/// Environment, Emergency Supply).
+/// Environment, Emergency Supply, the trials of a boss event).
 class AppearanceRow {
   const AppearanceRow(this.variants);
 
@@ -135,11 +194,19 @@ class AppearanceRow {
 
 /// The rows of one episode, event, tower or supply zone.
 class AppearanceZone {
-  const AppearanceZone({required this.title, required this.rows});
+  const AppearanceZone({
+    required this.title,
+    required this.rows,
+    this.closedTower,
+  });
 
   /// Null where the group needs no heading of its own (Annihilation, whose
-  /// stage codes are the regions).
+  /// stage codes are the regions) and for a [closedTower].
   final String? title;
+
+  /// The number of a Stationary Security Service tower the game has closed:
+  /// the tower table drops it and its name, its stages stay.
+  final int? closedTower;
   final List<AppearanceRow> rows;
 }
 
@@ -162,7 +229,13 @@ class AppearanceGroup {
       }
       final rows = zone.rows.take(left).toList();
       left -= rows.length;
-      shown.add(AppearanceZone(title: zone.title, rows: rows));
+      shown.add(
+        AppearanceZone(
+          title: zone.title,
+          closedTower: zone.closedTower,
+          rows: rows,
+        ),
+      );
     }
     return shown;
   }
@@ -223,6 +296,30 @@ class EnemyAppearanceIndex {
     for (final (order, key) in _byLevel.keys.indexed) key: order,
   };
 
+  /// The maps that share zone, code, name and difficulty and are different
+  /// level files, in the order of the stage table: the place of each stage
+  /// among them, from 1. Stages that share nothing are not in it.
+  late final Map<String, int> _twins = () {
+    final levels = <String, List<String>>{};
+    String nameOf(StageSummary stage) =>
+        '${_operationOf(stage)}|${stage.name}|${StageDifficulty.of(stage)}';
+    for (final stage in _stages) {
+      final same = levels[nameOf(stage)] ??= [];
+      final key = levelIndexKey(stage.levelId!);
+      if (!same.contains(key)) {
+        same.add(key);
+      }
+    }
+    return {
+      for (final stage in _stages)
+        if (levels[nameOf(stage)] case final same? when same.length > 1)
+          stage.stageId: same.indexOf(levelIndexKey(stage.levelId!)) + 1,
+    };
+  }();
+
+  static String _operationOf(StageSummary stage) =>
+      '${stage.zoneId}|${stage.code}';
+
   /// How many level files the stage table names and the index lacks: the
   /// upstream data has no file for some old events, so an enemy may appear
   /// in stages the lists do not have.
@@ -238,6 +335,9 @@ class EnemyAppearanceIndex {
     final rows = <_LevelRow>[];
     final modeCounts = <AppearanceMode, int>{};
     void add(LevelIndexEntry level, LevelIndexEnemy? enemy) {
+      if (_notMaps.contains(level.levelId)) {
+        return;
+      }
       final stages = _byLevel[level.levelId];
       if (stages == null) {
         final mode = AppearanceMode.of(level.levelId);
@@ -267,6 +367,12 @@ class EnemyAppearanceIndex {
     );
   }
 
+  /// Files that lie among the levels and hold enemy data for them: nobody
+  /// plays them.
+  static const _notMaps = {
+    'activities/act1autochess/level_autochess_enemy_data',
+  };
+
   /// The [stages] of [level] the enemy appears in; [enemy] is null when the
   /// level spawns it without naming it.
   static List<AppearanceVariant> _levelVariants(
@@ -287,6 +393,7 @@ class EnemyAppearanceIndex {
             !difficulties.contains(mask),
       ),
     );
+    final sixStar = difficulties.contains('SIX_STAR');
     final variants = <AppearanceVariant>[];
     final seen = <String>{};
     for (final stage in stages) {
@@ -303,6 +410,7 @@ class EnemyAppearanceIndex {
         enemy,
         stage,
         difficulty: unclaimed ? null : stageRuneDifficulty(stage),
+        sixStarShares: sixStar,
       );
       if (variant != null) {
         variants.add(variant);
@@ -313,11 +421,13 @@ class EnemyAppearanceIndex {
 
   /// Null when the level spawns the enemy on other difficulties only.
   /// [difficulty] is null when the one the stage plays is not known.
+  /// [sixStarShares] says that a six-star stage plays the level too.
   static AppearanceVariant? _variant(
     LevelIndexEntry level,
     LevelIndexEnemy? enemy,
     StageSummary stage, {
     required String? difficulty,
+    required bool sixStarShares,
   }) {
     if (enemy == null) {
       return AppearanceVariant(stage: stage, spawn: AppearanceSpawn.possible);
@@ -325,12 +435,17 @@ class EnemyAppearanceIndex {
     // Without a difficulty only the groups that are on in all of them.
     final on = level.hiddenGroupsOn(difficulty ?? levelIndexAllDifficulties);
     final count = enemy.countWith(on);
+    // A group no rule of the level turns on: in a level with a six-star
+    // stage one of the conditions the player picks there does, elsewhere
+    // something outside the file.
+    final unruled = !sixStarShares || difficulty == 'SIX_STAR';
     final optional = enemy.randomCount > 0 ||
         enemy.branchCount > 0 ||
         enemy.hiddenCounts.keys.any(
           (group) =>
               !on.contains(group) &&
-              (difficulty == null || !level.hiddenGroups.containsKey(group)),
+              (difficulty == null ||
+                  unruled && !level.hiddenGroups.containsKey(group)),
         );
     final AppearanceSpawn spawn;
     if (count > 0) {
@@ -348,29 +463,49 @@ class EnemyAppearanceIndex {
       count: count,
       more: count > 0 && optional,
       level: enemy.level,
+      maySwap: spawn != AppearanceSpawn.possible && _maySwap(level, stage, on),
     );
   }
 
+  /// Whether a rule of [stage] may swap enemies of [level], on which the
+  /// hidden groups [on] are.
+  ///
+  /// The rules are not in the index, but they show in it: a level names the
+  /// enemy that comes in as well, and next to no wave spawns that one before
+  /// the swap. In the files of all five regions only stages that share the
+  /// file of an easier one have such rules, and the co-op events.
+  static bool _maySwap(
+    LevelIndexEntry level,
+    StageSummary stage,
+    Set<String> on,
+  ) =>
+      (stage.isChallengeMode ||
+          stage.difficulty == 'SIX_STAR' ||
+          _coop.hasMatch(level.levelId)) &&
+      level.enemies.any((enemy) => enemy.countWith(on) == 0);
+
+  static final _coop = RegExp(r'^activities/act\d+v?multi/');
+
   /// Joins the levels of one operation: same zone and code (as
-  /// `stageVariants` does), at difficulties the row does not have yet. The rounds of a boss event
-  /// share a code at one difficulty and stay rows of their own.
-  static List<AppearanceRow> _operations(List<_LevelRow> levels) {
+  /// `stageVariants` does), at difficulties the row does not have yet or, for
+  /// the maps of [_twins], under the same name.
+  List<AppearanceRow> _operations(List<_LevelRow> levels) {
     final operations = <String, List<List<AppearanceVariant>>>{};
     final all = <List<AppearanceVariant>>[];
     for (final level in levels) {
       final stage = level.variants.first.stage;
-      final same = operations.putIfAbsent(
-        '${stage.zoneId}|${stage.code}',
-        () => [],
-      );
+      final same = operations.putIfAbsent(_operationOf(stage), () => []);
       final own = {
         for (final variant in level.variants) StageDifficulty.of(variant.stage),
       };
       final open = same
           .where(
-            (row) => !row.any(
-              (variant) => own.contains(StageDifficulty.of(variant.stage)),
-            ),
+            (row) =>
+                _twins.containsKey(stage.stageId) &&
+                    row.first.stage.name == stage.name ||
+                !row.any(
+                  (variant) => own.contains(StageDifficulty.of(variant.stage)),
+                ),
           )
           .firstOrNull;
       if (open != null) {
@@ -386,12 +521,23 @@ class EnemyAppearanceIndex {
 
   /// [variants] in the order of the difficulties, each with what tells it
   /// from the others.
-  static List<AppearanceVariant> _labelled(List<AppearanceVariant> variants) {
+  List<AppearanceVariant> _labelled(List<AppearanceVariant> variants) {
     final sorted = [
       for (final difficulty in StageDifficulty.values)
         for (final variant in variants)
           if (StageDifficulty.of(variant.stage) == difficulty) variant,
     ];
+    // Also when it is alone: that the enemy is in one of them only is what
+    // the row has to say.
+    if (sorted.any((variant) => _twins.containsKey(variant.stage.stageId))) {
+      return [
+        for (final variant in sorted)
+          if (AppearanceTrial.of(variant.stage.stageId) case final trial?)
+            variant._marked(trial: trial)
+          else
+            variant._marked(map: _twins[variant.stage.stageId]),
+      ];
+    }
     if (sorted.length == 1 &&
         StageDifficulty.of(sorted.first.stage) == StageDifficulty.normal) {
       return sorted;
@@ -399,26 +545,21 @@ class EnemyAppearanceIndex {
     bool differ(Object? Function(StageSummary stage) of) =>
         {for (final variant in sorted) of(variant.stage)}.length ==
         sorted.length;
-    final String Function(StageSummary stage)? label = differ(
-      StageDifficulty.of,
-    )
-        ? null
-        : differ((stage) => stage.code)
+    if (differ(StageDifficulty.of)) {
+      return [
+        for (final variant in sorted)
+          variant._marked(difficulty: StageDifficulty.of(variant.stage)),
+      ];
+    }
+    final String Function(StageSummary stage) label =
+        differ((stage) => stage.code)
             ? (stage) => stage.code
             : differ((stage) => stage.name)
                 ? (stage) => stage.name
                 : (stage) => '${stage.code} ${stage.name}';
     return [
       for (final variant in sorted)
-        AppearanceVariant(
-          stage: variant.stage,
-          spawn: variant.spawn,
-          count: variant.count,
-          more: variant.more,
-          level: variant.level,
-          difficulty: label == null ? StageDifficulty.of(variant.stage) : null,
-          label: label?.call(variant.stage),
-        ),
+        variant._marked(label: label(variant.stage)),
     ];
   }
 
@@ -438,7 +579,12 @@ class EnemyAppearanceIndex {
             kind: kind,
             zones: [
               for (final zone in zones.values.toList()..sort(_Zone.compare))
-                AppearanceZone(title: zone.title, rows: zone.rows),
+                AppearanceZone(
+                  title: zone.title,
+                  closedTower:
+                      zone.title == null ? _closedTower(zone.rows) : null,
+                  rows: zone.rows,
+                ),
             ],
           ),
     ];
@@ -468,14 +614,27 @@ class EnemyAppearanceIndex {
       case AppearanceGroupKind.annihilation:
         return ('', null, 0);
       case AppearanceGroupKind.supplies || AppearanceGroupKind.sss:
+        final name = title ?? events?.zoneTitle(stage.zoneId);
         return (
           stage.zoneId,
-          title ?? events?.zoneTitle(stage.zoneId) ?? stage.zoneId,
+          // Without the events pack no tower has a name, closed or not.
+          name ??
+              (events == null || !_tower.hasMatch(stage.zoneId)
+                  ? stage.zoneId
+                  : null),
           0,
         );
       case AppearanceGroupKind.other:
         return (stage.zoneId, title, 0);
     }
+  }
+
+  static final _tower = RegExp(r'^tower_n_(\d+)$');
+
+  /// The number of the tower of [rows], null for any other zone.
+  static int? _closedTower(List<AppearanceRow> rows) {
+    final match = _tower.firstMatch(rows.first.stage.zoneId);
+    return match == null ? null : int.parse(match.group(1)!);
   }
 
   static final _numbered = RegExp(r'^main_(\d+)$');

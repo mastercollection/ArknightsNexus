@@ -92,16 +92,24 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.groupCount': '{count}곳',
     'enemies.stages.possible': '등장 가능',
     'enemies.stages.listed': '웨이브 외',
+    'enemies.stages.closedTower': '종료된 보안 파견 구역 {number}',
+    'enemies.stages.trial.basic': '기본 시련',
+    'enemies.stages.trial.spectacular': '상급 시련',
+    'enemies.stages.trial.last': '최종 시련',
+    'enemies.stages.map': '맵 {number}',
     'enemies.stages.showAll': '{count}곳 모두 보기',
     'enemies.stages.showLess': '접기',
     'enemies.stages.modes': '스테이지 목록에 없는 맵',
     'enemies.stages.modeCount': '{mode} {count}개',
     'enemies.stages.note.fixed': '숫자는 고정 웨이브에서 나오는 수입니다.',
-    'enemies.stages.note.more': '+는 무작위 웨이브나 전투 중 조건에 따라 더 나올 수 있다는 뜻입니다.',
+    'enemies.stages.note.more':
+        '+는 무작위 웨이브, 전투 중 조건, 6성의 선택 조건에 따라 더 나올 수 있다는 뜻입니다.',
     'enemies.stages.note.possible':
         '등장 가능: 고정 웨이브에는 없고, 무작위 웨이브나 조건에 따라서만 나올 수 있습니다.',
     'enemies.stages.note.listed':
-        '웨이브 외: 스테이지 데이터에 이름은 있지만 웨이브로 나오지 않습니다. 다른 적이 소환하거나 맵에 배치된 적일 수 있고, 실제로는 나오지 않을 수도 있습니다.',
+        '웨이브 외: 스테이지 데이터에 이름은 있지만 웨이브 목록에는 없습니다. 다른 적이 소환하거나 맵에 배치된 적일 수 있고, 실제로는 나오지 않을 수도 있습니다.',
+    'enemies.stages.note.swap':
+        '*는 스테이지 규칙이 적을 다른 적으로 바꿀 수 있는 곳입니다(챌린지, 6성, 협동 경기). 이 목록에는 교체가 반영되지 않아 실제 수와 다를 수 있습니다. 챌린지와 6성의 실제 구성은 스테이지 페이지에서 확인할 수 있습니다.',
     'enemies.stages.note.missing':
         '일부 오래된 스테이지는 원본 데이터에 맵 파일이 없어 이 목록에 넣을 수 없습니다(이 지역 기준 {count}곳).',
   },
@@ -192,15 +200,22 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.groupCount': '{count} 个',
     'enemies.stages.possible': '可能出现',
     'enemies.stages.listed': '不在波次中',
+    'enemies.stages.closedTower': '已关闭的保全派驻区域 {number}',
+    'enemies.stages.trial.basic': '初始试炼',
+    'enemies.stages.trial.spectacular': '恢宏试炼',
+    'enemies.stages.trial.last': '最终试炼',
+    'enemies.stages.map': '地图 {number}',
     'enemies.stages.showAll': '显示全部 {count} 个',
     'enemies.stages.showLess': '收起',
     'enemies.stages.modes': '不在关卡列表中的地图',
     'enemies.stages.modeCount': '{mode} {count} 张',
     'enemies.stages.note.fixed': '数字为固定波次中出现的数量。',
-    'enemies.stages.note.more': '“+”表示随机波次或战斗中的条件可能带来更多。',
+    'enemies.stages.note.more': '“+”表示随机波次、战斗中的条件或六星的可选条件可能带来更多。',
     'enemies.stages.note.possible': '可能出现：不在固定波次中，仅可能因随机波次或特定条件出现。',
     'enemies.stages.note.listed':
-        '不在波次中：关卡数据列出了该敌人，但没有波次会生成它。它可能由其他敌人召唤或直接放置在地图上，也可能实际并不出现。',
+        '不在波次中：关卡数据列出了该敌人，但波次列表中没有它。它可能由其他敌人召唤或直接放置在地图上，也可能实际并不出现。',
+    'enemies.stages.note.swap':
+        '“*”表示关卡规则可能将敌人替换为其他敌人（突袭、六星、促融共竞）。此列表未计入替换，因此可能与实际数量不同。突袭与六星的实际编成可在关卡页面查看。',
     'enemies.stages.note.missing': '部分较早的关卡在源数据中缺少地图文件，无法列入此处（本地区共 {count} 个）。',
   },
   'jp': {
@@ -293,16 +308,24 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.groupCount': '{count} か所',
     'enemies.stages.possible': '登場の可能性',
     'enemies.stages.listed': 'ウェーブ外',
+    'enemies.stages.closedTower': '終了した保全駐在エリア {number}',
+    'enemies.stages.trial.basic': '標準試練',
+    'enemies.stages.trial.spectacular': '恢弘試練',
+    'enemies.stages.trial.last': '最終試練',
+    'enemies.stages.map': 'マップ {number}',
     'enemies.stages.showAll': '{count} か所すべて表示',
     'enemies.stages.showLess': '折りたたむ',
     'enemies.stages.modes': 'ステージ一覧にないマップ',
     'enemies.stages.modeCount': '{mode} {count} 面',
     'enemies.stages.note.fixed': '数字は固定ウェーブで出現する数です。',
-    'enemies.stages.note.more': '「+」は、ランダムウェーブや戦闘中の条件によってさらに出現することがあるという意味です。',
+    'enemies.stages.note.more':
+        '「+」は、ランダムウェーブ、戦闘中の条件、★6 の選択条件によってさらに出現することがあるという意味です。',
     'enemies.stages.note.possible':
         '登場の可能性：固定ウェーブにはなく、ランダムウェーブや条件によってのみ出現することがあります。',
     'enemies.stages.note.listed':
-        'ウェーブ外：ステージデータに名前はありますが、ウェーブでは出現しません。他の敵が召喚する、マップに配置されているなどの場合のほか、実際には登場しないこともあります。',
+        'ウェーブ外：ステージデータに名前はありますが、ウェーブの一覧にはありません。他の敵が召喚する、マップに配置されているなどの場合のほか、実際には登場しないこともあります。',
+    'enemies.stages.note.swap':
+        '「*」は、ステージのルールによって敵が別の敵に置き換わる可能性がある箇所です（強襲、★6、協心競技）。この一覧は置き換えを反映していないため、実際の数と異なることがあります。強襲と ★6 の実際の編成はステージページで確認できます。',
     'enemies.stages.note.missing':
         '一部の古いステージは元データにマップファイルがなく、この一覧に含められません（この地域では {count} か所）。',
   },
@@ -393,15 +416,22 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.groupCount': '{count} 個',
     'enemies.stages.possible': '可能出現',
     'enemies.stages.listed': '不在波次中',
+    'enemies.stages.closedTower': '已關閉的保全派駐區域 {number}',
+    'enemies.stages.trial.basic': '初始試煉',
+    'enemies.stages.trial.spectacular': '恢宏試煉',
+    'enemies.stages.trial.last': '最終試煉',
+    'enemies.stages.map': '地圖 {number}',
     'enemies.stages.showAll': '顯示全部 {count} 個',
     'enemies.stages.showLess': '收合',
     'enemies.stages.modes': '不在關卡列表中的地圖',
     'enemies.stages.modeCount': '{mode} {count} 張',
     'enemies.stages.note.fixed': '數字為固定波次中出現的數量。',
-    'enemies.stages.note.more': '「+」表示隨機波次或戰鬥中的條件可能帶來更多。',
+    'enemies.stages.note.more': '「+」表示隨機波次、戰鬥中的條件或六星的可選條件可能帶來更多。',
     'enemies.stages.note.possible': '可能出現：不在固定波次中，僅可能因隨機波次或特定條件出現。',
     'enemies.stages.note.listed':
-        '不在波次中：關卡資料列出了該敵人，但沒有波次會生成它。它可能由其他敵人召喚或直接放置在地圖上，也可能實際並不出現。',
+        '不在波次中：關卡資料列出了該敵人，但波次列表中沒有它。它可能由其他敵人召喚或直接放置在地圖上，也可能實際並不出現。',
+    'enemies.stages.note.swap':
+        '「*」表示關卡規則可能將敵人替換為其他敵人（突襲、六星、促融共競）。此列表未計入替換，因此可能與實際數量不同。突襲與六星的實際編成可在關卡頁面查看。',
     'enemies.stages.note.missing':
         '部分較早的關卡在原始資料中缺少地圖檔案，無法列入此處（本地區共 {count} 個）。',
   },
@@ -502,17 +532,24 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.groupCount': '{count}',
     'enemies.stages.possible': 'May appear',
     'enemies.stages.listed': 'Not in waves',
+    'enemies.stages.closedTower': 'Closed Security Service area {number}',
+    'enemies.stages.trial.basic': 'Basic Trial',
+    'enemies.stages.trial.spectacular': 'Spectacular Trial',
+    'enemies.stages.trial.last': 'Final Trial',
+    'enemies.stages.map': 'Map {number}',
     'enemies.stages.showAll': 'Show all {count}',
     'enemies.stages.showLess': 'Show fewer',
     'enemies.stages.modes': 'Maps outside the stage list',
     'enemies.stages.modeCount': '{mode}: {count}',
     'enemies.stages.note.fixed': 'Numbers count the spawns of the fixed waves.',
     'enemies.stages.note.more':
-        '"+" means that random waves or conditions during battle may add more.',
+        '"+" means that random waves, conditions during battle or the selectable conditions of a six-star stage may add more.',
     'enemies.stages.note.possible':
         'May appear: not in the fixed waves; only random waves or certain conditions can bring it.',
     'enemies.stages.note.listed':
-        'Not in waves: the stage data names the enemy, but no wave spawns it. Another enemy may summon it or it may be placed on the map; it may also never appear.',
+        'Not in waves: the stage data names the enemy, but its wave list does not have it. Another enemy may summon it or it may be placed on the map; it may also never appear.',
+    'enemies.stages.note.swap':
+        '"*" marks stages whose rules may swap one enemy for another (Challenge, six-star, Icebreaker Games). This list does not apply the swaps, so the real number may differ. The stage page shows what Challenge and six-star stages really have.',
     'enemies.stages.note.missing':
         'Some older stages have no map file in the source data and cannot be listed here ({count} in this region).',
   },

@@ -149,6 +149,8 @@ class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
       if (fixed.isNotEmpty) fixed.join(' '),
       if (has(AppearanceSpawn.possible)) i18n.t('enemies.stages.note.possible'),
       if (has(AppearanceSpawn.listed)) i18n.t('enemies.stages.note.listed'),
+      if (variants.any((variant) => variant.maySwap))
+        i18n.t('enemies.stages.note.swap'),
       if (index.missingLevels > 0)
         i18n.t('enemies.stages.note.missing', {'count': index.missingLevels}),
     ];
@@ -170,6 +172,12 @@ class _Group extends StatelessWidget {
   final AppearanceGroup group;
   final bool open;
   final VoidCallback onToggle;
+
+  String? _zoneTitle(AppearanceZone zone) => switch (zone.closedTower) {
+        final number? =>
+          i18n.t('enemies.stages.closedTower', {'number': number}),
+        null => zone.title,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +204,7 @@ class _Group extends StatelessWidget {
           ],
         ),
         for (final zone in zones) ...[
-          if (zone.title case final title?)
+          if (_zoneTitle(zone) case final title?)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Text(title, style: RdText.small),
@@ -419,7 +427,8 @@ class _VariantChip extends StatelessWidget {
   }
 }
 
-/// "×12", "×12+", "May appear" or "Not in waves".
+/// "×12", "×12+", "May appear" or "Not in waves", with a "*" where a rule may
+/// change it.
 class _SpawnText extends StatelessWidget {
   const _SpawnText({required this.i18n, required this.variant});
 
@@ -453,9 +462,13 @@ class _LevelPill extends StatelessWidget {
 }
 
 String? _variantLabel(NexusI18n i18n, AppearanceVariant variant) =>
-    switch (variant.difficulty) {
-      final difficulty? => i18n.t(difficulty.labelKey),
-      null => variant.label,
+    switch (variant) {
+      AppearanceVariant(:final difficulty?) => i18n.t(difficulty.labelKey),
+      AppearanceVariant(:final trial?) =>
+        i18n.t('enemies.stages.trial.${trial.name}'),
+      AppearanceVariant(:final map?) =>
+        i18n.t('enemies.stages.map', {'number': map}),
+      _ => variant.label,
     };
 
 String _levelLabel(NexusI18n i18n, AppearanceVariant variant) =>
@@ -466,4 +479,5 @@ String _spawnLabel(NexusI18n i18n, AppearanceVariant variant) =>
       AppearanceSpawn.fixed => '×${variant.count}${variant.more ? '+' : ''}',
       AppearanceSpawn.possible => i18n.t('enemies.stages.possible'),
       AppearanceSpawn.listed => i18n.t('enemies.stages.listed'),
-    };
+    } +
+    (variant.maySwap ? '*' : '');

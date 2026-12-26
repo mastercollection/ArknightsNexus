@@ -26,7 +26,8 @@ void main() {
   final fixture = _Fixture.load();
 
   /// `<title>: <code> <what> ...` per zone of [kind], [what] being
-  /// `<label>=<count>[+]`, `?` for "may appear" and `-` for "not in waves".
+  /// `<label>=<count>[+]`, `?` for "may appear" and `-` for "not in waves",
+  /// with a `*` where a rule may swap the enemy.
   List<String> rows(EnemyAppearances appearances, AppearanceGroupKind kind) {
     String spawn(AppearanceVariant variant) => switch (variant.spawn) {
           AppearanceSpawn.fixed => '${variant.count}${variant.more ? '+' : ''}',
@@ -39,10 +40,10 @@ void main() {
           for (final zone in group.zones)
             for (final row in zone.rows)
               [
-                '${zone.title}: ${row.stage.code}',
+                '${zone.closedTower ?? zone.title}: ${row.stage.code}',
                 for (final variant in row.variants)
-                  '${variant.difficulty?.name ?? variant.label ?? ''}'
-                      '=${spawn(variant)}',
+                  '${variant.difficulty?.name ?? variant.trial?.name ?? variant.map ?? variant.label ?? ''}'
+                      '=${spawn(variant)}${variant.maySwap ? '*' : ''}',
               ].join(' '),
     ];
   }
@@ -108,9 +109,22 @@ void main() {
     });
 
     test('an SSS floor has its emergency floor, under the tower name', () {
+      final group = index.of('enemy_1058_traink').groups.single;
+      expect(rows(index.of('enemy_1058_traink'), AppearanceGroupKind.sss), [
+        // The tower table has no name for a closed tower: its number.
+        '1: LT-3 =1+',
+        '아카후알라 정글: LT-3 normal=2 emergency=2',
+      ]);
+      expect(group.zones.first.title, isNull);
+      expect(group.firstRows(1).single.closedTower, 1);
+      expect(group.zones.last.closedTower, isNull);
+      // Without the events pack no tower has a name, closed or not.
       expect(
-        rows(index.of('enemy_1058_traink'), AppearanceGroupKind.sss),
-        ['아카후알라 정글: LT-3 normal=2 emergency=2'],
+        rows(
+          fixture.index(events: false).of('enemy_1058_traink'),
+          AppearanceGroupKind.sss,
+        ),
+        ['tower_n_01: LT-3 =1+', 'tower_n_06: LT-3 normal=2 emergency=2'],
       );
     });
 
@@ -143,13 +157,91 @@ void main() {
       );
     });
 
-    test('a group nothing in the file switches on may add to the count', () {
+    test('only the six-star stage may have the group of its conditions', () {
       expect(
         rows(index.of('enemy_10075_mpwrj'), AppearanceGroupKind.main),
         [
           'Dissociative Recombination 해리성 결합: 15-4 '
-              'normal=7+ sixStar=7+',
+              'normal=7 sixStar=7+',
         ],
+      );
+    });
+
+    test('a group nothing in the file switches on may add to the count', () {
+      final other = EnemyAppearanceIndex(
+        stages: [fixture.stage('main_00-01')],
+        index: LevelIndex([
+          const LevelIndexShard(
+            levels: {
+              'obt/main/level_main_00-01': LevelIndexEntry(
+                levelId: 'obt/main/level_main_00-01',
+                enemies: [
+                  LevelIndexEnemy(
+                    enemyId: 'e',
+                    fixedCount: 2,
+                    hiddenCounts: {'h': 1},
+                  ),
+                ],
+              ),
+            },
+          ),
+        ]),
+      );
+      expect(
+        rows(other.of('e'), AppearanceGroupKind.main),
+        ['프롤로그 암흑 시대·상: 0-1 =2+'],
+      );
+    });
+
+    test('marks what a rule of a harder stage may swap', () {
+      // The six-star stage of 15-5 puts the second in the place of the
+      // first (`level_enemy_replace`), which the index does not say.
+      const zone = 'Dissociative Recombination 해리성 결합: 15-5';
+      expect(
+        rows(index.of('enemy_10074_mpcata'), AppearanceGroupKind.main),
+        ['$zone normal=15 sixStar=15*'],
+      );
+      expect(
+        rows(index.of('enemy_10074_mpcata_2'), AppearanceGroupKind.main),
+        ['$zone normal=- sixStar=-*'],
+      );
+    });
+
+    test('a co-op stage may swap enemies too', () {
+      final coop = EnemyAppearanceIndex(
+        stages: [fixture.stage('act2multi_01'), fixture.stage('main_00-01')],
+        index: LevelIndex([
+          LevelIndexShard(
+            levels: {
+              for (final id in [
+                'activities/act2multi/level_act2multi_01',
+                'obt/main/level_main_00-01',
+              ])
+                id: LevelIndexEntry(
+                  levelId: id,
+                  enemies: const [
+                    LevelIndexEnemy(enemyId: 'e', fixedCount: 3),
+                    LevelIndexEnemy(enemyId: 'e_2'),
+                  ],
+                ),
+            },
+          ),
+        ]),
+      );
+      expect(
+        [for (final variant in coop.of('e').variants) variant.maySwap],
+        [false, true],
+      );
+    });
+
+    test('an Adverse Environment stage has its own reinforced level', () {
+      final marshal = index.of('enemy_1420_lrmm');
+      expect(rows(marshal, AppearanceGroupKind.main), [
+        '에피소드 14 자비의 등대: 14-2 normal=1 tough=1',
+      ]);
+      expect(
+        [for (final variant in marshal.variants) variant.level],
+        [0, 1],
       );
     });
 
@@ -192,16 +284,34 @@ void main() {
       );
     });
 
-    test('the rounds of a boss event stay rows, its team stage is dropped', () {
+    test('the trials of a boss event are one row, its team stage is dropped',
+        () {
       final appearances = index.of('enemy_2014_csicer');
       expect(rows(appearances, AppearanceGroupKind.event), [
-        '인도자의 시련: TN-1 =1',
-        '인도자의 시련: TN-1 =1',
+        '인도자의 시련: TN-1 basic=1 spectacular=1',
       ]);
       expect(
         [for (final variant in appearances.variants) variant.stage.stageId],
         ['act5bossrush_01', 'act5bossrush_ex01'],
       );
+      // The trial is named even when the enemy is in one of them only.
+      expect(
+        rows(index.of('enemy_2090_skzjbc'), AppearanceGroupKind.event),
+        ['인도자의 시련: TN-4 last=6'],
+      );
+    });
+
+    test('maps the stage table names alike are numbered in one row', () {
+      expect(
+        rows(index.of('enemy_1000_gopro_2'), AppearanceGroupKind.event),
+        ['위수 협의: 표준 모드 1=4 2=4 3=4'],
+      );
+    });
+
+    test('a file of enemy data among the levels is no map', () {
+      final balloon = index.of('enemy_10040_cnvbln');
+      expect(balloon.modes, isEmpty);
+      expect(balloon.count, 0);
     });
 
     test('chapters that opened as events follow the numbered ones', () {
@@ -299,8 +409,19 @@ void main() {
           'enemies.stages.group.${kind.name}',
         for (final mode in AppearanceMode.values)
           'enemies.stages.mode.${mode.name}',
-        for (final note in ['fixed', 'more', 'possible', 'listed', 'missing'])
+        for (final trial in AppearanceTrial.values)
+          'enemies.stages.trial.${trial.name}',
+        for (final note in [
+          'fixed',
+          'more',
+          'possible',
+          'listed',
+          'swap',
+          'missing',
+        ])
           'enemies.stages.note.$note',
+        'enemies.stages.map',
+        'enemies.stages.closedTower',
       ]) {
         expect(strings[key], isNotEmpty, reason: '$locale $key');
       }
@@ -336,7 +457,15 @@ void main() {
             sourceRevision: 'test',
             sourceVersion: const DataVersion(versionControl: '1.0.0'),
             fetchedAt: DateTime.utc(2026),
-            enemies: enemies.enemies,
+            enemies: [
+              ...enemies.enemies,
+              // The section needs the page of an enemy, not its data.
+              if (enemies.enemies.every((enemy) => enemy.enemyId != enemyId))
+                EnemyEntry.fromJson({
+                  ...enemies.enemy('enemy_1007_slime').toJson(),
+                  'enemyId': enemyId,
+                }),
+            ],
             reference: enemies.reference,
             stages: stages ?? fixture.stages,
           ),
@@ -413,6 +542,70 @@ void main() {
           toolTopLocation(tester),
           StagesScreen.detailPath('act36side_01'),
         );
+      });
+
+      testWidgets('marks the reinforced level on the variant that has it',
+          (tester) async {
+        await open(tester, 'enemy_1420_lrmm', size, packs: fixture.packs());
+        expect(
+          within('enemy-stage-variant-tough_14-01', find.text('강화 1')),
+          findsOneWidget,
+        );
+        expect(inSection(find.text('강화 1')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('says where a rule may swap enemies', (tester) async {
+        await open(
+          tester,
+          'enemy_10074_mpcata_2',
+          size,
+          packs: fixture.packs(),
+        );
+        expect(
+          within('enemy-stage-variant-main_15-04', find.text('웨이브 외')),
+          findsOneWidget,
+        );
+        expect(
+          within('enemy-stage-variant-main_15-04#s', find.text('웨이브 외*')),
+          findsOneWidget,
+        );
+        expect(inSection(find.textContaining('교체가 반영되지 않아')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('names the trials of a boss event', (tester) async {
+        await open(tester, 'enemy_2014_csicer', size, packs: fixture.packs());
+        for (final (id, label) in [
+          ('act5bossrush_01', '기본 시련'),
+          ('act5bossrush_ex01', '상급 시련'),
+        ]) {
+          expect(
+            within('enemy-stage-variant-$id', find.text(label)),
+            findsOneWidget,
+          );
+        }
+        expect(inSection(find.textContaining('교체가 반영되지 않아')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('numbers maps of one name', (tester) async {
+        await open(tester, 'enemy_1000_gopro_2', size, packs: fixture.packs());
+        expect(
+          within(
+            'enemy-stage-variant-act1vautochess_m04',
+            find.text('맵 2'),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('numbers a closed tower', (tester) async {
+        await open(tester, 'enemy_1058_traink', size, packs: fixture.packs());
+        expect(inSection(find.text('종료된 보안 파견 구역 1')), findsOneWidget);
+        expect(inSection(find.textContaining('tower_n')), findsNothing);
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets('explains the marks the list has', (tester) async {
@@ -587,6 +780,8 @@ const _json = r'''
   {"stageId":"main_07-16","code":"7-18","name":"애국자의 죽음","zoneId":"main_7","zoneName":"에피소드 7 고난의 요람","zoneType":"MAINLINE","stageType":"MAIN","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Obt/Main/level_main_07-16","apCost":21},
   {"stageId":"main_07-16#f#","code":"7-18","name":"애국자의 죽음","zoneId":"main_7","zoneName":"에피소드 7 고난의 요람","zoneType":"MAINLINE","stageType":"MAIN","difficulty":"FOUR_STAR","diffGroup":"NONE","levelId":"Obt/Main/level_main_07-16","apCost":21},
   {"stageId":"hard_07-04","code":"H7-4","name":"스타파이어 작전-4","zoneId":"main_7","zoneName":"에피소드 7 고난의 요람","zoneType":"MAINLINE","stageType":"SUB","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Obt/Hard/level_hard_07-04","apCost":10},
+  {"stageId":"main_14-01","code":"14-2","name":"작전 대책 회의","zoneId":"main_14","zoneName":"에피소드 14 자비의 등대","zoneType":"MAINLINE","stageType":"MAIN","difficulty":"NORMAL","diffGroup":"NORMAL","levelId":"Obt/Main/level_main_14-01","apCost":21},
+  {"stageId":"tough_14-01","code":"14-2","name":"작전 대책 회의","zoneId":"main_14","zoneName":"에피소드 14 자비의 등대","zoneType":"MAINLINE","stageType":"MAIN","difficulty":"NORMAL","diffGroup":"TOUGH","levelId":"Obt/Main/level_tough_14-01","apCost":21},
   {"stageId":"easy_14-18","code":"14-20","name":"역대 왕의 행적","zoneId":"main_14","zoneName":"에피소드 14 자비의 등대","zoneType":"MAINLINE","stageType":"MAIN","difficulty":"NORMAL","diffGroup":"EASY","levelId":"Obt/Main/level_easy_14-18","apCost":0},
   {"stageId":"main_14-18","code":"14-20","name":"역대 왕의 행적","zoneId":"main_14","zoneName":"에피소드 14 자비의 등대","zoneType":"MAINLINE","stageType":"MAIN","difficulty":"NORMAL","diffGroup":"NORMAL","levelId":"Obt/Main/level_main_14-18","apCost":24},
   {"stageId":"tough_14-18","code":"14-20","name":"역대 왕의 행적","zoneId":"main_14","zoneName":"에피소드 14 자비의 등대","zoneType":"MAINLINE","stageType":"MAIN","difficulty":"NORMAL","diffGroup":"TOUGH","levelId":"Obt/Main/level_tough_14-18","apCost":24},
@@ -596,13 +791,22 @@ const _json = r'''
   {"stageId":"main_17-01#s","code":"17-2","name":"뒤늦은 구원","zoneId":"act4mainss_zone1","zoneName":"Critical Phase Transition 임계 상전이","zoneType":"MAINLINE_ACTIVITY","stageType":"MAIN","difficulty":"SIX_STAR","diffGroup":"NONE","levelId":"Obt/Main/level_main_17-01","apCost":21},
   {"stageId":"act2multi_01","code":"IG-1","name":"무언의 소통","zoneId":"act2multi_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT2MULTI/level_act2multi_01","apCost":0},
   {"stageId":"act2multi_ex01","code":"IG-EX-1","name":"무언의 소통","zoneId":"act2multi_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT2MULTI/level_act2multi_01","apCost":0},
+  {"stageId":"act6bossrush_04","code":"TN-4","name":"쇠락한 소나타","zoneId":"act6bossrush_zone1","zoneName":"눈앞에 닥친 강적","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act6bossrush/level_bossrush6_04","apCost":0},
+  {"stageId":"act6bossrush_tm04","code":"TN-4","name":"쇠락한 소나타","zoneId":"act6bossrush_zone1","zoneName":"눈앞에 닥친 강적","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act6bossrush/level_bossrush6_04","apCost":0},
+  {"stageId":"act6bossrush_ex04","code":"TN-4","name":"쇠락한 소나타","zoneId":"act6bossrush_zone1","zoneName":"눈앞에 닥친 강적","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act6bossrush/level_bossrush6_ex04","apCost":0},
+  {"stageId":"act6bossrush_fin04","code":"TN-4","name":"쇠락한 소나타","zoneId":"act6bossrush_zone1","zoneName":"눈앞에 닥친 강적","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act6bossrush/level_bossrush6_fin04","apCost":0},
   {"stageId":"act5bossrush_01","code":"TN-1","name":"피 끓는 혹한","zoneId":"act5bossrush_zone1","zoneName":"눈앞에 닥친 강적","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT5BOSSRUSH/level_bossrush5_01","apCost":0},
   {"stageId":"act5bossrush_tm01","code":"TN-1","name":"피 끓는 혹한","zoneId":"act5bossrush_zone1","zoneName":"눈앞에 닥친 강적","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT5BOSSRUSH/level_bossrush5_01","apCost":0},
   {"stageId":"act5bossrush_ex01","code":"TN-1","name":"피 끓는 혹한","zoneId":"act5bossrush_zone1","zoneName":"눈앞에 닥친 강적","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT5BOSSRUSH/level_bossrush5_ex01","apCost":0},
   {"stageId":"main_15-03","code":"15-4","name":"심연의 곁","zoneId":"act2mainss_zone1","zoneName":"Dissociative Recombination 해리성 결합","zoneType":"MAINLINE_ACTIVITY","stageType":"MAIN","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Obt/Main/level_main_15-03","apCost":21},
   {"stageId":"main_15-03#s","code":"15-4","name":"심연의 곁","zoneId":"act2mainss_zone1","zoneName":"Dissociative Recombination 해리성 결합","zoneType":"MAINLINE_ACTIVITY","stageType":"MAIN","difficulty":"SIX_STAR","diffGroup":"NONE","levelId":"Obt/Main/level_main_15-03","apCost":21},
+  {"stageId":"main_15-04","code":"15-5","name":"소란스런 분쟁","zoneId":"act2mainss_zone1","zoneName":"Dissociative Recombination 해리성 결합","zoneType":"MAINLINE_ACTIVITY","stageType":"MAIN","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Obt/Main/level_main_15-04","apCost":21},
+  {"stageId":"main_15-04#s","code":"15-5","name":"소란스런 분쟁","zoneId":"act2mainss_zone1","zoneName":"Dissociative Recombination 해리성 결합","zoneType":"MAINLINE_ACTIVITY","stageType":"MAIN","difficulty":"SIX_STAR","diffGroup":"NONE","levelId":"Obt/Main/level_main_15-04","apCost":21},
   {"stageId":"act1multi_04","code":"IG-9","name":"이동표적 사격훈련","zoneId":"act1multi_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1MULTI/level_act1multi_04","apCost":0},
   {"stageId":"act1multi_ex04","code":"IG-EX-9","name":"이동표적 사격훈련","zoneId":"act1multi_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1MULTI/level_act1multi_04","apCost":0},
+  {"stageId":"act1vautochess_m03","code":"표준 모드","name":"AC-2","zoneId":"act1vautochess_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1VAUTOCHESS/level_act1vautochess_m03","apCost":0},
+  {"stageId":"act1vautochess_m04","code":"표준 모드","name":"AC-2","zoneId":"act1vautochess_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1VAUTOCHESS/level_act1vautochess_m04","apCost":0},
+  {"stageId":"act1vautochess_m05","code":"표준 모드","name":"AC-2","zoneId":"act1vautochess_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1VAUTOCHESS/level_act1vautochess_m05","apCost":0},
   {"stageId":"act36side_01","code":"DT-1","name":"원석충 농장","zoneId":"act36side_zone1","zoneName":"마물 맛기행","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act36side/level_act36side_01","apCost":9},
   {"stageId":"act17mini_02","code":"KR-2","name":"오르치무가: 지하 탐험","zoneId":"act17mini_zone1","zoneName":"카즈델 입성","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act17mini/level_act17mini_02","apCost":9},
   {"stageId":"act17mini_02#f#","code":"KR-2","name":"오르치무가: 지하 탐험","zoneId":"act17mini_zone1","zoneName":"카즈델 입성","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"FOUR_STAR","diffGroup":"NONE","levelId":"Activities/act17mini/level_act17mini_02","apCost":9},
@@ -616,6 +820,7 @@ const _json = r'''
   {"stageId":"act15d5_01","code":"BH-1","name":"이상한 모임","zoneId":"act15d5_zone1","zoneName":"타지역 파견","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT15d5/level_act15d5_01","apCost":6},
   {"stageId":"act15d5_01#f#","code":"BH-1","name":"이상한 모임","zoneId":"act15d5_zone1","zoneName":"타지역 파견","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"FOUR_STAR","diffGroup":"NONE","levelId":"Activities/ACT15d5/level_act15d5_01","apCost":6},
   {"stageId":"camp_01","code":"우르수스","name":"체르노보그","zoneId":"camp_zone_3","zoneName":"","zoneType":"CAMPAIGN","stageType":"CAMPAIGN","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Obt/Campaign/level_camp_01","apCost":20},
+  {"stageId":"lt_01_03","code":"LT-3","name":"악의 무리","zoneId":"tower_n_01","zoneName":"","zoneType":"CLIMB_TOWER","stageType":"CLIMB_TOWER","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Obt/Legion/LT01/level_lt01_03","apCost":0},
   {"stageId":"lt_06_03","code":"LT-3","name":"적응","zoneId":"tower_n_06","zoneName":"","zoneType":"CLIMB_TOWER","stageType":"CLIMB_TOWER","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Obt/Legion/LT06/level_lt06_03","apCost":0},
   {"stageId":"lt_06_03_ex","code":"LT-3","name":"적응","zoneId":"tower_n_06","zoneName":"","zoneType":"CLIMB_TOWER","stageType":"CLIMB_TOWER","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Obt/Legion/LT06/level_lt06_03_ex","apCost":0}
 ],
@@ -632,6 +837,17 @@ const _json = r'''
   "activities/act2multi/level_act2multi_01":{"enemies":[{"id":"enemy_1041_lazerd","random":12}]},
   "activities/act5bossrush/level_bossrush5_01":{"enemies":[{"id":"enemy_2014_csicer","overridden":true,"count":1}]},
   "activities/act5bossrush/level_bossrush5_ex01":{"enemies":[{"id":"enemy_2014_csicer","overridden":true,"count":1}]},
+  "obt/main/level_main_14-01":{"enemies":[{"id":"enemy_1420_lrmm","count":1}]},
+  "obt/main/level_tough_14-01":{"enemies":[{"id":"enemy_1420_lrmm","level":1,"count":1}]},
+  "obt/main/level_main_15-04":{"enemies":[{"id":"enemy_10074_mpcata","count":15},{"id":"enemy_10074_mpcata_2"}]},
+  "activities/act6bossrush/level_bossrush6_04":{},
+  "activities/act6bossrush/level_bossrush6_ex04":{},
+  "activities/act6bossrush/level_bossrush6_fin04":{"enemies":[{"id":"enemy_2090_skzjbc","overridden":true,"count":6}]},
+  "activities/act1vautochess/level_act1vautochess_m03":{"enemies":[{"id":"enemy_1000_gopro_2","count":4}]},
+  "activities/act1vautochess/level_act1vautochess_m04":{"enemies":[{"id":"enemy_1000_gopro_2","count":4}]},
+  "activities/act1vautochess/level_act1vautochess_m05":{"enemies":[{"id":"enemy_1000_gopro_2","count":4}]},
+  "activities/act1autochess/level_autochess_enemy_data":{"enemies":[{"id":"enemy_10040_cnvbln","overridden":true}]},
+  "obt/legion/lt01/level_lt01_03":{"enemies":[{"id":"enemy_1058_traink","overridden":true,"count":1,"random":5}]},
   "obt/main/level_main_15-03":{"enemies":[{"id":"enemy_10075_mpwrj","count":7,"hidden":{"six":3}}]},
   "activities/act1multi/level_act1multi_04":{"enemies":[{"id":"enemy_1363_spnshd_2","hidden":{"fstar":7}}],"groups":{"fstar":["FOUR_STAR"]}},
   "activities/act36side/level_act36side_01":{"enemies":[{"id":"enemy_1007_slime","count":45}]},
@@ -654,6 +870,8 @@ const _json = r'''
 "events": [
   {"id":"act4mainss","name":"임계 상전이","kind":"mainStory","type":"TYPE_MAINSS","start":1791943200,"end":1793127599,"zones":[{"id":"act4mainss_zone1"}]},
   {"id":"act2multi","name":"협동 경기#2","kind":"special","type":"MULTIPLAY_V3","start":1775026800,"end":1776797999,"zones":[{"id":"act2multi_zone1"}]},
+  {"id":"act6bossrush","name":"인도자의 시련","kind":"special","type":"BOSS_RUSH","start":1781118000,"end":1782327599,"zones":[{"id":"act6bossrush_zone1"}]},
+  {"id":"act1vautochess","name":"위수 협의","kind":"special","type":"AUTOCHESS_VERIFY1","start":1746687600,"end":1747853999,"zones":[{"id":"act1vautochess_zone1"}]},
   {"id":"act5bossrush","name":"인도자의 시련","kind":"special","type":"BOSS_RUSH","start":1763622000,"end":1764788399,"zones":[{"id":"act5bossrush_zone1"}]},
   {"id":"act2mainss","name":"해리성 결합","kind":"mainStory","type":"TYPE_MAINSS","start":1758006000,"end":1759172399,"zones":[{"id":"act2mainss_zone1"}]},
   {"id":"act1multi","name":"협동 경기#1","kind":"special","type":"MULTIPLAY_V3","start":1756958400,"end":1758740399,"zones":[{"id":"act1multi_zone1"}]},
