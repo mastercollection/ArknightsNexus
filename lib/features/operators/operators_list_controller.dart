@@ -13,6 +13,7 @@ import '../../services/operator_service.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/operator_favorites.dart';
+import '../shared/operator_obtain.dart';
 import '../shared/operator_search.dart';
 import '../shared/region_operator_counts.dart';
 import '../shared/region_snapshot_providers.dart';
@@ -48,6 +49,7 @@ enum OperatorFilterDimension {
 
 /// Values of [OperatorFilterDimension.obtain].
 const operatorObtainRecruit = 'recruit';
+const operatorObtainRecruitOnly = 'recruitOnly';
 const operatorObtainKernel = 'kernel';
 const operatorObtainLimited = 'limited';
 
@@ -506,10 +508,12 @@ class OperatorFilterOptions {
 
   /// The options [operators] give. With [includeUnreleased] off (the
   /// preference hides them) the unreleased operators offer no option: a
-  /// value only they have would be a chip that lists nothing.
+  /// value only they have would be a chip that lists nothing. [obtain] adds
+  /// what the list itself does not know about how operators are obtained.
   factory OperatorFilterOptions.from(
     List<OperatorSummary> operators, {
     RegionReference reference = const RegionReference(),
+    OperatorObtainFlags obtain = const OperatorObtainFlags(),
     bool includeUnreleased = true,
   }) {
     final byOperator = <String, Map<OperatorFilterDimension, Set<String>>>{};
@@ -587,8 +591,11 @@ class OperatorFilterOptions {
         OperatorFilterDimension.affiliation: powers,
         OperatorFilterDimension.obtain: {
           if (facets.recruitable) operatorObtainRecruit,
+          if (obtain.recruitOnly.contains(operator.id))
+            operatorObtainRecruitOnly,
           if (facets.kernel) operatorObtainKernel,
-          if (facets.limited) operatorObtainLimited,
+          if (facets.limited || obtain.limited.contains(operator.id))
+            operatorObtainLimited,
         },
         OperatorFilterDimension.module: {
           if (facets.moduleTypes.isEmpty)
@@ -692,6 +699,7 @@ class OperatorFilterOptions {
           OperatorFilterDimension.obtain,
           const [
             operatorObtainRecruit,
+            operatorObtainRecruitOnly,
             operatorObtainKernel,
             operatorObtainLimited,
           ],
@@ -1261,6 +1269,23 @@ class OperatorsListController extends ChangeNotifier {
     }
   }
 
+  /// The headhunting data arrived, changed or turned out to be missing. It
+  /// only moves the list when the user filters by it.
+  void obtainChanged() {
+    if (isLoading || _disposed) {
+      return;
+    }
+    final filtering = _filters.of(OperatorFilterDimension.obtain).isNotEmpty;
+    _rebuildOptions();
+    _normalizeFilters();
+    if (filtering) {
+      _applyLocalFilters(keepPosition: true);
+    } else {
+      _revision += 1;
+    }
+    _notify();
+  }
+
   /// The skill and talent names arrived or changed; they only matter to a
   /// search.
   void searchNamesChanged() {
@@ -1378,7 +1403,9 @@ class OperatorsListController extends ChangeNotifier {
         options.branchNames[value] ?? value,
       OperatorFilterDimension.position => named('position'),
       OperatorFilterDimension.damage => named('damage'),
-      OperatorFilterDimension.obtain => named('obtain'),
+      OperatorFilterDimension.obtain => value == operatorObtainRecruitOnly
+          ? i18n.t('rd.operators.list2.obtain.recruitOnly')
+          : named('obtain'),
       // The type letters (X, Y, D, ...) read "X 모듈".
       OperatorFilterDimension.module =>
         named('module', otherwise: 'rd.operators.list2.module.type'),
@@ -1598,6 +1625,7 @@ class OperatorsListController extends ChangeNotifier {
     options = OperatorFilterOptions.from(
       _allOperators,
       reference: _reference,
+      obtain: _ref.read(operatorObtainFlagsProvider),
       includeUnreleased: !hideUnreleased,
     );
     _searchIndex = null;
@@ -1607,7 +1635,8 @@ class OperatorsListController extends ChangeNotifier {
   /// another case (a hand-written link) becomes the data's own, and a value
   /// no operator has is dropped. Without this a link to another region's
   /// tag, or the tags picked before the region changed, would leave an empty
-  /// list behind a filter nothing in the panel shows.
+  /// list behind a filter nothing in the panel shows. A value whose data is
+  /// still on its way stays ([_awaitsObtain]).
   void _normalizeFilters() {
     if (_allOperators.isEmpty) {
       return;
@@ -1618,6 +1647,8 @@ class OperatorsListController extends ChangeNotifier {
       final byLowerCase = {
         for (final value in options.allValues(dimension))
           value.toLowerCase(): value,
+        if (dimension == OperatorFilterDimension.obtain && _obtainPending)
+          operatorObtainRecruitOnly.toLowerCase(): operatorObtainRecruitOnly,
       };
       final known = {
         for (final value in picked)
@@ -1629,6 +1660,15 @@ class OperatorsListController extends ChangeNotifier {
     }
     _filters = next;
   }
+
+  bool get _obtainPending => _ref.read(operatorObtainPendingProvider);
+
+  /// Whether [picked] has a value the headhunting data still has to bring.
+  /// Until then the group lets everyone pass rather than nobody.
+  bool _awaitsObtain(OperatorFilterDimension dimension, Set<String> picked) =>
+      dimension == OperatorFilterDimension.obtain &&
+      picked.contains(operatorObtainRecruitOnly) &&
+      _obtainPending;
 
   OperatorSearchIndex _index(NexusI18n i18n) {
     final names = _searchNames;
@@ -1668,7 +1708,8 @@ class OperatorsListController extends ChangeNotifier {
       if (picked.isEmpty ||
           dimension == skip ||
           dimension == OperatorFilterDimension.profession ||
-          dimension == OperatorFilterDimension.subProfession) {
+          dimension == OperatorFilterDimension.subProfession ||
+          _awaitsObtain(dimension, picked)) {
         continue;
       }
       final values = options.valuesOf(operator.id, dimension);
@@ -1959,12 +2000,22 @@ final operatorsListControllerProvider =
       controller.accountRead();
     }
   });
-  // The list itself comes from the small summary file. These three read
-  // more (the whole snapshot, the user file) and may arrive after it; the
+  // The list itself comes from the small summary file. These four read
+  // more (the whole snapshot, a pack, the user file) and may arrive after it; the
   // controller reads what they have when it filters.
   ref.listen(regionReferenceProvider, (previous, next) {
     if (!identical(previous?.valueOrNull, next.valueOrNull)) {
       controller.referenceChanged();
+    }
+  });
+  ref.listen(operatorObtainFlagsProvider, (previous, next) {
+    if (!identical(previous, next)) {
+      controller.obtainChanged();
+    }
+  });
+  ref.listen(operatorObtainPendingProvider, (previous, next) {
+    if (previous != next) {
+      controller.obtainChanged();
     }
   });
   ref.listen(operatorSearchNamesProvider, (previous, next) {

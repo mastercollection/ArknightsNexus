@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/core/storage/key_value_store.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/packs/gacha.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/operators/operators_list_controller.dart';
@@ -15,10 +18,13 @@ import 'package:arknight_nexus/features/shared/operator_search.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/key_value_user_data_repository.dart';
+import 'package:arknight_nexus/services/normalizers/packs/gacha_pack.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
+import 'package:arknight_nexus/services/pack_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_pack_service.dart';
 import 'operators_list_fixture_test.dart';
 
 class _Service implements OperatorService {
@@ -72,6 +78,19 @@ List<OperatorSummary> _withUnreleasedOnly() => [
         OperatorSummary.fromJson((json as Map).cast<String, Object?>()),
     ]..sort((a, b) => b.releaseOrder.compareTo(a.releaseOrder));
 
+/// A pack service whose gacha pack comes when the test says so.
+class _LatePackService extends FakePackService {
+  final gacha = Completer<GachaData>();
+
+  @override
+  Future<T> load<T>(
+    RegionCode region,
+    PackSpec<T> spec, {
+    String shard = '',
+  }) async =>
+      await gacha.future as T;
+}
+
 class _Loaded {
   _Loaded(this.container, this.controller, this.repository);
 
@@ -87,12 +106,14 @@ Future<_Loaded> _load({
   bool withNames = true,
   List<OperatorSummary>? operators,
   RegionCode region = RegionCode.kr,
+  PackService? packs,
 }) async {
   final repository = KeyValueUserDataRepository(MemoryKeyValueStore());
   await repository.write(data);
   final container = ProviderContainer(
     overrides: [
       userDataRepositoryProvider.overrideWithValue(repository),
+      packServiceProvider.overrideWithValue(packs ?? FakePackService()),
       operatorServiceProvider.overrideWithValue(
         _Service(operators ?? fixtureOperators()),
       ),
@@ -1174,6 +1195,89 @@ void main() {
     });
   });
 
+  group('the headhunting data', () {
+    final pack = GachaData(
+      recruitOnlyIds: const {'char_285_medic2', 'char_500_noirc'},
+      festivalIds: const {'char_1035_wisdel', 'char_2014_nian'},
+      collaborationIds: const {'char_456_ash'},
+    );
+    const obtain = OperatorFilterDimension.obtain;
+
+    test("adds the recruit-only operators and the festivals' limited ones",
+        () async {
+      final packs = FakePackService()..put(RegionCode.kr, gachaPack, pack);
+      final controller = (await _load(packs: packs)).controller;
+      await pumpEventQueue();
+
+      expect(
+        controller.options.values[obtain],
+        ['recruit', 'recruitOnly', 'kernel', 'limited'],
+      );
+      expect(
+        controller.optionLabel(obtain, 'recruitOnly', i18n),
+        '공개모집 전용',
+      );
+      controller.toggleFilterValue(obtain, 'recruitOnly');
+      expect(_names(controller.operatorList), ['Lancet-2', '느와르 코르네']);
+      controller
+        ..toggleFilterValue(obtain, 'recruitOnly')
+        ..toggleFilterValue(obtain, 'limited');
+      expect(_names(controller.operatorList), ['위셔델', 'Ash', '니엔']);
+    });
+
+    test('leaves the list as it was when it is not there', () async {
+      final controller = (await _load()).controller;
+      await pumpEventQueue();
+
+      expect(
+        controller.options.values[obtain],
+        ['recruit', 'kernel', 'limited'],
+      );
+      controller.toggleFilterValue(obtain, 'limited');
+      expect(_names(controller.operatorList), ['Ash']);
+    });
+
+    test('may come after a link that filters by it', () async {
+      final packs = _LatePackService();
+      final controller = (await _load(packs: packs)).controller;
+      controller.applyLink(
+        OperatorsListLink.parse(const {
+          'obtain': ['recruitonly'],
+        }),
+      );
+
+      // Not known yet: the pick stays and hides nobody.
+      expect(controller.filters.of(obtain), {'recruitOnly'});
+      expect(_names(controller.operatorList), released);
+
+      packs.gacha.complete(pack);
+      await pumpEventQueue();
+      expect(controller.filters.of(obtain), {'recruitOnly'});
+      expect(_names(controller.operatorList), ['Lancet-2', '느와르 코르네']);
+    });
+
+    test('that never comes drops the pick of such a link', () async {
+      final packs = _LatePackService();
+      final controller = (await _load(packs: packs)).controller;
+      controller.applyLink(
+        OperatorsListLink.parse(const {
+          'obtain': ['recruitOnly'],
+        }),
+      );
+
+      packs.gacha.completeError(
+        const PackUnavailableFailure(
+          'gone',
+          packId: 'gacha',
+          reason: PackUnavailableReason.network,
+        ),
+      );
+      await pumpEventQueue();
+      expect(controller.filters.of(obtain), isEmpty);
+      expect(_names(controller.operatorList), released);
+    });
+  });
+
   group('OperatorsListLink', () {
     test('reads the address of a filtered list', () {
       final link = OperatorsListLink.parse(
@@ -1325,6 +1429,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           userDataRepositoryProvider.overrideWithValue(repository),
+          packServiceProvider.overrideWithValue(FakePackService()),
           operatorServiceProvider.overrideWithValue(
             _Service(fixtureOperators()),
           ),

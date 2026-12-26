@@ -19,6 +19,7 @@ import '../../widgets/resolved_image_provider.dart';
 import '../recruit/recruit_tool.dart';
 import '../shared/app_prefs.dart';
 import '../shared/operator_favorites.dart';
+import '../shared/operator_obtain.dart';
 import '../stages/stages_screen.dart';
 import '../tools/tool_registry.dart';
 import 'operator_detail_panels.dart';
@@ -629,12 +630,15 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     );
     final owned =
         ref.watch(accountProfileProvider).valueOrNull?.operator(operator.id);
+    final obtain = ref.watch(operatorObtainFlagsProvider);
     final hero = _HeroCard(
       operator: operator,
       i18n: i18n,
       compact: _compact,
       portraitBusy: _openingPortrait,
       onPortraitTap: () => _openPortrait(operator),
+      recruitOnly: obtain.recruitOnly.contains(operator.id),
+      limited: operator.facets.limited || obtain.limited.contains(operator.id),
       onRecruitTap: recruitLink
           ? () => context.push(recruitLookupPath(operator.id))
           : null,
@@ -1321,6 +1325,8 @@ class _HeroCard extends StatelessWidget {
     required this.compact,
     required this.onPortraitTap,
     this.portraitBusy = false,
+    this.recruitOnly = false,
+    this.limited = false,
     this.onRecruitTap,
     this.trailing,
     this.owned,
@@ -1335,6 +1341,12 @@ class _HeroCard extends StatelessWidget {
 
   /// The full portrait is being looked up.
   final bool portraitBusy;
+
+  /// Only recruitment gives the operator.
+  final bool recruitOnly;
+
+  /// Only limited or collaboration banners give the operator.
+  final bool limited;
 
   /// Opens the recruitment calculator on this operator; null while the
   /// calculator is not available (the badge is then plain).
@@ -1454,8 +1466,9 @@ class _HeroCard extends StatelessWidget {
     final obtain = facets.obtainApproach.trim();
     final obtainRow = obtain.isEmpty &&
             !facets.recruitable &&
+            !recruitOnly &&
             !facets.kernel &&
-            !facets.limited
+            !limited
         ? null
         : Wrap(
             key: const Key('operator-detail-obtain'),
@@ -1478,10 +1491,14 @@ class _HeroCard extends StatelessWidget {
                     color: RdColors.text2,
                   ),
                 ),
-              if (facets.recruitable)
+              if (facets.recruitable || recruitOnly)
                 _ObtainBadge(
                   key: const Key('operator-detail-recruit'),
-                  label: i18n.t('rd.operators.detail2.obtain.recruit'),
+                  label: i18n.t(
+                    recruitOnly
+                        ? 'rd.operators.list2.obtain.recruitOnly'
+                        : 'rd.operators.detail2.obtain.recruit',
+                  ),
                   tooltip: onRecruitTap == null
                       ? null
                       : i18n.t('rd.operators.detail2.obtain.recruitOpen'),
@@ -1492,7 +1509,7 @@ class _HeroCard extends StatelessWidget {
                   key: const Key('operator-detail-kernel'),
                   label: i18n.t('rd.operators.detail2.obtain.kernel'),
                 ),
-              if (facets.limited)
+              if (limited)
                 _ObtainBadge(
                   key: const Key('operator-detail-limited'),
                   label: i18n.t('rd.operators.detail2.obtain.limited'),
