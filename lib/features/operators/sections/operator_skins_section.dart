@@ -1,17 +1,19 @@
 import 'package:flutter/widgets.dart';
 
+import '../../skins/operator_outfits.dart';
 import 'operator_section.dart';
 
-/// The outfits of an operator.
-///
-/// A stub: W2-SKINS replaces this file, keeps the name
-/// `operatorSkinsSection`, gives [OperatorSection.titleKey] a string and
-/// sets `available: true`.
+/// The operator's own art and outfits; the widgets are the gallery's
+/// (`lib/features/skins`).
 const operatorSkinsSection = OperatorSection(
   id: 'skins',
-  titleKey: 'rd.operators.detail2.sections.skins',
+  titleKey: 'skins.outfits.title',
   builder: _build,
+  available: true,
 );
 
 Widget _build(BuildContext context, OperatorSectionContext section) =>
-    const SizedBox.shrink();
+    OperatorOutfits(
+      operatorId: section.operator.id,
+      operatorName: section.operator.name,
+    );

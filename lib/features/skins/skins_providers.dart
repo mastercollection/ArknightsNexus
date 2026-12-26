@@ -4,6 +4,7 @@ import '../../app/providers.dart';
 import '../../domain/packs/skins.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/skin_service.dart';
+import '../shared/app_prefs.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'skins_filter.dart';
 
@@ -52,4 +53,24 @@ final skinsGroupingProvider =
 final skinsFilterProvider = StateProvider<SkinsFilter>((ref) {
   ref.watch(regionProvider);
   return const SkinsFilter();
+});
+
+/// What the gallery shows, once both the outfits and the names of their
+/// operators are there. Without a snapshot the outfits still show, under
+/// the operators' ids.
+final skinsCatalogProvider = Provider<AsyncValue<SkinsCatalog>>((ref) {
+  final operators = ref.watch(skinOperatorsProvider);
+  if (operators.isLoading && !operators.hasValue) {
+    return const AsyncValue.loading();
+  }
+  final includeUnreleased = ref.watch(includeUnreleasedProvider);
+  final clock = ref.watch(skinsClockProvider);
+  return ref.watch(skinsDataProvider).whenData(
+        (data) => SkinsCatalog(
+          data: data,
+          operators: operators.valueOrNull ?? const {},
+          includeUnreleased: includeUnreleased,
+          now: skinSecondsOf(clock()),
+        ),
+      );
 });
