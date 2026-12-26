@@ -938,6 +938,85 @@
      }
     ]
    }
+  },
+  "main_14-01": {
+   "stageId": "main_14-01",
+   "zoneId": "main_14",
+   "code": "14-2",
+   "difficulty": "NORMAL",
+   "diffGroup": "NORMAL",
+   "levelId": "Obt/Main/level_main_14-01",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "MATERIAL",
+      "id": "31063",
+      "dropType": "NORMAL"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30013",
+      "dropType": "ADDITIONAL"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "easy_14-01": {
+   "stageId": "easy_14-01",
+   "zoneId": "main_14",
+   "code": "14-2",
+   "difficulty": "NORMAL",
+   "diffGroup": "EASY",
+   "levelId": "Obt/Main/level_easy_14-01",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "MATERIAL",
+      "id": "31063",
+      "dropType": "COMPLETE"
+     },
+     {
+      "type": "GOLD",
+      "id": "4001",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
+  },
+  "tough_14-01": {
+   "stageId": "tough_14-01",
+   "zoneId": "main_14",
+   "code": "14-2",
+   "difficulty": "NORMAL",
+   "diffGroup": "TOUGH",
+   "levelId": "Obt/Main/level_tough_14-01",
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "MATERIAL",
+      "id": "31063",
+      "dropType": "NORMAL"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30013",
+      "dropType": "ADDITIONAL"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE"
+     }
+    ]
+   }
   }
  },
  "stageValidInfo": {

@@ -36,6 +36,7 @@ class RawEventsStage {
     this.zoneId = '',
     this.code = '',
     this.difficulty = '',
+    this.diffGroup = '',
     this.levelId,
     this.isStoryOnly = false,
     this.drops = const [],
@@ -47,7 +48,16 @@ class RawEventsStage {
 
   /// `NORMAL`, `FOUR_STAR` (Challenge Mode) or `SIX_STAR`.
   final String difficulty;
+
+  /// `EASY` and `TOUGH` for the Story and Adverse Environment copies of a
+  /// main story stage; `NORMAL`, `ALL` or `NONE` for the stage itself.
+  final String diffGroup;
   final String? levelId;
+
+  /// A stage a player picks from the zone's map: not the Challenge Mode of
+  /// a stage and not its copy in another environment.
+  bool get isBaseStage =>
+      difficulty == 'NORMAL' && diffGroup != 'EASY' && diffGroup != 'TOUGH';
   final bool isStoryOnly;
 
   /// `stageDropInfo.displayDetailRewards`.
@@ -59,6 +69,7 @@ class RawEventsStage {
       zoneId: rawString(json, 'zoneId'),
       code: rawString(json, 'code'),
       difficulty: rawString(json, 'difficulty'),
+      diffGroup: rawString(json, 'diffGroup'),
       levelId: rawOptString(json, 'levelId'),
       isStoryOnly: json['isStoryOnly'] == true,
       drops: rawListOf(
@@ -80,8 +91,8 @@ class RawEventsDrop {
   final String id;
 
   /// `NORMAL` (the stage's own drop), `SPECIAL` (its rare extra),
-  /// `ADDITIONAL` (the side drops every stage has), `COMPLETE` or `ONCE`
-  /// (first clear).
+  /// `ADDITIONAL` (the side drops every stage has), `COMPLETE` (the first
+  /// clear with three stars) or `ONCE` (the first clear).
   final String dropType;
 
   factory RawEventsDrop.fromJson(Map<String, Object?> json) {

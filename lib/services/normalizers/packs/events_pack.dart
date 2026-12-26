@@ -314,8 +314,8 @@ final class _EventsNormalizer {
     for (final (index, id) in zones.zones.keys.indexed) id: index,
   };
 
-  /// The stages a player picks, by zone: no Challenge Mode or other
-  /// difficulty variants.
+  /// The stages a player picks, by zone: no Challenge Mode and no copies in
+  /// the Story or Adverse Environment.
   late final Map<String, List<RawEventsStage>> stagesByZone =
       _byZone(stages.stages.values);
   late final Map<String, List<RawEventsStage>> recordStagesByZone =
@@ -334,7 +334,7 @@ final class _EventsNormalizer {
     final byPrefix = <String, List<RawEventsStage>>{};
     for (final stage in stages.stages.values) {
       final cut = stage.stageId.indexOf('_');
-      if (cut <= 0 || stage.difficulty != 'NORMAL') {
+      if (cut <= 0 || !stage.isBaseStage) {
         continue;
       }
       final prefix = stage.stageId.substring(0, cut);
@@ -449,7 +449,7 @@ final class _EventsNormalizer {
   Map<String, List<RawEventsStage>> _byZone(Iterable<RawEventsStage> all) {
     final byZone = <String, List<RawEventsStage>>{};
     for (final stage in all) {
-      if (stage.difficulty == 'NORMAL' && stage.zoneId.isNotEmpty) {
+      if (stage.isBaseStage && stage.zoneId.isNotEmpty) {
         (byZone[stage.zoneId] ??= []).add(stage);
       }
     }
@@ -672,8 +672,9 @@ final class _EventsNormalizer {
   }
 
   /// Upgrade materials of tier 3 and higher the stages drop as their own
-  /// drop. The side drops every stage shares (`ADDITIONAL`) and first-clear
-  /// rewards are not what a stage is farmed for.
+  /// drop. The side drops every stage shares (`ADDITIONAL`) and the rewards
+  /// of a first clear (`ONCE`, `COMPLETE`) are not what a stage is farmed
+  /// for.
   List<EventDrop> _dropsOf(
     List<EventZone> eventZones,
     EventStageSource source,
@@ -694,7 +695,7 @@ final class _EventsNormalizer {
             continue;
           }
           final target = switch (drop.dropType) {
-            'NORMAL' || 'COMPLETE' => regular,
+            'NORMAL' => regular,
             'SPECIAL' => rare,
             _ => null,
           };

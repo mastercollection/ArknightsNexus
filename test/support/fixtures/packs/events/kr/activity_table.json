@@ -153,6 +153,17 @@
    "rewardEndTime": 1605639599,
    "hasStage": true,
    "isReplicate": false
+  },
+  "act1mainss": {
+   "id": "act1mainss",
+   "type": "YEAR_5_GENERAL",
+   "displayType": "NONE",
+   "name": "자비의 등대",
+   "startTime": 1730358000,
+   "endTime": 1731524399,
+   "rewardEndTime": 1732129199,
+   "hasStage": true,
+   "isReplicate": false
   }
  },
  "zoneToActivity": {
@@ -174,7 +185,8 @@
   "act17d0_zone2": "act17d0",
   "act11d0_zone1": "act11d0",
   "act11d0_zone2": "act11d0",
-  "act11d0_zone3": "act11d0"
+  "act11d0_zone3": "act11d0",
+  "main_14": "act1mainss"
  },
  "activityItems": {
   "act46side": [
@@ -215,6 +227,9 @@
   "act11d0": [
    "act11d0_token_currency",
    "act11d0_token_warrant"
+  ],
+  "act1mainss": [
+   "act1mainss_token_medi"
   ]
  },
  "actThemes": [

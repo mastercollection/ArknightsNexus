@@ -471,6 +471,22 @@
    "iconId": "act3collection_point_token",
    "classifyType": "NONE",
    "itemType": "ACTIVITY_ITEM"
+  },
+  "31063": {
+   "itemId": "31063",
+   "name": "합성 소금 번들",
+   "rarity": "TIER_3",
+   "iconId": "MTL_SL_ZY",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
+  },
+  "act1mainss_token_medi": {
+   "itemId": "act1mainss_token_medi",
+   "name": "급성 감염 억제제",
+   "rarity": "TIER_5",
+   "iconId": "act1mainss_token_medi",
+   "classifyType": "NONE",
+   "itemType": "ACTIVITY_ITEM"
   }
  }
 }

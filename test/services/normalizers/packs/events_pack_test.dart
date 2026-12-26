@@ -104,6 +104,7 @@ void main() {
           'act1r6sre': EventKind.sideStory,
           'act11d0': EventKind.sideStory,
           'act3mainss': EventKind.mainStory,
+          'act1mainss': EventKind.mainStory,
           'act19mini': EventKind.vignette,
           'act7d5': EventKind.vignette,
           'act59sign': EventKind.signIn,
@@ -165,6 +166,15 @@ void main() {
       );
     });
 
+    test('leave out the copies of a stage in the other environments', () {
+      // Episode 14 has every battle three times: main_, easy_ and tough_.
+      final chapter = event('act1mainss');
+
+      expect(stageIds(chapter.zones.single), ['main_14-01']);
+      expect(chapter.zones.single.stages.single.code, '14-2');
+      expect(chapter.stageCount, 1);
+    });
+
     test('strip the rich text of unlock conditions', () {
       expect(
         event('act3mainss').zones.single.unlockText,
@@ -218,6 +228,16 @@ void main() {
         [for (final drop in event('act46side').drops) drop.itemId],
         ['30023'],
       );
+    });
+
+    test('do not take the reward of a first clear for a drop', () {
+      // easy_14-01 gives 31063 once, for the first three stars; only the
+      // standard stage drops it.
+      final drop = event('act1mainss').drops.single;
+
+      expect(drop.itemId, '31063');
+      expect(drop.stageIds, ['main_14-01']);
+      expect(drop.isRare, isFalse);
     });
 
     test('name the operator their missions give', () {

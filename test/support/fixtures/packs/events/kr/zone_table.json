@@ -215,6 +215,14 @@
    "zoneNameFirst": null,
    "zoneNameSecond": "시티 네온",
    "zoneNameThird": null
+  },
+  "main_14": {
+   "zoneID": "main_14",
+   "zoneIndex": 5,
+   "type": "MAINLINE",
+   "zoneNameFirst": "에피소드 14",
+   "zoneNameSecond": "자비의 등대",
+   "zoneNameThird": "EPISODE 14"
   }
  },
  "zoneValidInfo": {

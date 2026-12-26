@@ -10,9 +10,9 @@ import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 const _root = 'test/support/fixtures/packs/events';
 
 /// The tables under `test/support/fixtures/packs/events/<region>`: the KR
-/// tables of 2026-12 trimmed to fourteen events (stages, drops and missions
+/// tables of 2026-12 trimmed to fifteen events (stages, drops and missions
 /// thinned out, only the fields the packs read), and the CN activity table
-/// trimmed to the same events, two newer ones and one old event KR never
+/// trimmed to fourteen of them, two newer ones and one old event KR never
 /// had.
 Map<String, Map<String, Object?>> eventsFixtureTables(String region) {
   final directory = Directory('$_root/$region');
