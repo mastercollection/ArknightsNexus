@@ -30,6 +30,10 @@ abstract interface class FarmingService {
   Future<PenguinMatrix> matrix(PenguinServer server, {bool refresh = false});
 }
 
+/// How long a downloaded matrix is used before the next download. The rates
+/// of a stage with thousands of reports barely move in a day.
+const farmMatrixMaxAge = Duration(hours: 4);
+
 /// [FarmingService] with two copies in front of the network: the matrix
 /// this session already read, and the one stored in a [BlobStore] (a file on
 /// native builds; memory on the web, which the session copy covers anyway).
@@ -39,7 +43,7 @@ class CachedFarmingService implements FarmingService {
     required BlobStore store,
     required AppLogger logger,
     DateTime Function() now = DateTime.now,
-    this.maxAge = const Duration(hours: 4),
+    this.maxAge = farmMatrixMaxAge,
   })  : _httpClient = httpClient,
         _store = store,
         _logger = logger,
@@ -57,8 +61,7 @@ class CachedFarmingService implements FarmingService {
   /// Blob keys are lower case, so the enum's name and not its `value`.
   static String blobKey(PenguinServer server) => 'penguin/${server.name}.json';
 
-  /// How long a downloaded matrix is used before the next download. The
-  /// rates of a stage with thousands of reports barely move in a day.
+  /// How long a downloaded matrix is used before the next download.
   final Duration maxAge;
 
   final NexusHttpClient _httpClient;
@@ -209,6 +212,22 @@ int gameWeekday(DateTime now, RegionCode region) {
       .weekday;
 }
 
+/// The first moment after [now] at which [region]'s server starts a game
+/// day ([gameDayStartHour] o'clock server time), in UTC.
+DateTime nextGameDayStart(DateTime now, RegionCode region) {
+  const shift = Duration(hours: gameDayStartHour);
+  final offset = serverUtcOffset(region);
+  // The server's clock moved back by the start hour: its midnights are the
+  // starts of the game days.
+  final gameClock = now.toUtc().add(offset).subtract(shift);
+  final nextMidnight = DateTime.utc(
+    gameClock.year,
+    gameClock.month,
+    gameClock.day + 1,
+  );
+  return nextMidnight.add(shift).subtract(offset);
+}
+
 /// Kind of a material, derived from the game data like the item list does:
 /// the item table has no field for it, so `itemType` and the id families
 /// decide.
@@ -312,8 +331,8 @@ class FarmStageRow {
   /// The region's stage the row was joined to.
   final StageSummary stage;
 
-  /// Penguin Statistics' id; ends in `_perm` for the permanent copy of an
-  /// event stage.
+  /// Penguin Statistics' id; ends in [permanentCopySuffix] for the permanent
+  /// copy of an event stage.
   final String penguinStageId;
 
   /// Reported clears.
@@ -328,12 +347,29 @@ class FarmStageRow {
   /// Set for a stage of a weekly zone that is closed on some days.
   final FarmSchedule? schedule;
 
+  /// What Penguin Statistics appends to the id of an event stage for the
+  /// copy that stays open after the event.
+  static const permanentCopySuffix = '_perm';
+
   /// Items per clear, measured.
   double get dropRate => quantity / samples;
 
+  /// Whether the clears were counted in the permanent copy of an event
+  /// stage. [stage] then is the event's own stage: the region's data has no
+  /// entry for the copy, whose sanity cost differs for a few stages (MN-6
+  /// costs 15 in the event and 18 in the copy).
+  bool get permanentCopy => penguinStageId.endsWith(permanentCopySuffix);
+
+  /// Whether the sanity cost of the stage the clears were counted in is not
+  /// known: a permanent copy whose event stage was paid with tickets (OF-F3)
+  /// costs sanity, and only the copy's own entry says how much.
+  bool get costUnknown => permanentCopy && stage.apCost <= 0;
+
   /// The stage's sanity cost over [dropRate]. Null for a stage that costs no
-  /// sanity (event stages paid with tickets). An estimate: it is as good as
-  /// the number of [samples], and it counts nothing else the stage drops.
+  /// sanity (event stages paid with tickets) and while [costUnknown]. An
+  /// estimate: it is as good as the number of [samples], it counts nothing
+  /// else the stage drops, and for a [permanentCopy] it rests on the event
+  /// stage's cost.
   double? get sanityPerItem =>
       stage.apCost > 0 ? stage.apCost * samples / quantity : null;
 
@@ -576,6 +612,11 @@ class FarmingTable {
   /// The moment "open now" and "open today" refer to.
   final DateTime now;
 
+  /// The first moment after [now] at which a table built from the same data
+  /// would read differently: the server's next game day, the start or end of
+  /// a drop period of the matrix, or an edge of an all-days-open period.
+  late final DateTime nextChange = _nextChange();
+
   /// The materials operators are raised with ([growthItemIds]), in the
   /// depot's order.
   late final List<FarmMaterial> materials;
@@ -651,10 +692,32 @@ class FarmingTable {
     return byItem;
   }
 
+  DateTime _nextChange() {
+    final nowMs = now.millisecondsSinceEpoch;
+    var next = nextGameDayStart(now, region).millisecondsSinceEpoch;
+    void consider(int? edgeMs) {
+      if (edgeMs != null && edgeMs > nowMs && edgeMs < next) {
+        next = edgeMs;
+      }
+    }
+
+    for (final row in matrix?.rows ?? const <PenguinMatrixEntry>[]) {
+      consider(row.start);
+      consider(row.end);
+    }
+    for (final period in _reference.forcedOpen) {
+      consider(period.startTime * 1000);
+      // The period includes its last second.
+      consider((period.endTime + 1) * 1000);
+    }
+    return DateTime.fromMillisecondsSinceEpoch(next, isUtc: true);
+  }
+
   /// The permanent copy of an event stage is `<stage id>_perm` at Penguin
-  /// Statistics and the plain stage id in the game's table.
+  /// Statistics; the region's stage list only has the event's own stage,
+  /// under the plain id (see [FarmStageRow.permanentCopy]).
   StageSummary? _stageOf(String penguinStageId) {
-    const suffix = '_perm';
+    const suffix = FarmStageRow.permanentCopySuffix;
     return _stages[penguinStageId] ??
         (penguinStageId.endsWith(suffix)
             ? _stages[penguinStageId.substring(

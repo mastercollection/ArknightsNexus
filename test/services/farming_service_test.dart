@@ -261,6 +261,37 @@ void main() {
     });
   });
 
+  group('nextGameDayStart', () {
+    test('is the next 04:00 on the server', () {
+      // Friday 21:00 in Korea: Saturday 04:00 there.
+      expect(
+        nextGameDayStart(farmFixtureNow, RegionCode.kr),
+        DateTime.utc(2026, 12, 25, 19),
+      );
+      expect(
+        nextGameDayStart(farmFixtureNow, RegionCode.cn),
+        DateTime.utc(2026, 12, 25, 20),
+      );
+      // Friday 05:00 on the global server, an hour into its game day.
+      expect(
+        nextGameDayStart(farmFixtureNow, RegionCode.en),
+        DateTime.utc(2026, 12, 26, 11),
+      );
+    });
+
+    test('at the start of a day it is the next one', () {
+      expect(
+        nextGameDayStart(DateTime.utc(2026, 12, 25, 18, 59), RegionCode.kr),
+        DateTime.utc(2026, 12, 25, 19),
+      );
+      // Across the end of the year too.
+      expect(
+        nextGameDayStart(DateTime.utc(2026, 12, 31, 19), RegionCode.kr),
+        DateTime.utc(2027, 1, 1, 19),
+      );
+    });
+  });
+
   group('FarmingTable', () {
     late FarmingTable table;
 
@@ -374,14 +405,90 @@ void main() {
       );
     });
 
-    test('a stage that costs no sanity ranks last and has no cost', () {
+    test('a permanent copy of a ticket stage has an unknown cost', () {
       final cube = table.material('30012')!;
 
-      final ticket = cube.stages.last;
-      expect(ticket.stage.code, 'OF-F3');
-      expect(ticket.stage.apCost, lessThanOrEqualTo(0));
-      expect(ticket.sanityPerItem, isNull);
-      expect(ticket.dropRate, closeTo(0.211, 0.0005));
+      // The event's OF-F3 took tickets; the copy that stayed costs sanity
+      // (15 in the game's retro_table, which the snapshot does not carry).
+      final copy = cube.stages.last;
+      expect(copy.penguinStageId, 'a003_f03_perm');
+      expect(copy.stage.code, 'OF-F3');
+      expect(copy.stage.apCost, lessThanOrEqualTo(0));
+      expect(copy.permanentCopy, isTrue);
+      expect(copy.costUnknown, isTrue);
+      expect(copy.sanityPerItem, isNull);
+      expect(copy.dropRate, closeTo(0.211, 0.0005));
+    });
+
+    test('a permanent copy is counted with the cost of its event stage', () {
+      final rows = table.material('30013')!.stages;
+
+      expect(rows.first.penguinStageId, 'act12d0_06_perm');
+      expect(rows.first.permanentCopy, isTrue);
+      expect(rows.first.costUnknown, isFalse);
+      expect(rows.skip(1).any((row) => row.permanentCopy), isFalse);
+    });
+
+    test('a running ticket stage costs no sanity: last, and not unknown', () {
+      final running = buildFarmTable(
+        matrix: PenguinMatrix(
+          server: PenguinServer.kr,
+          fetchedAt: farmFixtureFetchedAt,
+          rows: const [
+            PenguinMatrixEntry(
+              stageId: 'a003_f03',
+              itemId: '30012',
+              quantity: 90,
+              times: 100,
+              dropRate: 0.9,
+            ),
+            PenguinMatrixEntry(
+              stageId: 'main_01-07',
+              itemId: '30012',
+              quantity: 5,
+              times: 4,
+              dropRate: 1.25,
+            ),
+          ],
+        ),
+      );
+
+      final cube = running.material('30012')!;
+      expect(codes(cube.stages), ['1-7', 'OF-F3']);
+      expect(cube.stages.last.sanityPerItem, isNull);
+      expect(cube.stages.last.permanentCopy, isFalse);
+      expect(cube.stages.last.costUnknown, isFalse);
+    });
+
+    test('changes with the game day, a drop period or an all-open period', () {
+      expect(table.nextChange, DateTime.utc(2026, 12, 25, 19));
+
+      // The drop period of 14-3 ends, at the start of that game day too.
+      final event = buildFarmTable(now: DateTime.utc(2024, 11, 13, 18));
+      expect(event.nextChange, DateTime.utc(2024, 11, 13, 19));
+      // One that ends in the middle of a game day comes first.
+      final periodEnd = DateTime.utc(2026, 12, 25, 15);
+      final closing = buildFarmTable(
+        matrix: PenguinMatrix(
+          server: PenguinServer.kr,
+          fetchedAt: farmFixtureFetchedAt,
+          rows: [
+            PenguinMatrixEntry(
+              stageId: 'main_01-07',
+              itemId: '30012',
+              quantity: 5,
+              times: 4,
+              dropRate: 1.25,
+              end: periodEnd.millisecondsSinceEpoch,
+            ),
+          ],
+        ),
+      );
+      expect(closing.nextChange, periodEnd);
+
+      // Period 29 opens every zone from 2026-12-10 16:00 in Korea.
+      final before = buildFarmTable(now: DateTime.utc(2026, 12, 10));
+      expect(before.nextChange, DateTime.utc(2026, 12, 10, 7));
     });
 
     test('the minimum sample count hides thin rows', () {
@@ -450,7 +557,7 @@ void main() {
     });
 
     test('an all-days-open period opens every weekly zone', () {
-      // Period 29 of the table: 2026-12-08 to 2026-12-22 (server time).
+      // Period 29 of the table: 2026-12-10 to 2026-12-24 (server time).
       final during = buildFarmTable(now: DateTime.utc(2026, 12, 18, 12));
       final schedule = during.material('4001')!.supply!.schedule!;
 
