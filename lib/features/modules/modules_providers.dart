@@ -11,7 +11,7 @@ import 'modules_data.dart';
 
 enum ModulesView { stage, operator }
 
-/// What the planner shows. Kept for the session.
+/// What a planner page shows.
 class ModulesFilters {
   const ModulesFilters({
     this.view = ModulesView.stage,
@@ -62,8 +62,32 @@ class ModulesFilters {
   }
 }
 
+/// Whose filters they are. Planner pages can lie over each other (an operator
+/// leads to the runs of a stage), and what one does must not change the other.
+class ModulesPage {
+  const ModulesPage._(this.initial);
+
+  /// A page opened by a link starts with [initial], and its filters end with
+  /// it. Not const: every page is one of its own.
+  ModulesPage.linked(this.initial);
+
+  /// The planner itself, whose filters last for the session.
+  static const session = ModulesPage._(ModulesFilters());
+
+  final ModulesFilters initial;
+}
+
 final modulesFiltersProvider =
-    StateProvider<ModulesFilters>((ref) => const ModulesFilters());
+    StateProvider.autoDispose.family<ModulesFilters, ModulesPage>((ref, page) {
+  _keepSession(ref, page);
+  return page.initial;
+});
+
+void _keepSession(Ref ref, ModulesPage page) {
+  if (page == ModulesPage.session) {
+    ref.keepAlive();
+  }
+}
 
 /// The selected region's modules; null while the region has no data.
 final modulesDataProvider = FutureProvider<ModulesData?>((ref) async {
@@ -85,13 +109,15 @@ final moduleLevelsProvider =
 });
 
 /// Whether a module passes the filters (the search aside).
-final _moduleFilterProvider = Provider<bool Function(ModuleEntry)>((ref) {
+final moduleFilterProvider = Provider.autoDispose
+    .family<bool Function(ModuleEntry), ModulesPage>((ref, page) {
+  _keepSession(ref, page);
   final (professions, types) = ref.watch(
-    modulesFiltersProvider.select((f) => (f.professions, f.types)),
+    modulesFiltersProvider(page).select((f) => (f.professions, f.types)),
   );
   final account = ref.watch(accountProfileProvider).valueOrNull;
   final readyOnly = ref.watch(
-    modulesFiltersProvider.select((f) => f.showsReadyOnly(account)),
+    modulesFiltersProvider(page).select((f) => f.showsReadyOnly(account)),
   );
   final includeUnreleased = ref.watch(includeUnreleasedProvider);
   return (entry) =>
@@ -106,9 +132,11 @@ final _moduleFilterProvider = Provider<bool Function(ModuleEntry)>((ref) {
 /// The stages with a mission the filters let through, the most missions
 /// first, with the runs of exactly those missions. The search is applied by
 /// the page, so typing does not pack the runs again.
-final moduleStagePlansProvider = Provider<List<ModuleStagePlan>>((ref) {
+final moduleStagePlansProvider = Provider.autoDispose
+    .family<List<ModuleStagePlan>, ModulesPage>((ref, page) {
+  _keepSession(ref, page);
   final data = ref.watch(modulesDataProvider).valueOrNull;
-  final keep = ref.watch(_moduleFilterProvider);
+  final keep = ref.watch(moduleFilterProvider(page));
   final plans = [
     for (final group in data?.stages ?? const <ModuleStageGroup>[])
       group.plan(keep),
@@ -123,9 +151,11 @@ final moduleStagePlansProvider = Provider<List<ModuleStagePlan>>((ref) {
 });
 
 /// The operators with a module the filters let through, with only those.
-final moduleOperatorsProvider = Provider<List<ModuleOperatorGroup>>((ref) {
+final moduleOperatorsProvider = Provider.autoDispose
+    .family<List<ModuleOperatorGroup>, ModulesPage>((ref, page) {
+  _keepSession(ref, page);
   final data = ref.watch(modulesDataProvider).valueOrNull;
-  final keep = ref.watch(_moduleFilterProvider);
+  final keep = ref.watch(moduleFilterProvider(page));
   return [
     for (final group in data?.operators ?? const <ModuleOperatorGroup>[])
       if (group.modules.where(keep).toList() case final modules

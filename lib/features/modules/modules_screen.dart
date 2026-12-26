@@ -9,7 +9,6 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/module_mission_rules.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../events/events_providers.dart';
-import '../shared/app_prefs.dart';
 import '../shared/operator_search.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../stages/stages_screen.dart';
@@ -25,15 +24,23 @@ import 'modules_tool.dart';
 /// into runs; per operator, the modules behind missions.
 ///
 /// [stageId] (the `?stage=` of `modulesStagePath`) and [operatorId]
-/// (`?operator=`) open the page on one of them with all its missions,
-/// whatever the filters say; a chip leads back to the whole list.
+/// (`?operator=`) open the page on one of them; a chip leads to the whole
+/// list. Such a page has filters of its own, all off but [readyOnly].
 class ModulesScreen extends ConsumerStatefulWidget {
-  const ModulesScreen({this.stageId, this.operatorId, super.key});
+  const ModulesScreen({
+    this.stageId,
+    this.operatorId,
+    this.readyOnly = false,
+    super.key,
+  });
 
   static const routeName = 'modules';
 
   final String? stageId;
   final String? operatorId;
+
+  /// With a link: only modules the imported account can unlock now.
+  final bool readyOnly;
 
   @override
   ConsumerState<ModulesScreen> createState() => _ModulesScreenState();
@@ -45,6 +52,8 @@ typedef _Focus = ({ModulesView view, String id});
 class _ModulesScreenState extends ConsumerState<ModulesScreen> {
   final _searchController = TextEditingController();
 
+  late ModulesPage _page;
+
   /// Null shows the list of the chosen view.
   _Focus? _focus;
 
@@ -54,17 +63,16 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
   @override
   void initState() {
     super.initState();
-    _focus = _linked();
-    // The search outlives the page in the filter state.
-    _searchController.text = ref.read(modulesFiltersProvider).query;
+    _openLink();
   }
 
   @override
   void didUpdateWidget(ModulesScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.stageId != widget.stageId ||
-        oldWidget.operatorId != widget.operatorId) {
-      _focus = _linked();
+        oldWidget.operatorId != widget.operatorId ||
+        oldWidget.readyOnly != widget.readyOnly) {
+      _openLink();
     }
   }
 
@@ -72,6 +80,18 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _openLink() {
+    final focus = _linked();
+    _focus = focus;
+    _page = focus == null
+        ? ModulesPage.session
+        : ModulesPage.linked(
+            ModulesFilters(view: focus.view, readyOnly: widget.readyOnly),
+          );
+    // The search of the session outlives the page.
+    _searchController.text = ref.read(modulesFiltersProvider(_page)).query;
   }
 
   _Focus? _linked() {
@@ -86,7 +106,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
   }
 
   void _update(ModulesFilters Function(ModulesFilters filters) change) {
-    final notifier = ref.read(modulesFiltersProvider.notifier);
+    final notifier = ref.read(modulesFiltersProvider(_page).notifier);
     notifier.state = change(notifier.state);
   }
 
@@ -96,20 +116,20 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
     _update((filters) => filters.copyWith(view: view));
   }
 
-  void _setQuery(String query) {
-    if (_focus case final focus?) {
-      // Typing asks for the list, not for a part of the one card.
-      _showList(focus.view);
+  void _filtersChanged(ModulesFilters? before, ModulesFilters filters) {
+    if (_searchController.text != filters.query) {
+      _searchController.text = filters.query;
     }
-    _update((filters) => filters.copyWith(query: query));
+    // A search or a filter asks for the list, not for a part of the one card.
+    if (_focus != null &&
+        (filters.query.isNotEmpty || filters.activeCount > 0)) {
+      setState(() => _focus = null);
+    }
   }
 
-  void _resetFilters() {
-    _searchController.clear();
-    _update(
-      (filters) => ModulesFilters(view: filters.view, readyOnly: false),
-    );
-  }
+  void _resetFilters() => _update(
+        (filters) => ModulesFilters(view: filters.view, readyOnly: false),
+      );
 
   void _openStage(String stageId) =>
       context.push(StagesScreen.detailPath(stageId));
@@ -123,7 +143,8 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
     final layout = context.rdLayout;
     final compact = layout == RdLayout.compact;
     final sideFilters = layout == RdLayout.expanded;
-    final filters = ref.watch(modulesFiltersProvider);
+    final filters = ref.watch(modulesFiltersProvider(_page));
+    ref.listen(modulesFiltersProvider(_page), _filtersChanged);
     final data = ref.watch(modulesDataProvider);
     // The account decides what the list shows first: without waiting for it
     // the whole list would flash by.
@@ -167,11 +188,11 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(
+                SizedBox(
                   width: RdFilterPanel.sideWidth,
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: 24),
-                    child: RdCard.tile(child: ModulesFilterPanel()),
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: RdCard.tile(child: ModulesFilterPanel(page: _page)),
                   ),
                 ),
                 const SizedBox(width: 18),
@@ -203,7 +224,8 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
             controller: _searchController,
             hintText: i18n.t('modules.search'),
             height: compact ? 44 : 40,
-            onChanged: _setQuery,
+            onChanged: (query) =>
+                _update((filters) => filters.copyWith(query: query)),
           ),
         ),
         if (!sideFilters) ...[
@@ -222,7 +244,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
             onPressed: () => showRdFilterSheet(
               context,
               title: i18n.t('kit.filter.title'),
-              builder: (context) => const ModulesFilterPanel(),
+              builder: (context) => ModulesFilterPanel(page: _page),
             ),
           ),
         ],
@@ -266,33 +288,41 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
     final focus = _focus;
     final view = focus?.view ?? filters.view;
     final needle = operatorSearchNeedle(filters.query);
+    final readyOnly = filters.showsReadyOnly(account);
+    final events = ref.watch(eventsDataProvider).valueOrNull;
+    String? zoneTitle(StageSummary? stage) => stage == null
+        ? null
+        : stage.zoneName ?? events?.zoneTitle(stage.zoneId);
+
+    // By the stage's code or name, or by its chapter's or event's.
+    bool onNamedStage(ModuleStageMission mission) {
+      final stage = data.stage(mission.mission.jumpStageId ?? '')?.stage;
+      return stage != null &&
+          moduleStageMatchesQuery(stage, needle, zoneTitle: zoneTitle(stage));
+    }
 
     final List<Widget> cards;
     final String count;
     String? unknown;
     if (view == ModulesView.stage) {
-      final includeUnreleased = ref.watch(includeUnreleasedProvider);
-      final zoneTitles = ref.watch(eventsDataProvider).valueOrNull;
-      String? zoneTitle(StageSummary? stage) => stage == null
-          ? null
-          : stage.zoneName ?? zoneTitles?.zoneTitle(stage.zoneId);
       final List<ModuleStagePlan> plans;
       if (focus != null) {
         final group = data.stage(focus.id);
-        final plan = group?.plan(
-          (entry) => includeUnreleased || !entry.operator.isUnreleased,
-        );
-        // A link opens even a stage that has nothing but hidden operators.
+        final plan = group?.plan(ref.watch(moduleFilterProvider(_page)));
         plans = [
-          if (group != null) plan!.isEmpty ? group.plan() : plan,
+          if (plan != null && !plan.isEmpty)
+            plan
+          // A link opens even a stage that has nothing but hidden operators.
+          else if (group != null && !readyOnly)
+            group.plan(),
         ];
         if (group == null) {
           unknown = i18n.t('modules.unknownStage', {'id': focus.id});
         }
       } else {
         plans = [
-          for (final plan in ref.watch(moduleStagePlansProvider))
-            if (_matches(data, plan, needle, zoneTitle(plan.stage))) plan,
+          for (final plan in ref.watch(moduleStagePlansProvider(_page)))
+            if (_matches(plan, needle, zoneTitle(plan.stage))) plan,
         ];
       }
       final levels = ref.watch(moduleLevelsProvider).valueOrNull ?? const {};
@@ -324,12 +354,12 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
         }
       } else {
         groups = [
-          for (final group in ref.watch(moduleOperatorsProvider))
+          for (final group in ref.watch(moduleOperatorsProvider(_page)))
             if (needle.isEmpty ||
                 group.modules.expand((entry) => entry.missions).any(
                       (mission) =>
                           moduleMatchesQuery(mission, needle) ||
-                          _stageMatches(data, mission, needle),
+                          onNamedStage(mission),
                     ))
               group,
         ];
@@ -344,7 +374,12 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
             onOpenOperator: _openOperator,
             onOpenStage: _openStage,
             // A page of its own, so back leads to this operator again.
-            onShowRuns: (stageId) => context.push(modulesStagePath(stageId)),
+            onShowRuns: (stageId) => context.push(
+              modulesStagePath(
+                stageId,
+                readyOnly: focus == null && readyOnly,
+              ),
+            ),
           ),
       ];
       count = i18n.t('modules.count.operators', {
@@ -354,42 +389,43 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
       });
     }
 
-    final readyOnly = filters.showsReadyOnly(account);
     final top = <Widget>[
-      if (focus != null)
+      if (focus != null || account != null)
         Wrap(
           spacing: 10,
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            RdChip(
-              key: const Key('modules-clear-focus'),
-              label: i18n.t('modules.focus.${focus.view.name}'),
-              leading: const Icon(
-                Icons.arrow_back,
-                size: 14,
-                color: RdColors.text2,
+            if (focus != null)
+              RdChip(
+                key: const Key('modules-clear-focus'),
+                label: i18n.t('modules.focus.${focus.view.name}'),
+                leading: const Icon(
+                  Icons.arrow_back,
+                  size: 14,
+                  color: RdColors.text2,
+                ),
+                onPressed: () => _showList(focus.view),
               ),
-              onPressed: () => _showList(focus.view),
-            ),
             if (unknown != null) Text(unknown, style: RdText.secondary),
+            // One operator is shown with all modules and their state.
+            if (account != null &&
+                unknown == null &&
+                focus?.view != ModulesView.operator)
+              RdChip(
+                key: const Key('modules-ready-only'),
+                label: i18n.t('modules.readyOnly'),
+                selected: readyOnly,
+                leading: Icon(
+                  readyOnly ? Icons.check_box : Icons.check_box_outline_blank,
+                  size: 16,
+                  color: readyOnly ? RdColors.accentText : RdColors.text3,
+                ),
+                onPressed: () => _update(
+                  (filters) => filters.copyWith(readyOnly: !readyOnly),
+                ),
+              ),
           ],
-        ),
-      if (focus == null && account != null)
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: RdChip(
-            key: const Key('modules-ready-only'),
-            label: i18n.t('modules.readyOnly'),
-            selected: readyOnly,
-            leading: Icon(
-              readyOnly ? Icons.check_box : Icons.check_box_outline_blank,
-              size: 16,
-              color: readyOnly ? RdColors.accentText : RdColors.text3,
-            ),
-            onPressed: () =>
-                _update((filters) => filters.copyWith(readyOnly: !readyOnly)),
-          ),
         ),
       if (unknown == null && (focus == null || view == ModulesView.stage))
         Text(
@@ -406,7 +442,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
             error: error,
             onRetry: () => ref.invalidate(moduleLevelsProvider),
           ),
-      if (cards.isEmpty && focus == null)
+      if (cards.isEmpty && unknown == null)
         RdStatePanel(
           kind: RdStateKind.empty,
           title: i18n.t('modules.empty.title'),
@@ -433,22 +469,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
     );
   }
 
-  /// Whether [mission] is on a stage [needle] names, by its code or name.
-  bool _stageMatches(
-    ModulesData data,
-    ModuleStageMission mission,
-    String needle,
-  ) {
-    final stage = data.stage(mission.mission.jumpStageId ?? '')?.stage;
-    return stage != null && moduleStageMatchesQuery(stage, needle);
-  }
-
-  bool _matches(
-    ModulesData data,
-    ModuleStagePlan plan,
-    String needle,
-    String? zoneTitle,
-  ) {
+  bool _matches(ModuleStagePlan plan, String needle, String? zoneTitle) {
     if (needle.isEmpty) {
       return true;
     }

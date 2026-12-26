@@ -25,14 +25,17 @@ List<RouteBase> modulesRoutes(NexusPageBuilder page) => [
           ModulesScreen(
             stageId: state.uri.queryParameters['stage'],
             operatorId: state.uri.queryParameters['operator'],
+            readyOnly: state.uri.queryParameters['ready'] == '1',
           ),
         ),
       ),
     ];
 
-/// The missions one stage can complete.
-String modulesStagePath(String stageId) =>
-    '/tools/modules?stage=${Uri.encodeComponent(stageId)}';
+/// The missions one stage can complete. [readyOnly] starts with those of
+/// modules the imported account can unlock now.
+String modulesStagePath(String stageId, {bool readyOnly = false}) =>
+    '/tools/modules?stage=${Uri.encodeComponent(stageId)}'
+    '${readyOnly ? '&ready=1' : ''}';
 
 /// The missions of one operator.
 String modulesOperatorPath(String operatorId) =>

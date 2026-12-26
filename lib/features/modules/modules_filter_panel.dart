@@ -11,17 +11,19 @@ import 'modules_providers.dart';
 ///
 /// Watches the filter state itself, so it follows the taps inside a sheet.
 class ModulesFilterPanel extends ConsumerWidget {
-  const ModulesFilterPanel({super.key});
+  const ModulesFilterPanel({required this.page, super.key});
+
+  final ModulesPage page;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final filters = ref.watch(modulesFiltersProvider);
+    final filters = ref.watch(modulesFiltersProvider(page));
     final types =
         ref.watch(modulesDataProvider).valueOrNull?.types ?? const <String>[];
 
     void update(ModulesFilters Function(ModulesFilters filters) change) {
-      final notifier = ref.read(modulesFiltersProvider.notifier);
+      final notifier = ref.read(modulesFiltersProvider(page).notifier);
       notifier.state = change(notifier.state);
     }
 
