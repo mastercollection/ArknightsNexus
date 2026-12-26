@@ -15,6 +15,10 @@ import 'stage_lists_fixture.dart';
 /// What the stage pages read besides the stages themselves: the events pack,
 /// the farming data and the plan. Nothing of it is there by default, and
 /// nothing reaches the disk or the network.
+///
+/// [shortage] is what the plan itself lacks. The expanded count, which adds
+/// the ingredients of what can be crafted, fails: a badge that shows it
+/// would count one need more than once.
 List<Override> stagePageFakes({
   EventsData? events,
   FakePackService? packs,
@@ -30,6 +34,10 @@ List<Override> stagePageFakes({
     eventsClockProvider.overrideWithValue(() => StageListsFixture.now),
     regionSnapshotProvider.overrideWith((ref) => null),
     farmDataProvider.overrideWith((ref) => farm),
-    planShortageProvider.overrideWith((ref, mode) => shortage),
+    planShortageProvider.overrideWith(
+      (ref, mode) => mode == PlanShortageMode.planned
+          ? shortage
+          : throw StateError('no page of the stages shows this count'),
+    ),
   ];
 }

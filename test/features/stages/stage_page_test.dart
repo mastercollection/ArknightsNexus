@@ -140,16 +140,8 @@ void main() {
           'main_01-07',
           farm: farm,
           shortage: const PlanShortage(
-            expanded: true,
             entries: {
-              // The whole need goes on to its ingredient; the cube itself
-              // is short all the same.
-              '30012': PlanShortageEntry(
-                itemId: '30012',
-                need: 60,
-                owned: 18,
-                crafted: 42,
-              ),
+              '30012': PlanShortageEntry(itemId: '30012', need: 60, owned: 18),
               '30011': PlanShortageEntry(itemId: '30011', need: 5, owned: 9),
             },
           ),

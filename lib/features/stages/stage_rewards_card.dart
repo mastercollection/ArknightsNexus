@@ -49,12 +49,11 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
     final farm = ref.watch(farmDataProvider).valueOrNull;
     // While another region loads, the value is still the old region's.
     final data = farm?.table.region == region ? farm : null;
-    final shortages =
-        ref.watch(planShortageProvider(PlanShortageMode.expanded));
-    // The need of a material here includes what the recipes above it take:
-    // a stage of the ingredient helps the plan as well.
+    final shortages = ref.watch(planShortageProvider(PlanShortageMode.planned));
+    // The same count as on the item's page. What the recipes above a
+    // material take is left out: it is the same need once more.
     final shortage = shortages.isReloading ? null : shortages.valueOrNull;
-    int shortOf(String id) => shortage?.entries[id]?.short.ceil() ?? 0;
+    int shortOf(String id) => shortage?.shortOf(id).ceil() ?? 0;
 
     final groups = stageDrops(
       widget.stage,
