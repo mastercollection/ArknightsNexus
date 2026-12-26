@@ -6,6 +6,7 @@ import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/operators/operator_detail_screen.dart';
 import 'package:arknight_nexus/features/operators/operator_detail_view_model.dart';
+import 'package:arknight_nexus/features/shared/operator_favorites.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
@@ -187,18 +188,35 @@ void main() {
     expect(find.text('Skill One'), findsWidgets);
   });
 
-  testWidgets('toggles favorite with debounced persistence', (tester) async {
+  testWidgets('the star saves the favorite through the shared favourites',
+      (tester) async {
     await pumpDetail(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OperatorDetailScreen)),
+    );
 
     await tester.tap(find.byIcon(Icons.star_border));
-    await tester.pump();
-    expect(find.byIcon(Icons.star), findsOneWidget);
-    expect((await userData.read()).favorites, isEmpty);
-
-    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect((await userData.read()).favorites, [_operatorId]);
     expect(find.byIcon(Icons.star), findsOneWidget);
+    // Saved at once, and every screen that marks favourites has it.
+    expect((await userData.read()).favorites, [_operatorId]);
+    expect(
+      container.read(operatorFavoritesProvider).valueOrNull,
+      {_operatorId},
+    );
+
+    await tester.tap(find.byIcon(Icons.star));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.star_border), findsOneWidget);
+    expect((await userData.read()).favorites, isEmpty);
+  });
+
+  testWidgets('shows a favourite marked on another screen', (tester) async {
+    userData.data = const UserData(favorites: [_operatorId]);
+    await pumpDetail(tester);
+
+    expect(find.byIcon(Icons.star), findsOneWidget);
+    expect(find.byIcon(Icons.star_border), findsNothing);
   });
 
   testWidgets('adds the operator to the plan and opens the plan',

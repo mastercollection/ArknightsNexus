@@ -7,8 +7,8 @@ import 'operator_detail_view_model.dart';
 import 'operator_detail_widgets.dart';
 
 /// Modules panel of the operator detail: module picker pills, the selected
-/// module card (equip icon, unlock / trust chips, stage segmented control),
-/// stat bonuses and trait/talent override cards.
+/// module card (equip icon, unlock / trust chips, the unlock missions, stage
+/// segmented control), stat bonuses and trait/talent override cards.
 class OperatorModuleSection extends StatefulWidget {
   const OperatorModuleSection({
     required this.modules,
@@ -17,6 +17,8 @@ class OperatorModuleSection extends StatefulWidget {
     this.equipIcons = const {},
     this.onTermTap,
     this.compact = false,
+    this.stageCodes = const {},
+    this.onStageTap,
     super.key,
   });
 
@@ -32,6 +34,13 @@ class OperatorModuleSection extends StatefulWidget {
 
   /// Phone sizes (44px segments, smaller range cells).
   final bool compact;
+
+  /// Stage ids to their codes (`main_03-08` to `3-8`), to name the stage a
+  /// mission is cleared in.
+  final Map<String, String> stageCodes;
+
+  /// Opens the stage of a mission; null leaves the missions without links.
+  final ValueChanged<String>? onStageTap;
 
   @override
   State<OperatorModuleSection> createState() => _OperatorModuleSectionState();
@@ -110,6 +119,8 @@ class _OperatorModuleSectionState extends State<OperatorModuleSection> {
             i18n: i18n,
             compact: widget.compact,
             onTermTap: widget.onTermTap,
+            stageCodes: widget.stageCodes,
+            onStageTap: widget.onStageTap,
             onLevelChanged: (value) => setState(() => _selectedLevel = value),
           ),
       ],
@@ -266,6 +277,8 @@ class _ModuleCard extends StatelessWidget {
     required this.i18n,
     required this.compact,
     required this.onLevelChanged,
+    required this.stageCodes,
+    this.onStageTap,
     this.onTermTap,
   });
 
@@ -277,6 +290,8 @@ class _ModuleCard extends StatelessWidget {
   final bool compact;
   final ValueChanged<int> onLevelChanged;
   final TermTapCallback? onTermTap;
+  final Map<String, String> stageCodes;
+  final ValueChanged<String>? onStageTap;
 
   /// Trust needed for the selected stage (`unlockFavorPercents`).
   int? get _favorPercent {
@@ -378,6 +393,28 @@ class _ModuleCard extends StatelessWidget {
               ),
             ],
           ),
+          if (module.missions.isNotEmpty)
+            Column(
+              key: const ValueKey('module-missions'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                RdHeading(
+                  i18n.t('rd.operators.detail2.missions.title'),
+                  fontSize: 14,
+                  color: RdColors.heading,
+                ),
+                for (final (index, mission) in module.missions.indexed)
+                  _MissionRow(
+                    key: ValueKey('module-mission-${mission.id}'),
+                    number: index + 1,
+                    mission: mission,
+                    stageCode: stageCodes[mission.jumpStageId],
+                    i18n: i18n,
+                    onStageTap: onStageTap,
+                  ),
+              ],
+            ),
           if (module.battlePhases.isNotEmpty)
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -516,6 +553,97 @@ class _ModuleCard extends StatelessWidget {
                 style: RdText.muted,
               ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One unlock mission of a module: its number, the game's text and, for a
+/// mission cleared in one stage, a link to that stage.
+class _MissionRow extends StatelessWidget {
+  const _MissionRow({
+    required this.number,
+    required this.mission,
+    required this.stageCode,
+    required this.i18n,
+    required this.onStageTap,
+    super.key,
+  });
+
+  final int number;
+  final OperatorModuleMission mission;
+
+  /// The code of the mission's stage (`3-8`); null when the region's stage
+  /// table does not have it.
+  final String? stageCode;
+  final NexusI18n i18n;
+  final ValueChanged<String>? onStageTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final stageId = mission.jumpStageId;
+    final onStageTap = this.onStageTap;
+    final code = stageCode?.trim() ?? '';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: RdColors.surface3,
+        borderRadius: BorderRadius.circular(RdRadii.inner),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: RdColors.surface1,
+              borderRadius: BorderRadius.circular(RdRadii.chip),
+            ),
+            child: Text(
+              '$number',
+              style: RdText.mono(fontSize: 12, color: RdColors.text2),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Text(
+                    mission.description,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: RdColors.body,
+                    ),
+                  ),
+                ),
+                if (stageId != null && stageId.isNotEmpty && onStageTap != null)
+                  RdChip(
+                    key: ValueKey('module-mission-stage-${mission.id}'),
+                    label: code.isEmpty
+                        ? i18n.t('rd.operators.detail2.missions.stage')
+                        : i18n.t(
+                            'rd.operators.detail2.missions.stageCode',
+                            {'code': code},
+                          ),
+                    height: 32,
+                    trailing: const Icon(
+                      Icons.arrow_forward,
+                      size: 14,
+                      color: RdColors.text2,
+                    ),
+                    onPressed: () => onStageTap(stageId),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

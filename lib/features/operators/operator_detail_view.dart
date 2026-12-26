@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -12,15 +11,22 @@ import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/image_cache_service.dart';
+import '../../services/operator_service.dart';
 import '../../services/rich_description.dart';
 import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
+import '../recruit/recruit_tool.dart';
+import '../shared/app_prefs.dart';
+import '../shared/operator_favorites.dart';
+import '../stages/stages_screen.dart';
+import '../tools/tool_registry.dart';
 import 'operator_detail_panels.dart';
 import 'operator_detail_view_model.dart';
-import 'operator_detail_widgets.dart';
 import 'operator_token_panel.dart';
 import 'operators_common.dart';
+import 'sections/operator_related_block.dart';
+import 'sections/operator_sections.dart';
 
 /// Detail sections, shown as tabs (they were collapsible panels on one long
 /// page before the redesign).
@@ -37,10 +43,13 @@ enum OperatorDetailMode {
 
 /// Port of `src/pages/operators/[operatorId].vue`.
 ///
-/// Loads the operator, its BA terms, favorite and plan state; keeps the
-/// elite/level, ability tab, skill and section selection; persists the
-/// favorite with a 250ms debounce (`useAutoPersist`) and adds the operator to
-/// the plan.
+/// Loads the operator, its terms and plan state; keeps the elite/level,
+/// stat bonus, ability tab, skill and section selection; marks the favorite
+/// through `operatorFavoritesProvider` and adds the operator to the plan.
+///
+/// After its own tabs come the sections of `operatorSectionsProvider` that
+/// are available and apply to the operator; a section is built only while
+/// its tab is open.
 class OperatorDetailView extends ConsumerStatefulWidget {
   const OperatorDetailView({
     required this.operatorId,
@@ -67,27 +76,35 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   Map<String, ImageProvider> _skillIcons = const {};
   Map<String, ImageProvider> _moduleTypeIcons = const {};
   Map<String, ImageProvider> _moduleEquipIcons = const {};
-  int _loadToken = 0;
 
-  // Favorite auto-persist (`useAutoPersist`, 250ms debounce).
-  bool _isFavorite = false;
-  bool _persistedFavorite = false;
-  bool _persisting = false;
-  bool _pendingPersist = false;
-  Timer? _persistTimer;
+  /// Stage ids to their codes (`main_03-08` to `3-8`), for mission links.
+  Map<String, String> _stageCodes = const {};
+
+  /// Every operator of the region, for the same-branch block; empty until
+  /// loaded.
+  List<OperatorSummary> _allOperators = const [];
+  int _loadToken = 0;
 
   // Plan membership.
   bool _inPlan = false;
   bool _addingToPlan = false;
 
+  /// While the full portrait is looked up, before the viewer opens.
+  bool _openingPortrait = false;
+
   int _elite = 0;
   int _level = 1;
+  StatBonusSelection _bonus = const StatBonusSelection();
   int _abilitiesEliteTab = 0;
   String? _selectedSkillId;
   int _selectedSkillLevel = 1;
   String? _selectedTokenId;
   String? _selectedTokenSkillId;
   DetailSection _section = DetailSection.stats;
+
+  /// The open registry section's id; null while one of the page's own
+  /// [DetailSection]s is open.
+  String? _extraSectionId;
 
   final _scrollController = ScrollController();
 
@@ -99,7 +116,11 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   @override
   void initState() {
     super.initState();
-    _regionSub = ref.listenManual(regionProvider, (_, __) => _load());
+    _regionSub = ref.listenManual(regionProvider, (_, __) {
+      // The other region names its operators in its own language.
+      _allOperators = const [];
+      _load();
+    });
     _revisionSub = ref.listenManual(dataRevisionProvider, (_, __) => _load());
     _load();
   }
@@ -110,7 +131,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     if (oldWidget.operatorId != widget.operatorId) {
       // Selecting another operator (PC list) keeps the elite and section,
       // like the canvas, but resets skill/module picks and scrolls to top.
-      _persistTimer?.cancel();
+      _bonus = const StatBonusSelection();
       _selectedSkillId = null;
       _selectedSkillLevel = 1;
       _selectedTokenId = null;
@@ -124,7 +145,6 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
 
   @override
   void dispose() {
-    _persistTimer?.cancel();
     _regionSub?.close();
     _revisionSub?.close();
     _scrollController.dispose();
@@ -154,10 +174,18 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       final operator = await ref
           .read(operatorServiceProvider)
           .getOperatorDetail(region, operatorId);
-      final terms =
-          await ref.read(regionSyncServiceProvider).getRegionTerms(region);
+      final sync = ref.read(regionSyncServiceProvider);
+      final terms = await sync.getRegionTerms(region);
+      var stageCodes = const <String, String>{};
+      if (operator != null &&
+          operator.modules.any((module) => module.missions.isNotEmpty)) {
+        try {
+          stageCodes = await sync.getRegionStageCodes(region);
+        } catch (_) {
+          // A mission then links to its stage without naming it.
+        }
+      }
       final userData = ref.read(userDataServiceProvider);
-      final favorites = await userData.getFavorites();
       var inPlan = false;
       try {
         final plan = await userData.getUserPlan();
@@ -213,13 +241,15 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
         _skillIcons = skillIcons;
         _moduleTypeIcons = typeIcons;
         _moduleEquipIcons = equipIcons;
-        _isFavorite = favorites.contains(operatorId);
-        _persistedFavorite = _isFavorite;
-        _persistTimer?.cancel();
+        _stageCodes = stageCodes;
         _inPlan = inPlan;
         _abilitiesEliteTab = _elite;
         _normalizeSelection();
       });
+      if (operator != null && operator.facets.subProfessionId.isNotEmpty) {
+        // Not awaited: the page is ready without its last block.
+        _loadRelated(token, region);
+      }
     } catch (error) {
       if (!mounted || token != _loadToken) {
         return;
@@ -232,6 +262,20 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       if (mounted && token == _loadToken) {
         setState(() => _isLoading = false);
       }
+    }
+  }
+
+  /// The region's operators, for the same-branch block.
+  Future<void> _loadRelated(int token, RegionCode region) async {
+    try {
+      final all = await ref
+          .read(operatorServiceProvider)
+          .listOperators(OperatorQuery(region: region));
+      if (mounted && token == _loadToken) {
+        setState(() => _allOperators = all);
+      }
+    } catch (_) {
+      // The block stays out.
     }
   }
 
@@ -310,6 +354,11 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     if (!_sections(operator).contains(_section)) {
       _section = DetailSection.stats;
     }
+    if (_extraSectionId != null &&
+        !_extraSections(operator)
+            .any((section) => section.id == _extraSectionId)) {
+      _extraSectionId = null;
+    }
     final token = _selectedToken(operator);
     if (token?.id != _selectedTokenId) {
       _selectedTokenId = token?.id;
@@ -362,57 +411,33 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     ];
   }
 
+  /// The registry sections shown for [operator], in the registry's order.
+  List<OperatorSection> _extraSections(OperatorDetail operator) {
+    return [
+      for (final section in ref.read(operatorSectionsProvider))
+        if (section.available && section.appliesTo(operator)) section,
+    ];
+  }
+
   // -------------------------------------------------------------------------
   // Favorite
   // -------------------------------------------------------------------------
 
-  void _toggleFavorite() {
-    if (_operator == null) {
-      return;
-    }
-    setState(() => _isFavorite = !_isFavorite);
-    _persistTimer?.cancel();
-    _persistTimer = Timer(const Duration(milliseconds: 250), _persistFavorite);
-  }
-
-  Future<void> _persistFavorite() async {
+  /// The shared favourites save at once and every screen marking them
+  /// follows.
+  Future<void> _toggleFavorite() async {
     final operator = _operator;
-    if (operator == null || _isFavorite == _persistedFavorite) {
+    if (operator == null) {
       return;
     }
-    if (_persisting) {
-      _pendingPersist = true;
-      return;
-    }
-    _persisting = true;
-    final desired = _isFavorite;
-    final service = ref.read(userDataServiceProvider);
     try {
-      var persisted = await service.toggleOperatorFavorite(operator.id);
-      if (persisted != desired) {
-        persisted = await service.toggleOperatorFavorite(operator.id);
-      }
-      _persistedFavorite = persisted;
-      if (mounted && !_pendingPersist) {
-        setState(() => _isFavorite = persisted);
-      }
+      await ref.read(operatorFavoritesProvider.notifier).toggle(operator.id);
     } catch (_) {
       if (mounted) {
-        // `ElMessage.info(favoriteFailed)`.
         showNexusMessage(
           context,
           ref.read(i18nProvider).t('operatorDetail.messages.favoriteFailed'),
         );
-      }
-    } finally {
-      _persisting = false;
-      if (_pendingPersist) {
-        _pendingPersist = false;
-        if (_isFavorite != _persistedFavorite) {
-          _persistTimer?.cancel();
-          _persistTimer =
-              Timer(const Duration(milliseconds: 250), _persistFavorite);
-        }
       }
     }
   }
@@ -469,6 +494,74 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   }
 
   // -------------------------------------------------------------------------
+  // Links
+  // -------------------------------------------------------------------------
+
+  /// The page pushes, so back returns to this operator; the pane is the
+  /// route itself, like a pick in the list next to it.
+  void _openOperator(String operatorId) {
+    final path = '/operators/$operatorId';
+    if (_compact) {
+      context.push(path);
+    } else {
+      context.go(path);
+    }
+  }
+
+  void _openStage(String stageId) {
+    context.push(StagesScreen.detailPath(stageId));
+  }
+
+  /// Opens the first full portrait the image source has. Looked up before
+  /// the viewer opens: the source lacks the art of the newest operators, and
+  /// a viewer with nothing in it would be a dead end.
+  Future<void> _openPortrait(OperatorDetail operator) async {
+    if (_openingPortrait) {
+      return;
+    }
+    final i18n = ref.read(i18nProvider);
+    final images = ref.read(imageCacheServiceProvider);
+    setState(() => _openingPortrait = true);
+    String? found;
+    for (final id in operatorPortraitCardIds(operator)) {
+      try {
+        final image = await images.resolve(
+          ImageRequest(kind: CachedImageKind.portraitCard, id: id),
+        );
+        if (image.isReady) {
+          found = id;
+          break;
+        }
+      } catch (_) {
+        // The next art, or the message below.
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _openingPortrait = false);
+    if (_operator?.id != operator.id) {
+      // Another operator was picked while the art loaded.
+      return;
+    }
+    if (found == null) {
+      showNexusMessage(
+        context,
+        i18n.t('rd.operators.detail2.portrait.missing'),
+      );
+      return;
+    }
+    // The viewer resolves the id again, from the cache this time.
+    showRdImageViewer(
+      context,
+      kind: CachedImageKind.portraitCard,
+      id: found,
+      title: operator.name,
+      closeLabel: i18n.t('common.close'),
+    );
+  }
+
+  // -------------------------------------------------------------------------
   // Term sheet
   // -------------------------------------------------------------------------
 
@@ -501,22 +594,50 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
 
     final sections = _sections(operator);
     final section = sections.contains(_section) ? _section : sections.first;
+    final registry = ref.watch(operatorSectionsProvider);
+    final extraSections = [
+      for (final entry in registry)
+        if (entry.available && entry.appliesTo(operator)) entry,
+    ];
+    OperatorSection? extra;
+    for (final entry in extraSections) {
+      if (entry.id == _extraSectionId) {
+        extra = entry;
+      }
+    }
+    final isFavorite = ref
+            .watch(operatorFavoritesProvider)
+            .valueOrNull
+            ?.contains(operator.id) ??
+        false;
+    // The calculator's route exists only once the tool is available.
+    final recruitLink = ref.watch(nexusToolsProvider).any(
+          (tool) => tool.id == recruitTool.id && tool.available,
+        );
+    final related = relatedOperators(
+      operator,
+      _allOperators,
+      includeUnreleased: ref.watch(includeUnreleasedProvider),
+    );
     final favoriteButton = _FavoriteButton(
-      favorite: _isFavorite,
+      favorite: isFavorite,
       tooltip: i18n.t('rd.operators.detail.favorite'),
       size: _compact ? 44 : 36,
       // A bare icon in the app bar; a boxed button in the pane hero.
       filled: !_compact,
       onPressed: _toggleFavorite,
     );
-    final owned = ref
-        .watch(accountProfileProvider)
-        .valueOrNull
-        ?.operator(operator.id);
+    final owned =
+        ref.watch(accountProfileProvider).valueOrNull?.operator(operator.id);
     final hero = _HeroCard(
       operator: operator,
       i18n: i18n,
       compact: _compact,
+      portraitBusy: _openingPortrait,
+      onPortraitTap: () => _openPortrait(operator),
+      onRecruitTap: recruitLink
+          ? () => context.push(recruitLookupPath(operator.id))
+          : null,
       owned: owned == null
           ? null
           : [
@@ -552,17 +673,44 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     final tabs = _DetailTabs(
       key: const ValueKey('detail-tabs'),
       semanticLabel: i18n.t('rd.operators.detail.sections'),
-      selected: section,
-      sections: [
+      selected: extra?.id ?? section.name,
+      tabs: [
         for (final entry in sections)
-          (entry, i18n.t('operatorDetail.sections.${entry.name}')),
+          (entry.name, i18n.t('operatorDetail.sections.${entry.name}')),
+        for (final entry in extraSections) (entry.id, i18n.t(entry.titleKey)),
       ],
-      onChanged: (value) => setState(() => _section = value),
+      onChanged: (id) => setState(() {
+        _extraSectionId = null;
+        for (final entry in sections) {
+          if (entry.name == id) {
+            _section = entry;
+            return;
+          }
+        }
+        _extraSectionId = id;
+      }),
     );
-    final panel = KeyedSubtree(
-      key: ValueKey('panel-${section.name}'),
-      child: _buildPanel(operator, section, i18n),
-    );
+    // Only the open section is built, so a registry section loads its data
+    // when its tab is first opened.
+    final panel = extra != null
+        ? KeyedSubtree(
+            key: ValueKey('panel-${extra.id}'),
+            child: Builder(
+              builder: (context) => extra!.builder(
+                context,
+                OperatorSectionContext(
+                  operator: operator,
+                  i18n: i18n,
+                  compact: _compact,
+                  onTermTap: _openTerm,
+                ),
+              ),
+            ),
+          )
+        : KeyedSubtree(
+            key: ValueKey('panel-${section.name}'),
+            child: _buildPanel(operator, section, i18n),
+          );
     final actions = _PlanActions(
       inPlan: _inPlan,
       busy: _addingToPlan,
@@ -608,9 +756,26 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
                     ),
                   ),
                   SliverPadding(
-                    padding: EdgeInsets.fromLTRB(side, 14, side, 24),
+                    padding: EdgeInsets.fromLTRB(
+                      side,
+                      14,
+                      side,
+                      related.isEmpty ? 24 : 14,
+                    ),
                     sliver: SliverToBoxAdapter(child: panel),
                   ),
+                  if (related.isNotEmpty)
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(side, 0, side, 24),
+                      sliver: SliverToBoxAdapter(
+                        child: OperatorRelatedBlock(
+                          branch: operator.branch,
+                          operators: related,
+                          i18n: i18n,
+                          onSelect: (other) => _openOperator(other.id),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -644,6 +809,8 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
           elite: _elite,
           level: _level,
           compact: _compact,
+          bonus: _bonus,
+          onBonusChanged: (value) => setState(() => _bonus = value),
           onEliteChanged: (value) => setState(() {
             _elite = value;
             _level = math.min(_level, _maxLevel(operator));
@@ -675,6 +842,8 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
           equipIcons: _moduleEquipIcons,
           onTermTap: _openTerm,
           compact: _compact,
+          stageCodes: _stageCodes,
+          onStageTap: _openStage,
         );
       case DetailSection.skills:
         return OperatorSkillsPanel(
@@ -974,10 +1143,11 @@ class _FavoriteButton extends StatelessWidget {
   }
 }
 
-/// Underlined section tabs right under the hero.
+/// Underlined section tabs right under the hero: equal widths while every
+/// label fits its share at full size, else a strip that scrolls sideways.
 class _DetailTabs extends StatelessWidget {
   const _DetailTabs({
-    required this.sections,
+    required this.tabs,
     required this.selected,
     required this.onChanged,
     required this.semanticLabel,
@@ -985,10 +1155,46 @@ class _DetailTabs extends StatelessWidget {
   });
 
   static const height = 42.0;
+  static const _minTabWidth = 56.0;
 
-  final List<(DetailSection, String)> sections;
-  final DetailSection selected;
-  final ValueChanged<DetailSection> onChanged;
+  /// The space a tab keeps on each side of its label when widths are equal.
+  static const _equalPadding = 4.0;
+
+  /// A label's style; the selected tab's weight is the wider one.
+  static TextStyle _labelStyle({required bool selected}) => TextStyle(
+        fontSize: 14,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+        color: selected ? RdColors.text : RdColors.text3,
+      );
+
+  /// Whether every label fits a tab of [width] without being scaled down.
+  bool _labelsFit(BuildContext context, double width) {
+    final style =
+        DefaultTextStyle.of(context).style.merge(_labelStyle(selected: true));
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    try {
+      for (final (_, label) in tabs) {
+        painter
+          ..text = TextSpan(text: label, style: style)
+          ..layout();
+        if (painter.width > width - _equalPadding * 2) {
+          return false;
+        }
+      }
+      return true;
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  /// Each tab's id and label.
+  final List<(String, String)> tabs;
+  final String selected;
+  final ValueChanged<String> onChanged;
   final String semanticLabel;
 
   @override
@@ -1001,18 +1207,43 @@ class _DetailTabs extends StatelessWidget {
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: RdColors.border)),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (section, label) in sections)
-              Expanded(
-                child: _DetailTab(
-                  label: label,
-                  selected: section == selected,
-                  onTap: () => onChanged(section),
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final share = constraints.maxWidth / math.max(1, tabs.length);
+            if (share >= _minTabWidth && _labelsFit(context, share)) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (id, label) in tabs)
+                    Expanded(
+                      child: _DetailTab(
+                        key: ValueKey('detail-tab-$id'),
+                        label: label,
+                        selected: id == selected,
+                        onTap: () => onChanged(id),
+                      ),
+                    ),
+                ],
+              );
+            }
+            return SingleChildScrollView(
+              key: const ValueKey('detail-tabs-scroll'),
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (id, label) in tabs)
+                    _DetailTab(
+                      key: ValueKey('detail-tab-$id'),
+                      label: label,
+                      selected: id == selected,
+                      scrolling: true,
+                      onTap: () => onChanged(id),
+                    ),
+                ],
               ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -1024,22 +1255,45 @@ class _DetailTab extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.scrolling = false,
+    super.key,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
+  /// In the scrolling strip: as wide as its label, and a tap brings the
+  /// whole tab into view.
+  final bool scrolling;
+
   @override
   Widget build(BuildContext context) {
+    final text = Text(
+      label,
+      maxLines: 1,
+      style: _DetailTabs._labelStyle(selected: selected),
+    );
     return Semantics(
       button: true,
       selected: selected,
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          if (scrolling) {
+            Scrollable.ensureVisible(
+              context,
+              alignment: 0.5,
+              duration: const Duration(milliseconds: 200),
+            );
+          }
+          onTap();
+        },
         child: Container(
+          height: _DetailTabs.height,
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: EdgeInsets.symmetric(
+            horizontal: scrolling ? 14 : _DetailTabs._equalPadding,
+          ),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -1048,32 +1302,26 @@ class _DetailTab extends StatelessWidget {
               ),
             ),
           ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? RdColors.text : RdColors.text3,
-              ),
-            ),
-          ),
+          child:
+              scrolling ? text : FittedBox(fit: BoxFit.scaleDown, child: text),
         ),
       ),
     );
   }
 }
 
-/// Compact horizontal hero: portrait on the left; name (with the
-/// unreleased badge), rarity and chips on the right; the quote on one line
-/// and the base / term tags below.
+/// Compact horizontal hero: the portrait (a tap opens the full art) on the
+/// left; name with code name and the unreleased badge, rarity and chips on
+/// the right; under them how the operator is obtained, the quote on one
+/// line and the base / term tags.
 class _HeroCard extends StatelessWidget {
   const _HeroCard({
     required this.operator,
     required this.i18n,
     required this.compact,
+    required this.onPortraitTap,
+    this.portraitBusy = false,
+    this.onRecruitTap,
     this.trailing,
     this.owned,
   });
@@ -1081,6 +1329,16 @@ class _HeroCard extends StatelessWidget {
   final OperatorDetail operator;
   final NexusI18n i18n;
   final bool compact;
+
+  /// Opens the full portrait.
+  final VoidCallback onPortraitTap;
+
+  /// The full portrait is being looked up.
+  final bool portraitBusy;
+
+  /// Opens the recruitment calculator on this operator; null while the
+  /// calculator is not available (the badge is then plain).
+  final VoidCallback? onRecruitTap;
 
   /// The imported account's training of the operator, if it is owned.
   final String? owned;
@@ -1091,6 +1349,14 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final source = operator.unreleasedSource;
+    final facets = operator.facets;
+    final codename = operator.codename.trim();
+    final position = switch (facets.position) {
+      'MELEE' || 'RANGED' => i18n.t(
+          'rd.operators.detail2.position.${facets.position}',
+        ),
+      _ => null,
+    };
     final name = Wrap(
       spacing: 8,
       runSpacing: 6,
@@ -1103,6 +1369,17 @@ class _HeroCard extends StatelessWidget {
             style: compact ? RdText.mobileTitle : RdText.pageTitle,
           ),
         ),
+        // The code name, where the region writes the name in its own script.
+        if (codename.isNotEmpty && codename != operator.name)
+          Text(
+            codename,
+            key: const Key('operator-detail-codename'),
+            style: TextStyle(
+              fontSize: compact ? 13 : 14,
+              letterSpacing: 0.2,
+              color: RdColors.text3,
+            ),
+          ),
         // Never truncated: it wraps under a long name instead.
         if (source != null)
           UnreleasedBadge(
@@ -1164,10 +1441,65 @@ class _HeroCard extends StatelessWidget {
               kind: OpChipKind.prof,
             ),
             OpChip.text(operator.branch, kind: OpChipKind.branch),
+            if (position != null)
+              OpChip.text(
+                position,
+                kind: OpChipKind.branch,
+                key: const Key('operator-detail-position'),
+              ),
           ],
         ),
       ],
     );
+    final obtain = facets.obtainApproach.trim();
+    final obtainRow = obtain.isEmpty &&
+            !facets.recruitable &&
+            !facets.kernel &&
+            !facets.limited
+        ? null
+        : Wrap(
+            key: const Key('operator-detail-obtain'),
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                i18n.t('rd.operators.detail2.obtain.label'),
+                style: const TextStyle(fontSize: 12, color: RdColors.text3),
+              ),
+              // The game's own line, in the language of the region it is
+              // from.
+              if (obtain.isNotEmpty)
+                Text(
+                  obtain,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    height: 1.3,
+                    color: RdColors.text2,
+                  ),
+                ),
+              if (facets.recruitable)
+                _ObtainBadge(
+                  key: const Key('operator-detail-recruit'),
+                  label: i18n.t('rd.operators.detail2.obtain.recruit'),
+                  tooltip: onRecruitTap == null
+                      ? null
+                      : i18n.t('rd.operators.detail2.obtain.recruitOpen'),
+                  onTap: onRecruitTap,
+                ),
+              if (facets.kernel)
+                _ObtainBadge(
+                  key: const Key('operator-detail-kernel'),
+                  label: i18n.t('rd.operators.detail2.obtain.kernel'),
+                ),
+              if (facets.limited)
+                _ObtainBadge(
+                  key: const Key('operator-detail-limited'),
+                  label: i18n.t('rd.operators.detail2.obtain.limited'),
+                  caution: true,
+                ),
+            ],
+          );
     final tags = [
       if (operator.tags.isNotEmpty)
         Semantics(
@@ -1200,16 +1532,18 @@ class _HeroCard extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            RdPortrait(
-              charId: operator.id,
-              name: operator.name,
+            _HeroPortrait(
+              operator: operator,
               size: compact ? 104 : 112,
-              radius: 12,
+              tooltip: i18n.t('rd.operators.detail2.portrait.open'),
+              busy: portraitBusy,
+              onTap: onPortraitTap,
             ),
             SizedBox(width: compact ? 14 : 16),
             Expanded(child: info),
           ],
         ),
+        if (obtainRow != null) obtainRow,
         if (operator.quote.isNotEmpty) _QuoteLine(operator.quote),
         ...tags,
       ],
@@ -1226,6 +1560,130 @@ class _HeroCard extends StatelessWidget {
       ),
       child: content,
     );
+  }
+}
+
+/// The hero's portrait as a button that opens the full art; the corner mark
+/// says it can be opened, and turns while the art is looked up.
+class _HeroPortrait extends StatelessWidget {
+  const _HeroPortrait({
+    required this.operator,
+    required this.size,
+    required this.tooltip,
+    required this.onTap,
+    this.busy = false,
+  });
+
+  final OperatorDetail operator;
+  final double size;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            key: const Key('operator-detail-portrait'),
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Stack(
+              children: [
+                RdPortrait(
+                  charId: operator.id,
+                  name: operator.name,
+                  size: size,
+                  radius: 12,
+                ),
+                Positioned(
+                  right: 4,
+                  bottom: 4,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: RdColors.bg.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(RdRadii.chip),
+                    ),
+                    child: busy
+                        ? const SizedBox(
+                            width: 12,
+                            height: 12,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 1.6,
+                              color: RdColors.text,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.zoom_out_map,
+                            size: 14,
+                            color: RdColors.text,
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How the operator is obtained, as a chip; with [onTap] a link (the public
+/// recruitment badge opens the calculator).
+class _ObtainBadge extends StatelessWidget {
+  const _ObtainBadge({
+    required this.label,
+    this.caution = false,
+    this.tooltip,
+    this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final bool caution;
+  final String? tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = this.onTap;
+    if (onTap == null) {
+      return OpChip.text(
+        label,
+        kind: caution ? OpChipKind.caution : OpChipKind.ba,
+      );
+    }
+    final link = Semantics(
+      link: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: OpChip(
+            kind: OpChipKind.prof,
+            children: [
+              Text(label),
+              const Icon(
+                Icons.arrow_forward,
+                size: 12,
+                color: RdColors.accentText,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return tooltip == null ? link : Tooltip(message: tooltip!, child: link);
   }
 }
 
@@ -1352,7 +1810,7 @@ class _PlanActions extends StatelessWidget {
 // Term sheet
 // ---------------------------------------------------------------------------
 
-/// BA term explanation: a bottom sheet on phones, a dialog near the top on
+/// Term explanation: a bottom sheet on phones, a dialog near the top on
 /// wider layouts. Terms inside the description open in place.
 Future<void> showOperatorTermSheet({
   required BuildContext context,
@@ -1493,7 +1951,11 @@ class _TermContentState extends State<_TermContent> {
                     ),
                     SizedBox(height: compact ? 12 : 10),
                     RichTextContent(
-                      segments: parseRichDescription(_description),
+                      // Base skill terms mark their words with `cc` tags.
+                      segments: parseRichMarkup(
+                        _description,
+                        highlightFamilies: const {'ba', 'cc'},
+                      ),
                       style: TextStyle(
                         fontSize: compact ? 15 : 14,
                         height: 1.75,
