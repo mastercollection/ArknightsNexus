@@ -5,8 +5,9 @@ name: Pages
 # data/) to GitHub Pages. Every deploy replaces the whole site, so every build
 # builds all three. The hourly run only builds
 # when an upstream region's data_version.txt changed, a published data pack is
-# behind the version of its region, or the generator inputs differ from the
-# published manifest's fingerprint; pushes and manual runs always build.
+# behind the version of its region, a region lacks a pack every region has
+# (REQUIRED_PACKS), or the generator inputs differ from the published
+# manifest's fingerprint; pushes and manual runs always build.
 # Unchanged regions and packs are copied from the published site, and level
 # files (for the level index pack) are checked out only for the regions whose
 # pack cannot be copied.
@@ -45,6 +46,11 @@ env:
     lib/data_sources lib/domain lib/raw_models lib/services/normalizers
     lib/services/region_source.dart pubspec.lock .github/workflows/pages.yml
   REGIONS: 'cn kr jp tw en'
+  # The data packs every region has, by id: the hourly run builds while the
+  # published manifest lacks one of them for a region. Only for a pack that
+  # always has data (a pack with nothing to publish for a region is listed
+  # in no manifest, rightly), so this list is kept by hand.
+  REQUIRED_PACKS: 'level_index'
   UPSTREAM: 'https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/refs/heads/master'
   # The same repository and branch as a clone: for the level files, which
   # are thousands per region.
@@ -131,6 +137,25 @@ jobs:
             | ([$region, (.versionControl // "")],
                ((.sourceVersions // {}) | to_entries[] | [.key, .value]))
             | [$region, $pack] + . | @tsv' manifest.json)
+          # A pack that is in no manifest is not seen above: one that was
+          # never built for a region (its first build had no level files),
+          # or that a build took off the site because it could neither make
+          # it nor copy its previous files. So the packs every region has
+          # are asked for by name, except for a region whose version could
+          # not be read just now: a build could not make its packs either.
+          # As above, a pack that cannot be made at all builds every hour
+          # until that is fixed.
+          for pack in $REQUIRED_PACKS; do
+            for region in $REGIONS; do
+              [ -n "${remote_versions[$region]:-}" ] || continue
+              listed=$(jq -r --arg r "$region" --arg p "$pack" \
+                '.packs[$r][$p].versionControl // ""' manifest.json) ||
+                decide true "unreadable manifest"
+              if [ -z "$listed" ]; then
+                decide true "pack $pack of $region is not published"
+              fi
+            done
+          done
           decide false "nothing changed"
 
   build:
@@ -186,9 +211,8 @@ jobs:
         # data version they are (the build skips a region whose tables have
         # moved on since). A failure here costs this run's level packs, not
         # the deploy: the build keeps their previous copies, which the hourly
-        # check then finds behind their regions and builds again. (A pack
-        # with no previous copy is in no manifest for the check to find: the
-        # next push, manual run or game update builds it.) Nothing half
+        # check then finds behind their regions and builds again, as it does
+        # for a region left without the pack (REQUIRED_PACKS). Nothing half
         # checked out is left behind, or it would be indexed as if it were
         # everything.
         run: |
