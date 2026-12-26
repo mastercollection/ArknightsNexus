@@ -113,14 +113,19 @@ RogueEvent _event(
     text: opening.description,
     kind: _kindOf(theme, stem, opening.id),
     choices: [
-      for (final MapEntry(key: (title, effect, lock, relicId), value: targets)
+      for (final MapEntry(key: (title, effect, lock, itemRelic), value: targets)
           in next.entries)
         RogueChoice(
           title: title,
           effect: effect,
           lock: lock,
           next: targets,
-          relicId: relicId,
+          // The table leaves the item out of many choices that name one, and
+          // has a place for one only.
+          relicIds: {
+            if (itemRelic != null) itemRelic,
+            ...theme.relicsNamedIn(effect),
+          }.toList(),
         ),
     ],
     scenes: scenes,

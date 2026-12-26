@@ -24,6 +24,53 @@ final class RogueTheme {
     return _baseRelics[itemId] ?? itemId;
   }
 
+  /// The collectibles [text] names, in the order it does.
+  List<String> relicsNamedIn(String text) {
+    final pattern = _itemNamePattern;
+    if (pattern == null) {
+      return const [];
+    }
+    return {
+      // A tag ends a word: English texts lack the space before some.
+      for (final match in pattern.allMatches(text.replaceAll(_markup, '|')))
+        if (_relicsByName[match[0]!] case final id?) id,
+    }.toList();
+  }
+
+  static final _markup = RegExp('<@[^>]*>|</>');
+
+  /// Null for a name that two collectibles share.
+  late final _relicsByName = () {
+    final byName = <String, String?>{};
+    for (final item in raw.items.values) {
+      if (relicOf(item.id) case final id?) {
+        byName.update(
+          item.name,
+          (known) => known == id ? id : null,
+          ifAbsent: () => id,
+        );
+      }
+    }
+    return byName;
+  }();
+
+  /// Any item's name, the longest first: a collectible's name can be a part
+  /// of another item's (a theme 4 fragment has one in it), or in English of a
+  /// longer word. A name of one letter would match too much.
+  late final _itemNamePattern = () {
+    final names = {
+      for (final item in raw.items.values)
+        if (item.name.length > 1) item.name,
+    }.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    return names.isEmpty
+        ? null
+        : RegExp(
+            '(?<![A-Za-z])(?:${names.map(RegExp.escape).join('|')})'
+            '(?![A-Za-z])',
+          );
+  }();
+
   static const relicItemType = 'RELIC';
 
   static Map<String, String> _baseRelicsOf(RawRogueDetail raw) => {

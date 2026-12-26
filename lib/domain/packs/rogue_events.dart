@@ -96,7 +96,7 @@ final class RogueChoice {
     this.effect = '',
     this.lock = '',
     this.next = const [],
-    this.relicId,
+    this.relicIds = const [],
   });
 
   final String title;
@@ -111,8 +111,9 @@ final class RogueChoice {
   /// lead to different scenes.
   final List<int> next;
 
-  /// The collectible it names (`RogueRelic.id`).
-  final String? relicId;
+  /// The collectibles it names (`RogueRelic.id`): what it gives, asks for or
+  /// takes away.
+  final List<String> relicIds;
 
   factory RogueChoice.fromJson(Map<String, Object?> json) => RogueChoice(
         title: json['title']! as String,
@@ -122,7 +123,9 @@ final class RogueChoice {
           for (final index in json['next'] as List? ?? const [])
             (index as num).toInt(),
         ],
-        relicId: json['relic'] as String?,
+        relicIds: [
+          for (final id in json['relics'] as List? ?? const []) id as String,
+        ],
       );
 
   Map<String, Object?> toJson() => {
@@ -130,7 +133,7 @@ final class RogueChoice {
         if (effect.isNotEmpty) 'effect': effect,
         if (lock.isNotEmpty) 'lock': lock,
         if (next.isNotEmpty) 'next': next,
-        if (relicId != null) 'relic': relicId,
+        if (relicIds.isNotEmpty) 'relics': relicIds,
       };
 }
 

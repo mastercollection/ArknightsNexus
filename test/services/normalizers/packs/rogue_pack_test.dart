@@ -5,6 +5,7 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/rogue_events.dart';
 import 'package:arknight_nexus/domain/packs/rogue_guide.dart';
+import 'package:arknight_nexus/features/rogue/rogue_filter.dart';
 import 'package:arknight_nexus/services/normalizers/packs/rogue_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -139,9 +140,19 @@ void main() {
         expect(topic.counts.endings, guide.endings.length);
         expect(
           topic.counts.events,
-          rogueFixtureEvents[topic.id]!.events.length,
+          groupRogueEvents(rogueFixtureEvents[topic.id]!.events).length,
+          reason: topic.id,
         );
       }
+    });
+
+    test('counts the versions of an encounter once', () {
+      final titles = [for (final event in _events(4).events) event.title];
+      expect(titles.where((title) => title == '건곤일척'), hasLength(2));
+      expect(
+        rogueFixtureIndex.topic('rogue_4')!.counts.events,
+        titles.length - 1,
+      );
     });
   });
 
@@ -352,6 +363,15 @@ void main() {
     test('link to the encounters with a choice that names them', () {
       expect(_guide(2).relic('rogue_2_relic_fight_40')!.events, ['ro2_4']);
       expect(_guide(2).relic('rogue_2_relic_curse_1')!.events, isEmpty);
+      // Named in the text of the choice only.
+      expect(
+        _guide(6).relic('rogue_6_relic_cargo_13')!.events,
+        ['ro6_surprise'],
+      );
+      expect(
+        _guide(4).relic('rogue_4_relic_final_11')!.events,
+        ['ro4_fin4', 'ro4_fin5'],
+      );
     });
   });
 
@@ -444,10 +464,73 @@ void main() {
       expect(event.text, isNotEmpty);
       expect(event.choices, hasLength(3));
       expect(event.choices.first.effect, isNotEmpty);
-      expect(event.choices.first.relicId, 'rogue_2_relic_fight_40');
+      expect(event.choices.first.relicIds, ['rogue_2_relic_fight_40']);
       expect(event.choices.first.next, [0]);
       expect(event.scenes, hasLength(3));
       expect(event.unlinkedScenes, isEmpty);
+    });
+
+    test('a choice has every collectible its effect names', () {
+      List<List<String>> relicsOf(int theme, String id) => [
+            for (final choice in _events(theme).event(id)!.choices)
+              choice.relicIds,
+          ];
+
+      // The table gives none of these choices an item.
+      expect(relicsOf(6, 'ro6_surprise'), [
+        ['rogue_6_relic_cargo_13'],
+        <String>[],
+        <String>[],
+      ]);
+      expect(relicsOf(4, 'ro4_fin4'), [
+        ['rogue_4_relic_final_8', 'rogue_4_relic_final_11'],
+        <String>[],
+        <String>[],
+        ['rogue_4_relic_final_8'],
+      ]);
+    });
+
+    test('a name inside a longer one is not a collectible', () {
+      List<String> named(String effect) {
+        final input = _changed('rogue_4', (detail) {
+          final items = detail['items']! as Map;
+          Map<String, Object?> item(String id, String type, String name) =>
+              {'id': id, 'type': type, 'name': name};
+          items['petal'] = item('petal', 'RELIC', 'Petal');
+          items['white'] = item('white', 'FRAGMENT', 'White Petal');
+          items['twin_1'] = item('twin_1', 'RELIC', 'Twin');
+          items['twin_2'] = item('twin_2', 'RELIC', 'Twin');
+          final choices = detail['choices']! as Map;
+          (choices['choice_ro4_fin4_1'] as Map)['description'] = effect;
+        });
+        return rogueEventsPack
+            .normalize(input)['rogue_4']!
+            .event('ro4_fin4')!
+            .choices
+            .first
+            .relicIds;
+      }
+
+      expect(named('Gain <@ro4.get>Petal</>'), ['petal']);
+      // The space before the tag is missing in some English texts.
+      expect(named('Have<@ro4.get>Petal</>: gain 2'), ['petal']);
+      expect(named('Gain Petals'), isEmpty);
+      expect(named('Gain White Petal'), isEmpty);
+      expect(named('Gain White Petal and Petal'), ['petal']);
+      // Which of the two it is, the text does not say.
+      expect(named('Gain Twin'), isEmpty);
+    });
+
+    test('a graded version named in a text is its collectible', () {
+      final graded = _guide(4).relics.firstWhere((r) => r.grades.isNotEmpty);
+      final input = _changed('rogue_4', (detail) {
+        final version = (detail['items']! as Map)[graded.grades.last.id] as Map;
+        final choices = detail['choices']! as Map;
+        (choices['choice_ro4_fin4_1'] as Map)['description'] = version['name'];
+      });
+      final event =
+          rogueEventsPack.normalize(input)['rogue_4']!.event('ro4_fin4')!;
+      expect(event.choices.first.relicIds, [graded.id]);
     });
 
     test('a scene no choice names is kept apart', () {

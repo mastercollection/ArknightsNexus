@@ -241,8 +241,7 @@ List<RogueRelic> _relics(
   final sources = <String, List<String>>{};
   for (final event in events.events) {
     for (final relicId in {
-      for (final choice in event.choices)
-        if (choice.relicId case final id?) id,
+      for (final choice in event.choices) ...choice.relicIds,
     }) {
       (sources[relicId] ??= []).add(event.id);
     }

@@ -47,7 +47,8 @@ final class RoguePackSpec extends PackSpec<RogueIndex> {
           counts: RogueCounts(
             operations: guide.operations.length,
             relics: guide.relics.length,
-            events: events.events.length,
+            // The versions of an encounter share its title.
+            events: {for (final event in events.events) event.title}.length,
             squads: guide.squads.length,
             endings: guide.endings.length,
           ),

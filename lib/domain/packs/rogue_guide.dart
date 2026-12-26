@@ -287,7 +287,9 @@ final class RogueSwap {
   final bool isReplacement;
 
   /// The collectible that causes it. Null when a hidden rule of the theme
-  /// does: the table has only an internal name for that.
+  /// does. The table has only an internal name for that (`ending_2`,
+  /// `change_zone_3_boss`): each is about an ending or an event, which is what
+  /// the pages say.
   final String? relicId;
 
   factory RogueSwap.fromJson(Map<String, Object?> json) => RogueSwap(

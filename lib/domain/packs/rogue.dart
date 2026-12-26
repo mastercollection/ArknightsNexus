@@ -65,8 +65,8 @@ final class RogueTopic {
 }
 
 /// How many entries the guide of a theme lists. An emergency operation, a
-/// graded version of a collectible and an upgraded squad count with the
-/// entry they belong to.
+/// graded version of a collectible, a version of an encounter and an upgraded
+/// squad count with the entry they belong to.
 final class RogueCounts {
   const RogueCounts({
     this.operations = 0,

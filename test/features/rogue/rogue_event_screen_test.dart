@@ -1,5 +1,6 @@
 import 'package:arknight_nexus/features/rogue/rogue_filter.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
+import 'package:arknight_nexus/features/rogue/rogue_widgets.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -99,6 +100,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RdSheetFrame), findsOneWidget);
     expect(find.text('No.${relic.number}'), findsOneWidget);
+  });
+
+  testWidgets('a choice links every collectible its effect names',
+      (tester) async {
+    await pumpRogue(tester, location: rogueEventPath('rogue_4', 'ro4_fin4'));
+    final links = find.descendant(
+      of: find.byKey(const ValueKey('rogue-choice-0')),
+      matching: find.byType(RogueLink),
+    );
+    expect(
+      [for (final link in tester.widgetList<RogueLink>(links)) link.label],
+      ['종결의 뼈대', '영겁의 열쇠'],
+    );
   });
 
   testWidgets('an unknown event says so and leads back to the tab',

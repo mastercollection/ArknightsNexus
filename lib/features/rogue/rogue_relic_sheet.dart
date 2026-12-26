@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/packs/rogue_events.dart';
 import '../../domain/packs/rogue_guide.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import 'rogue_filter.dart';
 import 'rogue_providers.dart';
 import 'rogue_tool.dart';
 import 'rogue_widgets.dart';
@@ -161,6 +163,7 @@ class _RelicSheet extends ConsumerWidget {
                   ),
                   label: events?.event(id)?.title ??
                       i18n.t('rogue.relic.openEvent'),
+                  note: _versionOf(events, id, i18n),
                   onTap: () => open(rogueEventPath(topicId, id)),
                 ),
               ),
@@ -190,6 +193,26 @@ class _RelicSheet extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Which one of several events with its title [eventId] is, as the event
+  /// page numbers them; null when it is the only one.
+  static String? _versionOf(
+    RogueEvents? events,
+    String eventId,
+    NexusI18n i18n,
+  ) {
+    final event = events?.event(eventId);
+    if (events == null || event == null) {
+      return null;
+    }
+    final versions = rogueEventGroupOf(events, event).events;
+    return versions.length < 2
+        ? null
+        : i18n.t(
+            'rogue.event.version',
+            {'number': versions.indexOf(event) + 1},
+          );
   }
 
   static const _effectStyle = TextStyle(

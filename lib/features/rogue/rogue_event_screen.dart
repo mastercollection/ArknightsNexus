@@ -194,10 +194,6 @@ class _ChoiceCardState extends State<_ChoiceCard> {
     final choice = widget.choice;
     final guide = widget.guide;
     final i18n = widget.i18n;
-    final relic = switch (choice.relicId) {
-      null => null,
-      final id => guide?.relic(id),
-    };
     return RdCard.tile(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -224,25 +220,27 @@ class _ChoiceCardState extends State<_ChoiceCard> {
               color: RdColors.warningText,
             ),
           ],
-          if (relic != null && guide != null) ...[
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: RogueLink(
-                  leading: RogueRelicIcon(relic: relic, size: 36),
-                  label: relic.name,
-                  onTap: () => showRogueRelicSheet(
-                    context,
-                    topicId: widget.topicId,
-                    guide: guide,
-                    relic: relic,
+          if (guide != null)
+            for (final (index, id) in choice.relicIds.indexed)
+              if (guide.relic(id) case final relic?) ...[
+                SizedBox(height: index == 0 ? 10 : 6),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: RogueLink(
+                      leading: RogueRelicIcon(relic: relic, size: 36),
+                      label: relic.name,
+                      onTap: () => showRogueRelicSheet(
+                        context,
+                        topicId: widget.topicId,
+                        guide: guide,
+                        relic: relic,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
+              ],
           if (choice.next.isNotEmpty) ...[
             const SizedBox(height: 10),
             Align(
