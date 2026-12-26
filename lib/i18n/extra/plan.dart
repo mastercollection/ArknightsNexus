@@ -104,6 +104,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.edit.currentLevel': '정예화 {elite} 초기 레벨',
     'rd.plan.edit.missingLevel':
         '목표에 넣은 스킬이나 모듈은 정예화 {elite} Lv.{level}부터 올릴 수 있습니다.',
+    'rd.plan.edit.missingCurrentLevel':
+        '초기 상태의 스킬이나 모듈은 정예화 {elite} Lv.{level}부터 올릴 수 있습니다.',
     'rd.plan.edit.progress': '이미 육성한 진행도',
     'rd.plan.edit.progressHint': '지금까지 육성한 단계를 누르면 비용에서 빠집니다.',
     'rd.plan.edit.fromAccount': '내 계정 진행도 적용',
@@ -298,6 +300,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.edit.targetLevel': '精英化 {elite} 目标等级',
     'rd.plan.edit.currentLevel': '精英化 {elite} 初始等级',
     'rd.plan.edit.missingLevel': '目标中的技能或模组需要精英化 {elite} Lv.{level} 才能提升。',
+    'rd.plan.edit.missingCurrentLevel':
+        '初始状态中的技能或模组需要精英化 {elite} Lv.{level} 才能提升。',
     'rd.plan.edit.progress': '已有培养进度',
     'rd.plan.edit.progressHint': '点选已经达成的阶段，其消耗不再计入。',
     'rd.plan.edit.fromAccount': '应用我的账号进度',
@@ -490,6 +494,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.edit.currentLevel': '昇進{elite}の初期レベル',
     'rd.plan.edit.missingLevel':
         '目標に含めたスキルやモジュールの強化には昇進{elite} Lv.{level}が必要です。',
+    'rd.plan.edit.missingCurrentLevel':
+        '初期状態のスキルやモジュールの強化には昇進{elite} Lv.{level}が必要です。',
     'rd.plan.edit.progress': 'すでに育成した分',
     'rd.plan.edit.progressHint': '達成済みの段階をタップすると、その分が費用から除かれます。',
     'rd.plan.edit.fromAccount': 'アカウントの育成状況を反映',
@@ -683,6 +689,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.edit.targetLevel': '精英化 {elite} 目標等級',
     'rd.plan.edit.currentLevel': '精英化 {elite} 初始等級',
     'rd.plan.edit.missingLevel': '目標中的技能或模組需要精英化 {elite} Lv.{level} 才能提升。',
+    'rd.plan.edit.missingCurrentLevel':
+        '初始狀態中的技能或模組需要精英化 {elite} Lv.{level} 才能提升。',
     'rd.plan.edit.progress': '已有培養進度',
     'rd.plan.edit.progressHint': '點選已經達成的階段，其消耗不再計入。',
     'rd.plan.edit.fromAccount': '套用我的帳號進度',
@@ -846,6 +854,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.edit.currentLevel': 'Elite {elite} current level',
     'rd.plan.edit.missingLevel':
         'The skills or modules in the target need Elite {elite} Lv.{level}.',
+    'rd.plan.edit.missingCurrentLevel':
+        'The skills or modules in your current progress need Elite {elite} Lv.{level}.',
     'rd.plan.edit.progress': 'I already have progress',
     'rd.plan.edit.progressHint':
         'Tap the steps you have reached; their cost is left out.',

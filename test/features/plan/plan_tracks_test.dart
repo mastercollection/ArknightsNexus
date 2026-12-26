@@ -172,4 +172,51 @@ void main() {
     plan = edit(plan).setCurrentLevel(70);
     expect((plan.target.elite, plan.target.level), (2, 70));
   });
+
+  test('a lower current level takes along what it does not allow', () {
+    var plan =
+        edit(blank()).tapCurrent(mastery(0), const PlanStep.mastery(0, 3));
+    plan = edit(plan).tapCurrent(module(1), const PlanStep.module(1, 1));
+    expect((plan.current.elite, plan.current.level), (2, 60));
+    expect(skills(plan.current).masteries, [3, 0, 0]);
+
+    // One level step back: Lv.1 of Elite 2 has masteries but no module.
+    final promoted = edit(plan).tapCurrent(levels, const PlanStep.level(2, 1));
+    expect(skills(promoted.current).masteries, [3, 0, 0]);
+    expect(states(promoted, module(1)).first, isNot(done));
+
+    final low = edit(plan).tapCurrent(levels, const PlanStep.level(0, 50));
+    expect((low.current.elite, low.current.level), (0, 50));
+    expect(skills(low.current).level, 4);
+    expect(skills(low.current).masteries, [0, 0, 0]);
+    expect(states(low, module(1)).first, isNot(done));
+    // The target keeps them, so their cost is back in the totals.
+    expect(skills(low.target).masteries, [3, 0, 0]);
+
+    // A second tap on the reached step takes it back, with the same rule.
+    final back = edit(promoted).tapCurrent(levels, const PlanStep.level(2, 1));
+    expect((back.current.elite, back.current.level), (1, 80));
+    expect(skills(back.current).level, 7);
+    expect(skills(back.current).masteries, [0, 0, 0]);
+  });
+
+  test('a typed current level keeps the rest and names what is missing', () {
+    final reached =
+        edit(blank()).tapCurrent(module(1), const PlanStep.module(1, 1));
+    expect(edit(reached).missingCurrentLevel, isNull);
+    // On the way to 70.
+    final typing = edit(reached).setCurrentLevel(7);
+    expect(states(typing, module(1)).first, done);
+    expect(edit(typing).missingCurrentLevel, (elite: 2, level: 60));
+    expect(edit(edit(typing).setCurrentLevel(70)).missingCurrentLevel, isNull);
+  });
+
+  test('the target level starts at the current one in the same phase', () {
+    final plan = edit(_service.maximizePlanTarget(angel, blank()));
+    expect(plan.minTargetLevel, 1);
+    final trained = _service.maximizePlanTarget(angel, blank()).copyWith(
+          current: const UserPlanOperatorState(elite: 2, level: 40),
+        );
+    expect(edit(trained).minTargetLevel, 40);
+  });
 }

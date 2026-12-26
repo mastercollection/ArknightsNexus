@@ -248,6 +248,7 @@ class PlanOperatorBlock extends StatelessWidget {
 
   Widget _progress(PlanStepEditor editor, bool compact) {
     final onUseAccount = this.onUseAccount;
+    final missing = editor.missingCurrentLevel;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(RdRadii.inner),
@@ -320,6 +321,17 @@ class PlanOperatorBlock extends StatelessWidget {
                   ],
                   const SizedBox(height: 10),
                   _tracks(editor, compact, current: true),
+                  if (missing != null) ...[
+                    const SizedBox(height: 10),
+                    RdNotice(
+                      key: ValueKey('plan-missing-current-${detail.id}'),
+                      tone: RdNoticeTone.warn,
+                      text: i18n.t('rd.plan.edit.missingCurrentLevel', {
+                        'elite': missing.elite,
+                        'level': missing.level,
+                      }),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -380,6 +392,7 @@ class PlanOperatorBlock extends StatelessWidget {
                     '${detail.id}',
                   ),
                   value: state.level,
+                  min: current ? 1 : editor.minTargetLevel,
                   max: costService.getEliteLevelCap(detail, state.elite),
                   fieldLabel: levelLabel,
                   decreaseLabel: i18n.t('rd.plan.levelDecrease', {

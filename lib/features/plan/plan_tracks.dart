@@ -163,7 +163,7 @@ class PlanStepEditor {
   UserPlanOperator tapTarget(PlanTrack track, PlanStep step) {
     final next = _tapTarget(track, step);
     return step.kind == PlanTrackKind.level
-        ? _settle(_cutToLevel(next.target))
+        ? _settle(_cutToLevel(next.target, current: false))
         : next;
   }
 
@@ -188,19 +188,37 @@ class PlanStepEditor {
   }
 
   /// The plan with [step] as what is reached now: tapping the last reached
-  /// step takes it back. The target follows where it would fall behind.
+  /// step takes it back. A level that comes down takes the skill levels,
+  /// masteries and modules along that the game does not allow there. The
+  /// target follows where it would fall behind.
   UserPlanOperator tapCurrent(PlanTrack track, PlanStep step) {
-    var next = step;
+    final UserPlanOperatorState current;
     if (_endsAt(plan.current, step, current: true)) {
       final before = track.steps.indexOf(step) - 1;
-      next = before < 0 ? _firstStep(step) : track.steps[before];
-      return _settle(
-        plan.target,
-        current: _set(plan.current, next, current: true),
+      current = _set(
+        plan.current,
+        before < 0 ? _firstStep(step) : track.steps[before],
+        current: true,
       );
+    } else {
+      current = _withNeeds(_set(plan.current, step, current: true), step);
     }
-    final current = _withNeeds(_set(plan.current, next, current: true), next);
-    return _settle(plan.target, current: current);
+    return _settle(
+      plan.target,
+      current: step.kind == PlanTrackKind.level
+          ? _cutToLevel(current, current: true)
+          : current,
+    );
+  }
+
+  /// The lowest level the target can have in its phase: that of the current
+  /// state while both are in the same one.
+  int get minTargetLevel {
+    final target = plan.target;
+    final current = plan.current;
+    return target.elite == current.elite
+        ? math.min(target.level, current.level)
+        : 1;
   }
 
   /// The plan with the target at [level] of its phase.
@@ -215,15 +233,25 @@ class PlanStepEditor {
 
   /// The phase and level the skills and modules of the target need, when the
   /// target's own level is short of it: the level can be typed freely.
-  ({int elite, int level})? get missingLevel {
-    final target = plan.target;
-    var elite = target.elite;
-    var level = target.level;
+  ({int elite, int level})? get missingLevel =>
+      _missingLevel(plan.target, current: false);
+
+  /// The same for the current state and what it has reached.
+  ({int elite, int level})? get missingCurrentLevel =>
+      _missingLevel(plan.current, current: true);
+
+  ({int elite, int level})? _missingLevel(
+    UserPlanOperatorState state, {
+    required bool current,
+  }) {
+    var elite = state.elite;
+    var level = state.level;
     for (final track in planTracksOf(costService, detail)) {
       for (final step in track.steps) {
         if (step.kind == PlanTrackKind.level ||
-            !_reached(target, step, current: false) ||
-            _reached(plan.current, step, current: true)) {
+            !_reached(state, step, current: current) ||
+            // What is trained already asks nothing of the target.
+            (!current && _reached(plan.current, step, current: true))) {
           continue;
         }
         final (neededElite, neededLevel) = _needsOf(step);
@@ -234,13 +262,16 @@ class PlanStepEditor {
         }
       }
     }
-    return elite == target.elite && level == target.level
+    return elite == state.elite && level == state.level
         ? null
         : (elite: elite, level: level);
   }
 
-  /// [state] (a target) without the steps its level does not allow.
-  UserPlanOperatorState _cutToLevel(UserPlanOperatorState state) {
+  /// [state] without the steps its level does not allow.
+  UserPlanOperatorState _cutToLevel(
+    UserPlanOperatorState state, {
+    required bool current,
+  }) {
     var next = state;
     for (final track in planTracksOf(costService, detail)) {
       if (track.kind == PlanTrackKind.level) {
@@ -250,11 +281,11 @@ class PlanStepEditor {
         final (elite, level) = _needsOf(step);
         final allowed = state.elite > elite ||
             (state.elite == elite && state.level >= level);
-        if (!allowed && _reached(next, step, current: false)) {
+        if (!allowed && _reached(next, step, current: current)) {
           next = _set(
             next,
             index == 0 ? _firstStep(step) : track.steps[index - 1],
-            current: false,
+            current: current,
           );
           break;
         }

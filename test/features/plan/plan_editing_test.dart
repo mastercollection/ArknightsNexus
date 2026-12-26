@@ -1,9 +1,15 @@
+import 'dart:convert';
+
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
+import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/farm/farm_format.dart';
 import 'package:arknight_nexus/features/farm/farm_sources_sheet.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_widgets.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:arknight_nexus/services/plan_share_code.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +30,7 @@ const _service = DartPlanCostService();
 
 void main() {
   late PlanMemoryUserDataRepository repository;
+  late PlanFakeOperatorService operatorService;
 
   Future<void> pump(
     WidgetTester tester, {
@@ -31,34 +38,39 @@ void main() {
     Size size = _phone,
     String? location,
     bool farm = false,
+    PenguinMatrix? matrix,
     Map<String, int> owned = const {},
+    bool failDetail = false,
     List<Override> overrides = const [],
     String? unreleased,
   }) async {
-    final fixture = PlanKrFixture.load(owned: owned);
+    final fixture = PlanKrFixture.load();
     repository = PlanMemoryUserDataRepository(data);
+    operatorService = PlanFakeOperatorService([
+      ...fixture.operators,
+      if (unreleased != null)
+        planOperatorDetail(
+          unreleased,
+          '莫菲丝',
+          'Medic',
+          unreleasedSource: 'cn',
+        ),
+    ])
+      ..failDetail = failDetail;
     await pumpPlanPage(
       tester,
-      operatorService: PlanFakeOperatorService([
-        ...fixture.operators,
-        if (unreleased != null)
-          planOperatorDetail(
-            unreleased,
-            '莫菲丝',
-            'Medic',
-            unreleasedSource: 'cn',
-          ),
-      ]),
+      operatorService: operatorService,
       itemService: PlanFakeItemService(
         items: fixture.items,
         formulas: fixture.formulas,
+        owned: owned,
       ),
       userDataRepository: repository,
       size: size,
       inShell: true,
       location: location,
       snapshot: farm ? loadFarmSnapshot() : null,
-      matrix: farm ? loadFarmMatrix() : null,
+      matrix: farm ? matrix ?? loadFarmMatrix() : null,
       overrides: overrides,
     );
   }
@@ -250,6 +262,121 @@ void main() {
     });
   }
 
+  for (final (label, size) in [('phone', _phone), ('PC', _pc)]) {
+    testWidgets('a target level above the current one can be typed on $label', (
+      tester,
+    ) async {
+      final angel = PlanKrFixture.load().operator(_angel);
+      await pump(
+        tester,
+        data: UserData(
+          selectedOperatorIds: const [_angel],
+          operatorPlans: [
+            _service.maximizePlanTarget(
+              angel,
+              _service.createDefaultPlanOperator(angel).copyWith(
+                    current: const UserPlanOperatorState(elite: 2, level: 40),
+                  ),
+            ),
+          ],
+        ),
+        size: size,
+      );
+      await tapPlanKey(tester, 'plan-operator-$_angel');
+      final field = inStep(
+        'plan-block-target-level-$_angel',
+        find.byType(EditableText),
+      );
+      String text() => tester.widget<EditableText>(field).controller.text;
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      expect(text(), '90');
+
+      await tester.enterText(field, '6');
+      await tester.pumpAndSettle();
+      expect(text(), '6');
+      await tester.enterText(field, '60');
+      await tester.pumpAndSettle();
+      expect(text(), '60');
+      await save(tester);
+      expect(
+        (stored(_angel).target.elite, stored(_angel).target.level),
+        (2, 60),
+      );
+
+      // Deleting a digit leaves the text, too; a level below the current one
+      // that stays becomes the current one.
+      await tester.enterText(field, '');
+      await tester.pumpAndSettle();
+      expect(text(), '');
+      await tester.enterText(field, '3');
+      await save(tester);
+      expect(text(), '3');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(text(), '40');
+      expect(stored(_angel).target.level, 40);
+      expect(stored(_angel).current.level, 40);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a farming row says when its stage closes', (tester) async {
+    final closes = farmFixtureNow.add(const Duration(days: 5));
+    final body = jsonDecode(loadFarmMatrixBody()) as Map<String, Object?>;
+    for (final row in (body['matrix'] as List).cast<Map<String, Object?>>()) {
+      if (row['stageId'] == 'main_01-07' && row['itemId'] == '30012') {
+        row['end'] = closes.millisecondsSinceEpoch;
+      }
+    }
+    await pump(
+      tester,
+      data: const UserData(selectedOperatorIds: [_angel]),
+      size: _pc,
+      farm: true,
+      matrix: PenguinMatrix.fromApiBody(
+        jsonEncode(body),
+        server: PenguinServer.kr,
+        fetchedAt: farmFixtureFetchedAt,
+      ),
+    );
+    await tapPlanKey(tester, 'plan-operator-$_angel');
+    await tapPlanKey(tester, 'plan-step-$_angel-level-1-1');
+    expect(
+      inStep(
+        'plan-farm-30012',
+        find.textContaining(formatFarmTime(closes)),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('coming back from an item page reads the owned counts again', (
+    tester,
+  ) async {
+    final owned = <String, int>{};
+    await pump(
+      tester,
+      data: const UserData(selectedOperatorIds: [_angel]),
+      size: _pc,
+      owned: owned,
+    );
+    final lmd = find.ancestor(
+      of: find.text('용문폐'),
+      matching: find.byType(PlanResourceCard),
+    );
+    final short = find.descendant(of: lmd, matching: find.textContaining('부족'));
+    expect(short, findsOneWidget);
+    await tester.tap(find.descendant(of: lmd, matching: find.byType(InkWell)));
+    await tester.pumpAndSettle();
+    expect(find.text('item:4001'), findsOneWidget);
+    owned['4001'] = 100000000;
+    tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+    await tester.pumpAndSettle();
+    expect(lmd, findsOneWidget);
+    expect(short, findsNothing);
+  });
+
   testWidgets('without drop statistics the supply stages remain', (
     tester,
   ) async {
@@ -399,6 +526,31 @@ void main() {
       expect(decodePlanShareCode(code!).single.operatorId, _angel);
     }
     await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a plan whose data did not load is not offered as a code', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      data: const UserData(selectedOperatorIds: [_angel]),
+      failDetail: true,
+    );
+    await tapPlanKey(tester, 'plan-share');
+    expect(find.byKey(const Key('plan-share-copy-code')), findsNothing);
+    expect(
+      find.text(
+        const NexusI18n(RegionCode.kr).t('rd.plan.share.notLoaded'),
+      ),
+      findsOneWidget,
+    );
+    await tapPlanKey(tester, 'plan-share-close');
+
+    operatorService.failDetail = false;
+    await tester.tap(find.text('다시 불러오기'));
+    await tester.pumpAndSettle();
+    await tapPlanKey(tester, 'plan-share');
+    expect(find.byKey(const Key('plan-share-copy-code')), findsOneWidget);
   });
 
   testWidgets('a refused clipboard shows the text to copy', (tester) async {

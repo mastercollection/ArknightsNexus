@@ -1513,11 +1513,17 @@ class PlanLevelStepper extends StatelessWidget {
     required this.decreaseLabel,
     required this.increaseLabel,
     required this.fieldLabel,
+    this.min = 1,
     this.inputKey,
     super.key,
   });
 
   final int value;
+
+  /// The lowest level the field reports. A number below it counts as [min],
+  /// but its text stays while it is typed: it may be the start of a higher
+  /// one.
+  final int min;
   final int max;
   final ValueChanged<int> onChanged;
   final String decreaseLabel;
@@ -1528,7 +1534,7 @@ class PlanLevelStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = _isCompact(context);
-    final upper = math.max(1, max);
+    final upper = math.max(min, max);
     return Row(
       children: [
         RdStepButton(
@@ -1536,14 +1542,15 @@ class PlanLevelStepper extends StatelessWidget {
           tooltip: decreaseLabel,
           width: compact ? 44 : 40,
           height: 44,
-          onPressed: value > 1 ? () => onChanged(math.max(1, value - 1)) : null,
+          onPressed:
+              value > min ? () => onChanged(math.max(min, value - 1)) : null,
         ),
         const SizedBox(width: 6),
         Expanded(
           child: RdNumberInput(
             key: inputKey,
             value: value,
-            min: 1,
+            min: min,
             max: upper,
             semanticLabel: fieldLabel,
             onChanged: onChanged,
