@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/operator.dart';
 import '../../domain/rich_text_segment.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../../services/operator_stats.dart';
 import '../../services/rich_description.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'operator_detail_view_model.dart';
@@ -33,7 +34,9 @@ RdSegment<int> _eliteSegment(NexusI18n i18n, int elite) {
 // ---------------------------------------------------------------------------
 
 /// Elite segmented control, level slider with steppers and the stat cards
-/// (`getOperatorStats` interpolation between the phase's min and max).
+/// (`operatorStatsAt` interpolation between the phase's min and max). With
+/// [onBonusChanged] the panel also offers the trust, potential and module
+/// bonuses and adds the chosen ones to the numbers.
 class OperatorStatsPanel extends StatelessWidget {
   const OperatorStatsPanel({
     required this.operator,
@@ -43,6 +46,8 @@ class OperatorStatsPanel extends StatelessWidget {
     required this.onEliteChanged,
     required this.onLevelChanged,
     required this.compact,
+    this.bonus = const StatBonusSelection(),
+    this.onBonusChanged,
     super.key,
   });
 
@@ -54,11 +59,18 @@ class OperatorStatsPanel extends StatelessWidget {
   final ValueChanged<int> onLevelChanged;
   final bool compact;
 
+  /// The bonuses added to the numbers.
+  final StatBonusSelection bonus;
+
+  /// Null leaves the bonus controls out (a summon has no trust, potential or
+  /// module of its own).
+  final ValueChanged<StatBonusSelection>? onBonusChanged;
+
   @override
   Widget build(BuildContext context) {
     final maxLevel =
         elite < operator.eliteCaps.length ? operator.eliteCaps[elite] : 1;
-    final cards = buildStatCards(operator, elite, level, i18n);
+    final cards = buildStatCards(operator, elite, level, i18n, bonus: bonus);
     const fieldLabel = TextStyle(fontSize: 13, color: RdColors.secondary);
 
     final eliteField = Column(
@@ -112,6 +124,7 @@ class OperatorStatsPanel extends StatelessWidget {
         ),
       ],
     );
+    final onBonusChanged = this.onBonusChanged;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,14 +162,20 @@ class OperatorStatsPanel extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: opPanelFill,
                   borderRadius: BorderRadius.circular(RdRadii.card),
-                  border: Border.all(color: RdColors.white8),
+                  border: Border.all(
+                    color: card.delta == null
+                        ? RdColors.white8
+                        : RdColors.accentLine,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 6,
                   children: [
                     Text(
-                      i18n.statLabel(card.key),
+                      card.key == attackSpeedStatKey
+                          ? i18n.t('rd.operators.detail2.stats.attackSpeed')
+                          : i18n.statLabel(card.key),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -164,13 +183,257 @@ class OperatorStatsPanel extends StatelessWidget {
                         color: RdColors.secondary2,
                       ),
                     ),
-                    Text(card.value, style: RdText.mono(fontSize: 21)),
+                    // The delta drops under a value it does not fit next to.
+                    Wrap(
+                      spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      children: [
+                        Text(card.value, style: RdText.mono(fontSize: 21)),
+                        if (card.delta != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 3),
+                            child: Text(
+                              card.delta!,
+                              key: ValueKey('stat-${card.key}-delta'),
+                              style: RdText.mono(
+                                fontSize: 12,
+                                color: RdColors.accentText,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
           ],
         ),
+        if (onBonusChanged != null)
+          _StatBonusControls(
+            operator: operator,
+            i18n: i18n,
+            elite: elite,
+            level: level,
+            compact: compact,
+            bonus: bonus,
+            onChanged: onBonusChanged,
+          ),
       ],
+    );
+  }
+}
+
+/// The bonuses the stat cards can include: full trust, the potential ranks
+/// and one module stage. Each row says what it adds; a module the chosen
+/// level cannot equip yet says so and adds nothing.
+class _StatBonusControls extends StatelessWidget {
+  const _StatBonusControls({
+    required this.operator,
+    required this.i18n,
+    required this.elite,
+    required this.level,
+    required this.compact,
+    required this.bonus,
+    required this.onChanged,
+  });
+
+  final OperatorDetail operator;
+  final NexusI18n i18n;
+  final int elite;
+  final int level;
+  final bool compact;
+  final StatBonusSelection bonus;
+  final ValueChanged<StatBonusSelection> onChanged;
+
+  String _t(String key, [Map<String, Object?> params = const {}]) =>
+      i18n.t('rd.operators.detail2.bonus.$key', params);
+
+  /// What a source adds, or that it changes no stat.
+  Widget _added(OperatorStatBonus added, {required Key key}) {
+    final pieces = describeStatBonus(
+      added,
+      i18n,
+      attackSpeedLabel: i18n.t('rd.operators.detail2.stats.attackSpeed'),
+    );
+    return Text(
+      pieces.isEmpty ? _t('noStatChange') : pieces.join(' · '),
+      key: key,
+      style: TextStyle(
+        fontSize: 13,
+        height: 1.4,
+        color: pieces.isEmpty ? RdColors.text3 : RdColors.accentText,
+      ),
+    );
+  }
+
+  Widget _row(String label, List<Widget> children) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 13, color: RdColors.secondary),
+        ),
+        ...children,
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final trust = operatorTrustBonus(operator, operatorFullTrust);
+    final modules = operatorStatModules(operator);
+    OperatorModule? module;
+    for (final entry in modules) {
+      if (entry.uniEquipId == bonus.moduleId) {
+        module = entry;
+      }
+    }
+    final usable =
+        module == null || operatorModuleUsableAt(module, elite, level);
+    final stages = [
+      for (final phase in module?.battlePhases ?? const [])
+        if (phase.attributeBlackboard.isNotEmpty) phase.equipLevel,
+    ];
+    final stage = stages.contains(bonus.moduleStage)
+        ? bonus.moduleStage
+        : (stages.isEmpty ? 1 : stages.first);
+    final height = compact ? 44.0 : 40.0;
+
+    final rows = [
+      if (!trust.isEmpty)
+        _row(_t('trust'), [
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              RdChip(
+                key: const ValueKey('stats-bonus-trust'),
+                label: _t('trustFull'),
+                selected: bonus.trust,
+                height: height,
+                onPressed: () => onChanged(bonus.withTrust(!bonus.trust)),
+              ),
+              _added(trust, key: const ValueKey('stats-bonus-trust-added')),
+            ],
+          ),
+        ]),
+      if (operator.potentials.isNotEmpty)
+        _row(_t('potential'), [
+          RdSegmented<int>(
+            key: const ValueKey('stats-bonus-potential'),
+            semanticLabel: _t('potential'),
+            height: height,
+            selected: bonus.potentialRank,
+            segments: [
+              for (var rank = 1; rank <= operatorMaxPotentialRank; rank++)
+                RdSegment(rank, '$rank'),
+            ],
+            onChanged: (rank) => onChanged(bonus.withPotentialRank(rank)),
+          ),
+          if (bonus.potentialRank > 1)
+            _added(
+              operatorPotentialBonus(operator, bonus.potentialRank),
+              key: const ValueKey('stats-bonus-potential-added'),
+            ),
+        ]),
+      if (modules.isNotEmpty)
+        _row(_t('module'), [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              RdChip(
+                key: const ValueKey('stats-bonus-module-none'),
+                label: _t('moduleNone'),
+                selected: module == null,
+                height: height,
+                onPressed: () => onChanged(bonus.withModule(null)),
+              ),
+              for (final entry in modules)
+                RdChip(
+                  key: ValueKey('stats-bonus-module-${entry.uniEquipId}'),
+                  label: entry.typeIcon.toUpperCase(),
+                  selected: entry.uniEquipId == module?.uniEquipId,
+                  height: height,
+                  onPressed: () => onChanged(
+                    bonus.withModule(
+                      entry.uniEquipId,
+                      // A new pick starts at the last stage, the one a
+                      // finished module has.
+                      stage: entry.uniEquipId == module?.uniEquipId
+                          ? null
+                          : entry.battlePhases.last.equipLevel,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (module != null) ...[
+            if (stages.length > 1) ...[
+              // The stage's name once, numbers in the segments: three
+              // "Module Stage n" labels do not fit a phone.
+              Text(
+                i18n.t('operatorDetail.labels.moduleStage'),
+                style: const TextStyle(fontSize: 12, color: RdColors.text3),
+              ),
+              RdSegmented<int>(
+                key: const ValueKey('stats-bonus-module-stage'),
+                semanticLabel: i18n.t('operatorDetail.labels.moduleStage'),
+                height: height,
+                selected: stage,
+                segments: [
+                  for (final entry in stages) RdSegment(entry, '$entry'),
+                ],
+                onChanged: (value) => onChanged(
+                  bonus.withModule(module!.uniEquipId, stage: value),
+                ),
+              ),
+            ],
+            if (usable)
+              _added(
+                operatorModuleBonus(operator, module.uniEquipId, stage),
+                key: const ValueKey('stats-bonus-module-added'),
+              )
+            else
+              Text(
+                _t('moduleLocked', {
+                  'elite': elitePhaseFromCode(module.unlockEvolvePhase) ?? 0,
+                  'level': module.unlockLevel,
+                }),
+                key: const ValueKey('stats-bonus-module-locked'),
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: RdColors.warningText,
+                ),
+              ),
+          ],
+        ]),
+    ];
+    if (rows.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return RdInset.section(
+      key: const ValueKey('stats-bonus'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          RdHeading(_t('title'), color: RdColors.heading),
+          ...rows,
+          Text(
+            _t('note'),
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1.5,
+              color: RdColors.text3,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -479,6 +742,8 @@ class OperatorModulesPanel extends StatelessWidget {
     required this.equipIcons,
     required this.onTermTap,
     required this.compact,
+    this.stageCodes = const {},
+    this.onStageTap,
     super.key,
   });
 
@@ -488,6 +753,12 @@ class OperatorModulesPanel extends StatelessWidget {
   final Map<String, ImageProvider> equipIcons;
   final TermTapCallback onTermTap;
   final bool compact;
+
+  /// See [OperatorModuleSection.stageCodes].
+  final Map<String, String> stageCodes;
+
+  /// See [OperatorModuleSection.onStageTap].
+  final ValueChanged<String>? onStageTap;
 
   @override
   Widget build(BuildContext context) {
@@ -499,6 +770,8 @@ class OperatorModulesPanel extends StatelessWidget {
       equipIcons: equipIcons,
       onTermTap: onTermTap,
       compact: compact,
+      stageCodes: stageCodes,
+      onStageTap: onStageTap,
     );
   }
 }
@@ -521,6 +794,7 @@ class OperatorSkillsPanel extends StatelessWidget {
     required this.onTermTap,
     required this.compact,
     this.unlockBadges = false,
+    this.normalRangeElite,
     super.key,
   });
 
@@ -538,6 +812,10 @@ class OperatorSkillsPanel extends StatelessWidget {
   /// skills told apart by that alone (a summon's skills per elite phase,
   /// often with one name and icon).
   final bool unlockBadges;
+
+  /// The elite whose attack range a skill's range is compared with. Null
+  /// takes the last elite that has a range: the one a raised operator has.
+  final int? normalRangeElite;
 
   String _masteryLabel(int rank) =>
       i18n.t('rd.operators.detail.mastery', {'value': rank});
@@ -605,7 +883,9 @@ class OperatorSkillsPanel extends StatelessWidget {
             levelInfo.description,
             skillLevelBlackboard(levelInfo),
           );
-    final range = buildRangeMatrix(levelInfo?.range);
+    final skillRange = levelInfo?.range;
+    final normal = normalRangeFor(operator, elite: normalRangeElite);
+    final range = buildRangeDiffMatrix(normal?.$2, skillRange);
     final rows = buildSkillComparisonRows(skill, i18n);
     final maxLevel = skill.levels.isEmpty ? 1 : skill.levels.length;
     final shownLevel = levelInfo?.level ?? selectedLevel;
@@ -721,7 +1001,17 @@ class OperatorSkillsPanel extends StatelessWidget {
                           _levelChip(levelInfo.level, selectedText: false),
                       ],
                     ),
-                    RangeGrid(range, cell: compact ? 26 : 28),
+                    if (normal == null)
+                      RangeGrid(range, cell: compact ? 26 : 28)
+                    else
+                      _SkillRangeComparison(
+                        normalElite: normal.$1,
+                        normal: buildRangeMatrix(normal.$2)!,
+                        skill: range,
+                        same: sameRangeCells(normal.$2, skillRange!),
+                        i18n: i18n,
+                        cell: compact ? 22 : 26,
+                      ),
                   ],
                 ),
               ),
@@ -739,6 +1029,140 @@ class OperatorSkillsPanel extends StatelessWidget {
         ),
       ),
     ];
+  }
+}
+
+/// The operator's own attack range next to a skill's range, on which the
+/// cells the skill adds and the ones it leaves out are marked.
+class _SkillRangeComparison extends StatelessWidget {
+  const _SkillRangeComparison({
+    required this.normalElite,
+    required this.normal,
+    required this.skill,
+    required this.same,
+    required this.i18n,
+    required this.cell,
+  });
+
+  final int normalElite;
+  final RangeMatrix normal;
+  final RangeMatrix skill;
+  final bool same;
+  final NexusI18n i18n;
+  final double cell;
+
+  String _t(String key, [Map<String, Object?> params = const {}]) =>
+      i18n.t('rd.operators.detail2.range.$key', params);
+
+  Widget _labelled(Widget label, Widget grid) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [label, grid],
+    );
+  }
+
+  Widget _legend(RangeCellChange change, String label, {required Key key}) {
+    return Row(
+      key: key,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        ExcludeSemantics(
+          child: RangeCellBox(
+            RangeMatrixCell(
+              isActive: change == RangeCellChange.added,
+              isOrigin: false,
+              change: change,
+            ),
+            size: 18,
+          ),
+        ),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: RdColors.text2),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const caption = TextStyle(fontSize: 12, color: RdColors.secondary2);
+    final added = skill.addedCount;
+    final removed = skill.removedCount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        // Side by side while both fit, else the skill range goes under.
+        Wrap(
+          spacing: 16,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            _labelled(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  Text(_t('normal'), style: caption),
+                  if (rdEliteAsset(normalElite) != null)
+                    RdEliteIcon(normalElite, size: 16)
+                  else
+                    Text(
+                      i18n.t(
+                        'operatorDetail.labels.eliteShort',
+                        {'elite': normalElite},
+                      ),
+                      style: caption,
+                    ),
+                ],
+              ),
+              KeyedSubtree(
+                key: const ValueKey('skill-range-normal'),
+                child: RangeGrid(normal, cell: cell, shrinkWrap: true),
+              ),
+            ),
+            _labelled(
+              Text(i18n.t('operatorDetail.labels.skillRange'), style: caption),
+              KeyedSubtree(
+                key: const ValueKey('skill-range-skill'),
+                child: RangeGrid(skill, cell: cell, shrinkWrap: true),
+              ),
+            ),
+          ],
+        ),
+        if (same)
+          Text(
+            _t('same'),
+            key: const ValueKey('skill-range-same'),
+            style: const TextStyle(fontSize: 12, color: RdColors.text3),
+          )
+        else
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              if (added > 0)
+                _legend(
+                  RangeCellChange.added,
+                  _t('added', {'count': added}),
+                  key: const ValueKey('skill-range-added'),
+                ),
+              if (removed > 0)
+                _legend(
+                  RangeCellChange.removed,
+                  _t('removed', {'count': removed}),
+                  key: const ValueKey('skill-range-removed'),
+                ),
+            ],
+          ),
+      ],
+    );
   }
 }
 

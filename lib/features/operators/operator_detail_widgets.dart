@@ -53,67 +53,111 @@ class ConditionChip extends StatelessWidget {
   }
 }
 
-/// Attack range grid: `●` marks the operator, blue cells are in range.
+/// Attack range grid: `●` marks the operator, blue cells are in range. In a
+/// matrix of `buildRangeDiffMatrix` the cells a skill adds are green with a
+/// `+` and the ones it leaves out are outlined red with a `−`.
 class RangeGrid extends StatelessWidget {
-  const RangeGrid(this.matrix, {this.cell = 28, super.key});
+  const RangeGrid(
+    this.matrix, {
+    this.cell = 28,
+    this.shrinkWrap = false,
+    super.key,
+  });
 
   final RangeMatrix matrix;
   final double cell;
+
+  /// As wide as the grid instead of the whole row, to put two grids side by
+  /// side.
+  final bool shrinkWrap;
 
   @override
   Widget build(BuildContext context) {
     final active =
         matrix.rows.expand((row) => row).where((cell) => cell.isActive).length;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Semantics(
-          image: true,
-          label: '$active · ${matrix.id}',
-          excludeSemantics: true,
-          child: Container(
-            key: ValueKey('range-${matrix.id}'),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: RdColors.surface3,
-              borderRadius: BorderRadius.circular(RdRadii.inner),
-              border: Border.all(color: RdColors.hairline),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                for (final row in matrix.rows)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 4,
-                    children: [
-                      for (final value in row) _RangeCell(value, size: cell),
-                    ],
-                  ),
-              ],
-            ),
+    final added = matrix.addedCount;
+    final removed = matrix.removedCount;
+    final grid = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Semantics(
+        image: true,
+        label: [
+          '$active',
+          matrix.id,
+          if (added > 0) '+$added',
+          if (removed > 0) '−$removed',
+        ].join(' · '),
+        excludeSemantics: true,
+        child: Container(
+          key: ValueKey('range-${matrix.id}'),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: RdColors.surface3,
+            borderRadius: BorderRadius.circular(RdRadii.inner),
+            border: Border.all(color: RdColors.hairline),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              for (final row in matrix.rows)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    for (final value in row) RangeCellBox(value, size: cell),
+                  ],
+                ),
+            ],
           ),
         ),
       ),
     );
+    return shrinkWrap
+        ? grid
+        : Align(alignment: Alignment.centerLeft, child: grid);
   }
 }
 
-class _RangeCell extends StatelessWidget {
-  const _RangeCell(this.cell, {required this.size});
+/// One cell of a [RangeGrid]; also the sample in the legend of a range
+/// comparison.
+class RangeCellBox extends StatelessWidget {
+  const RangeCellBox(this.cell, {required this.size, super.key});
 
   final RangeMatrixCell cell;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final (Color border, Color fill) = cell.isOrigin
-        ? (RdColors.warning, RdColors.warningFill)
-        : cell.isActive
-            ? (RdColors.accentLine, RdColors.accentSoft)
-            : (RdColors.hairline, RdColors.white3);
+    final (
+      Color border,
+      Color fill,
+      String glyph,
+      Color glyphColor
+    ) = cell.isOrigin
+        ? (RdColors.warning, RdColors.warningFill, '●', RdColors.warningText)
+        : switch (cell.change) {
+            RangeCellChange.added => (
+                RdColors.success,
+                RdColors.successFill,
+                '+',
+                RdColors.success,
+              ),
+            RangeCellChange.removed => (
+                RdColors.dangerLine,
+                Colors.transparent,
+                '−',
+                RdColors.dangerText,
+              ),
+            RangeCellChange.none => cell.isActive
+                ? (
+                    RdColors.accentLine,
+                    RdColors.accentSoft,
+                    '',
+                    RdColors.accentText,
+                  )
+                : (RdColors.hairline, RdColors.white3, '', RdColors.text3),
+          };
     return Container(
       width: size,
       height: size,
@@ -123,16 +167,17 @@ class _RangeCell extends StatelessWidget {
         borderRadius: BorderRadius.circular(RdRadii.chip),
         border: Border.all(color: border),
       ),
-      child: cell.isOrigin
-          ? const Text(
-              '●',
+      child: glyph.isEmpty
+          ? null
+          : Text(
+              glyph,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: cell.isOrigin ? 11 : 13,
+                height: cell.isOrigin ? null : 1,
                 fontWeight: FontWeight.w700,
-                color: RdColors.warningText,
+                color: glyphColor,
               ),
-            )
-          : null,
+            ),
     );
   }
 }

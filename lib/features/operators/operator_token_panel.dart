@@ -161,6 +161,7 @@ class OperatorTokensPanel extends StatelessWidget {
                         for (final skill in detail.skills) skill.unlockElite,
                       }.length >
                       1,
+                  normalRangeElite: elite,
                   onSkillSelected: onSkillSelected,
                   onLevelChanged: onSkillLevelChanged,
                   onTermTap: onTermTap,
