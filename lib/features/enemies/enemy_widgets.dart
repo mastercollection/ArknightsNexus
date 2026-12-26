@@ -130,6 +130,9 @@ List<String> enemyRaceNames(EnemyCodex codex, EnemyStats stats) =>
 
 /// One enemy of the list: portrait, name, code, rank, race and the four
 /// base stats the archive leads with.
+///
+/// A card narrower than [narrowBelow] (two columns next to the pane of a
+/// wide window) gives the race a line of its own and is taller for it.
 class EnemyCard extends StatelessWidget {
   const EnemyCard({
     required this.i18n,
@@ -140,8 +143,11 @@ class EnemyCard extends StatelessWidget {
     super.key,
   });
 
-  /// The height the list gives every card.
-  static const height = 124.0;
+  /// The width under which the race no longer fits next to the badges.
+  static const narrowBelow = 280.0;
+
+  /// The height the list gives every card of [width].
+  static double heightFor(double width) => width < narrowBelow ? 142 : 124;
 
   final NexusI18n i18n;
   final EnemyCodex codex;
@@ -154,27 +160,12 @@ class EnemyCard extends StatelessWidget {
     final stats = enemyBaseStats(enemy);
     final races = enemyRaceNames(codex, stats).join(' · ');
     final code = enemy.enemyIndex;
-    Widget stat(String key, String value) => Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                i18n.t(key),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, color: RdColors.text3),
-              ),
-              const SizedBox(height: 1),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: RdText.mono(fontSize: 13),
-              ),
-            ],
-          ),
-        );
+    final raceLine = Text(
+      races,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: RdText.small,
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -190,77 +181,147 @@ class EnemyCard extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(RdRadii.card),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final narrow = constraints.maxWidth < narrowBelow;
+              return Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    EnemyPortrait(
-                      enemyId: enemy.enemyId,
-                      code: code,
-                      size: 52,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            enemy.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: RdColors.text,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
+                    Row(
+                      children: [
+                        EnemyPortrait(
+                          enemyId: enemy.enemyId,
+                          code: code,
+                          size: 52,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (code != null) ...[
-                                RdPill(label: code),
-                                const SizedBox(width: 6),
-                              ],
-                              EnemyRankPill(
-                                i18n: i18n,
-                                levelType: enemy.levelType,
-                              ),
-                              if (races.isNotEmpty) ...[
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    races,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: RdText.small,
-                                  ),
+                              Text(
+                                enemy.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: RdColors.text,
                                 ),
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  if (code != null) ...[
+                                    RdPill(label: code),
+                                    const SizedBox(width: 6),
+                                  ],
+                                  EnemyRankPill(
+                                    i18n: i18n,
+                                    levelType: enemy.levelType,
+                                  ),
+                                  if (races.isNotEmpty && !narrow) ...[
+                                    const SizedBox(width: 8),
+                                    Expanded(child: raceLine),
+                                  ],
+                                ],
+                              ),
+                              if (races.isNotEmpty && narrow) ...[
+                                const SizedBox(height: 4),
+                                raceLine,
                               ],
                             ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _CardStat(
+                          i18n.t('stages.col.hp'),
+                          formatWholeNumber(stats.maxHp),
+                          // A narrow card shares its width by need: HP runs
+                          // to seven digits and the RES label is the longest.
+                          flex: narrow ? 6 : 1,
+                        ),
+                        _CardStat(
+                          i18n.t('stages.col.atk'),
+                          formatWholeNumber(stats.atk),
+                          flex: narrow ? 4 : 1,
+                        ),
+                        _CardStat(
+                          i18n.t('stages.col.def'),
+                          formatWholeNumber(stats.def),
+                          flex: narrow ? 4 : 1,
+                        ),
+                        _CardStat(
+                          i18n.t('stages.col.res'),
+                          formatStageWhole(stats.magicResistance),
+                          flex: narrow ? 5 : 1,
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                const Spacer(),
-                Row(
-                  children: [
-                    stat('stages.col.hp', formatWholeNumber(stats.maxHp)),
-                    stat('stages.col.atk', formatWholeNumber(stats.atk)),
-                    stat('stages.col.def', formatWholeNumber(stats.def)),
-                    stat(
-                      'stages.col.res',
-                      formatStageWhole(stats.magicResistance),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              );
+            },
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One base stat of a card: a small label over the number.
+///
+/// A number wider than its column is drawn smaller and stays whole: cut
+/// short it would read as another number.
+class _CardStat extends StatelessWidget {
+  const _CardStat(this.label, this.value, {required this.flex});
+
+  final String label;
+  final String value;
+
+  /// The column's share of the card's width.
+  final int flex;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: flex,
+      child: Padding(
+        // Keeps a full column apart from the next number.
+        padding: const EdgeInsetsDirectional.only(end: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, color: RdColors.text3),
+            ),
+            const SizedBox(height: 1),
+            SizedBox(
+              height: 18,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: RdText.mono(fontSize: 13),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

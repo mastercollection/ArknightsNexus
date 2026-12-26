@@ -84,23 +84,90 @@ class _EnemiesScreenState extends ConsumerState<EnemiesScreen> {
   }
 }
 
+/// Writes the search into `?q=` of the list route after a pause in the
+/// typing, and only while the list is the page the window shows.
+///
+/// The write is a `go` to the list. One that ran after the user had moved
+/// on would take them back: an enemy opened right after the last letter
+/// would close again. So opening an enemy cancels the pending write, and a
+/// write that still comes due under another page does nothing.
+class _QueryUrlWriter {
+  Timer? _timer;
+
+  /// Writes after the pause; typing on starts the pause again.
+  void schedule(BuildContext context, WidgetRef ref) {
+    _timer?.cancel();
+    _timer = Timer(
+      const Duration(milliseconds: 400),
+      () => write(context, ref),
+    );
+  }
+
+  void cancel() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  /// Writes now, when the URL is not the search already.
+  void write(BuildContext context, WidgetRef ref) {
+    cancel();
+    if (!context.mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return;
+    }
+    final shown = GoRouter.of(context).routerDelegate.currentConfiguration.uri;
+    final list = ref.read(enemiesListControllerProvider);
+    final query = list.filters.query.trim();
+    if (shown.path != enemiesTool.path ||
+        (shown.queryParameters['q'] ?? '') == query) {
+      return;
+    }
+    list.urlQuery = query;
+    // Without a history entry per search.
+    Router.neglect(context, () => context.go(enemiesListLocation(query)));
+  }
+}
+
 /// The list as its own page (phones, narrow windows): an enemy opens on
 /// top of it.
-class _EnemiesListPage extends ConsumerWidget {
+class _EnemiesListPage extends ConsumerStatefulWidget {
   const _EnemiesListPage();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_EnemiesListPage> createState() => _EnemiesListPageState();
+}
+
+class _EnemiesListPageState extends ConsumerState<_EnemiesListPage> {
+  final _url = _QueryUrlWriter();
+
+  @override
+  void dispose() {
+    _url.cancel();
+    super.dispose();
+  }
+
+  Future<void> _open(EnemyEntry enemy) async {
+    _url.cancel();
+    await context.push(enemyPath(enemy.enemyId));
+    // Back on the list: a search typed just before the enemy was opened
+    // has not reached the URL yet.
+    if (mounted) {
+      _url.write(context, ref);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     return RdToolPage(
       title: i18n.t('enemies.tool.title'),
       backTooltip: i18n.t('kit.back'),
       scrollable: false,
       actions: const [_FilterButton()],
-      headerBottom: const _ListToolbar(writeUrl: true, wide: false),
-      child: _EnemyGrid(
-        onOpen: (enemy) => context.push(enemyPath(enemy.enemyId)),
+      headerBottom: _ListToolbar(
+        onQueryEdited: () => _url.schedule(context, ref),
+        wide: false,
       ),
+      child: _EnemyGrid(onOpen: _open),
     );
   }
 }
@@ -110,16 +177,29 @@ class _EnemiesListPage extends ConsumerWidget {
 /// Both routes of the tool render it and the selection is the route, so
 /// picking an enemy uses `context.go`: the stack does not grow and the list
 /// keeps its place.
-class EnemiesWorkspace extends ConsumerWidget {
+class EnemiesWorkspace extends ConsumerStatefulWidget {
   const EnemiesWorkspace({this.selectedId, super.key});
 
   final String? selectedId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EnemiesWorkspace> createState() => _EnemiesWorkspaceState();
+}
+
+class _EnemiesWorkspaceState extends ConsumerState<EnemiesWorkspace> {
+  final _url = _QueryUrlWriter();
+
+  @override
+  void dispose() {
+    _url.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final withSidebar = context.rdLayout == RdLayout.expanded;
-    final selectedId = this.selectedId;
+    final selectedId = widget.selectedId;
     final pane = selectedId == null
         ? Center(
             child: Padding(
@@ -145,13 +225,13 @@ class EnemiesWorkspace extends ConsumerWidget {
                     tooltip: i18n.t('stages.closeEnemy'),
                     filled: false,
                     size: 40,
-                    onPressed: () => context.go(_listLocation(ref)),
+                    onPressed: () => context.go(_listLocation()),
                   ),
                 ),
                 EnemyDetailView(
                   enemyId: selectedId,
                   onOpenEnemy: (enemy) => context.go(enemyPath(enemy.enemyId)),
-                  onBackToList: () => context.go(_listLocation(ref)),
+                  onBackToList: () => context.go(_listLocation()),
                 ),
               ],
             ),
@@ -162,7 +242,12 @@ class EnemiesWorkspace extends ConsumerWidget {
       backTooltip: i18n.t('kit.back'),
       scrollable: false,
       actions: [if (!withSidebar) const _FilterButton()],
-      headerBottom: _ListToolbar(writeUrl: selectedId == null, wide: true),
+      headerBottom: _ListToolbar(
+        // The route of a selected enemy has no search of its own.
+        onQueryEdited:
+            selectedId == null ? () => _url.schedule(context, ref) : null,
+        wide: true,
+      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           const gap = 16.0;
@@ -173,19 +258,20 @@ class EnemiesWorkspace extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (withSidebar) ...[
+                // The column's scrollbar stands in the gap to the list.
                 SizedBox(
-                  width: sidebar,
-                  child: const Padding(
-                    padding: EdgeInsets.only(bottom: 24),
-                    child: RdCard.tile(child: EnemyFilterPanel()),
-                  ),
+                  width: sidebar + _FilterColumn.gutter,
+                  child: const _FilterColumn(),
                 ),
-                const SizedBox(width: gap),
+                const SizedBox(width: gap - _FilterColumn.gutter),
               ],
               Expanded(
                 child: _EnemyGrid(
                   selectedId: selectedId,
-                  onOpen: (enemy) => context.go(enemyPath(enemy.enemyId)),
+                  onOpen: (enemy) {
+                    _url.cancel();
+                    context.go(enemyPath(enemy.enemyId));
+                  },
                 ),
               ),
               const SizedBox(width: gap),
@@ -210,9 +296,55 @@ class EnemiesWorkspace extends ConsumerWidget {
     );
   }
 
-  String _listLocation(WidgetRef ref) => enemiesListLocation(
+  String _listLocation() => enemiesListLocation(
         ref.read(enemiesListControllerProvider).filters.query,
       );
+}
+
+/// The filters as the side column of an expanded layout.
+///
+/// Six facets are taller than a 900 px window, so the column scrolls and
+/// its scrollbar always shows: without it nothing would say that there are
+/// facets below the last one in view.
+class _FilterColumn extends StatefulWidget {
+  const _FilterColumn();
+
+  /// The room the scrollbar takes next to the card.
+  static const gutter = 12.0;
+
+  @override
+  State<_FilterColumn> createState() => _FilterColumnState();
+}
+
+class _FilterColumnState extends State<_FilterColumn> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScrollConfiguration(
+      // Desktops would add a second scrollbar of their own.
+      behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+      child: Scrollbar(
+        key: const Key('enemy-filter-scrollbar'),
+        controller: _scroll,
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          controller: _scroll,
+          padding: const EdgeInsetsDirectional.only(
+            end: _FilterColumn.gutter,
+            bottom: 24,
+          ),
+          child: const RdCard.tile(child: EnemyFilterPanel()),
+        ),
+      ),
+    );
+  }
 }
 
 /// Opens the filter sheet; lit while a filter is set.
@@ -241,11 +373,11 @@ class _FilterButton extends ConsumerWidget {
 
 /// Search, the number of results and the order.
 class _ListToolbar extends ConsumerStatefulWidget {
-  const _ListToolbar({required this.writeUrl, required this.wide});
+  const _ListToolbar({required this.onQueryEdited, required this.wide});
 
-  /// Keeps `?q=` of the list route in step with the search field. Off while
-  /// an enemy is selected: its route has no search of its own.
-  final bool writeUrl;
+  /// Called when the user changes the search: the page keeps `?q=` of the
+  /// list route in step with it. Null on a route without a search.
+  final VoidCallback? onQueryEdited;
 
   /// One row instead of two.
   final bool wide;
@@ -256,7 +388,6 @@ class _ListToolbar extends ConsumerStatefulWidget {
 
 class _ListToolbarState extends ConsumerState<_ListToolbar> {
   late final TextEditingController _search;
-  Timer? _urlTimer;
 
   @override
   void initState() {
@@ -268,27 +399,13 @@ class _ListToolbarState extends ConsumerState<_ListToolbar> {
 
   @override
   void dispose() {
-    _urlTimer?.cancel();
     _search.dispose();
     super.dispose();
   }
 
   void _setQuery(String query) {
     ref.read(enemiesListControllerProvider).setQuery(query);
-    if (!widget.writeUrl) {
-      return;
-    }
-    // After a pause in the typing, and without a history entry per letter.
-    _urlTimer?.cancel();
-    _urlTimer = Timer(const Duration(milliseconds: 400), () {
-      if (!mounted) {
-        return;
-      }
-      final list = ref.read(enemiesListControllerProvider);
-      list.urlQuery = list.filters.query.trim();
-      final location = enemiesListLocation(list.filters.query);
-      Router.neglect(context, () => context.go(location));
-    });
+    widget.onQueryEdited?.call();
   }
 
   @override
@@ -466,6 +583,7 @@ class _EnemyGridState extends ConsumerState<_EnemyGrid> {
       builder: (context, constraints) {
         const gap = 10.0;
         final columns = rdAutoColumns(constraints.maxWidth, 230, gap: gap);
+        final tile = (constraints.maxWidth - gap * (columns - 1)) / columns;
         return GridView.builder(
           key: const Key('enemy-grid'),
           controller: _scroll,
@@ -474,7 +592,7 @@ class _EnemyGridState extends ConsumerState<_EnemyGrid> {
             crossAxisCount: columns,
             mainAxisSpacing: gap,
             crossAxisSpacing: gap,
-            mainAxisExtent: EnemyCard.height,
+            mainAxisExtent: EnemyCard.heightFor(tile),
           ),
           itemCount: results.length,
           itemBuilder: (context, index) {

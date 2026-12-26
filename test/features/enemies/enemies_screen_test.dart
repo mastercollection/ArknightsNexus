@@ -5,6 +5,7 @@ import 'package:arknight_nexus/features/enemies/enemy_widgets.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/services/enemy_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/tool_test_support.dart';
@@ -220,6 +221,78 @@ void main() {
         expect(shown.first, 'enemy_1196_msfyin');
       });
 
+      testWidgets('shows an HP of a million whole and apart from the ATK',
+          (tester) async {
+        await pumpTool(
+          tester,
+          tool: enemiesTool,
+          size: size,
+          location: '/tools/enemies?q=sp13',
+          overrides: enemyOverrides(fixture),
+        );
+
+        final card = find.byKey(const ValueKey('enemy_9018_actrpa'));
+        Finder inCard(String text) =>
+            find.descendant(of: card, matching: find.text(text));
+        final hp = find.descendant(
+          of: card,
+          matching: find.textContaining(RegExp(r'^2,500,000$')),
+        );
+        // Nothing of it is cut: the number has the width it asks for, and
+        // what is drawn ends before the next one starts.
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: hp, matching: find.byType(RichText)),
+        );
+        expect(
+          paragraph.size.width,
+          greaterThanOrEqualTo(
+            paragraph.getMaxIntrinsicWidth(double.infinity) - 0.01,
+          ),
+        );
+        expect(
+          tester.getRect(hp).right,
+          lessThan(tester.getRect(inCard('600')).left),
+        );
+        expect(tester.getRect(hp).height, greaterThan(9));
+        expect(inCard('오리지늄 피조물'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('an enemy opened right after the last letter stays open',
+          (tester) async {
+        await pumpTool(
+          tester,
+          tool: enemiesTool,
+          size: size,
+          overrides: enemyOverrides(fixture),
+        );
+
+        await tester.enterText(find.byType(TextField), '패트리어트');
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(find.byKey(const ValueKey('enemy_1506_patrt')));
+        // Past the pause after which the search is written to the URL.
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+        expect(find.byType(EnemyDetailView), findsOneWidget);
+        expect(
+          tester.widget<EnemyDetailView>(find.byType(EnemyDetailView)).enemyId,
+          'enemy_1506_patrt',
+        );
+
+        // Back on the list the URL has the search.
+        await tester.tap(
+          wide ? find.byTooltip('적 정보 닫기') : find.byTooltip('뒤로').last,
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(EnemyDetailView), findsNothing);
+        expect(cards(tester), ['enemy_1506_patrt']);
+        expect(
+          Uri.parse(toolLocation(tester)).queryParameters['q'],
+          '패트리어트',
+        );
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('says so when nothing matches and offers to start over',
           (tester) async {
         await pumpTool(
@@ -342,6 +415,29 @@ void main() {
       });
     });
   }
+
+  testWidgets('the filter column shows that it goes on below the window',
+      (tester) async {
+    await pumpTool(
+      tester,
+      tool: enemiesTool,
+      overrides: enemyOverrides(fixture),
+    );
+
+    final bar = tester.widget<Scrollbar>(
+      find.byKey(const Key('enemy-filter-scrollbar')),
+    );
+    expect(bar.thumbVisibility, isTrue);
+    expect(bar.controller!.position.maxScrollExtent, greaterThan(0));
+    // The desktop's own scrollbar is not drawn on top of it.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('enemy-filter-scrollbar')),
+        matching: find.byType(Scrollbar),
+      ),
+      findsNothing,
+    );
+  });
 
   testWidgets('the list comes back as it was left', (tester) async {
     await pumpTool(
