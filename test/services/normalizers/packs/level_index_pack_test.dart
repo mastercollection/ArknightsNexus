@@ -211,7 +211,17 @@ void main() {
         'count': 12,
       });
       expect(plain.containsKey('groups'), isFalse);
+      expect(plain.containsKey('unnamed'), isFalse);
       expect(shards['obt_sandbox']!.levels[_empty]!.toJson(), isEmpty);
+      expect(
+        const LevelIndexEntry(
+          levelId: 'obt/main/level_x',
+          unnamedSpawns: {'enemy_b': 3},
+        ).toJson(),
+        {
+          'unnamed': {'enemy_b': 3},
+        },
+      );
 
       for (final shard in shards.values) {
         final encoded = jsonEncode(levelIndexPack.encode(shard));
@@ -246,6 +256,7 @@ void main() {
             'groups': {
               'g': ['ALL'],
             },
+            'unnamed': {'enemy_b': 3, 'enemy_c': 'junk'},
             'later': 1,
           },
           'junk': 3,
@@ -260,6 +271,7 @@ void main() {
       expect(level.hiddenGroups, {
         'g': ['ALL'],
       });
+      expect(level.unnamedSpawns, {'enemy_b': 3, 'enemy_c': 0});
       expect(levelIndexPack.decode(const {}).levels, isEmpty);
     });
   });
@@ -458,22 +470,27 @@ void main() {
       expect(level.hasOptionalSpawns, isFalse);
     });
 
-    test('ignores spawns of enemies it does not name', () {
+    test('keeps the spawns of enemies it does not name out of its counts', () {
+      // What `level_main_11-18` and some hundred others do: a branch spawns
+      // an enemy that is not among the level's refs.
       final level = indexLevel(
         'obt/main/level_x',
         _level(
           refs: [_ref('enemy_a')],
           actions: [
             _spawn('enemy_a', 2),
-            _spawn('enemy_b', 5),
+            _spawn('enemy_d', 5),
             _spawn('', 1),
             {'actionType': 'STORY', 'key': 'enemy_a', 'count': 9},
           ],
           branches: {
-            'left_over': {
+            'route1': {
               'phases': [
                 {
-                  'actions': [_spawn('enemy_c', 3)],
+                  'actions': [_spawn('enemy_c', 3), _spawn('enemy_b#1', 1)],
+                },
+                {
+                  'actions': [_spawn('enemy_c', 1), _spawn('enemy_a', 4)],
                 },
               ],
             },
@@ -483,7 +500,12 @@ void main() {
 
       expect([for (final enemy in level.enemies) enemy.enemyId], ['enemy_a']);
       expect(level.fixedSpawns, 2);
-      expect(level.hasOptionalSpawns, isFalse);
+      expect(level.enemy('enemy_a')!.branchCount, 4);
+      expect(level.enemy('enemy_c'), isNull);
+      // By id, sorted; an alias is its enemy; no key spawns nothing.
+      expect(level.unnamedSpawns, {'enemy_b': 1, 'enemy_c': 4, 'enemy_d': 5});
+      expect(level.unnamedSpawns.keys, ['enemy_b', 'enemy_c', 'enemy_d']);
+      expect(level.spawnsOn('NORMAL'), 2);
     });
 
     test('defines an enemy whole only when every ref of it does', () {
@@ -780,6 +802,46 @@ void main() {
       expect(index.appearancesOf('enemy_0000_nobody'), isEmpty);
       expect(index.enemyIds, contains('enemy_1009_lurker'));
       expect(index.enemyIds, isNot(contains('enemy_1007_slime')));
+    });
+
+    test('lists apart the levels that spawn an enemy without naming it', () {
+      LevelIndexEntry level(String id, Map<String, int> unnamed) =>
+          LevelIndexEntry(
+            levelId: id,
+            enemies: const [LevelIndexEnemy(enemyId: 'enemy_a', fixedCount: 1)],
+            unnamedSpawns: unnamed,
+          );
+      final index = LevelIndex([
+        LevelIndexShard(
+          levels: {
+            'obt/main/level_z': level('obt/main/level_z', {'enemy_b': 2}),
+            'obt/main/level_y': level('obt/main/level_y', const {}),
+          },
+        ),
+        LevelIndexShard(
+          levels: {
+            'activities/a/level_x': level(
+              'activities/a/level_x',
+              {'enemy_b': 1, 'enemy_c': 4},
+            ),
+          },
+        ),
+      ]);
+
+      expect(
+        [for (final level in index.unnamedSpawnsOf('enemy_b')) level.levelId],
+        ['activities/a/level_x', 'obt/main/level_z'],
+      );
+      expect(index.unnamedSpawnsOf('enemy_c').single.unnamedSpawns, {
+        'enemy_b': 1,
+        'enemy_c': 4,
+      });
+      expect(index.unnamedSpawnsOf('enemy_a'), isEmpty);
+      // Not an appearance, and not an enemy of the index.
+      expect(index.appearancesOf('enemy_b'), isEmpty);
+      expect(index.appearancesOf('enemy_a'), hasLength(3));
+      expect(index.enemyIds, ['enemy_a']);
+      expect(_index().unnamedSpawnsOf('enemy_1009_lurker'), isEmpty);
     });
   });
 

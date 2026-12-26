@@ -17,7 +17,10 @@ String levelIndexKey(String levelId) => levelId.toLowerCase();
 /// files and a reader of one mode for one.
 ///
 /// An event's own folder (`activities/act12side`) is not a shard: there
-/// are over eighty of them, a few kilobytes each.
+/// are over eighty of them, a few kilobytes each, and a reader of everything
+/// would ask for a hundred files. The price is that `activities` is the
+/// largest shard, some 0.5 MB of the 1.3 MB of a region (a tenth of that
+/// compressed), and a reader of one event gets every event.
 String levelIndexShardOf(String levelId) {
   final parts = levelIndexKey(levelId).split('/');
   final folders = parts.sublist(0, parts.length - 1);
@@ -77,12 +80,14 @@ final class LevelIndexEntry {
     required this.levelId,
     this.enemies = const [],
     this.hiddenGroups = const {},
+    this.unnamedSpawns = const {},
   });
 
   /// See [levelIndexKey].
   final String levelId;
 
-  /// Every enemy the level names, in the level's order, each once.
+  /// Every enemy the level names (its `enemyDbRefs`), in the level's order,
+  /// each once.
   final List<LevelIndexEnemy> enemies;
 
   /// The hidden groups the level's own rules turn on, each with the
@@ -94,6 +99,18 @@ final class LevelIndexEntry {
   /// if at all: a rule of the stage table, an Integrated Strategies
   /// collectible, a script.
   final Map<String, List<String>> hiddenGroups;
+
+  /// The spawns of enemies the level does not name, which [enemies] and
+  /// every count of the entry leave out: how many per enemy id, in the
+  /// order of the ids.
+  ///
+  /// In the real files they are all in branches (see
+  /// [LevelIndexEnemy.branchCount]): most in Reclamation Algorithm nodes,
+  /// the rest in Stronghold Protocol, co-op events and a few single stages.
+  /// The level file does not say where the game takes such an enemy from,
+  /// nor at which reinforcement level, and a branch may be left over from
+  /// another level: an enemy listed here may appear in the level, no more.
+  final Map<String, int> unnamedSpawns;
 
   /// The spawns that happen in every run of the level, on any difficulty.
   int get fixedSpawns =>
@@ -115,6 +132,11 @@ final class LevelIndexEntry {
   /// The spawns a stage always has that plays the level on [difficulty]:
   /// the fixed ones and those of the hidden groups the difficulty turns on
   /// ([hiddenGroupsOn]).
+  ///
+  /// A lower bound, not always the stage's total: a group that something
+  /// outside the level file turns on (see [hiddenGroups]) is not counted.
+  /// In the main story from chapter 10 on, some two dozen level files spawn
+  /// such a group. Say so where the number is shown as a total.
   ///
   /// [difficulty] is one of [levelIndexDifficulties], and not always the
   /// stage table's `difficulty` (`StageSummary.difficulty`):
@@ -144,6 +166,7 @@ final class LevelIndexEntry {
   factory LevelIndexEntry.fromJson(String levelId, Map<String, Object?> json) {
     final enemies = json['enemies'];
     final groups = json['groups'];
+    final unnamed = json['unnamed'];
     return LevelIndexEntry(
       levelId: levelId,
       enemies: [
@@ -158,6 +181,11 @@ final class LevelIndexEntry {
             if (key is String && value is List)
               key: [for (final mask in value) '$mask'],
       },
+      unnamedSpawns: {
+        if (unnamed is Map)
+          for (final MapEntry(:key, :value) in unnamed.entries)
+            if (key is String) key: _int(value),
+      },
     );
   }
 
@@ -166,6 +194,7 @@ final class LevelIndexEntry {
         if (enemies.isNotEmpty)
           'enemies': [for (final enemy in enemies) enemy.toJson()],
         if (hiddenGroups.isNotEmpty) 'groups': hiddenGroups,
+        if (unnamedSpawns.isNotEmpty) 'unnamed': unnamedSpawns,
       };
 }
 
@@ -304,6 +333,16 @@ final class LevelIndex {
     return byEnemy;
   }();
 
+  late final Map<String, List<LevelIndexEntry>> _byUnnamed = () {
+    final byEnemy = <String, List<LevelIndexEntry>>{};
+    for (final level in levels.values) {
+      for (final enemyId in level.unnamedSpawns.keys) {
+        (byEnemy[enemyId] ??= []).add(level);
+      }
+    }
+    return byEnemy;
+  }();
+
   /// The entry of the level [levelId] (any casing), null when the index
   /// lacks it. Upstream has no file for the levels of some old events, nor
   /// for the story environment stages of the main story: their level ids
@@ -314,6 +353,12 @@ final class LevelIndex {
   /// Every level that names [enemyId], in the order of the level ids.
   List<LevelIndexAppearance> appearancesOf(String enemyId) =>
       _byEnemy[enemyId] ?? const [];
+
+  /// Every level that spawns [enemyId] without naming it
+  /// ([LevelIndexEntry.unnamedSpawns]), in the order of the level ids: where
+  /// the enemy may appear besides [appearancesOf].
+  List<LevelIndexEntry> unnamedSpawnsOf(String enemyId) =>
+      _byUnnamed[enemyId] ?? const [];
 
   /// Every enemy id some level names.
   Iterable<String> get enemyIds => _byEnemy.keys;

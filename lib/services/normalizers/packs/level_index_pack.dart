@@ -67,9 +67,15 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
 
 /// The index entry of the level file [level], stored as [levelId].
 ///
-/// Only the enemies of `enemyDbRefs` are listed: those are the ones the
-/// game loads for the level, and in the real files every spawn with a key
-/// is of one of them. A spawn is fixed unless it is in a branch, decided by
+/// Only the enemies of `enemyDbRefs` are listed as enemies: those are the
+/// ones the game loads for the level, and in the real files every spawn of
+/// a wave is of one of them. Branches are not so tidy: about a hundred
+/// levels per region have some that spawn an enemy the level does not name
+/// (most are Reclamation Algorithm nodes; the rest Stronghold Protocol,
+/// co-op events and a few single stages). Those spawns are kept apart, in
+/// [LevelIndexEntry.unnamedSpawns].
+///
+/// A spawn of a listed enemy is fixed unless it is in a branch, decided by
 /// a random draw or in a hidden group, in that order: a random spawn of a
 /// hidden group is counted as random.
 LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
@@ -93,9 +99,15 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
   }
 
   final spawnedGroups = <String>{};
+  final unnamed = <String, int>{};
   for (final spawn in level.spawns) {
-    final tally = tallies[_enemyId(spawn.key)];
+    final id = _enemyId(spawn.key);
+    final tally = tallies[id];
     if (tally == null) {
+      // A few actions spawn nothing: no key.
+      if (id.isNotEmpty) {
+        unnamed[id] = (unnamed[id] ?? 0) + spawn.count;
+      }
       continue;
     }
     final group = spawn.hiddenGroup;
@@ -144,6 +156,9 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
         ),
     ],
     hiddenGroups: hiddenGroups,
+    unnamedSpawns: {
+      for (final id in unnamed.keys.toList()..sort()) id: unnamed[id]!,
+    },
   );
 }
 
