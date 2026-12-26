@@ -21,21 +21,15 @@ enum AppearanceGroupKind {
   sss,
   other;
 
-  static AppearanceGroupKind of(StageSummary stage) {
-    switch (StageCategory.of(stage)) {
-      case StageCategory.main:
-        return main;
-      case StageCategory.event:
-        return event;
-      case StageCategory.other:
-        return switch (stage.stageType) {
-          'CAMPAIGN' => annihilation,
-          'DAILY' => supplies,
-          'CLIMB_TOWER' => sss,
-          _ => other,
-        };
-    }
-  }
+  static AppearanceGroupKind of(StageSummary stage) =>
+      switch (StageCategory.of(stage)) {
+        StageCategory.main => main,
+        StageCategory.event => event,
+        StageCategory.annihilation => annihilation,
+        StageCategory.supplies || StageCategory.chips => supplies,
+        StageCategory.security => sss,
+        StageCategory.other => other,
+      };
 }
 
 /// Where the level index has levels that no stage of the stage table plays,
