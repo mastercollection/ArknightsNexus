@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/storage/key_value_store.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
@@ -51,6 +54,24 @@ AccountProfile _account() => AccountProfile(
       ],
     );
 
+/// Two more operators KR has not released, trimmed from the same snapshot
+/// as the fixture: 莫菲丝 has a status term and 结城理 a team and a term that
+/// no released operator has (both also share values with released ones).
+const _unreleasedOnlyJson = r'''
+[
+  {"id":"char_4152_morphs","name":"莫菲丝","codename":"Morpheus","rarity":6,"profession":"Caster","branch":"셰이퍼 캐스터","teams":[],"nations":["빅토리아"],"groups":[],"baTags":["수면","噩梦"],"baApplied":["ba.sleep","ba.nightmare"],"thumbnailHue":33,"releaseOrder":449,"unreleasedSource":"cn","tags":["소환","범위공격"],"facets":{"position":"RANGED","subProfessionId":"soulcaster","nationId":"victoria","damageKind":"MAGICAL","moduleTypes":["X"],"maxHp":1732,"maxAtk":675,"maxDef":138,"maxCost":21,"obtainApproach":"招募寻访","isSummoner":true}},
+  {"id":"char_4217_makoto","name":"结城理","codename":"Makoto Yuki","rarity":6,"profession":"Specialist","branch":"인형사","teams":["S.E.E.S."],"nations":[],"groups":[],"baTags":["정지","S.E.E.S.","공포","약점 대미지"],"baApplied":["ba.sluggish","ba.sees","ba.fear","ba.weaknessatk"],"thumbnailHue":21,"releaseOrder":436,"unreleasedSource":"cn","tags":["딜러","쾌속부활","힐링"],"facets":{"position":"MELEE","subProfessionId":"dollkeeper","teamId":"sees","damageKind":"PHYSICAL","moduleTypes":["Y"],"maxHp":2805,"maxAtk":785,"maxDef":305,"maxCost":16,"obtainApproach":"招募寻访","limited":true}}
+]
+''';
+
+/// The fixture's operators with those of [_unreleasedOnlyJson], newest
+/// first.
+List<OperatorSummary> _withUnreleasedOnly() => [
+      ...fixtureOperators(),
+      for (final json in jsonDecode(_unreleasedOnlyJson) as List)
+        OperatorSummary.fromJson((json as Map).cast<String, Object?>()),
+    ]..sort((a, b) => b.releaseOrder.compareTo(a.releaseOrder));
+
 class _Loaded {
   _Loaded(this.container, this.controller, this.repository);
 
@@ -65,6 +86,7 @@ Future<_Loaded> _load({
   bool withReference = true,
   bool withNames = true,
   List<OperatorSummary>? operators,
+  RegionCode region = RegionCode.kr,
 }) async {
   final repository = KeyValueUserDataRepository(MemoryKeyValueStore());
   await repository.write(data);
@@ -86,6 +108,7 @@ Future<_Loaded> _load({
     ],
   );
   addTearDown(container.dispose);
+  container.read(regionProvider.notifier).state = region;
   // The provider is auto-disposed: a page keeps it alive by watching it.
   final subscription = container.listen(
     operatorsListControllerProvider,
@@ -746,6 +769,31 @@ void main() {
       expect(controller.sortOptions, isNot(contains(OperatorSort.level)));
       expect(controller.sortOptions, hasLength(8));
     });
+
+    test('regions with Chinese names have no name order', () async {
+      // Their names would come out by character code, which is no order a
+      // reader knows; the snapshot has nothing to sort them by.
+      for (final region in const [RegionCode.cn, RegionCode.tw]) {
+        final controller = (await _load(region: region)).controller;
+        expect(controller.sortOptions, isNot(contains(OperatorSort.name)));
+        expect(controller.sortOptions, hasLength(7));
+
+        // A link written for another region falls back to the list's own.
+        controller.applyLink(
+          OperatorsListLink.parse(const {
+            'sort': ['name'],
+            'dir': ['asc'],
+          }),
+        );
+        expect(controller.sort, OperatorSort.release);
+        expect(controller.sortAscending, isFalse);
+        expect(_names(controller.operatorList), released);
+      }
+      for (final region in const [RegionCode.jp, RegionCode.en]) {
+        final controller = (await _load(region: region)).controller;
+        expect(controller.sortOptions, contains(OperatorSort.name));
+      }
+    });
   });
 
   group('with an account', () {
@@ -937,28 +985,150 @@ void main() {
       expect(controller.hideUnreleased, isTrue);
       expect(controller.unreleasedList, isEmpty);
       expect(_names(controller.operatorList), released);
-      // Hidden operators do not count for the options either.
+      // Hidden operators offer no option: the branch only 罗兰 has would
+      // be a chip that lists nothing.
       controller.toggleFilterValue(
         OperatorFilterDimension.profession,
         'Sniper',
       );
-      expect(
-        [
-          for (final option in controller.filterOptions(
+      List<OperatorFilterOption> branches() => controller.filterOptions(
             OperatorFilterDimension.subProfession,
             i18n,
-          ))
-            option.count,
-        ],
-        [2, 1, 0],
-      );
-      controller.clearFilters();
+          );
+      expect([for (final option in branches()) option.label], ['명사수', '투척수']);
+      expect([for (final option in branches()) option.count], [2, 1]);
+      // The switch itself stays: it counts the operators it would show.
+      expect(controller.options.hasUnreleased, isTrue);
+      expect(controller.options.unreleasedCount, 2);
+      expect(controller.options.unreleasedSources, ['CN']);
 
       await controller.toggleHideUnreleased();
       expect(controller.hideUnreleased, isFalse);
+      expect(_names(controller.unreleasedList), ['罗兰']);
+      expect(
+        [for (final option in branches()) option.label],
+        ['명사수', '투척수', '阵地射手'],
+      );
+      controller.clearFilters();
       expect(_names(controller.unreleasedList), ['初旬', '罗兰']);
       expect((await loaded.repository.read()).prefs.includeUnreleased, isTrue);
       expect(loaded.container.read(includeUnreleasedProvider), isTrue);
+    });
+
+    test('a value only they have names its source', () async {
+      final controller =
+          (await _load(operators: _withUnreleasedOnly())).controller;
+      OperatorFilterOption option(
+        OperatorFilterDimension dimension,
+        String value,
+      ) =>
+          controller
+              .filterOptions(dimension, i18n, allBranches: true)
+              .singleWhere((option) => option.value == value);
+
+      // The source region's own text, to be shown with the badge.
+      final term = option(OperatorFilterDimension.baTags, '噩梦');
+      expect(term.unreleasedSource, 'CN');
+      expect(term.count, 1);
+      final team = option(OperatorFilterDimension.affiliation, 'sees');
+      expect(team.label, 'S.E.E.S.');
+      expect(team.unreleasedSource, 'CN');
+      expect(
+        option(OperatorFilterDimension.subProfession, 'mechanizedrifleman')
+            .unreleasedSource,
+        'CN',
+      );
+      // What a released operator has too is the region's own.
+      for (final (dimension, value) in const [
+        (OperatorFilterDimension.baTags, '수면'),
+        (OperatorFilterDimension.affiliation, 'rhodes'),
+        (OperatorFilterDimension.subProfession, 'fastshot'),
+        (OperatorFilterDimension.rarity, '6'),
+        (OperatorFilterDimension.module, 'X'),
+      ]) {
+        expect(option(dimension, value).unreleasedSource, isNull);
+      }
+
+      controller.toggleFilterValue(OperatorFilterDimension.baTags, '噩梦');
+      expect(controller.operatorList, isEmpty);
+      expect(_names(controller.unreleasedList), ['莫菲丝']);
+      final chip = controller.activeChips(i18n).single;
+      expect(chip.label, '용어 태그: 噩梦');
+      expect(chip.unreleasedSource, 'CN');
+      controller.clearFilters();
+
+      // The dropdown marks the same lines.
+      final lines = controller.suggestions('s.e.e.s', i18n);
+      expect(
+        [
+          for (final line in lines)
+            (line.kind, controller.suggestionUnreleasedSource(line)),
+        ],
+        [
+          (OperatorSuggestionKind.term, 'CN'),
+          (OperatorSuggestionKind.affiliation, 'CN'),
+        ],
+      );
+      final shared = controller
+          .suggestions('수면', i18n)
+          .singleWhere((line) => line.kind == OperatorSuggestionKind.term);
+      expect(shared.operatorCount, 2);
+      expect(controller.suggestionUnreleasedSource(shared), isNull);
+      final operator = controller.suggestions('罗兰', i18n).first;
+      expect(operator.kind, OperatorSuggestionKind.operator);
+      expect(controller.suggestionUnreleasedSource(operator), 'CN');
+    });
+
+    test('hiding them takes their values and a pick of one away', () async {
+      final loaded = await _load(operators: _withUnreleasedOnly());
+      final controller = loaded.controller;
+      List<String> values(OperatorFilterDimension dimension) => [
+            for (final option
+                in controller.filterOptions(dimension, i18n, allBranches: true))
+              option.value,
+          ];
+      expect(values(OperatorFilterDimension.baTags), contains('噩梦'));
+      expect(values(OperatorFilterDimension.affiliation), contains('sees'));
+
+      controller
+        ..toggleFilterValue(OperatorFilterDimension.baTags, '噩梦')
+        ..toggleFilterValue(OperatorFilterDimension.rarity, '6');
+      expect(controller.filters.activeCount, 2);
+
+      // Set elsewhere (the settings page): the list follows.
+      await loaded.container
+          .read(userPrefsProvider.notifier)
+          .setIncludeUnreleased(false);
+      await loaded.container.pump();
+      // The term went with the operators that had it; the other pick stays.
+      expect(controller.filters.of(OperatorFilterDimension.baTags), isEmpty);
+      expect(controller.filters.of(OperatorFilterDimension.rarity), {'6'});
+      expect(controller.filters.activeCount, 1);
+      expect(controller.operatorList, hasLength(9));
+      expect(controller.options.unreleasedCount, 4);
+
+      expect(values(OperatorFilterDimension.baTags), isNot(contains('噩梦')));
+      expect(values(OperatorFilterDimension.baTags), contains('수면'));
+      expect(
+        values(OperatorFilterDimension.affiliation),
+        isNot(contains('sees')),
+      );
+      expect(
+        values(OperatorFilterDimension.subProfession),
+        isNot(contains('mechanizedrifleman')),
+      );
+      // The switch alone leaves no option that lists nothing.
+      controller.clearFilters();
+      for (final dimension in operatorFilterGroups) {
+        expect(
+          [
+            for (final option in controller.filterOptions(dimension, i18n))
+              if (option.count == 0) option.label,
+          ],
+          isEmpty,
+          reason: dimension.name,
+        );
+      }
     });
 
     test('the switch is not a filter: a reset keeps it', () async {
@@ -1186,6 +1356,129 @@ void main() {
         'Guard',
       });
       expect(_names(controller.operatorList), ['외드레르', '쏜즈']);
+    });
+
+    /// The loaded list while its account is still being read; [account] ends
+    /// the read. A [link] is applied before the load, as a page opened at the
+    /// link's address does.
+    Future<OperatorsListController> beforeAccount(
+      Completer<AccountProfile?> account, {
+      Map<String, List<String>> link = const {},
+    }) async {
+      final container = ProviderContainer(
+        overrides: [
+          userDataRepositoryProvider.overrideWithValue(
+            KeyValueUserDataRepository(MemoryKeyValueStore()),
+          ),
+          operatorServiceProvider.overrideWithValue(
+            _Service(fixtureOperators()),
+          ),
+          regionReferenceProvider.overrideWith(
+            (ref) async => fixtureReference(),
+          ),
+          operatorSearchNamesProvider.overrideWith(
+            (ref) async => const <String, OperatorSearchNames>{},
+          ),
+          accountProfileProvider.overrideWith((ref) => account.future),
+        ],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        operatorsListControllerProvider,
+        (_, __) {},
+      );
+      addTearDown(subscription.close);
+      final controller = container.read(operatorsListControllerProvider);
+      controller.applyLink(OperatorsListLink.parse(link), notify: false);
+      await controller.load();
+      return controller;
+    }
+
+    Future<OperatorsListController> linkedBeforeAccount(
+      Completer<AccountProfile?> account,
+    ) async {
+      final controller = await beforeAccount(
+        account,
+        link: const {
+          'sort': ['level'],
+          'dir': ['asc'],
+          'owned': ['1'],
+        },
+      );
+      // Still unread: what the link asked of the account is kept.
+      expect(controller.sort, OperatorSort.level);
+      expect(controller.sortAscending, isTrue);
+      expect(controller.sortOptions, contains(OperatorSort.level));
+      expect(controller.filters.owned, isTrue);
+      return controller;
+    }
+
+    test('the account\'s order and filter wait for the account', () async {
+      final account = Completer<AccountProfile?>();
+      final controller = await linkedBeforeAccount(account);
+      var notified = 0;
+      controller.addListener(() => notified += 1);
+
+      account.complete(_account());
+      await pumpEventQueue();
+      expect(notified, greaterThan(0));
+      expect(controller.sort, OperatorSort.level);
+      expect(controller.sortAscending, isTrue);
+      expect(controller.filters.owned, isTrue);
+      expect(
+        _names(controller.operatorList),
+        ['Lancet-2', '텍사스', '아미야', '켈시'],
+      );
+    });
+
+    test('without an account they are dropped, not kept unseen', () async {
+      final account = Completer<AccountProfile?>();
+      final controller = await linkedBeforeAccount(account);
+      var notified = 0;
+      controller.addListener(() => notified += 1);
+
+      account.complete(null);
+      await pumpEventQueue();
+      expect(notified, greaterThan(0));
+      expect(controller.sort, OperatorSort.release);
+      expect(controller.sortAscending, isFalse);
+      expect(controller.sortOptions, isNot(contains(OperatorSort.level)));
+      // No filter that the panel has no control for.
+      expect(controller.filters.owned, isNull);
+      expect(controller.filters.activeCount, 0);
+      expect(controller.activeChips(i18n), isEmpty);
+      expect(_names(controller.operatorList), released);
+    });
+
+    test('a list that asked nothing of the account keeps its place', () async {
+      final account = Completer<AccountProfile?>();
+      final controller = await beforeAccount(account);
+      controller
+        ..scrollOffset = 120
+        ..toggleUnreleasedExpanded();
+      expect(controller.unreleasedExpanded, isTrue);
+
+      account.complete(null);
+      await pumpEventQueue();
+      expect(controller.scrollOffset, 120);
+      expect(controller.unreleasedExpanded, isTrue);
+    });
+
+    test('an account that is removed takes its order and filter along',
+        () async {
+      final loaded = await _load(data: UserData(account: _account()));
+      final controller = loaded.controller
+        ..setSort(OperatorSort.level)
+        ..cycleOwned();
+      expect(controller.operatorList, hasLength(4));
+
+      await loaded.container.read(userDataServiceProvider).clearAccount();
+      loaded.container.invalidate(accountProfileProvider);
+      await loaded.container.read(accountProfileProvider.future);
+      await pumpEventQueue();
+      expect(controller.sort, OperatorSort.release);
+      expect(controller.filters.owned, isNull);
+      expect(_names(controller.operatorList), released);
     });
   });
 

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:arknight_nexus/app/app.dart';
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/app/router.dart';
@@ -8,10 +10,13 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/operators/operator_detail_screen.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/operators/operators_filters.dart';
 import 'package:arknight_nexus/features/operators/operators_list_view.dart';
+import 'package:arknight_nexus/features/operators/operators_screen.dart';
 import 'package:arknight_nexus/features/shared/operator_search.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/key_value_user_data_repository.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
@@ -20,6 +25,7 @@ import 'package:arknight_nexus/services/region_sync_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,9 +36,26 @@ import 'operators_list_fixture_test.dart';
 const _phone = Size(390, 844);
 const _pc = Size(1440, 900);
 
+/// An operator KR has not released, trimmed from the same snapshot as the
+/// fixture: its second status term and nothing else of it is unknown to the
+/// released operators.
+const _morpheusJson = r'''
+{"id":"char_4152_morphs","name":"莫菲丝","codename":"Morpheus","rarity":6,"profession":"Caster","branch":"셰이퍼 캐스터","teams":[],"nations":["빅토리아"],"groups":[],"baTags":["수면","噩梦"],"baApplied":["ba.sleep","ba.nightmare"],"thumbnailHue":33,"releaseOrder":449,"unreleasedSource":"cn","tags":["소환","범위공격"],"facets":{"position":"RANGED","subProfessionId":"soulcaster","nationId":"victoria","damageKind":"MAGICAL","moduleTypes":["X"],"maxHp":1732,"maxAtk":675,"maxDef":138,"maxCost":21,"obtainApproach":"招募寻访","isSummoner":true}}
+''';
+
+/// The fixture's operators with [_morpheusJson], newest first.
+List<OperatorSummary> _withMorpheus() => [
+      ...fixtureOperators(),
+      OperatorSummary.fromJson(
+        (jsonDecode(_morpheusJson) as Map).cast<String, Object?>(),
+      ),
+    ]..sort((a, b) => b.releaseOrder.compareTo(a.releaseOrder));
+
 /// The fixture's operators; a detail is the summary with empty pages.
 class _Service implements OperatorService {
-  final operators = fixtureOperators();
+  _Service(this.operators);
+
+  final List<OperatorSummary> operators;
 
   @override
   Future<List<OperatorSummary>> listOperators(OperatorQuery query) async =>
@@ -112,6 +135,7 @@ Future<KeyValueUserDataRepository> _pump(
   required Size size,
   String location = '/operators',
   UserData data = const UserData(),
+  List<OperatorSummary>? operators,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -132,7 +156,9 @@ Future<KeyValueUserDataRepository> _pump(
         regionCacheRepositoryProvider.overrideWithValue(
           MemoryRegionCacheRepository(),
         ),
-        operatorServiceProvider.overrideWithValue(_Service()),
+        operatorServiceProvider.overrideWithValue(
+          _Service(operators ?? fixtureOperators()),
+        ),
         userDataServiceProvider.overrideWithValue(UserDataService(repository)),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         regionReferenceProvider.overrideWith((ref) async => fixtureReference()),
@@ -205,6 +231,23 @@ Future<void> _show(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
 }
+
+/// Opens one filter group of the sidebar or the all-filters sheet.
+Future<void> _openGroup(WidgetTester tester, String name) async {
+  final header =
+      find.descendant(of: _group(name), matching: find.byType(InkWell)).first;
+  await _show(tester, header);
+  await tester.tap(header);
+  await tester.pumpAndSettle();
+}
+
+/// The unreleased badges inside [of], by their labels.
+List<String> _badges(WidgetTester tester, Finder of) => [
+      for (final badge in tester.widgetList<UnreleasedBadge>(
+        find.descendant(of: of, matching: find.byType(UnreleasedBadge)),
+      ))
+        badge.label,
+    ];
 
 void main() {
   group('filter groups', () {
@@ -366,6 +409,86 @@ void main() {
     });
   });
 
+  group('values of unreleased operators', () {
+    testWidgets('PC: source text under the badge, gone with the switch',
+        (tester) async {
+      await _pump(tester, size: _pc, operators: _withMorpheus());
+      await _openGroup(tester, 'ba-tags');
+      // A term 莫菲丝 shares with a released operator is the region's own.
+      expect(_option('ba-tags', '수면'), findsOneWidget);
+      expect(_option('ba-tags', '噩梦'), findsOneWidget);
+      expect(_badges(tester, _group('ba-tags')), ['미실장 · CN']);
+      // The badge stands over the values it marks.
+      expect(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: _group('ba-tags'),
+                matching: find.byType(UnreleasedBadge),
+              ),
+            )
+            .dy,
+        lessThan(tester.getTopLeft(_option('ba-tags', '噩梦')).dy),
+      );
+      expect(_badges(tester, _group('rarity')), isEmpty);
+
+      await _show(tester, _option('ba-tags', '噩梦'));
+      await tester.tap(_option('ba-tags', '噩梦'));
+      await tester.pumpAndSettle();
+      expect(_tileNames(tester), isEmpty);
+      final chip = find.byKey(const ValueKey('operators-chip-ba-tags-噩梦'));
+      expect(chip, findsOneWidget);
+      expect(_badges(tester, chip), ['CN']);
+
+      // Hidden operators offer no value, and the pick goes with them.
+      final hide =
+          find.byKey(const ValueKey('operators-filter-hide-unreleased'));
+      await _show(tester, hide);
+      await tester.tap(hide);
+      await tester.pumpAndSettle();
+      expect(_option('ba-tags', '噩梦'), findsNothing);
+      expect(_option('ba-tags', '수면'), findsOneWidget);
+      expect(_badges(tester, _group('ba-tags')), isEmpty);
+      expect(chip, findsNothing);
+      expect(_tileNames(tester).first, '위셔델');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a branch and a nation of theirs carry the badge',
+        (tester) async {
+      await _pump(tester, size: _pc);
+      await tester.tap(_option('profession', '스나이퍼'));
+      await tester.pumpAndSettle();
+      final branches =
+          find.byKey(const ValueKey('operators-filter-branches-Sniper'));
+      expect(_branch('Sniper', '阵地射手'), findsOneWidget);
+      expect(_badges(tester, branches), ['미실장 · CN']);
+
+      // In the fixture only the two unreleased operators are of Victoria.
+      await _openGroup(tester, 'affiliation');
+      await _show(tester, _affiliation('victoria'));
+      expect(_badges(tester, _affiliation('victoria')), ['CN']);
+      expect(_badges(tester, _affiliation('rhodes')), isEmpty);
+    });
+
+    testWidgets('phone: a suggested term of theirs carries the badge',
+        (tester) async {
+      await _pump(tester, size: _phone, operators: _withMorpheus());
+      await tester.tap(_searchField);
+      await tester.enterText(_searchField, '噩');
+      await tester.pumpAndSettle();
+      final line = find.byKey(const ValueKey('operators-suggestion-term-噩梦'));
+      expect(line, findsOneWidget);
+      expect(_badges(tester, line), ['CN']);
+      // The group's own name in every language, not one of two.
+      expect(
+        find.descendant(of: line, matching: find.textContaining('용어 태그')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('sort', () {
     testWidgets('PC control orders the grid and labels the tiles',
         (tester) async {
@@ -424,6 +547,24 @@ void main() {
       await tester.tap(find.text('정예화·레벨').last);
       await tester.pumpAndSettle();
       expect(_tileNames(tester).take(2), ['아미야', '텍사스']);
+    });
+
+    testWidgets('a region with Chinese names offers no name order',
+        (tester) async {
+      await _pump(tester, size: _phone);
+      ProviderScope.containerOf(tester.element(find.byType(OperatorsScreen)))
+          .read(regionProvider.notifier)
+          .state = RegionCode.cn;
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('operators-sort-button')));
+      await tester.pumpAndSettle();
+      const i18n = NexusI18n(RegionCode.cn);
+      final sheet = find.byKey(const Key('operators-sort-sheet'));
+      Finder order(String key) =>
+          find.descendant(of: sheet, matching: find.text(i18n.t(key)));
+      expect(order('rd.operators.list2.sort.release'), findsOneWidget);
+      expect(order('rd.operators.list2.sort.name'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -525,6 +666,30 @@ void main() {
       });
     }
 
+    for (final (size, side) in const [(_phone, 36.0), (_pc, 30.0)]) {
+      testWidgets(
+          'the strip\'s star takes a ${side.toInt()}px tap '
+          '(${size.width.toInt()})', (tester) async {
+        final repository = await _pump(tester, size: size);
+        await tester
+            .tap(find.byKey(const Key('operators-unreleased-strip-toggle')));
+        await tester.pumpAndSettle();
+        const id = 'char_4241_renatu';
+        expect(tester.getSize(_star(id)), Size.square(side));
+        // The target stays inside the tile it belongs to.
+        final tile = tester.getRect(_tile(id));
+        final star = tester.getRect(_star(id));
+        expect(tile.expandToInclude(star), tile);
+
+        // A tap near the target's lower left edge still marks the operator.
+        await tester.tapAt(star.bottomLeft + const Offset(3, -3));
+        await tester.pumpAndSettle();
+        expect(find.byType(OperatorDetailScreen), findsNothing);
+        expect((await repository.read()).favorites, [id]);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('unreleased operators have a star too', (tester) async {
       final repository = await _pump(
         tester,
@@ -572,6 +737,57 @@ void main() {
       expect(_tileNames(tester), ['소라', '엑시아', '텍사스']);
     });
 
+    testWidgets('a link to the account\'s order opens with it', (tester) async {
+      // The page reads the link before the user file has been read.
+      await _pump(
+        tester,
+        size: _pc,
+        location: '/operators?sort=level&dir=asc&owned=1',
+        data: UserData(account: _account()),
+      );
+      expect(_tileNames(tester), ['텍사스', '아미야']);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('operators-sort')),
+          matching: find.text('정예화·레벨'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('operators-chip-owned')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('without an account such a link shows the whole list',
+        (tester) async {
+      await _pump(
+        tester,
+        size: _pc,
+        location: '/operators?sort=level&owned=1',
+      );
+      // No chip for a filter the panel has no control for, nothing to reset.
+      expect(find.byKey(const ValueKey('operators-chip-owned')), findsNothing);
+      expect(find.text('보유'), findsNothing);
+      expect(
+        tester
+            .widget<RdButton>(find.widgetWithText(RdButton, '필터 초기화'))
+            .onPressed,
+        isNull,
+      );
+      expect(_tileNames(tester).first, '위셔델');
+      expect(_tileNames(tester), hasLength(14));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('operators-sort')),
+          matching: find.text('실장 순서'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('phone: a branch link names the branch on its chip',
         (tester) async {
       await _pump(
@@ -581,6 +797,68 @@ void main() {
       );
       expect(_tileNames(tester), ['Ash', '엑시아']);
       expect(find.textContaining('명사수'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('phone header', () {
+    /// The title's paragraph and whether its text is laid out whole.
+    bool whole(WidgetTester tester, String title) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(title));
+      return !paragraph.didExceedMaxLines &&
+          paragraph.getMaxIntrinsicWidth(double.infinity) <=
+              paragraph.size.width + 0.5;
+    }
+
+    testWidgets('English: the count goes under the title, not over it',
+        (tester) async {
+      await _pump(tester, size: _phone);
+      ProviderScope.containerOf(tester.element(find.byType(OperatorsScreen)))
+          .read(regionProvider.notifier)
+          .state = RegionCode.en;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      const title = 'Operator List';
+      final count = find.byKey(const Key('operators-count'));
+      expect(find.text('14 operators · 2 unreleased'), findsOneWidget);
+      // The title and the count do not fit one line next to the two
+      // buttons: the title keeps its line.
+      expect(whole(tester, title), isTrue);
+      expect(
+        tester.getTopLeft(count).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text(title)).dy),
+      );
+      expect(
+        tester.getTopLeft(count).dx,
+        tester.getTopLeft(find.text(title)).dx,
+      );
+      // Both buttons stay on the screen.
+      expect(
+        tester.getRect(find.byKey(const Key('operators-filter-button'))).right,
+        lessThanOrEqualTo(_phone.width),
+      );
+    });
+
+    testWidgets('with room the count ends the title\'s line', (tester) async {
+      await _pump(tester, size: const Size(700, 844));
+      const title = '오퍼레이터 목록';
+      final count = find.byKey(const Key('operators-count'));
+      expect(find.text('14명 · 미실장 2명'), findsOneWidget);
+      expect(whole(tester, title), isTrue);
+      expect(
+        tester.getCenter(count).dy,
+        moreOrLessEquals(tester.getCenter(find.text(title)).dy, epsilon: 1),
+      );
+      // At the far end, next to the buttons.
+      expect(
+        tester.getTopRight(count).dx,
+        moreOrLessEquals(
+          tester.getTopLeft(find.byKey(const Key('operators-sort-button'))).dx -
+              6,
+          epsilon: 1,
+        ),
+      );
       expect(tester.takeException(), isNull);
     });
   });
