@@ -1,0 +1,1166 @@
+{
+ "towers": {
+  "tower_n_09": {
+   "id": "tower_n_09",
+   "sortId": 105,
+   "name": "阿尔斯特甜品制作平台",
+   "subName": "阿尔斯特修道院",
+   "desc": "拉特兰城郊外一处甜品制作平台近日突发事故，起因是为了满足拉特兰城内增长的冰淇淋需求，技术部门改造生产线导致产能溢出，操作人员因吃了太多冰淇淋而纷纷请了病假。现在自动生产线上四处喷射冰淇淋，货运无人机大量涌入城内，缠着民众兜售。为了挽救冰淇淋的声誉，阿尔斯特修道院请求罗德岛协助解决这场危机。",
+   "towerType": "NORMAL",
+   "levels": [
+    "lt_09_01",
+    "lt_09_02",
+    "lt_09_03",
+    "lt_09_04",
+    "lt_09_05",
+    "lt_09_06"
+   ],
+   "hardLevels": [
+    "lt_09_01_ex",
+    "lt_09_02_ex",
+    "lt_09_03_ex",
+    "lt_09_04_ex",
+    "lt_09_05_ex",
+    "lt_09_06_ex"
+   ],
+   "taskInfo": [
+    {
+     "levelNum": 1,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 2,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 2,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 3,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 1,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 3,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 4,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 1,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_unlock_token",
+       "count": 1,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 4,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 5,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 2,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_unlock_token",
+       "count": 1,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 5,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 6,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 3,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_unlock_token",
+       "count": 1,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 6,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 10,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 3,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_unlock_token",
+       "count": 2,
+       "type": "MATERIAL"
+      }
+     ]
+    }
+   ],
+   "medalId": "medal_tower_complete_09",
+   "hiddenMedalId": "medal_hidden_tower_09",
+   "hardModeMedalId": "medal_hardtower_complete_09",
+   "bossId": "enemy_6015_ictruck",
+   "cardId": "card_tower_09",
+   "curseCardIds": [
+    "cursecard_01",
+    "cursecard_01",
+    "cursecard_01"
+   ],
+   "dangerDesc": "<color=#FF4200>危险等级效果：</color>\\n敌人的生命、攻击、防御力提升",
+   "hardModeDesc": "<color=#EB2829>应急补给条件：</color>\\n未被阻挡时所有敌人受到的法术与物理伤害随危险等级提升而降低"
+  },
+  "tower_n_21": {
+   "id": "tower_n_21",
+   "sortId": 117,
+   "name": "日达诺夫园区",
+   "subName": "索罗科夫集团",
+   "desc": "在源石矿脉危机发生之后，位于乌萨斯的多数矿场生产都陷入了停滞，争夺余量逐渐减少的源石储备的战斗变得愈加残酷。而在索罗科夫集团留下的废弃园区之中，一群流亡暴徒找到了集团在撤出前未能清理的源石仓库，他们以此为据点，在乌萨斯忙于处理危机期间发展成了不可小觑的犯罪组织。为了阻止其势力进一步扩张，索罗科夫集团委托罗德岛清剿这群疯狂且危险的暴徒。",
+   "towerType": "NORMAL",
+   "levels": [
+    "lt_21_01",
+    "lt_21_02",
+    "lt_21_03",
+    "lt_21_04",
+    "lt_21_05",
+    "lt_21_06"
+   ],
+   "hardLevels": [
+    "lt_21_01_ex",
+    "lt_21_02_ex",
+    "lt_21_03_ex",
+    "lt_21_04_ex",
+    "lt_21_05_ex",
+    "lt_21_06_ex"
+   ],
+   "taskInfo": [
+    {
+     "levelNum": 1,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 2,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 2,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 3,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 1,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 3,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 4,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 1,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_unlock_token",
+       "count": 1,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 4,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 5,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 2,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_unlock_token",
+       "count": 1,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 5,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 6,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 3,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_unlock_token",
+       "count": 1,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "levelNum": 6,
+     "rewards": [
+      {
+       "id": "mod_update_token_1",
+       "count": 10,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_update_token_2",
+       "count": 3,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "mod_unlock_token",
+       "count": 2,
+       "type": "MATERIAL"
+      }
+     ]
+    }
+   ],
+   "medalId": "medal_tower_complete_21",
+   "hiddenMedalId": "medal_hidden_tower_21",
+   "hardModeMedalId": "medal_hardtower_complete_21",
+   "bossId": "enemy_6034_vampir",
+   "cardId": "card_tower_21",
+   "curseCardIds": [
+    "cursecard_01",
+    "cursecard_01",
+    "cursecard_01"
+   ],
+   "dangerDesc": "<color=#FF4200>危险等级效果：</color>\\n敌人的生命、攻击、防御力提升",
+   "hardModeDesc": "<color=#EB2829>应急补给条件：</color>\\n敌人生命值和受到治疗效果额外随危险等级提升"
+  }
+ },
+ "levels": {
+  "lt_09_01": {
+   "id": "lt_09_01",
+   "layerNum": 1,
+   "code": "LT-1",
+   "name": "糖霜硬壳",
+   "desc": "<color=#FF4200>初始危险等级：0\\n</color>你从来不知道甜蜜怡人的糖霜竟然能如此坚硬，直到这群暴徒将沾满糖霜的盾牌举到了你的面前。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_09_02": {
+   "id": "lt_09_02",
+   "layerNum": 2,
+   "code": "LT-2",
+   "name": "甜美派对",
+   "desc": "<color=#FF4200>初始危险等级：1\\n</color>不小心闯进了甜品窃贼们大快朵颐的现场，在想好要打招呼还是默默离开之前，他们已经发现了你。那就没办法了。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 3,
+      "minCount": 3
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 1,
+      "minCount": 1
+     }
+    }
+   }
+  },
+  "lt_09_03": {
+   "id": "lt_09_03",
+   "layerNum": 3,
+   "code": "LT-3",
+   "name": "干酪封锁",
+   "desc": "<color=#FF4200>初始危险等级：2\\n</color>为了防止汹涌而来的闯入者对平台内部造成破坏，你必须在此挡住他们的去路，坚硬的干酪一定帮得上忙......大概吧。",
+   "levelType": "HIGHLEVEL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 3,
+      "minCount": 3
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_09_04": {
+   "id": "lt_09_04",
+   "layerNum": 4,
+   "code": "LT-4",
+   "name": "先进工艺",
+   "desc": "<color=#FF4200>初始危险等级：3\\n</color>技术部门反复吹嘘的先进生产线，当你到场时已经被冰淇淋淹没。还没来得及上前抢救完好的组件，混乱已再次到来。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_09_05": {
+   "id": "lt_09_05",
+   "layerNum": 5,
+   "code": "LT-5",
+   "name": "奶油四溅",
+   "desc": "<color=#FF4200>初始危险等级：4\\n</color>看见一动不动的源石虫时你终于松了一口气，但当认清它们的种类并发现了周围的奶油罐，你明白一场艰巨的守卫战即将打响。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_09_06": {
+   "id": "lt_09_06",
+   "layerNum": 6,
+   "code": "LT-6",
+   "name": "微笑必达",
+   "desc": "<color=#FF4200>初始危险等级：5\\n</color>任何人都很难拒绝如此甜蜜的微笑，尤其是当它全力加速朝你冲来之时。但为了委托方许诺的限定款华夫冰淇淋，你知道该怎么做。",
+   "levelType": "BOSS",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 3,
+      "minCount": 3
+     }
+    }
+   }
+  },
+  "lt_09_01_ex": {
+   "id": "lt_09_01_ex",
+   "layerNum": 1,
+   "code": "LT-1",
+   "name": "糖霜硬壳",
+   "desc": "<color=#FF4200>初始危险等级：2\\n</color>你从来不知道甜蜜怡人的糖霜竟然能如此坚硬，直到这群暴徒将沾满糖霜的盾牌举到了你的面前。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     }
+    }
+   }
+  },
+  "lt_09_02_ex": {
+   "id": "lt_09_02_ex",
+   "layerNum": 2,
+   "code": "LT-2",
+   "name": "甜美派对",
+   "desc": "<color=#FF4200>初始危险等级：3\\n</color>不小心闯进了甜品窃贼们大快朵颐的现场，在想好要打招呼还是默默离开之前，他们已经发现了你。那就没办法了。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 6,
+      "minCount": 6
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_09_03_ex": {
+   "id": "lt_09_03_ex",
+   "layerNum": 3,
+   "code": "LT-3",
+   "name": "干酪封锁",
+   "desc": "<color=#FF4200>初始危险等级：4\\n</color>为了防止汹涌而来的闯入者对平台内部造成破坏，你必须在此挡住他们的去路，坚硬的干酪一定帮得上忙......大概吧。",
+   "levelType": "HIGHLEVEL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 6,
+      "minCount": 6
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     }
+    }
+   }
+  },
+  "lt_09_04_ex": {
+   "id": "lt_09_04_ex",
+   "layerNum": 4,
+   "code": "LT-4",
+   "name": "先进工艺",
+   "desc": "<color=#FF4200>初始危险等级：5\\n</color>技术部门反复吹嘘的先进生产线，当你到场时已经被冰淇淋淹没。还没来得及上前抢救完好的组件，混乱已再次到来。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 8,
+      "minCount": 8
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     }
+    }
+   }
+  },
+  "lt_09_05_ex": {
+   "id": "lt_09_05_ex",
+   "layerNum": 5,
+   "code": "LT-5",
+   "name": "奶油四溅",
+   "desc": "<color=#FF4200>初始危险等级：6\\n</color>看见一动不动的源石虫时你终于松了一口气，但当认清它们的种类并发现了周围的奶油罐，你明白一场艰巨的守卫战即将打响。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 8,
+      "minCount": 8
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     }
+    }
+   }
+  },
+  "lt_09_06_ex": {
+   "id": "lt_09_06_ex",
+   "layerNum": 6,
+   "code": "LT-6",
+   "name": "微笑必达",
+   "desc": "<color=#FF4200>初始危险等级：7\\n</color>任何人都很难拒绝如此甜蜜的微笑，尤其是当它全力加速朝你冲来之时。但为了委托方许诺的限定款华夫冰淇淋，你知道该怎么做。",
+   "levelType": "BOSS",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 8,
+      "minCount": 8
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 6,
+      "minCount": 6
+     }
+    }
+   }
+  },
+  "lt_21_01": {
+   "id": "lt_21_01",
+   "layerNum": 1,
+   "code": "LT-1",
+   "name": "铁锈闸口",
+   "desc": "<color=#FF4200>初始危险等级：0\\n</color>废弃园区的入口已经看不出曾经的样貌，只有失去了理智的守卫，紧握着武器站在弥漫着铁锈味的污浊空气之中。只有战胜他们，才能开始对罪恶进行清算的征程。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_21_02": {
+   "id": "lt_21_02",
+   "layerNum": 2,
+   "code": "LT-2",
+   "name": "崩塌通道",
+   "desc": "<color=#FF4200>初始危险等级：1\\n</color>散布污染只是这个犯罪组织的初步防御手段，在源石浓度本就超标的废弃建筑之中，感染生物的存在为任务带来了更加棘手的挑战。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 3,
+      "minCount": 3
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 1,
+      "minCount": 1
+     }
+    }
+   }
+  },
+  "lt_21_03": {
+   "id": "lt_21_03",
+   "layerNum": 3,
+   "code": "LT-3",
+   "name": "躁动阶梯",
+   "desc": "<color=#FF4200>初始危险等级：2\\n</color>加入了组织的暴徒不仅是维奇科的手下，更是其忠实的信徒。他们的思想，他们的渴望，都已经被疯狂染色。在进一步逼近核心之前，要小心这些人不计后果的反扑行动。",
+   "levelType": "HIGHLEVEL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 3,
+      "minCount": 3
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_21_04": {
+   "id": "lt_21_04",
+   "layerNum": 4,
+   "code": "LT-4",
+   "name": "扭曲图腾",
+   "desc": "<color=#FF4200>初始危险等级：3\\n</color>首领依然潜藏在更靠近园区中心的区域内，但随着这些粗陋的源石图腾出现的频率越来越高，起码队员们能得出判断——自己和虚伪的领袖的距离正越来越近。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_21_05": {
+   "id": "lt_21_05",
+   "layerNum": 5,
+   "code": "LT-5",
+   "name": "刺耳供礼",
+   "desc": "<color=#FF4200>初始危险等级：4\\n</color>血腥的气味即便在远处也能嗅到，含混不清的颂礼声逐渐增强。离罪孽最深重之处仅有一步之遥，现在的目标，就是跨越这些狂乱的废墟。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_21_06": {
+   "id": "lt_21_06",
+   "layerNum": 6,
+   "code": "LT-6",
+   "name": "罪恶终局",
+   "desc": "<color=#FF4200>初始危险等级：5\\n</color>那对丑陋的翅膀投下恶意的影子，那张枯干的嘴中流出残暴的话语。无论这个首领做出怎样的抵抗，今天的唯一目标，就是将他的罪恶终结于此。",
+   "levelType": "BOSS",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 3,
+      "minCount": 3
+     }
+    }
+   }
+  },
+  "lt_21_01_ex": {
+   "id": "lt_21_01_ex",
+   "layerNum": 1,
+   "code": "LT-1",
+   "name": "铁锈闸口",
+   "desc": "<color=#FF4200>初始危险等级：2\\n</color>废弃园区的入口已经看不出曾经的样貌，只有失去了理智的守卫，紧握着武器站在弥漫着铁锈味的污浊空气之中。只有战胜他们，才能开始对罪恶进行清算的征程。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     }
+    }
+   }
+  },
+  "lt_21_02_ex": {
+   "id": "lt_21_02_ex",
+   "layerNum": 2,
+   "code": "LT-2",
+   "name": "崩塌通道",
+   "desc": "<color=#FF4200>初始危险等级：3\\n</color>散布污染只是这个犯罪组织的初步防御手段，在源石浓度本就超标的废弃建筑之中，感染生物的存在为任务带来了更加棘手的挑战。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 6,
+      "minCount": 6
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 2,
+      "minCount": 2
+     }
+    }
+   }
+  },
+  "lt_21_03_ex": {
+   "id": "lt_21_03_ex",
+   "layerNum": 3,
+   "code": "LT-3",
+   "name": "躁动阶梯",
+   "desc": "<color=#FF4200>初始危险等级：4\\n</color>加入了组织的暴徒不仅是维奇科的手下，更是其忠实的信徒。他们的思想，他们的渴望，都已经被疯狂染色。在进一步逼近核心之前，要小心这些人不计后果的反扑行动。",
+   "levelType": "HIGHLEVEL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 6,
+      "minCount": 6
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     }
+    }
+   }
+  },
+  "lt_21_04_ex": {
+   "id": "lt_21_04_ex",
+   "layerNum": 4,
+   "code": "LT-4",
+   "name": "扭曲图腾",
+   "desc": "<color=#FF4200>初始危险等级：5\\n</color>首领依然潜藏在更靠近园区中心的区域内，但随着这些粗陋的源石图腾出现的频率越来越高，起码队员们能得出判断——自己和虚伪的领袖的距离正越来越近。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 8,
+      "minCount": 8
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     }
+    }
+   }
+  },
+  "lt_21_05_ex": {
+   "id": "lt_21_05_ex",
+   "layerNum": 5,
+   "code": "LT-5",
+   "name": "刺耳供礼",
+   "desc": "<color=#FF4200>初始危险等级：6\\n</color>血腥的气味即便在远处也能嗅到，含混不清的颂礼声逐渐增强。离罪孽最深重之处仅有一步之遥，现在的目标，就是跨越这些狂乱的废墟。",
+   "levelType": "NORMAL",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 8,
+      "minCount": 8
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 4,
+      "minCount": 4
+     }
+    }
+   }
+  },
+  "lt_21_06_ex": {
+   "id": "lt_21_06_ex",
+   "layerNum": 6,
+   "code": "LT-6",
+   "name": "罪恶终局",
+   "desc": "<color=#FF4200>初始危险等级：7\\n</color>那对丑陋的翅膀投下恶意的影子，那张枯干的嘴中流出残暴的话语。无论这个首领做出怎样的抵抗，今天的唯一目标，就是将他的罪恶终结于此。",
+   "levelType": "BOSS",
+   "dropInfo": {
+    "displayDropInfo": {
+     "mod_update_token_1": {
+      "itemId": "mod_update_token_1",
+      "type": "MATERIAL",
+      "maxCount": 8,
+      "minCount": 8
+     },
+     "mod_update_token_2": {
+      "itemId": "mod_update_token_2",
+      "type": "MATERIAL",
+      "maxCount": 6,
+      "minCount": 6
+     }
+    }
+   }
+  }
+ },
+ "tacticalBuffs": {},
+ "mainCards": {
+  "card_04": {
+   "id": "card_04",
+   "type": "SEASON",
+   "linkedTowerId": null,
+   "sortId": 4,
+   "name": "竞技记录分析仪",
+   "desc": "<color=#FF4200>被动效果：</color>卡西米尔干员自卡西米尔干员处获得战术装备时，撤退的卡西米尔干员直接返回再部署区\\n\\n<color=#FF4200>主动效果：</color>减少再部署区所有卡西米尔干员5点部署费用",
+   "subCardIds": [
+    "subcard_04_01",
+    "subcard_04_02"
+   ]
+  },
+  "card_05": {
+   "id": "card_05",
+   "type": "SEASON",
+   "linkedTowerId": null,
+   "sortId": 5,
+   "name": "可充能督战音响",
+   "desc": "<color=#FF4200>被动效果：</color>先锋干员阻挡数+1；每次部署先锋干员后，立即调用1名先锋干员\n\\n\\n<color=#FF4200>主动效果：</color>使面前一格干员攻击力+40%，若剩余部署费用不小于20点，消耗20点部署费用使其攻击力额外+40%（每名干员至多+80% ，目标已满层则不触发额外耗费）\n",
+   "subCardIds": [
+    "subcard_05_01",
+    "subcard_05_02"
+   ]
+  },
+  "card_06": {
+   "id": "card_06",
+   "type": "SEASON",
+   "linkedTowerId": null,
+   "sortId": 6,
+   "name": "尖端研究成果共享终端",
+   "desc": "<color=#FF4200>被动效果：</color>调用莱茵生命干员时，场上所有干员获得5点技力和相当于自身20%最大生命值的屏障，持续20秒。场上莱茵生命干员获得2倍效果\n\\n\\n<color=#FF4200>主动效果：</color>部署后接下来4次调用返还一半调用凭证，期间若调用莱茵生命干员，则该次调用不会消耗次数\t\t\n",
+   "subCardIds": [
+    "subcard_06_01",
+    "subcard_06_02"
+   ]
+  },
+  "card_tower_09": {
+   "id": "card_tower_09",
+   "type": "TOWER",
+   "linkedTowerId": "tower_n_09",
+   "sortId": 105,
+   "name": "溢能回收转化器",
+   "desc": "<color=#FF4200>被动效果：</color>所有部署在地面的干员在阻挡敌人时攻击力与攻击速度上升，每被占用1个阻挡数，攻击力上升12%、攻击速度上升12\\n\\n<color=#FF4200>主动效果：</color>立刻获得数量为场上所有部署在地面的干员的阻挡数之和4倍的调用凭证",
+   "subCardIds": [
+    "subtowercard_09_01",
+    "subtowercard_09_02"
+   ]
+  },
+  "card_tower_21": {
+   "id": "card_tower_21",
+   "type": "TOWER",
+   "linkedTowerId": "tower_n_21",
+   "sortId": 117,
+   "name": "“主动脉”支援系统",
+   "desc": "<color=#FF4200>被动效果：</color>我方干员每次攻击敌人时，偷取目标50点生命上限；最高偷取上限为自身非偷取生命上限的1倍\\n\\n<color=#FF4200>主动效果：</color>使面前一格干员的生命上限+100%",
+   "subCardIds": [
+    "subtowercard_21_01",
+    "subtowercard_21_02"
+   ]
+  }
+ },
+ "subCards": {
+  "subcard_04_01": {
+   "id": "subcard_04_01",
+   "mainCardId": "card_04",
+   "sortId": 1,
+   "name": "深度计算元件",
+   "desc": "<color=#FF4200>被动效果升级：</color>每次部署卡西米尔干员时，全场干员增加30%攻击力与50攻击速度，持续10秒；在效果生效时间内重复部署卡西米尔干员时该效果时间叠加"
+  },
+  "subcard_04_02": {
+   "id": "subcard_04_02",
+   "mainCardId": "card_04",
+   "sortId": 2,
+   "name": "数据共享元件",
+   "desc": "<color=#FF4200>被动效果升级：</color>卡西米尔干员在场上停留60秒后，增加60%攻击力与60%防御力；该效果能够传递给获取其战术装备的卡西米尔干员"
+  },
+  "subcard_05_01": {
+   "id": "subcard_05_01",
+   "mainCardId": "card_05",
+   "sortId": 1,
+   "name": "“经济调控”磁带",
+   "desc": "<color=#FF4200>被动效果升级：</color>先锋干员部署费用-10；部署先锋干员后，从预备区或休整区调用【可充能督战音响】"
+  },
+  "subcard_05_02": {
+   "id": "subcard_05_02",
+   "mainCardId": "card_05",
+   "sortId": 2,
+   "name": "“装配协同”磁带",
+   "desc": "<color=#FF4200>被动效果升级：</color>先锋干员每有1件战术装备，攻速+20，每秒恢复3%最大生命值"
+  },
+  "subcard_06_01": {
+   "id": "subcard_06_01",
+   "mainCardId": "card_06",
+   "sortId": 1,
+   "name": "海量资源存储",
+   "desc": "<color=#FF4200>被动效果升级：</color>调用莱茵生命干员时，场上莱茵生命干员获得的效果变为3倍，并且在20秒内攻击力+100%"
+  },
+  "subcard_06_02": {
+   "id": "subcard_06_02",
+   "mainCardId": "card_06",
+   "sortId": 2,
+   "name": "机密联络存储",
+   "desc": "<color=#FF4200>主动效果升级：</color>部署后接下来4次调用返还全部调用凭证，期间若调用莱茵生命干员，则该次调用不会消耗次数"
+  },
+  "subtowercard_09_01": {
+   "id": "subtowercard_09_01",
+   "mainCardId": "card_tower_09",
+   "sortId": 1,
+   "name": "超频转化模块",
+   "desc": "<color=#FF4200>【溢能回收转化器】</color>从每个部署在地面的干员的部署位中额外获得3点调用凭证"
+  },
+  "subtowercard_09_02": {
+   "id": "subtowercard_09_02",
+   "mainCardId": "card_tower_09",
+   "sortId": 2,
+   "name": "聚能回收模块",
+   "desc": "<color=#FF4200>被动效果升级：</color>所有部署在地面的干员每5秒获得一次技力，获得技力的量根据被占用阻挡数上升，最多5点"
+  },
+  "subtowercard_21_01": {
+   "id": "subtowercard_21_01",
+   "mainCardId": "card_tower_21",
+   "sortId": 1,
+   "name": "抑制解除模组",
+   "desc": "<color=#FF4200>被动效果升级：</color>我方干员造成伤害后，偷取目标100点生命上限；最高偷取上限为自身生命值上限的2倍"
+  },
+  "subtowercard_21_02": {
+   "id": "subtowercard_21_02",
+   "mainCardId": "card_tower_21",
+   "sortId": 1,
+   "name": "血浆活化模组",
+   "desc": "<color=#FF4200>主动效果升级：</color>使面前一格干员的生命上限+150%，并立即获得1件本职业的战术装备（部署效果无法触发）"
+  }
+ },
+ "curseCards": {
+  "cursecard_01": {
+   "id": "cursecard_01",
+   "name": "超重绝缘水泥 ",
+   "desc": "位于待部署区时，其他单位部署费用+2；部署后无法撤退"
+  },
+  "cursecard_02": {
+   "id": "cursecard_02",
+   "name": "劣质闪光弹 ",
+   "desc": "被调度时使场上所有我方高台单位晕眩8秒"
+  }
+ },
+ "seasonInfos": {
+  "tower_season_11": {
+   "id": "tower_season_11",
+   "name": "追溯安保派驻",
+   "seasonNum": 11,
+   "startTs": 1776283200,
+   "endTs": 1786823999,
+   "towers": [
+    "tower_n_09",
+    "tower_n_11"
+   ],
+   "seasonCards": [
+    "card_04",
+    "card_05"
+   ],
+   "replicatedTowers": [
+    "tower_n_09",
+    "tower_n_11"
+   ]
+  },
+  "tower_season_12": {
+   "id": "tower_season_12",
+   "name": "废都安保派驻",
+   "seasonNum": 12,
+   "startTs": 1786824000,
+   "endTs": 1797364799,
+   "towers": [
+    "tower_n_10",
+    "tower_n_21"
+   ],
+   "seasonCards": [
+    "card_05",
+    "card_06"
+   ],
+   "replicatedTowers": [
+    "tower_n_10"
+   ]
+  }
+ },
+ "detailConst": {
+  "lowerItemId": "mod_update_token_1",
+  "lowerItemLimit": 60,
+  "higherItemId": "mod_update_token_2",
+  "higherItemLimit": 24,
+  "firstClearTaskDesc": "单次作战清理进度达到第{0}阶段",
+  "subCardObtainDesc": "将在第四层战斗前进行定向导能配件甄选"
+ },
+ "missionData": {
+  "tower_season11_1": {
+   "id": "tower_season11_1",
+   "sortId": 1,
+   "description": "通关阿尔斯特甜品制作平台",
+   "missionGroup": "tower_season_11",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "30054",
+     "count": 2
+    },
+    {
+     "type": "GOLD",
+     "id": "4001",
+     "count": 20000
+    }
+   ]
+  },
+  "tower_season11_2": {
+   "id": "tower_season11_2",
+   "sortId": 2,
+   "description": "通关塔山农业实验平台",
+   "missionGroup": "tower_season_11",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "30014",
+     "count": 2
+    },
+    {
+     "type": "GOLD",
+     "id": "4001",
+     "count": 20000
+    }
+   ]
+  },
+  "tower_season11_3": {
+   "id": "tower_season11_3",
+   "sortId": 3,
+   "description": "进行任意保全作战，并且清理进度达到1层或以上2次",
+   "missionGroup": "tower_season_11",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "30043",
+     "count": 5
+    },
+    {
+     "type": "CARD_EXP",
+     "id": "2004",
+     "count": 10
+    }
+   ]
+  },
+  "tower_season12_1": {
+   "id": "tower_season12_1",
+   "sortId": 1,
+   "description": "通关荒废灯塔",
+   "missionGroup": "tower_season_12",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "30044",
+     "count": 2
+    },
+    {
+     "type": "GOLD",
+     "id": "4001",
+     "count": 20000
+    }
+   ]
+  },
+  "tower_season12_2": {
+   "id": "tower_season12_2",
+   "sortId": 2,
+   "description": "通关日达诺夫园区",
+   "missionGroup": "tower_season_12",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "31094",
+     "count": 2
+    },
+    {
+     "type": "GOLD",
+     "id": "4001",
+     "count": 20000
+    }
+   ]
+  },
+  "tower_season12_3": {
+   "id": "tower_season12_3",
+   "sortId": 3,
+   "description": "进行任意保全作战，并且清理进度达到1层或以上2次",
+   "missionGroup": "tower_season_12",
+   "rewards": [
+    {
+     "type": "MATERIAL",
+     "id": "31083",
+     "count": 5
+    },
+    {
+     "type": "CARD_EXP",
+     "id": "2004",
+     "count": 10
+    }
+   ]
+  }
+ },
+ "missionGroup": {
+  "tower_season_11": {
+   "id": "tower_season_11",
+   "missionIds": [
+    "tower_season11_1",
+    "tower_season11_2",
+    "tower_season11_3"
+   ]
+  },
+  "tower_season_12": {
+   "id": "tower_season_12",
+   "missionIds": [
+    "tower_season12_1",
+    "tower_season12_2",
+    "tower_season12_3"
+   ]
+  }
+ }
+}

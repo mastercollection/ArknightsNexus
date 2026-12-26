@@ -1,0 +1,16 @@
+{
+ "enemyData": {
+  "enemy_6010_boxing": {
+   "enemyId": "enemy_6010_boxing",
+   "name": "'젊은이' 샌델"
+  },
+  "enemy_6015_ictruck": {
+   "enemyId": "enemy_6015_ictruck",
+   "name": "'달콤한 미소'"
+  },
+  "enemy_6018_carrier": {
+   "enemyId": "enemy_6018_carrier",
+   "name": "'무근의 원한'"
+  }
+ }
+}

@@ -1,0 +1,161 @@
+{
+ "medalList": [
+  {
+   "medalId": "medal_tower_complete_09",
+   "medalName": "阿尔斯特安全认证章",
+   "medalType": "affairsMedal",
+   "medalSubType": "campMedal",
+   "linkId": null,
+   "slotId": 51,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_09",
+    "0",
+    "0"
+   ],
+   "getMethod": "完成【阿尔斯特甜品制作平台】",
+   "description": "阿尔斯特甜品制作平台保全任务圆满结束后由委托方颁发的奖章。\n在罗德岛的努力下，该平台已成功解除危机。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1692129600,
+   "expireTimes": {},
+   "medalRewardGroup": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_hardtower_complete_09",
+   "medalName": "阿尔斯特应急认证章",
+   "medalType": "affairsMedal",
+   "medalSubType": "campMedal",
+   "linkId": null,
+   "slotId": 52,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_09",
+    "0",
+    "1"
+   ],
+   "getMethod": "完成【阿尔斯特甜品制作平台】应急补给模式",
+   "description": "在应急补给条件下完成阿尔斯特甜品制作平台保全任务后，由委托方颁发的特别奖章。\n在您的精妙指挥下，该平台以最小代价成功解除危机。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1692129600,
+   "expireTimes": {},
+   "medalRewardGroup": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_tower_complete_21",
+   "medalName": "索罗科夫集团安全认证章",
+   "medalType": "affairsMedal",
+   "medalSubType": "campMedal",
+   "linkId": null,
+   "slotId": 75,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_21",
+    "0",
+    "0"
+   ],
+   "getMethod": "完成【日达诺夫园区】",
+   "description": "日达诺夫园区保全任务圆满结束后由委托方颁发的奖章。在罗德岛的努力下，犯罪暴徒组织已被消灭。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1786824000,
+   "expireTimes": {},
+   "medalRewardGroup": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_hardtower_complete_21",
+   "medalName": "索罗科夫集团应急认证章",
+   "medalType": "affairsMedal",
+   "medalSubType": "campMedal",
+   "linkId": null,
+   "slotId": 76,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_21",
+    "0",
+    "1"
+   ],
+   "getMethod": "完成【日达诺夫园区】应急补给模式",
+   "description": "在应急补给条件下完成日达诺夫园区保全任务后，由委托方颁发的特别奖章。依靠您的指挥，干员们不仅成功消灭了犯罪团伙，还追回了大笔遗留物资。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1786824000,
+   "expireTimes": {},
+   "medalRewardGroup": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_hidden_tower_09",
+   "medalName": "“阿尔斯特华夫冰淇淋”",
+   "medalType": "hiddenMedal",
+   "medalSubType": null,
+   "linkId": null,
+   "slotId": 12,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_09",
+    "1",
+    "0"
+   ],
+   "getMethod": "委托方许诺，如果阿尔斯特甜品制作平台保全工作没有出现失误，将会为罗德岛准备特别的答谢晚宴。",
+   "description": "以阿尔斯特修道院委托方在答谢宴上准备的菜点为灵感制成的奖章。 冰淇淋球的形状像是从墙上铲下来的，华夫饼的边缘沾上了来路不明的糖霜。宴会是在解除危机后的平台上举办的，想到这儿就不会觉得奇怪了。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1692129600,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1692129600,
+     "type": "INIT"
+    }
+   ],
+   "medalRewardGroup": {},
+   "isHidden": true
+  },
+  {
+   "medalId": "medal_hidden_tower_21",
+   "medalName": "“芥末酸奶烩驮兽肉”",
+   "medalType": "hiddenMedal",
+   "medalSubType": null,
+   "linkId": null,
+   "slotId": 24,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_21",
+    "1",
+    "0"
+   ],
+   "getMethod": "委托方许诺，如果日达诺夫园区保全工作没有出现失误，将会为罗德岛准备特别的答谢晚宴。",
+   "description": "以索罗科夫委托方在答谢宴上准备的菜点为灵感制成的奖章。\n选用品质上佳的嫩驮兽肉，加入醇厚的酸奶与风味芥末一同慢炖，将驮兽肉蘸取浓厚酱汁食用。菜品发源于乌萨斯的贵族阶层，以其层次丰富的风味和鲜嫩的口感而广受欢迎，搭配主食之后更是乌萨斯日常饮食中和宴席上的招牌菜品之一。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1786824000,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1786824000,
+     "type": "INIT"
+    }
+   ],
+   "medalRewardGroup": {},
+   "isHidden": true
+  }
+ ],
+ "medalTypeData": {}
+}
