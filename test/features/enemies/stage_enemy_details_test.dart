@@ -126,6 +126,32 @@ void main() {
     });
   }
 
+  testWidgets('long raw values wrap in the panel of a narrow card',
+      (tester) async {
+    for (final width in [326.0, 480.0]) {
+      await pump(
+        tester,
+        size: const Size(900, 900),
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: StageEnemyDetails(
+              i18n: i18n,
+              enemy: staged('enemy_1587_ubbplwq'),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getRect(find.textContaining('enemy_10194_ubdg')).right,
+        lessThan(16 + width),
+        reason: '$width',
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('a phone card brings its own header: the panel adds none',
       (tester) async {
     await pump(

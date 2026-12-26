@@ -16,10 +16,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../home/home_test_support.dart';
 
-/// `fixtures/enemies_kr.json`: 24 real enemies cut from the KR snapshot,
+/// `fixtures/enemies_kr.json`: 26 real enemies cut from the KR snapshot,
 /// with the race names, the grade rows and the battle terms they use.
 ///
-/// 21 of them are in the archive. `enemy_10082_mpweak` is hidden there,
+/// 23 of them are in the archive. Two are there for their size:
+/// `enemy_1587_ubbplwq` has raw values of over 80 characters and
+/// `enemy_9018_actrpa` an HP of 2,500,000. `enemy_10082_mpweak` is hidden there,
 /// `enemy_7502_rslm` and `enemy_1324_wdsdw` have no place in it.
 class EnemyFixture {
   EnemyFixture._(this.enemies, this.reference, this.terms, this.termNames);
@@ -70,7 +72,15 @@ List<String> enemyIds(Iterable<EnemyEntry> enemies) =>
     [for (final enemy in enemies) enemy.enemyId];
 
 /// An operator that applies the battle terms [applied].
-OperatorSummary applyingOperator(String id, String name, List<String> applied) {
+///
+/// With [unreleasedSource] it is one the region has not released, named by
+/// that region.
+OperatorSummary applyingOperator(
+  String id,
+  String name,
+  List<String> applied, {
+  String? unreleasedSource,
+}) {
   return OperatorSummary(
     id: id,
     name: name,
@@ -79,6 +89,7 @@ OperatorSummary applyingOperator(String id, String name, List<String> applied) {
     branch: '',
     baApplied: applied,
     thumbnailHue: 0,
+    unreleasedSource: unreleasedSource,
   );
 }
 

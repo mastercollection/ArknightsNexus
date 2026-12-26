@@ -36,6 +36,8 @@ void main() {
         'enemy_2129_dylong',
         'enemy_1506_patrt',
         'enemy_1522_captan',
+        'enemy_1587_ubbplwq',
+        'enemy_9018_actrpa',
       ]);
     });
 
@@ -83,7 +85,7 @@ void main() {
         find('폭발선 손상을'),
         ['enemy_1164_bmbmot_3', 'enemy_1522_captan'],
       );
-      expect(find('사망 손상을'), ['enemy_1164_bmbmot_3']);
+      expect(find('사망 손상을 침식'), ['enemy_1164_bmbmot_3']);
       // A name in angle brackets is text: the watcher's ability and the
       // civilian's own name.
       expect(
@@ -96,7 +98,7 @@ void main() {
       expect(find('리더 캐스터'), ['enemy_1011_wizard_2']);
       expect(find('  U1  감시관 '), ['enemy_1107_uoffcr']);
       expect(find('캐스터 패트리'), isEmpty);
-      expect(find(''), hasLength(21));
+      expect(find(''), hasLength(23));
     });
 
     test('a facet takes any of its values', () {
@@ -110,7 +112,7 @@ void main() {
         enemyIds(
           codex.search(facet(EnemyFacet.immunity, {'feared', 'palsy'})),
         ),
-        ['enemy_3002_ftrtal', 'enemy_2129_dylong'],
+        ['enemy_3002_ftrtal', 'enemy_2129_dylong', 'enemy_1587_ubbplwq'],
       );
       // An enemy with two damage types answers to either.
       expect(
@@ -138,6 +140,7 @@ void main() {
         'enemy_1276_telex',
         'enemy_1506_patrt',
         'enemy_1522_captan',
+        'enemy_1587_ubbplwq',
       ]);
       expect(
         enemyIds(
@@ -147,7 +150,7 @@ void main() {
       );
       expect(
         enemyIds(codex.search(bosses.withReinforcedOnly(true))),
-        ['enemy_1506_patrt', 'enemy_1522_captan'],
+        ['enemy_1506_patrt', 'enemy_1522_captan', 'enemy_1587_ubbplwq'],
       );
       expect(
         enemyIds(
@@ -170,6 +173,7 @@ void main() {
           'enemy_1164_bmbmot_3',
           'enemy_1506_patrt',
           'enemy_1522_captan',
+          'enemy_1587_ubbplwq',
         ],
       );
     });
@@ -202,9 +206,11 @@ void main() {
         'FF15',
         'LE1',
         'O1',
+        'PAV',
         'PT',
         'SHD3',
         'SM35',
+        'SP13',
         'THE',
         'U1',
         'U13',
@@ -214,17 +220,37 @@ void main() {
       ]);
     });
 
+    test('names are ordered without the quotes and spaces they start with', () {
+      expect(enemySortName(" '황제의 칼날', 추격자"), "황제의 칼날', 추격자");
+      expect(enemySortName('“明定”'), '明定”');
+      expect(enemySortName('「ミンディン」'), 'ミンディン」');
+      expect(enemySortName('"The Singer"'), 'the singer"');
+      expect(enemySortName('원석충'), '원석충');
+
+      final names = [
+        for (final entry
+            in codex.search(const EnemyFilters(), sort: EnemySort.name))
+          entry.name,
+      ];
+      expect(names.first, isNot(startsWith("'")));
+      // Among the names around it, not before all of them.
+      final quoted = names.indexOf("'총을 부수는 리드'");
+      expect(names[quoted - 1].compareTo('총'), isNegative);
+      expect(names[quoted + 1].compareTo('총'), isPositive);
+    });
+
     test('by a stat, either way, equal values in archive order', () {
       final strongest = codex.search(
         const EnemyFilters(),
         sort: EnemySort.hp,
         descending: true,
       );
-      expect(enemyIds(strongest.take(4)), [
+      expect(enemyIds(strongest.take(5)), [
+        'enemy_9018_actrpa',
+        'enemy_1587_ubbplwq',
         'enemy_1276_telex',
         'enemy_1506_patrt',
         'enemy_2129_dylong',
-        'enemy_1522_captan',
       ]);
       final weakest = codex.search(const EnemyFilters(), sort: EnemySort.hp);
       expect(enemyIds(weakest.take(3)), [
@@ -253,7 +279,7 @@ void main() {
 
     test('the archive order can be turned around', () {
       final newest = codex.search(const EnemyFilters(), descending: true);
-      expect(newest.first.enemyId, 'enemy_1522_captan');
+      expect(newest.first.enemyId, 'enemy_9018_actrpa');
       expect(newest.last.enemyId, 'enemy_1007_slime');
     });
 
@@ -270,7 +296,15 @@ void main() {
       expect(codex.options(EnemyFacet.rank), ['NORMAL', 'ELITE', 'BOSS']);
       expect(
         codex.options(EnemyFacet.race),
-        ['infection', 'drone', 'sarkaz', 'seamonster', 'animated', 'machine'],
+        [
+          'infection',
+          'drone',
+          'sarkaz',
+          'seamonster',
+          'animated',
+          'machine',
+          'origen',
+        ],
       );
       expect(
         codex.options(EnemyFacet.attack),
@@ -301,7 +335,7 @@ void main() {
       final bosses = facet(EnemyFacet.rank, {'BOSS'});
       expect(
         codex.counts(bosses, EnemyFacet.rank),
-        {'NORMAL': 14, 'ELITE': 3, 'BOSS': 4},
+        {'NORMAL': 14, 'ELITE': 4, 'BOSS': 5},
       );
       expect(codex.counts(bosses, EnemyFacet.race), {'sarkaz': 2});
       expect(
@@ -333,19 +367,19 @@ void main() {
 
   group('standing of a stat', () {
     test('is the share of the archive it beats', () {
-      // 21 enemies; only the seal (2) and the buddy (500) have less HP.
-      expect(codex.shareBeaten(EnemyStat.hp, 550), closeTo(2 / 21, 1e-9));
-      expect(codex.shareBeaten(EnemyStat.hp, 50000), closeTo(20 / 21, 1e-9));
+      // 23 enemies; only the seal (2) and the buddy (500) have less HP.
+      expect(codex.shareBeaten(EnemyStat.hp, 550), closeTo(2 / 23, 1e-9));
+      expect(codex.shareBeaten(EnemyStat.hp, 50000), closeTo(20 / 23, 1e-9));
       expect(codex.shareBeaten(EnemyStat.hp, 1), 0);
       // RES 0 beats nobody however many share it.
       expect(codex.shareBeaten(EnemyStat.res, 0), 0);
     });
 
     test('a shorter attack interval beats a longer one', () {
-      // 20 enemies attack; 18 of them are slower than one attack a second.
+      // 22 enemies attack; 20 of them are slower than one attack a second.
       expect(
         codex.shareBeaten(EnemyStat.attackInterval, 1.0),
-        closeTo(18 / 20, 1e-9),
+        closeTo(20 / 22, 1e-9),
       );
       expect(codex.shareBeaten(EnemyStat.attackInterval, 5.0), 0);
     });
@@ -509,22 +543,21 @@ void main() {
         ['Immo[Rage]', 'throwspear[Rage]', 'immo_trigger[reborning]'],
       );
       expect(level.skills.first.values.single.value, 0.05);
-      expect(level.skillOrigin('Immo[Rage]'), EnemyValueOrigin.same);
-      expect(
-        level.skillValueOrigin('Immo[Rage]', 'atk_scale'),
-        EnemyValueOrigin.changed,
-      );
-      expect(
-        level.skillOrigin('throwspear[Rage]'),
+      expect(level.skillOrigins, [
+        EnemyValueOrigin.same,
         EnemyValueOrigin.inherited,
-      );
-      expect(
-        level.skillValueOrigin('throwspear[Rage]', 'atk_scale'),
         EnemyValueOrigin.inherited,
+      ]);
+      expect(level.skillValueOrigins.first, [EnemyValueOrigin.changed]);
+      expect(level.skillValueOrigins[1], isNotEmpty);
+      expect(
+        level.skillValueOrigins[1],
+        everyElement(EnemyValueOrigin.inherited),
       );
       // His talent values are the base level's.
       expect(level.talents.length, patriot.levels[0]!.talents.length);
-      expect(level.talentOrigin('shield.atk'), EnemyValueOrigin.same);
+      expect(level.talentOrigins, hasLength(level.talents.length));
+      expect(level.talentOrigins, everyElement(EnemyValueOrigin.same));
       expect(level.hasInherited, isTrue);
       expect(level.hasChanged, isTrue);
 
@@ -544,37 +577,96 @@ void main() {
             .text,
         '(2,6)',
       );
-      expect(
-        reinforced.talentOrigin('Reborn.location'),
+      final origins = {
+        for (final (index, value) in reinforced.talents.indexed)
+          value.key: reinforced.talentOrigins[index],
+      };
+      expect(origins['Reborn.location'], EnemyValueOrigin.changed);
+      expect(origins['Reborn.duration'], EnemyValueOrigin.inherited);
+      final whirlwind =
+          reinforced.skills.indexWhere((skill) => skill.key == 'Whirlwind');
+      expect(reinforced.skillOrigins[whirlwind], EnemyValueOrigin.same);
+    });
+
+    EnemyStats stats(List<EnemySkill> skills, List<EnemyValue> talents) =>
+        EnemyStats(
+          maxHp: 1,
+          atk: 1,
+          def: 0,
+          magicResistance: 0,
+          moveSpeed: 1,
+          attackSpeed: 100,
+          baseAttackTime: 1,
+          blockCnt: 1,
+          massLevel: 0,
+          rangeRadius: 0,
+          lifePointReduce: 1,
+          hpRecoveryPerSec: 0,
+          applyWay: 'MELEE',
+          motion: 'WALK',
+          skills: skills,
+          talents: talents,
+        );
+
+    test('a key the row repeats is paired by its place among the repeats', () {
+      // KR enemy_1568_dirctr: the reinforced row lists the aura twice.
+      final director = EnemyLevelParameters.of(
+        stats(const [], const [
+          EnemyValue(key: 'aura3.mult', value: 0.5),
+          EnemyValue(key: 'aura3.mult', value: 0.2),
+        ]),
+        stats(const [], const [EnemyValue(key: 'aura3.mult', value: 0.2)]),
+      );
+      expect([for (final value in director.talents) value.value], [0.5, 0.2]);
+      expect(director.talentOrigins, [
         EnemyValueOrigin.changed,
+        EnemyValueOrigin.changed,
+      ]);
+
+      // KR enemy_1550_dhnzzh: the base row lists the mark twice, the
+      // reinforced one once.
+      const mark = 'PassiveM2.dhnzzh_passive_mark[host].value';
+      final base = stats(const [], const [
+        EnemyValue(key: mark, value: 40),
+        EnemyValue(key: mark, value: 50),
+      ]);
+      final sui = EnemyLevelParameters.of(
+        stats(const [], const [EnemyValue(key: mark, value: 40)]),
+        base,
       );
-      expect(
-        reinforced.talentOrigin('Reborn.duration'),
+      expect([for (final value in sui.talents) value.value], [40, 50]);
+      expect(sui.talentOrigins, [
+        EnemyValueOrigin.same,
         EnemyValueOrigin.inherited,
+      ]);
+      // The grouped values still find their origins by position.
+      expect(groupEnemyValues(sui.talents).single.indexes, [0, 1]);
+
+      // Skills repeat too (KR enemy_1574_xdagt).
+      final skills = EnemyLevelParameters.of(
+        stats(
+          const [
+            EnemySkill(key: 'triggerAoe', cooldown: 5, initCooldown: 0),
+            EnemySkill(key: 'triggerAoe', cooldown: 9, initCooldown: 0),
+          ],
+          const [],
+        ),
+        stats(
+          const [
+            EnemySkill(key: 'triggerAoe', cooldown: 5, initCooldown: 0),
+            EnemySkill(key: 'triggerAoe', cooldown: 7, initCooldown: 0),
+          ],
+          const [],
+        ),
       );
-      expect(reinforced.skillOrigin('Whirlwind'), EnemyValueOrigin.same);
+      expect([for (final skill in skills.skills) skill.cooldown], [5, 9]);
+      expect(skills.skillOrigins, [
+        EnemyValueOrigin.same,
+        EnemyValueOrigin.changed,
+      ]);
     });
 
     test('a level adds what the base level lacks and marks new timings', () {
-      EnemyStats stats(List<EnemySkill> skills, List<EnemyValue> talents) =>
-          EnemyStats(
-            maxHp: 1,
-            atk: 1,
-            def: 0,
-            magicResistance: 0,
-            moveSpeed: 1,
-            attackSpeed: 100,
-            baseAttackTime: 1,
-            blockCnt: 1,
-            massLevel: 0,
-            rangeRadius: 0,
-            lifePointReduce: 1,
-            hpRecoveryPerSec: 0,
-            applyWay: 'MELEE',
-            motion: 'WALK',
-            skills: skills,
-            talents: talents,
-          );
       final base = stats(
         const [EnemySkill(key: 'dash', cooldown: 10, initCooldown: 5)],
         const [EnemyValue(key: 'a', value: 1)],
@@ -594,17 +686,22 @@ void main() {
       );
       expect([for (final skill in level.skills) skill.key], ['dash', 'slam']);
       expect(level.skills.first.cooldown, 6);
-      expect(level.skillOrigin('dash'), EnemyValueOrigin.changed);
-      expect(level.skillOrigin('slam'), EnemyValueOrigin.changed);
+      expect(level.skillOrigins, [
+        EnemyValueOrigin.changed,
+        EnemyValueOrigin.changed,
+      ]);
       expect([for (final value in level.talents) value.key], ['a', 'b']);
-      expect(level.talentOrigin('a'), EnemyValueOrigin.same);
-      expect(level.talentOrigin('b'), EnemyValueOrigin.changed);
+      expect(level.talentOrigins, [
+        EnemyValueOrigin.same,
+        EnemyValueOrigin.changed,
+      ]);
       expect(level.hasInherited, isFalse);
 
       // The base level itself, or a stage's enemy: nothing to compare.
       final alone = EnemyLevelParameters.of(base);
       expect(alone.skills, same(base.skills));
-      expect(alone.talentOrigin('a'), EnemyValueOrigin.same);
+      expect(alone.talentOrigins, [EnemyValueOrigin.same]);
+      expect(alone.skillOrigins, [EnemyValueOrigin.same]);
       expect(alone.hasChanged, isFalse);
       expect(alone.hasInherited, isFalse);
     });

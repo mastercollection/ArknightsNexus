@@ -7,6 +7,7 @@ import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/enemy_service.dart';
 import '../../services/operator_service.dart';
+import '../shared/app_prefs.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'enemy_immunity.dart';
 
@@ -27,11 +28,14 @@ final enemyTermsProvider = FutureProvider<Map<String, String>>((ref) async {
 });
 
 /// The game's names of the statuses and the operators that apply each.
-/// Without the operator list the names alone.
+/// Without the operator list the names alone. Operators the region has not
+/// released are listed only while the "include unreleased" preference is
+/// on; the panel marks them with the unreleased badge.
 final enemyImmunityInfoProvider =
     FutureProvider<StageImmunityInfo>((ref) async {
   final region = ref.watch(regionProvider);
   final operatorService = ref.watch(operatorServiceProvider);
+  final includeUnreleased = ref.watch(includeUnreleasedProvider);
   final snapshot = await ref.watch(regionSnapshotProvider.future);
   if (snapshot == null) {
     return const StageImmunityInfo();
@@ -45,7 +49,10 @@ final enemyImmunityInfoProvider =
         .read(appLoggerProvider)
         .warning('enemy codex: operator list failed', error, stackTrace);
   }
-  return StageImmunityInfo.build(snapshot.termNames, operators);
+  return StageImmunityInfo.build(snapshot.termNames, [
+    for (final operator in operators)
+      if (includeUnreleased || !operator.isUnreleased) operator,
+  ]);
 });
 
 /// What the enemy list shows: the search text, the facets, the order and

@@ -5,9 +5,12 @@ import 'package:arknight_nexus/features/enemies/enemy_section_widgets.dart';
 import 'package:arknight_nexus/features/enemies/enemy_stat_widgets.dart';
 import 'package:arknight_nexus/features/enemies/enemy_widgets.dart';
 import 'package:arknight_nexus/features/enemies/sections/enemy_sections.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/enemy_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/tool_test_support.dart';
@@ -19,6 +22,7 @@ void main() {
     applyingOperator('char_stun', '기절 담당', ['ba.stun']),
     applyingOperator('char_both', '둘 다', ['ba.stun', 'ba.sleep']),
     applyingOperator('char_none', '아무것도', ['ba.sluggish']),
+    applyingOperator('char_cn', '冻河', ['ba.stun'], unreleasedSource: 'cn'),
   ];
 
   Finder section(String id) => find.byKey(Key('enemy-section-$id'));
@@ -28,14 +32,18 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     String enemyId,
-    Size size,
-  ) async {
+    Size size, {
+    List<Override> overrides = const [],
+  }) async {
     await pumpTool(
       tester,
       tool: enemiesTool,
       size: size,
       location: enemyPath(enemyId),
-      overrides: enemyOverrides(fixture, operators: operators),
+      overrides: [
+        ...enemyOverrides(fixture, operators: operators),
+        ...overrides,
+      ],
     );
   }
 
@@ -238,6 +246,29 @@ void main() {
         );
       });
 
+      testWidgets('a raw value longer than its block wraps inside it',
+          (tester) async {
+        await open(tester, 'enemy_1587_ubbplwq', size);
+
+        await show(tester, section('parameters'));
+        final block = find.byKey(const Key('enemy-skill-Skill_Speech'));
+        await show(tester, block);
+        final list = find.descendant(
+          of: block,
+          matching: find.textContaining('enemy_10194_ubdg'),
+        );
+        final value = tester.getRect(list);
+        final inside = tester.getRect(block);
+        expect(value.left, greaterThanOrEqualTo(inside.left));
+        expect(value.right, lessThanOrEqualTo(inside.right));
+        // It has the lines under its key.
+        final key = tester.getRect(
+          find.descendant(of: block, matching: find.text('enemy_key_list_2')),
+        );
+        expect(key.bottom, lessThanOrEqualTo(value.top));
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets(
           'draws the range of a ranged enemy and says what is estimated',
           (tester) async {
@@ -301,6 +332,17 @@ void main() {
         expect(inSection('status', find.text('기절 담당')), findsOneWidget);
         expect(inSection('status', find.text('둘 다')), findsOneWidget);
         expect(inSection('status', find.text('아무것도')), findsNothing);
+        // One the region has not released has its source's name and the
+        // badge; the others have none.
+        expect(inSection('status', find.text('冻河')), findsOneWidget);
+        expect(
+          inSection('status', find.byType(UnreleasedBadge)),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('enemy-status-unreleased-char_cn')),
+          findsOneWidget,
+        );
         // This enemy is immune to it.
         expect(
           inSection('status', find.textContaining('통하지 않습니다')),
@@ -382,6 +424,21 @@ void main() {
       });
     });
   }
+
+  testWidgets('without unreleased content the operators of it are left out',
+      (tester) async {
+    await open(
+      tester,
+      'enemy_1351_yhhshp',
+      const Size(390, 844),
+      overrides: [includeUnreleasedProvider.overrideWithValue(false)],
+    );
+    await show(tester, section('status'));
+    await tester.tap(inSection('status', find.text('기절')));
+    await tester.pumpAndSettle();
+    expect(inSection('status', find.text('기절 담당')), findsOneWidget);
+    expect(inSection('status', find.text('冻河')), findsNothing);
+  });
 
   testWidgets('the status block is the one the page and the stage share',
       (tester) async {

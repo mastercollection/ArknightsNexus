@@ -79,8 +79,12 @@ void main() {
         );
 
         await search(tester, '침식 손상');
-        expect(countText(tester), '$total종 중 2종');
-        expect(cards(tester), ['enemy_1164_bmbmot_3', 'enemy_1522_captan']);
+        expect(countText(tester), '$total종 중 3종');
+        expect(cards(tester), [
+          'enemy_1164_bmbmot_3',
+          'enemy_1522_captan',
+          'enemy_9018_actrpa',
+        ]);
         expect(
           Uri.parse(toolLocation(tester)).queryParameters['q'],
           '침식 손상',
@@ -200,7 +204,7 @@ void main() {
             descending: true,
           ),
         );
-        expect(byHp.first, 'enemy_1276_telex');
+        expect(byHp.first, 'enemy_9018_actrpa');
         var shown = cards(tester);
         expect(shown, byHp.take(shown.length));
 

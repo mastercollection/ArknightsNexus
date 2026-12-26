@@ -7,6 +7,8 @@ import '../../services/enemy_service.dart';
 import '../../services/rich_description.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operator_detail_screen.dart' show showOperatorTermSheet;
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import 'enemy_format.dart';
 import 'enemy_immunity.dart';
 import 'enemy_widgets.dart';
@@ -282,6 +284,17 @@ class _EnemyStatusPanelState extends State<EnemyStatusPanel> {
                               ),
                             ),
                           ),
+                          // Not in this region yet: the name is the
+                          // source region's.
+                          if (operator.unreleasedSource case final source?) ...[
+                            const SizedBox(width: 6),
+                            UnreleasedBadge(
+                              key: Key(
+                                'enemy-status-unreleased-${operator.id}',
+                              ),
+                              label: unreleasedLabel(i18n, source),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -517,15 +530,14 @@ class EnemyParameterTable extends StatelessWidget {
             minTileWidth: 250,
             gap: 8,
             children: [
-              for (final skill in parameters.skills)
+              for (final (index, skill) in parameters.skills.indexed)
                 _ValueBlock(
-                  key: Key('enemy-skill-${skill.key}'),
+                  key: Key(_skillBlockKey(parameters.skills, index)),
                   title: skill.key,
                   subtitle: _timing(skill),
-                  origin: parameters.skillOrigin(skill.key),
+                  origin: parameters.skillOrigins[index],
                   values: skill.values,
-                  originOf: (key) =>
-                      parameters.skillValueOrigin(skill.key, key),
+                  origins: parameters.skillValueOrigins[index],
                 ),
             ],
           ),
@@ -544,9 +556,10 @@ class EnemyParameterTable extends StatelessWidget {
                       ? i18n.t('enemies.raw.other')
                       : group.name,
                   values: group.values,
-                  originOf: (key) => parameters.talentOrigin(
-                    group.name.isEmpty ? key : '${group.name}.$key',
-                  ),
+                  origins: [
+                    for (final index in group.indexes)
+                      parameters.talentOrigins[index],
+                  ],
                 ),
             ],
           ),
@@ -590,7 +603,17 @@ class EnemyParameterTable extends StatelessWidget {
       ].join(' · ');
 }
 
-EnemyValueOrigin _same(String key) => EnemyValueOrigin.same;
+/// `enemy-skill-<name>` for the block of a skill; a row may name two
+/// skills alike, and the later ones add which they are (`#2`).
+String _skillBlockKey(List<EnemySkill> skills, int index) {
+  final key = skills[index].key;
+  final earlier = skills.take(index).where((skill) => skill.key == key).length;
+  return earlier == 0 ? 'enemy-skill-$key' : 'enemy-skill-$key#${earlier + 1}';
+}
+
+/// A raw value up to this many characters shares the line with its key; a
+/// longer one (a list of enemy ids, a route) gets the lines under it.
+const _inlineValueLength = 16;
 
 /// One skill or one group of talent values: its internal name over
 /// `key value` rows. A value a reinforced level changes is lit, one carried
@@ -599,9 +622,9 @@ class _ValueBlock extends StatelessWidget {
   const _ValueBlock({
     required this.title,
     required this.values,
+    required this.origins,
     this.subtitle,
     this.origin = EnemyValueOrigin.same,
-    this.originOf = _same,
     super.key,
   });
 
@@ -612,8 +635,8 @@ class _ValueBlock extends StatelessWidget {
   /// Of the block as a whole (a skill's timing).
   final EnemyValueOrigin origin;
 
-  /// Of each value, by its key in [values].
-  final EnemyValueOrigin Function(String key) originOf;
+  /// Of each of [values], in their order.
+  final List<EnemyValueOrigin> origins;
 
   @override
   Widget build(BuildContext context) {
@@ -645,33 +668,68 @@ class _ValueBlock extends StatelessWidget {
                   : RdText.small,
             ),
           ],
-          for (final value in values)
+          for (final (index, value) in values.indexed)
             Padding(
               padding: const EdgeInsets.only(top: 5),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      value.key,
-                      style: RdText.mono(fontSize: 12, color: RdColors.text3),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    formatEnemyValue(value),
-                    style: RdText.mono(
-                      fontSize: 12,
-                      color: switch (originOf(value.key)) {
-                        EnemyValueOrigin.same => RdColors.text,
-                        EnemyValueOrigin.changed => RdColors.warningText,
-                        EnemyValueOrigin.inherited => RdColors.text3,
-                      },
-                    ),
-                  ),
-                ],
+              child: _ValueRow(
+                name: value.key,
+                text: formatEnemyValue(value),
+                color: switch (origins[index]) {
+                  EnemyValueOrigin.same => RdColors.text,
+                  EnemyValueOrigin.changed => RdColors.warningText,
+                  EnemyValueOrigin.inherited => RdColors.text3,
+                },
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A key and its value: side by side, the value at the end of the line, or
+/// a long value on lines of its own under the key. Either way the value
+/// wraps inside the block.
+class _ValueRow extends StatelessWidget {
+  const _ValueRow({
+    required this.name,
+    required this.text,
+    required this.color,
+  });
+
+  final String name;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final key = Text(
+      name,
+      style: RdText.mono(fontSize: 12, color: RdColors.text3),
+    );
+    final style = RdText.mono(fontSize: 12, color: color);
+    if (text.length > _inlineValueLength) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          key,
+          const SizedBox(height: 2),
+          // A list (`enemy_a|enemy_b`) may break after each separator.
+          Text(text.replaceAll('|', '|\u200B'), style: style),
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: key),
+          const SizedBox(width: 10),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.6),
+            child: Text(text, textAlign: TextAlign.end, style: style),
+          ),
         ],
       ),
     );

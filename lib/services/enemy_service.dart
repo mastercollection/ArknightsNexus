@@ -335,7 +335,7 @@ class EnemyCodex {
       case EnemySort.code:
         return compareEnemyCodes(a.entry.enemyIndex, b.entry.enemyIndex);
       case EnemySort.name:
-        return a.entry.name.compareTo(b.entry.name);
+        return a.sortName.compareTo(b.sortName);
       case EnemySort.hp:
         return a.base.maxHp.compareTo(b.base.maxHp);
       case EnemySort.atk:
@@ -357,6 +357,7 @@ class _Row {
   _Row({
     required this.entry,
     required this.base,
+    required this.sortName,
     required this.text,
     required this.values,
   });
@@ -366,6 +367,7 @@ class _Row {
     return _Row(
       entry: entry,
       base: base,
+      sortName: enemySortName(entry.name),
       text: [
         entry.name,
         entry.enemyIndex ?? '',
@@ -384,6 +386,9 @@ class _Row {
 
   final EnemyEntry entry;
   final EnemyStats base;
+
+  /// What the name order compares.
+  final String sortName;
 
   /// Name, code and ability text, lower case.
   final String text;
@@ -447,6 +452,16 @@ double? enemyAttackInterval(EnemyStats stats) {
       : stats.baseAttackTime;
 }
 
+final _nameLead = RegExp('^[\\s\'"‘’“”「『《〈<\\[(（【]+');
+
+/// What the name order compares instead of [name]: the name without the
+/// spaces, quotes and brackets it starts with, in lower case. The tables
+/// quote about one name in seven (`'밍딩'`, `“明定”`, `「ミンディン」`) and
+/// start a few with a space; ordered as written, all of those would come
+/// before every other name.
+String enemySortName(String name) =>
+    name.trim().replaceFirst(_nameLead, '').toLowerCase();
+
 final _codeParts = RegExp(r'^(\D*)(\d*)(.*)$');
 
 /// Orders archive codes the way they read: `B2` before `B10`, a bare number
@@ -506,19 +521,27 @@ List<(int, int)> enemyRangeTiles(double radius) {
 /// Values that share the part of their key before the first dot
 /// (`shield.atk`, `shield.def`): one block of an enemy's talent values.
 class EnemyValueGroup {
-  const EnemyValueGroup({required this.name, required this.values});
+  const EnemyValueGroup({
+    required this.name,
+    required this.values,
+    this.indexes = const [],
+  });
 
   /// Empty for values whose key has no dot.
   final String name;
 
   /// The values with the group's name cut from their keys.
   final List<EnemyValue> values;
+
+  /// Where each of [values] stands in the list that was grouped.
+  final List<int> indexes;
 }
 
 /// [values] grouped by key prefix, groups and values in the data's order.
 List<EnemyValueGroup> groupEnemyValues(List<EnemyValue> values) {
   final groups = <String, List<EnemyValue>>{};
-  for (final value in values) {
+  final indexes = <String, List<int>>{};
+  for (final (index, value) in values.indexed) {
     final dot = value.key.indexOf('.');
     final name = dot <= 0 ? '' : value.key.substring(0, dot);
     (groups[name] ??= []).add(
@@ -530,10 +553,11 @@ List<EnemyValueGroup> groupEnemyValues(List<EnemyValue> values) {
               text: value.text,
             ),
     );
+    (indexes[name] ??= []).add(index);
   }
   return [
     for (final MapEntry(key: name, value: members) in groups.entries)
-      EnemyValueGroup(name: name, values: members),
+      EnemyValueGroup(name: name, values: members, indexes: indexes[name]!),
   ];
 }
 
@@ -557,16 +581,18 @@ enum EnemyValueOrigin {
 /// (Patriot's reinforced level names one of his three skills). The rest is
 /// taken from the base level here, on the assumption that the game keeps
 /// it: every entry says where it comes from, so a page can show which.
+///
+/// Rows repeat keys (a boss lists `aura3.mult` twice, another names two
+/// skills `triggerAoe`), so entries are paired by key and by which of its
+/// repeats they are, and the origins are kept by position, not by key.
 class EnemyLevelParameters {
   const EnemyLevelParameters._({
     required this.skills,
     required this.talents,
-    required Map<String, EnemyValueOrigin> skillOrigins,
-    required Map<String, Map<String, EnemyValueOrigin>> skillValueOrigins,
-    required Map<String, EnemyValueOrigin> talentOrigins,
-  })  : _skillOrigins = skillOrigins,
-        _skillValueOrigins = skillValueOrigins,
-        _talentOrigins = talentOrigins;
+    required this.skillOrigins,
+    required this.skillValueOrigins,
+    required this.talentOrigins,
+  });
 
   /// [level] against [base]. Without a base (the base level itself, or an
   /// enemy as a stage fields it) everything is [level]'s own.
@@ -575,50 +601,57 @@ class EnemyLevelParameters {
       return EnemyLevelParameters._(
         skills: level.skills,
         talents: level.talents,
-        skillOrigins: const {},
-        skillValueOrigins: const {},
-        talentOrigins: const {},
+        skillOrigins: _all(level.skills.length, EnemyValueOrigin.same),
+        skillValueOrigins: [
+          for (final skill in level.skills)
+            _all(skill.values.length, EnemyValueOrigin.same),
+        ],
+        talentOrigins: _all(level.talents.length, EnemyValueOrigin.same),
       );
     }
-    final talentOrigins = <String, EnemyValueOrigin>{};
+    final talentOrigins = <EnemyValueOrigin>[];
     final talents = _mergeValues(base.talents, level.talents, talentOrigins);
 
-    final skillOrigins = <String, EnemyValueOrigin>{};
-    final skillValueOrigins = <String, Map<String, EnemyValueOrigin>>{};
-    final own = {for (final skill in level.skills) skill.key: skill};
-    final known = {for (final skill in base.skills) skill.key};
     final skills = <EnemySkill>[];
-    for (final before in base.skills) {
-      final skill = own[before.key];
+    final skillOrigins = <EnemyValueOrigin>[];
+    final skillValueOrigins = <List<EnemyValueOrigin>>[];
+    _pair<EnemySkill>(base.skills, level.skills, (skill) => skill.key, (
+      before,
+      skill,
+    ) {
       if (skill == null) {
-        skills.add(before);
-        skillOrigins[before.key] = EnemyValueOrigin.inherited;
-        continue;
-      }
-      final origins = <String, EnemyValueOrigin>{};
-      final values = _mergeValues(before.values, skill.values, origins);
-      skills.add(
-        EnemySkill(
-          key: skill.key,
-          cooldown: skill.cooldown,
-          initCooldown: skill.initCooldown,
-          spCost: skill.spCost,
-          values: values,
-        ),
-      );
-      skillValueOrigins[skill.key] = origins;
-      skillOrigins[skill.key] = skill.cooldown != before.cooldown ||
-              skill.initCooldown != before.initCooldown ||
-              skill.spCost != before.spCost
-          ? EnemyValueOrigin.changed
-          : EnemyValueOrigin.same;
-    }
-    for (final skill in level.skills) {
-      if (!known.contains(skill.key)) {
+        skills.add(before!);
+        skillOrigins.add(EnemyValueOrigin.inherited);
+        skillValueOrigins.add(
+          _all(before.values.length, EnemyValueOrigin.inherited),
+        );
+      } else if (before == null) {
         skills.add(skill);
-        skillOrigins[skill.key] = EnemyValueOrigin.changed;
+        skillOrigins.add(EnemyValueOrigin.changed);
+        skillValueOrigins.add(
+          _all(skill.values.length, EnemyValueOrigin.changed),
+        );
+      } else {
+        final origins = <EnemyValueOrigin>[];
+        skills.add(
+          EnemySkill(
+            key: skill.key,
+            cooldown: skill.cooldown,
+            initCooldown: skill.initCooldown,
+            spCost: skill.spCost,
+            values: _mergeValues(before.values, skill.values, origins),
+          ),
+        );
+        skillOrigins.add(
+          skill.cooldown != before.cooldown ||
+                  skill.initCooldown != before.initCooldown ||
+                  skill.spCost != before.spCost
+              ? EnemyValueOrigin.changed
+              : EnemyValueOrigin.same,
+        );
+        skillValueOrigins.add(origins);
       }
-    }
+    });
     return EnemyLevelParameters._(
       skills: skills,
       talents: talents,
@@ -635,71 +668,96 @@ class EnemyLevelParameters {
   /// The same for the talent values.
   final List<EnemyValue> talents;
 
-  final Map<String, EnemyValueOrigin> _skillOrigins;
-  final Map<String, Map<String, EnemyValueOrigin>> _skillValueOrigins;
-  final Map<String, EnemyValueOrigin> _talentOrigins;
+  /// Of each of [skills] as a whole: [EnemyValueOrigin.changed] when its
+  /// timing or cost differs or the base level lacks it.
+  final List<EnemyValueOrigin> skillOrigins;
 
-  /// Of a skill as a whole: [EnemyValueOrigin.changed] when its timing or
-  /// cost differs or the base level lacks it.
-  EnemyValueOrigin skillOrigin(String skillKey) =>
-      _skillOrigins[skillKey] ?? EnemyValueOrigin.same;
+  /// Of the values of each of [skills], in their order; those of an
+  /// inherited skill are inherited, those of a skill only the level has
+  /// are changed.
+  final List<List<EnemyValueOrigin>> skillValueOrigins;
 
-  /// Of one value of a skill; those of an inherited skill are inherited.
-  EnemyValueOrigin skillValueOrigin(String skillKey, String valueKey) =>
-      _skillOrigins[skillKey] == EnemyValueOrigin.inherited
-          ? EnemyValueOrigin.inherited
-          : _skillValueOrigins[skillKey]?[valueKey] ?? EnemyValueOrigin.same;
-
-  /// Of a talent value, by its whole key (`shield.atk`).
-  EnemyValueOrigin talentOrigin(String key) =>
-      _talentOrigins[key] ?? EnemyValueOrigin.same;
+  /// Of each of [talents].
+  final List<EnemyValueOrigin> talentOrigins;
 
   /// Whether anything shown is the base level's and not the level's own.
-  bool get hasInherited =>
-      _skillOrigins.containsValue(EnemyValueOrigin.inherited) ||
-      _talentOrigins.containsValue(EnemyValueOrigin.inherited) ||
-      _skillValueOrigins.values.any(
-        (origins) => origins.containsValue(EnemyValueOrigin.inherited),
-      );
+  bool get hasInherited => _has(EnemyValueOrigin.inherited);
 
   /// Whether the level changes any skill or value.
-  bool get hasChanged =>
-      _skillOrigins.containsValue(EnemyValueOrigin.changed) ||
-      _talentOrigins.containsValue(EnemyValueOrigin.changed) ||
-      _skillValueOrigins.values.any(
-        (origins) => origins.containsValue(EnemyValueOrigin.changed),
-      );
+  bool get hasChanged => _has(EnemyValueOrigin.changed);
+
+  bool _has(EnemyValueOrigin origin) =>
+      skillOrigins.contains(origin) ||
+      talentOrigins.contains(origin) ||
+      skillValueOrigins.any((origins) => origins.contains(origin));
+}
+
+List<EnemyValueOrigin> _all(int length, EnemyValueOrigin origin) =>
+    List.filled(length, origin);
+
+/// Pairs the entries of a reinforced level's row with those of the base
+/// level by key; where a row repeats a key, its n-th entry stands for the
+/// base level's n-th. Calls [each] for the base entries in their order,
+/// with the level's entry or null, then for the entries only the level
+/// has, in its order and with a null base entry.
+void _pair<T>(
+  List<T> base,
+  List<T> level,
+  String Function(T entry) keyOf,
+  void Function(T? before, T? own) each,
+) {
+  final own = <String, List<T>>{};
+  for (final entry in level) {
+    (own[keyOf(entry)] ??= []).add(entry);
+  }
+  // How many of the level's entries of a key the base level has taken.
+  final paired = <String, int>{};
+  for (final before in base) {
+    final key = keyOf(before);
+    final index = paired[key] ?? 0;
+    final entries = own[key];
+    if (entries == null || index >= entries.length) {
+      each(before, null);
+    } else {
+      paired[key] = index + 1;
+      each(before, entries[index]);
+    }
+  }
+  final seen = <String, int>{};
+  for (final entry in level) {
+    final key = keyOf(entry);
+    final index = seen[key] ?? 0;
+    seen[key] = index + 1;
+    if (index >= (paired[key] ?? 0)) {
+      each(null, entry);
+    }
+  }
 }
 
 /// [base] in its order with the values [level] has for the same keys, then
-/// the values only [level] has; [origins] gets where each key comes from.
+/// the values only [level] has; [origins] gets where each of them comes
+/// from, in the same order.
 List<EnemyValue> _mergeValues(
   List<EnemyValue> base,
   List<EnemyValue> level,
-  Map<String, EnemyValueOrigin> origins,
+  List<EnemyValueOrigin> origins,
 ) {
-  final own = {for (final value in level) value.key: value};
-  final known = {for (final value in base) value.key};
   final merged = <EnemyValue>[];
-  for (final before in base) {
-    final value = own[before.key];
+  _pair<EnemyValue>(base, level, (value) => value.key, (before, value) {
     if (value == null) {
-      merged.add(before);
-      origins[before.key] = EnemyValueOrigin.inherited;
+      merged.add(before!);
+      origins.add(EnemyValueOrigin.inherited);
     } else {
       merged.add(value);
-      origins[before.key] =
-          value.value == before.value && value.text == before.text
-              ? EnemyValueOrigin.same
-              : EnemyValueOrigin.changed;
+      origins.add(
+        before != null &&
+                value.value == before.value &&
+                value.text == before.text
+            ? EnemyValueOrigin.same
+            : EnemyValueOrigin.changed,
+      );
     }
-  }
-  for (final value in level) {
-    if (!known.contains(value.key)) {
-      merged.add(value);
-      origins[value.key] = EnemyValueOrigin.changed;
-    }
-  }
+  });
   return merged;
 }
 
