@@ -615,8 +615,12 @@ final class _EventsNormalizer {
     );
   }
 
-  /// What each zone shows while it is locked, from whichever shape the
-  /// event's own data has it in.
+  /// A text has to be on this many zones, and on more than a quarter of
+  /// those with a text, to be taken for the stock label.
+  static const _stockLabelMin = 4;
+
+  /// The condition each zone shows while it is locked, from whichever shape
+  /// the event's own data has it in.
   Map<String, String> _unlockTexts() {
     final texts = <String, String>{};
     void read(String? zoneId, Object? entry) {
@@ -653,6 +657,18 @@ final class _EventsNormalizer {
             read(id is String ? id : null, entry);
           }
         }
+      }
+    }
+    // Zones with no condition carry the game's stock label ("Locked"): by
+    // far the most frequent text, and no information once the event opened.
+    final counts = <String, int>{};
+    for (final text in texts.values) {
+      counts.update(text, (count) => count + 1, ifAbsent: () => 1);
+    }
+    for (final MapEntry(key: text, value: count) in counts.entries) {
+      if (count >= _stockLabelMin && count * 4 > texts.length) {
+        texts.removeWhere((zone, value) => value == text);
+        break;
       }
     }
     return texts;

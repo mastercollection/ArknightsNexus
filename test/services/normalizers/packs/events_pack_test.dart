@@ -140,6 +140,8 @@ void main() {
       );
       expect(zones[1].name, '개혁의 길');
       expect(zones[1].unlockText, '[순례의 여정] 완료 후 개방');
+      // The first zone only says "Locked" (미개방), which is no condition.
+      expect(zones[0].unlockText, isNull);
       expect(zones[0].openAt, 1776132000);
       // The EX zone opens a week into the event.
       expect(zones[1].openAt, 1776754800);

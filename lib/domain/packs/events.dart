@@ -138,7 +138,8 @@ final class EventZone {
   final String zoneId;
   final String? name;
 
-  /// What the game shows on the zone while it is locked.
+  /// The condition the game shows on the zone while it is locked; null for
+  /// a zone that only says "Locked".
   final String? unlockText;
 
   /// Epoch seconds; null for a zone of a permanent record.
