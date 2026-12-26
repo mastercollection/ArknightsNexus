@@ -265,7 +265,7 @@ void main() {
           ' thanks',
           '\nthanks',
           '\n\nthanks\nBob',
-          '&b=2'
+          '&b=2',
         ]) {
           expect(
             find('https://example.org/#/plan?p=$text$after'),
