@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
@@ -989,5 +990,170 @@ void main() {
         ),
       );
     });
+
+    group('with a store, offline after a restart', () {
+      late FakePackSite site;
+      late MemoryBlobStore store;
+
+      LevelIndexService open({bool remembering = true}) => LevelIndexService(
+            CachedPackService(
+              httpClient: site.client,
+              manifest: PublishedManifestSource(
+                httpClient: site.client,
+                baseUri: site.base,
+              ),
+              store: store,
+              logger: NoopAppLogger(),
+            ),
+            store: remembering ? store : null,
+            logger: NoopAppLogger(),
+          );
+
+      Matcher unavailable(PackUnavailableReason reason) => throwsA(
+            isA<PackUnavailableFailure>()
+                .having((e) => e.reason, 'reason', reason)
+                .having((e) => e.packId, 'packId', 'level_index'),
+          );
+
+      setUp(() {
+        site = FakePackSite();
+        site.publish(
+          _kr,
+          levelIndexPack,
+          _normalize(),
+          versionControl: '53.2.0',
+        );
+        store = MemoryBlobStore();
+      });
+
+      test('puts the whole index together from the stored shards', () async {
+        final online = await open().index(_kr);
+        site.client.offline = true;
+
+        final index = await open().index(_kr);
+
+        expect(index.levels.keys, online.levels.keys);
+        expect(index.level(_main1716)!.spawnsOn('NORMAL'), 62);
+        expect(index.appearancesOf('enemy_7064_xbostrch'), hasLength(2));
+      });
+
+      test('fails while a shard the site listed is not stored', () async {
+        // One level looked up: its shard is stored, the three others are
+        // not, and the manifest said there are four.
+        expect((await open().level(_kr, _main0301))!.fixedSpawns, 83);
+        site.client.offline = true;
+
+        final restarted = open();
+        expect((await restarted.level(_kr, _main0301))!.fixedSpawns, 83);
+        await expectLater(
+          restarted.index(_kr),
+          unavailable(PackUnavailableReason.network),
+        );
+      });
+
+      test('fails where the index was never loaded', () async {
+        site.client.offline = true;
+
+        await expectLater(
+          open().index(_kr),
+          unavailable(PackUnavailableReason.network),
+        );
+      });
+
+      test('follows the shards the site lists now', () async {
+        await open().index(_kr);
+        final shards = _normalize();
+        site.publish(
+          _kr,
+          levelIndexPack,
+          {
+            for (final name in ['obt_main', 'obt_roguelike'])
+              name: shards[name]!,
+          },
+          versionControl: '53.3.0',
+        );
+        expect((await open().index(_kr)).levels, hasLength(4));
+        site.client.offline = true;
+
+        // Not the four of the first session, two of which are still stored.
+        expect((await open().index(_kr)).levels, hasLength(4));
+      });
+
+      test('ignores a list that is not one of shard names', () async {
+        await open().index(_kr);
+        site.client.offline = true;
+        const key = 'level_index/kr/shards.json';
+        expect(
+          jsonDecode(utf8.decode((await store.read(key))!)),
+          {
+            'formatVersion': 1,
+            'shards': [
+              'activities',
+              'obt_main',
+              'obt_roguelike',
+              'obt_sandbox',
+            ],
+          },
+        );
+
+        for (final text in [
+          'not json',
+          '[]',
+          '{"formatVersion":1,"shards":["obt_main","../x"]}',
+          '{"formatVersion":1,"shards":["obt_main",""]}',
+          '{"formatVersion":1,"shards":["obt_main",3]}',
+          '{"formatVersion":2,"shards":["obt_main"]}',
+          '{"formatVersion":1,"shards":[]}',
+        ]) {
+          await store.write(key, utf8.encode(text));
+          await expectLater(
+            open().index(_kr),
+            unavailable(PackUnavailableReason.network),
+            reason: text,
+          );
+        }
+      });
+
+      test('needs the manifest without a store for the names', () async {
+        await open(remembering: false).index(_kr);
+        site.client.offline = true;
+
+        await expectLater(
+          open(remembering: false).index(_kr),
+          unavailable(PackUnavailableReason.network),
+        );
+        expect(await store.read('level_index/kr/shards.json'), isNull);
+      });
+
+      test('says not published where the site has no index', () async {
+        await open().index(_kr);
+
+        await expectLater(
+          open().index(RegionCode.en),
+          unavailable(PackUnavailableReason.notPublished),
+        );
+        expect(await store.read('level_index/en/shards.json'), isNull);
+      });
+    });
+
+    test('goes on when the shard names cannot be stored', () async {
+      final service = LevelIndexService(packs, store: _BrokenBlobStore());
+
+      expect((await service.index(_kr)).levels, hasLength(9));
+      expect((await service.level(_kr, _main0301))!.fixedSpawns, 83);
+    });
   });
+}
+
+/// A store that holds nothing and cannot write.
+class _BrokenBlobStore implements BlobStore {
+  @override
+  Future<Uint8List?> read(String key) async => throw StateError('no disk');
+
+  @override
+  Future<void> write(String key, List<int> bytes) async =>
+      throw StateError('no disk');
+
+  @override
+  Future<void> delete(String key) async {}
 }
