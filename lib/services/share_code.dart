@@ -113,15 +113,51 @@ ShareCode decodeShareCode(
 
 /// The code in what a user pasted: the code itself, or a link that has it
 /// as query parameter [parameter] (also after `#`). Null when there is none.
+///
+/// Both may be broken over several lines, as mail and chat programs do.
 String? findShareCode(String input, {required String parameter}) {
+  final name = parameter.split('').map(RegExp.escape).join(_mayBreak);
   final link = RegExp(
-    '[?&]${RegExp.escape(parameter)}=($_codeSource)',
+    '[?&]$_mayBreak$name$_mayBreak=$_mayBreak($_codeSource)',
   ).firstMatch(input);
   if (link != null) {
-    return link[1];
+    return _joinLines(input, link);
   }
   final code = input.replaceAll(_whitespace, '');
   return _codePattern.hasMatch(code) ? code : null;
+}
+
+/// The code of [link], which ends where [input] has the first character no
+/// code has. If that is a line break and the code is not whole, the lines
+/// after it are added until it is. A code that never gets whole stays as it
+/// was found: what follows may be another sentence.
+String _joinLines(String input, Match link) {
+  final found = link[1]!.replaceAll(_whitespace, '');
+  var code = found;
+  var end = link.end;
+  for (var line = 0;
+      line < _maxCodeLines && code.length <= maxShareCodeLength;
+      line++) {
+    if (_isWhole(code)) {
+      return code;
+    }
+    final next = _nextLine.matchAsPrefix(input, end);
+    if (next == null) {
+      break;
+    }
+    code += next[1]!;
+    end = next.end;
+  }
+  return found;
+}
+
+bool _isWhole(String code) {
+  try {
+    _inflate(code.substring(code.indexOf('.') + 1));
+    return true;
+  } on ShareCodeException {
+    return false;
+  }
 }
 
 /// `<site>/#<route>?<parameter>=<code>`: the page [route] (`/plan`) of the
@@ -134,10 +170,20 @@ Uri shareCodeLink(String route, String parameter, String code) {
 }
 
 const _maxVersion = 999999999;
-const _codeSource = r'[a-z][1-9][0-9]{0,8}\.[A-Za-z0-9_-]+';
+
+/// A line break, with the white space around it, or nothing.
+const _mayBreak = r'(?:[ \t]*[\r\n]\s*)?';
+
+/// A code up to the end of its first line of payload.
+const _codeSource = '[a-z]$_mayBreak[1-9](?:$_mayBreak[0-9]){0,8}'
+    '$_mayBreak\\.$_mayBreak[A-Za-z0-9_-]+';
+
+/// The longest code in lines of 40 characters, and the line the link is on.
+const _maxCodeLines = maxShareCodeLength ~/ 40 + 2;
 
 final _kindPattern = RegExp(r'^[a-z]$');
 final _whitespace = RegExp(r'\s+');
+final _nextLine = RegExp(r'[ \t]*[\r\n]\s*([A-Za-z0-9_-]+)');
 final _codePattern = RegExp(r'^([a-z])([1-9][0-9]{0,8})\.([A-Za-z0-9_-]+)$');
 
 Uint8List _inflate(String text) {
@@ -153,6 +199,13 @@ Uint8List _inflate(String text) {
     // It reports neither a cut-off nor a damaged stream. A whole one ends
     // with its last byte.
     if (input.offset != deflated.length) {
+      throw const ShareCodeException(ShareCodeError.malformed);
+    }
+    // Nor does it report a stored block that ends behind its length: one
+    // type byte, the length, and the length's complement.
+    if (output.length == 0 &&
+        deflated.length == 5 &&
+        (deflated[1] != 0 || deflated[2] != 0)) {
       throw const ShareCodeException(ShareCodeError.malformed);
     }
     return Uint8List.fromList(output.getBytes());

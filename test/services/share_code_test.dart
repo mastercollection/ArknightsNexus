@@ -73,6 +73,9 @@ void main() {
   test('codes that must decode for ever', () {
     expect(utf8.decode(_decode(_planCode).payload), _planPayload);
     expect(utf8.decode(_decode(_storedCode).payload), _planPayload);
+    // Nothing, as a fixed and as a stored block.
+    expect(_decode('p1.AwA').payload, isEmpty);
+    expect(_decode('p1.AQAA__8').payload, isEmpty);
   });
 
   test('white space from a broken line is ignored', () {
@@ -100,6 +103,8 @@ void main() {
         '계획 코드',
         // One character of base64 is no byte.
         'p1.A',
+        // A stored block of 206 bytes, cut off right behind its length.
+        'p1.Ac4AMf8',
         '\u0000\ud800',
       ]) {
         expect(
@@ -111,13 +116,20 @@ void main() {
     });
 
     test('a code that was cut off', () {
-      final code = encodeOf(utf8.encode(_planPayload * 3));
-      for (var length = 3; length < code.length - 1; length++) {
-        expect(
-          () => _decode(code.substring(0, length)),
-          _fails(ShareCodeError.malformed),
-          reason: '$length of ${code.length}',
-        );
+      final random = Random(17);
+      for (final code in [
+        encodeOf(utf8.encode(_planPayload * 3)),
+        // Bytes that do not compress are stored as they are.
+        encodeOf([for (var i = 0; i < 200; i++) random.nextInt(256)]),
+        _storedCode,
+      ]) {
+        for (var length = 3; length < code.length - 1; length++) {
+          expect(
+            () => _decode(code.substring(0, length)),
+            _fails(ShareCodeError.malformed),
+            reason: '$length of ${code.length}',
+          );
+        }
       }
     });
 
@@ -220,6 +232,61 @@ void main() {
       }
     });
 
+    test('puts a link together that was broken over lines', () {
+      final random = Random(13);
+      final code = encodeOf([
+        for (var i = 0; i < 400; i++) 97 + random.nextInt(16),
+      ]);
+      final link = '${shareCodeLink('/plan', 'p', code)}';
+      expect(link.length, greaterThan(200));
+      // Wherever the first line ends, also before the code begins, and
+      // whatever stands on the line after the code.
+      for (var width = 40; width < link.length; width++) {
+        final lines = [
+          for (var at = 0; at < link.length; at += width)
+            link.substring(at, min(at + width, link.length)),
+        ];
+        for (final lineBreak in ['\n', '\r\n', ' \r\n  ']) {
+          expect(
+            find('My plan: ${lines.join(lineBreak)}${lineBreak}thanks'),
+            code,
+            reason: '$width',
+          );
+        }
+      }
+    });
+
+    test('leaves out what follows the link', () {
+      final code = encodeOf(utf8.encode(_planPayload * 3));
+      final cut = code.length ~/ 2;
+      final broken = '${code.substring(0, cut)}\n${code.substring(cut)}';
+      for (final text in [code, broken]) {
+        for (final after in [
+          ' thanks',
+          '\nthanks',
+          '\n\nthanks\nBob',
+          '&b=2'
+        ]) {
+          expect(
+            find('https://example.org/#/plan?p=$text$after'),
+            code,
+            reason: '$text$after',
+          );
+        }
+      }
+    });
+
+    test('gives back a link that was cut off as it is', () {
+      final cut = _planCode.substring(0, 30);
+      final link = 'https://example.org/#/plan?p=$cut';
+      expect(find(link), cut);
+      expect(find('$link\nthanks'), cut);
+      expect(find('$link${'\na' * 20000}'), cut);
+      expect(find('$link${' ' * 1000000}'), cut);
+      // A newer version may pack its payload in another way.
+      expect(find('https://example.org/#/plan?p=p3.zzzz\nthanks'), 'p3.zzzz');
+    });
+
     test('finds nothing in anything else', () {
       for (final input in [
         '',
@@ -228,6 +295,7 @@ void main() {
         'https://example.org/#/plan?q=$_planCode',
         'https://example.org/#/plan?p=',
         'https://example.org/#/plan?p=hello',
+        'https://example.org/#/plan?p=\nhello',
         'https://example.org/#/plan?up=$_planCode',
       ]) {
         expect(find(input), isNull, reason: input);
