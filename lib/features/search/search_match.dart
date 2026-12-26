@@ -89,6 +89,7 @@ const _foldedLetters = {
   'я': 'ya',
 };
 
+final _joiners = RegExp('[\'"-]');
 final _whitespace = RegExp(r'[\s\u00a0\u3000]+');
 final _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
 final _allDigits = RegExp(r'^\d+$');
@@ -113,6 +114,15 @@ String searchFold(String text) {
     }
   }
   return out.toString();
+}
+
+/// The ways a [searchFold]ed text is typed: as it is, and without its
+/// apostrophes, quotation marks and hyphens (`Ch'en` as `chen`, `THRM-EX` as
+/// `thrmex`).
+List<String> searchSpellings(String folded) {
+  final plain =
+      folded.replaceAll(_joiners, '').replaceAll(_whitespace, ' ').trim();
+  return [folded, if (plain.isNotEmpty && plain != folded) plain];
 }
 
 /// How [needle] matches [text], both folded; null when it is not in it.
@@ -142,21 +152,25 @@ class SearchEntry<T> {
     this.value, {
     required this.id,
     required Iterable<String> names,
+    Iterable<String> codes = const [],
     Iterable<String> details = const [],
     Iterable<String> keywords = const [],
   })  : _id = searchFold(id),
         _names = [
           for (final name in names)
-            if (name.trim().isNotEmpty) searchFold(name),
+            if (name.trim().isNotEmpty) ...searchSpellings(searchFold(name)),
+          for (final code in codes)
+            if (code.trim().isNotEmpty) searchFold(code),
         ],
         details = [
           for (final detail in details)
             if (detail.trim().isNotEmpty) detail,
         ] {
     _details = [
-      for (final detail in this.details) searchFold(detail),
+      for (final detail in this.details)
+        for (final text in searchSpellings(searchFold(detail))) (text, detail),
       for (final keyword in keywords)
-        if (keyword.trim().isNotEmpty) searchFold(keyword),
+        if (keyword.trim().isNotEmpty) (searchFold(keyword), null),
     ];
   }
 
@@ -167,11 +181,15 @@ class SearchEntry<T> {
   final List<String> details;
 
   final String _id;
+
+  /// Every spelling of the names, and the codes as they are: `17` is not the
+  /// stage `1-7`.
   final List<String> _names;
 
-  /// [details], then the keywords: words that find the entry like a detail
-  /// but say nothing on its row (the English class name).
-  late final List<String> _details;
+  /// Every spelling of [details], each with the detail it spells, then the
+  /// keywords: words that find the entry like a detail but say nothing on its
+  /// row (the English class name).
+  late final List<(String, String?)> _details;
 
   /// How one word (or the whole needle) matches.
   SearchMatch? _match(String needle) {
@@ -189,11 +207,11 @@ class SearchEntry<T> {
       return SearchMatch(best);
     }
     String? detail;
-    for (final (index, text) in _details.indexed) {
+    for (final (text, shown) in _details) {
       final rank = searchRankOf(text, needle)?.inDetail;
       if (rank != null && (best == null || rank.index < best.index)) {
         best = rank;
-        detail = index < details.length ? details[index] : null;
+        detail = shown;
       }
     }
     if (best != null) {

@@ -19,6 +19,21 @@ void main() {
     });
   });
 
+  test('searchSpellings adds the text without its marks', () {
+    expect(searchSpellings("kal'tsit"), ["kal'tsit", 'kaltsit']);
+    expect(searchSpellings('thrm-ex'), ['thrm-ex', 'thrmex']);
+    expect(searchSpellings('"justice knight"'), [
+      '"justice knight"',
+      'justice knight',
+    ]);
+    expect(searchSpellings('operator - caster'), [
+      'operator - caster',
+      'operator caster',
+    ]);
+    expect(searchSpellings('texas'), ['texas']);
+    expect(searchSpellings('-'), ['-']);
+  });
+
   group('searchRankOf', () {
     test('a whole text, its start, a word start, anywhere', () {
       expect(searchRankOf('texas', 'texas'), SearchRank.exact);
@@ -41,6 +56,7 @@ void main() {
     SearchEntry<String> entry(
       String id,
       List<String> names, {
+      List<String> codes = const [],
       List<String> details = const [],
       List<String> keywords = const [],
     }) =>
@@ -48,6 +64,7 @@ void main() {
           id,
           id: id,
           names: names,
+          codes: codes,
           details: details,
           keywords: keywords,
         );
@@ -81,6 +98,34 @@ void main() {
       expect(list.search('taunt').single.$2.detail, 'Taunt');
       expect(list.search('tank').single.$2.detail, isNull);
       expect(list.search('shu').single.$2.detail, isNull);
+    });
+
+    test('finds a name typed without its apostrophe or hyphen', () {
+      final list = index([
+        entry('alter', ["Ch'en the Holungday"]),
+        entry('chen', ["Ch'en"]),
+        entry('thrmex', ['THRM-EX']),
+        entry('skill', ['Shu'], details: ["Dragon's Roar"]),
+      ]);
+      expect(ids(list, 'chen'), ['chen', 'alter']);
+      expect(ids(list, "ch'en"), ['chen', 'alter']);
+      expect(ids(list, 'Ch’en'), ['chen', 'alter']);
+      expect(ids(list, 'ch'), containsAll(['alter', 'chen']));
+      expect(list.search('chen').first.$2.rank, SearchRank.exact);
+      expect(ids(list, 'thrmex'), ['thrmex']);
+      expect(ids(list, 'thrm-ex'), ['thrmex']);
+      // The detail is named as the data spells it.
+      expect(list.search('dragons').single.$2.detail, "Dragon's Roar");
+    });
+
+    test('a code is matched as it is written', () {
+      final list = index([
+        entry('a', ['x'], codes: ['1-7']),
+        entry('b', ['y'], codes: ['1-17']),
+      ]);
+      expect(ids(list, '1-7'), ['a']);
+      expect(list.search('1-7').single.$2.rank, SearchRank.exact);
+      expect(ids(list, '17'), ['b']);
     });
 
     test('needs every word and rates by the weakest', () {

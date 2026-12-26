@@ -94,7 +94,8 @@ SearchIndex<SearchHit> enemiesSearchIndex(
       SearchEntry(
         hits[index],
         id: enemy.enemyId,
-        names: [enemy.name, enemy.enemyIndex ?? ''],
+        names: [enemy.name],
+        codes: [enemy.enemyIndex ?? ''],
         details: [
           rank(enemy),
           for (final race in enemy.levels[0]?.enemyTags ?? const <String>[])
