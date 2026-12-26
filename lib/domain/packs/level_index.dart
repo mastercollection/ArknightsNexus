@@ -186,13 +186,19 @@ final class LevelIndexEnemy {
 
   /// Which reinforcement level of the enemy the level uses (the `level` of
   /// its `enemy_database` entries); 0 is the plain enemy.
+  ///
+  /// A level may name an enemy a second time under an alias
+  /// (`enemy_1056_ganwar#1`), with other changes. The two are one enemy
+  /// here; this is the level of the first.
   final int level;
 
-  /// Whether the level changes the enemy itself (stats, name, skills, ...).
+  /// Whether the level changes the enemy itself (stats, name, skills, ...),
+  /// under any of the names it gives it.
   final bool overridden;
 
   /// Whether the level defines the enemy whole instead of reading the
-  /// enemy table; its id may then be missing there.
+  /// enemy table, under every name it gives it; its id may then be missing
+  /// there.
   final bool ownData;
 
   /// How many the waves spawn in every run, on any difficulty.

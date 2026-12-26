@@ -84,10 +84,11 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
       tallies[id] = _Tally(ref);
     } else {
       // `enemy_1056_ganwar#1` beside `enemy_1056_ganwar`: the same enemy
-      // a second time, with other changes.
+      // a second time, with other changes. The id is missing from the
+      // enemy table only when none of its refs reads the table.
       tally
         ..overridden |= ref.overridden
-        ..ownData |= !ref.useDb;
+        ..ownData &= !ref.useDb;
     }
   }
 

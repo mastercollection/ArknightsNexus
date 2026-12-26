@@ -368,8 +368,10 @@ void main() {
       );
       final knuckler = level.enemy('enemy_1056_ganwar')!;
       expect(knuckler.fixedCount, 2);
+      // The alias changes the enemy and defines it whole; the plain ref
+      // reads the enemy table, so the id is in it.
       expect(knuckler.overridden, isTrue);
-      expect(knuckler.ownData, isTrue);
+      expect(knuckler.ownData, isFalse);
 
       expect(level.enemy('enemy_2010_csdcr')!.randomCount, 2);
       expect(level.enemy('enemy_2010_csdcr')!.fixedCount, 0);
@@ -482,6 +484,30 @@ void main() {
       expect([for (final enemy in level.enemies) enemy.enemyId], ['enemy_a']);
       expect(level.fixedSpawns, 2);
       expect(level.hasOptionalSpawns, isFalse);
+    });
+
+    test('defines an enemy whole only when every ref of it does', () {
+      Map<String, Object?> ref(String id, {required bool useDb}) =>
+          {'useDb': useDb, 'id': id, 'level': 0, 'overwrittenData': null};
+      final level = indexLevel(
+        'obt/main/level_x',
+        _level(
+          refs: [
+            ref('enemy_a', useDb: false),
+            ref('enemy_a#1', useDb: false),
+            ref('enemy_b', useDb: false),
+            ref('enemy_b#1', useDb: true),
+            ref('enemy_c', useDb: true),
+            ref('enemy_c#1', useDb: false),
+            ref('enemy_d', useDb: false),
+          ],
+        ),
+      );
+
+      expect(
+        {for (final enemy in level.enemies) enemy.enemyId: enemy.ownData},
+        {'enemy_a': true, 'enemy_b': false, 'enemy_c': false, 'enemy_d': true},
+      );
     });
 
     test('counts a random spawn of a hidden group as random', () {
