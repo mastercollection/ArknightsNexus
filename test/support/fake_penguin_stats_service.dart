@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/services/farming_service.dart';
@@ -33,6 +35,9 @@ class FakeFarmingService implements FarmingService {
   /// Thrown instead of an answer while set.
   AppFailure? error;
 
+  /// Holds every answer back until it completes, while set.
+  Completer<void>? gate;
+
   /// One entry per call: the server and whether it asked for a download.
   final requests = <(PenguinServer, bool)>[];
 
@@ -42,6 +47,7 @@ class FakeFarmingService implements FarmingService {
     bool refresh = false,
   }) async {
     requests.add((server, refresh));
+    await gate?.future;
     final failure = error;
     if (failure != null) {
       throw failure;

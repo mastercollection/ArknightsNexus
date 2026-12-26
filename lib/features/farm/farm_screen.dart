@@ -46,9 +46,16 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
   final _expanded = <String>{};
   bool _refreshing = false;
 
+  /// After the device slept, the timer that renews the page's data at the
+  /// next game day is late: the return to the foreground checks the clock.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => refreshFarmDataIfStale(ref),
+    );
     _focusItemId = _clean(widget.itemId);
     // The search outlives the page in the filter state.
     _searchController.text = ref.read(farmFiltersProvider).query;
@@ -64,6 +71,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -104,8 +112,8 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
       await ref
           .read(farmingServiceProvider)
           .matrix(ref.read(penguinServerProvider), refresh: true);
-      ref.invalidate(farmMatrixProvider);
       if (mounted) {
+        ref.invalidate(farmDataProvider);
         showNexusMessage(
           context,
           i18n.t('farm.refresh.done'),
@@ -183,7 +191,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         onClearFocus: () => setState(() => _focusItemId = null),
         onOpenStage: _openStage,
         onOpenSources: _openSources,
-        onRetryMatrix: () => ref.invalidate(farmMatrixProvider),
+        onRetryMatrix: () => ref.invalidate(farmDataProvider),
         onResetFilters: () {
           _searchController.clear();
           ref.read(farmFiltersProvider.notifier).state =
@@ -198,7 +206,9 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                   width: RdFilterPanel.sideWidth,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 24),
-                    child: RdCard.tile(child: const FarmFilterPanel()),
+                    child: RdCard.tile(
+                      child: const FarmFilterPanel(),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 18),
