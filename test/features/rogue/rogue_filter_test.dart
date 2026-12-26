@@ -41,6 +41,22 @@ void main() {
       expect(search('없는 소장품'), isEmpty);
     });
 
+    test('takes a number as the tile prints it or without its zeros', () {
+      List<String> numbers(String query) => [
+            for (final relic in applyRogueRelicFilter(
+              relics,
+              RogueRelicFilter(query: query),
+            ).relics)
+              relic.number,
+          ];
+
+      expect(numbers('PCS01'), ['PCS01']);
+      expect(numbers('pcs01'), ['PCS01']);
+      expect(numbers('001'), ['001']);
+      // No effect has these digits, so the number alone is found.
+      expect(numbers('01'), ['001']);
+    });
+
     test('does not find the tags of the markup', () {
       expect(rogueSearchText('<@ro1.get>희망</> +1 <장애물>'), '희망 +1 <장애물>');
     });

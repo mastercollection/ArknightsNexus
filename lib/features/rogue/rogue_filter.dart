@@ -111,11 +111,19 @@ bool _relicMatches(RogueRelic relic, String query) {
   if (query.isEmpty) {
     return true;
   }
-  return relic.number == query ||
+  return _isNumber(relic.number, query) ||
       relic.name.toLowerCase().contains(query) ||
       rogueSearchText(relic.effect).contains(query) ||
       relic.grades
           .any((version) => rogueSearchText(version.effect).contains(query));
+}
+
+/// Whether [query], in lower case, is the archive [number]: `012`, also typed
+/// as `12`, or the lettered `PCS01` of the first theme.
+bool _isNumber(String number, String query) {
+  final value = int.tryParse(query);
+  return number.toLowerCase() == query ||
+      (value != null && int.tryParse(number) == value);
 }
 
 /// The search text and the kind the events tab is narrowed to.
