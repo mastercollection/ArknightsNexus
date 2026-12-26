@@ -94,7 +94,8 @@ class ContentSettingsCard extends ConsumerWidget {
         Text(
           [
             i18n.t('rd.settings.serverNote'),
-            if (region == RegionCode.tw) i18n.t('rd.settings.serverNoteTw'),
+            if (region == RegionCode.tw && chosen == null)
+              i18n.t('rd.settings.serverNoteTw'),
           ].join('\n'),
           style: _noteStyle,
         ),

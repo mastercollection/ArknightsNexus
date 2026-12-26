@@ -87,6 +87,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('跟隨資料地區 · CN（中國大陸）'), findsOneWidget);
     expect(find.textContaining('台服沒有獨立的統計'), findsOneWidget);
+
+    // Not while another server is chosen.
+    await choose(tester, 'JP（日本）');
+    expect(
+      containerOf(tester).read(penguinServerProvider),
+      PenguinServer.jp,
+    );
+    expect(find.textContaining('台服沒有獨立的統計'), findsNothing);
+
+    await choose(tester, '跟隨資料地區 · CN（中國大陸）');
+    expect(find.textContaining('台服沒有獨立的統計'), findsOneWidget);
   });
 
   testWidgets('a preference that cannot be stored is said', (tester) async {
