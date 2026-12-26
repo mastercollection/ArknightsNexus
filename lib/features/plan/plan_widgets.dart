@@ -6,6 +6,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/plan_cost_service.dart';
 import '../../ui/nexus_media.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart' show UnreleasedBadge;
 import '../shared/number_format.dart';
 
 export '../shared/number_format.dart' show formatPlanNumber;
@@ -232,6 +233,8 @@ enum PlanTileMode { open, pick, favorite }
 
 /// Operator tile of the plan grid: portrait (stars overlay), name, and the
 /// mode-specific decoration (removal checkbox, favorite badge + add hint).
+/// An operator the region has not released carries the unreleased badge of
+/// the operator list on its portrait.
 class PlanOperatorTile extends StatelessWidget {
   const PlanOperatorTile({
     required this.operatorId,
@@ -242,6 +245,7 @@ class PlanOperatorTile extends StatelessWidget {
     required this.semanticLabel,
     this.pending = false,
     this.footer,
+    this.unreleasedSource,
     super.key,
   });
 
@@ -252,6 +256,10 @@ class PlanOperatorTile extends StatelessWidget {
   final bool pending;
   final VoidCallback onTap;
   final String semanticLabel;
+
+  /// `OperatorSummary.unreleasedSource`: the region whose data and name the
+  /// tile shows, or null for a released operator.
+  final String? unreleasedSource;
 
   /// "+ 플랜에 추가" under favorite tiles.
   final String? footer;
@@ -344,6 +352,18 @@ class PlanOperatorTile extends StatelessWidget {
                     ),
                     if (badge != null)
                       Positioned(top: -6, right: -6, child: badge),
+                    // Top left: the bottom edge has the stars, the top right
+                    // corner the selection and favorite marks.
+                    if (unreleasedSource case final source?)
+                      Positioned(
+                        top: -4,
+                        left: -4,
+                        child: UnreleasedBadge(
+                          key: ValueKey('plan-unreleased-$operatorId'),
+                          label: source.toUpperCase(),
+                          small: true,
+                        ),
+                      ),
                   ],
                 ),
                 SizedBox(height: compact ? 6 : 8),

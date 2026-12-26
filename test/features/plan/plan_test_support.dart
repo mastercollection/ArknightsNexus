@@ -129,6 +129,7 @@ class PlanFakeOperatorService implements OperatorService {
             profession: operator.profession,
             branch: operator.branch,
             thumbnailHue: operator.thumbnailHue,
+            unreleasedSource: operator.unreleasedSource,
           ),
         )
         .toList();
@@ -327,18 +328,21 @@ class PlanMemoryUserDataRepository implements UserDataRepository {
 
 /// A 6-star operator with level costs for Lv.1-4 of Elite 0, skill level
 /// costs for 2 and 3, and one skill with mastery costs (none of either with
-/// [withSkills] off).
+/// [withSkills] off). [unreleasedSource] makes it one the region shows from
+/// another region's data.
 OperatorDetail planOperatorDetail(
   String id,
   String name,
   String profession, {
   List<OperatorModule> modules = const [],
   bool withSkills = true,
+  String? unreleasedSource,
 }) {
   return OperatorDetail(
     id: id,
     name: name,
     codename: name,
+    unreleasedSource: unreleasedSource,
     rarity: 6,
     profession: profession,
     branch: 'Core',

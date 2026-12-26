@@ -15,6 +15,8 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/user_data_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
 import 'plan_auto_persist.dart';
 import 'plan_cost_reference_sheet.dart';
 import 'plan_materials_grid.dart';
@@ -592,13 +594,28 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                       fontSize: compact ? 10 : 11,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      operator.name,
-                      style: TextStyle(
-                        fontSize: compact ? 18 : 20,
-                        fontWeight: FontWeight.w700,
-                        color: RdColors.text,
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          operator.name,
+                          style: TextStyle(
+                            fontSize: compact ? 18 : 20,
+                            fontWeight: FontWeight.w700,
+                            color: RdColors.text,
+                          ),
+                        ),
+                        // The name is the source region's until the
+                        // selected region releases the operator.
+                        if (operator.unreleasedSource case final source?)
+                          UnreleasedBadge(
+                            key: const Key('plan-operator-unreleased'),
+                            label: unreleasedLabel(i18n, source),
+                            tooltip: unreleasedDescription(i18n, source),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

@@ -638,6 +638,83 @@ void main() {
       });
     }
 
+    for (final (label, size) in [('phone', _phone), ('PC', _pc)]) {
+      testWidgets('an unreleased operator carries its badge on $label', (
+        tester,
+      ) async {
+        // Shown with the CN name until the region releases them.
+        operatorService = PlanFakeOperatorService([
+          planOperatorDetail(
+            'char_4152_morphs',
+            '莫菲丝',
+            'Caster',
+            unreleasedSource: 'cn',
+          ),
+          planOperatorDetail('char_003_kalts', 'Kaltsit', 'Medic'),
+          planOperatorDetail(
+            'char_4999_later',
+            '后来者',
+            'Medic',
+            unreleasedSource: 'cn',
+          ),
+        ]);
+        userDataRepository.data = const UserData(
+          selectedOperatorIds: ['char_4152_morphs', 'char_003_kalts'],
+        );
+        await pump(tester, size: size, inShell: true);
+        expect(tester.takeException(), isNull);
+
+        // The tile: the source region's code, as in the operator list.
+        final onTile = find.byKey(
+          const ValueKey('plan-unreleased-char_4152_morphs'),
+        );
+        expect(onTile, findsOneWidget);
+        expect(
+          find.descendant(of: onTile, matching: find.text('CN')),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('莫菲丝 (미실장 · CN)'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('plan-unreleased-char_003_kalts')),
+          findsNothing,
+        );
+
+        // The picker row.
+        await tester.tap(find.byKey(const Key('plan-picker-open')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(
+          find.descendant(
+            of: find.byKey(
+              const ValueKey('plan-picker-unreleased-char_4999_later'),
+            ),
+            matching: find.text('미실장 · CN'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('plan-picker-close')));
+        await tester.pumpAndSettle();
+
+        // The route row of the summary.
+        await tester.tap(find.text('종합 결과'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(
+          find.descendant(
+            of: find.byKey(
+              const ValueKey('plan-route-unreleased-char_4152_morphs'),
+            ),
+            matching: find.text('미실장 · CN'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('plan-route-unreleased-char_003_kalts')),
+          findsNothing,
+        );
+      });
+    }
+
     testWidgets('phone layout shows favorites with the short add hint', (
       tester,
     ) async {

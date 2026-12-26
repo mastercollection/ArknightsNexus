@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import '../shared/operator_search.dart';
 
 /// Lets the plan page refresh or close the open picker.
@@ -150,6 +152,10 @@ class _PlanOperatorPickerState extends ConsumerState<PlanOperatorPicker> {
               final operator = operators[index];
               return _PickerRow(
                 operator: operator,
+                unreleasedLabel: switch (operator.unreleasedSource) {
+                  final source? => unreleasedLabel(i18n, source),
+                  null => null,
+                },
                 professionLabel: i18n.profession(operator.profession),
                 addLabel: i18n.t('planPage.picker.add'),
                 semanticLabel: i18n.t('rd.plan.addNamedToPlan', {
@@ -194,6 +200,7 @@ class _PlanOperatorPickerState extends ConsumerState<PlanOperatorPicker> {
 class _PickerRow extends StatelessWidget {
   const _PickerRow({
     required this.operator,
+    required this.unreleasedLabel,
     required this.professionLabel,
     required this.addLabel,
     required this.semanticLabel,
@@ -202,6 +209,9 @@ class _PickerRow extends StatelessWidget {
   });
 
   final OperatorSummary operator;
+
+  /// Badge text of an operator the region has not released.
+  final String? unreleasedLabel;
   final String professionLabel;
   final String addLabel;
   final String semanticLabel;
@@ -244,15 +254,30 @@ class _PickerRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          operator.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: RdColors.text,
-                          ),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                operator.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: RdColors.text,
+                                ),
+                              ),
+                            ),
+                            if (unreleasedLabel case final label?) ...[
+                              const SizedBox(width: 6),
+                              UnreleasedBadge(
+                                key: ValueKey(
+                                  'plan-picker-unreleased-${operator.id}',
+                                ),
+                                label: label,
+                              ),
+                            ],
+                          ],
                         ),
                         const SizedBox(height: 2),
                         Text(

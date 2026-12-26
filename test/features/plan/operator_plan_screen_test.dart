@@ -140,7 +140,34 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('plan-skill-hint')), findsNothing);
+      // Released in the region: no unreleased badge by the name.
+      expect(find.byKey(const Key('plan-operator-unreleased')), findsNothing);
     });
+
+    for (final (label, size) in [('phone', _phone), ('PC', _pc)]) {
+      testWidgets('an unreleased operator carries its badge on $label', (
+        tester,
+      ) async {
+        operatorService = PlanFakeOperatorService([
+          planOperatorDetail(
+            'char_002_amiya',
+            'Amiya',
+            'Caster',
+            unreleasedSource: 'cn',
+          ),
+        ]);
+        await openDetail(tester, size: size, inShell: true);
+
+        expect(tester.takeException(), isNull);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('plan-operator-unreleased')),
+            matching: find.text('미실장 · CN'),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
 
     testWidgets('shows the EXP as battle records against the owned ones', (
       tester,

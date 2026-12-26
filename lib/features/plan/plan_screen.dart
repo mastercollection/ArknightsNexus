@@ -14,6 +14,8 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
 import '../../services/plan_cost_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import '../shared/operator_favorites.dart';
 import 'plan_auto_persist.dart';
 import 'plan_cost_reference_sheet.dart';
@@ -645,6 +647,15 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           children: tiles,
         );
 
+    // What a screen reader hears for the name: the tile's unreleased badge
+    // is only the source region's code.
+    String spoken(OperatorSummary operator) =>
+        switch (operator.unreleasedSource) {
+          final source? =>
+            '${operator.name} (${unreleasedLabel(i18n, source)})',
+          null => operator.name,
+        };
+
     final Widget content;
     if (hasSelected) {
       content = grid([
@@ -654,15 +665,16 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             operatorId: operator.id,
             name: operator.name,
             rarity: operator.rarity,
+            unreleasedSource: operator.unreleasedSource,
             mode: _selectionMode ? PlanTileMode.pick : PlanTileMode.open,
             pending: _pendingRemovalIds.contains(operator.id),
             semanticLabel: !_selectionMode
-                ? operator.name
+                ? spoken(operator)
                 : i18n.t(
                     _pendingRemovalIds.contains(operator.id)
                         ? 'rd.plan.unmarkForRemoval'
                         : 'rd.plan.markForRemoval',
-                    {'name': operator.name},
+                    {'name': spoken(operator)},
                   ),
             onTap: () => _openOperatorPlan(operator.id),
           ),
@@ -675,12 +687,13 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             operatorId: operator.id,
             name: operator.name,
             rarity: operator.rarity,
+            unreleasedSource: operator.unreleasedSource,
             mode: PlanTileMode.favorite,
             footer: i18n.t(
               compact ? 'rd.plan.addToPlanShort' : 'rd.plan.addToPlan',
             ),
             semanticLabel:
-                i18n.t('rd.plan.addNamedToPlan', {'name': operator.name}),
+                i18n.t('rd.plan.addNamedToPlan', {'name': spoken(operator)}),
             onTap: () => _addOperator(operator.id),
           ),
       ]);
@@ -962,6 +975,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             _RouteCard(
               entry: entries[i],
               compact: compact,
+              unreleasedLabel: switch (entries[i].detail.unreleasedSource) {
+                final source? => unreleasedLabel(i18n, source),
+                null => null,
+              },
               routeLabel: i18n.t('planPage.summary.routeLabel', {
                 'current':
                     'E${entries[i].plan.current.elite} Lv.${entries[i].plan.current.level}',
@@ -1104,10 +1121,14 @@ class _RouteCard extends StatelessWidget {
     required this.routeLabel,
     required this.actionLabel,
     required this.onOpen,
+    this.unreleasedLabel,
   });
 
   final PlanCostEntry entry;
   final bool compact;
+
+  /// Badge text of an operator the region has not released.
+  final String? unreleasedLabel;
   final String routeLabel;
   final String actionLabel;
   final VoidCallback onOpen;
@@ -1133,15 +1154,32 @@ class _RouteCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  entry.detail.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: compact ? 14 : 15,
-                    fontWeight: FontWeight.w700,
-                    color: RdColors.text,
-                  ),
+                // The badge moves under the name where the column is
+                // narrow (PC, beside the materials).
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      entry.detail.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: compact ? 14 : 15,
+                        fontWeight: FontWeight.w700,
+                        color: RdColors.text,
+                      ),
+                    ),
+                    if (unreleasedLabel case final label?)
+                      UnreleasedBadge(
+                        key: ValueKey(
+                          'plan-route-unreleased-${entry.detail.id}',
+                        ),
+                        label: label,
+                        small: true,
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(
