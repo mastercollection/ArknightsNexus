@@ -55,7 +55,9 @@ const _currencyTypes = {
 /// Purchase certificates are a currency with the `itemType` of a material.
 const _purchaseCertificateId = '4006';
 
-final _tokenId = RegExp(r'^(p_char|tier\d_)');
+/// Tokens of an operator (`p_char_*`), the kernel ones (`class_p_char_*`) and
+/// the ones of a class (`tier6_sniper`).
+final _tokenId = RegExp(r'^((class_)?p_char|tier\d)_');
 
 DepotGroup depotGroupOf(ItemEntry item) {
   if (item.itemId == _purchaseCertificateId ||
@@ -82,18 +84,23 @@ class Depot {
   });
 
   /// [items] are the region's; [counts] the stored amounts. The three
-  /// currencies [profile] carries fill in where the counts have none.
+  /// currencies [profile] carries stand in when the counts have none of them.
+  /// An import stores them with the counts, and an amount the user sets to 0
+  /// leaves the counts: with one of them there, a missing one is used up.
   factory Depot.of(
     Iterable<ItemEntry> items,
     Map<String, int> counts, {
     AccountProfile? profile,
   }) {
-    final amounts = {
+    final currencies = {
       if (profile != null) ...{
         lmdItemId: profile.gold,
         orundumItemId: profile.orundum,
         originiumItemId: profile.originium,
       },
+    };
+    final amounts = {
+      if (!currencies.keys.any(counts.containsKey)) ...currencies,
       ...counts,
     }..removeWhere((id, count) => count <= 0);
 

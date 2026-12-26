@@ -22,20 +22,46 @@ void main() {
     expect(depot.unknown, 1);
   });
 
-  test('takes the currencies the counts lack from the profile', () {
+  test('files every kind of token under the tokens', () {
+    final depot = Depot.of(accountItems, const {
+      'class_p_char_103_angel': 2,
+      'p_char_103_angel': 1,
+      'tier6_sniper': 3,
+      '30012': 4,
+    });
+    expect(contents(depot), {
+      DepotGroup.material: [('30012', 4)],
+      DepotGroup.token: [
+        ('tier6_sniper', 3),
+        ('p_char_103_angel', 1),
+        ('class_p_char_103_angel', 2),
+      ],
+    });
+  });
+
+  test('takes the currencies from the profile when the counts have none', () {
     final depot = Depot.of(
       accountItems,
-      accountItemCounts,
+      const {'7001': 31},
       profile: accountProfile,
     );
     expect(contents(depot)[DepotGroup.currency], [
       ('4002', 42),
-      // The stored amount wins over the profile's 6000.
-      ('4003', 5400),
+      ('4003', 6000),
       ('4001', 1234567),
-      ('4006', 210),
       ('7001', 31),
     ]);
+  });
+
+  test('does not bring back a currency set to 0', () {
+    // The stored counts drop an item whose amount becomes 0.
+    final depot = Depot.of(
+      accountItems,
+      const {'4002': 42, '4003': 5400},
+      profile: accountProfile,
+    );
+    expect(
+        contents(depot)[DepotGroup.currency], [('4002', 42), ('4003', 5400)]);
   });
 
   test('leaves out what is used up', () {

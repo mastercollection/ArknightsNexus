@@ -73,6 +73,21 @@ final accountOperators = <OperatorDetail>[
   ),
 ];
 
+/// [accountOperators] with two specialists: one of the CN server, whose branch
+/// the KR server does not have yet, and one the KR server has.
+final accountOperatorsAhead = <OperatorDetail>[
+  _operator(
+    'char_4170_hdbell', '行铃', 4, 'Specialist', '调度者', 'dispatcher', //
+    caps: [45, 60, 70], skills: [10, 10], order: 448, source: 'cn',
+  ),
+  _operator(
+    'char_236_rope', '로프', 4, 'Specialist', '후크마스터', 'hookmaster', //
+    caps: [45, 60, 70], skills: [10, 10], modules: {'uniequip_002_rope': 'X'},
+    order: 71, recruit: true, kernel: true,
+  ),
+  ...accountOperators,
+];
+
 OperatorDetail _operator(
   String id,
   String name,
@@ -172,6 +187,13 @@ final accountItems = <ItemEntry>[
     'ACTIVITY_ITEM',
   ),
   _item('p_char_103_angel', '엑시아의 증표', 600001, 'MATERIAL', 'MATERIAL'),
+  _item(
+    'class_p_char_103_angel',
+    '엑시아의 커널 증표',
+    1200001,
+    'MATERIAL',
+    'MATERIAL',
+  ),
   _item('4003', '합성옥', 10002, 'NORMAL', 'DIAMOND_SHD'),
   _item('4002', '순오리지늄', 10001, 'NORMAL', 'DIAMOND'),
   _item('4001', '용문폐', 10201, 'NORMAL', 'GOLD'),
@@ -215,14 +237,17 @@ final accountRecruit = RecruitData(
   ],
 );
 
-RegionSnapshot accountSnapshot({RegionCode region = RegionCode.kr}) =>
+RegionSnapshot accountSnapshot({
+  RegionCode region = RegionCode.kr,
+  List<OperatorDetail>? operators,
+}) =>
     RegionSnapshot(
       schemaVersionValue: RegionSnapshot.schemaVersion,
       region: region,
       sourceRevision: 'test',
       sourceVersion: const DataVersion(versionControl: 'test'),
       fetchedAt: DateTime.utc(2026, 12),
-      operators: accountOperators,
+      operators: operators ?? accountOperators,
       items: accountItems,
       recruit: accountRecruit,
     );
