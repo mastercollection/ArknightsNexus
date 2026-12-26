@@ -333,8 +333,12 @@ void main() {
       final noLimit = _mission('a', 'SquadPro', ['a', '999,PIONEER']);
       expect(moduleMissionsShareRun([noLimit, one, two]), isTrue);
       // Each allows only the other's kind of operator, or not.
-      final backV = _mission('v', 'SquadPro', ['v', '13,WARRIOR'],
-          profession: 'Vanguard');
+      final backV = _mission(
+        'v',
+        'SquadPro',
+        ['v', '13,WARRIOR'],
+        profession: 'Vanguard',
+      );
       expect(moduleMissionsShareRun([noLimit, backV]), isTrue);
       final backS =
           _mission('v', 'SquadPro', ['v', '13,SNIPER'], profession: 'Vanguard');
@@ -395,7 +399,8 @@ void main() {
           _mission('a', 'SkillCastStage', [ids, '2', 'char_a']);
       expect(
         moduleMissionsShareRun(
-            [skill('skchr_a_1;skchr_a_2'), skill('skchr_a_2')]),
+          [skill('skchr_a_1;skchr_a_2'), skill('skchr_a_2')],
+        ),
         isTrue,
       );
       expect(
@@ -502,10 +507,11 @@ void main() {
       ]);
       expect(result.slots, 0);
       expect(
-          room([
-            _mission('a', 'SquadPro', ['a', '0,SNIPER'])
-          ]).slots,
-          0);
+        room([
+          _mission('a', 'SquadPro', ['a', '0,SNIPER']),
+        ]).slots,
+        0,
+      );
     });
   });
 
@@ -667,7 +673,9 @@ void main() {
         (run) => run.missions.any((m) => m.operator.id == 'char_4126_fuze'),
       );
       final check = killers.killCheck(
-          index.level('obt/main/level_main_03-01')!, 'NORMAL');
+        index.level('obt/main/level_main_03-01')!,
+        'NORMAL',
+      );
       expect((check.total!.asked, check.total!.fixed), (80, 83));
       expect(check.total!.level, ModuleKillLevel.tight);
     });
