@@ -149,9 +149,9 @@ void main() {
           findsOneWidget,
         );
 
-        // A melee enemy has no range picture, and no stage list yet.
+        // A melee enemy has no range picture; every enemy has the stages.
         expect(section('range'), findsNothing);
-        expect(section('appearances'), findsNothing);
+        expect(section('appearances'), findsOneWidget);
         expect(section('linked'), findsNothing);
         expect(tester.takeException(), isNull);
       });

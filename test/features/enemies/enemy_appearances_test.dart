@@ -1,10 +1,26 @@
 import 'dart:convert';
 
+import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/data_version.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
+import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
 import 'package:arknight_nexus/features/enemies/enemy_appearances.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
+import 'package:arknight_nexus/features/stages/stages_screen.dart';
+import 'package:arknight_nexus/i18n/extra/enemies.dart';
+import 'package:arknight_nexus/repositories/blob_store.dart';
+import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_pack_service.dart';
+import '../../support/tool_test_support.dart';
+import 'enemy_test_support.dart';
 
 void main() {
   final fixture = _Fixture.load();
@@ -274,6 +290,251 @@ void main() {
           'other',
         ]);
   });
+
+  test('every group, mode and note has a string in five locales', () {
+    for (final MapEntry(key: locale, value: strings)
+        in enemiesExtraMessages.entries) {
+      for (final key in [
+        for (final kind in AppearanceGroupKind.values)
+          'enemies.stages.group.${kind.name}',
+        for (final mode in AppearanceMode.values)
+          'enemies.stages.mode.${mode.name}',
+        for (final note in ['fixed', 'more', 'possible', 'listed', 'missing'])
+          'enemies.stages.note.$note',
+      ]) {
+        expect(strings[key], isNotEmpty, reason: '$locale $key');
+      }
+    }
+  });
+
+  final enemies = EnemyFixture.load();
+
+  Finder section() => find.byKey(const Key('enemy-section-appearances'));
+  Finder inSection(Finder matching) =>
+      find.descendant(of: section(), matching: matching);
+  Finder within(String key, Finder matching) =>
+      find.descendant(of: find.byKey(Key(key)), matching: matching);
+
+  Future<void> open(
+    WidgetTester tester,
+    String enemyId,
+    Size size, {
+    required FakePackService packs,
+    List<StageSummary>? stages,
+  }) async {
+    await pumpTool(
+      tester,
+      tool: enemiesTool,
+      size: size,
+      location: enemyPath(enemyId),
+      overrides: [
+        ...enemyOverrides(enemies),
+        regionSnapshotProvider.overrideWith(
+          (ref) async => RegionSnapshot(
+            schemaVersionValue: RegionSnapshot.schemaVersion,
+            region: RegionCode.kr,
+            sourceRevision: 'test',
+            sourceVersion: const DataVersion(versionControl: '1.0.0'),
+            fetchedAt: DateTime.utc(2026),
+            enemies: enemies.enemies,
+            reference: enemies.reference,
+            stages: stages ?? fixture.stages,
+          ),
+        ),
+        packServiceProvider.overrideWithValue(packs),
+        blobStoreProvider.overrideWithValue(MemoryBlobStore()),
+      ],
+    );
+    await tester.ensureVisible(section());
+    await tester.pumpAndSettle();
+  }
+
+  for (final (name, size) in enemyTestSizes) {
+    group(name, () {
+      testWidgets('lists the stages by group and opens one', (tester) async {
+        await open(
+          tester,
+          'enemy_1506_patrt',
+          size,
+          packs: fixture.packs(),
+        );
+
+        expect(inSection(find.textContaining('스테이지 4곳')), findsOneWidget);
+        expect(
+          within('enemy-stages-main', find.text('메인 스토리')),
+          findsOneWidget,
+        );
+        expect(within('enemy-stages-main', find.text('4곳')), findsOneWidget);
+        expect(inSection(find.text('에피소드 7 고난의 요람')), findsOneWidget);
+        // Both variants of 7-18, each with its count.
+        for (final id in ['main_07-16', 'main_07-16#f#']) {
+          expect(
+            within('enemy-stage-variant-$id', find.text('×1')),
+            findsOneWidget,
+          );
+        }
+        // One stage: no variant chips, but its reinforced level.
+        expect(
+          within('enemy-stage-hard_07-04', find.text('강화 1')),
+          findsOneWidget,
+        );
+        expect(
+          within('enemy-stage-hard_14-04', find.text('고난')),
+          findsOneWidget,
+        );
+        // The rest is counted, and the numbers are explained.
+        expect(inSection(find.text('통합 전략 2개')), findsOneWidget);
+        expect(inSection(find.text('홀로그램 매트릭스 1개')), findsOneWidget);
+        expect(inSection(find.textContaining('고정 웨이브')), findsOneWidget);
+        expect(inSection(find.textContaining('이 지역 기준 1곳')), findsOneWidget);
+        expect(inSection(find.textContaining('웨이브 외')), findsNothing);
+        expect(tester.takeException(), isNull);
+
+        final challenge =
+            find.byKey(const Key('enemy-stage-variant-main_07-16#f#'));
+        await tester.ensureVisible(challenge);
+        await tester.pumpAndSettle();
+        await tester.tap(challenge);
+        await pumpToolFrames(tester);
+        expect(
+          toolTopLocation(tester),
+          StagesScreen.detailPath('main_07-16#f#'),
+        );
+      });
+
+      testWidgets('a row opens its stage', (tester) async {
+        await open(tester, 'enemy_1007_slime', size, packs: fixture.packs());
+        final row = find.byKey(const Key('enemy-stage-act36side_01'));
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tester.tap(row);
+        await pumpToolFrames(tester);
+        expect(
+          toolTopLocation(tester),
+          StagesScreen.detailPath('act36side_01'),
+        );
+      });
+
+      testWidgets('explains the marks the list has', (tester) async {
+        await open(tester, 'enemy_1041_lazerd', size, packs: fixture.packs());
+        expect(
+          within(
+            'enemy-stage-variant-act2multi_ex01',
+            find.text('등장 가능'),
+          ),
+          findsOneWidget,
+        );
+        expect(inSection(find.textContaining('등장 가능: ')), findsOneWidget);
+        expect(inSection(find.textContaining('고정 웨이브에서 나오는 수')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('a long group is folded until it is opened', (tester) async {
+        final stages = [
+          for (var i = 1; i <= 20; i++)
+            StageSummary(
+              stageId: 'main_01-$i',
+              code: '1-$i',
+              name: '이름이 아주 길어서 한 줄에 다 들어가지 않는 스테이지 $i',
+              zoneId: 'main_1',
+              zoneName: '에피소드 1',
+              zoneType: 'MAINLINE',
+              stageType: 'MAIN',
+              difficulty: 'NORMAL',
+              diffGroup: 'NONE',
+              levelId: 'Obt/Main/level_main_01-$i',
+              apCost: 6,
+            ),
+        ];
+        final packs = FakePackService()
+          ..put(
+            RegionCode.kr,
+            levelIndexPack,
+            LevelIndexShard(
+              levels: {
+                for (final stage in stages)
+                  levelIndexKey(stage.levelId!): LevelIndexEntry(
+                    levelId: levelIndexKey(stage.levelId!),
+                    enemies: const [
+                      LevelIndexEnemy(
+                        enemyId: 'enemy_1007_slime',
+                        level: 1,
+                        fixedCount: 3,
+                        randomCount: 2,
+                      ),
+                    ],
+                  ),
+              },
+            ),
+            shard: 'obt_main',
+          );
+        await open(
+          tester,
+          'enemy_1007_slime',
+          size,
+          packs: packs,
+          stages: stages,
+        );
+
+        expect(inSection(find.text('×3+')), findsNWidgets(12));
+        final toggle = find.byKey(const Key('enemy-stages-toggle-main'));
+        await tester.ensureVisible(toggle);
+        await tester.pumpAndSettle();
+        expect(inSection(find.text('20곳 모두 보기')), findsOneWidget);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(inSection(find.text('×3+')), findsNWidgets(20));
+        expect(inSection(find.text('접기')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('without the pack it says so and tries again',
+          (tester) async {
+        final packs = FakePackService();
+        await open(tester, 'enemy_1007_slime', size, packs: packs);
+        expect(
+          inSection(find.textContaining('아직 제공되지 않습니다')),
+          findsOneWidget,
+        );
+        // The rest of the page does not depend on it.
+        expect(find.byKey(const Key('enemy-section-stats')), findsOneWidget);
+
+        fixture.packs(into: packs);
+        final retry = inSection(find.text('다시 시도'));
+        await tester.ensureVisible(retry);
+        await tester.pumpAndSettle();
+        await tester.tap(retry);
+        await tester.pumpAndSettle();
+        expect(inSection(find.textContaining('제공되지 않습니다')), findsNothing);
+        // With the events, which had failed as well.
+        expect(inSection(find.text('테라밥')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('without the events pack it still lists the stages',
+          (tester) async {
+        await open(
+          tester,
+          'enemy_1007_slime',
+          size,
+          packs: fixture.packs(events: false),
+        );
+        expect(inSection(find.text('마물 맛기행')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('says when the data has no place for the enemy',
+          (tester) async {
+        await open(tester, 'enemy_1289_dubmb', size, packs: fixture.packs());
+        expect(
+          inSection(find.text('이 적이 나오는 곳이 데이터에 없습니다.')),
+          findsOneWidget,
+        );
+        // Stages without a file may have it all the same.
+        expect(inSection(find.textContaining('이 지역 기준 1곳')), findsOneWidget);
+      });
+    });
+  }
 }
 
 /// Real rows of the KR data (53.2.0): stages of the snapshot, levels of the
@@ -306,6 +567,15 @@ class _Fixture {
         index: LevelIndex([shard]),
         events: events ? eventsData : null,
       );
+
+  FakePackService packs({FakePackService? into, bool events = true}) {
+    final packs = into ?? FakePackService();
+    packs.put(RegionCode.kr, levelIndexPack, shard, shard: 'obt_main');
+    if (events) {
+      packs.put(RegionCode.kr, eventsPack, eventsData);
+    }
+    return packs;
+  }
 }
 
 const _json = r'''
