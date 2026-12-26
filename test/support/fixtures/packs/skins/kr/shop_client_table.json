@@ -1,0 +1,587 @@
+{
+ "carousels": [
+  {
+   "items": [
+    {
+     "startTime": 1588136400,
+     "endTime": 1589914799,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_166_skfire@summer#1",
+     "skinId": "char_166_skfire@summer#1"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1585119600,
+     "endTime": 1586285999,
+     "cmd": "FURNSHOP",
+     "param1": "safetyZone_2019",
+     "skinId": ""
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1572548400,
+     "endTime": 1574017199,
+     "cmd": "FURNSHOP",
+     "param1": "spirit_2019",
+     "skinId": ""
+    },
+    {
+     "startTime": 1590544800,
+     "endTime": 1591729199,
+     "cmd": "FURNSHOP",
+     "param1": "wooden_2019",
+     "skinId": ""
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1611118800,
+     "endTime": 1612292399,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_166_skfire@summer#1_r1",
+     "skinId": "char_166_skfire@summer#1"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1597129200,
+     "endTime": 1598295599,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_166_skfire@summer#1_r1",
+     "skinId": "char_166_skfire@summer#1"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1619748000,
+     "endTime": 1620932399,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_113_cqbw@epoque#7",
+     "skinId": "char_113_cqbw@epoque#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1634792400,
+     "endTime": 1635965999,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_113_cqbw@epoque#7_r1",
+     "skinId": "char_113_cqbw@epoque#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1642125600,
+     "endTime": 1643914799,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_311_mudrok@summer#6",
+     "skinId": "char_311_mudrok@summer#6"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1646110800,
+     "endTime": 1647284399,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_166_skfire@summer#1_r2",
+     "skinId": "char_166_skfire@summer#1"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1651111200,
+     "endTime": 1653505199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_113_cqbw@epoque#7_r2",
+     "skinId": "char_113_cqbw@epoque#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1659069000,
+     "endTime": 1660849199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_2015_dusk@nian#7",
+     "skinId": "char_2015_dusk@nian#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1667449800,
+     "endTime": 1669834799,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_113_cqbw@epoque#7_r3",
+     "skinId": "char_113_cqbw@epoque#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1677567600,
+     "endTime": 1678733999,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_311_mudrok@summer#6_r1",
+     "skinId": "char_311_mudrok@summer#6"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1690527600,
+     "endTime": 1692298799,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_2015_dusk@nian#7_r1",
+     "skinId": "char_2015_dusk@nian#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1699340400,
+     "endTime": 1701716399,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_113_cqbw@epoque#7_r4",
+     "skinId": "char_113_cqbw@epoque#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1705388400,
+     "endTime": 1707764399,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_1026_gvial2@summer#12",
+     "skinId": "char_1026_gvial2@summer#12"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1705388400,
+     "endTime": 1707764399,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_311_mudrok@summer#6_r2",
+     "skinId": "char_311_mudrok@summer#6"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1714460400,
+     "endTime": 1716836399,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_113_cqbw@epoque#7_r5",
+     "skinId": "char_113_cqbw@epoque#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1721286000,
+     "endTime": 1723057199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_2015_dusk@nian#7_r2",
+     "skinId": "char_2015_dusk@nian#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1705561200,
+     "endTime": 1707332399,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_2015_dusk@nian#7_r2",
+     "skinId": "char_2015_dusk@nian#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1730358000,
+     "endTime": 1732733999,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_249_mlyss@boc#8",
+     "skinId": "char_249_mlyss@boc#8"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1730358000,
+     "endTime": 1732733999,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_113_cqbw@epoque#7_r6",
+     "skinId": "char_113_cqbw@epoque#7"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1734957000,
+     "endTime": 1737313199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_1037_amiya3@sale#13",
+     "skinId": "char_1037_amiya3@sale#13"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1734957000,
+     "endTime": 1737313199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_1037_amiya3@sale#13",
+     "skinId": "char_1037_amiya3@sale#13"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1760407200,
+     "endTime": 1762801199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_1035_wisdel@sale#14",
+     "skinId": "char_1035_wisdel@sale#14"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1766493000,
+     "endTime": 1768849199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_1001_amiya2@sale#16",
+     "skinId": "char_1001_amiya2@sale#16"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1784185200,
+     "endTime": 1786561199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_2015_dusk@nian#12",
+     "skinId": "char_2015_dusk@nian#12"
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "startTime": 1798029000,
+     "endTime": 1800385199,
+     "cmd": "SKINSHOP",
+     "param1": "SS_char_002_amiya@sale#21",
+     "skinId": "char_002_amiya@sale#21"
+    }
+   ]
+  }
+ ],
+ "recommendList": [
+  {
+   "tagId": "tag_3",
+   "startDatetime": -62135629200,
+   "endDatetime": -62135629200,
+   "templateType": "DEFAULT",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": "SS_char_123_fang@winter#1",
+       "skinId": "char_123_fang@winter#1"
+      }
+     ]
+    }
+   ],
+   "templateParam": null
+  },
+  {
+   "tagId": "tag_404",
+   "startDatetime": 1714460400,
+   "endDatetime": 1716836399,
+   "templateType": "NORSKIN",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": null,
+       "skinId": null
+      }
+     ]
+    }
+   ],
+   "templateParam": {
+    "normalSkinParam": {
+     "showStartTs": 1714460400,
+     "showEndTs": 1716836399,
+     "skinIds": [
+      "char_113_cqbw@epoque#7"
+     ]
+    }
+   }
+  },
+  {
+   "tagId": "tag_408",
+   "startDatetime": 1714460400,
+   "endDatetime": 1716836399,
+   "templateType": "RETURNSKIN",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": null,
+       "skinId": null
+      }
+     ]
+    }
+   ],
+   "templateParam": null
+  },
+  {
+   "tagId": "tag_436",
+   "startDatetime": 1721286000,
+   "endDatetime": 1723057199,
+   "templateType": "NORSKIN",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": null,
+       "skinId": null
+      }
+     ]
+    }
+   ],
+   "templateParam": {
+    "normalSkinParam": {
+     "showStartTs": 1721286000,
+     "showEndTs": 1723057199,
+     "skinIds": [
+      "char_2015_dusk@nian#7"
+     ]
+    }
+   }
+  },
+  {
+   "tagId": "tag_511",
+   "startDatetime": 1730358000,
+   "endDatetime": 1732733999,
+   "templateType": "NORSKIN",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": null,
+       "skinId": null
+      }
+     ]
+    }
+   ],
+   "templateParam": {
+    "normalSkinParam": {
+     "showStartTs": 1730358000,
+     "showEndTs": 1732733999,
+     "skinIds": [
+      "char_113_cqbw@epoque#7"
+     ]
+    }
+   }
+  },
+  {
+   "tagId": "tag_569",
+   "startDatetime": 1735887600,
+   "endDatetime": 1737053999,
+   "templateType": "NORSKIN",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": null,
+       "skinId": null
+      }
+     ]
+    }
+   ],
+   "templateParam": {
+    "normalSkinParam": {
+     "showStartTs": 1735887600,
+     "showEndTs": 1737053999,
+     "skinIds": [
+      "char_1026_gvial2@summer#12"
+     ]
+    }
+   }
+  },
+  {
+   "tagId": "tag_602",
+   "startDatetime": 1744700400,
+   "endDatetime": 1747076399,
+   "templateType": "NORSKIN",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": null,
+       "skinId": null
+      }
+     ]
+    }
+   ],
+   "templateParam": {
+    "normalSkinParam": {
+     "showStartTs": 1744700400,
+     "showEndTs": 1747076399,
+     "skinIds": [
+      "char_113_cqbw@epoque#7"
+     ]
+    }
+   }
+  },
+  {
+   "tagId": "tag_644",
+   "startDatetime": 1734957000,
+   "endDatetime": 1737313199,
+   "templateType": "NORSKIN",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": null,
+       "skinId": null
+      }
+     ]
+    }
+   ],
+   "templateParam": {
+    "normalSkinParam": {
+     "showStartTs": 1734957000,
+     "showEndTs": 1737313199,
+     "skinIds": [
+      "char_1037_amiya3@sale#13"
+     ]
+    }
+   }
+  },
+  {
+   "tagId": "tag_1246",
+   "startDatetime": 1798029000,
+   "endDatetime": 1800385199,
+   "templateType": "DEFAULT",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": "SS_char_002_amiya@sale#21",
+       "skinId": "char_002_amiya@sale#21"
+      },
+      {
+       "cmd": "SKINSHOP",
+       "param1": "SS_char_4133_logos@sale#21",
+       "skinId": "char_4133_logos@sale#21"
+      },
+      {
+       "cmd": "SKINSHOP",
+       "param1": "SS_char_4132_ascln@sale#21",
+       "skinId": "char_4132_ascln@sale#21"
+      }
+     ]
+    }
+   ],
+   "templateParam": null
+  },
+  {
+   "tagId": "tag_1247",
+   "startDatetime": 1798029000,
+   "endDatetime": 1800385199,
+   "templateType": "DEFAULT",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": "SS_char_1001_amiya2@sale#16_r1",
+       "skinId": "char_1001_amiya2@sale#16"
+      },
+      {
+       "cmd": "SKINSHOP",
+       "param1": "SS_char_391_rosmon@sale#16_r3",
+       "skinId": "char_391_rosmon@sale#16"
+      },
+      {
+       "cmd": "SKINSHOP",
+       "param1": "SS_char_4121_zuole@sale#16_r1",
+       "skinId": "char_4121_zuole@sale#16"
+      }
+     ]
+    }
+   ],
+   "templateParam": null
+  },
+  {
+   "tagId": "tag_1248",
+   "startDatetime": 1798029000,
+   "endDatetime": 1800385199,
+   "templateType": "DEFAULT",
+   "groupList": [
+    {
+     "dataList": [
+      {
+       "cmd": "SKINSHOP",
+       "param1": "SS_char_1037_amiya3@sale#13_r2",
+       "skinId": "char_1037_amiya3@sale#13"
+      }
+     ]
+    }
+   ],
+   "templateParam": null
+  }
+ ]
+}
