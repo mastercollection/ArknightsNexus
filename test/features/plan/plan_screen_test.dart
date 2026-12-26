@@ -4,10 +4,12 @@ import 'package:arknight_nexus/features/plan/operator_plan_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_materials_grid.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'plan_fixture.dart';
 import 'plan_test_support.dart';
 
 const _phone = Size(390, 844);
@@ -249,6 +251,234 @@ void main() {
       expect(find.byType(OperatorPlanScreen), findsOneWidget);
     });
 
+    testWidgets('the summary sets the EXP against the owned battle records', (
+      tester,
+    ) async {
+      // 300 EXP and 30 LMD needed.
+      itemService = PlanFakeItemService(owned: {'2001': 1, '4001': 30});
+      await pump(tester);
+
+      await tester.tap(find.text('종합 결과'));
+      await tester.pumpAndSettle();
+
+      final block = find.byKey(const Key('plan-exp-records'));
+      expect(block, findsOneWidget);
+      expect(
+        find.descendant(of: block, matching: find.text('100 EXP')),
+        findsOneWidget,
+      );
+      expect(find.text('부족 100'), findsOneWidget);
+      // Only LS-6 is left to run.
+      expect(find.text('경험치 LS-6'), findsOneWidget);
+      expect(find.textContaining('CE-6'), findsNothing);
+      expect(find.text('36 이성 소모'), findsOneWidget);
+    });
+
+    testWidgets('"all to Elite 2 Lv.60" asks first and saves every target', (
+      tester,
+    ) async {
+      userDataRepository.data = const UserData(
+        selectedOperatorIds: ['char_002_amiya', 'char_003_kalts'],
+        operatorPlans: [
+          UserPlanOperator(
+            operatorId: 'char_002_amiya',
+            current: UserPlanOperatorState(elite: 0, level: 1),
+            target: UserPlanOperatorState(
+              elite: 0,
+              level: 3,
+              skillLevels: [2],
+            ),
+          ),
+          // Already past Elite 2 Lv.60: its current state stays the target.
+          UserPlanOperator(
+            operatorId: 'char_003_kalts',
+            current: UserPlanOperatorState(elite: 2, level: 70),
+            target: UserPlanOperatorState(elite: 2, level: 90),
+          ),
+        ],
+      );
+      await pump(tester);
+
+      await tester.tap(find.byKey(const Key('plan-bulk-elite2')));
+      await tester.pumpAndSettle();
+      expect(find.text('전원을 정예화 2 Lv.60으로'), findsOneWidget);
+      expect(find.textContaining('오퍼레이터 2명의 목표'), findsOneWidget);
+
+      // Cancelling changes nothing.
+      await tester.tap(find.byKey(const Key('plan-confirm-cancel')));
+      await tester.pumpAndSettle();
+      UserPlanOperator stored(String id) =>
+          userDataRepository.data.operatorPlans
+              .singleWhere((plan) => plan.operatorId == id);
+      expect(stored('char_002_amiya').target.level, 3);
+      expect(find.byKey(const Key('plan-bulk-notice')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('plan-bulk-elite2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('plan-confirm-apply')));
+      await tester.pumpAndSettle();
+
+      final amiya = stored('char_002_amiya');
+      expect((amiya.target.elite, amiya.target.level), (2, 60));
+      // Skill targets are not part of this preset.
+      expect(amiya.target.skillLevels.first, 2);
+      final kaltsit = stored('char_003_kalts');
+      expect((kaltsit.target.elite, kaltsit.target.level), (2, 70));
+      expect(find.text('2명의 목표를 바꿨습니다.'), findsOneWidget);
+
+      // The summary counts the new targets.
+      await tester.tap(find.text('종합 결과'));
+      await tester.pumpAndSettle();
+      expect(find.text('E0 Lv.1 → E2 Lv.60'), findsOneWidget);
+      expect(find.text('E2 Lv.70 → E2 Lv.70'), findsOneWidget);
+    });
+
+    testWidgets('"max everything" sets every target to the maximum once', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await tester.tap(find.byKey(const Key('plan-bulk-max')));
+      await tester.pumpAndSettle();
+      expect(find.text('전원을 최대 육성으로'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('plan-confirm-apply')));
+      await tester.pumpAndSettle();
+
+      final plan = userDataRepository.data.operatorPlans.single;
+      expect((plan.target.elite, plan.target.level), (2, 90));
+      expect(plan.target.skillLevels.first, 10);
+      expect((plan.current.elite, plan.current.level), (0, 1));
+      expect(find.text('1명의 목표를 바꿨습니다.'), findsOneWidget);
+
+      // A second time there is nothing left to change.
+      await tester.tap(find.byKey(const Key('plan-bulk-max')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('plan-confirm-apply')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('바꿀 목표가 없습니다. 모두 이미 그렇게 설정되어 있습니다.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a bulk action counts only the operators it changes', (
+      tester,
+    ) async {
+      // KR costs: 12F has one phase (its default target is already the
+      // maximum), Popukar stops at Elite 1, neither has a saved plan.
+      final fixture = PlanKrFixture.load();
+      userDataRepository.data = const UserData(
+        selectedOperatorIds: [
+          PlanKrFixture.exusiai,
+          PlanKrFixture.popukar,
+          PlanKrFixture.twelveF,
+        ],
+      );
+      await pumpPlanPage(
+        tester,
+        operatorService: PlanFakeOperatorService(fixture.operators),
+        itemService: PlanFakeItemService(items: fixture.items),
+        userDataRepository: userDataRepository,
+      );
+
+      await tester.tap(find.byKey(const Key('plan-bulk-elite2')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('오퍼레이터 3명의 목표'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('plan-confirm-apply')));
+      await tester.pumpAndSettle();
+
+      // Exusiai goes from the default Elite 2 Lv.90 to Lv.60; Popukar's
+      // default is already its last phase at the cap, 12F's too.
+      expect(find.text('1명의 목표를 바꿨습니다.'), findsOneWidget);
+      final plan = userDataRepository.data.operatorPlans.single;
+      expect(plan.operatorId, PlanKrFixture.exusiai);
+      expect((plan.target.elite, plan.target.level), (2, 60));
+
+      await tester.tap(find.byKey(const Key('plan-bulk-max')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('plan-confirm-apply')));
+      await tester.pumpAndSettle();
+
+      // Exusiai's level, skills and modules; Popukar's skill level 7.
+      expect(find.text('2명의 목표를 바꿨습니다.'), findsOneWidget);
+      final byId = {
+        for (final plan in userDataRepository.data.operatorPlans)
+          plan.operatorId: plan,
+      };
+      expect(byId.keys, {PlanKrFixture.exusiai, PlanKrFixture.popukar});
+      expect(byId[PlanKrFixture.exusiai]!.target.skillLevels, [10, 10, 10]);
+      final popukar = byId[PlanKrFixture.popukar]!.target;
+      expect((popukar.elite, popukar.level), (1, 55));
+      expect(popukar.skillLevels, [7, 7, 7]);
+    });
+
+    testWidgets('a failed bulk save says so', (tester) async {
+      await pump(tester);
+      userDataRepository.failWrites = true;
+
+      await tester.tap(find.byKey(const Key('plan-bulk-max')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('plan-confirm-apply')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('disk full'), findsOneWidget);
+      expect(userDataRepository.data.operatorPlans.single.target.level, 3);
+      // The buttons work again.
+      expect(
+        tester
+            .widget<RdButton>(find.byKey(const Key('plan-bulk-max')))
+            .onPressed,
+        isNotNull,
+      );
+    });
+
+    testWidgets('the bulk actions hide in selection mode and without a plan', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.byKey(const Key('plan-bulk-max')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('plan-selection-action')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-bulk-max')), findsNothing);
+      expect(find.byKey(const Key('plan-bulk-elite2')), findsNothing);
+
+      // Removing the only operator leaves the favorites, not a plan.
+      await tester.tap(find.text('Amiya'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('plan-selection-action')));
+      await tester.pumpAndSettle();
+      expect(find.text('즐겨찾기 오퍼레이터'), findsOneWidget);
+      expect(find.byKey(const Key('plan-bulk-max')), findsNothing);
+    });
+
+    testWidgets('the summary follows a save of the operator page above it', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await tester.tap(find.text('종합 결과'));
+      await tester.pumpAndSettle();
+      expect(find.text('E0 Lv.1 → E0 Lv.3'), findsOneWidget);
+
+      await tester.tap(find.text('상세 열기'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('plan-target-level')),
+          matching: find.byType(EditableText),
+        ),
+        '4',
+      );
+      // Back before the autosave debounce ends: the page saves as it closes.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byTooltip('육성 계획으로 돌아가기'));
+      await tester.pumpAndSettle();
+
+      expect(userDataRepository.data.operatorPlans.single.target.level, 4);
+      expect(find.text('E0 Lv.1 → E0 Lv.4'), findsOneWidget);
+    });
+
     testWidgets('summary item icons open the item page', (tester) async {
       await pump(tester);
 
@@ -277,7 +507,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('입력 확인 필요'), findsOneWidget);
-      expect(find.text('Amiya: 초기 육성 단계가 목표보다 높습니다.'), findsOneWidget);
+      expect(find.text('Amiya: 초기 정예화·레벨이 목표보다 높습니다.'), findsOneWidget);
     });
 
     testWidgets('expands workshop recipes in the summary', (tester) async {
@@ -361,6 +591,17 @@ void main() {
         expect(find.byKey(const Key('plan-picker-open')), findsOneWidget);
         expect(find.byKey(const Key('plan-selection-action')), findsOneWidget);
         expect(find.text('Amiya'), findsOneWidget);
+
+        // The bulk actions and their confirmation.
+        expect(find.byKey(const Key('plan-bulk-elite2')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('plan-bulk-max')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('전원을 최대 육성으로'), findsOneWidget);
+        // A dialog at every size, never a bottom sheet.
+        expect(find.byType(BottomSheet), findsNothing);
+        await tester.tap(find.byKey(const Key('plan-confirm-cancel')));
+        await tester.pumpAndSettle();
 
         // Selection mode header (confirm + cancel) fits as well.
         await tester.tap(find.byKey(const Key('plan-selection-action')));
