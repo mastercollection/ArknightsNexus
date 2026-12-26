@@ -279,6 +279,129 @@ void main() {
     });
   });
 
+  group('unlock texts', () {
+    /// The unlock texts of the KR fixture once [texts] replaced those of
+    /// its zones.
+    Map<String, String?> unlockTexts(Map<String, String> texts) {
+      final tables = eventsFixtureTables('kr');
+      final details = tables['activity_table.json']!['activity']! as Map;
+      for (final byEvent in details.values.cast<Map<Object?, Object?>>()) {
+        for (final detail in byEvent.values.cast<Map<Object?, Object?>>()) {
+          for (final MapEntry(:key, :value) in detail.entries) {
+            if ('$key'.startsWith('zone') && value is Map) {
+              for (final MapEntry(key: zoneId, value: zone) in value.entries) {
+                if (texts[zoneId] case final text?) {
+                  (zone as Map)['unlockText'] = text;
+                }
+              }
+            }
+          }
+        }
+      }
+      final built = eventsPack.normalize(
+        PackInput(
+          region: RegionCode.kr,
+          version: eventsFixtureInput().version,
+          tables: tables,
+        ),
+      )['']!;
+      return {
+        for (final entry in built.events)
+          for (final zone in entry.zones) zone.zoneId: zone.unlockText,
+      };
+    }
+
+    test('leave out every stock label, not only the most frequent', () {
+      final texts = unlockTexts({
+        'act46side_zone2': '스테이지 미개방',
+        'act19mini_zone1': '스테이지 미개방',
+        'act1r6sre_zone2': '스테이지 미개방',
+      });
+
+      expect(texts['act46side_zone1'], isNull);
+      expect(texts['act46side_zone2'], isNull);
+      expect(texts['act19mini_zone1'], isNull);
+      expect(texts['act46side_zone3'], '[순례의 여정] 완료 후 개방');
+    });
+
+    test('keep a condition however many zones share it', () {
+      final texts = unlockTexts({
+        'act19mini_zone1': '3-8 클리어 후 진행 가능',
+        'act1r6sre_zone2': '3-8 클리어 후 진행 가능',
+        'act13sre_zone2': '3-8 클리어 후 진행 가능',
+        'act5bossrush_zone1': '첫 예선 경기 완료 후 개방',
+      });
+
+      expect(texts['act19mini_zone1'], '3-8 클리어 후 진행 가능');
+      // On one zone only: not a stock label either.
+      expect(texts['act5bossrush_zone1'], '첫 예선 경기 완료 후 개방');
+    });
+
+    test('keep an unquoted condition that names a zone', () {
+      const text = '세컨드 윈드 클리어 후 개방';
+      final texts = unlockTexts({
+        'act46side_zone2': text,
+        'act19mini_zone1': text,
+        'act1r6sre_zone2': text,
+      });
+
+      expect(texts['act46side_zone2'], text);
+    });
+  });
+
+  group('a mode that stays', () {
+    EventsData permanent(String region, String id) {
+      final input = eventsFixtureInput();
+      final tables =
+          region == 'kr' ? input.tables : input.sources[RegionCode.cn]!.tables;
+      final info = (tables['activity_table.json']!['basicInfo']! as Map)[id]!;
+      (info as Map)
+        ..['endTime'] = 4092580799
+        ..['rewardEndTime'] = 4092580799;
+      final built = eventsPack.normalize(input)['']!;
+      return eventsPack.decode(
+        jsonDecode(jsonEncode(eventsPack.encode(built)))
+            as Map<String, Object?>,
+      );
+    }
+
+    test('is told from an event by its placeholder end', () {
+      final built = permanent('kr', 'act59sign');
+
+      expect(built.event('act59sign')!.isPermanent, isTrue);
+      expect(
+        [
+          for (final e in built.events)
+            if (e.isPermanent) e.id
+        ],
+        ['act59sign'],
+      );
+      expect(data.events.any((e) => e.isPermanent), isFalse);
+      expect(data.upcoming.any((e) => e.isPermanent), isFalse);
+      expect(
+        permanent('cn', 'act53side').upcomingEvent('act53side')!.isPermanent,
+        isTrue,
+      );
+    });
+
+    test('is not among the running events unless asked for', () {
+      final built = permanent('kr', 'act59sign');
+
+      expect(built.event('act59sign')!.isOpenAt(1795500000), isTrue);
+      expect(
+        [for (final e in built.openAt(1795500000)) e.id],
+        ['act4signvs'],
+      );
+      expect(
+        [
+          for (final e in built.openAt(1795500000, includePermanent: true))
+            e.id,
+        ],
+        ['act4signvs', 'act59sign'],
+      );
+    });
+  });
+
   group('runs of one event', () {
     test('are linked through the permanent record', () {
       expect(event('act13side').rerunId, 'act13sre');
@@ -426,7 +549,9 @@ void main() {
   });
 
   group('upcoming events', () {
-    test('are the ones the region ahead had after the newest shared one', () {
+    test(
+        'are the ones the region ahead had about when the newest shared or later',
+        () {
       expect(
         [for (final entry in data.upcoming) entry.id],
         ['act53side', 'act60sign'],
@@ -435,6 +560,59 @@ void main() {
       expect(
         eventsFixtureTables('cn')['activity_table.json']!['basicInfo'],
         containsPair('act17login', anything),
+      );
+    });
+
+    /// The upcoming events once KR had none of [missing].
+    List<UpcomingEvent> without(
+      Set<String> missing, {
+      List<RegionCode> regions = const [RegionCode.cn],
+    }) {
+      final input = eventsFixtureInput();
+      (input.tables['activity_table.json']!['basicInfo']! as Map)
+          .removeWhere((id, _) => missing.contains(id));
+      return eventsPack
+          .normalize(
+            PackInput(
+              region: input.region,
+              version: input.version,
+              tables: input.tables,
+              sources: {
+                for (final region in regions)
+                  region: input.sources[RegionCode.cn]!,
+              },
+            ),
+          )['']!
+          .upcoming;
+    }
+
+    test('include one that later events of the region ahead overtook', () {
+      // KR ran act59sign and act4signvs before act27login.
+      final upcoming = without({'act27login'});
+
+      expect(
+        [for (final entry in upcoming) entry.id],
+        ['act27login', 'act53side', 'act60sign'],
+      );
+    });
+
+    test('leave out one that too many later events overtook', () {
+      // Four shared events started after act3mainss in CN.
+      final upcoming = without({'act3mainss', 'act27login'});
+
+      expect(
+        [for (final entry in upcoming) entry.id],
+        ['act27login', 'act53side', 'act60sign'],
+      );
+    });
+
+    test('come from the nearest region that had them', () {
+      final upcoming =
+          without({'act27login'}, regions: [RegionCode.en, RegionCode.cn]);
+
+      expect(
+        {for (final entry in upcoming) entry.unreleasedSource},
+        {'en'},
       );
     });
 

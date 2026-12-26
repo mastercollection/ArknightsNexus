@@ -615,9 +615,13 @@ final class _EventsNormalizer {
     );
   }
 
-  /// A text has to be on this many zones, and on more than a quarter of
-  /// those with a text, to be taken for the stock label.
-  static const _stockLabelMin = 4;
+  /// A text has to be on this many zones to be taken for a stock label; a
+  /// condition written without quotes for one zone of one event is not.
+  static const _stockLabelMin = 3;
+
+  /// What a condition names its stage or zone with: a stage code has digits
+  /// (`1-10`, `GT-3`), a zone's name is quoted or bracketed.
+  static final _namesSomething = RegExp(r'''[0-9０-９\[\]「」『』【】《》<>"'‘’“”]''');
 
   /// The condition each zone shows while it is locked, from whichever shape
   /// the event's own data has it in.
@@ -659,18 +663,27 @@ final class _EventsNormalizer {
         }
       }
     }
-    // Zones with no condition carry the game's stock label ("Locked"): by
-    // far the most frequent text, and no information once the event opened.
+    // Zones with no condition carry one of the game's stock labels
+    // ("Locked", "Stage not yet available"): no information once the event
+    // opened. A condition names a stage or a zone; a stock label is the
+    // same on several zones and names neither.
     final counts = <String, int>{};
     for (final text in texts.values) {
       counts.update(text, (count) => count + 1, ifAbsent: () => 1);
     }
-    for (final MapEntry(key: text, value: count) in counts.entries) {
-      if (count >= _stockLabelMin && count * 4 > texts.length) {
-        texts.removeWhere((zone, value) => value == text);
-        break;
-      }
-    }
+    final zoneNames = <String>{
+      for (final zone in zones.zones.values)
+        for (final name in [zone.nameFirst, zone.nameSecond])
+          if (name != null && name.trim().length > 1) name.trim(),
+    };
+    final stock = <String>{
+      for (final MapEntry(key: text, value: count) in counts.entries)
+        if (count >= _stockLabelMin &&
+            !_namesSomething.hasMatch(text) &&
+            !zoneNames.any(text.contains))
+          text,
+    };
+    texts.removeWhere((zone, text) => stock.contains(text));
     return texts;
   }
 
@@ -897,9 +910,14 @@ final class _EventsNormalizer {
     );
   }
 
+  /// A region does not always run events in the order of the region ahead:
+  /// an event missing here still counts as upcoming when no more than this
+  /// many shared events started after it there.
+  static const _overtakenBy = 3;
+
   /// The events the regions ahead already had and this one has not: only
-  /// those that started there after the newest event both have, so an old
-  /// event that never came here is not announced.
+  /// those that started there about when the newest events both have did,
+  /// or later, so an old event that never came here is not announced.
   List<UpcomingEvent> _upcoming() {
     final upcoming = <UpcomingEvent>[];
     final taken = <String>{};
@@ -916,7 +934,11 @@ final class _EventsNormalizer {
       if (shared.isEmpty) {
         continue;
       }
-      final frontier = shared.last.source.startTime;
+      final frontier = shared[shared.length > _overtakenBy
+              ? shared.length - 1 - _overtakenBy
+              : 0]
+          .source
+          .startTime;
       final delay = _usualDelay([
         for (final pair in shared)
           if (pair.source.hasStage) pair.own.startTime - pair.source.startTime,
@@ -934,7 +956,7 @@ final class _EventsNormalizer {
       }
       for (final info in table.basicInfo.values) {
         if (infos.containsKey(info.id) ||
-            info.startTime <= frontier ||
+            info.startTime < frontier ||
             !taken.add(info.id)) {
           continue;
         }
