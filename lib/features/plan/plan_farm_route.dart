@@ -9,12 +9,16 @@ import '../farm/farm_providers.dart' show FarmFilters;
 class PlanFarmRow {
   const PlanFarmRow({
     required this.item,
+    required this.need,
     required this.short,
     required this.stage,
     required this.sanityPerItem,
   });
 
   final ItemEntry item;
+
+  /// What the plan and its recipes use, owned stock included.
+  final int need;
 
   /// How many are left to farm, after owned stock.
   final int short;
@@ -29,9 +33,14 @@ class PlanFarmRow {
 
 /// A missing material no open stage drops.
 class PlanFarmGap {
-  const PlanFarmGap({required this.item, required this.short});
+  const PlanFarmGap({
+    required this.item,
+    required this.need,
+    required this.short,
+  });
 
   final ItemEntry item;
+  final int need;
   final int short;
 }
 
@@ -93,11 +102,18 @@ class PlanFarmRoute {
       final stage = bestFarmStage(table.material(entry.itemId));
       final sanity = stage?.sanityPerItem;
       if (stage == null || sanity == null) {
-        gaps.add(PlanFarmGap(item: item, short: short));
+        gaps.add(
+          PlanFarmGap(
+            item: item,
+            need: entry.need.ceil(),
+            short: short,
+          ),
+        );
       } else {
         rows.add(
           PlanFarmRow(
             item: item,
+            need: entry.need.ceil(),
             short: short,
             stage: stage,
             sanityPerItem: sanity,
