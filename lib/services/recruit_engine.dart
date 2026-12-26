@@ -215,7 +215,7 @@ class RecruitEngine {
 
   /// Every combination of one to [recruitCombinationSize] of the [selected]
   /// tags that matches someone: highest guarantee first, then the fewest
-  /// tags, then the fewest candidates.
+  /// candidates (the result that says most), then the fewest tags.
   List<RecruitCombination> combinations(Iterable<int> selected) {
     final results = [
       for (final subset in _subsets(_ordered(selected)))
@@ -349,10 +349,6 @@ class RecruitEngine {
     final byRarity = right.guaranteedRarity.compareTo(left.guaranteedRarity);
     if (byRarity != 0) {
       return byRarity;
-    }
-    final bySize = left.tagIds.length.compareTo(right.tagIds.length);
-    if (bySize != 0) {
-      return bySize;
     }
     final byCandidates =
         left.candidates.length.compareTo(right.candidates.length);

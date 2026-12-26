@@ -150,20 +150,20 @@ void main() {
         _sniper,
       ]);
 
-      // Highest guarantee first, then the fewest tags, then the fewest
-      // candidates, then the tag order.
+      // Highest guarantee first, then the fewest candidates, then the
+      // fewest tags, then the tag order.
       expect(
         [for (final result in results) result.tagIds],
         [
-          [_seniorOperator],
           [_sniper, _seniorOperator],
           [_specialist, _seniorOperator],
+          [_seniorOperator],
           [_specialist],
           [_sniper],
-          [_starter],
           [_sniper, _starter],
-          [_robot],
+          [_starter],
           [_specialist, _robot],
+          [_robot],
         ],
       );
       expect(
