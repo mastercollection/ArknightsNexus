@@ -21,6 +21,11 @@ class RawRogueTable {
       );
 }
 
+/// [rawString] with real line breaks: the CN table escapes them twice in many
+/// of its texts, which leaves a backslash and an `n` after decoding.
+String _string(Map<String, Object?> json, String key) =>
+    rawString(json, key).replaceAll(r'\n', '\n');
+
 class RawRogueTopic {
   const RawRogueTopic({
     required this.id,
@@ -35,9 +40,9 @@ class RawRogueTopic {
   final int startTime;
 
   factory RawRogueTopic.fromJson(Map<String, Object?> json) => RawRogueTopic(
-        id: rawString(json, 'id'),
-        name: rawString(json, 'name'),
-        line: rawString(json, 'lineText'),
+        id: _string(json, 'id'),
+        name: _string(json, 'name'),
+        line: _string(json, 'lineText'),
         startTime: rawInt(json, 'startTime'),
       );
 }
@@ -98,8 +103,8 @@ class RawRogueDetail {
     final archive = rawMap(json['archiveComp']);
     final sceneKinds = <String, String>{};
     for (final entry in rawListOf(json['endingDetailList'], (row) => row)) {
-      final scene = rawString(entry, 'choiceSceneId');
-      final kind = rawString(entry, 'eventType');
+      final scene = _string(entry, 'choiceSceneId');
+      final kind = _string(entry, 'eventType');
       if (scene.isNotEmpty && kind.isNotEmpty) {
         sceneKinds[scene] = kind;
       }
@@ -112,7 +117,7 @@ class RawRogueDetail {
             in rawMap(json['rollNodeData']).entries)
           zoneId: [
             for (final group in rawMap(rawMap(roll)['groups']).values)
-              rawString(rawMap(group), 'nodeType'),
+              _string(rawMap(group), 'nodeType'),
           ],
       },
       stages: _valuesOf(json['stages'], RawRogueStage.fromJson),
@@ -165,9 +170,9 @@ class RawRogueZone {
   final bool isHidden;
 
   factory RawRogueZone.fromJson(Map<String, Object?> json) => RawRogueZone(
-        id: rawString(json, 'id'),
-        name: rawString(json, 'name'),
-        description: rawString(json, 'description'),
+        id: _string(json, 'id'),
+        name: _string(json, 'name'),
+        description: _string(json, 'description'),
         isHidden: json['isHiddenZone'] == true,
       );
 }
@@ -180,8 +185,8 @@ class RawRogueNodeType {
 
   factory RawRogueNodeType.fromJson(Map<String, Object?> json) =>
       RawRogueNodeType(
-        name: rawString(json, 'name'),
-        description: rawString(json, 'description'),
+        name: _string(json, 'name'),
+        description: _string(json, 'description'),
       );
 }
 
@@ -219,16 +224,16 @@ class RawRogueStage {
   final String bossId;
 
   factory RawRogueStage.fromJson(Map<String, Object?> json) => RawRogueStage(
-        id: rawString(json, 'id'),
-        normalId: rawString(json, 'linkedStageId'),
-        levelId: rawString(json, 'levelId'),
+        id: _string(json, 'id'),
+        normalId: _string(json, 'linkedStageId'),
+        levelId: _string(json, 'levelId'),
         levelVariants: rawStringList(json['levelReplaceIds']),
-        code: rawString(json, 'code'),
-        name: rawString(json, 'name'),
-        description: rawString(json, 'description'),
-        eliteDescription: rawString(json, 'eliteDesc'),
-        isEmergency: rawString(json, 'difficulty') == 'FOUR_STAR',
-        bossId: rawString(json, 'specialNodeId'),
+        code: _string(json, 'code'),
+        name: _string(json, 'name'),
+        description: _string(json, 'description'),
+        eliteDescription: _string(json, 'eliteDesc'),
+        isEmergency: _string(json, 'difficulty') == 'FOUR_STAR',
+        bossId: _string(json, 'specialNodeId'),
       );
 }
 
@@ -264,14 +269,14 @@ class RawRogueItem {
   final String unlock;
 
   factory RawRogueItem.fromJson(Map<String, Object?> json) => RawRogueItem(
-        id: rawString(json, 'id'),
-        type: rawString(json, 'type'),
-        name: rawString(json, 'name'),
-        usage: rawString(json, 'usage'),
-        description: rawString(json, 'description'),
-        rarity: rawString(json, 'rarity'),
-        subType: rawString(json, 'subType'),
-        unlock: rawString(json, 'unlockCondDesc'),
+        id: _string(json, 'id'),
+        type: _string(json, 'type'),
+        name: _string(json, 'name'),
+        usage: _string(json, 'usage'),
+        description: _string(json, 'description'),
+        rarity: _string(json, 'rarity'),
+        subType: _string(json, 'subType'),
+        unlock: _string(json, 'unlockCondDesc'),
       );
 }
 
@@ -301,18 +306,13 @@ class RawRogueSwap {
 }
 
 class RawRogueArchiveRelic {
-  const RawRogueArchiveRelic({required this.sortId, required this.number});
-
-  final int sortId;
+  const RawRogueArchiveRelic({required this.number});
 
   /// The number the archive prints (`001`).
   final String number;
 
   factory RawRogueArchiveRelic.fromJson(Map<String, Object?> json) =>
-      RawRogueArchiveRelic(
-        sortId: rawInt(json, 'relicSortId'),
-        number: rawString(json, 'orderId'),
-      );
+      RawRogueArchiveRelic(number: _string(json, 'orderId'));
 }
 
 class RawRogueRelicGrade {
@@ -325,7 +325,7 @@ class RawRogueRelicGrade {
 
   factory RawRogueRelicGrade.fromJson(Map<String, Object?> json) =>
       RawRogueRelicGrade(
-        relicId: rawString(json, 'relicId'),
+        relicId: _string(json, 'relicId'),
         grade: rawInt(json, 'equivalentGrade'),
       );
 }
@@ -340,7 +340,7 @@ class RawRogueBand {
 
   factory RawRogueBand.fromJson(Map<String, Object?> json) => RawRogueBand(
         level: rawInt(json, 'bandLevel'),
-        baseId: rawString(json, 'normalBandId'),
+        baseId: _string(json, 'normalBandId'),
       );
 }
 
@@ -375,18 +375,17 @@ class RawRogueDifficulty {
     // in effect.
     final rewordings = [
       for (final row in rawListOf(json['ruleDescReplacements'], (row) => row))
-        if (rawString(row, 'ruleDesc') case final rule when rule.isNotEmpty)
-          rule,
+        if (_string(row, 'ruleDesc') case final rule when rule.isNotEmpty) rule,
     ];
     return RawRogueDifficulty(
-      mode: rawString(json, 'modeDifficulty'),
+      mode: _string(json, 'modeDifficulty'),
       grade: rawInt(json, 'grade'),
-      name: rawString(json, 'name'),
-      subName: rawString(json, 'subName'),
-      rule: rewordings.lastOrNull ?? rawString(json, 'ruleDesc'),
-      summary: rawString(json, 'addDesc'),
+      name: _string(json, 'name'),
+      subName: _string(json, 'subName'),
+      rule: rewordings.lastOrNull ?? _string(json, 'ruleDesc'),
+      summary: _string(json, 'addDesc'),
       scoreFactor: rawDouble(json, 'scoreFactor'),
-      unlock: rawString(json, 'unlockText'),
+      unlock: _string(json, 'unlockText'),
     );
   }
 }
@@ -421,9 +420,9 @@ class RawRogueStart {
   final int key;
 
   factory RawRogueStart.fromJson(Map<String, Object?> json) => RawRogueStart(
-        mode: rawString(json, 'modeId'),
+        mode: _string(json, 'modeId'),
         grade: rawInt(json, 'modeGrade'),
-        predefinedId: rawString(json, 'predefinedId'),
+        predefinedId: _string(json, 'predefinedId'),
         hp: rawInt(json, 'initialHp'),
         maxHp: rawInt(json, 'initialMaxHp'),
         hope: rawInt(json, 'initialPopulation'),
@@ -456,11 +455,11 @@ class RawRogueEnding {
   final int priority;
 
   factory RawRogueEnding.fromJson(Map<String, Object?> json) => RawRogueEnding(
-        id: rawString(json, 'id'),
-        name: rawString(json, 'name'),
-        description: rawString(json, 'desc'),
-        change: rawString(json, 'changeEndingDesc'),
-        bossId: rawString(json, 'bossIconId'),
+        id: _string(json, 'id'),
+        name: _string(json, 'name'),
+        description: _string(json, 'desc'),
+        change: _string(json, 'changeEndingDesc'),
+        bossId: _string(json, 'bossIconId'),
         priority: rawInt(json, 'priority'),
       );
 }
@@ -479,7 +478,7 @@ class RawRogueEndbook {
 
   factory RawRogueEndbook.fromJson(Map<String, Object?> json) =>
       RawRogueEndbook(
-        endingId: rawString(json, 'endingId'),
+        endingId: _string(json, 'endingId'),
         sortId: rawInt(json, 'sortId'),
         entries: rawListOf(
           json['clientEndbookItemDatas'],
@@ -501,8 +500,8 @@ class RawRogueEndbookEntry {
 
   factory RawRogueEndbookEntry.fromJson(Map<String, Object?> json) =>
       RawRogueEndbookEntry(
-        name: rawString(json, 'endbookName'),
-        unlock: rawString(json, 'unlockDesc'),
+        name: _string(json, 'endbookName'),
+        unlock: _string(json, 'unlockDesc'),
         sortId: rawInt(json, 'sortId'),
       );
 }
@@ -519,9 +518,9 @@ class RawRogueScene {
   final String description;
 
   factory RawRogueScene.fromJson(Map<String, Object?> json) => RawRogueScene(
-        id: rawString(json, 'id'),
-        title: rawString(json, 'title'),
-        description: rawString(json, 'description'),
+        id: _string(json, 'id'),
+        title: _string(json, 'title'),
+        description: _string(json, 'description'),
       );
 }
 
@@ -549,12 +548,12 @@ class RawRogueChoice {
   final String itemId;
 
   factory RawRogueChoice.fromJson(Map<String, Object?> json) => RawRogueChoice(
-        id: rawString(json, 'id'),
-        title: rawString(json, 'title'),
-        description: rawString(json, 'description'),
-        lock: rawString(json, 'lockedCoverDesc'),
-        nextSceneId: rawString(json, 'nextSceneId'),
-        itemId: rawString(rawMap(json['displayData']), 'itemId'),
+        id: _string(json, 'id'),
+        title: _string(json, 'title'),
+        description: _string(json, 'description'),
+        lock: _string(json, 'lockedCoverDesc'),
+        nextSceneId: _string(json, 'nextSceneId'),
+        itemId: _string(rawMap(json['displayData']), 'itemId'),
       );
 }
 

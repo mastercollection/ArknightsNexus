@@ -312,6 +312,28 @@ void main() {
       );
     });
 
+    test('break lines where the table escapes the break twice', () {
+      final input = _changed('rogue_1', (detail) {
+        final item = (detail['items']! as Map)['rogue_1_relic_m16']! as Map;
+        item['usage'] = r'희망 +1\n<@ro1.get>희망</> +2';
+      });
+      final relic = rogueGuidePack
+          .normalize(input)['rogue_1']!
+          .relic('rogue_1_relic_m16')!;
+      expect(relic.effect, '희망 +1\n<@ro1.get>희망</> +2');
+    });
+
+    test('stand in the order of their archive numbers', () {
+      for (var theme = 1; theme <= 6; theme++) {
+        final numbers = [
+          for (final relic in _guide(theme).relics)
+            if (int.tryParse(relic.number) case final number?) number,
+        ];
+        expect(numbers.length, greaterThan(1), reason: 'rogue_$theme');
+        expect(numbers, [...numbers]..sort(), reason: 'rogue_$theme');
+      }
+    });
+
     test('the graded versions belong to one entry', () {
       final guide = _guide(3);
       final relic = guide.relic('rogue_3_relic_legacy_16')!;

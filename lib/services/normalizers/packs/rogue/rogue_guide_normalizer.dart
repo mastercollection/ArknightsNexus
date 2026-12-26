@@ -252,9 +252,16 @@ List<RogueRelic> _relics(
     for (final item in raw.items.values)
       if (theme.relicOf(item.id) == item.id) item,
   ];
-  // The archive's order; what it does not list goes last.
+  // By archive number, which is what the pages show and a player looks for:
+  // the archive's own sort ids jump between numbers. The lettered numbers of
+  // the first theme (`PCS01`) come after the plain ones, and what the archive
+  // does not list goes last.
   const last = 1 << 30;
-  int orderOf(RawRogueItem item) => raw.archiveRelics[item.id]?.sortId ?? last;
+  int orderOf(RawRogueItem item) {
+    final number = raw.archiveRelics[item.id]?.number;
+    return number == null ? last : int.tryParse(number) ?? last - 1;
+  }
+
   final position = {for (var i = 0; i < items.length; i++) items[i].id: i};
   items.sort((a, b) {
     final order = orderOf(a).compareTo(orderOf(b));
