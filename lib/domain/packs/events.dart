@@ -698,6 +698,16 @@ final class EventsData {
 
   EventEntry? event(String id) => _byId[id];
 
+  /// An event of a region ahead that this region does not have yet.
+  UpcomingEvent? upcomingEvent(String id) {
+    for (final event in upcoming) {
+      if (event.id == id) {
+        return event;
+      }
+    }
+    return null;
+  }
+
   /// The event a stage's zone belongs to: the run that owns an event zone,
   /// the first run for a zone of a permanent record.
   EventEntry? eventOfZone(String zoneId) => _byZone[zoneId];
