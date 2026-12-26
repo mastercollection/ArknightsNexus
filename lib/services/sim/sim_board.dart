@@ -99,6 +99,7 @@ class SimBoard {
   /// tile's `buildableType` decides alone: ranged tiles are not always
   /// high ground, nor melee tiles always low.
   bool takes(SimUnit unit, GridPosition tile) =>
+      _inside(map, tile) &&
       switch (map.tileAt(tile).buildableType) {
         'ALL' => unit.standsOn.melee || unit.standsOn.ranged,
         'MELEE' => unit.standsOn.melee,
@@ -162,16 +163,20 @@ class SimBoard {
   /// [placed] as far as it holds now: a member that left the squad, or that
   /// lost the module that let it stand there, is not on the map; nor is one
   /// over the limit (a member may have begun to count by a change of its
-  /// skill).
+  /// skill). [changed], the member whose training was just changed, is the
+  /// first to go then.
   List<SimPlacement> standing(
     List<SimPlacement> placed,
-    Map<String, SimUnit> units,
-  ) {
+    Map<String, SimUnit> units, {
+    String? changed,
+  }) {
     final result = <SimPlacement>[];
-    for (final placement in placed) {
+    for (final placement in [
+      ...placed.where((p) => p.operatorId != changed),
+      ...placed.where((p) => p.operatorId == changed),
+    ]) {
       final unit = units[placement.operatorId];
       if (unit != null &&
-          _inside(map, placement.tile) &&
           refusal(unit, placement.tile, placed: result, units: units) == null) {
         result.add(placement);
       }

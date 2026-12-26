@@ -103,6 +103,36 @@ void main() {
       expect(board.standing(over, units), placed);
     });
 
+    test('a changed member goes before the others', () {
+      final tight = SimBoard(
+        StageDetail(
+          stageId: 'x',
+          map: board.map,
+          options: const StageOptions(
+            characterLimit: 1,
+            maxLifePoint: 1,
+            initialCost: 1,
+            maxCost: 1,
+            costIncreaseTime: 1,
+          ),
+        ),
+      );
+      const nearl = SimPlacement(
+        operatorId: 'char_1014_nearl2',
+        tile: GridPosition(row: 3, col: 2),
+      );
+      const surtr = SimPlacement(
+        operatorId: 'char_350_surtr',
+        tile: GridPosition(row: 3, col: 4),
+      );
+      // Her third skill, unlike the second, takes a slot.
+      expect(tight.standing(const [nearl, surtr], units), [nearl]);
+      expect(
+        tight.standing(const [nearl, surtr], units, changed: nearl.operatorId),
+        [surtr],
+      );
+    });
+
     test('who left the squad is off the map', () {
       const placed = [
         SimPlacement(

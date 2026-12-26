@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../services/sim/sim_test_support.dart';
 import '../../support/tool_test_support.dart';
 import 'sim_screen_support.dart';
 
@@ -177,6 +178,80 @@ void main() {
         expect(find.text(simI18n.t('sim.training.max')), findsOneWidget);
       });
 
+      testWidgets('says which member a changed training takes off the map',
+          (tester) async {
+        await pumpSim(
+          tester,
+          location: _path,
+          size: size,
+          state: simState([dobermann, surtr]),
+        );
+        await tapSim(tester, simMember(surtr));
+        await tapSimTile(tester, 3, 5);
+        await tapSimTile(tester, 3, 5);
+        // Her module lets her stand on a ranged tile.
+        await tapSim(tester, simMember(dobermann));
+        await tapSimTile(tester, 4, 5);
+        await tapSimTile(tester, 4, 5);
+        expect(simUnitsOnMap(tester), hasLength(2));
+
+        if (phone) {
+          await tapSim(tester, find.byKey(const ValueKey('sim-details')));
+        }
+        await tapSim(tester, find.byKey(const ValueKey('sim-elite-1')));
+        expect(simUnitsOnMap(tester), [(surtr, 3, 5, 'right')]);
+        final name = simOperators()[dobermann]!.name;
+        final text = simI18n.t('sim.lost.tile', {'names': name});
+        expect(simStatus(tester), text);
+        // The sheet of the phone hides the status line.
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('sim-training-notice')),
+            matching: find.text(text),
+          ),
+          phone ? findsOneWidget : findsNothing,
+        );
+
+        // The next change that keeps everyone clears it.
+        await tapSim(tester, find.byKey(const ValueKey('sim-elite-2')));
+        expect(simStatus(tester), isNot(text));
+        expect(find.byKey(const Key('sim-training-notice')), findsNothing);
+      });
+
+      testWidgets('draws the ranges only a text or a module says',
+          (tester) async {
+        await pumpSim(
+          tester,
+          location: _path,
+          size: size,
+          state: simState([fartooth, nightingale]),
+        );
+        await tapSim(tester, simMember(fartooth));
+        await tapSimTile(tester, 4, 5);
+        await tapSimTile(tester, 4, 5);
+        await tapSim(tester, find.byKey(const ValueKey('sim-view-skill')));
+        final width = simPlayer(tester).detail.map.width;
+        expect(
+          simOverlay(tester).range,
+          {for (var col = 5; col < width; col++) _at(4, col)},
+        );
+        if (phone) {
+          await tapSim(tester, find.byKey(const ValueKey('sim-details')));
+        }
+        expect(find.text(simI18n.t('sim.range.toEdge')), findsOneWidget);
+        if (phone) {
+          await tester.tap(find.byTooltip(simI18n.t('sim.close')).last);
+          await tester.pumpAndSettle();
+        }
+
+        await tapSim(tester, simMember(nightingale));
+        await tapSimTile(tester, 4, 6);
+        await tapSim(tester, find.byKey(const ValueKey('sim-face-right')));
+        await tapSim(tester, find.byKey(const ValueKey('sim-view-attack')));
+        // The tile her module adds.
+        expect(simOverlay(tester).range, contains(_at(4, 9)));
+      });
+
       testWidgets('the squad is picked in the operator picker', (tester) async {
         final harness = await pumpSim(tester, location: _path, size: size);
         expect(simStatus(tester), simI18n.t('sim.hint.empty'));
@@ -227,6 +302,67 @@ void main() {
     // Who leaves the squad leaves the map; the others can be cleared.
     await tapSim(tester, find.byKey(const Key('sim-clear')));
     expect(simUnitsOnMap(tester), isEmpty);
+  });
+
+  testWidgets('a skill that begins to need a slot takes its own unit off',
+      (tester) async {
+    await pumpSim(
+      tester,
+      location: '/tools/sim/main_01-12',
+      size: simDesktop,
+      state: {
+        'squad': {
+          'members': [
+            {
+              'id': nearl,
+              'loadout': {'elite': 2, 'skill': 1, 'skillLevel': 10},
+            },
+            {'id': surtr},
+          ],
+        },
+      },
+    );
+    await tapSim(tester, simMember(nearl));
+    await tapSimTile(tester, 3, 5);
+    await tapSimTile(tester, 3, 5);
+    await tapSim(tester, simMember(surtr));
+    await tapSimTile(tester, 3, 6);
+    await tapSimTile(tester, 3, 6);
+    expect(simUnitsOnMap(tester), hasLength(2));
+
+    // Back to the maximum: the third skill.
+    await tapSim(tester, simMember(nearl));
+    await tapSim(tester, find.byKey(const Key('sim-training-reset')));
+    expect(simUnitsOnMap(tester), [(surtr, 3, 6, 'right')]);
+    expect(
+      simStatus(tester),
+      simI18n.t('sim.lost.limit', {'names': simOperators()[nearl]!.name}),
+    );
+  });
+
+  testWidgets('says on another stage whom a changed training takes off',
+      (tester) async {
+    await pumpSim(tester, state: simState([dobermann]));
+    await tapSim(tester, find.byKey(const ValueKey('sim-stage-main_01-07')));
+    await tapSim(tester, simMember(dobermann));
+    await tapSimTile(tester, 4, 5);
+    await tapSimTile(tester, 4, 5);
+    await tester.tap(find.byTooltip(simI18n.t('kit.back')).last);
+    await tester.pumpAndSettle();
+    await tapSim(tester, find.byKey(const ValueKey('sim-stage-main_01-11')));
+    await tapSim(tester, simMember(dobermann));
+    await tapSim(tester, find.byKey(const ValueKey('sim-details')));
+    await tapSim(tester, find.byKey(const ValueKey('sim-elite-1')));
+    await tester.tap(find.byTooltip(simI18n.t('sim.close')).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(simI18n.t('kit.back')).last);
+    await tester.pumpAndSettle();
+    await tapSim(tester, find.byKey(const ValueKey('sim-stage-main_01-07')));
+    expect(simUnitsOnMap(tester), isEmpty);
+    expect(
+      simStatus(tester),
+      simI18n.t('sim.lost.tile', {'names': simOperators()[dobermann]!.name}),
+    );
   });
 
   testWidgets('no counter without a limit in the data', (tester) async {

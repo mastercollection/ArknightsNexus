@@ -237,6 +237,9 @@ class _SimTableState extends ConsumerState<_SimTable> {
   GridPosition? _pointer;
   SimRefusal? _refusal;
 
+  /// Members a change of training took off the map, and why.
+  final _lost = ValueNotifier(const <String, SimRefusal>{});
+
   final _portraits = <String, ui.Image>{};
   final _requested = <String>{};
 
@@ -256,9 +259,14 @@ class _SimTableState extends ConsumerState<_SimTable> {
   void initState() {
     super.initState();
     _view.addListener(_rebuild);
+    _lost.addListener(_rebuild);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _controller.openedStage(widget.stage.stageId);
+        // A member may have been trained otherwise on another stage.
+        _settle(
+          ref.read(simControllerProvider).boards[widget.boardKey] ?? const [],
+        );
       }
     });
   }
@@ -266,6 +274,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
   @override
   void dispose() {
     _view.dispose();
+    _lost.dispose();
     _mapScroll.dispose();
     for (final image in _portraits.values) {
       image.dispose();
@@ -318,7 +327,65 @@ class _SimTableState extends ConsumerState<_SimTable> {
 
   // --- Placing --------------------------------------------------------------
 
+  /// Changes the training of [id]; what then may not stand where it does
+  /// leaves the map, [id] before any other.
+  void _train(String id, SimLoadout? loadout) {
+    final before = _placed;
+    _controller.setLoadout(id, loadout);
+    _lost.value = const {};
+    _settle(before, changed: id);
+  }
+
+  /// Takes the members of [placed] off the map that may not stand there now
+  /// and says so.
+  void _settle(List<SimPlacement> placed, {String? changed}) {
+    final units = _units;
+    final kept = _board.standing(placed, units, changed: changed);
+    final lost = <String, SimRefusal>{};
+    for (final placement in placed) {
+      final unit = units[placement.operatorId];
+      // Who left the squad is no surprise.
+      if (unit != null && !kept.contains(placement)) {
+        lost[unit.id] = _board.refusal(
+              unit,
+              placement.tile,
+              placed: kept,
+              units: units,
+            ) ??
+            SimRefusal.tile;
+      }
+    }
+    if (lost.isEmpty) {
+      return;
+    }
+    _controller.setBoard(widget.boardKey, kept);
+    if (lost.containsKey(_selected)) {
+      _facing = false;
+    }
+    _lost.value = lost;
+  }
+
+  /// Names who is in [_lost]; null when nobody is.
+  String? _lostText(NexusI18n i18n) {
+    final lost = _lost.value;
+    if (lost.isEmpty) {
+      return null;
+    }
+    String names(bool limit) => [
+          for (final MapEntry(key: id, value: why) in lost.entries)
+            if ((why == SimRefusal.limit) == limit)
+              _units[id]?.operator.name ?? id,
+        ].join(', ');
+    return [
+      if (names(false) case final names when names.isNotEmpty)
+        i18n.t('sim.lost.tile', {'names': names}),
+      if (names(true) case final names when names.isNotEmpty)
+        i18n.t('sim.lost.limit', {'names': names}),
+    ].join('\n');
+  }
+
   void _tapMember(String id) {
+    _lost.value = const {};
     final unit = _units[id];
     if (unit == null) {
       setState(() {
@@ -346,6 +413,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
   }
 
   void _take(String id) {
+    _lost.value = const {};
     setState(() {
       _inHand = id;
       _selected = null;
@@ -386,6 +454,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
   }
 
   void _letGo() {
+    _lost.value = const {};
     setState(() {
       _inHand = null;
       _selected = null;
@@ -396,6 +465,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
   }
 
   void _tapTile(GridPosition tile) {
+    _lost.value = const {};
     final placed = _placed;
     if (_inHand case final id?) {
       _put(id, tile);
@@ -541,12 +611,15 @@ class _SimTableState extends ConsumerState<_SimTable> {
         builder: (_) => RdSheetFrame(
           title: _units[id]?.operator.name ?? id,
           closeLabel: i18n.t('sim.close'),
-          child: ValueListenableBuilder(
-            valueListenable: _view,
-            builder: (_, view, __) => SimUnitDetails(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([_view, _lost]),
+            builder: (_, __) => SimUnitDetails(
               operatorId: id,
-              view: view,
+              view: _view.value,
               onView: (view) => _view.value = view,
+              onLoadout: (loadout) => _train(id, loadout),
+              // The status line is behind the sheet.
+              notice: _lost.value.containsKey(id) ? _lostText(i18n) : null,
             ),
           ),
         ),
@@ -843,7 +916,10 @@ class _SimTableState extends ConsumerState<_SimTable> {
     final selected = _placementOf(_selected, placed);
     final String text;
     var warn = false;
-    if (refusal != null) {
+    if (_lostText(i18n) case final lost?) {
+      text = lost;
+      warn = true;
+    } else if (refusal != null) {
       text = i18n.t('sim.refused.${refusal.name}');
       warn = true;
     } else if (hand != null) {
@@ -1049,6 +1125,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
               operatorId: id,
               view: _view.value,
               onView: (view) => _view.value = view,
+              onLoadout: (loadout) => _train(id, loadout),
             ),
         ],
       ),

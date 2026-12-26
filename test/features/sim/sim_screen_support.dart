@@ -41,6 +41,10 @@ const goldenglow = 'char_377_gdglow';
 const weedy = 'char_400_weedy';
 const castle = 'char_286_cast3';
 const jessica = 'char_1034_jesca2';
+const nearl = 'char_1014_nearl2';
+const dobermann = 'char_130_doberm';
+const fartooth = 'char_430_fartth';
+const nightingale = 'char_179_cgbird';
 
 StageSummary _stage(
   String id,
@@ -149,7 +153,7 @@ class SimHarness {
   Future<Map<String, Object?>?> get stored => userData.readToolState('sim');
 }
 
-/// Opens the simulator at [location] with the seventeen operators of
+/// Opens the simulator at [location] with the twenty-one operators of
 /// `sim_test_support.dart`. [state] is what is stored of the tool.
 Future<SimHarness> pumpSim(
   WidgetTester tester, {

@@ -113,12 +113,21 @@ class SimUnitDetails extends ConsumerWidget {
     required this.operatorId,
     required this.view,
     required this.onView,
+    required this.onLoadout,
+    this.notice,
     super.key,
   });
 
   final String operatorId;
   final SimRangeView view;
   final ValueChanged<SimRangeView> onView;
+
+  /// Called with the changed training, or null to go back to the account's
+  /// training or the maximum.
+  final ValueChanged<SimLoadout?> onLoadout;
+
+  /// What the last change did besides, such as taking the unit off the map.
+  final String? notice;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -130,9 +139,7 @@ class SimUnitDetails extends ConsumerWidget {
     final operator = unit.operator;
     final loadout = unit.loadout;
     final training = ref.watch(simTrainingProvider(operatorId));
-    final controller = ref.read(simControllerProvider.notifier);
-    void change(SimLoadout next) =>
-        controller.setLoadout(operatorId, next.fitted(operator));
+    void change(SimLoadout next) => onLoadout(next.fitted(operator));
 
     final skills = simSkillIndexes(operator, loadout.elite);
     final skill = loadout.skill;
@@ -141,7 +148,7 @@ class SimUnitDetails extends ConsumerWidget {
         .where((module) => module.uniEquipId == loadout.moduleId)
         .firstOrNull;
     final reach = unit.ranges.of(view);
-    final matrix = reach.wholeMap
+    final matrix = !reach.isGrid
         ? null
         : buildRangeMatrix(
             OperatorRange(
@@ -179,9 +186,20 @@ class SimUnitDetails extends ConsumerWidget {
           const SizedBox(height: 10),
         ],
         if (matrix == null)
-          Text(i18n.t('sim.range.wholeMap'), style: RdText.secondary)
+          Text(
+            reach.wholeMap
+                ? i18n.t('sim.range.wholeMap')
+                : reach.toEdge
+                    ? i18n.t('sim.range.toEdge')
+                    : i18n.t('sim.range.ground', {'count': reach.groundSteps}),
+            style: RdText.secondary,
+          )
         else
           RangeGrid(matrix, cell: 20),
+        if (reach.groundSteps > 0) ...[
+          const SizedBox(height: 4),
+          Text(i18n.t('sim.range.ground.note'), style: RdText.small),
+        ],
         if (view == SimRangeView.talent && unit.ranges.talent != null) ...[
           const SizedBox(height: 8),
           Text(i18n.t('sim.view.talent.note'), style: RdText.small),
@@ -208,11 +226,22 @@ class SimUnitDetails extends ConsumerWidget {
                 label: i18n.t('sim.training.reset'),
                 height: 36,
                 variant: RdButtonVariant.ghost,
-                onPressed: () => controller.setLoadout(operatorId, null),
+                onPressed: () => onLoadout(null),
               ),
           ],
         ),
         const SizedBox(height: 10),
+        if (notice case final notice?) ...[
+          Semantics(
+            liveRegion: true,
+            child: RdNotice(
+              key: const Key('sim-training-notice'),
+              text: notice,
+              tone: RdNoticeTone.warn,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
         _Field(
           label: i18n.t('sim.elite'),
           child: RdSegmented<int>(
