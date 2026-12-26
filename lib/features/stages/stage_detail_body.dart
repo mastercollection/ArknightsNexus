@@ -15,17 +15,24 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/item_service.dart';
 import '../../services/normalizers/stage_rune_applier.dart';
 import '../../services/operator_service.dart';
-import '../../ui/nexus_ui.dart' show ItemIcon;
 import '../../ui/redesign/rd_widgets.dart';
 import '../enemies/enemies_tool.dart';
+import '../events/events_tool.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_snapshot_providers.dart';
+import '../sim/sim_tool.dart';
+import '../tools/nexus_tool.dart';
 import '../tools/tool_registry.dart';
+import 'stage_annihilation_card.dart';
 import 'stage_enemy_view.dart';
 import 'stage_format.dart';
 import 'stage_legend.dart';
+import 'stage_map_preview.dart';
 import 'stage_player.dart';
+import 'stage_providers.dart';
+import 'stage_rewards_card.dart';
+import 'stage_section.dart';
 
 sealed class StageViewSource {
   const StageViewSource();
@@ -47,8 +54,8 @@ final class LevelSource extends StageViewSource {
 
 /// Everything the stage page shows under the app shell: header, numbers,
 /// the rules of the difficulty, rewards, map with playback, enemies. It
-/// changes no route itself, except that an enemy opens in the enemy codex
-/// once that tool is available.
+/// changes no route itself: rewards, enemies, the stage's event and the
+/// placement simulator open over it, the tools once they are available.
 ///
 /// A [StageSource] gives the stage page: briefing and rewards from the
 /// stage table, the map from the stage's level file, fetched when the page
@@ -231,6 +238,9 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final compact = context.rdLayout == RdLayout.compact;
+    final tools = ref.watch(nexusToolsProvider);
+    bool available(NexusTool tool) =>
+        tools.any((known) => known.id == tool.id && known.available);
 
     final _Header header;
     final Widget content;
@@ -245,19 +255,36 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           // without a code the title stands alone.
           name: code == null ? title : _known(level.title),
           stage: null,
+          zone: null,
+          event: null,
           backTooltip: i18n.t('common.back'),
           variants: const [],
           onBack: widget.onBack,
           onVariant: null,
         );
-        content = _body(i18n, code: title, stage: null);
+        content = _body(
+          i18n,
+          code: title,
+          stage: null,
+          codex: available(enemiesTool),
+        );
       case StageSource():
         final stage = _stage;
+        final names = ref.watch(stageZoneNamesProvider);
+        final event = stage == null ? null : names.eventOf(stage);
         header = _Header(
           i18n: i18n,
           code: stage?.code,
           name: stage?.name ?? i18n.t('stages.title'),
           stage: stage,
+          zone: _zoneLabel(names, stage),
+          event: event,
+          onEvent: event == null || !available(eventsTool)
+              ? null
+              : () => context.push(eventPath(event.id)),
+          onSimulate: stage?.levelId == null || !available(simTool)
+              ? null
+              : () => context.push(simPath(stage!.stageId)),
           backTooltip: i18n.t('stages.backToList'),
           variants: stage == null ? const [] : stageVariants(stage, _stages),
           onBack: widget.onBack,
@@ -287,7 +314,13 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
                   ),
                 );
         } else {
-          content = _body(i18n, code: stage.code, stage: stage);
+          content = _body(
+            i18n,
+            code: stage.code,
+            stage: stage,
+            hasRecord: event?.hasRecord ?? false,
+            codex: available(enemiesTool),
+          );
         }
     }
 
@@ -311,11 +344,15 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   }
 
   /// The battle's cards. [stage] adds what the stage table knows (briefing,
-  /// rewards); a level file alone has [code] and its own numbers.
+  /// rewards); a level file alone has [code] and its own numbers. With
+  /// [hasRecord] the stage's event stays open as a permanent record. With
+  /// [codex] an enemy opens in the enemy codex.
   Widget _body(
     NexusI18n i18n, {
     required String code,
     required StageSummary? stage,
+    required bool codex,
+    bool hasRecord = false,
   }) {
     final detail = _detail;
     final storyOnly = stage != null && stage.levelId == null;
@@ -323,12 +360,9 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     // data is read, and the legend then simply has nothing to list.
     final reference = ref.watch(regionReferenceProvider).valueOrNull ??
         const RegionReference();
-    final codex = ref.watch(nexusToolsProvider).any(
-          (tool) => tool.id == enemiesTool.id && tool.available,
-        );
     final Widget mapCard;
     if (detail != null) {
-      mapCard = _Section(
+      mapCard = StageSection(
         title: i18n.t('stages.map'),
         child: StagePlayer(
           detail: detail,
@@ -354,7 +388,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         ),
       );
     } else {
-      mapCard = const _Section(
+      mapCard = const StageSection(
         title: '',
         child: SizedBox(
           height: 240,
@@ -371,6 +405,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             i18n: i18n,
             description: stage?.description,
             detail: detail,
+            // A story scene has no map.
+            pictured: storyOnly ? null : stage,
           );
     final sixStarRules = stage?.sixStarRules ?? const <String>[];
     final hasRules = detail != null &&
@@ -384,14 +420,23 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             // A rule names the player's units by id: devices, operators.
             unitNames: {..._operatorNames, ...reference.traps},
           );
-    final rewards = stage == null || stage.rewards.isEmpty
-        ? null
-        : _RewardsCard(
-            i18n: i18n,
-            rewards: stage.rewards,
-            items: _items,
-            operatorNames: _operatorNames,
-          );
+    final Widget? rewards;
+    if (stage == null) {
+      rewards = null;
+    } else if (StageCategory.of(stage) == StageCategory.annihilation) {
+      // It has no reward list: everything it gives is on its ladder.
+      rewards = StageAnnihilationCard(i18n: i18n, stageId: stage.stageId);
+    } else if (stage.rewards.isEmpty) {
+      rewards = null;
+    } else {
+      rewards = StageRewardsCard(
+        i18n: i18n,
+        stage: stage,
+        items: _items,
+        operatorNames: _operatorNames,
+        hasRecord: hasRecord,
+      );
+    }
     final enemies = detail == null || detail.enemies.isEmpty
         ? null
         : _EnemiesCard(
@@ -440,8 +485,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             mapCard,
             if (info != null) ...[const SizedBox(height: 14), info],
             if (rules != null) ...[const SizedBox(height: 14), rules],
-            if (enemies != null) ...[const SizedBox(height: 14), enemies],
             if (rewards != null) ...[const SizedBox(height: 14), rewards],
+            if (enemies != null) ...[const SizedBox(height: 14), enemies],
           ],
         );
       },
@@ -463,6 +508,17 @@ bool _sameBattle(StageViewSource a, StageViewSource b) {
 /// the name of some levels empty.
 String? _known(String? text) =>
     text == null || text.trim().isEmpty ? null : text;
+
+/// The zone of [stage] for the header; null for one whose name is not known
+/// (yet), as its id says nothing beside the stage's own name, and for an
+/// Annihilation operation whose code already is the region.
+String? _zoneLabel(StageZoneNames names, StageSummary? stage) {
+  if (stage == null) {
+    return null;
+  }
+  final label = names.labelOf(stage);
+  return label == stage.zoneId || label == stage.code ? null : label;
+}
 
 /// What the header and the map label call a level: its code, else its
 /// name, else the file name without `level_` (`main_01-07`).
@@ -501,10 +557,14 @@ class _Header extends StatelessWidget {
     required this.code,
     required this.name,
     required this.stage,
+    required this.zone,
+    required this.event,
     required this.backTooltip,
     required this.variants,
     required this.onBack,
     required this.onVariant,
+    this.onEvent,
+    this.onSimulate,
   });
 
   final NexusI18n i18n;
@@ -515,9 +575,19 @@ class _Header extends StatelessWidget {
   /// Null only next to a [code].
   final String? name;
 
-  /// Gives the zone, the chips and the selected variant; null for a level
-  /// file and while the stage is not known.
+  /// Gives the chips and the selected variant; null for a level file and
+  /// while the stage is not known.
   final StageSummary? stage;
+
+  /// The zone [stage] is in, with its event.
+  final String? zone;
+  final StageEvent? event;
+
+  /// Opens the page of [event]; null shows the zone as plain text.
+  final VoidCallback? onEvent;
+
+  /// Opens the stage in the placement simulator; null hides the button.
+  final VoidCallback? onSimulate;
   final String backTooltip;
   final List<StageSummary> variants;
   final VoidCallback onBack;
@@ -535,7 +605,15 @@ class _Header extends StatelessWidget {
     final chips = stage == null || stage.levelId == null
         ? const <Widget>[]
         : [
-            RdPill(label: i18n.t('stages.ap', {'ap': stage.apCost})),
+            // The floors of the Stationary Security Service cost none.
+            if (stage.apCost > 0)
+              RdPill(
+                label: i18n.t(
+                  // The permanent record may cost another amount.
+                  event?.hasRecord ?? false ? 'farm.row.apEvent' : 'stages.ap',
+                  {'ap': stage.apCost},
+                ),
+              ),
             // The table writes `-` or nothing for a stage without one.
             if (_known(stage.dangerLevel) case final level? when level != '-')
               RdPill(
@@ -577,6 +655,26 @@ class _Header extends StatelessWidget {
                   onChanged: onVariant,
                 ),
               );
+    final zoneText = _zone(compact ? RdText.small : RdText.muted);
+    final permanent = event?.isPermanent ?? false
+        ? Tooltip(
+            message: i18n.t('stages.event.permanentNote'),
+            child: RdPill(
+              label: i18n.t('stages.event.permanent'),
+              color: RdColors.successFill,
+              textColor: RdColors.success,
+            ),
+          )
+        : null;
+    final simulate = onSimulate == null
+        ? null
+        : RdButton(
+            label: i18n.t('sim.tool.title'),
+            icon: simTool.icon,
+            height: compact ? 40 : 36,
+            variant: RdButtonVariant.tonal,
+            onPressed: onSimulate,
+          );
     Widget? codeText;
     if (code != null) {
       codeText = Text(
@@ -644,12 +742,18 @@ class _Header extends StatelessWidget {
                       Expanded(child: title),
                     ],
                   ),
-                  if (_known(stage?.zoneName) case final zoneName?)
+                  if (zoneText != null)
                     Padding(
                       padding: const EdgeInsets.only(left: 12, top: 2),
-                      child: Text(zoneName, style: RdText.small),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: zoneText,
+                      ),
                     ),
-                  if (chips.isNotEmpty || variantSwitch != null) ...[
+                  if (chips.isNotEmpty ||
+                      permanent != null ||
+                      variantSwitch != null ||
+                      simulate != null) ...[
                     const SizedBox(height: 10),
                     Padding(
                       padding: const EdgeInsets.only(left: 12),
@@ -658,8 +762,10 @@ class _Header extends StatelessWidget {
                         runSpacing: 8,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
+                          if (permanent != null) permanent,
                           ...chips,
                           if (variantSwitch != null) variantSwitch,
+                          if (simulate != null) simulate,
                         ],
                       ),
                     ),
@@ -688,17 +794,22 @@ class _Header extends StatelessWidget {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (_known(stage?.zoneName) case final zoneName?)
+                            if (zoneText != null)
                               Padding(
                                 padding: const EdgeInsets.only(right: 4),
-                                child: Text(zoneName, style: RdText.muted),
+                                child: zoneText,
                               ),
+                            if (permanent != null) permanent,
                             ...chips,
                           ],
                         ),
                       ],
                     ),
                   ),
+                  if (simulate != null) ...[
+                    const SizedBox(width: 16),
+                    simulate,
+                  ],
                   if (variantSwitch != null) ...[
                     const SizedBox(width: 16),
                     variantSwitch,
@@ -708,37 +819,30 @@ class _Header extends StatelessWidget {
       ),
     );
   }
-}
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child, this.trailing});
-
-  final String title;
-  final Widget child;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return RdCard.tile(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (title.isNotEmpty) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(title, style: RdText.sectionTitle),
-                  ),
-                ),
-                if (trailing != null) trailing!,
-              ],
-            ),
-            const SizedBox(height: 14),
-          ],
-          child,
-        ],
+  /// The zone's name, a link to its event where that has a page.
+  Widget? _zone(TextStyle style) {
+    final zone = _known(this.zone);
+    if (zone == null) {
+      return null;
+    }
+    final onEvent = this.onEvent;
+    final event = this.event;
+    if (onEvent == null || event == null) {
+      return Text(zone, style: style);
+    }
+    return Semantics(
+      button: true,
+      label: i18n.t('stages.event.open', {'name': event.name}),
+      onTap: onEvent,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(RdRadii.chip),
+        onTap: onEvent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(zone, style: style.copyWith(color: RdColors.link)),
+        ),
       ),
     );
   }
@@ -749,6 +853,7 @@ class _InfoCard extends StatelessWidget {
     required this.i18n,
     required this.description,
     required this.detail,
+    required this.pictured,
   });
 
   final NexusI18n i18n;
@@ -757,10 +862,22 @@ class _InfoCard extends StatelessWidget {
   final String? description;
   final StageDetail? detail;
 
+  /// The stage whose map picture is shown; null for none.
+  final StageSummary? pictured;
+
   @override
   Widget build(BuildContext context) {
     final detail = this.detail;
     final description = this.description;
+    final pictured = this.pictured;
+    final briefing = description == null || description.trim().isEmpty
+        ? null
+        : Text.rich(
+            stageTextSpan(
+              description,
+              style: RdText.body.copyWith(height: 1.55),
+            ),
+          );
     final values = <_InfoValue>[];
     if (detail != null) {
       final options = detail.options;
@@ -817,7 +934,7 @@ class _InfoCard extends StatelessWidget {
         );
       }
     }
-    return _Section(
+    return StageSection(
       title: i18n.t('stages.info'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -872,12 +989,39 @@ class _InfoCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
           ],
-          if (description != null && description.trim().isNotEmpty)
-            Text.rich(
-              stageTextSpan(
-                description,
-                style: RdText.body.copyWith(height: 1.55),
-              ),
+          if (pictured == null)
+            briefing ?? const SizedBox.shrink()
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final beside = constraints.maxWidth >= 480;
+                final preview = StageMapPreview(
+                  i18n: i18n,
+                  previewId: mapPreviewId(pictured),
+                  code: pictured.code,
+                  margin: briefing == null
+                      ? EdgeInsets.zero
+                      : beside
+                          ? const EdgeInsets.only(right: 16)
+                          : const EdgeInsets.only(top: 14),
+                );
+                if (!beside) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [if (briefing != null) briefing, preview],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 240),
+                      child: preview,
+                    ),
+                    if (briefing != null) Expanded(child: briefing),
+                  ],
+                );
+              },
             ),
         ],
       ),
@@ -1103,7 +1247,7 @@ class _RulesCardState extends State<_RulesCard> {
             ],
           ),
         );
-    return _Section(
+    return StageSection(
       title: i18n.t('stages.rules'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1208,104 +1352,6 @@ String _rawValue(EnemyValue value) {
   }
   final number = value.value;
   return number == null ? '-' : formatStageWhole(number);
-}
-
-class _RewardsCard extends StatelessWidget {
-  const _RewardsCard({
-    required this.i18n,
-    required this.rewards,
-    required this.items,
-    required this.operatorNames,
-  });
-
-  final NexusI18n i18n;
-  final List<StageReward> rewards;
-  final Map<String, ItemEntry> items;
-  final Map<String, String> operatorNames;
-
-  String _label(StageReward reward) {
-    final drop = i18n.t('stages.drop.${reward.dropType}');
-    return reward.occPercent == 'ALWAYS' || reward.dropType == 'ONCE'
-        ? drop
-        : '$drop · ${i18n.t('stages.occ.${reward.occPercent}')}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _Section(
-      title: i18n.t('stages.rewards'),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final reward in rewards) _reward(context, reward),
-        ],
-      ),
-    );
-  }
-
-  Widget _reward(BuildContext context, StageReward reward) {
-    final item = items[reward.id];
-    final operatorName =
-        reward.type == 'CHAR' ? operatorNames[reward.id] : null;
-    final name = item?.name ?? operatorName ?? reward.id;
-    final String? target = item != null
-        ? '/items/${reward.id}'
-        : operatorName != null
-            ? '/operators/${reward.id}'
-            : null;
-    final icon = operatorName != null
-        ? RdPortrait(charId: reward.id, name: name, size: 36, radius: 8)
-        : ItemIcon(
-            itemId: reward.id,
-            iconId: item?.iconId,
-            name: name,
-            size: 36,
-          );
-    final content = Padding(
-      padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          icon,
-          const SizedBox(width: 10),
-          // A reward the region's data has no name for shows its id, which
-          // may be wider than a phone.
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  name,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: target == null ? RdColors.text : RdColors.link,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(_label(reward), style: RdText.small),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    return Semantics(
-      button: target != null,
-      label:
-          target == null ? null : i18n.t('stages.openReward', {'name': name}),
-      child: Material(
-        color: RdColors.surface3,
-        borderRadius: BorderRadius.circular(RdRadii.control),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(RdRadii.control),
-          onTap: target == null ? null : () => context.push(target),
-          child: content,
-        ),
-      ),
-    );
-  }
 }
 
 /// The stage's enemies: a table (PC) or cards (phones), and the details of
@@ -1483,7 +1529,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       orElse: () => enemies.first,
     );
     final markLegend = _markLegend(enemies);
-    return _Section(
+    return StageSection(
       title: i18n.t('stages.enemies'),
       trailing: Text(
         i18n.t('stages.enemiesSummary', {

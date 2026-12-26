@@ -34,6 +34,7 @@ import 'package:go_router/go_router.dart';
 import '../../support/fake_http_client.dart';
 import '../../support/fake_image_cache_service.dart';
 import '../../support/noop_app_logger.dart';
+import 'stage_page_fakes.dart';
 
 const _i18n = NexusI18n(RegionCode.kr);
 
@@ -725,6 +726,7 @@ Future<GoRouter> _pumpStage(
         itemServiceProvider.overrideWithValue(const _NoItems()),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
+        ...stagePageFakes(),
         regionReferenceProvider.overrideWith((ref) => _reference),
         if (tools != null) nexusToolsProvider.overrideWithValue(tools),
       ],

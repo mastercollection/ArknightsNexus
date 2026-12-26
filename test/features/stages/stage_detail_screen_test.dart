@@ -39,6 +39,7 @@ import 'package:go_router/go_router.dart';
 import '../../support/fake_http_client.dart';
 import '../../support/fake_image_cache_service.dart';
 import '../../support/noop_app_logger.dart';
+import 'stage_page_fakes.dart';
 
 const _i18n = NexusI18n(RegionCode.kr);
 const _stageId = 'main_01-07';
@@ -393,6 +394,7 @@ Future<GoRouter> _pumpStage(
         itemServiceProvider.overrideWithValue(const _FakeItemService()),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
+        ...stagePageFakes(),
         // The tile and device names come from the region's snapshot, which
         // these tests do not go through.
         regionReferenceProvider.overrideWith((ref) => const RegionReference()),

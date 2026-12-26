@@ -1,3 +1,4 @@
+import '../../domain/packs/events.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 
@@ -5,6 +6,19 @@ import '../../i18n/nexus_i18n.dart';
 enum StageCategory {
   main('stages.category.main'),
   event('stages.category.event'),
+  annihilation('stages.category.annihilation'),
+
+  /// The weekly stages for LMD, battle records and the like.
+  supplies('stages.category.supplies'),
+
+  /// The weekly stages for chips.
+  chips('stages.category.chips'),
+
+  /// The Stationary Security Service.
+  security('stages.category.security'),
+
+  /// A zone type this app does not know yet; the list has no such group
+  /// while there is none.
   other('stages.category.other');
 
   const StageCategory(this.labelKey);
@@ -13,20 +27,36 @@ enum StageCategory {
 
   static StageCategory of(StageSummary stage) {
     switch (stage.zoneType) {
-      case 'MAINLINE' || 'MAINLINE_ACTIVITY' || 'MAINLINE_RETRO':
+      // The two tutorial battles are played on the way through the main
+      // story.
+      case 'MAINLINE' || 'MAINLINE_ACTIVITY' || 'MAINLINE_RETRO' || 'GUIDE':
         return main;
       case 'ACTIVITY' || 'SIDESTORY' || 'BRANCHLINE':
         return event;
+      case 'CAMPAIGN':
+        return annihilation;
+      case 'WEEKLY':
+        return _weekly(stage);
+      case 'CLIMB_TOWER':
+        return security;
       case null:
-        return stage.stageType == 'MAIN' || stage.stageType == 'SUB'
-            ? main
-            : stage.stageType == 'ACTIVITY'
-                ? event
-                : other;
+        return switch (stage.stageType) {
+          'MAIN' || 'SUB' || 'SPECIAL_STORY' || 'GUIDE' => main,
+          'ACTIVITY' => event,
+          'CAMPAIGN' => annihilation,
+          'DAILY' => _weekly(stage),
+          'CLIMB_TOWER' => security,
+          _ => other,
+        };
       default:
         return other;
     }
   }
+
+  /// The zone table has one type for both kinds of weekly stages; the ids
+  /// tell them apart (`pro_a_1` against `wk_kc_1`).
+  static StageCategory _weekly(StageSummary stage) =>
+      stage.stageId.startsWith('pro_') ? chips : supplies;
 }
 
 /// The variants of one operation the list switches between.
@@ -65,6 +95,125 @@ enum StageDifficulty {
   }
 }
 
+/// The event a stage zone belongs to, as the stage pages show it.
+class StageEvent {
+  const StageEvent({
+    required this.id,
+    required this.name,
+    required this.startTime,
+    this.isPermanent = false,
+    this.hasRecord = false,
+  });
+
+  final String id;
+  final String name;
+
+  /// Epoch seconds.
+  final int startTime;
+
+  /// Whether its stages can be played after the event: its permanent record
+  /// is open, or it is a mode without an end.
+  final bool isPermanent;
+
+  /// Whether its permanent record (Record Restoration) is open. The stages
+  /// of the region's table are the event's own: the record may drop other
+  /// items and cost another amount of sanity.
+  final bool hasRecord;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StageEvent &&
+      other.id == id &&
+      other.name == name &&
+      other.startTime == startTime &&
+      other.isPermanent == isPermanent &&
+      other.hasRecord == hasRecord;
+
+  @override
+  int get hashCode => Object.hash(id, name, startTime, isPermanent, hasRecord);
+}
+
+/// What the stage pages call a zone. The stage table names most of them;
+/// the rest (events of one zone, Annihilation, the Stationary Security
+/// Service) have their names in the `events` pack.
+class StageZoneNames {
+  const StageZoneNames(this.i18n, {this.events, this.nowSeconds = 0});
+
+  final NexusI18n i18n;
+
+  /// Null while the pack is loading or not available: a zone without a name
+  /// of its own then shows its id.
+  final EventsData? events;
+
+  /// Decides whether a permanent record is open already, in epoch seconds.
+  final int nowSeconds;
+
+  static final _towerPattern = RegExp(r'^tower_n_(\d+)$');
+
+  /// The zone's own name: a part of an event keeps it ([labelOf] adds the
+  /// event).
+  String nameOf(StageSummary stage) {
+    final own = stage.zoneName;
+    if (own != null && own.trim().isNotEmpty) {
+      return own;
+    }
+    if (stage.zoneType == 'GUIDE') {
+      return i18n.t('stages.zone.tutorial');
+    }
+    final events = this.events;
+    if (events == null) {
+      return stage.zoneId;
+    }
+    final event = events.eventOfZone(stage.zoneId);
+    if (event != null && event.zones.length > 1) {
+      // One of several parts of an event, and the tables name only others.
+      final index =
+          event.zones.indexWhere((zone) => zone.zoneId == stage.zoneId);
+      return i18n.t('events.detail.zone.unnamed', {'index': index + 1});
+    }
+    final title = events.zoneTitle(stage.zoneId);
+    if (title != null && title.trim().isNotEmpty) {
+      return title;
+    }
+    // The tower table drops an area when it closes, its stages stay.
+    final tower = _towerPattern.firstMatch(stage.zoneId);
+    return tower == null
+        ? stage.zoneId
+        : i18n.t('stages.zone.closedTower', {'n': int.parse(tower.group(1)!)});
+  }
+
+  /// The event of an event stage; null for every other stage and without
+  /// the pack. A main story episode that opened as an event stays with the
+  /// main story.
+  StageEvent? eventOf(StageSummary stage) {
+    final events = this.events;
+    if (events == null || StageCategory.of(stage) != StageCategory.event) {
+      return null;
+    }
+    final event = events.eventOfZone(stage.zoneId);
+    if (event == null) {
+      return null;
+    }
+    final retro = events.retros[event.retroId];
+    final hasRecord = retro != null && retro.startTime <= nowSeconds;
+    return StageEvent(
+      id: event.id,
+      name: events.zoneTitle(stage.zoneId) ?? event.name,
+      startTime: event.startTime,
+      isPermanent: event.isPermanent || hasRecord,
+      hasRecord: hasRecord,
+    );
+  }
+
+  /// The zone where it stands alone (a search result, the stage's page):
+  /// with its event in front.
+  String labelOf(StageSummary stage) {
+    final zone = nameOf(stage);
+    final event = eventOf(stage);
+    return event == null || event.name == zone ? zone : '${event.name} · $zone';
+  }
+}
+
 /// The stages of one zone, in stage table order.
 class StageZone {
   const StageZone({
@@ -72,12 +221,16 @@ class StageZone {
     required this.name,
     required this.category,
     required this.stages,
+    this.event,
   });
 
   final String zoneId;
   final String name;
   final StageCategory category;
   final List<StageSummary> stages;
+
+  /// The event the zone is a part of, once that is known.
+  final StageEvent? event;
 
   Set<StageDifficulty> get difficulties => {
         for (final stage in stages) StageDifficulty.of(stage)!,
@@ -89,9 +242,9 @@ class StageZone {
       ];
 }
 
-/// [stages] grouped by zone: main story zones by episode, events newest
-/// first, the rest in table order.
-List<StageZone> stageZones(List<StageSummary> stages) {
+/// [stages] grouped by zone: main story zones by episode, the others in
+/// table order (which has the newest event first).
+List<StageZone> stageZones(List<StageSummary> stages, StageZoneNames names) {
   final byZone = <String, List<StageSummary>>{};
   for (final stage in stages) {
     if (StageDifficulty.of(stage) == null) {
@@ -103,37 +256,181 @@ List<StageZone> stageZones(List<StageSummary> stages) {
     for (final MapEntry(key: zoneId, value: zoneStages) in byZone.entries)
       StageZone(
         zoneId: zoneId,
-        name: _zoneName(zoneStages.first),
+        name: names.nameOf(zoneStages.first),
         category: StageCategory.of(zoneStages.first),
         stages: zoneStages,
+        event: names.eventOf(zoneStages.first),
       ),
   ];
-  final main = [
-    for (final zone in zones)
-      if (zone.category == StageCategory.main) zone,
-  ]..sort((a, b) => _episode(a.zoneId).compareTo(_episode(b.zoneId)));
   return [
-    ...main,
-    for (final zone in zones.reversed)
-      if (zone.category == StageCategory.event) zone,
-    for (final zone in zones)
-      if (zone.category == StageCategory.other) zone,
+    for (final category in StageCategory.values)
+      ..._sorted(
+        [
+          for (final zone in zones)
+            if (zone.category == category) zone,
+        ],
+        (zone) => category == StageCategory.main ? _episode(zone) : 0,
+      ),
   ];
 }
 
-/// The zone's name, or its id for a zone the tables name elsewhere (the
-/// towers of the Stationary Security Service have an empty name).
-String _zoneName(StageSummary stage) {
-  final name = stage.zoneName;
-  return name == null || name.trim().isEmpty ? stage.zoneId : name;
+/// [values] by [key], those with the same key in the order they came in.
+List<T> _sorted<T>(List<T> values, int Function(T value) key) {
+  final order = [
+    for (final (index, value) in values.indexed) (key(value), index, value),
+  ]..sort(
+      (a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2),
+    );
+  return [for (final entry in order) entry.$3];
 }
 
 final _episodePattern = RegExp(r'_(\d+)$');
+final _codeEpisodePattern = RegExp(r'^(\d+)-');
 
-/// `main_14` → 14; zones without a number after the numbered ones.
-int _episode(String zoneId) {
-  final match = _episodePattern.firstMatch(zoneId);
-  return match == null ? 1 << 20 : int.parse(match.group(1)!);
+/// `main_14` → 14, else the number its codes start with (`act4mainss_zone1`
+/// has 17-1); the tutorial comes after the episodes.
+int _episode(StageZone zone) {
+  const last = 1 << 20;
+  if (zone.stages.first.zoneType == 'GUIDE') {
+    return last;
+  }
+  final byId = _episodePattern.firstMatch(zone.zoneId);
+  if (byId != null) {
+    return int.parse(byId.group(1)!);
+  }
+  for (final stage in zone.stages) {
+    final byCode = _codeEpisodePattern.firstMatch(stage.code);
+    if (byCode != null) {
+      return int.parse(byCode.group(1)!);
+    }
+  }
+  return last;
+}
+
+/// What the stage list offers to pick: a zone, or an event with all of its
+/// zones.
+class StageGroup {
+  const StageGroup({required this.name, required this.zones, this.event});
+
+  final String name;
+
+  /// Never empty.
+  final List<StageZone> zones;
+  final StageEvent? event;
+
+  bool holds(String zoneId) => zones.any((zone) => zone.zoneId == zoneId);
+
+  Set<StageDifficulty> get difficulties => {
+        for (final zone in zones) ...zone.difficulties,
+      };
+
+  int countOf(StageDifficulty difficulty) => zones.fold(
+        0,
+        (sum, zone) => sum + zone.stagesOf(difficulty).length,
+      );
+}
+
+/// The zones of [category] as groups: event zones under their event, the
+/// event that ran last first. A zone whose event is not known is a group of
+/// its own.
+List<StageGroup> stageGroups(List<StageZone> zones, StageCategory category) {
+  final byEvent = <String, List<StageZone>>{};
+  final groups = <StageGroup>[];
+  for (final zone in zones) {
+    if (zone.category != category) {
+      continue;
+    }
+    final event = zone.event;
+    if (event == null) {
+      groups.add(StageGroup(name: zone.name, zones: [zone]));
+      continue;
+    }
+    final parts = byEvent[event.id];
+    if (parts != null) {
+      parts.add(zone);
+      continue;
+    }
+    groups.add(
+      StageGroup(
+        name: event.name,
+        zones: byEvent[event.id] = [zone],
+        event: event,
+      ),
+    );
+  }
+  return _sorted(
+    groups,
+    // Groups without an event keep the table's order, after the dated ones.
+    (group) => group.event == null ? 0 : -group.event!.startTime,
+  );
+}
+
+/// The stages a search can find, with the text it looks in: code, name,
+/// variant, zone and event.
+class StageSearch {
+  StageSearch(List<StageSummary> stages, StageZoneNames names)
+      : _entries = [
+          for (final stage in stages)
+            if (StageDifficulty.of(stage) case final difficulty?)
+              (
+                stage: stage,
+                code: stage.code.toLowerCase(),
+                own: '${stage.code} ${stage.name}'.toLowerCase(),
+                all: [
+                  stage.code,
+                  stage.name,
+                  if (difficulty != StageDifficulty.normal)
+                    names.i18n.t(difficulty.labelKey),
+                  names.labelOf(stage),
+                ].join(' ').toLowerCase(),
+              ),
+        ];
+
+  final List<({StageSummary stage, String code, String own, String all})>
+      _entries;
+
+  /// The stages that have every word of [query]: the code itself first,
+  /// then codes that start with it, then codes and names, then zones and
+  /// events; table order within each.
+  List<StageSummary> find(String query) {
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) {
+      return const [];
+    }
+    final words = needle.split(RegExp(r'\s+'));
+    final ranked = <List<StageSummary>>[[], [], [], []];
+    for (final entry in _entries) {
+      if (!words.every(entry.all.contains)) {
+        continue;
+      }
+      final rank = entry.code == needle
+          ? 0
+          : entry.code.startsWith(needle)
+              ? 1
+              : words.every(entry.own.contains)
+                  ? 2
+                  : 3;
+      ranked[rank].add(entry.stage);
+    }
+    return [for (final stages in ranked) ...stages];
+  }
+}
+
+final _variantSuffix = RegExp(r'#.*$');
+
+/// The stage whose map preview shows the map of [stage]: a variant is played
+/// on the map of its normal stage, and only that one has a picture.
+String mapPreviewId(StageSummary stage) {
+  final id = stage.stageId.replaceFirst(_variantSuffix, '');
+  if (StageDifficulty.of(stage) == StageDifficulty.emergency) {
+    return id.substring(0, id.length - '_ex'.length);
+  }
+  for (final prefix in const ['tough_', 'easy_']) {
+    if (id.startsWith(prefix)) {
+      return 'main_${id.substring(prefix.length)}';
+    }
+  }
+  return id;
 }
 
 /// The same operation at its difficulties (same zone and code), [stage]
