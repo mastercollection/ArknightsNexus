@@ -1,13 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/services/enemy_service.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../home/home_test_support.dart';
 
 /// `fixtures/enemies_kr.json`: 24 real enemies cut from the KR snapshot,
 /// with the race names, the grade rows and the battle terms they use.
@@ -73,4 +80,45 @@ OperatorSummary applyingOperator(String id, String name, List<String> applied) {
     baApplied: applied,
     thumbnailHue: 0,
   );
+}
+
+/// What the enemy screens need on top of `pumpTool`'s defaults: the
+/// fixture as the region's snapshot, and [operators] as its operators.
+List<Override> enemyOverrides(
+  EnemyFixture fixture, {
+  List<OperatorSummary> operators = const [],
+}) =>
+    [
+      regionSnapshotProvider.overrideWith((ref) async => fixture.snapshot()),
+      operatorServiceProvider.overrideWithValue(
+        HomeFakeOperatorService(summaries: operators),
+      ),
+    ];
+
+/// The two windows every screen has to work in.
+const enemyTestSizes = [
+  ('390x844', Size(390, 844)),
+  ('1440x900', Size(1440, 900)),
+];
+
+/// Taps the middle of [text] inside a rich text: a battle term is a span,
+/// not a widget of its own. [occurrence] picks among the places the page
+/// shows the text, top first.
+Future<void> tapTextSpan(
+  WidgetTester tester,
+  String text, {
+  int occurrence = 0,
+}) async {
+  final match =
+      find.textRange.ofSubstring(text).evaluate().elementAt(occurrence);
+  final boxes = match.renderObject.getBoxesForSelection(
+    TextSelection(
+      baseOffset: match.textRange.start,
+      extentOffset: match.textRange.end,
+    ),
+  );
+  await tester.tapAt(
+    match.renderObject.localToGlobal(boxes.first.toRect().center),
+  );
+  await tester.pumpAndSettle();
 }
