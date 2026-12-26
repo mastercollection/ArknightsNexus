@@ -133,7 +133,8 @@ class _ImageView extends ChangeNotifier {
   Offset _offset = Offset.zero;
   double _swipe = 0;
 
-  /// Size of the image in its own pixels; null until it is decoded.
+  /// Size of the image in its own pixels; null until it is decoded. Every
+  /// image brings an object of its own.
   Size? get image => _image;
 
   set image(Size? value) {
@@ -251,6 +252,7 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
 
   // The motion under way.
   Animation<double>? _progress;
+  Size? _motionImage;
   double _fromZoom = 1;
   double _toZoom = 1;
   Offset _fromOffset = Offset.zero;
@@ -258,6 +260,8 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
   double _fromSwipe = 0;
 
   // The gesture under way.
+  Size? _gestureImage;
+  double _startScale = 1;
   double _startZoom = 1;
   Offset _startOffset = Offset.zero;
   Offset _startFocal = Offset.zero;
@@ -311,6 +315,7 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
     Duration duration = const Duration(milliseconds: 180),
     Curve curve = Curves.easeOut,
   }) {
+    _motionImage = _view.image;
     _fromZoom = _view.zoom;
     _toZoom = zoom;
     _fromOffset = _view.offset;
@@ -326,7 +331,10 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
     if (_fromSwipe != 0) {
       _view.swipe = _fromSwipe * (1 - t);
     }
-    if (_view.image != null) {
+    // An image that arrived since is at its fit, which the motion does not
+    // know; only the swipe still springs back.
+    final image = _view.image;
+    if (image != null && identical(image, _motionImage)) {
       _view.moveTo(
         zoom: lerpDouble(_fromZoom, _toZoom, t)!,
         offset: Offset.lerp(_fromOffset, _toOffset, t)!,
@@ -407,10 +415,17 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
 
   void _onScaleStart(ScaleStartDetails details) {
     _motion.stop();
+    _measureFrom(_fromCentre(details.localFocalPoint), 1);
+    _swiping = widget.images.length > 1 && _view.isAtMostFit;
+  }
+
+  /// Makes the image as it lies now the start of what the fingers do.
+  void _measureFrom(Offset focal, double scale) {
+    _gestureImage = _view.image;
+    _startScale = scale;
     _startZoom = _view.zoom;
     _startOffset = _view.offset;
-    _startFocal = _fromCentre(details.localFocalPoint);
-    _swiping = widget.images.length > 1 && _view.isAtMostFit;
+    _startFocal = focal;
   }
 
   void _onScaleUpdate(ScaleUpdateDetails details) {
@@ -428,7 +443,11 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
     if (_view.image == null) {
       return;
     }
-    final zoom = _startZoom * details.scale;
+    if (!identical(_view.image, _gestureImage)) {
+      // It arrived under the fingers.
+      _measureFrom(focal, details.scale);
+    }
+    final zoom = _startZoom * details.scale / _startScale;
     _view.moveTo(
       zoom: zoom,
       offset: _view.offsetFor(
@@ -608,6 +627,11 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
           // that has the focus is disabled at the last image.
           child: FocusScope(
             autofocus: true,
+            // Every step starts a download, so a key that is held down, an
+            // arrow or Enter on a button, counts once.
+            onKeyEvent: (_, event) => event is KeyRepeatEvent
+                ? KeyEventResult.handled
+                : KeyEventResult.ignored,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 _view.layout(

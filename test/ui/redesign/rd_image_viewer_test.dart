@@ -682,6 +682,184 @@ void main() {
     expect(_rect(tester), fitted);
   });
 
+  for (final (name, size, pixelRatio) in [
+    ('phone', _phone, 3.0),
+    ('PC', _desktop, 1.0),
+  ]) {
+    group('an image that arrives on a $name', () {
+      Future<Completer<void>> openWaiting(
+        WidgetTester tester, {
+        required int count,
+      }) async {
+        final gate = Completer<void>();
+        await _tapOpen(
+          tester,
+          _ReadyImageCacheService(await _png(tester, 1024, 1024), gate: gate),
+          opener: _Opener(count: count),
+          size: size,
+          pixelRatio: pixelRatio,
+        );
+        return gate;
+      }
+
+      /// Lets the image in without passing any time.
+      Future<void> arrive(WidgetTester tester, Completer<void> gate) async {
+        gate.complete();
+        for (var turn = 0; turn < 200; turn++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          );
+          await tester.pump();
+          if (find.byKey(_zoom).evaluate().isNotEmpty) {
+            return;
+          }
+        }
+        fail('the image never came');
+      }
+
+      final side = size.shortestSide;
+      final fitted = Rect.fromCenter(
+        center: size.center(Offset.zero),
+        width: side,
+        height: side,
+      );
+
+      void expectFitted(WidgetTester tester) {
+        expect(_rect(tester), rectMoreOrLessEquals(fitted, epsilon: 0.01));
+        expect(_percent(tester), size == _phone ? '114%' : '88%');
+      }
+
+      testWidgets('during a drag stays fitted', (tester) async {
+        final gate = await openWaiting(tester, count: 1);
+        final gesture = await tester.startGesture(size.center(Offset.zero));
+        await gesture.moveBy(const Offset(0, 40));
+        await gesture.moveBy(const Offset(0, 20));
+        await tester.pump();
+        await arrive(tester, gate);
+        expectFitted(tester);
+
+        await gesture.moveBy(const Offset(0, 3));
+        await tester.pump();
+        expectFitted(tester);
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expectFitted(tester);
+      });
+
+      testWidgets('during a pinch zooms from its fit', (tester) async {
+        final gate = await openWaiting(tester, count: 1);
+        final middle = size.center(Offset.zero);
+        final first = await tester.startGesture(
+          middle - const Offset(40, 0),
+          pointer: 1,
+        );
+        final second = await tester.startGesture(
+          middle + const Offset(40, 0),
+          pointer: 2,
+        );
+        // From 80 px apart to 160 while nothing is there to zoom.
+        for (var i = 0; i < 4; i++) {
+          await first.moveBy(const Offset(-10, 0));
+          await second.moveBy(const Offset(10, 0));
+        }
+        await tester.pump();
+        await arrive(tester, gate);
+        expectFitted(tester);
+
+        // The first move only starts from where the fingers are.
+        await first.moveBy(const Offset(-1, 0));
+        await tester.pump();
+        expectFitted(tester);
+        for (var i = 0; i < 4; i++) {
+          await first.moveBy(const Offset(-10, 0));
+          await second.moveBy(const Offset(10, 0));
+        }
+        await tester.pump();
+        // 240 px by now: half as large again.
+        expect(_rect(tester).width / side, closeTo(1.5, 0.02));
+        await first.up();
+        await second.up();
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('during a swipe stays fitted', (tester) async {
+        final gate = await openWaiting(tester, count: 3);
+        final gesture = await tester.startGesture(size.center(Offset.zero));
+        await gesture.moveBy(const Offset(-30, 0));
+        await gesture.moveBy(const Offset(-10, 0));
+        await tester.pump();
+        await arrive(tester, gate);
+        await gesture.moveBy(const Offset(-3, 0));
+        await tester.pump();
+        // It follows the finger, at its own size.
+        expect(_rect(tester).width, closeTo(side, 0.01));
+        expect(_rect(tester).left, lessThan(fitted.left));
+        await tester.pump(const Duration(seconds: 1));
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(find.text('1 / 3'), findsOneWidget);
+        expectFitted(tester);
+      });
+
+      testWidgets('while a swipe springs back stays fitted', (tester) async {
+        final gate = await openWaiting(tester, count: 3);
+        final gesture = await tester.startGesture(size.center(Offset.zero));
+        await gesture.moveBy(const Offset(-30, 0));
+        await gesture.moveBy(const Offset(-10, 0));
+        await tester.pump(const Duration(seconds: 1));
+        await gesture.up();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 40));
+        await arrive(tester, gate);
+        // Still on its way.
+        expect(_rect(tester).left, lessThan(fitted.left - 1));
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(_rect(tester).width, closeTo(side, 0.01));
+        await tester.pumpAndSettle();
+        expect(find.text('1 / 3'), findsOneWidget);
+        expectFitted(tester);
+      });
+    });
+  }
+
+  testWidgets('a key that is held down goes one image on', (tester) async {
+    final service = await _open(tester, opener: const _Opener(count: 9));
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+    for (var i = 0; i < 5; i++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    await _decoded(tester);
+    expect(find.text('2 / 9'), findsOneWidget);
+    expect(service.ids, ['art_1', 'art_2']);
+
+    // The same on the button, which the Tab key reaches: the close button
+    // comes first, then the previous and the next one.
+    final next = find.descendant(
+      of: find.byKey(_next),
+      matching: find.byType(Icon),
+    );
+    for (var i = 0; i < 5; i++) {
+      if (Focus.of(tester.element(next)).hasPrimaryFocus) {
+        break;
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(Focus.of(tester.element(next)).hasPrimaryFocus, isTrue);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    for (var i = 0; i < 5; i++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await _decoded(tester);
+    expect(find.text('3 / 9'), findsOneWidget);
+    expect(service.ids, ['art_1', 'art_2', 'art_3']);
+  });
+
   testWidgets('a missing image does not stop the gallery', (tester) async {
     final service = _ReadyImageCacheService(
       await _png(tester, 64, 64),
