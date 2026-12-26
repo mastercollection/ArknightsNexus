@@ -80,6 +80,21 @@ abstract interface class PlanCostService {
     required int level,
   });
 
+  /// [plan] with every part of its target raised to at least the current
+  /// state: level, skill level, masteries and module stages.
+  UserPlanOperator raiseTargetToCurrent(
+    OperatorDetail detail,
+    UserPlanOperator plan,
+  );
+
+  /// [plan] with its target raised to [other] wherever that is higher, each
+  /// part on its own; the elite phase and its level are one part.
+  UserPlanOperator mergeTarget(
+    OperatorDetail detail,
+    UserPlanOperator plan,
+    UserPlanOperatorState other,
+  );
+
   UserPlanOperator? getPlanByOperatorId(UserPlan plan, String operatorId);
 
   PlanCostBreakdown calculatePlanCostsWithItems(
@@ -100,6 +115,10 @@ abstract interface class PlanCostService {
     PlanCostBreakdown breakdown, {
     Map<String, ItemEntry> itemsById = const {},
   });
+
+  /// Runs of the two supply stages for [exp] EXP and [lmd] LMD: the estimate
+  /// that needs no drop statistics.
+  PlanSupplyRuns estimateSupplyRuns({required double exp, required double lmd});
 
   /// [exp] against the battle records in [itemsById] (the items with an
   /// `expValue`).
@@ -340,6 +359,81 @@ class DartPlanCostService implements PlanCostService {
   }
 
   @override
+  UserPlanOperator raiseTargetToCurrent(
+    OperatorDetail detail,
+    UserPlanOperator plan,
+  ) {
+    final resolved = resolvePlanOperator(detail, plan);
+    return resolved.copyWith(
+      target: _higherState(
+        detail,
+        resolved.target,
+        resolved.current,
+        moduleStage: (module) => module.currentStage,
+      ),
+    );
+  }
+
+  @override
+  UserPlanOperator mergeTarget(
+    OperatorDetail detail,
+    UserPlanOperator plan,
+    UserPlanOperatorState other,
+  ) {
+    final resolved = resolvePlanOperator(detail, plan);
+    return resolved.copyWith(
+      target: _higherState(
+        detail,
+        resolved.target,
+        other,
+        moduleStage: (module) => module.targetStage,
+      ),
+    );
+  }
+
+  /// [target] with each part replaced by that of [other] where it is
+  /// further; [moduleStage] reads the stage of a module of [other]. A module
+  /// [other] does not list has stage 0 there.
+  UserPlanOperatorState _higherState(
+    OperatorDetail detail,
+    UserPlanOperatorState target,
+    UserPlanOperatorState other, {
+    required int Function(UserPlanModule module) moduleStage,
+  }) {
+    final level = _compareState(other, target) > 0 ? other : target;
+    final left = readSkillState(detail, target);
+    final right = readSkillState(detail, other);
+    return UserPlanOperatorState(
+      elite: level.elite,
+      level: level.level,
+      skillLevels: _storedSkillLevels(
+        detail,
+        PlanSkillState(
+          level: math.max(left.level, right.level),
+          masteries: [
+            for (var index = 0; index < left.masteries.length; index++)
+              math.max(left.masteries[index], right.masteries[index]),
+          ],
+        ),
+      ),
+      modules: [
+        for (final module in target.modules)
+          UserPlanModule(
+            moduleId: module.moduleId,
+            currentStage: module.currentStage,
+            targetStage: math.max(
+              module.targetStage,
+              switch (other.module(module.moduleId)) {
+                final entry? => moduleStage(entry),
+                null => 0,
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
   UserPlanOperator? getPlanByOperatorId(UserPlan plan, String operatorId) {
     final normalized = operatorId.trim();
     for (final entry in plan.operators) {
@@ -522,26 +616,41 @@ class DartPlanCostService implements PlanCostService {
       lmd - (itemsById[lmdItem?.id ?? lmdItemId]?.ownedCount ?? 0),
     );
     final expRecords = estimateExpRecords(breakdown.exp, itemsById);
-    final expRuns = (expRecords.shortage / _ls6ExpPerRun).ceil();
-    final lmdRuns = (lmdShortage / _ce6LmdPerRun).ceil();
+    final supply = estimateSupplyRuns(
+      exp: expRecords.shortage,
+      lmd: lmdShortage,
+    );
 
     return PlanFarmingEstimate(
       exp: breakdown.exp,
       lmd: lmd,
       lmdItem: lmdItem,
-      expStage: PlanStageEstimate(
+      expStage: supply.exp,
+      lmdStage: supply.lmd,
+      totalSanity: supply.sanity,
+      expRecords: expRecords,
+      lmdShortage: lmdShortage,
+    );
+  }
+
+  @override
+  PlanSupplyRuns estimateSupplyRuns({
+    required double exp,
+    required double lmd,
+  }) {
+    final expRuns = (exp / _ls6ExpPerRun).ceil();
+    final lmdRuns = (lmd / _ce6LmdPerRun).ceil();
+    return PlanSupplyRuns(
+      exp: PlanStageEstimate(
         code: 'LS-6',
         runs: expRuns,
         sanity: expRuns * _supplyStageSanity,
       ),
-      lmdStage: PlanStageEstimate(
+      lmd: PlanStageEstimate(
         code: 'CE-6',
         runs: lmdRuns,
         sanity: lmdRuns * _supplyStageSanity,
       ),
-      totalSanity: (expRuns + lmdRuns) * _supplyStageSanity,
-      expRecords: expRecords,
-      lmdShortage: lmdShortage,
     );
   }
 
@@ -1416,6 +1525,16 @@ class PlanStageEstimate {
   final String code;
   final int runs;
   final int sanity;
+}
+
+/// Runs of the EXP and the LMD supply stage.
+class PlanSupplyRuns {
+  const PlanSupplyRuns({required this.exp, required this.lmd});
+
+  final PlanStageEstimate exp;
+  final PlanStageEstimate lmd;
+
+  int get sanity => exp.sanity + lmd.sanity;
 }
 
 class PlanCostEntry {

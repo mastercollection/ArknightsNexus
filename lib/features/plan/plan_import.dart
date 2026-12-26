@@ -1,0 +1,115 @@
+import '../../domain/operator.dart';
+import '../../domain/user_data.dart';
+import '../../services/plan_cost_service.dart';
+import '../../services/plan_share_code.dart';
+
+/// How a shared plan enters the user's own.
+enum PlanImportMode {
+  /// The plan becomes the shared one.
+  replace,
+
+  /// Operators are added; one that is planned already keeps the higher
+  /// target of each part.
+  merge,
+}
+
+/// One operator of a shared plan the region has.
+class PlanImportRow {
+  const PlanImportRow({
+    required this.detail,
+    required this.target,
+    required this.planned,
+  });
+
+  final OperatorDetail detail;
+  final UserPlanOperatorState target;
+
+  /// Whether the user's plan has the operator already.
+  final bool planned;
+}
+
+/// A shared plan read against the region's operators and the user's plan.
+class PlanImport {
+  const PlanImport({
+    required this.rows,
+    this.unknownOperators = 0,
+    this.unknownModules = 0,
+  });
+
+  factory PlanImport.of(
+    PlanCostService costService, {
+    required List<PlanShareEntry> entries,
+    required Map<String, OperatorDetail> details,
+    required Iterable<String> plannedIds,
+  }) {
+    final planned = plannedIds.toSet();
+    final rows = <PlanImportRow>[];
+    var unknownModules = 0;
+    for (final entry in entries) {
+      final detail = details[entry.operatorId];
+      if (detail == null) {
+        continue;
+      }
+      unknownModules += entry.unknownModulesOf(detail);
+      rows.add(
+        PlanImportRow(
+          detail: detail,
+          target: entry.targetFor(costService, detail),
+          planned: planned.contains(detail.id),
+        ),
+      );
+    }
+    return PlanImport(
+      rows: rows,
+      unknownOperators: entries.length - rows.length,
+      unknownModules: unknownModules,
+    );
+  }
+
+  final List<PlanImportRow> rows;
+
+  /// Operators and modules of the code the region does not have. They are
+  /// left out.
+  final int unknownOperators;
+  final int unknownModules;
+
+  int get plannedCount => rows.where((row) => row.planned).length;
+
+  /// The user's plan after the import; [stored] is the plan as saved now.
+  ///
+  /// The current state of an operator is never the code's: it is what the
+  /// plan has saved, else what [startOf] knows (the game account), else
+  /// untrained. A target below it comes up to it.
+  UserPlan apply(
+    PlanCostService costService,
+    UserPlan stored,
+    PlanImportMode mode, {
+    required UserPlanOperator Function(OperatorDetail detail) startOf,
+  }) {
+    final merging = mode == PlanImportMode.merge;
+    final plans = <String, UserPlanOperator>{
+      if (merging)
+        for (final plan in stored.operators) plan.operatorId: plan,
+    };
+    final selected = stored.selectedOperatorIds.toSet();
+    for (final row in rows) {
+      final detail = row.detail;
+      final saved = costService.getPlanByOperatorId(stored, detail.id);
+      final start =
+          costService.resolvePlanOperator(detail, saved ?? startOf(detail));
+      plans[detail.id] = merging && selected.contains(detail.id)
+          ? costService.mergeTarget(detail, start, row.target)
+          : costService.raiseTargetToCurrent(
+              detail,
+              start.copyWith(target: row.target),
+            );
+    }
+    return UserPlan(
+      selectedOperatorIds: {
+        if (merging) ...stored.selectedOperatorIds,
+        for (final row in rows) row.detail.id,
+      }.toList(),
+      operators: plans.values.toList(),
+    );
+  }
+}
