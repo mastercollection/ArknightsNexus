@@ -296,6 +296,28 @@ test asserts which tools the app has registered or enabled.
 
 Main sections:
 
+Home opens with an event strip (`lib/features/home/home_event_strip.dart`):
+running events and seasons of Integrated Strategies, Contingency Contract and
+Reclamation Algorithm with a countdown, events whose rewards can still be
+claimed, and what opens next. It reads the `events` pack, whose `modeWindows`
+carry the seasons, and is left out while the pack is not available. Below it
+are the linked account with an estimate of the current sanity and shortcuts to
+the first eight available tools. The plan summary is recomputed when home
+becomes the visible page again and when the operator plan page saves. On
+phones, pulling the page down syncs the region.
+
+Search: the search button at the top of the rail or sidebar, the one in the
+header of the Tools page, or Ctrl+K (Cmd+K on macOS) opens one field for
+operators, items, stages, enemies, tools and pages. It finds names, code
+names, stage codes, zones, archive codes, classes, branches, skills and
+talents in the language of the selected region. Case, accents and full-width
+letters do not matter, and names are found without their apostrophes and
+hyphens too (`kaltsit`, `thrmex`). It lists the last ten opened results when
+nothing is typed. Arrow keys, Page Up/Down and Enter work throughout. It
+searches the synced data on the device; nothing you type is sent anywhere. A
+new kind of content is a `SearchSource` in `lib/features/search/sources/`,
+listed in `search_sources.dart`.
+
 Operator list: filter by rarity, class and branch (a class opens its
 branches), position, attack type, recruitment tags, affiliation (a nation >
 group > team tree), obtain category (recruitment, kernel, limited), modules,
@@ -330,12 +352,31 @@ range with the added and removed cells marked, and a block under the tabs
 links the operators of the same branch. Sections beyond the page's own tabs
 live in `lib/features/operators/sections/`: `operatorSections` lists them,
 each in its own file with an `available` flag and an `appliesTo` test, and the
-page builds a section only while its tab is open. Base skills is the first;
-skins, files, voice lines, records and paradox simulation are stubs whose
-owners replace the file and switch it on without editing the list. Tests
-override `operatorSectionsProvider`.
+page builds a section only while its tab is open. Base skills, files and voice
+lines are on; skins, records and paradox simulation are stubs whose owners
+replace the file and switch it on without editing the list. Tests override
+`operatorSectionsProvider`.
 
-Stages now show what each variant really is. Challenge Mode, Adverse
+The operator page has the operator's files (recruitment contract, token, basic
+information, physical exam, archive files and promotion record, each with its
+unlock condition), the voice actors per language with the text of every voice
+line, including the few the game gives no title, and the story of each module.
+The texts are the game's own; operators a region has not released yet show the
+original text of the region they come from.
+
+Stages are grouped the way the game plays them: main story, events (each with
+its zones, month and a mark for permanent ones), Annihilation, supplies, chips
+and the Stationary Security Service. Search finds codes, names, zones and
+events across every difficulty. A stage page shows the map with a playback of
+the enemies' portraits, the game's picture of the map, and its rewards by
+group with the measured drop rate, the sanity per item, the stage's rank for
+that material and how many your plan still lacks. For an event that stays open
+in Record Restoration it says which numbers are the event's and which were
+measured in the permanent stage. The rates come from Penguin Statistics
+(penguin-stats.io); the ranking is the app's own. Annihilation operations show
+the reward of every kill count.
+
+The stage page shows what each variant really is. Challenge Mode, Adverse
 Environment, six-star stages and the Emergency Supply floors of the Stationary
 Security Service are variants of their operation, each with its own life
 points, deployment limit, DP numbers, devices and enemy stats as the level's
@@ -363,6 +404,30 @@ the plan pages too. `planShortageProvider`
 shortage per item of the saved plan, as listed or expanded through the
 workshop recipes.
 
+Item index: The Items page lists the depot with editable owned counts or, with
+one switch, every item of the game: event currencies, sanity potions, permits
+and vouchers, operator tokens, packs and furniture sets. Filter by category,
+tier and source, or search by name, text or event. An item's page shows its
+recipes with by-product chances, the recipes and operators that need it, pack
+contents, shops, the events it belongs to, what sets it apart from other items
+of the same name, the stages the game lists (every Annihilation map by its own
+name), and the measured drops of Penguin Statistics, sortable by rate, reports
+or sanity per item. Items your plan still lacks carry a badge with the missing
+amount; on the item's page it opens the best sources.
+
+The settings hold the preferences the whole app reads: whether unreleased
+content is listed, and which Penguin Statistics server the drop rates come
+from (the data region's unless one is chosen). What changed in a version is
+written in `assets/changelog/changelog.json`, newest first, one entry per
+version with the same lines in all five locales; after an update the app
+points to the entries between the old and the new version once. It goes by the
+version in `pubspec.yaml`, so an entry is announced only after the version was
+raised. The Pages build carries its commit (`NEXUS_BUILD`) and publishes it as
+`app_build.json`; a running web app that finds another commit there offers a
+reload and never reloads by itself. Before reloading it fetches the app's own
+files (code, engine, fonts, bundled assets) past the browser's cache, which
+GitHub Pages lets it keep for ten minutes.
+
 Tools:
 
 Enemy codex (Tools > Enemies, `/tools/enemies`): every enemy of the region's
@@ -382,8 +447,18 @@ the raw skill/talent values (a reinforced level is completed from the base
 level and says so). The stage page's enemy panel is built from the same blocks
 and links to the codex. All data comes from snapshot schema 10 (`EnemyCodex`
 in `lib/services/enemy_service.dart`); page blocks are registered in
-`lib/features/enemies/sections/`, where the stage-appearances section is a
-stub until the level index is used.
+`lib/features/enemies/sections/`.
+
+The enemy page lists every stage an enemy appears in: main story by episode
+with its difficulties together, events newest first, Annihilation, Supplies
+and Stationary Security Service, each with the number the fixed waves spawn
+and a mark for reinforced levels. "+" and "May appear" mark random or
+conditional spawns, and "Not in waves" an enemy the stage data only names. "*"
+marks Challenge Mode, six-star and co-op stages whose rules may swap one enemy
+for another, which the list does not apply. Maps outside the stage list
+(Integrated Strategies, Paradox Simulation, ...) are counted per mode. The
+list needs the published `level_index` pack, and some old events have no level
+files upstream.
 
 Recruitment calculator (Tools > Recruitment, `/tools/recruit`): mark up to
 five tags of a recruitment slot, by tap or by typing the start of their names,
@@ -430,6 +505,22 @@ tier 3+ material drops, missions, sign-in totals and reward operators. Events
 that only a server ahead has are listed as upcoming with that server's
 official name and an estimated month, unless unreleased content is turned off.
 The data comes from the published `events` and `events_missions` packs.
+
+Module missions (Tools > Module missions, `/tools/modules`) plans the missions
+that unlock operator modules. By stage, it groups the missions of a stage into
+as few runs as their squad rules allow, shows who may fill the free places,
+and compares the kills a run needs with the fixed waves of the stage (random
+and summoned enemies are not counted, and whether a run can be cleared is not
+judged). By operator, it lists both missions of each module. With an imported
+account it starts with the modules that can be unlocked now. `?stage=<id>` and
+`?operator=<id>` open one stage or operator with filters of their own;
+`&ready=1` keeps a stage to the modules that can be unlocked now.
+
+Shared parts for the tools: share codes that fit in a link or a chat message,
+saving a card as a PNG, an operator picker with search, class, rarity and
+"owned only" filters, and a full-window image gallery with zoom from 10% to
+400%. Full-size illustrations, story images and map previews are downloaded
+only when they are opened and share 256 MiB on disk, the oldest going first.
 
 ## Web build
 

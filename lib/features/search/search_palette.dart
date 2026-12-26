@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
@@ -23,7 +24,8 @@ const searchGroupLimit = 8;
 
 /// Shows the palette on the root navigator, over the rail and the tab bar,
 /// and opens the hit the user picks. Esc, the mouse back button and Android's
-/// back close it like any dialog.
+/// back close it like any dialog, and so does a new location under it (the
+/// browser's back button, an edited address).
 Future<void> showSearchPalette(
   BuildContext context, {
   String query = '',
@@ -151,8 +153,31 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
   List<_Choice> _choices = const [];
   bool _loading = false;
 
+  GoRouterDelegate? _router;
+  Uri? _location;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.maybeOf(context)?.routerDelegate;
+    if (router != _router) {
+      _router?.removeListener(_onRouter);
+      _router = router?..addListener(_onRouter);
+      _location = router?.currentConfiguration.uri;
+    }
+  }
+
+  /// Leaves with the page the palette was opened over.
+  void _onRouter() {
+    if (_router?.currentConfiguration.uri != _location &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   void dispose() {
+    _router?.removeListener(_onRouter);
     _debounce?.cancel();
     _controller.dispose();
     _focus.dispose();

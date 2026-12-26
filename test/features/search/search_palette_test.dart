@@ -104,6 +104,17 @@ void _expectMarkInView(WidgetTester tester, String key, {String? reason}) {
 }
 
 void main() {
+  testWidgets('closes when the location changes under it', (tester) async {
+    await _open(tester);
+    expect(_field, findsOneWidget);
+
+    toolRouter(tester).go('/tools/${enemiesTool.id}');
+    await tester.pumpAndSettle();
+
+    expect(_field, findsNothing);
+    expect(toolLocation(tester), '/tools/${enemiesTool.id}');
+  });
+
   for (final (name, size) in searchTestSizes) {
     group(name, () {
       testWidgets('opens on the tools and pages, without the region data', (
