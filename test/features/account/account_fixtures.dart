@@ -165,11 +165,12 @@ OperatorModule _module(String id, String type, String charId, int stages) =>
 /// Items of the same data.
 final accountItems = <ItemEntry>[
   _item(
-      'act34side_token_chip_rep_1',
-      "'응급물자' 블루프린트 칩",
-      -10000, //
-      'NONE',
-      'ACTIVITY_ITEM'),
+    'act34side_token_chip_rep_1',
+    "'응급물자' 블루프린트 칩",
+    -10000,
+    'NONE',
+    'ACTIVITY_ITEM',
+  ),
   _item('p_char_103_angel', '엑시아의 증표', 600001, 'MATERIAL', 'MATERIAL'),
   _item('4003', '합성옥', 10002, 'NORMAL', 'DIAMOND_SHD'),
   _item('4002', '순오리지늄', 10001, 'NORMAL', 'DIAMOND'),

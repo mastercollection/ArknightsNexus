@@ -7,6 +7,12 @@ import '../../domain/operator.dart';
 final _amiyaForm = RegExp(r'^char_\d+_amiya\d+$');
 const _amiyaId = 'char_002_amiya';
 
+/// How many operators [entries] are, Amiya's classes counting once.
+int countOperators(Iterable<AccountOperator> entries) => {
+      for (final entry in entries)
+        _amiyaForm.hasMatch(entry.operatorId) ? _amiyaId : entry.operatorId,
+    }.length;
+
 /// One operator of the region's data and how far an account trained it.
 class RosterOperator {
   RosterOperator(this.detail, this.training);
@@ -70,11 +76,17 @@ class Roster {
 
   /// [operators] are the region's, unreleased ones included; those count only
   /// when the account owns them (its server is ahead of the region shown).
+  /// Without [includeUnreleased], the user's preference, they are left out
+  /// like operators the data does not have.
   factory Roster.of(
     Iterable<OperatorDetail> operators,
-    Iterable<AccountOperator> owned,
-  ) {
-    final known = {for (final operator in operators) operator.id};
+    Iterable<AccountOperator> owned, {
+    bool includeUnreleased = true,
+  }) {
+    final known = {
+      for (final operator in operators)
+        if (includeUnreleased || !operator.isUnreleased) operator.id,
+    };
     final training = <String, AccountOperator>{};
     final unknown = <String>{};
     for (final entry in owned) {
@@ -102,7 +114,8 @@ class Roster {
   /// In the order of the region's data, newest first.
   final List<RosterOperator> operators;
 
-  /// Operators of the account that the region's data does not have.
+  /// Operators of the account that are not among [operators]: the region's
+  /// data does not have them, or they are unreleased and hidden.
   final int unknown;
 
   late final List<RosterOperator> owned = List.unmodifiable(

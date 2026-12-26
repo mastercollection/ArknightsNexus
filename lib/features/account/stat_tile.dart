@@ -183,8 +183,9 @@ class StatTileMatcher {
             .every(options.allValues(dimension).contains),
       );
 
-  /// The operators [tile] counts, newest first. Unreleased ones only count as
-  /// owned: the list shows them in a strip of their own, outside its count.
+  /// The operators [tile] counts, newest first. Without a condition on the
+  /// training no unreleased one counts: the operator list, which shows those
+  /// tiles, keeps them in a strip outside its own count.
   List<RosterOperator> matches(StatTile tile) => [
         for (final operator in roster.operators)
           if (_matches(operator, tile)) operator,
@@ -193,6 +194,9 @@ class StatTileMatcher {
   bool _matches(RosterOperator operator, StatTile tile) {
     final filters = tile.filters;
     final detail = operator.detail;
+    if (detail.isUnreleased && !tile.usesTraining) {
+      return false;
+    }
     if (filters.owned != null && filters.owned != operator.isOwned) {
       return false;
     }
