@@ -530,7 +530,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-          find.byKey(const ValueKey('rd-image-viewer-missing')), findsNothing);
+        find.byKey(const ValueKey('rd-image-viewer-missing')),
+        findsNothing,
+      );
       // The first art is not asked for when the Elite 2 art is there.
       expect(images.cardIds.toSet(), {'char_340_shwaz_2'});
 
@@ -551,7 +553,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-          find.byKey(const ValueKey('rd-image-viewer-missing')), findsNothing);
+        find.byKey(const ValueKey('rd-image-viewer-missing')),
+        findsNothing,
+      );
       expect(images.cardIds.first, 'char_340_shwaz_2');
       expect(images.cardIds.last, 'char_340_shwaz_1');
     });

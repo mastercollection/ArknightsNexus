@@ -28,6 +28,8 @@ OperatorStatPoint? operatorStatsAt(
   final progress = maxLevel == 1 ? 1.0 : (safeLevel - 1) / (maxLevel - 1);
 
   int lerp(int start, int end) => _jsRound(start + (end - start) * progress);
+  // Three decimals and not one: some tables give an attack interval to two
+  // (2.85, 0.78), and one decimal showed those as 2.9 and 0.8.
   double lerpDouble(double start, double end) =>
       double.parse((start + (end - start) * progress).toStringAsFixed(3));
   final min = progression.min;
