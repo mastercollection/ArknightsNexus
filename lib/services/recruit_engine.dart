@@ -376,18 +376,30 @@ class RecruitEngine {
 /// The input is split at spaces and commas. A word names the tag whose name
 /// it is (ignoring case, spaces and hyphens) or else the only tag whose name
 /// starts with it; a word several tags start with names none. Words are
-/// first tried together, so a name of several words ("Top Operator") is one
-/// tag and its second word is not read again.
+/// first tried together against the names that have as many words, so a
+/// name of several words ("Top Operator") is one tag and its second word is
+/// not read again, while two words that each name nothing ("s n") do not
+/// add up to a tag ("Sniper").
 List<int> matchRecruitTags(String input, List<RecruitTag> tags) {
   final words = [
     for (final word in input.split(_wordBreak))
       if (_bare(word).isNotEmpty) _bare(word),
   ];
   final names = {for (final tag in tags) tag.id: _bare(tag.name)};
-  int? named(String text) {
+  final wordCounts = {
+    for (final tag in tags)
+      tag.id:
+          tag.name.split(_nameBreak).where((word) => word.isNotEmpty).length,
+  };
+  // The tag [text] names among those whose name has [wordCount] words or
+  // more.
+  int? named(String text, int wordCount) {
     int? prefixed;
     var prefixCount = 0;
     for (final MapEntry(key: id, value: name) in names.entries) {
+      if (wordCounts[id]! < wordCount) {
+        continue;
+      }
       if (name == text) {
         return id;
       }
@@ -404,7 +416,7 @@ List<int> matchRecruitTags(String input, List<RecruitTag> tags) {
   while (index < words.length) {
     var taken = 1;
     for (var length = words.length - index; length >= 1; length--) {
-      final id = named(words.sublist(index, index + length).join());
+      final id = named(words.sublist(index, index + length).join(), length);
       if (id != null) {
         found.add(id);
         taken = length;
@@ -417,6 +429,9 @@ List<int> matchRecruitTags(String input, List<RecruitTag> tags) {
 }
 
 final _wordBreak = RegExp(r'[\s,，、/]+');
+
+/// What parts the words of a tag's name: spaces and hyphens.
+final _nameBreak = RegExp(r'[\s\-‐-―]+');
 
 /// [text] in lower case without spaces and hyphens.
 String _bare(String text) =>

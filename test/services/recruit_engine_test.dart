@@ -492,6 +492,31 @@ void main() {
       expect(matchRecruitTags('operator', tags), isEmpty);
     });
 
+    test('words are joined only for a name of as many words', () {
+      const tags = [
+        RecruitTag(id: 2, name: 'Sniper'),
+        RecruitTag(id: 3, name: 'Defender'),
+        RecruitTag(id: 5, name: 'Supporter'),
+        RecruitTag(id: 11, name: 'Top Operator'),
+        RecruitTag(id: 12, name: 'Crowd-Control'),
+        RecruitTag(id: 14, name: 'Senior Operator'),
+        RecruitTag(id: 22, name: 'Defense'),
+        RecruitTag(id: 24, name: 'Debuff'),
+      ];
+
+      // "sn" and "debu" start Sniper and Debuff, which nobody typed.
+      expect(matchRecruitTags('s n', tags), isEmpty);
+      expect(matchRecruitTags('de bu', tags), isEmpty);
+      expect(matchRecruitTags('sn', tags), [2]);
+      expect(matchRecruitTags('debu', tags), [24]);
+      // The names of two words still take two typed words.
+      expect(matchRecruitTags('top op', tags), [11]);
+      expect(matchRecruitTags('crowd con', tags), [12]);
+      expect(matchRecruitTags('senior operator sn', tags), [14, 2]);
+      // Three words are no name here: read one by one.
+      expect(matchRecruitTags('top operator sniper', tags), [11, 2]);
+    });
+
     test('names a tag once', () {
       expect(match('로 로봇 로'), [_robot]);
       expect(match(''), isEmpty);
