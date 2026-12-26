@@ -1,5 +1,219 @@
+import '../../../domain/packs/level_index.dart';
 import '../../../domain/packs/pack_spec.dart';
+import '../../../raw_models/level_index_level.dart';
 
-// Placeholder until the level index (every level file of a region, by
-// folder) ships.
-const levelIndexPack = StubPackSpec('level_index');
+/// The level index: for every level file of a region, the enemies it names
+/// and how many of each its waves spawn (see `level_index.dart`).
+const levelIndexPack = LevelIndexPackSpec();
+
+/// Reads no table, only the region's level files, so it is built where the
+/// site generator has them (`--levels-dir`) and nowhere else: a device
+/// cannot download a few thousand files of some 90 KB each.
+///
+/// One shard per folder group ([levelIndexShardOf]); ask `PackService.shards`
+/// for the ones a region has.
+final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
+  const LevelIndexPackSpec();
+
+  @override
+  String get id => 'level_index';
+
+  @override
+  int get formatVersion => 1;
+
+  @override
+  List<String> get tables => const [];
+
+  @override
+  bool get needsLevels => true;
+
+  @override
+  Map<String, LevelIndexShard> normalize(PackInput input) {
+    final directory = input.levels;
+    if (directory == null) {
+      throw StateError('The level index needs the level files');
+    }
+    final shards = <String, Map<String, LevelIndexEntry>>{};
+    // Sorted ids, so every shard lists its levels in order.
+    for (final levelId in directory.levelIds()) {
+      final json = directory.read(levelId);
+      final level = json == null ? null : RawIndexLevel.tryParse(json);
+      if (level == null) {
+        continue;
+      }
+      final key = levelIndexKey(levelId);
+      (shards[levelIndexShardOf(key)] ??= {})[key] = indexLevel(key, level);
+    }
+    if (shards.isEmpty) {
+      // An empty result would take the published index off the site. No
+      // level at all means the folder is not what it should be.
+      throw StateError(
+        'No level file under the levels folder of ${input.region.value}',
+      );
+    }
+    return {
+      for (final MapEntry(key: shard, value: levels) in shards.entries)
+        shard: LevelIndexShard(levels: levels),
+    };
+  }
+
+  @override
+  Map<String, Object?> encode(LevelIndexShard data) => data.toJson();
+
+  @override
+  LevelIndexShard decode(Map<String, Object?> json) =>
+      LevelIndexShard.fromJson(json);
+}
+
+/// The index entry of the level file [level], stored as [levelId].
+///
+/// Only the enemies of `enemyDbRefs` are listed as enemies: those are the
+/// ones the game loads for the level, and in the real files every spawn of
+/// a wave is of one of them. Branches are not so tidy: about a hundred
+/// levels per region have some that spawn an enemy the level does not name
+/// (most are Reclamation Algorithm nodes; the rest Stronghold Protocol,
+/// co-op events and a few single stages). Those spawns are kept apart, in
+/// [LevelIndexEntry.unnamedSpawns].
+///
+/// A spawn of a listed enemy is fixed unless it is in a branch, decided by
+/// a random draw or in a hidden group, in that order: a random spawn of a
+/// hidden group is counted as random.
+LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
+  final tallies = <String, _Tally>{};
+  for (final ref in level.enemyRefs) {
+    final id = _enemyId(ref.id);
+    if (id.isEmpty) {
+      continue;
+    }
+    final tally = tallies[id];
+    if (tally == null) {
+      tallies[id] = _Tally(ref);
+    } else {
+      // `enemy_1056_ganwar#1` beside `enemy_1056_ganwar`: the same enemy
+      // a second time, with other changes. The id is missing from the
+      // enemy table only when none of its refs reads the table.
+      tally
+        ..overridden |= ref.overridden
+        ..ownData &= !ref.useDb;
+    }
+  }
+
+  final spawnedGroups = <String>{};
+  final unnamed = <String, int>{};
+  for (final spawn in level.spawns) {
+    final id = _enemyId(spawn.key);
+    final tally = tallies[id];
+    if (tally == null) {
+      // A few actions spawn nothing: no key.
+      if (id.isNotEmpty) {
+        unnamed[id] = (unnamed[id] ?? 0) + spawn.count;
+      }
+      continue;
+    }
+    final group = spawn.hiddenGroup;
+    if (spawn.inBranch) {
+      tally.branch += spawn.count;
+    } else if (spawn.isRandom) {
+      tally.random += spawn.count;
+    } else if (group != null) {
+      tally.hidden[group] = (tally.hidden[group] ?? 0) + spawn.count;
+      spawnedGroups.add(group);
+    } else {
+      tally.fixed += spawn.count;
+    }
+  }
+
+  final states = <String, _GroupState>{};
+  for (final rule in level.groupRules) {
+    if (spawnedGroups.contains(rule.group)) {
+      (states[rule.group] ??= _GroupState()).apply(rule);
+    }
+  }
+  final hiddenGroups = <String, List<String>>{};
+  for (final group in states.keys.toList()..sort()) {
+    final difficulties = states[group]!.difficulties();
+    if (difficulties.isNotEmpty) {
+      hiddenGroups[group] = difficulties;
+    }
+  }
+
+  return LevelIndexEntry(
+    levelId: levelId,
+    enemies: [
+      for (final MapEntry(key: id, value: tally) in tallies.entries)
+        LevelIndexEnemy(
+          enemyId: id,
+          level: tally.level,
+          overridden: tally.overridden,
+          ownData: tally.ownData,
+          fixedCount: tally.fixed,
+          hiddenCounts: {
+            for (final group in tally.hidden.keys.toList()..sort())
+              group: tally.hidden[group]!,
+          },
+          randomCount: tally.random,
+          branchCount: tally.branch,
+        ),
+    ],
+    hiddenGroups: hiddenGroups,
+    unnamedSpawns: {
+      for (final id in unnamed.keys.toList()..sort()) id: unnamed[id]!,
+    },
+  );
+}
+
+/// Where the rules of a level leave one hidden group: on or off per
+/// difficulty, each rule replacing what the ones before it said for the
+/// difficulties it holds on.
+class _GroupState {
+  /// The state on the difficulties no rule names.
+  bool _elsewhere = false;
+
+  /// The state on the difficulties rules name.
+  final _named = <String, bool>{};
+
+  void apply(RawIndexGroupRule rule) {
+    if (rule.everyDifficulty) {
+      _elsewhere = rule.enable;
+      _named.clear();
+    } else {
+      for (final difficulty in rule.difficulties) {
+        _named[difficulty] = rule.enable;
+      }
+    }
+  }
+
+  /// The difficulties the group is on in, sorted;
+  /// [levelIndexAllDifficulties] alone when it is on in every one.
+  List<String> difficulties() {
+    final on = <String>[
+      for (final difficulty in {...levelIndexDifficulties, ..._named.keys})
+        if (_named[difficulty] ?? _elsewhere) difficulty,
+    ]..sort();
+    final everywhere = _named.values.every((state) => state) &&
+        (_elsewhere || levelIndexDifficulties.every(_named.containsKey));
+    return everywhere && on.isNotEmpty ? const [levelIndexAllDifficulties] : on;
+  }
+}
+
+/// The enemy of a ref or spawn key: a level that uses an enemy twice gives
+/// the second one an alias after a `#`.
+String _enemyId(String key) {
+  final alias = key.indexOf('#');
+  return (alias < 0 ? key : key.substring(0, alias)).trim();
+}
+
+class _Tally {
+  _Tally(RawIndexEnemyRef ref)
+      : level = ref.level,
+        overridden = ref.overridden,
+        ownData = !ref.useDb;
+
+  final int level;
+  bool overridden;
+  bool ownData;
+  int fixed = 0;
+  final hidden = <String, int>{};
+  int random = 0;
+  int branch = 0;
+}
