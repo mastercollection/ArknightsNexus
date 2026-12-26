@@ -94,6 +94,15 @@ String? _marked(WidgetTester tester) {
   return null;
 }
 
+/// Expects a marked row that lies fully inside the list.
+void _expectMarkInView(WidgetTester tester, String key, {String? reason}) {
+  expect(_marked(tester), 'search-$key', reason: reason);
+  final list = tester.getRect(find.byKey(const Key('search-list')));
+  final row = tester.getRect(find.byKey(Key('search-$key')));
+  expect(row.top, greaterThanOrEqualTo(list.top - 0.01), reason: reason);
+  expect(row.bottom, lessThanOrEqualTo(list.bottom + 0.01), reason: reason);
+}
+
 void main() {
   for (final (name, size) in searchTestSizes) {
     group(name, () {
@@ -312,6 +321,111 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
       await tester.pumpAndSettle();
       expect(_marked(tester), 'search-hit-fixed-21');
+    });
+  });
+
+  group('the mark stays in view', () {
+    List<SearchHit> many(String source, int count) => [
+          for (var n = 0; n < count; n++)
+            SearchHit(sourceId: source, id: '$n', title: 'Hit $n'),
+        ];
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    for (final (name, size, textScale) in [
+      ('390x844', _phone, 1.0),
+      ('1440x900', _desktop, 1.0),
+      ('1280x640', const Size(1280, 640), 1.0),
+      ('1440x900 with large text', _desktop, 2.0),
+    ]) {
+      testWidgets('Page Down and Page Up over several groups, $name', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = textScale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await _open(
+          tester,
+          size: size,
+          overrides: [
+            searchSourcesProvider.overrideWithValue([
+              for (final id in ['a', 'b', 'c', 'd'])
+                _FixedSource(many(id, 30), id: id),
+            ]),
+          ],
+        );
+        await _type(tester, 'hit');
+        // On phones nothing is marked before the first key.
+        await press(tester, LogicalKeyboardKey.arrowDown);
+        await press(tester, LogicalKeyboardKey.arrowUp);
+
+        final keys = [
+          for (final id in ['a', 'b', 'c', 'd']) ...[
+            for (var n = 0; n < searchGroupLimit; n++) 'hit-$id-$n',
+            'more-$id',
+          ],
+        ];
+        var at = 0;
+        _expectMarkInView(tester, keys[at]);
+        for (var n = 0; n < 6; n++) {
+          await press(tester, LogicalKeyboardKey.pageDown);
+          at = (at + searchGroupLimit).clamp(0, keys.length - 1);
+          _expectMarkInView(tester, keys[at], reason: 'down $n');
+        }
+        expect(at, keys.length - 1);
+        for (var n = 0; n < 6; n++) {
+          await press(tester, LogicalKeyboardKey.pageUp);
+          at = (at - searchGroupLimit).clamp(0, keys.length - 1);
+          _expectMarkInView(tester, keys[at], reason: 'up $n');
+        }
+        // Back at the top the first heading shows as well.
+        expect(at, 0);
+        expect(find.text('fixed.title').hitTestable(), findsWidgets);
+      });
+    }
+
+    testWidgets('an arrow key after scrolling by hand', (tester) async {
+      await _open(
+        tester,
+        overrides: [
+          searchSourcesProvider.overrideWithValue([
+            _FixedSource(many('fixed', 200)),
+          ]),
+        ],
+      );
+      await _type(tester, 'hit');
+      await tester.tap(find.byKey(const Key('search-more-fixed')));
+      await tester.pumpAndSettle();
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(
+              of: find.byKey(const Key('search-list')),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position;
+      for (final offset in [880.0, 6000.0]) {
+        position.jumpTo(offset);
+        await tester.pumpAndSettle();
+        expect(_marked(tester), isNull);
+        await press(tester, LogicalKeyboardKey.arrowDown);
+        _expectMarkInView(
+          tester,
+          offset == 880 ? 'hit-fixed-1' : 'hit-fixed-2',
+        );
+      }
+
+      // And down again to a mark far below.
+      for (var n = 0; n < 15; n++) {
+        await press(tester, LogicalKeyboardKey.pageDown);
+        _expectMarkInView(tester, 'hit-fixed-${2 + 8 * (n + 1)}');
+      }
+      position.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(_marked(tester), isNull);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      _expectMarkInView(tester, 'hit-fixed-121');
     });
   });
 
@@ -550,12 +664,12 @@ void main() {
 
 /// Finds [hits] for every word.
 class _FixedSource extends SearchSource {
-  const _FixedSource(this.hits);
+  const _FixedSource(this.hits, {this.id = 'fixed'});
 
   final List<SearchHit> hits;
 
   @override
-  String get id => 'fixed';
+  final String id;
 
   @override
   String get titleKey => 'fixed.title';

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,6 +76,13 @@ class SearchPalette extends ConsumerStatefulWidget {
 /// What the list shows, top to bottom.
 sealed class _Row {
   const _Row();
+
+  /// About how high the row is; larger text makes it higher.
+  double get height => switch (this) {
+        _HeaderRow() => SearchGroupHeader.minHeight,
+        _HitRow() => SearchHitRow.minHeight,
+        _MoreRow() => SearchMoreRow.minHeight,
+      };
 }
 
 class _HeaderRow extends _Row {
@@ -118,6 +126,9 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
   late final _controller = TextEditingController(text: widget.initialQuery);
   final _focus = FocusNode();
   final _scroll = ScrollController();
+
+  /// On the sliver of the rows, which knows where the built ones lie.
+  final _sliver = GlobalKey();
   Timer? _debounce;
 
   /// The folded text the lists are searched for.
@@ -136,6 +147,7 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
   /// next search takes, so it does not blink while the user types.
   final _shown = <String, List<SearchHit>>{};
 
+  List<_Row> _listed = const [];
   List<_Choice> _choices = const [];
   bool _loading = false;
 
@@ -189,7 +201,10 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
         setState(() {
           _expanded.add(sourceId);
           // On the first of the new rows, once they are there.
-          _marked = _marked == key ? '$_afterMark$at' : _marked;
+          if (_marked == key) {
+            _marked = '$_afterMark$at';
+            _reveal();
+          }
         });
     }
   }
@@ -227,10 +242,73 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
         ? (_markedIndex(_choices) + by).clamp(0, _choices.length - 1)
         : 0;
     setState(() => _marked = _choices[at].key);
-    if (at == 0 && _scroll.hasClients) {
-      // The heading above the first hit belongs to it.
-      _scroll.jumpTo(0);
-    }
+    _reveal();
+  }
+
+  /// The space above the first row.
+  static const _listTop = 4.0;
+
+  /// Scrolls the marked row into view after the next build. The list builds
+  /// only the rows near the screen, and Page Down or a list scrolled by hand
+  /// leaves the mark further away than that: then it jumps to about where the
+  /// row should be and looks again, [jumps] times at most.
+  void _reveal({int jumps = 10}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !_scroll.hasClients ||
+          _choices.isEmpty ||
+          _marked == null) {
+        return;
+      }
+      final choice = _markedIndex(_choices);
+      if (choice == 0) {
+        // The heading above the first hit belongs to it.
+        _scroll.jumpTo(0);
+        return;
+      }
+      final sliver = _sliver.currentContext?.findRenderObject();
+      if (sliver is! RenderSliverMultiBoxAdaptor) {
+        return;
+      }
+      final (first, last) = (sliver.firstChild, sliver.lastChild);
+      if (first == null || last == null) {
+        return;
+      }
+      final row = _listed.indexOf(_choices[choice]);
+      final (firstRow, lastRow) = (sliver.indexOf(first), sliver.indexOf(last));
+      double topOf(RenderBox box) => sliver.childScrollOffset(box)! + _listTop;
+      double heightOf(int from, int to) =>
+          _listed.sublist(from, to).fold(0, (sum, row) => sum + row.height);
+
+      final position = _scroll.position;
+      final double top;
+      final double bottom;
+      final built = row >= firstRow && row <= lastRow;
+      if (built) {
+        var box = first;
+        while (sliver.indexOf(box) < row) {
+          box = sliver.childAfter(box)!;
+        }
+        top = topOf(box);
+        bottom = top + box.size.height;
+      } else {
+        top = row < firstRow
+            ? topOf(first) - heightOf(row, firstRow)
+            : topOf(last) + last.size.height + heightOf(lastRow + 1, row);
+        bottom = top + _listed[row].height;
+      }
+      final viewport = position.viewportDimension;
+      if (top < position.pixels) {
+        _scroll.jumpTo(top.clamp(0, position.maxScrollExtent));
+      } else if (bottom > position.pixels + viewport) {
+        _scroll.jumpTo(
+          (bottom - viewport).clamp(0, position.maxScrollExtent),
+        );
+      }
+      if (!built && jumps > 1) {
+        _reveal(jumps: jumps - 1);
+      }
+    });
   }
 
   void _submit() {
@@ -275,7 +353,8 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
     });
   }
 
-  /// The rows for the current needle; also fills [_choices] and [_loading].
+  /// The rows for the current needle; also fills [_listed], [_choices] and
+  /// [_loading].
   ({List<_Row> rows, bool failed}) _rows(NexusI18n i18n) {
     final sources = ref.watch(availableSearchSourcesProvider);
     final rows = <_Row>[];
@@ -337,6 +416,7 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
         rows.add(_MoreRow(source.id, hits.length - searchGroupLimit));
       }
     }
+    _listed = rows;
     _choices = [
       for (final row in rows)
         if (row is _Choice) row,
@@ -536,48 +616,57 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
     ];
     return Scrollbar(
       controller: _scroll,
-      child: ListView.builder(
+      child: CustomScrollView(
         key: const Key('search-list'),
         controller: _scroll,
-        padding: EdgeInsets.fromLTRB(8, 4, 8, compact ? 24 : 12),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        itemCount: rows.length + notes.length,
-        itemBuilder: (context, index) {
-          if (index >= rows.length) {
-            return notes[index - rows.length];
-          }
-          return switch (rows[index]) {
-            _HeaderRow(:final title, :final count, :final recents) =>
-              SearchGroupHeader(
-                title: title,
-                count: count,
-                action: recents
-                    ? RdButton(
-                        key: const Key('search-clear-recent'),
-                        label: i18n.t('search.recent.clear'),
-                        variant: RdButtonVariant.ghost,
-                        height: 32,
-                        onPressed: () =>
-                            ref.read(recentSearchesProvider.notifier).clear(),
-                      )
-                    : null,
-              ),
-            final _HitRow row => SearchHitRow(
-                key: Key('search-${row.key}'),
-                i18n: i18n,
-                hit: row.hit,
-                sourceIcon: row.source.icon,
-                marked: identical(row, marked),
-                onTap: () => _choose(row),
-              ),
-            final _MoreRow row => SearchMoreRow(
-                key: Key('search-${row.key}'),
-                label: i18n.t('search.more', {'count': row.count}),
-                marked: identical(row, marked),
-                onTap: () => _choose(row),
-              ),
-          };
-        },
+        semanticChildCount: rows.length + notes.length,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(8, _listTop, 8, compact ? 24 : 12),
+            sliver: SliverList.builder(
+              key: _sliver,
+              itemCount: rows.length + notes.length,
+              itemBuilder: (context, index) {
+                if (index >= rows.length) {
+                  return notes[index - rows.length];
+                }
+                return switch (rows[index]) {
+                  _HeaderRow(:final title, :final count, :final recents) =>
+                    SearchGroupHeader(
+                      title: title,
+                      count: count,
+                      action: recents
+                          ? RdButton(
+                              key: const Key('search-clear-recent'),
+                              label: i18n.t('search.recent.clear'),
+                              variant: RdButtonVariant.ghost,
+                              height: 32,
+                              onPressed: () => ref
+                                  .read(recentSearchesProvider.notifier)
+                                  .clear(),
+                            )
+                          : null,
+                    ),
+                  final _HitRow row => SearchHitRow(
+                      key: Key('search-${row.key}'),
+                      i18n: i18n,
+                      hit: row.hit,
+                      sourceIcon: row.source.icon,
+                      marked: identical(row, marked),
+                      onTap: () => _choose(row),
+                    ),
+                  final _MoreRow row => SearchMoreRow(
+                      key: Key('search-${row.key}'),
+                      label: i18n.t('search.more', {'count': row.count}),
+                      marked: identical(row, marked),
+                      onTap: () => _choose(row),
+                    ),
+                };
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

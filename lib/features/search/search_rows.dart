@@ -26,6 +26,9 @@ class SearchGroupHeader extends StatelessWidget {
     super.key,
   });
 
+  /// At the default text size, like the ones of the other rows.
+  static const minHeight = 40.0;
+
   final String title;
   final int? count;
   final Widget? action;
@@ -33,7 +36,7 @@ class SearchGroupHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 40),
+      constraints: const BoxConstraints(minHeight: minHeight),
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
       child: Row(
         children: [
@@ -63,9 +66,8 @@ class SearchGroupHeader extends StatelessWidget {
   }
 }
 
-/// The frame of a row the arrow keys stop at. It scrolls itself into view
-/// when it gets the mark.
-class _MarkedRow extends StatefulWidget {
+/// The frame of a row the arrow keys stop at.
+class _MarkedRow extends StatelessWidget {
   const _MarkedRow({
     required this.marked,
     required this.onTap,
@@ -77,40 +79,17 @@ class _MarkedRow extends StatefulWidget {
   final Widget child;
 
   @override
-  State<_MarkedRow> createState() => _MarkedRowState();
-}
-
-class _MarkedRowState extends State<_MarkedRow> {
-  @override
-  void didUpdateWidget(_MarkedRow oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.marked && !oldWidget.marked) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        for (final policy in const [
-          ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-        ]) {
-          Scrollable.ensureVisible(context, alignmentPolicy: policy);
-        }
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      selected: widget.marked,
+      selected: marked,
       child: Material(
-        color: widget.marked ? RdColors.accentSoft : Colors.transparent,
+        color: marked ? RdColors.accentSoft : Colors.transparent,
         borderRadius: BorderRadius.circular(RdRadii.control),
         child: InkWell(
           borderRadius: BorderRadius.circular(RdRadii.control),
-          onTap: widget.onTap,
-          child: widget.child,
+          onTap: onTap,
+          child: child,
         ),
       ),
     );
@@ -129,6 +108,8 @@ class SearchHitRow extends StatelessWidget {
     super.key,
   });
 
+  static const minHeight = 56.0;
+
   final NexusI18n i18n;
   final SearchHit hit;
 
@@ -143,7 +124,7 @@ class SearchHitRow extends StatelessWidget {
       marked: marked,
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: const BoxConstraints(minHeight: minHeight),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         child: Row(
           children: [
@@ -248,6 +229,8 @@ class SearchMoreRow extends StatelessWidget {
     super.key,
   });
 
+  static const minHeight = 44.0;
+
   final String label;
   final bool marked;
   final VoidCallback onTap;
@@ -258,7 +241,7 @@ class SearchMoreRow extends StatelessWidget {
       marked: marked,
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: minHeight),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(
           children: [
