@@ -98,46 +98,132 @@ class RecruitTagPills extends StatelessWidget {
   }
 }
 
-/// "Set 3:50 or less": the timer a combination needs when the longest
-/// recruitment would return nobody for it.
-class RecruitTimePill extends StatelessWidget {
-  const RecruitTimePill({required this.band, required this.i18n, super.key});
+/// The recruitment times of [minMinutes] to [maxMinutes] as a label:
+/// "3:50 or less" when [anyShorter] says every shorter time counts too,
+/// else both ends ("4:00 – 7:30").
+String recruitTimeRange(
+  NexusI18n i18n, {
+  required int minMinutes,
+  required int maxMinutes,
+  required bool anyShorter,
+}) =>
+    anyShorter
+        ? i18n.t('recruit.time.atMost', {'time': recruitTime(maxMinutes)})
+        : i18n.t('recruit.time.between', {
+            'from': recruitTime(minMinutes),
+            'to': recruitTime(maxMinutes),
+          });
 
-  final RecruitBand band;
-  final NexusI18n i18n;
+/// The timer a combination needs when it does not hold for the longest
+/// recruitment: "3:50 or less", or the range when a shorter time returns
+/// other operators.
+String recruitCombinationTime(
+  NexusI18n i18n,
+  RecruitCombination combination,
+) =>
+    recruitTimeRange(
+      i18n,
+      minMinutes: combination.minMinutes,
+      maxMinutes: combination.maxMinutes,
+      anyShorter: combination.anyShorterTime,
+    );
+
+/// The times of a band the calculator is set to: "3:50 or less" for the
+/// shortest one, else both ends.
+String recruitBandTime(
+  NexusI18n i18n,
+  RecruitEngine engine,
+  RecruitBand band,
+) =>
+    recruitTimeRange(
+      i18n,
+      minMinutes: band.minMinutes,
+      maxMinutes: band.maxMinutes,
+      anyShorter: identical(band, engine.bands.first),
+    );
+
+/// The timer to set, as [recruitCombinationTime] or [recruitBandTime]
+/// words it. With [onRemove] the pill is a button that ends in a cross
+/// ([removeLabel] says what the tap does).
+class RecruitTimePill extends StatelessWidget {
+  const RecruitTimePill({
+    required this.label,
+    this.onRemove,
+    this.removeLabel,
+    super.key,
+  });
+
+  /// The pill of a result that needs a shorter time.
+  RecruitTimePill.of(
+    RecruitCombination combination, {
+    required NexusI18n i18n,
+    Key? key,
+  }) : this(label: recruitCombinationTime(i18n, combination), key: key);
+
+  final String label;
+  final VoidCallback? onRemove;
+  final String? removeLabel;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: RdColors.warningFill,
-        borderRadius: BorderRadius.circular(RdRadii.chip),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.timer_outlined,
-            size: 14,
-            color: RdColors.warningText,
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              i18n.t(
-                'recruit.time.atMost',
-                {'time': recruitTime(band.maxMinutes)},
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                color: RdColors.warningText,
-              ),
+    final onRemove = this.onRemove;
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.timer_outlined,
+          size: onRemove == null ? 14 : 16,
+          color: RdColors.warningText,
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: onRemove == null ? 12 : 13,
+              color: RdColors.warningText,
             ),
           ),
+        ),
+        if (onRemove != null) ...[
+          const SizedBox(width: 6),
+          const Icon(Icons.close, size: 16, color: RdColors.warningText),
         ],
+      ],
+    );
+    if (onRemove == null) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: RdColors.warningFill,
+          borderRadius: BorderRadius.circular(RdRadii.chip),
+        ),
+        child: content,
+      );
+    }
+    return Semantics(
+      button: true,
+      label: label,
+      hint: removeLabel,
+      onTap: onRemove,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: removeLabel ?? '',
+        child: Material(
+          color: RdColors.warningFill,
+          borderRadius: BorderRadius.circular(RdRadii.chip),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(RdRadii.chip),
+            onTap: onRemove,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 36),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: content,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -190,6 +276,7 @@ class RecruitCandidateChip extends StatelessWidget {
         if (ownership != null) ownership,
         if (favorite) i18n.t('rd.operators.detail.favorite'),
       ].join(', '),
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: RdColors.surface3,
@@ -269,7 +356,7 @@ class RecruitCandidateChip extends StatelessWidget {
 }
 
 /// One result of the calculator: the guarantee, the tags, the timer to set
-/// when it is not the longest, and the candidates. Past [collapsedCount]
+/// when the result does not hold for the longest, and the candidates. Past [collapsedCount]
 /// candidates the rest opens with a tap.
 class RecruitCombinationCard extends StatefulWidget {
   const RecruitCombinationCard({
@@ -332,7 +419,7 @@ class _RecruitCombinationCardState extends State<RecruitCombinationCard> {
                       tagIds: combination.tagIds,
                     ),
                     if (combination.shorterTime && engine.hasTimes)
-                      RecruitTimePill(band: combination.band, i18n: i18n),
+                      RecruitTimePill.of(combination, i18n: i18n),
                   ],
                 ),
               ),

@@ -2,8 +2,9 @@
 /// every key a value for all five locales.
 ///
 /// `{rarity}` is always a rarity already written with `recruit.stars`
-/// (`4★`, `★4`), and `{time}` a timer value (`9:00`). Tag names come from
-/// the region's table.
+/// (`4★`, `★4`), and `{time}`, `{from}`, `{to}` and `{longest}` are timer
+/// values (`9:00`). Tag names come from the region's table. The `.short`
+/// labels are the phone's: the three of a language fit one row of 390 px.
 const Map<String, Map<String, String>> recruitExtraMessages = {
   'kr': {
     'recruit.tool.title': '공개모집',
@@ -12,6 +13,8 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.guarantee.exact': '{rarity} 확정',
     'recruit.guarantee.atLeast': '{rarity} 이상 확정',
     'recruit.time.atMost': '모집 시간 {time} 이하',
+    'recruit.time.between': '모집 시간 {from} ~ {to}',
+    'recruit.time.reset': '모집 시간 {time} 기준으로 되돌리기',
     'recruit.candidates.count': '후보 {count}명',
     'recruit.candidates.more': '{count}명 더 보기',
     'recruit.candidates.less': '접기',
@@ -30,6 +33,10 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.summary': '조합 {count}개 · 최고 {guarantee}',
     'recruit.results.hideLow': '{rarity} 미만 숨기기',
     'recruit.results.basis': '모집 시간 {time} 기준입니다. 시간을 줄여야 하는 조합은 따로 표시합니다.',
+    'recruit.results.basisAtMost':
+        '모집 시간 {time} 이하 기준입니다. 시간 표시가 없는 조합은 {longest}에서도 같습니다.',
+    'recruit.results.basisBetween':
+        '모집 시간 {from} ~ {to} 기준입니다. 시간 표시가 없는 조합은 {longest}에서도 같습니다.',
     'recruit.results.empty.title': '태그를 선택하세요',
     'recruit.results.empty.message':
         '게임 공개모집 화면의 모집 요건에 나온 태그를 {limit}개까지 고르면, 태그 1~{size}개 조합마다 나올 수 있는 오퍼레이터를 보여 줍니다.',
@@ -41,6 +48,7 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.data.missing.message': '지역 데이터를 다시 확인해 보세요.',
     'recruit.sheet.apply': '계산기에서 이 태그 선택',
     'recruit.sheet.applyHint': '조합을 누르면 계산기에서 그 태그가 선택됩니다.',
+    'recruit.sheet.applyHintTime': '조합을 누르면 계산기에서 그 태그와 모집 시간이 선택됩니다.',
     'recruit.rules.title': '공개모집 규칙',
     'recruit.rules.bands.title': '모집 시간별 등급',
     'recruit.rules.bands.time': '{from} ~ {to}',
@@ -102,6 +110,8 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.guarantee.exact': '必得{rarity}',
     'recruit.guarantee.atLeast': '必得{rarity}及以上',
     'recruit.time.atMost': '招募时限不超过 {time}',
+    'recruit.time.between': '招募时限 {from} ~ {to}',
+    'recruit.time.reset': '恢复为招募时限 {time}',
     'recruit.candidates.count': '候选 {count}名',
     'recruit.candidates.more': '再显示 {count}名',
     'recruit.candidates.less': '收起',
@@ -120,6 +130,10 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.summary': '{count}个组合 · 最高{guarantee}',
     'recruit.results.hideLow': '隐藏低于{rarity}',
     'recruit.results.basis': '按招募时限 {time} 计算，需要缩短时限的组合会另行标注。',
+    'recruit.results.basisAtMost':
+        '按招募时限不超过 {time} 计算。未标注时限的组合在 {longest} 时结果相同。',
+    'recruit.results.basisBetween':
+        '按招募时限 {from} ~ {to} 计算。未标注时限的组合在 {longest} 时结果相同。',
     'recruit.results.empty.title': '请选择标签',
     'recruit.results.empty.message':
         '选中游戏公开招募界面“职业需求”中出现的标签（最多{limit}个），即可查看1～{size}个标签的各种组合可能招募到的干员。',
@@ -131,6 +145,7 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.data.missing.message': '请重新检查区域数据。',
     'recruit.sheet.apply': '在计算器中选中这些标签',
     'recruit.sheet.applyHint': '点击组合即可在计算器中选中对应标签。',
+    'recruit.sheet.applyHintTime': '点击组合即可在计算器中选中对应标签和招募时限。',
     'recruit.rules.title': '公开招募规则',
     'recruit.rules.bands.title': '招募时限与稀有度',
     'recruit.rules.bands.time': '{from} ~ {to}',
@@ -186,6 +201,8 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.guarantee.exact': '{rarity}確定',
     'recruit.guarantee.atLeast': '{rarity}以上確定',
     'recruit.time.atMost': '募集時間 {time} 以下',
+    'recruit.time.between': '募集時間 {from} ～ {to}',
+    'recruit.time.reset': '募集時間 {time} の結果に戻す',
     'recruit.candidates.count': '候補 {count}名',
     'recruit.candidates.more': 'あと{count}名を表示',
     'recruit.candidates.less': '閉じる',
@@ -204,6 +221,10 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.summary': '組み合わせ {count}件 · 最高 {guarantee}',
     'recruit.results.hideLow': '{rarity}未満を隠す',
     'recruit.results.basis': '募集時間 {time} での結果です。時間を短くする必要がある組み合わせには別途表示します。',
+    'recruit.results.basisAtMost':
+        '募集時間 {time} 以下での結果です。時間の表示がない組み合わせは {longest} でも同じ結果になります。',
+    'recruit.results.basisBetween':
+        '募集時間 {from} ～ {to} での結果です。時間の表示がない組み合わせは {longest} でも同じ結果になります。',
     'recruit.results.empty.title': 'タグを選択してください',
     'recruit.results.empty.message':
         'ゲームの公開求人画面で募集条件に表示されたタグを{limit}個まで選ぶと、1～{size}個の組み合わせごとに出現しうるオペレーターを表示します。',
@@ -215,6 +236,7 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.data.missing.message': '地域データをもう一度確認してください。',
     'recruit.sheet.apply': '計算機でこのタグを選択',
     'recruit.sheet.applyHint': '組み合わせをタップすると、計算機でそのタグが選択されます。',
+    'recruit.sheet.applyHintTime': '組み合わせをタップすると、計算機でそのタグと募集時間が選択されます。',
     'recruit.rules.title': '公開求人のルール',
     'recruit.rules.bands.title': '募集時間とレア度',
     'recruit.rules.bands.time': '{from} ～ {to}',
@@ -276,6 +298,8 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.guarantee.exact': '必得{rarity}',
     'recruit.guarantee.atLeast': '必得{rarity}以上',
     'recruit.time.atMost': '招募時限不超過 {time}',
+    'recruit.time.between': '招募時限 {from} ~ {to}',
+    'recruit.time.reset': '恢復為招募時限 {time}',
     'recruit.candidates.count': '候選 {count}名',
     'recruit.candidates.more': '再顯示 {count}名',
     'recruit.candidates.less': '收合',
@@ -294,6 +318,10 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.summary': '{count}個組合 · 最高{guarantee}',
     'recruit.results.hideLow': '隱藏低於{rarity}',
     'recruit.results.basis': '以招募時限 {time} 計算，需要縮短時限的組合會另外標示。',
+    'recruit.results.basisAtMost':
+        '以招募時限不超過 {time} 計算。未標示時限的組合在 {longest} 時結果相同。',
+    'recruit.results.basisBetween':
+        '以招募時限 {from} ~ {to} 計算。未標示時限的組合在 {longest} 時結果相同。',
     'recruit.results.empty.title': '請選擇標籤',
     'recruit.results.empty.message':
         '選取遊戲公開招募畫面「職業需求」中出現的標籤（最多{limit}個），即可查看1～{size}個標籤的各種組合可能招募到的幹員。',
@@ -305,6 +333,7 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.data.missing.message': '請重新檢查區域資料。',
     'recruit.sheet.apply': '在計算機中選取這些標籤',
     'recruit.sheet.applyHint': '點選組合即可在計算機中選取對應標籤。',
+    'recruit.sheet.applyHintTime': '點選組合即可在計算機中選取對應標籤與招募時限。',
     'recruit.rules.title': '公開招募規則',
     'recruit.rules.bands.title': '招募時限與稀有度',
     'recruit.rules.bands.time': '{from} ~ {to}',
@@ -360,6 +389,8 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.guarantee.exact': '{rarity} guaranteed',
     'recruit.guarantee.atLeast': '{rarity} or better guaranteed',
     'recruit.time.atMost': 'Set {time} or less',
+    'recruit.time.between': 'Set {from} – {to}',
+    'recruit.time.reset': 'Back to a recruitment time of {time}',
     'recruit.candidates.count': 'Candidates: {count}',
     'recruit.candidates.more': 'Show {count} more',
     'recruit.candidates.less': 'Show fewer',
@@ -380,6 +411,10 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.hideLow': 'Hide below {rarity}',
     'recruit.results.basis':
         'For a recruitment time of {time}. Combinations that need a shorter time say so.',
+    'recruit.results.basisAtMost':
+        'For a recruitment time of {time} or less. Combinations without a time note give the same at {longest}.',
+    'recruit.results.basisBetween':
+        'For a recruitment time of {from} to {to}. Combinations without a time note give the same at {longest}.',
     'recruit.results.empty.title': 'Mark the tags',
     'recruit.results.empty.message':
         'Mark up to {limit} tags from the game\'s recruitment screen to see who every combination of 1 to {size} tags can return.',
@@ -394,6 +429,8 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.sheet.apply': 'Mark these tags in the calculator',
     'recruit.sheet.applyHint':
         'Tap a combination to mark its tags in the calculator.',
+    'recruit.sheet.applyHintTime':
+        'Tap a combination to mark its tags and its time in the calculator.',
     'recruit.rules.title': 'Recruitment rules',
     'recruit.rules.bands.title': 'Rarities by recruitment time',
     'recruit.rules.bands.time': '{from} – {to}',

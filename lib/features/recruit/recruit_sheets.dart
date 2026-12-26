@@ -89,10 +89,29 @@ Future<void> _show(
   );
 }
 
-/// Marks [tagIds] in the calculator and closes the sheet.
-void _apply(BuildContext context, WidgetRef ref, List<int> tagIds) {
-  ref.read(recruitSelectionProvider.notifier).replace(tagIds);
+/// Marks the tags of [combination] in the calculator and closes the sheet.
+/// A combination that does not hold for the longest recruitment takes its
+/// time band along, so the calculator shows the same candidates.
+void _apply(
+  BuildContext context,
+  WidgetRef ref,
+  RecruitCombination combination,
+) {
+  ref.read(recruitSelectionProvider.notifier).replace(
+        combination.tagIds,
+        maxMinutes:
+            combination.shorterTime ? combination.band.maxMinutes : null,
+      );
   Navigator.of(context).pop();
+}
+
+/// What a tap on a row of [results] does, for the line above the list.
+String _applyHint(NexusI18n i18n, Iterable<RecruitCombination> results) {
+  return i18n.t(
+    results.any((result) => result.shorterTime)
+        ? 'recruit.sheet.applyHintTime'
+        : 'recruit.sheet.applyHint',
+  );
 }
 
 class _Section extends StatelessWidget {
@@ -250,7 +269,7 @@ class _Rules extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    RecruitTimePill(band: result.band, i18n: i18n),
+                    RecruitTimePill.of(result, i18n: i18n),
                   ],
                 ),
               ),
@@ -296,7 +315,8 @@ class _Rules extends StatelessWidget {
 }
 
 /// A row of a sheet's list: a guarantee, tags and a trailing note. A tap
-/// marks the tags in the calculator.
+/// marks the tags in the calculator, with the row's recruitment time when
+/// that is a shorter one.
 class _CombinationRow extends ConsumerWidget {
   const _CombinationRow({
     required this.combination,
@@ -314,7 +334,8 @@ class _CombinationRow extends ConsumerWidget {
   final String trailing;
 
   /// Whether a shorter recruitment time is said on the row; false when a
-  /// note above the list says it for every row.
+  /// note above the list says it for every row. A row that a still shorter
+  /// time changes says its times either way.
   final bool showTime;
 
   /// A line under the tags (the candidates' names).
@@ -331,7 +352,7 @@ class _CombinationRow extends ConsumerWidget {
         borderRadius: BorderRadius.circular(RdRadii.inner),
         child: InkWell(
           borderRadius: BorderRadius.circular(RdRadii.inner),
-          onTap: () => _apply(context, ref, combination.tagIds),
+          onTap: () => _apply(context, ref, combination),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
             child: Row(
@@ -355,13 +376,10 @@ class _CombinationRow extends ConsumerWidget {
                               textColor: RdColors.text,
                               fontSize: 13,
                             ),
-                          if (showTime &&
-                              combination.shorterTime &&
-                              engine.hasTimes)
-                            RecruitTimePill(
-                              band: combination.band,
-                              i18n: i18n,
-                            ),
+                          if (combination.shorterTime &&
+                              engine.hasTimes &&
+                              (showTime || !combination.anyShorterTime))
+                            RecruitTimePill.of(combination, i18n: i18n),
                         ],
                       ),
                       if (detail != null) ...[
@@ -449,7 +467,7 @@ class _GuaranteedState extends State<_Guaranteed> {
                 'recruit.guaranteed.special',
                 {'tags': special.join(' · ')},
               ),
-            i18n.t('recruit.sheet.applyHint'),
+            _applyHint(i18n, results),
           ].join(' '),
           style: RdText.caption,
         ),
@@ -671,8 +689,7 @@ class _LookupState extends State<_Lookup> {
         header,
         const SizedBox(height: 12),
         Text(
-          [i18n.t('recruit.lookup.intro'), i18n.t('recruit.sheet.applyHint')]
-              .join(' '),
+          [i18n.t('recruit.lookup.intro'), _applyHint(i18n, results)].join(' '),
           style: RdText.caption,
         ),
         for (final note in notes) ...[
@@ -760,6 +777,10 @@ class _Watch extends ConsumerWidget {
         ),
       );
     }
+    final results = {
+      for (final entry in watched)
+        entry.operatorId: engine.combinationsFor(entry.operatorId),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -769,22 +790,26 @@ class _Watch extends ConsumerWidget {
               'count': watched.length,
               'total': favorites.length,
             }),
-            i18n.t('recruit.sheet.applyHint'),
+            _applyHint(i18n, [
+              for (final rows in results.values) ...rows.take(_watchRows),
+            ]),
           ].join(' '),
           style: RdText.caption,
         ),
         for (final entry in watched) ...[
           const SizedBox(height: 16),
-          _watched(context, entry),
+          _watched(context, entry, results[entry.operatorId]!),
         ],
       ],
     );
   }
 
-  Widget _watched(BuildContext context, RecruitPoolEntry entry) {
-    final engine = view.engine;
+  Widget _watched(
+    BuildContext context,
+    RecruitPoolEntry entry,
+    List<RecruitCombination> results,
+  ) {
     final name = view.nameOf(entry.operatorId);
-    final results = engine.combinationsFor(entry.operatorId);
     final shown = results.take(_watchRows).toList();
     return Column(
       key: Key('recruit-watch-${entry.operatorId}'),

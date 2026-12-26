@@ -411,6 +411,7 @@ class _TagPickerState extends ConsumerState<_TagPicker> {
     final engine = widget.view.engine;
     ref.listen(recruitSelectionProvider, (_, next) => _onSelection(next));
     final selection = ref.watch(recruitSelectionProvider);
+    final band = engine.shorterBand(selection.maxMinutes);
     final marked = {
       for (final tagId in selection.tagIds)
         if (engine.tag(tagId) != null) tagId,
@@ -448,10 +449,27 @@ class _TagPickerState extends ConsumerState<_TagPicker> {
                 icon: Icons.restart_alt,
                 variant: RdButtonVariant.ghost,
                 height: 36,
-                onPressed: selection.tagIds.isEmpty ? null : _clear,
+                onPressed:
+                    selection.tagIds.isEmpty && band == null ? null : _clear,
               ),
             ],
           ),
+          if (band != null) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: RecruitTimePill(
+                key: const Key('recruit-time'),
+                label: recruitBandTime(i18n, engine, band),
+                removeLabel: i18n.t('recruit.time.reset', {
+                  'time': recruitTime(engine.longestBand.maxMinutes),
+                }),
+                onRemove: () => ref
+                    .read(recruitSelectionProvider.notifier)
+                    .setMaxMinutes(null),
+              ),
+            ),
+          ],
           if (summary != null && widget.onShowResults != null) ...[
             const SizedBox(height: 10),
             RdButton(
@@ -527,6 +545,7 @@ class _Results {
   _Results({
     required this.view,
     required this.selection,
+    required this.band,
     required this.all,
     required this.account,
     required this.favorites,
@@ -535,10 +554,12 @@ class _Results {
 
   factory _Results.of(WidgetRef ref, RecruitView view) {
     final selection = ref.watch(recruitSelectionProvider);
+    final band = view.engine.shorterBand(selection.maxMinutes);
     return _Results(
       view: view,
       selection: selection,
-      all: view.engine.combinations(selection.tagIds),
+      band: band,
+      all: view.engine.combinations(selection.tagIds, atMost: band),
       account: ref.watch(accountProfileProvider).valueOrNull,
       favorites:
           ref.watch(operatorFavoritesProvider).valueOrNull ?? const <String>{},
@@ -548,6 +569,9 @@ class _Results {
 
   final RecruitView view;
   final RecruitSelection selection;
+
+  /// The time band the selection is judged in when it is not the longest.
+  final RecruitBand? band;
 
   /// Highest guarantee first.
   final List<RecruitCombination> all;
@@ -579,6 +603,27 @@ class _Results {
         {'rarity': recruitStars(i18n, best.guaranteedRarity)},
       ),
     });
+  }
+
+  /// The recruitment time the results are for, and what a card's time
+  /// note means next to it.
+  String _basis(NexusI18n i18n) {
+    final engine = view.engine;
+    final longest = recruitTime(engine.longestBand.maxMinutes);
+    final band = this.band;
+    if (band == null) {
+      return i18n.t('recruit.results.basis', {'time': longest});
+    }
+    return identical(band, engine.bands.first)
+        ? i18n.t('recruit.results.basisAtMost', {
+            'time': recruitTime(band.maxMinutes),
+            'longest': longest,
+          })
+        : i18n.t('recruit.results.basisBetween', {
+            'from': recruitTime(band.minMinutes),
+            'to': recruitTime(band.maxMinutes),
+            'longest': longest,
+          });
   }
 
   /// The heading of the results with the switch that hides low ones.
@@ -629,10 +674,8 @@ class _Results {
         if (all.isNotEmpty && engine.hasTimes) ...[
           const SizedBox(height: 6),
           Text(
-            i18n.t(
-              'recruit.results.basis',
-              {'time': recruitTime(engine.longestBand.maxMinutes)},
-            ),
+            _basis(i18n),
+            key: const Key('recruit-basis'),
             style: RdText.caption,
           ),
         ],

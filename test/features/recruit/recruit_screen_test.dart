@@ -24,7 +24,9 @@ const _phone = Size(390, 844);
 const _pc = Size(1440, 900);
 const _sizes = {'phone': _phone, 'PC': _pc};
 
+const _medic = 4;
 const _specialist = 7;
+const _vanguard = 8;
 const _melee = 9;
 const _topOperator = 11;
 const _starter = 17;
@@ -550,6 +552,231 @@ void main() {
           find.byKey(const Key('recruit-lookup-row-4-28')),
           findsOneWidget,
         );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('a second operator link opens that operator', (tester) async {
+        await _pump(
+          tester,
+          size,
+          location: recruitLookupPath('char_285_medic2'),
+        );
+        expect(find.text('Lancet-2'), findsOneWidget);
+
+        // System back closes the sheet and stays on the calculator.
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('Lancet-2'), findsNothing);
+        expect(find.byType(RecruitScreen), findsOneWidget);
+
+        toolRouter(tester).go(recruitLookupPath('char_144_red'));
+        await tester.pumpAndSettle();
+        expect(find.text('레드'), findsOneWidget);
+        expect(
+          find.byKey(const Key('recruit-lookup-row-7-12')),
+          findsOneWidget,
+        );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('a lookup row of a robot takes its time to the calculator',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          location: recruitLookupPath('char_285_medic2'),
+        );
+        expect(
+          find.text(
+            '이 오퍼레이터가 나올 수 있는 조합입니다. 후보가 적은 순서입니다. '
+            '조합을 누르면 계산기에서 그 태그와 모집 시간이 선택됩니다.',
+          ),
+          findsOneWidget,
+        );
+
+        // Medic at nine hours is Ansel, Perfumer and Ptilopsis; the row is
+        // about 3:50 or less, where Lancet-2 is one of three.
+        final row = find.byKey(const Key('recruit-lookup-row-$_medic'));
+        await tester.ensureVisible(row);
+        expect(
+          find.descendant(of: row, matching: find.text('후보 3명 중 1명')),
+          findsOneWidget,
+        );
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+
+        final selection = _container(tester).read(recruitSelectionProvider);
+        expect(selection.tagIds, [_medic]);
+        expect(selection.maxMinutes, 230);
+        final time = find.byKey(const Key('recruit-time'));
+        expect(
+          find.descendant(of: time, matching: find.text('모집 시간 3:50 이하')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            '모집 시간 3:50 이하 기준입니다. '
+            '시간 표시가 없는 조합은 9:00에서도 같습니다.',
+          ),
+          findsOneWidget,
+        );
+        await _reveal(tester, _card([_medic]));
+        var card = _card([_medic]);
+        expect(
+          find.descendant(of: _badge(card), matching: find.text('1★+')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('후보 3명')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('Lancet-2')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('프틸롭시스')),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('모집 시간 3:50 이하')),
+          findsOneWidget,
+        );
+
+        // The pill goes back to the longest recruitment.
+        await _tap(tester, time);
+        expect(
+          _container(tester).read(recruitSelectionProvider).maxMinutes,
+          isNull,
+        );
+        expect(time, findsNothing);
+        await _reveal(tester, _card([_medic]));
+        card = _card([_medic]);
+        expect(
+          find.descendant(of: _badge(card), matching: find.text('3★+')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('Lancet-2')),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: card, matching: find.textContaining('모집 시간')),
+          findsNothing,
+        );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the calculator shows every lookup row as the row said',
+          (tester) async {
+        final engine = RecruitEngine(recruitFixture);
+        for (final operatorId in ['char_285_medic2', 'char_502_nblade']) {
+          for (final row in engine.combinationsFor(operatorId)) {
+            await _pump(
+              tester,
+              size,
+              location: recruitLookupPath(operatorId),
+            );
+            final finder = find.byKey(
+              Key('recruit-lookup-row-${row.tagIds.join('-')}'),
+            );
+            await tester.ensureVisible(finder);
+            await tester.tap(finder);
+            await tester.pumpAndSettle();
+
+            final reason = '$operatorId ${row.tagIds}';
+            expect(_selected(tester), row.tagIds, reason: reason);
+            await _reveal(tester, _card(row.tagIds));
+            // Low rarities come last and may wait behind "show more": the
+            // count and the guarantee say whether it is the row's result.
+            expect(
+              find.descendant(
+                of: _card(row.tagIds),
+                matching: find.text('후보 ${row.candidates.length}명'),
+              ),
+              findsOneWidget,
+              reason: reason,
+            );
+            expect(
+              find.descendant(
+                of: _badge(_card(row.tagIds)),
+                matching: find.text(
+                  '${row.guaranteedRarity}★${row.singleRarity ? '' : '+'}',
+                ),
+              ),
+              findsOneWidget,
+              reason: reason,
+            );
+            // Leave the page and its session state for the next row.
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      });
+
+      testWidgets('a row that a shorter time changes says its times',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          location: recruitLookupPath('char_502_nblade'),
+        );
+        expect(
+          find.text('모집 시간을 7:30 이하로 맞춰야 나옵니다.'),
+          findsOneWidget,
+        );
+
+        // Vanguard: four candidates between 4:00 and 7:30, three below.
+        final vanguard = find.byKey(const Key('recruit-lookup-row-$_vanguard'));
+        expect(
+          find.descendant(
+            of: vanguard,
+            matching: find.text('모집 시간 4:00 ~ 7:30'),
+          ),
+          findsOneWidget,
+        );
+        // With Starter it is Yato at any time the note allows.
+        final starter = find.byKey(
+          const Key('recruit-lookup-row-$_vanguard-$_starter'),
+        );
+        expect(
+          find.descendant(of: starter, matching: find.textContaining('모집 시간')),
+          findsNothing,
+        );
+
+        await tester.ensureVisible(vanguard);
+        await tester.tap(vanguard);
+        await tester.pumpAndSettle();
+        expect(
+          _container(tester).read(recruitSelectionProvider).maxMinutes,
+          450,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('recruit-time')),
+            matching: find.text('모집 시간 4:00 ~ 7:30'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            '모집 시간 4:00 ~ 7:30 기준입니다. '
+            '시간 표시가 없는 조합은 9:00에서도 같습니다.',
+          ),
+          findsOneWidget,
+        );
+        await _reveal(tester, _card([_vanguard]));
+        expect(
+          find.descendant(
+            of: _card([_vanguard]),
+            matching: find.text('모집 시간 4:00 ~ 7:30'),
+          ),
+          findsOneWidget,
+        );
+
+        // Clearing the tags also goes back to the longest recruitment.
+        await _tap(tester, find.byKey(const Key('recruit-clear')));
+        expect(_selected(tester), isEmpty);
+        expect(find.byKey(const Key('recruit-time')), findsNothing);
         expectNoErrors(tester);
       });
 

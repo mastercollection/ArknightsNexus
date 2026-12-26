@@ -40,12 +40,23 @@ final recruitViewProvider = FutureProvider<RecruitView>((ref) async {
   );
 });
 
-/// The tags marked in the calculator and its one switch.
+/// The tags marked in the calculator, the recruitment time it judges them
+/// at and its one switch.
 class RecruitSelection {
-  const RecruitSelection({this.tagIds = const [], this.hideLow = false});
+  const RecruitSelection({
+    this.tagIds = const [],
+    this.maxMinutes,
+    this.hideLow = false,
+  });
 
   /// In the order they were marked; at most [recruitTagLimit].
   final List<int> tagIds;
+
+  /// The end of the time band the results are judged in when that is not
+  /// the longest recruitment; null for the longest. A row of the operator
+  /// lookup that only holds at a shorter time sets it with its tags, so the
+  /// calculator shows what the row said.
+  final int? maxMinutes;
 
   /// Whether results that guarantee less than [recruitHighRarity] are
   /// hidden.
@@ -93,20 +104,40 @@ class RecruitSelectionNotifier extends Notifier<RecruitSelection> {
     return select(tagId);
   }
 
-  /// Replaces the selection with the first [recruitTagLimit] of [tagIds].
-  void replace(Iterable<int> tagIds) {
-    _set(tagIds.toSet().take(recruitTagLimit).toList());
+  /// Replaces the selection with the first [recruitTagLimit] of [tagIds],
+  /// judged at [maxMinutes] (the longest recruitment when null).
+  void replace(Iterable<int> tagIds, {int? maxMinutes}) {
+    _set(
+      tagIds.toSet().take(recruitTagLimit).toList(),
+      maxMinutes: maxMinutes,
+    );
   }
 
-  void clear() => _set(const []);
+  /// Unmarks every tag and goes back to the longest recruitment.
+  void clear() => _set(const [], maxMinutes: null);
+
+  /// Judges the marked tags at [maxMinutes]; null is the longest
+  /// recruitment.
+  void setMaxMinutes(int? maxMinutes) {
+    _set(state.tagIds, maxMinutes: maxMinutes);
+  }
 
   void setHideLow(bool value) {
-    state = RecruitSelection(tagIds: state.tagIds, hideLow: value);
+    state = RecruitSelection(
+      tagIds: state.tagIds,
+      maxMinutes: state.maxMinutes,
+      hideLow: value,
+    );
   }
 
-  void _set(List<int> tagIds) {
+  static const _keep = Object();
+
+  /// [maxMinutes] stays as it is unless one is given.
+  void _set(List<int> tagIds, {Object? maxMinutes = _keep}) {
     state = RecruitSelection(
       tagIds: List.unmodifiable(tagIds),
+      maxMinutes:
+          identical(maxMinutes, _keep) ? state.maxMinutes : maxMinutes as int?,
       hideLow: state.hideLow,
     );
   }
