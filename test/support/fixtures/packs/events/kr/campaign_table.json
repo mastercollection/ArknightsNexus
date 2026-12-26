@@ -1,0 +1,133 @@
+{
+ "campaigns": {
+  "camp_02": {
+   "stageId": "camp_02",
+   "breakLadders": [
+    {
+     "killCnt": 100,
+     "rewards": [
+      {
+       "id": "4005",
+       "count": 5,
+       "type": "LGG_SHD"
+      },
+      {
+       "id": "2002",
+       "count": 5,
+       "type": "CARD_EXP"
+      },
+      {
+       "id": "4001",
+       "count": 5000,
+       "type": "GOLD"
+      }
+     ]
+    },
+    {
+     "killCnt": 200,
+     "rewards": [
+      {
+       "id": "4005",
+       "count": 5,
+       "type": "LGG_SHD"
+      },
+      {
+       "id": "2002",
+       "count": 8,
+       "type": "CARD_EXP"
+      },
+      {
+       "id": "4001",
+       "count": 8000,
+       "type": "GOLD"
+      }
+     ]
+    },
+    {
+     "killCnt": 250,
+     "rewards": [
+      {
+       "id": "4005",
+       "count": 10,
+       "type": "LGG_SHD"
+      },
+      {
+       "id": "2002",
+       "count": 10,
+       "type": "CARD_EXP"
+      },
+      {
+       "id": "4001",
+       "count": 10000,
+       "type": "GOLD"
+      }
+     ]
+    }
+   ]
+  },
+  "camp_r_30": {
+   "stageId": "camp_r_30",
+   "breakLadders": [
+    {
+     "killCnt": 100,
+     "rewards": [
+      {
+       "id": "4006",
+       "count": 20,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "31013",
+       "count": 3,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "killCnt": 200,
+     "rewards": [
+      {
+       "id": "4003",
+       "count": 300,
+       "type": "DIAMOND_SHD"
+      },
+      {
+       "id": "31023",
+       "count": 3,
+       "type": "MATERIAL"
+      }
+     ]
+    },
+    {
+     "killCnt": 250,
+     "rewards": [
+      {
+       "id": "4006",
+       "count": 30,
+       "type": "MATERIAL"
+      },
+      {
+       "id": "31033",
+       "count": 3,
+       "type": "MATERIAL"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "campaignZones": {
+  "camp_zone_1": {
+   "id": "camp_zone_1",
+   "name": "염국 용문"
+  }
+ },
+ "campaignRotateStageOpenTimes": [
+  {
+   "groupId": "group_r_30",
+   "stageId": "camp_r_30",
+   "startTs": 1777834800,
+   "endTs": 1786906799
+  }
+ ]
+}
