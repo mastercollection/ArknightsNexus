@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../domain/building_formula.dart';
@@ -8,6 +7,7 @@ import '../../domain/item.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/plan_cost_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../farm/farm_sources_sheet.dart';
 import 'plan_widgets.dart';
 
 /// Port of `components/PlanMaterialsGrid.vue` in the redesign look.
@@ -15,7 +15,8 @@ import 'plan_widgets.dart';
 /// Materials are grouped by tier (descending, `기타` last); LMD is hidden
 /// because it has its own resource card. The first tier header carries the
 /// "expand crafting formulas" toggle when workshop formulas exist. Shortage
-/// is `required - owned` from the item inventory.
+/// is `required - owned` from the item inventory. A tap on a material opens
+/// its sources over the page.
 ///
 /// PC: column tiles in [columns] fixed tracks, or auto-fill tracks of at
 /// least 124px. Phones: two columns of row tiles.
@@ -249,10 +250,14 @@ class _MaterialTile extends StatelessWidget {
       itemId: material.id,
       iconId: material.iconId,
       name: material.name,
-      semanticLabel: i18n.t('rd.plan.itemDetail', {'name': material.name}),
+      semanticLabel: i18n.t('farm.sources.open', {'name': material.name}),
       size: compact ? 44 : 48,
       tint: PlanColors.tierTint(tier),
-      onTap: () => context.push('/items/${material.id}'),
+      onTap: () => showFarmSourcesSheet(
+        context,
+        itemId: material.id,
+        need: material.count.ceil(),
+      ),
     );
     final required = i18n.t('planPage.summary.requiredCount', {
       'count': formatPlanNumber(material.count),

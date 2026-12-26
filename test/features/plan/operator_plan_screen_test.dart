@@ -1,4 +1,6 @@
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/farm/farm_sources_sheet.dart';
+import 'package:arknight_nexus/features/plan/operator_plan_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_cost_reference_sheet.dart';
 import 'package:arknight_nexus/features/plan/plan_materials_grid.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
@@ -80,8 +82,7 @@ void main() {
         size: size,
         inShell: inShell,
       );
-      await tester.tap(find.text('Amiya'));
-      await tester.pumpAndSettle();
+      await openPlanDetail(tester, 'char_002_amiya');
     }
 
     Future<void> waitForAutosave(WidgetTester tester) async {
@@ -362,8 +363,7 @@ void main() {
         itemService: itemService,
         userDataRepository: userDataRepository,
       );
-      await tester.tap(find.text('포푸카'));
-      await tester.pumpAndSettle();
+      await openPlanDetail(tester, PlanKrFixture.popukar);
 
       expect(find.byKey(const Key('plan-target-skill-level')), findsOneWidget);
       expect(find.byKey(const Key('plan-target-mastery-0')), findsNothing);
@@ -529,7 +529,7 @@ void main() {
       expect(saveStatusText(tester), '저장 실패');
     });
 
-    testWidgets('expands recipes and opens item pages from materials', (
+    testWidgets('expands recipes and opens the sources of a material', (
       tester,
     ) async {
       itemService = PlanFakeItemService(formulas: planSkillBookFormulas);
@@ -541,11 +541,16 @@ void main() {
       expect(find.text('원본 재료 보기'), findsOneWidget);
       expect(find.text('Skill Page'), findsOneWidget);
 
-      final link = find.bySemanticsLabel('Skill Page 아이템 상세');
+      final link = find.bySemanticsLabel('Skill Page 획득처 보기');
       await tester.ensureVisible(link);
       await tester.tap(link);
       await tester.pumpAndSettle();
-      expect(find.text('item:skill_page'), findsOneWidget);
+      final sheet =
+          tester.widget<FarmSourcesSheet>(find.byType(FarmSourcesSheet));
+      expect(sheet.itemId, 'skill_page');
+      expect(sheet.need, isPositive);
+      // In place: the page stays under the sheet.
+      expect(find.byType(OperatorPlanScreen), findsOneWidget);
     });
 
     testWidgets('shows the not-found state for an unknown operator', (
@@ -626,8 +631,7 @@ void main() {
           size: size,
           inShell: true,
         );
-        await tester.tap(find.text('엑시아'));
-        await tester.pumpAndSettle();
+        await openPlanDetail(tester, PlanKrFixture.exusiai);
         expect(tester.takeException(), isNull);
 
         // One shared level picker, a mastery picker for each of the three
@@ -739,7 +743,11 @@ void main() {
       tester,
     ) async {
       final fixture = PlanKrFixture.load();
-      for (final (name, phases) in [('포푸카', 2), ('12F', 1), ('엑시아', 3)]) {
+      for (final (id, phases) in [
+        (PlanKrFixture.popukar, 2),
+        (PlanKrFixture.twelveF, 1),
+        (PlanKrFixture.exusiai, 3),
+      ]) {
         await pumpPlanPage(
           tester,
           operatorService: PlanFakeOperatorService(fixture.operators),
@@ -755,15 +763,14 @@ void main() {
           ),
           size: _phone,
         );
-        await tester.tap(find.text(name));
-        await tester.pumpAndSettle();
+        await openPlanDetail(tester, id);
 
         for (var elite = 0; elite < 3; elite++) {
           for (final side in ['current', 'target']) {
             expect(
               find.byKey(Key('plan-$side-elite-$elite')),
               elite < phases ? findsOneWidget : findsNothing,
-              reason: '$name $side elite $elite',
+              reason: '$id $side elite $elite',
             );
           }
         }

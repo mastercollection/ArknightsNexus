@@ -1,7 +1,9 @@
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/farm/farm_sources_sheet.dart';
 import 'package:arknight_nexus/features/plan/operator_plan_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_materials_grid.dart';
+import 'package:arknight_nexus/features/plan/plan_operator_block.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -61,26 +63,36 @@ void main() {
           inShell: inShell,
         );
 
-    testWidgets('shows the selected plan operators grid', (tester) async {
+    testWidgets('lists the plan operators and shows them as tiles', (
+      tester,
+    ) async {
       await pump(tester);
 
       expect(find.text('오퍼레이터'), findsOneWidget);
       expect(find.text('종합 결과'), findsOneWidget);
       expect(find.text('선택한 오퍼레이터'), findsOneWidget);
-      expect(find.text('현재 플랜에 포함된 오퍼레이터입니다.'), findsOneWidget);
       expect(find.text('Amiya'), findsOneWidget);
+      expect(find.text('E0 Lv.1 → E0 Lv.3'), findsOneWidget);
       // Favorites are only listed while nothing is selected.
       expect(find.text('Kaltsit'), findsNothing);
+      expect(find.text('★★★★★★'), findsNothing);
+
+      await tapPlanKey(tester, 'plan-view-toggle');
+      expect(find.text('현재 플랜에 포함된 오퍼레이터입니다.'), findsOneWidget);
       expect(find.text('★★★★★★'), findsOneWidget);
+      expect(find.byType(PlanOperatorBlock), findsNothing);
+
+      await tester.tap(find.text('Amiya'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OperatorPlanScreen), findsOneWidget);
     });
 
-    testWidgets('opens the operator plan from a selected tile', (
+    testWidgets('opens the operator plan from its block', (
       tester,
     ) async {
       await pump(tester);
 
-      await tester.tap(find.text('Amiya'));
-      await tester.pumpAndSettle();
+      await openPlanDetail(tester, 'char_002_amiya');
 
       expect(find.byType(OperatorPlanScreen), findsOneWidget);
       expect(find.text('상태 비교'), findsOneWidget);
@@ -199,7 +211,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('plan-picker-open')), findsOneWidget);
-      expect(find.text('현재 플랜에 포함된 오퍼레이터입니다.'), findsOneWidget);
+      expect(find.byType(PlanOperatorBlock), findsOneWidget);
       expect(
         (await userDataRepository.read()).selectedOperatorIds,
         ['char_002_amiya'],
@@ -479,15 +491,20 @@ void main() {
       expect(find.text('E0 Lv.1 → E0 Lv.4'), findsOneWidget);
     });
 
-    testWidgets('summary item icons open the item page', (tester) async {
+    testWidgets('a summary material opens its sources in place', (
+      tester,
+    ) async {
       await pump(tester);
 
       await tester.tap(find.text('종합 결과'));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Skill Book 아이템 상세'));
+      await tester.tap(find.bySemanticsLabel('Skill Book 획득처 보기'));
       await tester.pumpAndSettle();
 
-      expect(find.text('item:skill_book'), findsOneWidget);
+      final sheet =
+          tester.widget<FarmSourcesSheet>(find.byType(FarmSourcesSheet));
+      expect((sheet.itemId, sheet.need), ('skill_book', 3));
+      expect(find.byType(PlanScreen), findsOneWidget);
     });
 
     testWidgets('shows validation errors in the summary', (tester) async {
@@ -673,7 +690,10 @@ void main() {
           find.descendant(of: onTile, matching: find.text('CN')),
           findsOneWidget,
         );
-        expect(find.bySemanticsLabel('莫菲丝 (미실장 · CN)'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('莫菲丝 (미실장 · CN) 편집 열기'),
+          findsOneWidget,
+        );
         expect(
           find.byKey(const ValueKey('plan-unreleased-char_003_kalts')),
           findsNothing,
