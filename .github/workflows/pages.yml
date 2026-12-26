@@ -4,9 +4,12 @@ name: Pages
 # and pre-normalized game data per region (tool/build_snapshots.dart, under
 # data/) to GitHub Pages. Every deploy replaces the whole site, so every build
 # builds all three. The hourly run only builds
-# when an upstream region's data_version.txt changed or the generator inputs
-# differ from the published manifest's fingerprint; pushes and manual runs
-# always build. Unchanged regions are copied from the published site.
+# when an upstream region's data_version.txt changed, a published data pack is
+# behind the version of its region, or the generator inputs differ from the
+# published manifest's fingerprint; pushes and manual runs always build.
+# Unchanged regions and packs are copied from the published site, and level
+# files (for the level index pack) are checked out only for the regions whose
+# pack cannot be copied.
 
 on:
   schedule:
@@ -43,6 +46,10 @@ env:
     lib/services/region_source.dart pubspec.lock .github/workflows/pages.yml
   REGIONS: 'cn kr jp tw en'
   UPSTREAM: 'https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/refs/heads/master'
+  # The same repository and branch as a clone: for the level files, which
+  # are thousands per region.
+  UPSTREAM_REPOSITORY: 'https://github.com/ArknightsAssets/ArknightsGamedata.git'
+  UPSTREAM_BRANCH: 'master'
 
 jobs:
   check:
@@ -91,17 +98,39 @@ jobs:
           if [ "$published_fingerprint" != "$FINGERPRINT" ]; then
             decide true "generator inputs changed"
           fi
+          declare -A remote_versions
           for region in $REGIONS; do
             if ! text=$(curl -fsSL --retry 3 "$UPSTREAM/$region/gamedata/excel/data_version.txt"); then
               echo "::warning::$region: data_version.txt unavailable; skipping it"
               continue
             fi
             remote=$(printf '%s\n' "$text" | tr -d '\r' | sed -n 's/^VersionControl:[[:space:]]*//p' | head -n1 | xargs)
+            remote_versions[$region]=$remote
             published=$(jq -r --arg r "$region" '.regions[$r].versionControl // ""' manifest.json)
             if [ -n "$remote" ] && [ "$remote" != "$published" ]; then
               decide true "$region changed: '$published' -> '$remote'"
             fi
           done
+          # A data pack is listed under the versions it was built from: its
+          # region's and those of the regions it takes content from. One that
+          # a build could not make (no level files, a failed table) keeps its
+          # previous copy and so stays behind while its region moves on.
+          # Build again until it has caught up; a pack that cannot be made
+          # at all therefore builds every hour until its code is fixed. One
+          # row per pack and version: region, pack, the region the version
+          # is of, the version.
+          while IFS=$'\t' read -r region pack source built; do
+            [ -n "$source" ] || continue
+            current=${remote_versions[$source]:-}
+            if [ -n "$current" ] && [ "$built" != "$current" ]; then
+              decide true "pack $pack of $region was built from $source '$built', now '$current'"
+            fi
+          done < <(jq -r '
+            (.packs // {}) | to_entries[] | .key as $region
+            | .value | to_entries[] | .key as $pack | .value
+            | ([$region, (.versionControl // "")],
+               ((.sourceVersions // {}) | to_entries[] | [.key, .value]))
+            | [$region, $pack] + . | @tsv' manifest.json)
           decide false "nothing changed"
 
   build:
@@ -119,16 +148,83 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: List the regions that need level files
+        id: levels
+        env:
+          PAGES_URL: ${{ needs.check.outputs.pages_url }}
+        # The level index pack reads every level file of a region (about
+        # 300 MB in 3,500 files). Like any pack it is copied from the
+        # published site while its region's version is unchanged, so only a
+        # region whose copy cannot be reused needs its files: on most runs
+        # none or one. The tool prints them on its last line.
+        run: |
+          needed=""
+          if dart run tool/build_snapshots.dart --list-level-regions \
+            --previous-manifest "$PAGES_URL/data/manifest.json" > level_regions.txt; then
+            for region in $(tail -n 1 level_regions.txt); do
+              case " $REGIONS " in
+                *" $region "*) needed="$needed $region" ;;
+              esac
+            done
+          else
+            echo "::warning::Could not tell which regions need level files; the level packs keep their previous copies"
+          fi
+          rm -f level_regions.txt
+          needed="${needed# }"
+          echo "regions=$needed" >> "$GITHUB_OUTPUT"
+          echo "Level files needed for: ${needed:-none}"
+
+      - name: Check out level files
+        if: steps.levels.outputs.regions != ''
+        env:
+          LEVEL_REGIONS: ${{ steps.levels.outputs.regions }}
+        # A shallow clone without file contents, then only the level folders
+        # of the regions listed, each with the version file that says which
+        # data version they are (the build skips a region whose tables have
+        # moved on since). A failure here costs this run's level packs, not
+        # the deploy: the build keeps their previous copies, which the hourly
+        # check then finds behind their regions and builds again. (A pack
+        # with no previous copy is in no manifest for the check to find: the
+        # next push, manual run or game update builds it.) Nothing half
+        # checked out is left behind, or it would be indexed as if it were
+        # everything.
+        run: |
+          patterns=()
+          for region in $LEVEL_REGIONS; do
+            patterns+=("/$region/gamedata/levels/" "/$region/gamedata/excel/data_version.txt")
+          done
+          checkout="$RUNNER_TEMP/gamedata"
+          if git clone --quiet --depth 1 --filter=blob:none --no-checkout \
+            --branch "$UPSTREAM_BRANCH" "$UPSTREAM_REPOSITORY" "$checkout" &&
+            git -C "$checkout" sparse-checkout set --no-cone "${patterns[@]}" &&
+            git -C "$checkout" checkout --quiet "$UPSTREAM_BRANCH"; then
+            for region in $LEVEL_REGIONS; do
+              count=$(find "$checkout/$region/gamedata/levels" -type f 2>/dev/null | wc -l)
+              echo "$region: $count level files"
+              if [ "$count" -eq 0 ]; then
+                echo "::warning::$region has no level files upstream; its level packs keep their previous copies"
+              fi
+            done
+          else
+            echo "::warning::Level files could not be checked out; the level packs keep their previous copies"
+            rm -rf "$checkout"
+          fi
+
       - name: Build snapshots
         env:
           FINGERPRINT: ${{ needs.check.outputs.fingerprint }}
           PAGES_URL: ${{ needs.check.outputs.pages_url }}
+        # --levels-dir may name a folder that does not exist, or one without
+        # some region: the level packs of those regions are then skipped.
         run: |
-          flutter pub get
           dart run tool/build_snapshots.dart \
             --out build/site/data \
             --fingerprint "$FINGERPRINT" \
-            --previous-manifest "$PAGES_URL/data/manifest.json"
+            --previous-manifest "$PAGES_URL/data/manifest.json" \
+            --levels-dir "$RUNNER_TEMP/gamedata"
 
       - name: Build web app
         env:
