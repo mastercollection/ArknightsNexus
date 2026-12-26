@@ -1,0 +1,26 @@
+{
+ "customData": {
+  "furnitures": {
+   "furni_guitar_guitar1_01": {
+    "id": "furni_guitar_guitar1_01",
+    "name": "《부목》"
+   },
+   "furni_guitar_stool_01": {
+    "id": "furni_guitar_stool_01",
+    "name": "연습실 원형의자"
+   },
+   "furni_guitar_carpet_01": {
+    "id": "furni_guitar_carpet_01",
+    "name": "연습실 전용 카펫"
+   },
+   "furni_dreamCastle_Column_01": {
+    "id": "furni_dreamCastle_Column_01",
+    "name": "'막을 여는' 기둥"
+   },
+   "furni_dreamCastle_ceilingLight_01": {
+    "id": "furni_dreamCastle_ceilingLight_01",
+    "name": "순금 샹들리에"
+   }
+  }
+ }
+}
