@@ -3,7 +3,9 @@
 ///
 /// Recruitment, Kernel Headhunting, the positions and the damage names are
 /// the game's own words in each language (the tag list of `gacha_table`,
-/// the item and trait texts).
+/// the item and trait texts). `dim.baTags` stands in for
+/// `operatorsList.filters.baTags`, which has a kr and an en text only; its
+/// word for a term is the one of `operatorDetail.labels.termSheet`.
 const Map<String, Map<String, String>> operatorsListExtraMessages = {
   'kr': {
     'rd.operators.list2.search.placeholder': '이름, 코드네임, 태그, 스킬 검색',
@@ -14,6 +16,7 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.dim.obtain': '획득 경로',
     'rd.operators.list2.dim.module': '모듈',
     'rd.operators.list2.dim.mechanics': '전투 특징',
+    'rd.operators.list2.dim.baTags': '용어 태그',
     'rd.operators.list2.position.melee': '근거리',
     'rd.operators.list2.position.ranged': '원거리',
     'rd.operators.list2.position.all': '근거리·원거리',
@@ -64,6 +67,7 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.dim.obtain': '获取途径',
     'rd.operators.list2.dim.module': '模组',
     'rd.operators.list2.dim.mechanics': '战斗特点',
+    'rd.operators.list2.dim.baTags': '术语标签',
     'rd.operators.list2.position.melee': '近战位',
     'rd.operators.list2.position.ranged': '远程位',
     'rd.operators.list2.position.all': '近战位·远程位',
@@ -112,6 +116,7 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.dim.obtain': '入手方法',
     'rd.operators.list2.dim.module': 'モジュール',
     'rd.operators.list2.dim.mechanics': '戦闘の特徴',
+    'rd.operators.list2.dim.baTags': '用語タグ',
     'rd.operators.list2.position.melee': '近距離',
     'rd.operators.list2.position.ranged': '遠距離',
     'rd.operators.list2.position.all': '近距離・遠距離',
@@ -162,6 +167,7 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.dim.obtain': '獲取途徑',
     'rd.operators.list2.dim.module': '模組',
     'rd.operators.list2.dim.mechanics': '戰鬥特點',
+    'rd.operators.list2.dim.baTags': '術語標籤',
     'rd.operators.list2.position.melee': '近戰位',
     'rd.operators.list2.position.ranged': '遠程位',
     'rd.operators.list2.position.all': '近戰位·遠程位',
@@ -210,6 +216,7 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.dim.obtain': 'How to obtain',
     'rd.operators.list2.dim.module': 'Modules',
     'rd.operators.list2.dim.mechanics': 'Mechanics',
+    'rd.operators.list2.dim.baTags': 'Term tags',
     'rd.operators.list2.position.melee': 'Melee',
     'rd.operators.list2.position.ranged': 'Ranged',
     'rd.operators.list2.position.all': 'Melee & ranged',

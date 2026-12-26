@@ -145,6 +145,55 @@ class _OperatorFilterOptionsViewState
     );
   }
 
+  /// The chips of [options]. Values only unreleased operators have come
+  /// after the region's own, under the unreleased badge: their names are
+  /// the source region's text.
+  Widget _optionChips(
+    OperatorsListController list,
+    NexusI18n i18n,
+    OperatorFilterDimension dimension,
+    List<OperatorFilterOption> options, {
+    String label = '',
+  }) {
+    final compact = !widget.sheet;
+    final own = [
+      for (final option in options)
+        if (option.unreleasedSource == null) option,
+    ];
+    if (own.length == options.length) {
+      return RdFacetChips(
+        facet: _facet(list, dimension, own, label: label),
+        compact: compact,
+      );
+    }
+    final ahead = [
+      for (final option in options)
+        if (option.unreleasedSource != null) option,
+    ];
+    final sources = {
+      for (final option in ahead) ...option.unreleasedSource!.split(' · '),
+    }.join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (own.isNotEmpty || label.isNotEmpty) ...[
+          RdFacetChips(
+            facet: _facet(list, dimension, own, label: label),
+            compact: compact,
+          ),
+          SizedBox(height: compact ? 8 : 10),
+        ],
+        UnreleasedBadge(label: unreleasedLabel(i18n, sources)),
+        SizedBox(height: compact ? 6 : 8),
+        RdFacetChips(
+          facet: _facet(list, dimension, ahead),
+          compact: compact,
+        ),
+      ],
+    );
+  }
+
   Widget _search(NexusI18n i18n) {
     return _MiniSearch(
       controller: _query,
@@ -170,10 +219,7 @@ class _OperatorFilterOptionsViewState
     ];
     final Widget chips = options.isEmpty
         ? Text(i18n.t('rd.operators.filter.noMatch'), style: RdText.muted)
-        : RdFacetChips(
-            facet: _facet(list, dimension, options),
-            compact: !widget.sheet,
-          );
+        : _optionChips(list, i18n, dimension, options);
     if (!dimension.searchable) {
       return chips;
     }
@@ -207,14 +253,12 @@ class _OperatorFilterOptionsViewState
       return Padding(
         key: ValueKey('operators-filter-branches-$key'),
         padding: EdgeInsets.only(top: gap),
-        child: RdFacetChips(
-          facet: _facet(
-            list,
-            OperatorFilterDimension.subProfession,
-            of,
-            label: label,
-          ),
-          compact: !widget.sheet,
+        child: _optionChips(
+          list,
+          i18n,
+          OperatorFilterDimension.subProfession,
+          of,
+          label: label,
         ),
       );
     }
@@ -466,6 +510,10 @@ class _AffiliationRow extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (option.unreleasedSource case final source?) ...[
+                          const SizedBox(width: 6),
+                          UnreleasedBadge(label: source, small: true),
+                        ],
                         const SizedBox(width: 8),
                         Text(
                           '${option.count}',
@@ -1346,6 +1394,7 @@ class _OperatorsSearchFieldState extends ConsumerState<OperatorsSearchField> {
       optionsViewBuilder: (context, onSelected, options) => _SuggestionList(
         suggestions: options.toList(),
         i18n: i18n,
+        sourceOf: list.suggestionUnreleasedSource,
         onPick: _pick,
       ),
     );
@@ -1356,11 +1405,16 @@ class _SuggestionList extends StatelessWidget {
   const _SuggestionList({
     required this.suggestions,
     required this.i18n,
+    required this.sourceOf,
     required this.onPick,
   });
 
   final List<OperatorSuggestion> suggestions;
   final NexusI18n i18n;
+
+  /// The source region of a line that stands for unreleased operators
+  /// only, for its badge; null for the others.
+  final String? Function(OperatorSuggestion suggestion) sourceOf;
   final ValueChanged<OperatorSuggestion> onPick;
 
   static const _rowHeight = 44.0;
@@ -1374,7 +1428,8 @@ class _SuggestionList extends StatelessWidget {
           OperatorFilterDimension.subProfession.title(i18n),
         OperatorSuggestionKind.tag =>
           OperatorFilterDimension.recruitTags.title(i18n),
-        OperatorSuggestionKind.term => i18n.t('operatorsList.filters.baTags'),
+        OperatorSuggestionKind.term =>
+          OperatorFilterDimension.baTags.title(i18n),
         OperatorSuggestionKind.affiliation =>
           i18n.t('operatorsList.filters.affiliation'),
         OperatorSuggestionKind.skill =>
@@ -1439,7 +1494,7 @@ class _SuggestionList extends StatelessWidget {
                 final operator = suggestion.operator;
                 final isOperator =
                     suggestion.kind == OperatorSuggestionKind.operator;
-                final source = isOperator ? operator?.unreleasedSource : null;
+                final source = sourceOf(suggestion);
                 return InkWell(
                   key: ValueKey(
                     'operators-suggestion-${suggestion.kind.name}-'
@@ -1484,10 +1539,7 @@ class _SuggestionList extends StatelessWidget {
                               ),
                               if (source != null) ...[
                                 const SizedBox(width: 6),
-                                UnreleasedBadge(
-                                  label: source.toUpperCase(),
-                                  small: true,
-                                ),
+                                UnreleasedBadge(label: source, small: true),
                               ],
                             ],
                           ),

@@ -83,8 +83,9 @@ extension OperatorFilterDimensionInfo on OperatorFilterDimension {
           i18n.t('rd.operators.list2.dim.module'),
         OperatorFilterDimension.mechanics =>
           i18n.t('rd.operators.list2.dim.mechanics'),
+        // `operatorsList.filters.baTags` has no cn, jp or tw text.
         OperatorFilterDimension.baTags =>
-          i18n.t('operatorsList.filters.baTags'),
+          i18n.t('rd.operators.list2.dim.baTags'),
       };
 
   /// Key fragment of the dimension's chips and groups.
@@ -206,12 +207,18 @@ class OperatorFilterOption {
     this.depth = 0,
     this.parent,
     this.hasChildren = false,
+    this.unreleasedSource,
   });
 
   final OperatorFilterDimension dimension;
   final String value;
   final String label;
   final bool selected;
+
+  /// Set when only operators the region has not released have the value:
+  /// their source region(s), upper case ("CN"). The label is then the
+  /// source's own text and is shown with the unreleased badge.
+  final String? unreleasedSource;
 
   /// Operators that have the value among those passing every other filter.
   final int count;
@@ -233,12 +240,16 @@ class OperatorActiveChip {
     required this.id,
     required this.label,
     required this.onRemove,
+    this.unreleasedSource,
   });
 
   /// Stable per filter value, for keys.
   final String id;
   final String label;
   final VoidCallback onRemove;
+
+  /// See [OperatorFilterOption.unreleasedSource].
+  final String? unreleasedSource;
 }
 
 class OperatorFilters {
@@ -489,24 +500,35 @@ class OperatorFilterOptions {
     required this.affiliations,
     required this.unreleasedCount,
     required this.unreleasedSources,
-  }) : _valuesByOperator = byOperator;
+    required Map<OperatorFilterDimension, Map<String, String>> unreleasedOnly,
+  })  : _valuesByOperator = byOperator,
+        _unreleasedOnly = unreleasedOnly;
 
+  /// The options [operators] give. With [includeUnreleased] off (the
+  /// preference hides them) the unreleased operators offer no option: a
+  /// value only they have would be a chip that lists nothing.
   factory OperatorFilterOptions.from(
     List<OperatorSummary> operators, {
     RegionReference reference = const RegionReference(),
+    bool includeUnreleased = true,
   }) {
     final byOperator = <String, Map<OperatorFilterDimension, Set<String>>>{};
     final counts = <OperatorFilterDimension, Map<String, int>>{};
     final branchNames = <String, String>{};
     final branchesByProfession = <String, Set<String>>{};
     final nodes = <String, _AffiliationDraft>{};
+    // Per value: whether a released operator has it, and the sources of the
+    // unreleased ones that do.
+    final released = <OperatorFilterDimension, Set<String>>{};
+    final sources = <OperatorFilterDimension, Map<String, Set<String>>>{};
 
     for (final operator in operators) {
       final facets = operator.facets;
+      final listed = includeUnreleased || !operator.isUnreleased;
       final branch = facets.subProfessionId.isEmpty
           ? operator.branch
           : facets.subProfessionId;
-      if (branch.isNotEmpty) {
+      if (branch.isNotEmpty && listed) {
         // The region's own name wins over the one an unreleased operator
         // brought from its source region.
         if (!operator.isUnreleased || !branchNames.containsKey(branch)) {
@@ -525,16 +547,18 @@ class OperatorFilterOptions {
           return parent;
         }
         powers.add(key);
-        nodes.putIfAbsent(
-          key,
-          () => _AffiliationDraft(
-            id: key,
-            name: reference.powers[key]?.name ?? names.firstOrNull ?? key,
-            level: reference.powers[key]?.level ?? level,
-            order: reference.powers[key]?.order,
-            parent: id == null ? null : parent,
-          ),
-        );
+        if (listed) {
+          nodes.putIfAbsent(
+            key,
+            () => _AffiliationDraft(
+              id: key,
+              name: reference.powers[key]?.name ?? names.firstOrNull ?? key,
+              level: reference.powers[key]?.level ?? level,
+              order: reference.powers[key]?.order,
+              parent: id == null ? null : parent,
+            ),
+          );
+        }
         return id == null ? parent : key;
       }
 
@@ -581,10 +605,22 @@ class OperatorFilterOptions {
         OperatorFilterDimension.baTags: operator.baTags.toSet(),
       };
       byOperator[operator.id] = values;
+      if (!listed) {
+        continue;
+      }
+      final source = operator.unreleasedSource?.toUpperCase();
       for (final MapEntry(key: dimension, value: set) in values.entries) {
         final tally = counts.putIfAbsent(dimension, () => {});
         for (final value in set) {
           tally[value] = (tally[value] ?? 0) + 1;
+          if (source == null) {
+            released.putIfAbsent(dimension, () => {}).add(value);
+          } else {
+            sources
+                .putIfAbsent(dimension, () => {})
+                .putIfAbsent(value, () => {})
+                .add(source);
+          }
         }
       }
     }
@@ -691,11 +727,20 @@ class OperatorFilterOptions {
           if (operator.unreleasedSource case final source?)
             source.toUpperCase(),
       }.toList(),
+      unreleasedOnly: {
+        for (final MapEntry(key: dimension, value: byValue) in sources.entries)
+          dimension: {
+            for (final MapEntry(key: value, value: from) in byValue.entries)
+              if (!(released[dimension]?.contains(value) ?? false))
+                value: from.join(' · '),
+          },
+      },
     );
   }
 
   final Map<String, Map<OperatorFilterDimension, Set<String>>>
       _valuesByOperator;
+  final Map<OperatorFilterDimension, Map<String, String>> _unreleasedOnly;
 
   /// The option values per dimension, in display order. Affiliations are in
   /// [affiliations] instead.
@@ -712,7 +757,8 @@ class OperatorFilterOptions {
   final List<OperatorAffiliationNode> affiliations;
 
   /// Unreleased operators in the list and their source regions (upper
-  /// case), for the switch that hides them.
+  /// case), for the switch that hides them. These count every operator,
+  /// also while the options leave the unreleased ones out.
   final int unreleasedCount;
   final List<String> unreleasedSources;
 
@@ -722,6 +768,11 @@ class OperatorFilterOptions {
   /// What [operatorId] has for [dimension].
   Set<String> valuesOf(String operatorId, OperatorFilterDimension dimension) =>
       _valuesByOperator[operatorId]?[dimension] ?? const {};
+
+  /// The source region(s), upper case, of a [value] only unreleased
+  /// operators have; null for a value a released operator has too.
+  String? unreleasedSourceOf(OperatorFilterDimension dimension, String value) =>
+      _unreleasedOnly[dimension]?[value];
 
   /// Every value [dimension] offers.
   Iterable<String> allValues(OperatorFilterDimension dimension) =>
@@ -913,6 +964,23 @@ class OperatorsListController extends ChangeNotifier {
 
   AccountProfile? get _account => _ref.read(accountProfileProvider).valueOrNull;
 
+  /// The user file was read and holds no account. False while it is still
+  /// being read: a link applied as the page opens may ask for the account's
+  /// order or ownership filter before the account is there.
+  bool get _accountAbsent {
+    final account = _ref.read(accountProfileProvider);
+    return !account.isLoading && account.valueOrNull == null;
+  }
+
+  /// Names compare by their character codes, which reads as alphabetical
+  /// for Latin, Hangul and kana. Chinese names would come out in an order
+  /// nobody looks a name up by, and the snapshot carries no pinyin or stroke
+  /// table: those regions get no name order.
+  bool get _hasNameOrder {
+    final region = _ref.read(regionProvider);
+    return region != RegionCode.cn && region != RegionCode.tw;
+  }
+
   Set<String> get _favorites =>
       _ref.read(operatorFavoritesProvider).valueOrNull ?? const {};
 
@@ -1099,7 +1167,7 @@ class OperatorsListController extends ChangeNotifier {
       _includeUnreleasedFallback = include;
     }
     // The page may have closed while the file was written.
-    refilter();
+    unreleasedPreferenceChanged();
   }
 
   /// Cycles the ownership filter: all → owned → not owned → all.
@@ -1132,16 +1200,43 @@ class OperatorsListController extends ChangeNotifier {
     _notify();
   }
 
-  /// The orders on offer: the account's levels only with an account.
+  /// The orders on offer: the account's levels only with an account (or
+  /// while a link's level order waits for the account to load), names only
+  /// where their order reads as one ([_hasNameOrder]).
   List<OperatorSort> get sortOptions => [
         for (final sort in OperatorSort.values)
-          if (sort != OperatorSort.level || _account != null) sort,
+          if (switch (sort) {
+            OperatorSort.level => _account != null || _sort == sort,
+            OperatorSort.name => _hasNameOrder,
+            _ => true,
+          })
+            sort,
       ];
 
-  /// Applies the filters again after something they read changed (the
-  /// imported account, the preference for unreleased operators).
+  /// Applies the filters again after the imported account changed.
   void refilter() {
     if (!isLoading && !_disposed) {
+      _applyLocalFilters();
+      _notify();
+    }
+  }
+
+  /// The user file was read and the account is what it was before, mostly
+  /// none. That only matters to an order or a filter that waited for it (a
+  /// link); otherwise the list keeps its place.
+  void accountRead() {
+    if (_sort == OperatorSort.level || _filters.owned != null) {
+      refilter();
+    }
+  }
+
+  /// The preference for unreleased operators changed: the options are the
+  /// ones of the operators it lets through, and a pick that only the hidden
+  /// operators had goes with them.
+  void unreleasedPreferenceChanged() {
+    if (!isLoading && !_disposed) {
+      _rebuildOptions();
+      _normalizeFilters();
       _applyLocalFilters();
       _notify();
     }
@@ -1230,6 +1325,7 @@ class OperatorsListController extends ChangeNotifier {
           depth: depth,
           parent: parent,
           hasChildren: hasChildren,
+          unreleasedSource: options.unreleasedSourceOf(dimension, value),
         );
 
     if (dimension == OperatorFilterDimension.affiliation) {
@@ -1351,17 +1447,7 @@ class OperatorsListController extends ChangeNotifier {
   /// search text is then cleared), and a skill or talent into a search for
   /// its name. Operator lines are opened by the page.
   void applySuggestion(OperatorSuggestion suggestion) {
-    final dimension = switch (suggestion.kind) {
-      OperatorSuggestionKind.profession => OperatorFilterDimension.profession,
-      OperatorSuggestionKind.branch => OperatorFilterDimension.subProfession,
-      OperatorSuggestionKind.tag => OperatorFilterDimension.recruitTags,
-      OperatorSuggestionKind.term => OperatorFilterDimension.baTags,
-      OperatorSuggestionKind.affiliation => OperatorFilterDimension.affiliation,
-      OperatorSuggestionKind.operator ||
-      OperatorSuggestionKind.skill ||
-      OperatorSuggestionKind.talent =>
-        null,
-    };
+    final dimension = _suggestionDimension(suggestion.kind);
     if (dimension == null) {
       if (suggestion.kind != OperatorSuggestionKind.operator) {
         setQuery(suggestion.label);
@@ -1383,6 +1469,35 @@ class OperatorsListController extends ChangeNotifier {
       }
     }
     filters = next;
+  }
+
+  /// The filter a dropdown line of [kind] picks; null for the lines that
+  /// open an operator or search for a name.
+  static OperatorFilterDimension? _suggestionDimension(
+    OperatorSuggestionKind kind,
+  ) =>
+      switch (kind) {
+        OperatorSuggestionKind.profession => OperatorFilterDimension.profession,
+        OperatorSuggestionKind.branch => OperatorFilterDimension.subProfession,
+        OperatorSuggestionKind.tag => OperatorFilterDimension.recruitTags,
+        OperatorSuggestionKind.term => OperatorFilterDimension.baTags,
+        OperatorSuggestionKind.affiliation =>
+          OperatorFilterDimension.affiliation,
+        OperatorSuggestionKind.operator ||
+        OperatorSuggestionKind.skill ||
+        OperatorSuggestionKind.talent =>
+          null,
+      };
+
+  /// The source region(s), upper case, of a dropdown line that stands for
+  /// unreleased operators only (an unreleased operator, its skill, a term
+  /// only such operators have); null otherwise. Such a line is in the
+  /// source's language and gets the unreleased badge.
+  String? suggestionUnreleasedSource(OperatorSuggestion suggestion) {
+    final dimension = _suggestionDimension(suggestion.kind);
+    return dimension == null
+        ? suggestion.operator?.unreleasedSource?.toUpperCase()
+        : options.unreleasedSourceOf(dimension, suggestion.value);
   }
 
   /// Dropdown lines for the text in the search box.
@@ -1467,6 +1582,7 @@ class OperatorsListController extends ChangeNotifier {
                 }),
               _ => titled(dimension, optionLabel(dimension, value, i18n)),
             },
+            unreleasedSource: options.unreleasedSourceOf(dimension, value),
             onRemove: () => toggleFilterValue(dimension, value),
           ),
       if (_filters.owned case final owned?)
@@ -1479,7 +1595,11 @@ class OperatorsListController extends ChangeNotifier {
   }
 
   void _rebuildOptions() {
-    options = OperatorFilterOptions.from(_allOperators, reference: _reference);
+    options = OperatorFilterOptions.from(
+      _allOperators,
+      reference: _reference,
+      includeUnreleased: !hideUnreleased,
+    );
     _searchIndex = null;
   }
 
@@ -1626,18 +1746,26 @@ class OperatorsListController extends ChangeNotifier {
   /// (a star tapped on a tile, names that arrived late): the list keeps its
   /// paging and scroll position.
   void _applyLocalFilters({bool keepPosition = false}) {
-    final filters = _filters;
-    final i18n = _ref.read(i18nProvider);
-    final needle = operatorSearchNeedle(filters.query);
     final account = _account;
-    final favorites = _favorites;
-    final hide = hideUnreleased;
-    final index = needle.isEmpty ? null : _index(i18n);
-    if (_sort == OperatorSort.level && account == null) {
-      // The account is gone; its order means nothing now.
+    final accountAbsent = _accountAbsent;
+    if ((_sort == OperatorSort.level && accountAbsent) ||
+        (_sort == OperatorSort.name && !_hasNameOrder)) {
+      // An order this list cannot give (a link, an account that was
+      // removed, another region's order): back to the list's own.
       _sort = OperatorSort.release;
       _sortAscending = false;
     }
+    if (accountAbsent && _filters.owned != null) {
+      // Without an account nothing is owned or not owned, and the panel
+      // has no control that would show or clear the filter.
+      _filters = _filters.copyWith(owned: () => null);
+    }
+    final filters = _filters;
+    final i18n = _ref.read(i18nProvider);
+    final needle = operatorSearchNeedle(filters.query);
+    final favorites = _favorites;
+    final hide = hideUnreleased;
+    final index = needle.isEmpty ? null : _index(i18n);
 
     final matching = <(OperatorSummary, int)>[];
     for (final operator in _allOperators) {
@@ -1827,6 +1955,8 @@ final operatorsListControllerProvider =
   ref.listen(accountProfileProvider, (previous, next) {
     if (previous?.valueOrNull != next.valueOrNull) {
       controller.refilter();
+    } else if (!next.isLoading) {
+      controller.accountRead();
     }
   });
   // The list itself comes from the small summary file. These three read
@@ -1849,7 +1979,7 @@ final operatorsListControllerProvider =
   });
   ref.listen(includeUnreleasedProvider, (previous, next) {
     if (previous != next) {
-      controller.refilter();
+      controller.unreleasedPreferenceChanged();
     }
   });
   return controller;

@@ -8,6 +8,7 @@ import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'operator_detail_view.dart';
+import 'operators_common.dart';
 import 'operators_filters.dart';
 import 'operators_list_controller.dart';
 import 'operators_list_view.dart';
@@ -396,7 +397,8 @@ class _ShrinkIntent extends Intent {
   const _ShrinkIntent();
 }
 
-/// An applied filter above the list; its ✕ removes it.
+/// An applied filter above the list; its ✕ removes it. A value only
+/// unreleased operators have carries the unreleased badge.
 class _ActiveChip extends StatelessWidget {
   const _ActiveChip({
     required this.chip,
@@ -409,6 +411,7 @@ class _ActiveChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final source = chip.unreleasedSource;
     return Tooltip(
       message: removeLabel,
       waitDuration: const Duration(milliseconds: 600),
@@ -441,6 +444,10 @@ class _ActiveChip extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (source != null) ...[
+                    const SizedBox(width: 5),
+                    UnreleasedBadge(label: source, small: true),
+                  ],
                   const SizedBox(width: 5),
                   const Icon(Icons.close, size: 13, color: RdColors.text3),
                 ],
