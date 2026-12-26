@@ -58,7 +58,9 @@ class OpChip extends StatelessWidget {
       if (spaced.isNotEmpty) {
         spaced.add(const SizedBox(width: 6));
       }
-      spaced.add(child);
+      // A label wider than the chip's place wraps inside it instead of
+      // running out of it (a summon's "S1 - with <skill name>" on a phone).
+      spaced.add(child is Text ? Flexible(child: child) : child);
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),

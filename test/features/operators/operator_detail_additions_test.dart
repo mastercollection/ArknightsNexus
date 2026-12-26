@@ -8,8 +8,10 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/operators/operator_detail_panels.dart';
 import 'package:arknight_nexus/features/operators/operator_detail_screen.dart';
 import 'package:arknight_nexus/features/operators/operator_detail_view_model.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_base_skills_section.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_related_block.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_sections.dart';
@@ -25,6 +27,7 @@ import 'package:arknight_nexus/services/region_sync_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_rich_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -283,6 +286,35 @@ void main() {
       expect(baseSkillColor('red'), isNull);
     });
 
+    testWidgets('a chip label wider than its place wraps inside the chip',
+        (tester) async {
+      // Magallan's first summon on an English phone.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: NexusTheme.dark(),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 200,
+                child: Wrap(
+                  children: [
+                    OpChip.text('S1 · with High-Efficiency Freezing Module'),
+                    OpChip.text('S2'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final chips = find.byType(OpChip);
+      expect(tester.getSize(chips.first).width, lessThanOrEqualTo(200));
+      // A short label keeps its own width.
+      expect(tester.getSize(chips.last).width, lessThan(60));
+    });
+
     test('related operators share the branch id, best and newest first', () {
       expect(
         [
@@ -340,6 +372,8 @@ void main() {
       WidgetTester tester, {
       Size size = const Size(390, 844),
       List<Override> overrides = const [],
+      List<Map<String, Object?>>? baseSkills,
+      Map<String, String> terms = const {},
     }) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -372,7 +406,7 @@ void main() {
           ),
         ],
       );
-      final sync = _FakeRegionSyncService();
+      final sync = _FakeRegionSyncService(terms);
       // A test may pump the page again with other overrides.
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
@@ -380,7 +414,7 @@ void main() {
           overrides: [
             operatorServiceProvider.overrideWithValue(
               EnsuringOperatorService(
-                _FakeOperatorService(),
+                _FakeOperatorService(baseSkills: baseSkills),
                 RegionReadiness(sync, NoopAppLogger()),
               ),
             ),
@@ -612,6 +646,48 @@ void main() {
       );
     });
 
+    testWidgets('a term in a base skill opens the term sheet', (tester) async {
+      // Jieyun's first base skill and its term, from the KR tables.
+      await pumpDetail(
+        tester,
+        baseSkills: [
+          {
+            'buffId': 'manu_prod_spd_bd[200]',
+            'name': '숲을 따라',
+            'description': r'제조소에 배치 시, <$cc.bd_C><@cc.rem>주술 결정</></> '
+                '<@cc.vup>1</>점당 생산력 <@cc.vup>+1%</>',
+            'roomType': 'MANUFACTURE',
+            'color': '#ffd800',
+          },
+        ],
+        terms: {'cc.bd_C': '해당 인프라 스킬을 보유한 오퍼레이터\n지에윈'},
+      );
+      await openTab(tester, _t('sections.base'));
+      expect(find.textContaining(r'<$cc', findRichText: true), findsNothing);
+
+      final body = find.textContaining('주술 결정', findRichText: true);
+      final paragraph = tester.renderObject<RenderParagraph>(body);
+      final text = paragraph.text.toPlainText();
+      final box = paragraph
+          .getBoxesForSelection(
+            TextSelection(
+              baseOffset: text.indexOf('주술'),
+              extentOffset: text.indexOf('주술') + 2,
+            ),
+          )
+          .first;
+      await tester.tapAt(
+        paragraph.localToGlobal(box.toRect().center),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('term-drawer')), findsOneWidget);
+      expect(
+        find.textContaining('해당 인프라 스킬을 보유한 오퍼레이터', findRichText: true),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a room the table does not name keeps its id', (tester) async {
       await pumpDetail(
         tester,
@@ -818,6 +894,59 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('skill-range-same')), findsNothing);
+    });
+
+    testWidgets('a skill range equal to the normal range is drawn once',
+        (tester) async {
+      // Schwarz with the line of four as her own range, like an operator
+      // whose skill keeps the range it names.
+      final json = _schwarz.toJson();
+      final stats = [
+        for (final entry in json['stats']! as List)
+          Map<String, Object?>.from(entry as Map),
+      ];
+      stats.last['range'] = _skillRange(1).toJson();
+      final operator = OperatorDetail.fromJson({...json, 'stats': stats});
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: NexusTheme.dark(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: OperatorSkillsPanel(
+                operator: operator,
+                i18n: _i18n,
+                selectedSkill: operator.skills.single,
+                selectedLevel: 1,
+                skillIcons: const {},
+                onSkillSelected: (_) {},
+                onLevelChanged: (_) {},
+                onTermTap: (_, __) {},
+                compact: true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('skill-range-same')), findsOneWidget);
+      expect(find.text(_t('range.same')), findsOneWidget);
+      expect(find.byKey(const ValueKey('range-3-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('skill-range-normal')), findsNothing);
+      expect(find.byKey(const ValueKey('skill-range-added')), findsNothing);
+      expect(find.byKey(const ValueKey('skill-range-removed')), findsNothing);
+      final grid = find.byKey(const ValueKey('skill-range-skill'));
+      expect(
+        find.descendant(of: grid, matching: find.text('+')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: grid, matching: find.text('−')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('related block links the operators of the branch',
@@ -1108,13 +1237,23 @@ final _onePixelPng = base64Decode(
 );
 
 class _FakeOperatorService implements OperatorService {
+  _FakeOperatorService({this.baseSkills});
+
+  /// Given to Schwarz in place of her own base skills.
+  final List<Map<String, Object?>>? baseSkills;
+
   @override
   Future<OperatorDetail?> getOperatorDetail(
     RegionCode region,
     String operatorId,
   ) async {
     return switch (operatorId) {
-      _schwarzId => _schwarz,
+      _schwarzId => baseSkills == null
+          ? _schwarz
+          : OperatorDetail.fromJson({
+              ..._schwarz.toJson(),
+              'baseSkills': baseSkills,
+            }),
       // Schwarz's data under Provence's name is enough to open her page.
       _provenceId => OperatorDetail.fromJson({
           ..._schwarz.toJson(),
@@ -1133,6 +1272,10 @@ class _FakeOperatorService implements OperatorService {
 }
 
 class _FakeRegionSyncService implements RegionSyncService {
+  _FakeRegionSyncService([this.terms = const {}]);
+
+  final Map<String, String> terms;
+
   @override
   Future<SyncResult> ensureRegionFresh(RegionCode region) async {
     return SyncResult(
@@ -1155,8 +1298,7 @@ class _FakeRegionSyncService implements RegionSyncService {
       const {'a003_07': 'OF-7', 'main_02-01': '2-1'};
 
   @override
-  Future<Map<String, String>> getRegionTerms(RegionCode region) async =>
-      const {};
+  Future<Map<String, String>> getRegionTerms(RegionCode region) async => terms;
 
   @override
   Stream<SyncStatus> syncRegion(RegionCode region) async* {}

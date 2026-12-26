@@ -1033,7 +1033,8 @@ class OperatorSkillsPanel extends StatelessWidget {
 }
 
 /// The operator's own attack range next to a skill's range, on which the
-/// cells the skill adds and the ones it leaves out are marked.
+/// cells the skill adds and the ones it leaves out are marked. Ranges with
+/// the same cells are drawn once, with a line saying so.
 class _SkillRangeComparison extends StatelessWidget {
   const _SkillRangeComparison({
     required this.normalElite,
@@ -1094,6 +1095,23 @@ class _SkillRangeComparison extends StatelessWidget {
     const caption = TextStyle(fontSize: 12, color: RdColors.secondary2);
     final added = skill.addedCount;
     final removed = skill.removedCount;
+    if (same) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          KeyedSubtree(
+            key: const ValueKey('skill-range-skill'),
+            child: RangeGrid(skill, cell: cell, shrinkWrap: true),
+          ),
+          Text(
+            _t('same'),
+            key: const ValueKey('skill-range-same'),
+            style: const TextStyle(fontSize: 12, color: RdColors.text3),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 10,
@@ -1136,31 +1154,24 @@ class _SkillRangeComparison extends StatelessWidget {
             ),
           ],
         ),
-        if (same)
-          Text(
-            _t('same'),
-            key: const ValueKey('skill-range-same'),
-            style: const TextStyle(fontSize: 12, color: RdColors.text3),
-          )
-        else
-          Wrap(
-            spacing: 14,
-            runSpacing: 6,
-            children: [
-              if (added > 0)
-                _legend(
-                  RangeCellChange.added,
-                  _t('added', {'count': added}),
-                  key: const ValueKey('skill-range-added'),
-                ),
-              if (removed > 0)
-                _legend(
-                  RangeCellChange.removed,
-                  _t('removed', {'count': removed}),
-                  key: const ValueKey('skill-range-removed'),
-                ),
-            ],
-          ),
+        Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            if (added > 0)
+              _legend(
+                RangeCellChange.added,
+                _t('added', {'count': added}),
+                key: const ValueKey('skill-range-added'),
+              ),
+            if (removed > 0)
+              _legend(
+                RangeCellChange.removed,
+                _t('removed', {'count': removed}),
+                key: const ValueKey('skill-range-removed'),
+              ),
+          ],
+        ),
       ],
     );
   }
