@@ -6,8 +6,10 @@ import '../../app/providers.dart';
 import '../../domain/account_profile.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../../ui/nexus_overlays.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/number_format.dart';
+import '../shared/operator_favorites.dart';
 import 'operators_common.dart';
 import 'operators_list_controller.dart';
 
@@ -27,6 +29,9 @@ const _sentinelHeight = 48.0;
 /// Scrollable operator grid with the list states (loading skeletons, error,
 /// empty) and `useInfiniteSlice` paging: 36 tiles first, then 24 more each
 /// time the footer comes within 240px of the viewport.
+///
+/// Every tile carries a favourite star ([operatorFavoritesProvider], which
+/// the detail page shares), and names the stat the list is ordered by.
 class OperatorsGridView extends ConsumerStatefulWidget {
   const OperatorsGridView({
     required this.compact,
@@ -95,10 +100,33 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
     });
   }
 
+  Future<void> _toggleFavorite(OperatorSummary operator) async {
+    try {
+      await ref.read(operatorFavoritesProvider.notifier).toggle(operator.id);
+    } catch (_) {
+      if (mounted) {
+        showNexusMessage(
+          context,
+          ref.read(i18nProvider).t('operatorDetail.messages.favoriteFailed'),
+        );
+      }
+    }
+  }
+
+  String _favoriteLabel(NexusI18n i18n, OperatorSummary operator, bool on) =>
+      i18n.t(
+        on
+            ? 'rd.operators.list2.favorite.remove'
+            : 'rd.operators.list2.favorite.add',
+        {'name': operator.name},
+      );
+
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final account = ref.watch(accountProfileProvider).valueOrNull;
+    final favorites =
+        ref.watch(operatorFavoritesProvider).valueOrNull ?? const <String>{};
     final list = ref.watch(operatorsListControllerProvider);
 
     final List<Widget> slivers;
@@ -146,6 +174,19 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
     } else if (list.operatorList.isNotEmpty || list.unreleasedList.isNotEmpty) {
       _scheduleSentinelCheck(list);
       slivers = [
+        if (list.sort.isStat)
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 10),
+            sliver: SliverToBoxAdapter(
+              // The stat orders compare numbers without trust, potential or
+              // modules; the list says so where the numbers are.
+              child: Text(
+                i18n.t('rd.operators.list2.sort.statNote'),
+                key: const Key('operators-sort-note'),
+                style: RdText.small,
+              ),
+            ),
+          ),
         if (list.unreleasedList.isNotEmpty)
           SliverPadding(
             padding: EdgeInsets.only(
@@ -161,6 +202,13 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
                 expanded: list.unreleasedExpanded,
                 compact: widget.compact,
                 selectedId: widget.selectedId,
+                favorites: favorites,
+                favoriteLabel: (operator) => _favoriteLabel(
+                  i18n,
+                  operator,
+                  favorites.contains(operator.id),
+                ),
+                onToggleFavorite: _toggleFavorite,
                 onToggle: list.toggleUnreleasedExpanded,
                 onSelect: widget.onSelect,
               ),
@@ -170,15 +218,20 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
           list.visibleCount,
           (context, index) {
             final operator = list.operatorList[index];
+            final favorite = favorites.contains(operator.id);
             return OperatorTile(
               key: ValueKey('operator-tile-${operator.id}'),
               operator: operator,
               compact: widget.compact,
               selected: operator.id == widget.selectedId,
               professionLabel: i18n.profession(operator.profession),
+              sortLabel: list.sortValueLabel(operator, i18n),
               account: account,
               ownedLabel: i18n.t('account.owned'),
               notOwnedLabel: i18n.t('account.notOwned'),
+              favorite: favorite,
+              favoriteLabel: _favoriteLabel(i18n, operator, favorite),
+              onToggleFavorite: () => _toggleFavorite(operator),
               onTap: () => widget.onSelect(operator),
             );
           },
@@ -242,7 +295,8 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
   }
 }
 
-/// Operator card of the list grid: portrait, name, rarity and profession.
+/// Operator card of the list grid: portrait, name, rarity and profession,
+/// with the favourite star in its corner.
 class OperatorTile extends StatefulWidget {
   const OperatorTile({
     required this.operator,
@@ -250,9 +304,13 @@ class OperatorTile extends StatefulWidget {
     required this.selected,
     required this.professionLabel,
     required this.onTap,
+    this.sortLabel,
     this.account,
     this.ownedLabel = '',
     this.notOwnedLabel = '',
+    this.favorite = false,
+    this.favoriteLabel = '',
+    this.onToggleFavorite,
     super.key,
   });
 
@@ -262,11 +320,21 @@ class OperatorTile extends StatefulWidget {
   final String professionLabel;
   final VoidCallback onTap;
 
+  /// What the list is ordered by, for this operator ("체력 5,988"); shown in
+  /// place of the profession. Null keeps the tile's own last line.
+  final String? sortLabel;
+
   /// The imported account: owned operators show their elite and level in
   /// place of the profession, the others are faded.
   final AccountProfile? account;
   final String ownedLabel;
   final String notOwnedLabel;
+
+  /// Whether the operator is a favourite, and the star that changes it; no
+  /// star without [onToggleFavorite].
+  final bool favorite;
+  final String favoriteLabel;
+  final VoidCallback? onToggleFavorite;
 
   @override
   State<OperatorTile> createState() => _OperatorTileState();
@@ -288,6 +356,7 @@ class _OperatorTileState extends State<OperatorTile> {
     final account = widget.account;
     final owned = account?.operator(operator.id);
     final faded = account != null && owned == null;
+    final sortLabel = widget.sortLabel;
 
     Widget line(String text, double size, double lineHeight, TextStyle style) {
       return Text(
@@ -338,7 +407,14 @@ class _OperatorTileState extends State<OperatorTile> {
             const TextStyle(letterSpacing: -0.5, color: RdColors.rarity),
           ),
           const SizedBox(height: 5),
-          if (owned != null)
+          if (sortLabel != null)
+            line(
+              sortLabel,
+              12,
+              16,
+              const TextStyle(color: RdColors.text2),
+            )
+          else if (owned != null)
             line(
               'E${owned.elite} · Lv.${owned.level}',
               12,
@@ -356,32 +432,132 @@ class _OperatorTileState extends State<OperatorTile> {
       ),
     );
 
-    return Semantics(
+    final tile = Semantics(
       button: true,
       selected: selected,
       label: [
         operator.name,
         stars,
         widget.professionLabel,
+        if (sortLabel != null) sortLabel,
         if (owned != null)
           '${widget.ownedLabel} E${owned.elite} Lv.${owned.level}'
         else if (faded)
           widget.notOwnedLabel,
       ].join(', '),
       excludeSemantics: true,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: Material(
-          color: background,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RdRadii.card),
-            side: BorderSide(color: borderColor),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onTap,
-            child: faded ? Opacity(opacity: 0.45, child: content) : content,
+      child: Material(
+        color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RdRadii.card),
+          side: BorderSide(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          child: faded ? Opacity(opacity: 0.45, child: content) : content,
+        ),
+      ),
+    );
+    final onToggleFavorite = widget.onToggleFavorite;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: onToggleFavorite == null
+          ? tile
+          : Stack(
+              fit: StackFit.expand,
+              children: [
+                tile,
+                // Beside the tile, not inside it: the star is a button of
+                // its own for the pointer and for screen readers.
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: OperatorFavoriteStar(
+                    key: ValueKey('operator-favorite-${operator.id}'),
+                    favorite: widget.favorite,
+                    label: widget.favoriteLabel,
+                    size: compact ? 36 : 32,
+                    onPressed: onToggleFavorite,
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// The favourite star of a list tile: an outline until the operator is a
+/// favourite, gold afterwards.
+class OperatorFavoriteStar extends StatelessWidget {
+  const OperatorFavoriteStar({
+    required this.favorite,
+    required this.label,
+    required this.onPressed,
+    this.size = 32,
+    this.iconSize = 18,
+    this.backdrop = false,
+    this.cornerInset,
+    super.key,
+  });
+
+  final bool favorite;
+
+  /// What a tap does, with the operator's name ("Ash 즐겨찾기에 추가").
+  final String label;
+  final VoidCallback onPressed;
+
+  /// Side of the tap target.
+  final double size;
+  final double iconSize;
+
+  /// A dark disc behind the star, for a star drawn over a portrait.
+  final bool backdrop;
+
+  /// Draws the star this far from the top right corner of the tap target
+  /// instead of in its middle: a target larger than the corner it marks.
+  final EdgeInsets? cornerInset;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon(
+      favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+      size: iconSize,
+      color: favorite ? RdColors.gold : RdColors.text3,
+    );
+    final star = backdrop
+        ? Container(
+            width: iconSize + 4,
+            height: iconSize + 4,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: RdColors.surface2,
+              shape: BoxShape.circle,
+            ),
+            child: icon,
+          )
+        : icon;
+    final cornerInset = this.cornerInset;
+    return Tooltip(
+      message: label,
+      waitDuration: const Duration(milliseconds: 600),
+      child: Semantics(
+        button: true,
+        toggled: favorite,
+        label: label,
+        excludeSemantics: true,
+        child: InkResponse(
+          onTap: onPressed,
+          radius: size / 2,
+          child: SizedBox.square(
+            dimension: size,
+            child: cornerInset == null
+                ? Center(child: star)
+                : Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(padding: cornerInset, child: star),
+                  ),
           ),
         ),
       ),
@@ -400,6 +576,9 @@ class UnreleasedStrip extends ConsumerStatefulWidget {
     required this.onToggle,
     required this.onSelect,
     this.selectedId,
+    this.favorites = const {},
+    this.favoriteLabel,
+    this.onToggleFavorite,
     super.key,
   });
 
@@ -409,6 +588,12 @@ class UnreleasedStrip extends ConsumerStatefulWidget {
   final VoidCallback onToggle;
   final ValueChanged<OperatorSummary> onSelect;
   final String? selectedId;
+
+  /// The favourite operators' ids, and the star of each tile; no stars
+  /// without [onToggleFavorite].
+  final Set<String> favorites;
+  final String Function(OperatorSummary operator)? favoriteLabel;
+  final ValueChanged<OperatorSummary>? onToggleFavorite;
 
   @override
   ConsumerState<UnreleasedStrip> createState() => _UnreleasedStripState();
@@ -519,6 +704,7 @@ class _UnreleasedStripState extends ConsumerState<UnreleasedStrip> {
 
     final portrait = compact ? 52.0 : 56.0;
     final tileWidth = compact ? 60.0 : 68.0;
+    final onToggleFavorite = widget.onToggleFavorite;
     final row = Listener(
       onPointerSignal: _handleWheel,
       child: SizedBox(
@@ -540,12 +726,19 @@ class _UnreleasedStripState extends ConsumerState<UnreleasedStrip> {
               width: tileWidth,
               portrait: portrait,
               selected: operator.id == widget.selectedId,
+              // A finger needs a larger target than a pointer.
+              favoriteSize: compact ? 36 : 30,
               label: [
                 operator.name,
                 '★' * operator.rarity,
                 i18n.profession(operator.profession),
                 unreleasedLabel(i18n, operator.unreleasedSource!),
               ].join(', '),
+              favorite: widget.favorites.contains(operator.id),
+              favoriteLabel: widget.favoriteLabel?.call(operator) ?? '',
+              onToggleFavorite: onToggleFavorite == null
+                  ? null
+                  : () => onToggleFavorite(operator),
               onTap: () => widget.onSelect(operator),
             );
           },
@@ -633,6 +826,10 @@ class _UnreleasedTile extends StatefulWidget {
     required this.selected,
     required this.label,
     required this.onTap,
+    this.favorite = false,
+    this.favoriteLabel = '',
+    this.favoriteSize = 30,
+    this.onToggleFavorite,
     super.key,
   });
 
@@ -642,6 +839,13 @@ class _UnreleasedTile extends StatefulWidget {
   final bool selected;
   final String label;
   final VoidCallback onTap;
+  final bool favorite;
+
+  /// Side of the star's tap target; the star itself stays in the
+  /// portrait's corner.
+  final double favoriteSize;
+  final String favoriteLabel;
+  final VoidCallback? onToggleFavorite;
 
   @override
   State<_UnreleasedTile> createState() => _UnreleasedTileState();
@@ -654,7 +858,8 @@ class _UnreleasedTileState extends State<_UnreleasedTile> {
   Widget build(BuildContext context) {
     final operator = widget.operator;
     final highlight = widget.selected || _hovered;
-    return Semantics(
+    final onToggleFavorite = widget.onToggleFavorite;
+    final tile = Semantics(
       button: true,
       selected: widget.selected,
       label: widget.label,
@@ -728,6 +933,32 @@ class _UnreleasedTileState extends State<_UnreleasedTile> {
           ),
         ),
       ),
+    );
+    if (onToggleFavorite == null) {
+      return tile;
+    }
+    // The star's 18px disc sits in the portrait's top right corner (4px
+    // down, 2px in), across from the source badge. Its tap target starts at
+    // the tile's edge and reaches over the portrait.
+    final side = (widget.width - widget.portrait) / 2;
+    return Stack(
+      children: [
+        tile,
+        Positioned(
+          top: 0,
+          right: 0,
+          child: OperatorFavoriteStar(
+            key: ValueKey('operator-favorite-${operator.id}'),
+            favorite: widget.favorite,
+            label: widget.favoriteLabel,
+            size: widget.favoriteSize,
+            iconSize: 14,
+            backdrop: true,
+            cornerInset: EdgeInsets.only(top: 4, right: side + 2),
+            onPressed: onToggleFavorite,
+          ),
+        ),
+      ],
     );
   }
 }
