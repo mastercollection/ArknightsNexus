@@ -25,10 +25,12 @@ enum PackBuildOutcome {
 
   /// Not built because the builder has no level files for the region, or
   /// has them at another data version than the region's tables; the previous
-  /// site's copy was kept when it is in the spec's format.
+  /// site's copy was kept when there is one in the spec's format.
   skipped,
 
-  /// Generation failed and there was no previous copy in the spec's format.
+  /// Not built, and no previous copy was kept in its place: generation
+  /// failed and there was none in the spec's format, or there was one and it
+  /// could not be copied (whether generation failed or was skipped).
   failed,
 }
 
@@ -154,6 +156,7 @@ class PackBuilder {
       PackBuildOutcome outcome,
       String message,
     ) async {
+      var lost = false;
       if (kept != null) {
         try {
           await _copyPrevious(kept, previousBaseUri!);
@@ -166,12 +169,18 @@ class PackBuilder {
           );
         } catch (error) {
           message = '$message; previous copy unusable ($error)';
+          lost = true;
         }
       }
+      // A pack the site had and this build takes away is a failure whatever
+      // kept it from being built: a skip is only quiet while it costs
+      // nothing. (The list of regions that need level files goes by the
+      // manifest alone, so a copy that turns out broken is first seen here,
+      // with no level files at hand.)
       return PackBuildReport(
         region: region,
         packId: spec.id,
-        outcome: outcome == PackBuildOutcome.keptPrevious
+        outcome: lost || outcome == PackBuildOutcome.keptPrevious
             ? PackBuildOutcome.failed
             : outcome,
         message: message,

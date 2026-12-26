@@ -597,6 +597,66 @@ void main() {
       expect(await outFiles('third'), isEmpty);
     });
 
+    test('fails when skipped with a previous copy that cannot be copied',
+        () async {
+      // The copy is current, so no level files were fetched for the region;
+      // then one of its files turns out broken.
+      final previous = await publish(
+        'first',
+        await build('first', [spec], levels: levels),
+      );
+      final file = previous.packs[_kr]!['test_pack']!.files['']!;
+      http.registerBytes(
+        PublishedData.fileUri(_previousBase, file.path),
+        utf8.encode('x'),
+      );
+
+      final report = (await build('second', [spec], previous: previous)).single;
+
+      expect(report.outcome, PackBuildOutcome.failed);
+      expect(report.entry, isNull);
+      expect(report.message, contains('no level files for kr'));
+      expect(report.message, contains('previous copy unusable'));
+      expect(spec.normalizeCalls, 1);
+      expect(await outFiles('second'), isEmpty);
+      // Said aloud: the site loses a pack it had.
+      expect(
+        packWarnings([report]).single,
+        startsWith(
+          '::warning::Pack test_pack is not published for kr: '
+          'no level files for kr; previous copy unusable',
+        ),
+      );
+    });
+
+    test(
+        'fails when its level files are behind and the previous copy cannot '
+        'be copied', () async {
+      final previous = await publish(
+        'first',
+        await build('first', [spec], levels: levels),
+      );
+      registerTestPackTable(http, _kr, {'a': 5}, versionControl: '68.3.0');
+      final file = previous.packs[_kr]!['test_pack']!.files['']!;
+      http.registerBytes(
+        PublishedData.fileUri(_previousBase, file.path),
+        utf8.encode('x'),
+      );
+
+      final report = (await build(
+        'second',
+        [spec],
+        previous: previous,
+        levels: const _VersionedLevels('68.2.0'),
+      ))
+          .single;
+
+      expect(report.outcome, PackBuildOutcome.failed);
+      expect(report.entry, isNull);
+      expect(report.message, contains('previous copy unusable'));
+      expect(await outFiles('second'), isEmpty);
+    });
+
     test('is built from level files of the version of the tables', () async {
       final report = (await build(
         'first',
