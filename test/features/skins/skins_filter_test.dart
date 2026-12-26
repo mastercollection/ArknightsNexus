@@ -87,8 +87,10 @@ void main() {
       _ids(catalog.search(const SkinsFilter(obtain: {'구매센터'}))),
       contains('char_1045_svash2@sale#20'),
     );
-    expect(catalog.counts(const SkinsFilter()).obtain.keys,
-        isNot(contains('采购中心')));
+    expect(
+      catalog.counts(const SkinsFilter()).obtain.keys,
+      isNot(contains('采购中心')),
+    );
     expect(
       _catalog(includeUnreleased: false)
           .outfits

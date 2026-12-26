@@ -312,7 +312,10 @@ void main() {
           [_skin('char_1_a@x#1', getTime: release)],
           sales: [
             _sale(
-                'char_1_a@x#1', release + 7 * _day + 3600, release + 9 * _day),
+              'char_1_a@x#1',
+              release + 7 * _day + 3600,
+              release + 9 * _day,
+            ),
             _sale('char_1_a@x#1', release, release + 7 * _day),
             _sale('char_1_a@x#1', release + 90 * _day, release + 99 * _day),
           ],
