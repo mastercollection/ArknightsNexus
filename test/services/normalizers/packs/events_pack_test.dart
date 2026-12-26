@@ -372,7 +372,7 @@ void main() {
       expect(
         [
           for (final e in built.events)
-            if (e.isPermanent) e.id
+            if (e.isPermanent) e.id,
         ],
         ['act59sign'],
       );
