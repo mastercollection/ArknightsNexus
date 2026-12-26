@@ -308,6 +308,7 @@ class _DropZone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final event = zone.event;
+    final closedTower = zone.closedTower;
     return RdInset(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       child: Column(
@@ -319,7 +320,14 @@ class _DropZone extends StatelessWidget {
                 child: Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: zone.title),
+                      TextSpan(
+                        text: closedTower == null
+                            ? zone.title
+                            : i18n.t(
+                                'rd.items.drops.closedTower',
+                                {'n': closedTower},
+                              ),
+                      ),
                       if (event != null)
                         TextSpan(
                           text: '  ${formatEventDates(i18n, event)}',
@@ -367,6 +375,9 @@ class _StageChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stage = source.stage;
+    // The code of an Annihilation map is the name of its country.
+    final byName = stage.zoneType == 'CAMPAIGN' || stage.code.isEmpty;
+    final label = byName ? stage.name : stage.code;
     final radius = BorderRadius.circular(RdRadii.chip);
     final notes = [
       if (stage.diffGroup == 'TOUGH') i18n.t('farm.badge.tough'),
@@ -376,7 +387,7 @@ class _StageChip extends StatelessWidget {
     return Semantics(
       link: true,
       label: [
-        i18n.t('farm.openStage', {'code': stage.code}),
+        i18n.t('farm.openStage', {'code': label}),
         if (notes.isNotEmpty) notes,
       ].join(', '),
       excludeSemantics: true,
@@ -398,9 +409,10 @@ class _StageChip extends StatelessWidget {
               spacing: 6,
               children: [
                 Text(
-                  // An annihilation map has no code of its own to show.
-                  stage.code.isEmpty ? stage.name : stage.code,
-                  style: RdText.mono(fontSize: 13),
+                  label,
+                  style: byName
+                      ? const TextStyle(fontSize: 13, color: RdColors.text)
+                      : RdText.mono(fontSize: 13),
                 ),
                 if (notes.isNotEmpty) Text(notes, style: itemCaptionStyle),
               ],

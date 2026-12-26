@@ -263,15 +263,26 @@ enum ItemDropArea { supplies, mainStory, event, annihilation, sss, other }
 
 /// The drop stages of one event, chapter, tower or supply zone.
 class ItemDropZone {
-  const ItemDropZone({required this.title, required this.stages, this.event});
+  const ItemDropZone({
+    required this.title,
+    required this.stages,
+    this.event,
+    this.closedTower,
+  });
 
+  /// The zone id when the tables have no name.
   final String title;
+
+  /// The number of a Stationary Security Service area that is closed: the
+  /// tower table drops its name, its stages stay in the drop lists.
+  final int? closedTower;
   final EventEntry? event;
   final List<ItemStageSource> stages;
 }
 
 /// [sources] by area and zone. A stage that is listed in several forms with
-/// one code (its six-star variant) is one entry.
+/// one code (its six-star variant) is one entry. The Annihilation maps of a
+/// zone are all different ones: their code is the name of the country.
 ///
 /// Stages stand in the order of the stage table, and so do the zones, but
 /// for events: their zones are put together under the event, running events
@@ -291,16 +302,26 @@ Map<ItemDropArea, List<ItemDropZone>> groupDropStages(
         area == ItemDropArea.event ? events?.eventOfZone(stage.zoneId) : null;
     final draft = (zones[area] ??= {}).putIfAbsent(
       event?.id ?? stage.zoneId,
-      () => _ZoneDraft(
+      () {
         // The stage table leaves the towers and regions nameless.
-        event?.name ??
+        final name = event?.name ??
             _nonEmpty(stage.zoneName) ??
             events?.zoneTitle(stage.zoneId) ??
-            stage.zoneId,
-        event,
-      ),
+            (area == ItemDropArea.annihilation ? _nonEmpty(stage.code) : null);
+        final tower = name == null && events != null
+            ? _towerPattern.firstMatch(stage.zoneId)?.group(1)
+            : null;
+        return _ZoneDraft(
+          name ?? stage.zoneId,
+          event,
+          closedTower: tower == null ? null : int.parse(tower),
+        );
+      },
     );
-    if (draft.seen.add((stage.code, stage.diffGroup == 'TOUGH'))) {
+    final form = area == ItemDropArea.annihilation || stage.code.isEmpty
+        ? stage.stageId
+        : stage.code;
+    if (draft.seen.add((form, stage.diffGroup == 'TOUGH'))) {
       draft.stages.add(source);
     }
   }
@@ -310,6 +331,8 @@ Map<ItemDropArea, List<ItemDropZone>> groupDropStages(
         area: _orderedZones(drafts.values.toList(), now),
   };
 }
+
+final _towerPattern = RegExp(r'^tower_n_(\d+)$');
 
 List<ItemDropZone> _orderedZones(List<_ZoneDraft> drafts, int now) {
   int startOf(_ZoneDraft draft) => draft.event?.startTime ?? -1;
@@ -328,15 +351,17 @@ List<ItemDropZone> _orderedZones(List<_ZoneDraft> drafts, int now) {
         title: draft.title,
         event: draft.event,
         stages: draft.stages,
+        closedTower: draft.closedTower,
       ),
   ];
 }
 
 class _ZoneDraft {
-  _ZoneDraft(this.title, this.event);
+  _ZoneDraft(this.title, this.event, {this.closedTower});
 
   final String title;
   final EventEntry? event;
+  final int? closedTower;
   final stages = <ItemStageSource>[];
   final seen = <(String, bool)>{};
 }

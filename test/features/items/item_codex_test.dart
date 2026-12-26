@@ -336,8 +336,34 @@ void main() {
       final areas = drops('mod_update_token_1', events: events);
       expect(areas.keys, contains(ItemDropArea.sss));
       for (final zone in areas[ItemDropArea.sss]!) {
-        expect(zone.title, isNot(startsWith('tower_')));
+        expect(zone.title.startsWith('tower_'), zone.closedTower != null);
       }
+    });
+
+    test('number a closed tower, which has no name any more', () {
+      List<int?> closed(EventsData? events) => [
+            for (final zone in drops(
+              'mod_update_token_1',
+              events: events,
+            )[ItemDropArea.sss]!)
+              if (zone.title == 'tower_n_01') zone.closedTower,
+          ];
+      expect(closed(events), [1]);
+      // Without the pack every tower is nameless: nothing says it is closed.
+      expect(closed(null), [null]);
+    });
+
+    test('keep every Annihilation map of a country', () {
+      List<(String, String)> maps(EventsData? events) => [
+            for (final zone
+                in drops('4003', events: events)[ItemDropArea.annihilation]!)
+              for (final source in zone.stages)
+                (zone.title, source.stage.stageId),
+          ];
+      const both = [('우르수스', 'camp_01'), ('우르수스', 'camp_r_02')];
+      expect(maps(events), both);
+      // The code of the maps names the country without the pack.
+      expect(maps(null), both);
     });
   });
 }
