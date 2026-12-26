@@ -341,8 +341,8 @@ void main() {
       final best = record.stages.first;
       expect(best.sanityPerItem, closeTo(9.0, 0.005));
       expect(best.dropRate, closeTo(4, 0.001));
-      expect(best.schedule!.days, [1, 2, 3, 4, 5, 6, 7]);
-      expect(best.schedule!.openToday, isTrue);
+      // Tactical Drill opens every day: no schedule to show.
+      expect(best.schedule, isNull);
     });
 
     test('drops rows of ended periods, pseudo stages and unknown ids', () {
@@ -515,6 +515,44 @@ void main() {
       expect(block.item.obtainApproach, '구매센터, 주간 보상, 이벤트 획득');
     });
 
+    test('a material without statistics keeps the stages the game lists', () {
+      // Electrode Unit: episode 17 has no row at Penguin Statistics yet.
+      final unit = table.material('31113')!;
+
+      expect(unit.stages, isEmpty);
+      expect(unit.supply, isNull);
+      // The six-star copy of 17-11 is the same stage.
+      expect(unit.listed.single.stage.stageId, 'main_17-10');
+      expect(unit.listed.single.stage.code, '17-11');
+      expect(unit.listed.single.frequency, 'OFTEN');
+      expect(unit.towerStageCount, 0);
+    });
+
+    test('listed stages leave out events and the Adverse copy', () {
+      final bundle = table.material('30013')!;
+
+      // RI-6 is an event stage; 10-6 is listed twice, standard and Adverse.
+      expect(
+        [for (final entry in bundle.listed) entry.stage.stageId],
+        ['main_10-05', 'main_06-05'],
+      );
+      // The most frequent drop comes first, the table's order after that.
+      final rock = table.material('30011')!;
+      expect(
+        [for (final entry in rock.listed) entry.stage.code],
+        ['S2-5', '0-9'],
+      );
+    });
+
+    test('module upgrade items count their security service stages', () {
+      final memory = table.material('mod_update_token_1')!;
+
+      expect(memory.stages, isEmpty);
+      expect(memory.listed, isEmpty);
+      expect(memory.towerStageCount, 1);
+      expect(table.material('mod_unlock_token')!.towerStageCount, 0);
+    });
+
     test('answers for items nobody is raised with', () {
       final gold = table.material('3003')!;
       expect(gold.stages, isNotEmpty);
@@ -534,6 +572,7 @@ void main() {
       expect(offline.material('2004')!.supply!.stage.code, 'LS-6');
       expect(offline.material('3303')!.supply!.stage.code, 'CA-5');
       expect(offline.material('3251')!.supply!.stage.code, 'PR-B-1');
+      expect(offline.material('30013')!.listed, hasLength(2));
     });
 
     test('a matrix of another server keeps only stages the region has', () {

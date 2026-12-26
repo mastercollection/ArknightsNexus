@@ -274,7 +274,8 @@ enum FarmSort {
   dropRate,
 }
 
-/// The days a weekly zone is open.
+/// The days a weekly zone is open. Only for a zone that is closed on some
+/// days: one that opens every day needs no schedule.
 class FarmSchedule {
   const FarmSchedule({
     required this.days,
@@ -320,7 +321,7 @@ class FarmStageRow {
   /// When the drop period ends; null for a stage that stays.
   final DateTime? closesAt;
 
-  /// Set for a stage of a weekly zone.
+  /// Set for a stage of a weekly zone that is closed on some days.
   final FarmSchedule? schedule;
 
   /// Items per clear, measured.
@@ -349,6 +350,19 @@ class FarmSupply {
   /// zone the last stage gives the most per sanity.
   final StageSummary stage;
   final FarmSchedule? schedule;
+}
+
+/// A stage the game's own item table lists as a source of a material: what
+/// is left to show while Penguin Statistics has no row of the material (a
+/// new episode, or no matrix at all). Without a rate.
+class FarmListedStage {
+  const FarmListedStage({required this.stage, required this.frequency});
+
+  final StageSummary stage;
+
+  /// The table's word for how often the stage drops it: `ALWAYS`, `ALMOST`,
+  /// `USUAL`, `OFTEN` or `SOMETIMES`.
+  final String frequency;
 }
 
 class FarmRecipeCost {
@@ -400,6 +414,8 @@ class FarmMaterial {
     required this.tier,
     this.stages = const [],
     this.supply,
+    this.listed = const [],
+    this.towerStageCount = 0,
     this.recipe,
   });
 
@@ -411,6 +427,16 @@ class FarmMaterial {
   /// without a matrix.
   final List<FarmStageRow> stages;
   final FarmSupply? supply;
+
+  /// The permanent stages the game's item table lists for the material,
+  /// most frequent drop first. Event stages are left out (the table does not
+  /// say whether one is open), and so are the Challenge Mode and six-star
+  /// copies of a stage.
+  final List<FarmListedStage> listed;
+
+  /// How many Stationary Security Service stages the item table lists for
+  /// the material: where the module upgrade items come from.
+  final int towerStageCount;
   final FarmRecipe? recipe;
 
   /// [stages] narrowed and ordered. [minSamples] hides stages with fewer
@@ -561,6 +587,13 @@ class FarmingTable {
   final _materials = <String, FarmMaterial?>{};
   final _schedules = <String, FarmSchedule?>{};
 
+  /// The region's name of a base room (`WORKSHOP`); the id when the region
+  /// has none.
+  String roomName(String roomId) => _reference.rooms[roomId] ?? roomId;
+
+  /// The region's item of [itemId], such as LMD for a recipe's cost line.
+  ItemEntry? item(String itemId) => _items[itemId];
+
   /// What is known about any item of the region, raised with or not; null
   /// for an id the region's item list lacks.
   FarmMaterial? material(String itemId) {
@@ -575,6 +608,8 @@ class FarmingTable {
         tier: farmTierOf(item),
         stages: _rows[itemId] ?? const [],
         supply: _supplyOf(itemId),
+        listed: _listedOf(item),
+        towerStageCount: _towerStageCount(item),
         recipe: _recipeOf(item),
       );
     });
@@ -628,7 +663,8 @@ class FarmingTable {
   FarmSchedule? _scheduleOf(String zoneId) {
     return _schedules.putIfAbsent(zoneId, () {
       final days = _reference.zoneOpenDays[zoneId];
-      if (days == null) {
+      // LS is a weekly zone that opens every day: nothing to schedule.
+      if (days == null || days.toSet().length >= DateTime.daysPerWeek) {
         return null;
       }
       final seconds = now.millisecondsSinceEpoch ~/ 1000;
@@ -683,6 +719,65 @@ class FarmingTable {
       }
     }
     return FarmSupply(stage: best, schedule: _scheduleOf(best.zoneId));
+  }
+
+  /// Zone types whose stages stay: the item table also lists the stages of
+  /// past events, and nothing in it says whether one can be entered now.
+  static const _permanentZoneTypes = {
+    'MAINLINE',
+    'MAINLINE_ACTIVITY',
+    'WEEKLY'
+  };
+
+  /// The table's frequency words, most frequent first.
+  static const _frequencyOrder = [
+    'ALWAYS',
+    'ALMOST',
+    'USUAL',
+    'OFTEN',
+    'SOMETIMES',
+  ];
+
+  List<FarmListedStage> _listedOf(ItemEntry item) {
+    final listed = <FarmListedStage>[];
+    // The standard and the Adverse stage share a code and a zone: one line.
+    final seen = <(String, String)>{};
+    for (final drop in item.stageDropList) {
+      final stage = _stages[drop.stageId];
+      if (stage == null ||
+          stage.apCost <= 0 ||
+          stage.difficulty != 'NORMAL' ||
+          !_permanentZoneTypes.contains(stage.zoneType)) {
+        continue;
+      }
+      if (seen.add((stage.zoneId, stage.code))) {
+        listed.add(FarmListedStage(stage: stage, frequency: drop.occPer));
+      }
+    }
+    int rank(FarmListedStage entry) {
+      final index = _frequencyOrder.indexOf(entry.frequency);
+      return index < 0 ? _frequencyOrder.length : index;
+    }
+
+    // A stable sort: stages of one frequency keep the table's order.
+    final order = {
+      for (final (index, entry) in listed.indexed) entry: index,
+    };
+    listed.sort((left, right) {
+      final byRank = rank(left).compareTo(rank(right));
+      return byRank != 0 ? byRank : order[left]!.compareTo(order[right]!);
+    });
+    return listed;
+  }
+
+  int _towerStageCount(ItemEntry item) {
+    var count = 0;
+    for (final drop in item.stageDropList) {
+      if (_stages[drop.stageId]?.zoneType == 'CLIMB_TOWER') {
+        count++;
+      }
+    }
+    return count;
   }
 
   /// The first recipe the item lists that takes materials. The factory's

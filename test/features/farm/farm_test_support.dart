@@ -16,8 +16,8 @@ final farmFixtureNow = DateTime.utc(2026, 12, 25, 12);
 final farmFixtureFetchedAt = DateTime.utc(2026, 12, 25, 11, 30);
 
 /// KR `snapshot.json` (schema 10, game version 53.2.0) cut down by hand to
-/// 22 items, 20 stages, the recipes of those items and the costs of one
-/// operator; texts no test reads are emptied.
+/// 23 items, 23 stages, the recipes of those items and the costs of two
+/// operators; texts no test reads are emptied.
 RegionSnapshot loadFarmSnapshot() {
   final text = File('$_fixtures/kr_snapshot.json').readAsStringSync();
   return RegionSnapshot.fromJson(
