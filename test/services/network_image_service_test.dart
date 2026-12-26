@@ -52,6 +52,23 @@ void main() {
       ]);
     });
 
+    test('asks for a + in an id as %2B', () async {
+      final url = Uri.parse(
+        '$imageRemoteBaseUrl/avatar/ASSISTANT/char_002_amiya_1%2B.png',
+      );
+      http.registerBytes(url, [4]);
+
+      final result = await service.resolve(
+        const ImageRequest(
+          kind: CachedImageKind.portrait,
+          id: 'char_002_amiya_1+',
+        ),
+      );
+
+      expect(result.bytes, [4]);
+      expect('${http.requestedUris.single}', endsWith('amiya_1%2B.png'));
+    });
+
     test('reports a missing image and retries it next time', () async {
       const request = ImageRequest(kind: CachedImageKind.portrait, id: 'none');
 

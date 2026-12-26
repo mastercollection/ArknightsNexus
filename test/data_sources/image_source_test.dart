@@ -129,6 +129,107 @@ void main() {
       );
     });
 
+    test('skin ids keep their + and turn their # into _', () {
+      for (final (kind, folder) in [
+        (CachedImageKind.portrait, 'avatar/ASSISTANT'),
+        (CachedImageKind.portraitCard, 'charpor'),
+        (CachedImageKind.fullArt, 'charpack'),
+      ]) {
+        // Amiya's Elite 1 art, as the KR skin table names it.
+        final amiya = buildImageDescriptor(kind, 'char_002_amiya_1+')!;
+        expect(amiya.relativePath, endsWith('/char_002_amiya_1+.png'));
+        expect(
+          amiya.candidateUrls.last,
+          '$imageRemoteBaseUrl/$folder/char_002_amiya_1%2B.png',
+        );
+        expect(
+          '${Uri.parse(amiya.candidateUrls.last)}',
+          amiya.candidateUrls.last,
+        );
+
+        final summer = buildImageDescriptor(kind, 'char_311_mudrok_summer#6')!;
+        expect(summer.relativePath, endsWith('/char_311_mudrok_summer_6.png'));
+        expect(
+          summer.candidateUrls.last,
+          '$imageRemoteBaseUrl/$folder/char_311_mudrok_summer_6.png',
+        );
+
+        for (final id in ['', '+/x', '../#', 'a#b c', '#..']) {
+          expect(buildImageDescriptor(kind, id), isNull, reason: id);
+        }
+      }
+    });
+
+    test('the other kinds take neither # nor +', () {
+      for (final kind in CachedImageKind.values) {
+        if (kind == CachedImageKind.portrait ||
+            kind == CachedImageKind.portraitCard ||
+            kind == CachedImageKind.fullArt) {
+          continue;
+        }
+        expect(buildImageDescriptor(kind, 'a#1'), isNull, reason: kind.name);
+        expect(buildImageDescriptor(kind, 'a+'), isNull, reason: kind.name);
+      }
+    });
+
+    test('a portrait card is also looked for in lower case', () {
+      final descriptor = buildImageDescriptor(
+        CachedImageKind.portraitCard,
+        'char_172_svrash_ambienceSynesthesia#4',
+      )!;
+      expect(descriptor.candidateUrls, [
+        '$imageRemoteBaseUrl/charpor/char_172_svrash_ambienceSynesthesia_4.png',
+        '$imageRemoteBaseUrl/charpor/char_172_svrash_ambiencesynesthesia_4.png',
+      ]);
+    });
+
+    test('a full art is the 1024 px copy, then the original', () {
+      final descriptor =
+          buildImageDescriptor(CachedImageKind.fullArt, 'char_002_amiya_2')!;
+      expect(descriptor.relativePath, 'images/full_art/char_002_amiya_2.png');
+      expect(descriptor.candidateUrls, [
+        '$imageRemoteBaseUrl/charpack/char_002_amiya_2b.png',
+        '$imageRemoteBaseUrl/charpack/char_002_amiya_2.png',
+      ]);
+    });
+
+    test('builds brand, medal and story image urls', () {
+      List<String> urls(CachedImageKind kind, String id) =>
+          buildImageDescriptor(kind, id)!.candidateUrls;
+      expect(urls(CachedImageKind.brandLogo, 'epoque'), [
+        '$imageRemoteBaseUrl/kvimg/brand_epoque.png',
+      ]);
+      expect(urls(CachedImageKind.medalIcon, 'medal_rogue_1_01'), [
+        '$imageRemoteBaseUrl/medal/medal_rogue_1_01.png',
+      ]);
+      expect(urls(CachedImageKind.storyImage, 'bg_0_rhodes3'), [
+        '$imageRemoteBaseUrl/avgs/bg_0_rhodes3.png',
+        '$imageRemoteBaseUrl/avgs/bg/bg_0_rhodes3.png',
+      ]);
+    });
+
+    test('an IS item falls back to the picture without its stage', () {
+      List<String> urls(String id) =>
+          buildImageDescriptor(CachedImageKind.rogueItemIcon, id)!
+              .candidateUrls;
+      expect(urls('rogue_1_relic_a01'), [
+        '$imageRemoteBaseUrl/rogueitem/rogue_1_relic_a01.png',
+      ]);
+      expect(urls('rogue_3_totem_boss2_a'), [
+        '$imageRemoteBaseUrl/rogueitem/rogue_3_totem_boss2_a.png',
+        '$imageRemoteBaseUrl/rogueitem/rogue_3_totem_boss2.png',
+      ]);
+      expect(urls('rogue_3_totem_d'), hasLength(1));
+    });
+
+    test('the budgeted folders belong to kinds', () {
+      final folders = {
+        for (final kind in CachedImageKind.values)
+          buildImageDescriptor(kind, 'x')!.parentRelativePath,
+      };
+      expect(folders, containsAll(budgetedImageDirectories));
+    });
+
     test('every kind has its own folder', () {
       final folders = {
         for (final kind in CachedImageKind.values)

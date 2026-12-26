@@ -19,7 +19,7 @@ class NetworkImageService implements ImageCacheService {
   })  : _httpClient = httpClient,
         _logger = logger;
 
-  /// 32 MiB: thousands of icons, or some 160 map previews.
+  /// 32 MiB: thousands of icons, some 160 map previews or 30 full arts.
   static const defaultMaxResolvedBytes = 32 * 1024 * 1024;
 
   /// Bytes of resolved images kept before the least recently used go.

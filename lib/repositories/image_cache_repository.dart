@@ -21,4 +21,15 @@ abstract interface class ImageCacheRepository {
 
   /// Removes the file or directory at the cache-relative path if present.
   Future<void> removeIfExists(String relativePath);
+
+  /// Deletes the oldest files of [directories] (cache-relative, taken
+  /// together) until the rest is at most [maxBytes], and returns the
+  /// cache-relative paths that are gone. The file [keep] is never deleted,
+  /// even when it is over the limit alone; `.part` files are left to the
+  /// downloads that own them.
+  Future<List<String>> trim(
+    Iterable<String> directories, {
+    required int maxBytes,
+    required String keep,
+  });
 }

@@ -351,6 +351,35 @@ void main() {
     });
   });
 
+  testWidgets('the illustrations are large kinds, the icons are not',
+      (tester) async {
+    for (final (kind, large) in [
+      (CachedImageKind.fullArt, true),
+      (CachedImageKind.storyImage, true),
+      (CachedImageKind.brandLogo, false),
+      (CachedImageKind.medalIcon, false),
+      (CachedImageKind.rogueItemIcon, false),
+    ]) {
+      final service = _ReadyImageCacheService();
+      final image = CachedImage(
+        kind: kind,
+        id: 'x',
+        size: 90,
+        placeholder: const Text('fallback'),
+      );
+      await _pumpImage(tester, service, image);
+      expect(
+        tester.widget<Image>(find.byType(Image)).image,
+        large ? isNot(isA<MemoryImage>()) : isA<MemoryImage>(),
+        reason: kind.name,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await _pumpImage(tester, service, image);
+      expect(service.requests, hasLength(large ? 2 : 1), reason: kind.name);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('a large kind is not kept for the first frame', (tester) async {
     final service = _ReadyImageCacheService();
     const image = CachedImage(

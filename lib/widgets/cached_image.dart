@@ -19,7 +19,8 @@ import 'resolved_image_provider.dart';
 ///
 /// The box is [size] squared, or [width] by [height] (each wins over [size]).
 /// The large kinds ([CachedImageKind.portraitCard],
-/// [CachedImageKind.mapPreview]) are decoded just large enough to cover that
+/// [CachedImageKind.mapPreview], [CachedImageKind.fullArt],
+/// [CachedImageKind.storyImage]) are decoded just large enough to cover that
 /// box at the screen's pixel ratio, never at full size.
 class CachedImage extends ConsumerStatefulWidget {
   const CachedImage({
@@ -61,11 +62,17 @@ class CachedImage extends ConsumerStatefulWidget {
 /// are not kept, so they are asked for again like before.
 final _readyImages = Expando<Map<String, ResolvedImage>>('readyImages');
 
-/// Detail-page images of 130 KB and more: decoded at the size they are shown
+/// Images of 130 KB and more: decoded at the size they are shown
 /// and left out of [_readyImages], which would pin their bytes for the
 /// session on the web.
-bool _isLargeKind(CachedImageKind kind) =>
-    kind == CachedImageKind.portraitCard || kind == CachedImageKind.mapPreview;
+bool _isLargeKind(CachedImageKind kind) => switch (kind) {
+      CachedImageKind.portraitCard ||
+      CachedImageKind.mapPreview ||
+      CachedImageKind.fullArt ||
+      CachedImageKind.storyImage =>
+        true,
+      _ => false,
+    };
 
 class _CachedImageState extends ConsumerState<CachedImage> {
   /// The resolved image when it was known before the first build.
