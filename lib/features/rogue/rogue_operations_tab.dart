@@ -133,7 +133,7 @@ class _RogueOperationsTabState extends State<RogueOperationsTab> {
             SliverGrid.builder(
               gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 520,
-                mainAxisExtent: 120 * rogueTextScale(context),
+                mainAxisExtent: _OperationCard.heightOf(context),
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
               ),
@@ -168,6 +168,17 @@ class _OperationCard extends StatelessWidget {
   final RogueOperation operation;
   final NexusI18n i18n;
 
+  static const _textLines = 2;
+
+  /// More than the map needs beside it.
+  static double heightOf(BuildContext context) =>
+      RogueTapCard.defaultPadding.vertical +
+      rogueCardLines(context, RogueCardText.title) +
+      6 +
+      _Badges.heightOf(context) +
+      6 +
+      rogueCardLines(context, RogueCardText.body, _textLines);
+
   @override
   Widget build(BuildContext context) {
     final compact = context.rdLayout == RdLayout.compact;
@@ -185,22 +196,14 @@ class _OperationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  operation.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: RdText.sectionTitle,
-                ),
-                const SizedBox(height: 4),
+                RogueCardText(operation.name, style: RogueCardText.title),
+                const SizedBox(height: 6),
                 _Badges(guide: guide, operation: operation, i18n: i18n),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: Text(
-                    rule.isEmpty ? roguePlainText(operation.text) : rule,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: RdText.small.copyWith(height: 1.45),
-                  ),
+                const SizedBox(height: 6),
+                RogueCardText(
+                  rule.isEmpty ? roguePlainText(operation.text) : rule,
+                  style: RogueCardText.body,
+                  maxLines: _textLines,
                 ),
               ],
             ),
@@ -224,9 +227,11 @@ class _Badges extends StatelessWidget {
   final RogueOperation operation;
   final NexusI18n i18n;
 
+  static double heightOf(BuildContext context) => 22 * rogueTextScale(context);
+
   @override
   Widget build(BuildContext context) {
-    final height = 22 * rogueTextScale(context);
+    final height = heightOf(context);
     final endings = [
       for (final ending in guide.endings)
         if (operation.endings.contains(ending.id)) ending.name,

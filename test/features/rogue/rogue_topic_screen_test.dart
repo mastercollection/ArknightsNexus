@@ -2,6 +2,7 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/rogue_guide.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
+import 'package:arknight_nexus/features/rogue/rogue_widgets.dart';
 import 'package:arknight_nexus/services/normalizers/packs/rogue_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
@@ -148,6 +149,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(toolTopLocation(tester), rogueEventPath('rogue_1', '3'));
   });
+
+  testWidgets('events of one title are told apart by their version',
+      (tester) async {
+    await pumpRogue(
+      tester,
+      location: roguePath('rogue_4', tab: RogueTab.relics),
+    );
+    await tester.enterText(find.byType(EditableText), '영겁의 열쇠');
+    await tester.pumpAndSettle();
+    await tester.tap(_key('rogue-relic-rogue_4_relic_final_11'));
+    await tester.pumpAndSettle();
+    expect(find.text('건곤일척'), findsNWidgets(2));
+    expect(find.text(_t('rogue.event.version', {'number': 1})), findsOneWidget);
+    await tester.tap(find.text(_t('rogue.event.version', {'number': 2})));
+    await tester.pumpAndSettle();
+    expect(
+      toolTopLocation(tester),
+      rogueEventPath('rogue_4', 'ro4_fin5'),
+    );
+  });
+
+  for (final scale in [1.0, 1.6]) {
+    testWidgets('cards have room for all their lines at $scale x text',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final tab in [
+        RogueTab.operations,
+        RogueTab.relics,
+        RogueTab.events,
+      ]) {
+        await pumpRogue(
+          tester,
+          location: roguePath('rogue_5', tab: tab),
+          size: rogueSizes.first.$2,
+        );
+        final texts = find.byType(RogueCardText);
+        expect(texts, findsWidgets);
+        for (final element in texts.evaluate()) {
+          final text = find.byElementPredicate((e) => e == element);
+          final card = find.ancestor(
+            of: text,
+            matching: find.byType(RogueTapCard),
+          );
+          expect(
+            tester.getRect(text).bottom,
+            lessThanOrEqualTo(
+              tester.getRect(card).bottom -
+                  RogueTapCard.defaultPadding.bottom +
+                  0.01,
+            ),
+            reason: tab.name,
+          );
+        }
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  }
 
   testWidgets('the filters last while other tabs are open', (tester) async {
     await pumpRogue(

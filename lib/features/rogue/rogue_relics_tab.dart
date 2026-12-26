@@ -95,7 +95,7 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
             padding: EdgeInsets.only(bottom: rogueListEnd(context)),
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 420,
-              mainAxisExtent: 104 * rogueTextScale(context),
+              mainAxisExtent: _RelicTile.heightOf(context),
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
             ),
@@ -219,6 +219,17 @@ class _RelicTile extends StatelessWidget {
   final RogueRelic relic;
   final VoidCallback onTap;
 
+  static final _name = RogueCardText.title.copyWith(fontSize: 14);
+  static final _effect = RogueCardText.body.copyWith(color: RdColors.text2);
+  static const _effectLines = 3;
+
+  /// More than the icon needs beside it.
+  static double heightOf(BuildContext context) =>
+      RogueTapCard.defaultPadding.vertical +
+      rogueCardLines(context, _name) +
+      4 +
+      rogueCardLines(context, _effect, _effectLines);
+
   @override
   Widget build(BuildContext context) {
     return RogueTapCard(
@@ -235,16 +246,7 @@ class _RelicTile extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(
-                        relic.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: RdColors.text,
-                        ),
-                      ),
+                      child: RogueCardText(relic.name, style: _name),
                     ),
                     if (relic.number.isNotEmpty) ...[
                       const SizedBox(width: 6),
@@ -264,17 +266,10 @@ class _RelicTile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Expanded(
-                  child: Text(
-                    roguePlainText(relic.effect),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      height: 1.45,
-                      color: RdColors.text2,
-                    ),
-                  ),
+                RogueCardText(
+                  roguePlainText(relic.effect),
+                  style: _effect,
+                  maxLines: _effectLines,
                 ),
               ],
             ),

@@ -58,10 +58,60 @@ class RogueText extends StatelessWidget {
 String roguePlainText(String text) =>
     stripRogueMarkup(text).replaceAll(RegExp(r'\s*\n\s*'), ' ');
 
-/// How much larger than usual the user has text: tiles of a fixed height
-/// grow with it.
+/// How much larger than usual the user has text: what has a fixed height
+/// grows with it.
 double rogueTextScale(BuildContext context) =>
     math.max(1, MediaQuery.textScalerOf(context).scale(14) / 14);
+
+/// A text in a card of a fixed height. Every line is as tall as the style
+/// says, whichever fonts the glyphs come from: left alone, a Korean or
+/// Chinese line is taller in one font than in the next, and the last one is
+/// cut off. [rogueCardLines] says how much room it needs.
+class RogueCardText extends StatelessWidget {
+  const RogueCardText(
+    this.text, {
+    required this.style,
+    this.maxLines = 1,
+    super.key,
+  });
+
+  final String text;
+
+  /// With a font size and a line height.
+  final TextStyle style;
+  final int maxLines;
+
+  static final title = RdText.sectionTitle.copyWith(height: 1.35);
+  static final body = RdText.small.copyWith(height: 1.5);
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        maxLines: maxLines,
+        overflow: TextOverflow.ellipsis,
+        strutStyle: _strutOf(style),
+        style: style,
+      );
+}
+
+StrutStyle _strutOf(TextStyle style) => StrutStyle(
+      fontSize: style.fontSize,
+      height: style.height,
+      forceStrutHeight: true,
+    );
+
+/// The height of a [RogueCardText] of [lines] lines at the user's text size.
+double rogueCardLines(BuildContext context, TextStyle style, [int lines = 1]) {
+  final painter = TextPainter(
+    text: TextSpan(text: List.filled(lines, ' ').join('\n'), style: style),
+    strutStyle: _strutOf(style),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final height = painter.height;
+  painter.dispose();
+  return height.ceilToDouble();
+}
 
 /// Space below the last entry of a page's own list; the frame leaves it to
 /// the page.
@@ -135,10 +185,12 @@ class RogueTapCard extends StatelessWidget {
     required this.child,
     required this.onTap,
     this.semanticLabel,
-    this.padding = const EdgeInsets.all(12),
+    this.padding = defaultPadding,
     this.color = RdColors.card,
     super.key,
   });
+
+  static const defaultPadding = EdgeInsets.all(12);
 
   final Widget child;
   final VoidCallback? onTap;

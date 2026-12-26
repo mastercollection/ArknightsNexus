@@ -143,7 +143,7 @@ class _RogueEventsTabState extends ConsumerState<RogueEventsTab> {
           SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 520,
-              mainAxisExtent: 124 * rogueTextScale(context),
+              mainAxisExtent: _EventCard.heightOf(context),
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
             ),
@@ -176,6 +176,17 @@ class _EventCard extends StatelessWidget {
   final RogueEventGroup group;
   final NexusI18n i18n;
 
+  static final _meta = RogueCardText.body.copyWith(color: RdColors.accentText);
+  static const _textLines = 3;
+
+  static double heightOf(BuildContext context) =>
+      RogueTapCard.defaultPadding.vertical +
+      rogueCardLines(context, RogueCardText.title) +
+      4 +
+      rogueCardLines(context, _meta) +
+      4 +
+      rogueCardLines(context, RogueCardText.body, _textLines);
+
   @override
   Widget build(BuildContext context) {
     final event = group.first;
@@ -185,14 +196,9 @@ class _EventCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            event.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: RdText.sectionTitle,
-          ),
+          RogueCardText(event.title, style: RogueCardText.title),
           const SizedBox(height: 4),
-          Text(
+          RogueCardText(
             [
               if (kind != null) kind,
               i18n.t(
@@ -205,18 +211,13 @@ class _EventCard extends StatelessWidget {
                   {'count': group.events.length},
                 ),
             ].join(' · '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: RdColors.accentText),
+            style: _meta,
           ),
-          const SizedBox(height: 6),
-          Expanded(
-            child: Text(
-              roguePlainText(event.text),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: RdText.small.copyWith(height: 1.45),
-            ),
+          const SizedBox(height: 4),
+          RogueCardText(
+            roguePlainText(event.text),
+            style: RogueCardText.body,
+            maxLines: _textLines,
           ),
         ],
       ),
