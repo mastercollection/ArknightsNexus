@@ -1,12 +1,11 @@
-import 'dart:math' as math;
-
 import '../../domain/item.dart';
 import '../../domain/operator.dart';
 import '../../domain/user_data.dart';
 import '../../services/plan_cost_service.dart';
 
 /// Cost totals of a plan as the plan pages and the home summary show them:
-/// the cost breakdown, its farming estimate and the LMD the inventory lacks.
+/// the cost breakdown, its farming estimate (runs for what the inventory
+/// does not cover) and the LMD the inventory lacks.
 class PlanTotals<B extends PlanCostBreakdown> {
   const PlanTotals._({
     required this.entries,
@@ -52,13 +51,15 @@ class PlanTotals<B extends PlanCostBreakdown> {
     T breakdown,
     Map<String, ItemEntry> itemsById,
   ) {
-    final farming = costService.estimatePlanFarming(breakdown);
-    final owned = itemsById[farming.lmdItem?.id ?? lmdItemId]?.ownedCount ?? 0;
+    final farming = costService.estimatePlanFarming(
+      breakdown,
+      itemsById: itemsById,
+    );
     return PlanTotals._(
       entries: entries,
       breakdown: breakdown,
       farming: farming,
-      lmdShortage: math.max(0, farming.lmd - owned),
+      lmdShortage: farming.lmdShortage,
     );
   }
 
@@ -72,6 +73,9 @@ class PlanTotals<B extends PlanCostBreakdown> {
 
   /// Item of the LMD line: the material entry when there is one.
   String get lmdId => farming.lmdItem?.id ?? lmdItemId;
+
+  /// The EXP against the owned battle records.
+  PlanExpRecords get expRecords => farming.expRecords;
 
   bool get showExp => farming.exp > 0;
   bool get showLmd => farming.lmd > 0;

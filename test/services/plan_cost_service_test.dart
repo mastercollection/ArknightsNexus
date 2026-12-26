@@ -5,6 +5,8 @@ import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../features/plan/plan_fixture.dart';
+
 void main() {
   group('DartPlanCostService', () {
     const service = DartPlanCostService();
@@ -201,6 +203,614 @@ void main() {
       expect(materials['4001']?.count, 200);
       expect(materials.containsKey('mat_t4'), isFalse);
       expect(materials.containsKey('mat_t3'), isFalse);
+    });
+  });
+
+  group('skill levels (KR costs)', () {
+    const service = DartPlanCostService();
+    final fixture = PlanKrFixture.load();
+    final exusiai = fixture.operator(PlanKrFixture.exusiai);
+    final windscoot = fixture.operator(PlanKrFixture.windscoot);
+    final popukar = fixture.operator(PlanKrFixture.popukar);
+    final twelveF = fixture.operator(PlanKrFixture.twelveF);
+
+    Map<String, double> costs(
+      OperatorDetail detail, {
+      required List<int> from,
+      required List<int> to,
+    }) {
+      // Modules stay where they are: only the skills cost something.
+      final modules = [
+        for (final module in detail.modules)
+          UserPlanModule(
+            moduleId: module.uniEquipId,
+            currentStage: 0,
+            targetStage: 0,
+          ),
+      ];
+      final result = service.calculatePlanCostsWithItems(
+        detail,
+        UserPlanOperator(
+          operatorId: detail.id,
+          current: UserPlanOperatorState(
+            elite: 0,
+            level: 1,
+            skillLevels: from,
+            modules: modules,
+          ),
+          target: UserPlanOperatorState(
+            elite: 0,
+            level: 1,
+            skillLevels: to,
+            modules: modules,
+          ),
+        ),
+        fixture.itemsById,
+      );
+      expect(result.errors, isEmpty);
+      return {
+        for (final material in result.materials) material.id: material.count,
+      };
+    }
+
+    test('levels 2-7 are paid once, however many skills the operator has', () {
+      // allSkillLvlup of Exusiai: 10 + 24 + 8 skill summaries over six levels.
+      final shared = costs(exusiai, from: [1, 1, 1], to: [7, 7, 7]);
+      expect(shared['3301'], 10);
+      expect(shared['3302'], 24);
+      expect(shared['3303'], 8);
+      expect(shared['30011'], 6);
+      expect(shared.length, 11);
+
+      // One skill raised alone costs the same: the level is shared.
+      expect(costs(exusiai, from: [1, 1, 1], to: [7, 1, 1]), shared);
+      expect(costs(windscoot, from: [1, 1], to: [7, 7])['3302'], 9);
+    });
+
+    test('a mastery is paid per skill', () {
+      final one = costs(exusiai, from: [7, 7, 7], to: [10, 7, 7]);
+      final all = costs(exusiai, from: [7, 7, 7], to: [10, 10, 10]);
+      // levelUpCostCond asks for 99 of the third summary over the nine ranks.
+      expect(all['3303'], 99);
+      expect(one['3303'], 33);
+      expect(one.containsKey('3301'), isFalse);
+    });
+
+    test('the whole way of a 6-star matches the tables', () {
+      final plan = service.maximizePlanTarget(
+        exusiai,
+        service.createDefaultPlanOperator(exusiai),
+      );
+      final result = service.calculatePlanCostsWithItems(
+        exusiai,
+        plan,
+        fixture.itemsById,
+      );
+      final materials = {
+        for (final material in result.materials) material.id: material.count,
+      };
+
+      expect(result.valid, isTrue);
+      expect(result.exp, 1111400);
+      // 1,334,796 for levels and promotions, the rest for the modules.
+      expect(materials['4001'], 1934796);
+      expect(materials['3301'], 10);
+      expect(materials['3302'], 24);
+      expect(materials['3303'], 107);
+      expect(materials['30011'], 6);
+      expect(materials['mod_unlock_token'], 24);
+      expect(materials['mod_update_token_1'], 120);
+      expect(materials['mod_update_token_2'], 40);
+      expect(materials.length, 32);
+    });
+
+    test('the whole way of a 4-star and of a 3-star', () {
+      Map<String, double> full(OperatorDetail detail) {
+        final result = service.calculatePlanCostsWithItems(
+          detail,
+          service.maximizePlanTarget(
+            detail,
+            service.createDefaultPlanOperator(detail),
+          ),
+          fixture.itemsById,
+        );
+        return {
+          'exp': result.exp,
+          for (final material in result.materials) material.id: material.count,
+        };
+      }
+
+      final four = full(windscoot);
+      expect(four['exp'], 484000);
+      expect(four['4001'], 557003);
+      expect(four['3301'], 4);
+      expect(four['3302'], 9);
+      expect(four['3303'], 28);
+
+      // No Elite 2, so no mastery: skill level 7 is the end.
+      final three = full(popukar);
+      expect(three['exp'], 115400);
+      expect(three['4001'], 104040);
+      expect(three['3303'], 2);
+      expect(three.length, 9 + 1);
+    });
+
+    test('plans saved with one level per skill collapse the same way', () {
+      List<int> collapsed(OperatorDetail detail, List<int> stored) {
+        return service
+            .resolvePlanOperator(
+              detail,
+              UserPlanOperator(
+                operatorId: detail.id,
+                current: UserPlanOperatorState(
+                  elite: 0,
+                  level: 1,
+                  skillLevels: stored,
+                ),
+                target: const UserPlanOperatorState(elite: 0, level: 1),
+              ),
+            )
+            .current
+            .skillLevels;
+      }
+
+      // The furthest level wins; a mastery stays with its skill.
+      expect(collapsed(exusiai, [4, 1, 2]), [4, 4, 4]);
+      expect(collapsed(exusiai, [10, 1, 1]), [10, 7, 7]);
+      expect(collapsed(exusiai, [8, 9, 3]), [8, 9, 7]);
+      expect(collapsed(exusiai, []), [1, 1, 1]);
+      // Two skills: the third slot of the file follows the shared level.
+      expect(collapsed(windscoot, [1, 5]), [5, 5, 5]);
+      expect(collapsed(windscoot, [1, 9, 10]), [7, 9, 7]);
+      // No mastery to keep on a 3-star, no skill at all on a 2-star.
+      expect(collapsed(popukar, [10]), [7, 7, 7]);
+      expect(collapsed(twelveF, [6, 6, 6]), [1, 1, 1]);
+      // Already collapsed: unchanged.
+      expect(collapsed(exusiai, [8, 9, 7]), [8, 9, 7]);
+    });
+
+    test('reads and writes the shared level and the masteries', () {
+      const state = UserPlanOperatorState(
+        elite: 2,
+        level: 1,
+        skillLevels: [7, 9, 7],
+      );
+      final skills = service.readSkillState(exusiai, state);
+      expect(skills.level, 7);
+      expect(skills.masteries, [0, 2, 0]);
+      expect(skills.hasMastery, isTrue);
+
+      expect(service.getMaxSkillLevel(exusiai), 7);
+      expect(service.getMaxSkillLevel(twelveF), 1);
+      expect(service.getMaxMastery(exusiai, 2), 3);
+      expect(service.getMaxMastery(popukar, 0), 0);
+      expect(service.getMaxMastery(windscoot, 2), 0);
+
+      expect(
+        service.withSkillMastery(exusiai, state, 0, 3).skillLevels,
+        [10, 9, 7],
+      );
+      // A mastery brings skill level 7 with it.
+      const low = UserPlanOperatorState(
+        elite: 0,
+        level: 1,
+        skillLevels: [3, 3, 3],
+      );
+      expect(
+        service.withSkillMastery(exusiai, low, 1, 1).skillLevels,
+        [7, 8, 7],
+      );
+      expect(
+        service.withSkillMastery(exusiai, low, 1, 0).skillLevels,
+        [3, 3, 3],
+      );
+      expect(
+        service.withSkillMastery(popukar, low, 0, 3).skillLevels,
+        [3, 3, 3],
+      );
+      // Below 7 nothing is mastered.
+      expect(service.withSkillLevel(exusiai, state, 5).skillLevels, [5, 5, 5]);
+      expect(service.withSkillLevel(exusiai, state, 7).skillLevels, [7, 9, 7]);
+      expect(service.withSkillLevel(exusiai, low, 9).skillLevels, [7, 7, 7]);
+      expect(service.withSkillLevel(twelveF, low, 5).skillLevels, [1, 1, 1]);
+    });
+
+    test('reports a current skill level or mastery above its target', () {
+      final result = service.calculatePlanCostsWithItems(
+        exusiai,
+        const UserPlanOperator(
+          operatorId: PlanKrFixture.exusiai,
+          current: UserPlanOperatorState(
+            elite: 2,
+            level: 1,
+            skillLevels: [7, 9, 7],
+          ),
+          target: UserPlanOperatorState(
+            elite: 2,
+            level: 1,
+            skillLevels: [5, 5, 5],
+          ),
+        ),
+        fixture.itemsById,
+      );
+
+      expect(result.valid, isFalse);
+      expect(
+        [for (final issue in result.issues) (issue.kind, issue.skillIndex)],
+        [(PlanIssueKind.skillLevel, null), (PlanIssueKind.mastery, 1)],
+      );
+      expect(result.issues.first.operatorName, '엑시아');
+    });
+  });
+
+  group('bulk targets (KR costs)', () {
+    const service = DartPlanCostService();
+    final fixture = PlanKrFixture.load();
+
+    UserPlanOperator planOf(String id, {UserPlanOperatorState? current}) {
+      final detail = fixture.operator(id);
+      final plan = service.createDefaultPlanOperator(detail);
+      return current == null ? plan : plan.copyWith(current: current);
+    }
+
+    test('everything at its maximum, per rarity', () {
+      UserPlanOperatorState maxed(String id) {
+        return service
+            .maximizePlanTarget(fixture.operator(id), planOf(id))
+            .target;
+      }
+
+      final six = maxed(PlanKrFixture.exusiai);
+      expect((six.elite, six.level), (2, 90));
+      expect(six.skillLevels, [10, 10, 10]);
+      expect([for (final module in six.modules) module.targetStage], [0, 3, 3]);
+
+      final four = maxed(PlanKrFixture.windscoot);
+      expect((four.elite, four.level), (2, 70));
+      expect(four.skillLevels, [10, 10, 7]);
+
+      final three = maxed(PlanKrFixture.popukar);
+      expect((three.elite, three.level), (1, 55));
+      expect(three.skillLevels, [7, 7, 7]);
+
+      final two = maxed(PlanKrFixture.twelveF);
+      expect((two.elite, two.level), (0, 30));
+      expect(two.skillLevels, [1, 1, 1]);
+      expect(two.modules, isEmpty);
+    });
+
+    test('Elite 2 Lv.60, or the nearest the operator reaches', () {
+      (int, int) preset(String id, {UserPlanOperatorState? current}) {
+        final target = service
+            .setPlanTargetLevel(
+              fixture.operator(id),
+              planOf(id, current: current),
+              elite: 2,
+              level: 60,
+            )
+            .target;
+        return (target.elite, target.level);
+      }
+
+      // The default target (the last phase at its cap) comes down to it.
+      expect(preset(PlanKrFixture.exusiai), (2, 60));
+      expect(preset(PlanKrFixture.windscoot), (2, 60));
+      expect(preset(PlanKrFixture.popukar), (1, 55));
+      expect(preset(PlanKrFixture.lancet2), (0, 30));
+      // Never below what the operator already is: past Lv.60 the current
+      // state becomes the target, and the levels planned beyond it go.
+      expect(
+        preset(
+          PlanKrFixture.exusiai,
+          current: const UserPlanOperatorState(elite: 2, level: 75),
+        ),
+        (2, 75),
+      );
+      expect(
+        preset(
+          PlanKrFixture.exusiai,
+          current: const UserPlanOperatorState(elite: 1, level: 80),
+        ),
+        (2, 60),
+      );
+    });
+
+    test('a bulk target keeps the skill and module targets', () {
+      final detail = fixture.operator(PlanKrFixture.exusiai);
+      final plan = planOf(PlanKrFixture.exusiai);
+      final edited = plan.copyWith(
+        target: service.withSkillMastery(detail, plan.target, 2, 3),
+      );
+      final preset = service.setPlanTargetLevel(
+        detail,
+        edited,
+        elite: 2,
+        level: 60,
+      );
+      expect(preset.target.skillLevels, [7, 7, 10]);
+      expect(
+        [for (final module in preset.target.modules) module.targetStage],
+        [for (final module in edited.target.modules) module.targetStage],
+      );
+    });
+
+    test('the maximum never undercuts a current state past the data', () {
+      final detail = fixture.operator(PlanKrFixture.exusiai);
+      final moduleId = detail.modules[1].uniEquipId;
+      final plan = planOf(
+        PlanKrFixture.exusiai,
+        current: UserPlanOperatorState(
+          elite: 2,
+          level: 90,
+          skillLevels: const [10, 10, 10],
+          modules: [
+            for (final module in detail.modules)
+              UserPlanModule(
+                moduleId: module.uniEquipId,
+                currentStage: module.uniEquipId == moduleId ? 3 : 0,
+                targetStage: 0,
+              ),
+          ],
+        ),
+      );
+      final maxed = service.maximizePlanTarget(detail, plan);
+      final result = service.calculatePlanCostsWithItems(
+        detail,
+        maxed,
+        fixture.itemsById,
+      );
+      expect(result.valid, isTrue);
+      expect(result.exp, 0);
+      // Only the other module is left to raise.
+      expect(
+        {for (final m in result.materials) m.id: m.count}['mod_unlock_token'],
+        12,
+      );
+    });
+  });
+
+  group('inventory (KR costs)', () {
+    const service = DartPlanCostService();
+
+    PlanCostBreakdown exusiaiCosts(PlanKrFixture fixture) {
+      final detail = fixture.operator(PlanKrFixture.exusiai);
+      return service.calculatePlanCostsWithItems(
+        detail,
+        service.maximizePlanTarget(
+          detail,
+          service.createDefaultPlanOperator(detail),
+        ),
+        fixture.itemsById,
+      );
+    }
+
+    test('EXP is set against the owned battle records', () {
+      final fixture = PlanKrFixture.load(
+        owned: {'2004': 100, '2003': 10, '2001': 3},
+      );
+      final records = service.estimateExpRecords(1111400, fixture.itemsById);
+
+      expect(
+        [for (final record in records.records) record.item.itemId],
+        ['2004', '2003', '2002', '2001'],
+      );
+      expect(records.largest?.name, '고급작전기록');
+      // 100 x 2000 + 10 x 1000 + 3 x 200.
+      expect(records.ownedExp, 210600);
+      expect(records.shortage, 900800);
+      expect(records.needInLargest, 556);
+      expect(records.shortageInLargest, 451);
+      // 450 x 2000 + 2 x 400 = 900,800 exactly.
+      expect(
+        [for (final record in records.records) record.short],
+        [450, 0, 2, 0],
+      );
+    });
+
+    test('the record mix rounds up to one small record at most', () {
+      final fixture = PlanKrFixture.load();
+      List<int> mix(double exp) => [
+            for (final record
+                in service.estimateExpRecords(exp, fixture.itemsById).records)
+              record.short,
+          ];
+
+      expect(mix(0), [0, 0, 0, 0]);
+      expect(mix(1), [0, 0, 0, 1]);
+      expect(mix(300), [0, 0, 1, 0]);
+      expect(mix(1900), [1, 0, 0, 0]);
+      expect(mix(3700), [1, 1, 2, 0]);
+    });
+
+    test('no battle records in the data: nothing is owned', () {
+      final records = service.estimateExpRecords(5000, const {});
+      expect(records.records, isEmpty);
+      expect(records.largest, isNull);
+      expect(records.shortage, 5000);
+      expect(records.needInLargest, 0);
+    });
+
+    test('supply runs cover the shortage, not the whole need', () {
+      final none = PlanKrFixture.load();
+      final all = service.estimatePlanFarming(exusiaiCosts(none));
+      // 1,111,400 EXP and 1,934,796 LMD at 10,000 a run.
+      expect(all.expStage.runs, 112);
+      expect(all.lmdStage.runs, 194);
+      expect(all.lmdShortage, 1934796);
+      expect(all.totalSanity, (112 + 194) * 36);
+
+      final some = PlanKrFixture.load(
+        owned: {'2004': 100, '2003': 10, '2001': 3, '4001': 1000000},
+      );
+      final farming = service.estimatePlanFarming(
+        exusiaiCosts(some),
+        itemsById: some.itemsById,
+      );
+      expect(farming.exp, 1111400);
+      expect(farming.lmd, 1934796);
+      expect(farming.expRecords.shortage, 900800);
+      expect(farming.lmdShortage, 934796);
+      expect(farming.expStage.runs, 91);
+      expect(farming.lmdStage.runs, 94);
+      expect(farming.totalSanity, (91 + 94) * 36);
+
+      final plenty = PlanKrFixture.load(owned: {'2004': 600, '4001': 2000000});
+      final nothing = service.estimatePlanFarming(
+        exusiaiCosts(plenty),
+        itemsById: plenty.itemsById,
+      );
+      expect(nothing.expStage.runs, 0);
+      expect(nothing.lmdStage.runs, 0);
+      expect(nothing.totalSanity, 0);
+      expect(nothing.lmdShortage, 0);
+    });
+
+    test('the shortage per item is the need minus what is owned', () {
+      final fixture = PlanKrFixture.load(
+        owned: {'30014': 1, '3303': 7, '4001': 1000000, '2004': 100},
+      );
+      final shortage = service.computeShortage(
+        exusiaiCosts(fixture),
+        fixture.itemsById,
+      );
+
+      expect(shortage.expanded, isFalse);
+      expect(shortage.complete, isTrue);
+      expect(shortage.entries.length, 32);
+      final rock = shortage.entries['30014']!;
+      expect((rock.need, rock.owned, rock.short, rock.crafted), (4, 1, 3, 0));
+      expect(shortage.shortOf('30014'), 3);
+      expect(shortage.shortOf('3303'), 100);
+      expect(shortage.shortOf('4001'), 934796);
+      // Not something the plan uses directly.
+      expect(shortage.shortOf('30013'), 0);
+      expect(shortage.exp.shortage, 911400);
+    });
+
+    test('an expanded shortage passes craftable items down, owned first', () {
+      final fixture = PlanKrFixture.load(
+        owned: {
+          '30014': 1,
+          '30013': 5,
+          '30012': 100,
+          '3303': 7,
+          '3302': 30,
+          '4001': 1000000,
+        },
+      );
+      final shortage = service.computeShortage(
+        exusiaiCosts(fixture),
+        fixture.itemsById,
+        formulas: fixture.formulas,
+      );
+      (double, int, double, double) row(String itemId) {
+        final entry = shortage.entries[itemId]!;
+        return (entry.need, entry.owned, entry.short, entry.crafted);
+      }
+
+      expect(shortage.expanded, isTrue);
+      expect(shortage.entries.length, 59);
+      // Four of the fourth tier directly, the rest for the fifth tier above.
+      expect(row('30014'), (28, 1, 27, 27));
+      // 27 x 4, plus what the plan and other recipes use; five are owned.
+      expect(row('30013'), (138, 5, 133, 133));
+      expect(row('30012'), (677, 100, 577, 577));
+      expect(row('30011'), (1737, 0, 1737, 0));
+      expect(shortage.shortOf('30014'), 0);
+      expect(shortage.shortOf('30011'), 1737);
+      // Skill summaries: three of a volume make one of the next.
+      expect(row('3303'), (107, 7, 100, 100));
+      expect(row('3302'), (324, 30, 294, 294));
+      expect(row('3301'), (892, 0, 892, 0));
+      // The recipes' LMD comes on top of the plan's.
+      expect(row('4001'), (2312496, 1000000, 1312496, 0));
+    });
+
+    test('an owned stock that covers an item stops the expansion there', () {
+      final fixture = PlanKrFixture.load(owned: {'30014': 28, '3303': 107});
+      final shortage = service.computeShortage(
+        exusiaiCosts(fixture),
+        fixture.itemsById,
+        formulas: fixture.formulas,
+      );
+
+      expect(shortage.entries['30014']!.short, 0);
+      expect(shortage.entries['3303']!.short, 0);
+      // Only the plan's own 24 of the second volume and 10 of the first.
+      expect(shortage.entries['3302']!.need, 24);
+      expect(shortage.entries['3301']!.need, 24 * 3 + 10);
+    });
+
+    test('operators that cannot be counted leave the shortage incomplete', () {
+      final fixture = PlanKrFixture.load();
+      final detail = fixture.operator(PlanKrFixture.popukar);
+      final breakdown = service.aggregatePlanCostsWithItems(
+        [
+          PlanCostEntry(
+            detail: detail,
+            plan: const UserPlanOperator(
+              operatorId: PlanKrFixture.popukar,
+              current: UserPlanOperatorState(elite: 1, level: 10),
+              target: UserPlanOperatorState(elite: 0, level: 1),
+            ),
+          ),
+        ],
+        fixture.itemsById,
+      );
+      final shortage = service.computeShortage(breakdown, fixture.itemsById);
+
+      expect(shortage.complete, isFalse);
+      expect(shortage.isEmpty, isTrue);
+      expect(breakdown.issues.single.kind, PlanIssueKind.level);
+    });
+  });
+
+  group('level cost reference (KR costs)', () {
+    const service = DartPlanCostService();
+    final fixture = PlanKrFixture.load();
+
+    List<(int, int, int, int, int)> phases(String id) => [
+          for (final phase
+              in service.levelCostReference(fixture.operator(id)).phases)
+            (
+              phase.elite,
+              phase.levelCap,
+              phase.exp,
+              phase.lmd,
+              phase.promotionLmd,
+            ),
+        ];
+
+    test('EXP and LMD per phase follow the caps of the rarity', () {
+      expect(phases(PlanKrFixture.exusiai), [
+        (0, 50, 24400, 26719, 0),
+        (1, 80, 337000, 353122, 30000),
+        (2, 90, 750000, 744955, 180000),
+      ]);
+      expect(phases(PlanKrFixture.windscoot), [
+        (0, 45, 20200, 19613, 0),
+        (1, 60, 130000, 111628, 15000),
+        (2, 70, 333800, 275762, 60000),
+      ]);
+      expect(phases(PlanKrFixture.popukar), [
+        (0, 40, 16400, 13947, 0),
+        (1, 55, 99000, 80093, 10000),
+      ]);
+      expect(phases(PlanKrFixture.twelveF), [(0, 30, 9800, 6043, 0)]);
+      expect(phases(PlanKrFixture.lancet2), [(0, 30, 9800, 6043, 0)]);
+    });
+
+    test('totals per rarity', () {
+      final six = service.levelCostReference(
+        fixture.operator(PlanKrFixture.exusiai),
+      );
+      expect(six.rarity, 6);
+      expect(six.exp, 1111400);
+      expect(six.lmd, 1334796);
+      final three = service.levelCostReference(
+        fixture.operator(PlanKrFixture.popukar),
+      );
+      expect((three.rarity, three.exp, three.lmd), (3, 115400, 104040));
     });
   });
 }

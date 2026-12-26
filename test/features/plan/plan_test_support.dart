@@ -129,6 +129,7 @@ class PlanFakeOperatorService implements OperatorService {
             profession: operator.profession,
             branch: operator.branch,
             thumbnailHue: operator.thumbnailHue,
+            unreleasedSource: operator.unreleasedSource,
           ),
         )
         .toList();
@@ -149,9 +150,17 @@ class PlanFakeOperatorService implements OperatorService {
 }
 
 class PlanFakeItemService implements ItemService {
-  PlanFakeItemService({this.formulas = const BuildingFormulaBundle()});
+  /// [items] replaces the small default list; [owned] sets owned counts by
+  /// item id on top of either.
+  PlanFakeItemService({
+    this.formulas = const BuildingFormulaBundle(),
+    List<ItemEntry>? items,
+    this.owned = const {},
+  }) : items = items ?? _defaultItems;
 
   final BuildingFormulaBundle formulas;
+  final List<ItemEntry> items;
+  final Map<String, int> owned;
 
   @override
   Future<BuildingFormulaBundle> listBuildingFormulas(RegionCode region) async {
@@ -160,58 +169,119 @@ class PlanFakeItemService implements ItemService {
 
   @override
   Future<List<ItemEntry>> listItems(ItemQuery query) async {
-    return const [
-      ItemEntry(
-        itemId: '4001',
-        name: 'LMD',
-        description: '',
-        rarity: '4',
-        iconId: 'lmd',
-        sortId: 1,
-        usage: '',
-        obtainApproach: '',
-        classifyType: 'MATERIAL',
-        itemType: 'MATERIAL',
-      ),
-      ItemEntry(
-        itemId: '5001',
-        name: 'EXP',
-        description: '',
-        rarity: '4',
-        iconId: 'exp',
-        sortId: 2,
-        usage: '',
-        obtainApproach: '',
-        classifyType: 'MATERIAL',
-        itemType: 'MATERIAL',
-      ),
-      ItemEntry(
-        itemId: 'skill_book',
-        name: 'Skill Book',
-        description: '',
-        rarity: '3',
-        iconId: 'skill_book',
-        sortId: 3,
-        usage: '',
-        obtainApproach: '',
-        classifyType: 'MATERIAL',
-        itemType: 'MATERIAL',
-        ownedCount: 1,
-      ),
-      ItemEntry(
-        itemId: 'skill_page',
-        name: 'Skill Page',
-        description: '',
-        rarity: '2',
-        iconId: 'skill_page',
-        sortId: 4,
-        usage: '',
-        obtainApproach: '',
-        classifyType: 'MATERIAL',
-        itemType: 'MATERIAL',
-      ),
+    return [
+      for (final item in items)
+        owned.containsKey(item.itemId)
+            ? item.copyWith(ownedCount: owned[item.itemId])
+            : item,
     ];
   }
+
+  /// LMD, the EXP icon, two skill materials and the four battle records
+  /// (EXP values as in the game).
+  static const _defaultItems = [
+    ItemEntry(
+      itemId: '4001',
+      name: 'LMD',
+      description: '',
+      rarity: '4',
+      iconId: 'lmd',
+      sortId: 1,
+      usage: '',
+      obtainApproach: '',
+      classifyType: 'MATERIAL',
+      itemType: 'MATERIAL',
+    ),
+    ItemEntry(
+      itemId: '5001',
+      name: 'EXP',
+      description: '',
+      rarity: '4',
+      iconId: 'exp',
+      sortId: 2,
+      usage: '',
+      obtainApproach: '',
+      classifyType: 'MATERIAL',
+      itemType: 'MATERIAL',
+    ),
+    ItemEntry(
+      itemId: 'skill_book',
+      name: 'Skill Book',
+      description: '',
+      rarity: '3',
+      iconId: 'skill_book',
+      sortId: 3,
+      usage: '',
+      obtainApproach: '',
+      classifyType: 'MATERIAL',
+      itemType: 'MATERIAL',
+      ownedCount: 1,
+    ),
+    ItemEntry(
+      itemId: 'skill_page',
+      name: 'Skill Page',
+      description: '',
+      rarity: '2',
+      iconId: 'skill_page',
+      sortId: 4,
+      usage: '',
+      obtainApproach: '',
+      classifyType: 'MATERIAL',
+      itemType: 'MATERIAL',
+    ),
+    ItemEntry(
+      itemId: '2001',
+      name: 'Drill Battle Record',
+      description: '',
+      rarity: 'TIER_2',
+      iconId: 'sprite_exp_card_t1',
+      sortId: 10,
+      usage: '',
+      obtainApproach: '',
+      classifyType: 'CONSUME',
+      itemType: 'CARD_EXP',
+      expValue: 200,
+    ),
+    ItemEntry(
+      itemId: '2002',
+      name: 'Frontline Battle Record',
+      description: '',
+      rarity: 'TIER_3',
+      iconId: 'sprite_exp_card_t2',
+      sortId: 11,
+      usage: '',
+      obtainApproach: '',
+      classifyType: 'CONSUME',
+      itemType: 'CARD_EXP',
+      expValue: 400,
+    ),
+    ItemEntry(
+      itemId: '2003',
+      name: 'Tactical Battle Record',
+      description: '',
+      rarity: 'TIER_4',
+      iconId: 'sprite_exp_card_t3',
+      sortId: 12,
+      usage: '',
+      obtainApproach: '',
+      classifyType: 'CONSUME',
+      itemType: 'CARD_EXP',
+      expValue: 1000,
+    ),
+    ItemEntry(
+      itemId: '2004',
+      name: 'Strategic Battle Record',
+      description: '',
+      rarity: 'TIER_5',
+      iconId: 'sprite_exp_card_t4',
+      sortId: 13,
+      usage: '',
+      obtainApproach: '',
+      classifyType: 'CONSUME',
+      itemType: 'CARD_EXP',
+      expValue: 2000,
+    ),
+  ];
 }
 
 /// Workshop recipe: 1 Skill Book <- 2 Skill Page.
@@ -256,16 +326,23 @@ class PlanMemoryUserDataRepository implements UserDataRepository {
   }
 }
 
+/// A 6-star operator with level costs for Lv.1-4 of Elite 0, skill level
+/// costs for 2 and 3, and one skill with mastery costs (none of either with
+/// [withSkills] off). [unreleasedSource] makes it one the region shows from
+/// another region's data.
 OperatorDetail planOperatorDetail(
   String id,
   String name,
   String profession, {
   List<OperatorModule> modules = const [],
+  bool withSkills = true,
+  String? unreleasedSource,
 }) {
   return OperatorDetail(
     id: id,
     name: name,
     codename: name,
+    unreleasedSource: unreleasedSource,
     rarity: 6,
     profession: profession,
     branch: 'Core',
@@ -284,47 +361,66 @@ OperatorDetail planOperatorDetail(
       [],
     ],
     modules: modules,
-    allSkillLevelUpCosts: const [
-      OperatorUpgradeCostStage(
-        level: 2,
-        costs: [
-          OperatorCost(
-            id: 'skill_book',
-            count: 3,
-            type: 'MATERIAL',
-            itemName: 'Skill Book',
-            itemRarity: '3',
-            itemIconId: 'skill_book',
-            itemType: 'MATERIAL',
-          ),
-        ],
-      ),
-      OperatorUpgradeCostStage(
-        level: 3,
-        costs: [
-          OperatorCost(
-            id: 'skill_book',
-            count: 4,
-            type: 'MATERIAL',
-            itemName: 'Skill Book',
-            itemRarity: '3',
-            itemIconId: 'skill_book',
-            itemType: 'MATERIAL',
-          ),
-        ],
-      ),
-    ],
-    skills: const [
-      OperatorSkill(
-        id: 'skill_1',
-        name: 'Skill 1',
-        recoveryType: 'AUTO',
-        activationType: 'MANUAL',
-        description: '',
-      ),
-    ],
+    allSkillLevelUpCosts: !withSkills
+        ? const []
+        : const [
+            OperatorUpgradeCostStage(
+              level: 2,
+              costs: [
+                OperatorCost(
+                  id: 'skill_book',
+                  count: 3,
+                  type: 'MATERIAL',
+                  itemName: 'Skill Book',
+                  itemRarity: '3',
+                  itemIconId: 'skill_book',
+                  itemType: 'MATERIAL',
+                ),
+              ],
+            ),
+            OperatorUpgradeCostStage(
+              level: 3,
+              costs: [
+                OperatorCost(
+                  id: 'skill_book',
+                  count: 4,
+                  type: 'MATERIAL',
+                  itemName: 'Skill Book',
+                  itemRarity: '3',
+                  itemIconId: 'skill_book',
+                  itemType: 'MATERIAL',
+                ),
+              ],
+            ),
+          ],
+    skills: !withSkills
+        ? const []
+        : const [
+            OperatorSkill(
+              id: 'skill_1',
+              name: 'Skill 1',
+              recoveryType: 'AUTO',
+              activationType: 'MANUAL',
+              description: '',
+              upgradeCosts: [
+                OperatorUpgradeCostStage(level: 8, costs: [_skillPages5]),
+                OperatorUpgradeCostStage(level: 9, costs: [_skillPages5]),
+                OperatorUpgradeCostStage(level: 10, costs: [_skillPages5]),
+              ],
+            ),
+          ],
   );
 }
+
+const _skillPages5 = OperatorCost(
+  id: 'skill_page',
+  count: 5,
+  type: 'MATERIAL',
+  itemName: 'Skill Page',
+  itemRarity: '2',
+  itemIconId: 'skill_page',
+  itemType: 'MATERIAL',
+);
 
 const planTestModule = OperatorModule(
   uniEquipId: 'uniequip_002_amiya',
