@@ -27,20 +27,29 @@ String planShareErrorText(NexusI18n i18n, ShareCodeError error) => i18n.t(
 Future<List<PlanShareEntry>?> showPlanShareSheet(
   BuildContext context, {
   required List<PlanShareEntry> entries,
+  bool incomplete = false,
 }) {
   return showRdSheet<List<PlanShareEntry>>(
     context: context,
     maxWidth: 520,
     dialogMaxHeight: _dialogMaxHeight,
-    builder: (_) => PlanShareSheet(entries: entries),
+    builder: (_) => PlanShareSheet(entries: entries, incomplete: incomplete),
   );
 }
 
 class PlanShareSheet extends ConsumerStatefulWidget {
-  const PlanShareSheet({required this.entries, super.key});
+  const PlanShareSheet({
+    required this.entries,
+    this.incomplete = false,
+    super.key,
+  });
 
   /// The targets of the user's plan; empty when nothing is planned.
   final List<PlanShareEntry> entries;
+
+  /// Whether operators of the plan are missing in [entries], because their
+  /// data is not loaded. A code would leave them out, so none is offered.
+  final bool incomplete;
 
   @override
   ConsumerState<PlanShareSheet> createState() => _PlanShareSheetState();
@@ -49,7 +58,7 @@ class PlanShareSheet extends ConsumerStatefulWidget {
 class _PlanShareSheetState extends ConsumerState<PlanShareSheet> {
   final _controller = TextEditingController();
 
-  /// Null when the plan is empty or no code can hold it.
+  /// Null when the plan is empty or not loaded, or no code can hold it.
   String? _code;
 
   /// Text the clipboard did not take, to be copied by hand.
@@ -59,7 +68,7 @@ class _PlanShareSheetState extends ConsumerState<PlanShareSheet> {
   @override
   void initState() {
     super.initState();
-    if (widget.entries.isNotEmpty) {
+    if (widget.entries.isNotEmpty && !widget.incomplete) {
       try {
         _code = encodePlanShareCode(widget.entries);
       } on ShareCodeException {
@@ -136,9 +145,11 @@ class _PlanShareSheetState extends ConsumerState<PlanShareSheet> {
             RdNotice(
               key: const Key('plan-share-none'),
               text: i18n.t(
-                widget.entries.isEmpty
-                    ? 'rd.plan.share.empty'
-                    : 'rd.plan.share.tooLarge',
+                widget.incomplete
+                    ? 'rd.plan.share.notLoaded'
+                    : widget.entries.isEmpty
+                        ? 'rd.plan.share.empty'
+                        : 'rd.plan.share.tooLarge',
               ),
             )
           else

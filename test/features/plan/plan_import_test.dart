@@ -112,6 +112,29 @@ void main() {
     expect((wind.target.elite, wind.target.level), (1, 60));
   });
 
+  test('a planned operator without a record stays untrained', () {
+    // The page shows it at E0 Lv.1; the account must not step in unasked.
+    const bare = UserPlan(selectedOperatorIds: [_wind]);
+    for (final mode in PlanImportMode.values) {
+      final plan = read().apply(
+        _service,
+        bare,
+        mode,
+        startOf: (detail) => untrained(detail).copyWith(
+          current: const UserPlanOperatorState(
+            elite: 2,
+            level: 20,
+            skillLevels: [8, 7],
+          ),
+        ),
+      );
+      final wind = plan.operators.firstWhere((p) => p.operatorId == _wind);
+      expect((wind.current.elite, wind.current.level), (0, 1), reason: '$mode');
+      final angel = plan.operators.firstWhere((p) => p.operatorId == _angel);
+      expect((angel.current.elite, angel.current.level), (2, 20));
+    }
+  });
+
   test('an account state above the code raises the target to it', () {
     final plan = read().apply(
       _service,

@@ -78,8 +78,9 @@ class PlanImport {
   /// The user's plan after the import; [stored] is the plan as saved now.
   ///
   /// The current state of an operator is never the code's: it is what the
-  /// plan has saved, else what [startOf] knows (the game account), else
-  /// untrained. A target below it comes up to it.
+  /// plan has saved, untrained when it has the operator without a record
+  /// (what the plan page shows), and what [startOf] knows (the game account)
+  /// for an operator that is new to it. A target below it comes up to it.
   UserPlan apply(
     PlanCostService costService,
     UserPlan stored,
@@ -95,9 +96,12 @@ class PlanImport {
     for (final row in rows) {
       final detail = row.detail;
       final saved = costService.getPlanByOperatorId(stored, detail.id);
-      final start =
-          costService.resolvePlanOperator(detail, saved ?? startOf(detail));
-      plans[detail.id] = merging && selected.contains(detail.id)
+      final planned = selected.contains(detail.id);
+      final start = costService.resolvePlanOperator(
+        detail,
+        saved ?? (planned ? null : startOf(detail)),
+      );
+      plans[detail.id] = merging && planned
           ? costService.mergeTarget(detail, start, row.target)
           : costService.raiseTargetToCurrent(
               detail,

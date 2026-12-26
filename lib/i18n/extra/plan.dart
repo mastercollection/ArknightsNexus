@@ -134,6 +134,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.share.codeCopied': '플랜 코드를 복사했습니다.',
     'rd.plan.share.copyFailed': '복사하지 못했습니다. 아래 내용을 직접 선택해 복사해 주세요.',
     'rd.plan.share.empty': '플랜에 공유할 오퍼레이터가 없습니다.',
+    'rd.plan.share.notLoaded':
+        '오퍼레이터 데이터를 아직 불러오지 못해 플랜을 공유할 수 없습니다. 잠시 후 다시 시도해 주세요.',
     'rd.plan.share.tooLarge': '플랜이 너무 커서 코드로 만들 수 없습니다.',
     'rd.plan.share.import': '플랜 가져오기',
     'rd.plan.share.importHint':
@@ -324,6 +326,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.share.codeCopied': '已复制计划代码。',
     'rd.plan.share.copyFailed': '复制失败，请手动选择下方内容复制。',
     'rd.plan.share.empty': '计划中没有可分享的干员。',
+    'rd.plan.share.notLoaded': '干员数据尚未加载完成，暂时无法分享计划。请稍后重试。',
     'rd.plan.share.tooLarge': '计划过大，无法生成代码。',
     'rd.plan.share.import': '导入计划',
     'rd.plan.share.importHint': '粘贴收到的计划链接或代码。应用前可以先确认内容。',
@@ -517,6 +520,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.share.codeCopied': 'プランのコードをコピーしました。',
     'rd.plan.share.copyFailed': 'コピーできませんでした。下の内容を選択してコピーしてください。',
     'rd.plan.share.empty': 'プランに共有できるオペレーターがいません。',
+    'rd.plan.share.notLoaded':
+        'オペレーター情報を読み込めていないため、プランを共有できません。しばらくしてからもう一度お試しください。',
     'rd.plan.share.tooLarge': 'プランが大きすぎるため、コードを作成できません。',
     'rd.plan.share.import': 'プランを読み込む',
     'rd.plan.share.importHint': '受け取ったプランのリンクまたはコードを貼り付けてください。適用する前に内容を確認できます。',
@@ -706,6 +711,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.share.codeCopied': '已複製計畫代碼。',
     'rd.plan.share.copyFailed': '複製失敗，請手動選取下方內容複製。',
     'rd.plan.share.empty': '計畫中沒有可分享的幹員。',
+    'rd.plan.share.notLoaded': '幹員資料尚未載入完成，暫時無法分享計畫。請稍後再試。',
     'rd.plan.share.tooLarge': '計畫過大，無法產生代碼。',
     'rd.plan.share.import': '匯入計畫',
     'rd.plan.share.importHint': '貼上收到的計畫連結或代碼。套用前可以先確認內容。',
@@ -874,6 +880,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.share.copyFailed':
         'Copying failed. Select the text below and copy it yourself.',
     'rd.plan.share.empty': 'There are no operators in the plan to share.',
+    'rd.plan.share.notLoaded':
+        'The operator data is not loaded yet, so the plan cannot be shared. Try again in a moment.',
     'rd.plan.share.tooLarge': 'The plan is too large for a code.',
     'rd.plan.share.import': 'Import a plan',
     'rd.plan.share.importHint':

@@ -664,8 +664,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
 
   Future<void> _openShareSheet() async {
     final costService = ref.read(planCostServiceProvider);
+    final loaded = {for (final detail in _summaryDetails) detail.id};
     final pasted = await showPlanShareSheet(
       context,
+      incomplete: !loaded.containsAll(_selectedOperatorIds),
       entries: [
         for (final entry
             in _summaryTotals()?.entries ?? const <PlanCostEntry>[])

@@ -164,6 +164,9 @@ class PlanFakeOperatorService implements OperatorService {
   /// Makes [listOperators] throw (page load error).
   bool failList = false;
 
+  /// Makes [getOperatorDetail] throw.
+  bool failDetail = false;
+
   @override
   Future<List<OperatorSummary>> listOperators(OperatorQuery query) async {
     if (failList) {
@@ -190,6 +193,9 @@ class PlanFakeOperatorService implements OperatorService {
     RegionCode region,
     String operatorId,
   ) async {
+    if (failDetail) {
+      throw StateError('detail failed');
+    }
     for (final operator in operators) {
       if (operator.id == operatorId) {
         return operator;
