@@ -765,6 +765,7 @@ class _InfoCard extends StatelessWidget {
               key: key,
               value: value,
               base: before == null || before == value ? null : before,
+              note: null,
             ),
           );
       add(
@@ -798,7 +799,16 @@ class _InfoCard extends StatelessWidget {
       );
       add('stages.lastSpawn', formatStageTime(detail.lastSpawnTime));
       if (detail.initialDangerLevel case final level?) {
-        add('stages.initialDanger', '$level');
+        // The briefings of a few floors name another number, and nothing
+        // says which one is out of date: this one says where it is from.
+        values.add(
+          (
+            key: 'stages.initialDanger',
+            value: '$level',
+            base: null,
+            note: i18n.t('stages.fromLevelData'),
+          ),
+        );
       }
     }
     return _Section(
@@ -841,6 +851,14 @@ class _InfoCard extends StatelessWidget {
                               color: RdColors.muted,
                             ),
                           ),
+                        if (entry.note case final note?)
+                          Text(
+                            note,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: RdColors.muted,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -862,8 +880,8 @@ class _InfoCard extends StatelessWidget {
 }
 
 /// One number of the info card; [base] is the level's own value when a rule
-/// of the difficulty changed it.
-typedef _InfoValue = ({String key, String value, String? base});
+/// of the difficulty changed it, [note] says where the value is from.
+typedef _InfoValue = ({String key, String value, String? base, String? note});
 
 /// The stat names of the enemy columns, by `EnemyStats` field.
 const _statLabels = {
@@ -874,6 +892,7 @@ const _statLabels = {
   'moveSpeed': 'stages.col.speed',
   'attackSpeed': 'stages.col.attackSpeed',
   'massLevel': 'stages.col.weight',
+  'rangeRadius': 'stages.col.range',
 };
 
 /// The same names for the attributes of the player's units, by the name a
@@ -929,6 +948,18 @@ class _RulesCardState extends State<_RulesCard> {
 
   NexusI18n get i18n => widget.i18n;
 
+  /// Whether [rule] is for enemies of which the stage has none. Then it
+  /// changes nothing here and stays with the rules listed as written.
+  static bool _missesStage(StageRule rule, StageDetail detail) {
+    if (rule.kind != StageRuleKind.enemyAttributes &&
+        rule.kind != StageRuleKind.enemyAttributeAdds) {
+      return false;
+    }
+    final only = rule.ids('enemy');
+    return only.isNotEmpty &&
+        !detail.enemies.any((enemy) => only.contains(enemy.enemyId));
+  }
+
   /// The lines of the rules the numbers and the enemies already include.
   List<String> _applied(StageDetail detail) {
     final lines = <String>[];
@@ -969,23 +1000,32 @@ class _RulesCardState extends State<_RulesCard> {
     String named(Iterable<String> ids) =>
         ids.map((id) => names[id] ?? id).join(', ');
     for (final rule in detail.rules) {
+      if (_missesStage(rule, detail)) {
+        continue;
+      }
       switch (rule.kind) {
-        case StageRuleKind.enemyAttributes:
+        case StageRuleKind.enemyAttributes || StageRuleKind.enemyAttributeAdds:
+          final adds = rule.kind == StageRuleKind.enemyAttributeAdds;
           final changes = [
             for (final value in rule.values)
-              if (StageRuneApplier.enemyAttributeFields[value.key]
+              if (StageRuneApplier.enemyField(rule.key, value.key)
                   case final field?)
-                if (value.value case final factor? when factor != 1)
+                if (value.value case final change?
+                    when change != (adds ? 0 : 1))
                   '${i18n.t(_statLabels[field]!)} '
-                      '×${formatStageWhole(factor)}',
+                      '${adds ? (change > 0 ? '+' : '') : '×'}'
+                      '${formatStageWhole(change)}',
           ];
           if (changes.isEmpty) {
             continue;
           }
-          final only = rule.ids('enemy');
-          final except = rule.ids('enemy_exclude');
-          var who =
-              only.isEmpty ? i18n.t('stages.rule.allEnemies') : named(only);
+          // Six-star stages share one rule that lists every enemy of their
+          // episode: only the ones this stage has are named.
+          final only = rule.ids('enemy').where(names.containsKey);
+          final except = rule.ids('enemy_exclude').where(names.containsKey);
+          var who = only.isEmpty || only.toSet().containsAll(names.keys)
+              ? i18n.t('stages.rule.allEnemies')
+              : named(only);
           if (except.isNotEmpty) {
             who += ' (${i18n.t('stages.rule.except', {
                   'names': named(except),
@@ -1034,7 +1074,17 @@ class _RulesCardState extends State<_RulesCard> {
     final raw = [
       if (detail != null)
         for (final rule in detail.rules)
-          if (rule.kind == StageRuleKind.other) rule,
+          if (rule.kind == StageRuleKind.other || _missesStage(rule, detail))
+            rule,
+    ];
+    final assumed = [
+      if (detail != null)
+        for (final enemy in detail.enemies)
+          if (enemy.assumedStats.isNotEmpty)
+            '${enemy.name} (${[
+              for (final field in enemy.assumedStats)
+                i18n.t(_statLabels[field]!),
+            ].join(', ')})',
     ];
     const line = TextStyle(fontSize: 13, height: 1.5, color: RdColors.text);
     Widget bullet(Widget child) => Padding(
@@ -1056,6 +1106,11 @@ class _RulesCardState extends State<_RulesCard> {
             for (final text in applied) bullet(Text(text, style: line)),
             const SizedBox(height: 2),
             Text(i18n.t('stages.rules.note'), style: RdText.caption),
+            if (assumed.isNotEmpty)
+              Text(
+                i18n.t('stages.rules.assumed', {'names': assumed.join(', ')}),
+                style: RdText.caption,
+              ),
           ],
           if (widget.optional.isNotEmpty) ...[
             if (applied.isNotEmpty) const SizedBox(height: 14),
@@ -1292,7 +1347,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
   /// pill per row would say the same on every row of a Challenge Mode.
   bool _changed(StageEnemy enemy) =>
       enemy.overridden.isNotEmpty ||
-      enemy.ruleFactors.keys.any((field) => !_shownStats.contains(field));
+      enemy.ruleBase.keys.any((field) => !_shownStats.contains(field));
 
   /// The pills after an enemy's name: the level it comes at when that is
   /// not its first, and that its stats are this stage's.
@@ -1311,16 +1366,18 @@ class _EnemiesCardState extends State<_EnemiesCard> {
           ),
       ];
 
-  /// A stat of [enemy] ([field] of `EnemyStats`) with its marks.
+  /// A stat of [enemy] ([field] of `EnemyStats`, now [value]) with its
+  /// marks.
   Widget _stat(
     StageEnemy enemy,
     String field,
+    num value,
     String text, {
     required double fontSize,
   }) {
-    final factor = enemy.ruleFactors[field];
+    final before = enemy.ruleBase[field];
     final own = enemy.overridden.contains(field);
-    final color = factor != null
+    final color = before != null
         ? RdColors.warningText
         : own
             ? RdColors.accentText
@@ -1334,9 +1391,9 @@ class _EnemiesCardState extends State<_EnemiesCard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(text, style: RdText.mono(fontSize: fontSize, color: color)),
-          if (factor != null)
+          if (before != null)
             Icon(
-              factor < 1 ? Icons.arrow_drop_down : Icons.arrow_drop_up,
+              value < before ? Icons.arrow_drop_down : Icons.arrow_drop_up,
               size: 16,
               color: RdColors.warningText,
               semanticLabel: i18n.t('stages.changed.rule'),
@@ -1355,8 +1412,11 @@ class _EnemiesCardState extends State<_EnemiesCard> {
 
   /// What the marks mean; null when no row has one.
   Widget? _markLegend(List<StageEnemy> enemies) {
-    final rule = enemies.any((enemy) => enemy.ruleFactors.isNotEmpty);
-    final own = enemies.any((enemy) => enemy.overridden.isNotEmpty);
+    // A changed stat without a column has the pill, not a mark.
+    final rule =
+        enemies.any((enemy) => enemy.ruleBase.keys.any(_shownStats.contains));
+    final own =
+        enemies.any((enemy) => enemy.overridden.any(_shownStats.contains));
     if (!rule && !own) {
       return null;
     }
@@ -1469,11 +1529,11 @@ class _EnemiesCardState extends State<_EnemiesCard> {
         );
     Widget number(StageEnemy enemy, String text) =>
         cell(enemy, Text(text, textAlign: numeric, style: mono));
-    Widget stat(StageEnemy enemy, String field, String text) => cell(
+    Widget stat(StageEnemy enemy, String field, num value, String text) => cell(
           enemy,
           Align(
             alignment: Alignment.centerRight,
-            child: _stat(enemy, field, text, fontSize: 13),
+            child: _stat(enemy, field, value, text, fontSize: 13),
           ),
         );
     // As wide as the card, and scrolling where that is too narrow for the
@@ -1580,21 +1640,48 @@ class _EnemiesCardState extends State<_EnemiesCard> {
                       ),
                     ),
                     number(enemy, '${enemy.count}'),
-                    stat(enemy, 'maxHp', formatWholeNumber(enemy.stats.maxHp)),
-                    stat(enemy, 'atk', formatWholeNumber(enemy.stats.atk)),
-                    stat(enemy, 'def', formatWholeNumber(enemy.stats.def)),
+                    stat(
+                      enemy,
+                      'maxHp',
+                      enemy.stats.maxHp,
+                      formatWholeNumber(enemy.stats.maxHp),
+                    ),
+                    stat(
+                      enemy,
+                      'atk',
+                      enemy.stats.atk,
+                      formatWholeNumber(enemy.stats.atk),
+                    ),
+                    stat(
+                      enemy,
+                      'def',
+                      enemy.stats.def,
+                      formatWholeNumber(enemy.stats.def),
+                    ),
                     stat(
                       enemy,
                       'magicResistance',
+                      enemy.stats.magicResistance,
                       formatStageWhole(enemy.stats.magicResistance),
                     ),
-                    stat(enemy, 'blockCnt', '${enemy.stats.blockCnt}'),
+                    stat(
+                      enemy,
+                      'blockCnt',
+                      enemy.stats.blockCnt,
+                      '${enemy.stats.blockCnt}',
+                    ),
                     stat(
                       enemy,
                       'moveSpeed',
+                      enemy.stats.moveSpeed,
                       formatStageDecimal(enemy.stats.moveSpeed),
                     ),
-                    stat(enemy, 'rangeRadius', _range(enemy.stats)),
+                    stat(
+                      enemy,
+                      'rangeRadius',
+                      enemy.stats.rangeRadius,
+                      _range(enemy.stats),
+                    ),
                   ],
                 ),
             ],
@@ -1605,7 +1692,13 @@ class _EnemiesCardState extends State<_EnemiesCard> {
   }
 
   Widget _cards(List<StageEnemy> enemies) {
-    Widget stat(StageEnemy enemy, String key, String field, String value) =>
+    Widget stat(
+      StageEnemy enemy,
+      String key,
+      String field,
+      num value,
+      String text,
+    ) =>
         Row(
           children: [
             Text(i18n.t(key), style: RdText.small),
@@ -1614,7 +1707,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
             Expanded(
               child: Align(
                 alignment: Alignment.centerRight,
-                child: _stat(enemy, field, value, fontSize: 12),
+                child: _stat(enemy, field, value, text, fontSize: 12),
               ),
             ),
           ],
@@ -1681,36 +1774,42 @@ class _EnemiesCardState extends State<_EnemiesCard> {
                             enemy,
                             'stages.col.hp',
                             'maxHp',
+                            enemy.stats.maxHp,
                             formatWholeNumber(enemy.stats.maxHp),
                           ),
                           stat(
                             enemy,
                             'stages.col.atk',
                             'atk',
+                            enemy.stats.atk,
                             formatWholeNumber(enemy.stats.atk),
                           ),
                           stat(
                             enemy,
                             'stages.col.def',
                             'def',
+                            enemy.stats.def,
                             formatWholeNumber(enemy.stats.def),
                           ),
                           stat(
                             enemy,
                             'stages.col.res',
                             'magicResistance',
+                            enemy.stats.magicResistance,
                             formatStageWhole(enemy.stats.magicResistance),
                           ),
                           stat(
                             enemy,
                             'stages.col.speed',
                             'moveSpeed',
+                            enemy.stats.moveSpeed,
                             formatStageDecimal(enemy.stats.moveSpeed),
                           ),
                           stat(
                             enemy,
                             'stages.col.range',
                             'rangeRadius',
+                            enemy.stats.rangeRadius,
                             _range(enemy.stats),
                           ),
                         ],

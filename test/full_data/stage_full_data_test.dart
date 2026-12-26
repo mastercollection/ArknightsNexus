@@ -207,12 +207,12 @@ void _checkDetail(
     if (enemy.count > 0 && enemy.stats.maxHp <= 0) {
       issue('spawned enemy without HP', '$stageId ${enemy.enemyId}');
     }
-    // A rule multiplies: a factor the page would show as nothing or as
-    // nonsense is a rule read wrong.
-    for (final MapEntry(key: field, value: factor)
-        in enemy.ruleFactors.entries) {
-      if (!factor.isFinite || factor <= 0) {
-        issue('rule factor out of range', '$stageId ${enemy.enemyId} $field');
+    // A stat the page would show as nonsense is a rule read wrong.
+    final stats = enemy.stats.toJson();
+    for (final field in enemy.ruleBase.keys) {
+      final value = stats[field]! as num;
+      if (!value.isFinite || value < 0) {
+        issue('ruled stat out of range', '$stageId ${enemy.enemyId} $field');
       }
     }
   }
@@ -225,6 +225,14 @@ void _checkDetail(
       !options.costIncreaseTime.isFinite ||
       options.costIncreaseTime < 0) {
     issue('battle number out of range', stageId);
+  }
+  for (final rune in [
+    ...level.runes,
+    for (final runes in level.optionalRunes.values) ...runes,
+  ]) {
+    if (!isKnownDifficultyMask(rune.difficultyMask)) {
+      issue('unknown difficulty mask', '$stageId ${rune.difficultyMask}');
+    }
   }
   // Nothing of a level's rules is dropped: what the page does not read is
   // listed as written.

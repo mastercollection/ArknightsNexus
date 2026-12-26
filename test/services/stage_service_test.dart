@@ -73,7 +73,7 @@ void main() {
     expect(challenge.baseOptions!.maxLifePoint, 10);
     expect(challenge.rules, hasLength(3));
     expect(challenge.enemies.first.stats.maxHp, 2040);
-    expect(challenge.enemies.first.ruleFactors['maxHp'], 1.2);
+    expect(challenge.enemies.first.ruleBase['maxHp'], 1700);
 
     // A level file alone is played at the normal difficulty.
     expect(level.difficulty, 'NORMAL');

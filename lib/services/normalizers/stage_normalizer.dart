@@ -293,16 +293,12 @@ class StageNormalizer {
       enemies: stageEnemies,
       devices: [
         for (final token in level.tokenInsts)
-          // One the schedule places only at another difficulty is not
-          // part of this battle.
-          if (!token.hidden ||
-              rules.placesDevice(token.alias) ||
-              placedLater.contains(token.alias) ||
-              !placedElsewhere.contains(token.alias))
+          if (_deviceHidden(token, rules, placedLater, placedElsewhere)
+              case final hidden?)
             StageDevice(
               characterKey: token.characterKey,
               position: _position(token.position),
-              hidden: token.hidden && !rules.placesDevice(token.alias),
+              hidden: hidden,
             ),
       ],
       hasVariableSpawns: hasVariableSpawns,
@@ -311,6 +307,29 @@ class StageNormalizer {
       rules: rules.rules,
       initialDangerLevel: rules.initialDangerLevel,
     );
+  }
+
+  /// Whether [token] is off the map when the battle starts; null when it is
+  /// no part of this battle at all: a rule takes it off, or it is hidden
+  /// and only another difficulty places it.
+  bool? _deviceHidden(
+    RawTokenInst token,
+    StageRuneApplier rules,
+    Set<String> placedLater,
+    Set<String> placedElsewhere,
+  ) {
+    final state = rules.deviceState(token.alias);
+    if (state ?? !token.hidden) {
+      return false;
+    }
+    if (placedLater.contains(token.alias)) {
+      return true;
+    }
+    final elsewhere = state == false ||
+        placedElsewhere.contains(token.alias) ||
+        rules.isPlaceable(token.alias);
+    // One nothing in the file names may be placed by the level's script.
+    return elsewhere ? null : true;
   }
 
   /// Identifies routes that move an enemy the same way.
@@ -342,7 +361,7 @@ class StageNormalizer {
   }
 
   /// The enemy as this stage has it: its level's stats with the stage's own
-  /// changes on top, then the multipliers of [rules]. Null when neither
+  /// changes on top, then what [rules] do to them. Null when neither
   /// [entry] nor the level defines it.
   StageEnemy? _stageEnemy(
     RawEnemyDbRef ref,
@@ -367,13 +386,23 @@ class StageNormalizer {
         ? overwritten.name.value
         : null;
     final factors = rules.enemyFactors(ref.id);
+    final adds = rules.enemyAdds(ref.id);
+    final stats = rules.applyRules(ownStats, factors: factors, adds: adds);
+    // Only a stat that came out different: 0 × 1.2 is still 0.
+    final before = ownStats.toJson();
+    final after = stats.toJson();
+    final ruleBase = {
+      for (final field in {...factors.keys, ...adds.keys})
+        if (before[field] != after[field])
+          field: (before[field]! as num).toDouble(),
+    };
     return StageEnemy(
       enemyId: ref.id,
       name: renamed ?? entry?.name ?? ref.id,
       enemyIndex: entry?.enemyIndex,
       levelType: entry?.levelType ?? 'NORMAL',
       count: count,
-      stats: rules.applyFactors(ownStats, factors),
+      stats: stats,
       damageType: entry?.damageType ?? const [],
       abilities: entry?.abilities ?? const [],
       description: entry?.description,
@@ -381,7 +410,11 @@ class StageNormalizer {
       overridden: baseStats == null || identical(baseStats, ownStats)
           ? const []
           : _changedFields(baseStats, ownStats),
-      ruleFactors: factors,
+      ruleBase: ruleBase,
+      assumedStats: [
+        for (final field in ruleBase.keys)
+          if (factors.containsKey(field) && adds.containsKey(field)) field,
+      ],
       inRegionData: entry != null,
     );
   }

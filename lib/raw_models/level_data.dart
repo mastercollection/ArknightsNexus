@@ -396,7 +396,7 @@ class RawLevelRune {
 
   /// `ALL`, `NORMAL`, `FOUR_STAR`, `SIX_STAR` or `EASY`: the difficulty the
   /// rune applies at. Challenge Mode and Adverse Environment both play at
-  /// `FOUR_STAR`.
+  /// `FOUR_STAR`. A few levels write a bit set instead, here as its number.
   final String difficultyMask;
   final String key;
   final List<RawBlackboard> blackboard;

@@ -267,6 +267,125 @@ void main() {
       );
     }
 
+    /// 1-7 with other runes, devices and enemies.
+    Future<StageDetail> altered(
+      String difficulty, {
+      required List<Object?> runes,
+      List<Object?> tokens = const [],
+      List<Object?>? waves,
+      Map<String, EnemyEntry>? among,
+    }) async {
+      final json = await _fixture('level_main_01-07.json');
+      return normalizer.detail(
+        'stage',
+        RawLevelData.fromJson({
+          ...json,
+          'runes': runes,
+          'predefines': {'tokenInsts': tokens},
+          if (waves != null) 'waves': waves,
+        }),
+        among ?? enemies,
+        difficulty: difficulty,
+      );
+    }
+
+    test('a device only another difficulty places is not on the stage',
+        () async {
+      // As EA-EX-4: the Challenge Mode puts up walls and clears trees.
+      final runes = [
+        {
+          'difficultyMask': 'FOUR_STAR',
+          'key': 'level_predefines_enable',
+          'blackboard': {'wall#1': 1.0, 'wall#2': 1.0, 'tree#1': 0.0},
+        },
+      ];
+      Map<String, Object?> token(String alias, {required bool hidden}) => {
+            'position': {'row': 1, 'col': 1},
+            'inst': {'characterKey': alias.split('#').first},
+            'alias': alias,
+            'hidden': hidden,
+          };
+      final tokens = [
+        token('wall#1', hidden: true),
+        token('wall#2', hidden: true),
+        token('tree#1', hidden: false),
+        token('script#1', hidden: true),
+      ];
+      final waves = [
+        {
+          'preDelay': 0.0,
+          'fragments': [
+            {
+              'preDelay': 0.0,
+              'actions': [
+                {'actionType': 'ACTIVATE_PREDEFINED', 'key': 'wall#2'},
+              ],
+            },
+          ],
+        },
+      ];
+      Future<List<(String, bool)>> devices(String difficulty) async => [
+            for (final device in (await altered(
+              difficulty,
+              runes: runes,
+              tokens: tokens,
+              waves: waves,
+            ))
+                .devices)
+              (device.characterKey, device.hidden),
+          ];
+
+      expect(await devices('NORMAL'), [
+        // The schedule places the second wall in every battle.
+        ('wall', true),
+        ('tree', false),
+        // Nothing in the file says what becomes of this one.
+        ('script', true),
+      ]);
+      expect(await devices('FOUR_STAR'), [
+        ('wall', false),
+        ('wall', false),
+        ('script', true),
+      ]);
+    });
+
+    test('a stat counts as changed only when its value is another', () async {
+      final detail = await altered(
+        'FOUR_STAR',
+        runes: [
+          {
+            'difficultyMask': 'FOUR_STAR',
+            'key': 'enemy_attribute_mul',
+            'blackboard': {'max_hp': 1.2, 'magic_resistance': 1.2},
+          },
+          {
+            'difficultyMask': 'FOUR_STAR',
+            'key': 'enemy_attribute_add',
+            'blackboard': {'max_hp': 100.0, 'enemy': 'enemy_1007_slime_2'},
+          },
+        ],
+      );
+
+      final slime = detail.enemies
+          .singleWhere((enemy) => enemy.enemyId == 'enemy_1007_slime_2');
+      final base = slime.ruleBase['maxHp']!;
+      expect(slime.stats.maxHp, ((base + 100) * 1.2).round());
+      // An added and a multiplied stat: the order is the app's guess.
+      expect(slime.assumedStats, ['maxHp']);
+      // 0 × 1.2 is still 0.
+      expect(slime.stats.magicResistance, 0);
+      expect(slime.ruleBase.keys, ['maxHp']);
+      for (final enemy in detail.enemies) {
+        if (enemy != slime) {
+          expect(enemy.assumedStats, isEmpty);
+        }
+      }
+      expect(
+        StageEnemy.fromJson(slime.toJson()).toJson(),
+        slime.toJson(),
+      );
+    });
+
     test('the normal difficulty of 1-7 is the level as written', () async {
       final detail = await detailOf(
         'level_main_01-07.json',
@@ -281,7 +400,7 @@ void main() {
       expect(detail.options.maxLifePoint, 10);
       expect(detail.options.costIncreaseTime, 1);
       for (final enemy in detail.enemies) {
-        expect(enemy.ruleFactors, isEmpty);
+        expect(enemy.ruleBase, isEmpty);
         expect(enemy.level, 0);
         expect(enemy.inRegionData, isTrue);
       }
@@ -325,7 +444,7 @@ void main() {
       final rioter = detail.enemies.first;
       expect(rioter.stats.maxHp, 2040); // 1700 × 1.2
       expect(rioter.stats.def, 60); // 50 × 1.2
-      expect(rioter.ruleFactors, {'atk': 1.2, 'def': 1.2, 'maxHp': 1.2});
+      expect(rioter.ruleBase, {'atk': 250.0, 'def': 50.0, 'maxHp': 1700.0});
       // On top of the stage's own HP for this slug.
       final slug = detail.enemies[4];
       expect(slug.stats.maxHp, 1199); // 999 × 1.2 = 1198.8
@@ -360,7 +479,7 @@ void main() {
         (hand.stats.maxHp, hand.stats.atk, hand.stats.def),
         (1500, 336, 120),
       );
-      expect(hand.ruleFactors, {'atk': 1.2, 'def': 1.2});
+      expect(hand.ruleBase, {'atk': 280.0, 'def': 100.0});
       expect(detail.baseOptions, isNull);
       expect(detail.devices.single.characterKey, 'trap_058_gunctrl');
     });

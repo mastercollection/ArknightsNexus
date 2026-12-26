@@ -43,6 +43,18 @@ void main() {
       expect(runeAppliesAt('NORMAL, FOUR_STAR', 'SIX_STAR'), isFalse);
       expect(runeAppliesAt('NONE', 'NORMAL'), isFalse);
       expect(runeAppliesAt('', 'NORMAL'), isFalse);
+      // The bit set some levels write; CN has ALL for the same runes.
+      expect(runeAppliesAt('7', 'NORMAL'), isTrue);
+      expect(runeAppliesAt('7', 'FOUR_STAR'), isTrue);
+    });
+
+    test('a partial bit set is not a known mask', () {
+      for (final mask in ['ALL', '7', 'NONE', 'NORMAL, FOUR_STAR', 'EASY']) {
+        expect(isKnownDifficultyMask(mask), isTrue, reason: mask);
+      }
+      for (final mask in ['3', '', 'SEVEN_STAR']) {
+        expect(isKnownDifficultyMask(mask), isFalse, reason: mask);
+      }
     });
   });
 
@@ -114,7 +126,10 @@ void main() {
         immunities: ['stun'],
       );
 
-      final changed = rules.applyFactors(stats, rules.enemyFactors('any'));
+      final changed = rules.applyRules(
+        stats,
+        factors: rules.enemyFactors('any'),
+      );
       expect(changed.maxHp, 1980);
       expect(changed.atk, 241); // 241.2
       expect(changed.def, 119); // 118.8
@@ -122,7 +137,7 @@ void main() {
       expect(changed.moveSpeed, 1.1);
       expect(changed.immunities, ['stun']);
       // Nothing to apply gives the same stats back.
-      expect(identical(rules.applyFactors(stats, const {}), stats), isTrue);
+      expect(identical(rules.applyRules(stats), stats), isTrue);
     });
   });
 
@@ -347,7 +362,11 @@ void main() {
   });
 
   group('rules made by hand', () {
-    RawLevelData levelOf(List<RawLevelRune> runes) => RawLevelData(
+    RawLevelData levelOf(
+      List<RawLevelRune> runes, {
+      List<RawTokenInst> tokens = const [],
+    }) =>
+        RawLevelData(
           options: const RawLevelOptions(
             characterLimit: 8,
             maxLifePoint: 3,
@@ -357,6 +376,7 @@ void main() {
           ),
           mapData: const RawMapData(),
           runes: runes,
+          tokenInsts: tokens,
         );
 
     RawLevelRune rune(
@@ -390,6 +410,110 @@ void main() {
 
       expect(rules.options(_options).characterLimit, 6);
       expect(rules.rules.single.kind, StageRuleKind.deployLimit);
+    });
+
+    test('the older name of the deployment limit rule, as 1-1 has it', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('gbuff_placable_char_num', {'value': -4}),
+        ]),
+      );
+
+      expect(rules.options(_options).characterLimit, 4);
+      expect(rules.rules.single.kind, StageRuleKind.deployLimit);
+    });
+
+    test('a rule adds to a stat, before another multiplies it', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          // SL-S-1 and MT-EX-1 Challenge Mode.
+          rune('enemy_attribute_mul', {'atk': 1.2, 'def': 1.2}),
+          rune('enemy_attribute_add', {'atk': 750, 'enemy': 'a'}),
+          rune('enemy_attribute_add', {'magic_resistance': 30}),
+        ]),
+      );
+
+      expect(rules.enemyAdds('a'), {'atk': 750.0, 'magicResistance': 30.0});
+      expect(rules.enemyAdds('b'), {'magicResistance': 30.0});
+      EnemyStats of(String id) => rules.applyRules(
+            _stats,
+            factors: rules.enemyFactors(id),
+            adds: rules.enemyAdds(id),
+          );
+      expect(of('a').atk, 2400); // (1250 + 750) × 1.2
+      expect(of('b').atk, 1500);
+      expect(of('b').magicResistance, 50);
+      expect(
+        [for (final rule in rules.rules) rule.kind],
+        [
+          StageRuleKind.enemyAttributes,
+          StageRuleKind.enemyAttributeAdds,
+          StageRuleKind.enemyAttributeAdds,
+        ],
+      );
+      expect(rules.rules[1].number('atk'), 750);
+      expect(rules.rules[1].ids('enemy'), ['a']);
+    });
+
+    test('attack range and weight have rules of their own', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          // R8-6, 1-10, 2-8 Challenge Mode and CW-10.
+          rune('enemy_attackradius_mul', {'scale': 1.5, 'enemy': 'a'}),
+          rune('ebuff_attack_radius', {'range_scale': 2}),
+          rune('ebuff_weight', {'value': 2, 'enemy': 'a'}),
+          rune('enemy_weight_add', {'value': -5, 'enemy': 'b'}),
+        ]),
+      );
+
+      EnemyStats of(String id, [EnemyStats stats = _stats]) => rules.applyRules(
+            stats,
+            factors: rules.enemyFactors(id),
+            adds: rules.enemyAdds(id),
+          );
+      expect(of('a').rangeRadius, 6);
+      expect(of('a').massLevel, 5);
+      expect(of('b').rangeRadius, 4);
+      // A weight does not go below zero.
+      expect(of('b').massLevel, 0);
+      expect(
+        rules.rules.any((rule) => rule.kind == StageRuleKind.other),
+        isFalse,
+      );
+      // -1 says "melee", not a range.
+      final melee =
+          EnemyStats.fromJson({..._stats.toJson(), 'rangeRadius': -1});
+      expect(of('a', melee).rangeRadius, -1);
+    });
+
+    test('a rule under the bit set 7 holds, one under another is listed', () {
+      // IG-5 writes its DP limit under 7.
+      RawLevelRune read(int mask) => RawLevelRune.fromJson({
+            'difficultyMask': mask,
+            'key': 'cbuff_max_cost',
+            'blackboard': {'max_cost': 30.0},
+          });
+
+      final every = StageRuneApplier(levelOf([read(7)]));
+      expect(every.options(_options).maxCost, 30);
+      expect(every.rules.single.kind, StageRuleKind.maxCost);
+
+      final unknown = StageRuneApplier(levelOf([read(3)]));
+      expect(unknown.options(_options).maxCost, 99);
+      expect(unknown.rules.single.kind, StageRuleKind.other);
+      expect(unknown.rules.single.values.first.key, 'difficultyMask');
+      expect(unknown.rules.single.values.first.text, '3');
+      expect(unknown.rules.single.number('max_cost'), 30);
+    });
+
+    test('a group only a rule with an unknown mask names stays a maybe', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          rune('level_hidden_group_enable', {'key': 'a'}, mask: '3'),
+        ]),
+      );
+
+      expect(rules.hiddenGroup('a'), isNull);
     });
 
     test('an attribute name the page does not know is listed, not applied', () {
@@ -456,18 +580,42 @@ void main() {
       expect(rules.rules, isEmpty);
     });
 
-    test('places the hidden devices a rule names', () {
+    test('switches the devices a rule names on or off', () {
+      RawTokenInst token(String alias) => RawTokenInst(
+            characterKey: 'trap',
+            position: const RawGridPosition(row: 0, col: 0),
+            alias: alias,
+          );
+      final rules = StageRuneApplier(
+        levelOf(
+          [
+            rune('level_predefines_enable', {'on#1': 1, 'off#1': 0}),
+            rune('level_predefines_enable', {'on#2': 1}, mask: 'FOUR_STAR'),
+          ],
+          tokens: [token('on#1'), token('off#1'), token('on#2')],
+        ),
+      );
+
+      expect(rules.deviceState('on#1'), isTrue);
+      expect(rules.deviceState('off#1'), isFalse);
+      expect(rules.deviceState('on#2'), isNull);
+      expect(rules.deviceState(null), isNull);
+      expect(rules.isPlaceable('on#2'), isTrue);
+      expect(rules.isPlaceable('off#1'), isFalse);
+      expect(rules.isPlaceable(null), isFalse);
+      expect(rules.rules, isEmpty);
+    });
+
+    test('lists what a device rule places that is no device', () {
+      // TW-S-1 Challenge Mode brings operators along.
       final rules = StageRuneApplier(
         levelOf([
-          rune('level_predefines_enable', {'trap_118_rockfl#2': 1, 'off#1': 0}),
+          rune('level_predefines_enable', {'char_196_sunbr': 1}),
         ]),
       );
 
-      expect(rules.placesDevice('trap_118_rockfl#2'), isTrue);
-      expect(rules.placesDevice('off#1'), isFalse);
-      expect(rules.placesDevice('trap_118_rockfl#3'), isFalse);
-      expect(rules.placesDevice(null), isFalse);
-      expect(rules.rules, isEmpty);
+      expect(rules.rules.single.kind, StageRuleKind.other);
+      expect(rules.rules.single.values.single.key, 'char_196_sunbr');
     });
 
     test('a DP limit, as the supply stages of episode 12 have it', () {
@@ -527,6 +675,38 @@ void main() {
       expect(rest.kind, StageRuleKind.other);
       expect(rest.key, 'cbuff_attribute');
       expect(rest.values.single.key, 'side');
+    });
+
+    test('a rule with a target the page does not read is listed whole', () {
+      final rules = StageRuneApplier(
+        levelOf([
+          // 15-8 six-star: only the caster crystal gains DEF.
+          rune('char_attribute_mul', {
+            'def': 1.3,
+            'enemy': 'trap_233_mpmage',
+            'char': 'trap_229_mpcata|trap_233_mpmage',
+          }),
+          // SL-S-2 Challenge Mode.
+          rune('char_attribute_mul', {
+            'max_hp': 2,
+            'char_id': 'trap_123_stmbot',
+          }),
+          // 15-13 six-star.
+          rune('char_attribute_mul', {'atk': 0.9, 'side': 'ALLY'}),
+        ]),
+      );
+
+      expect(
+        [
+          for (final rule in rules.rules)
+            (rule.kind, rule.values.map((value) => value.key).join(' ')),
+        ],
+        [
+          (StageRuleKind.other, 'def enemy char'),
+          (StageRuleKind.other, 'max_hp char_id'),
+          (StageRuleKind.allyAttributes, 'atk side'),
+        ],
+      );
     });
 
     test('a rule for some classes or positions is listed with its masks', () {
@@ -594,6 +774,23 @@ void main() {
     });
   });
 }
+
+const _stats = EnemyStats(
+  maxHp: 6000,
+  atk: 1250,
+  def: 300,
+  magicResistance: 20,
+  moveSpeed: 1,
+  attackSpeed: 100,
+  baseAttackTime: 2,
+  blockCnt: 1,
+  massLevel: 3,
+  rangeRadius: 2,
+  lifePointReduce: 1,
+  hpRecoveryPerSec: 0,
+  applyWay: 'RANGED',
+  motion: 'WALK',
+);
 
 /// The numbers of 1-7.
 const _options = StageOptions(

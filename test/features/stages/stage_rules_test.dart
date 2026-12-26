@@ -151,6 +151,78 @@ const _stages = [
   ),
 ];
 
+/// 15-3 under rules no fixture level has together.
+const _madeUp = StageSummary(
+  stageId: 'made_up#f#',
+  code: 'X-1',
+  name: '규칙',
+  zoneId: 'made_up',
+  stageType: 'ACTIVITY',
+  difficulty: 'FOUR_STAR',
+  diffGroup: 'NONE',
+  levelId: 'Test/made_up',
+  apCost: 1,
+);
+
+/// The same level with one rule, on a stat the enemy rows do not show:
+/// CW-10 makes every enemy lighter.
+const _lighter = StageSummary(
+  stageId: 'lighter',
+  code: 'X-2',
+  name: '무게',
+  zoneId: 'made_up',
+  stageType: 'ACTIVITY',
+  difficulty: 'NORMAL',
+  diffGroup: 'NONE',
+  levelId: 'Test/lighter',
+  apCost: 1,
+);
+
+const _lighterRunes = [
+  {
+    'difficultyMask': 7,
+    'key': 'enemy_weight_add',
+    'blackboard': {'value': 1.0},
+  },
+];
+
+const _madeUpRunes = [
+  // As the six-star stages of episode 16: one list for the whole episode.
+  {
+    'difficultyMask': 'FOUR_STAR',
+    'key': 'enemy_attribute_mul',
+    'blackboard': {
+      'atk': 1.2,
+      'enemy': 'enemy_absent_1|enemy_10073_mpcar|enemy_absent_2',
+    },
+  },
+  {
+    'difficultyMask': 'FOUR_STAR',
+    'key': 'enemy_attribute_mul',
+    'blackboard': {
+      'max_hp': 2.0,
+      'enemy': 'enemy_absent_1|enemy_10074_mpcata|enemy_10073_mpcar',
+    },
+  },
+  // As ZT-EX-8: for an enemy the stage does not have.
+  {
+    'difficultyMask': 'FOUR_STAR',
+    'key': 'enemy_attribute_mul',
+    'blackboard': {'max_hp': 3.0, 'enemy': 'enemy_absent_1'},
+  },
+  // As SL-S-1 and MT-EX-1.
+  {
+    'difficultyMask': 'FOUR_STAR',
+    'key': 'enemy_attribute_add',
+    'blackboard': {'atk': 750.0, 'enemy': 'enemy_10073_mpcar'},
+  },
+  {
+    'difficultyMask': 'FOUR_STAR',
+    'key': 'enemy_attribute_add',
+    'blackboard': {'magic_resistance': 30.0},
+  },
+];
+
 /// The level file each stage of [_stages] is built from.
 const _levelFiles = {
   'Obt/Main/level_main_15-02': 'level_main_15-02.json',
@@ -201,7 +273,7 @@ void main() {
       sourceRevision: 'etag',
       sourceVersion: const DataVersion(versionControl: '68.2.0'),
       fetchedAt: DateTime.utc(2026, 11, 3),
-      stages: _stages,
+      stages: const [..._stages, _madeUp, _lighter],
       enemies: [
         for (final json in jsonDecode(text) as List)
           EnemyEntry.fromJson(Map<String, Object?>.from(json as Map)),
@@ -218,6 +290,17 @@ void main() {
       http.registerText(
         RegionCode.kr.descriptor.levelUri(levelId),
         await _fixtureText(file),
+      );
+    }
+    final level =
+        jsonDecode(await _fixtureText('level_main_15-02.json')) as Map;
+    for (final (stage, runes) in [
+      (_madeUp, _madeUpRunes),
+      (_lighter, _lighterRunes),
+    ]) {
+      http.registerText(
+        RegionCode.kr.descriptor.levelUri(stage.levelId!),
+        jsonEncode({...level, 'runes': runes}),
       );
     }
   });
@@ -304,7 +387,7 @@ void main() {
 
         // The enemies carry the factors, marked at the numbers.
         final helper = detail.enemies.first;
-        expect(helper.ruleFactors.keys, {'atk', 'def', 'maxHp', 'moveSpeed'});
+        expect(helper.ruleBase.keys, {'atk', 'def', 'maxHp', 'moveSpeed'});
         final enemies = _card(_i18n.t('stages.enemies'));
         await tester.ensureVisible(enemies);
         await tester.pump();
@@ -334,6 +417,67 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('a rule names the enemies the stage has, and adds to them',
+          (tester) async {
+        final detail = await warmUp(tester, _madeUp.stageId);
+        await _pumpStage(
+          tester,
+          service,
+          size: size,
+          stageId: _madeUp.stageId,
+        );
+
+        final car = detail.enemies.first;
+        final rules = _card(_i18n.t('stages.rules'));
+        final lines = _texts(tester, rules);
+        expect(
+          lines,
+          containsAll([
+            '${car.name}: 공격력 ×1.2',
+            // It covers both enemies of the stage.
+            '모든 적: 체력 ×2',
+            '${car.name}: 공격력 +750',
+            '모든 적: 마법 저항 +30',
+            // Adding before multiplying is the app's assumption: said so.
+            _i18n.t('stages.rules.assumed', {'names': '${car.name} (공격력)'}),
+            // The rule for an absent enemy stays among the raw ones.
+            _i18n.t('stages.rule.raw', {'count': 1}),
+          ]),
+        );
+        expect(find.textContaining('enemy_absent'), findsNothing);
+        final raw = find.text(_i18n.t('stages.rule.raw', {'count': 1}));
+        await tester.ensureVisible(raw);
+        await tester.pump();
+        await tester.tap(raw);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('enemy = enemy_absent_1'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('a changed stat without a column has the pill, no arrow',
+          (tester) async {
+        final detail = await warmUp(tester, _lighter.stageId);
+        await _pumpStage(
+          tester,
+          service,
+          size: size,
+          stageId: _lighter.stageId,
+        );
+
+        expect(
+          _texts(tester, _card(_i18n.t('stages.rules'))),
+          contains('모든 적: 무게 +1'),
+        );
+        expect(
+          find.text(_i18n.t('stages.statsChanged')),
+          findsNWidgets(detail.enemies.length),
+        );
+        expect(find.text(_i18n.t('stages.changed.rule')), findsNothing);
+      });
+
       testWidgets('an Emergency Supply floor is a variant of its floor',
           (tester) async {
         final detail = await warmUp(tester, 'lt_05_01_ex');
@@ -344,7 +488,11 @@ void main() {
           _i18n.t('stages.difficulty.normal'),
           _i18n.t('stages.difficulty.emergency'),
         ]);
-        expect(_info(tester)[_i18n.t('stages.initialDanger')], ['2']);
+        // The briefings of some floors name another number.
+        expect(_info(tester)[_i18n.t('stages.initialDanger')], [
+          '2',
+          _i18n.t('stages.fromLevelData'),
+        ]);
         // The zone has no name in the tables: the header shows none.
         expect(find.text('tower_n_05'), findsNothing);
         // No sanity, EXP or LMD on a floor.
@@ -412,7 +560,9 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(_i18n.t('stages.statsChanged')), findsOneWidget);
-        expect(find.text(_i18n.t('stages.changed.stage')), findsOneWidget);
+        // Its skills and talents, none of them a column: no asterisk to
+        // explain.
+        expect(find.text(_i18n.t('stages.changed.stage')), findsNothing);
         expect(find.text(_i18n.t('stages.changed.rule')), findsOneWidget);
         // An enemy that does not come at this difficulty is not counted.
         final total = detail.enemies.fold(0, (sum, e) => sum + e.count);

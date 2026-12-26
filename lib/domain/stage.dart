@@ -279,9 +279,12 @@ enum StageRuleKind {
   /// Sets the life points (`value`).
   lifePoint,
 
-  /// Multiplies enemy attributes, of every enemy or of those `enemy` lists
+  /// Multiplies enemy stats, of every enemy or of those `enemy` lists
   /// (without those of `enemy_exclude`).
   enemyAttributes,
+
+  /// Adds to enemy stats, for the same enemies.
+  enemyAttributeAdds,
 
   /// Multiplies the seconds per DP (`scale`).
   costRecovery,
@@ -697,8 +700,7 @@ class StageDevice {
   final String characterKey;
   final GridPosition position;
 
-  /// Not on the map when the battle starts: the level places it later, or
-  /// only under a rule that does not hold at this difficulty.
+  /// Not on the map when the battle starts: the level places it later.
   final bool hidden;
 
   factory StageDevice.fromJson(Map<String, Object?> json) {
@@ -878,7 +880,8 @@ class StageEnemy {
     this.description,
     this.level = 0,
     this.overridden = const [],
-    this.ruleFactors = const {},
+    this.ruleBase = const {},
+    this.assumedStats = const [],
     this.inRegionData = true,
   });
 
@@ -912,9 +915,13 @@ class StageEnemy {
   /// `skills`, ...).
   final List<String> overridden;
 
-  /// The multiplier the difficulty's rules put on a stat, by the
-  /// [EnemyStats] field; a stat no rule changes is left out.
-  final Map<String, double> ruleFactors;
+  /// The value a stat had before the difficulty's rules, by the
+  /// [EnemyStats] field; a stat they leave as it was is left out.
+  final Map<String, double> ruleBase;
+
+  /// The fields of [ruleBase] that one rule adds to and another multiplies.
+  /// In which order the game does that is assumed, so the value is too.
+  final List<String> assumedStats;
 
   /// Whether the region's enemy list has this enemy; false for one only
   /// the level defines.
@@ -933,11 +940,12 @@ class StageEnemy {
       description: json['description'] as String?,
       level: _tolerantInt(json['level']),
       overridden: _tolerantStrings(json['overridden']),
-      ruleFactors: {
-        if (json['ruleFactors'] case final Map factors)
-          for (final MapEntry(:key, :value) in factors.entries)
+      ruleBase: {
+        if (json['ruleBase'] case final Map base)
+          for (final MapEntry(:key, :value) in base.entries)
             if (key is String && value is num) key: value.toDouble(),
       },
+      assumedStats: _tolerantStrings(json['assumedStats']),
       inRegionData: json['inRegionData'] != false,
     );
   }
@@ -955,7 +963,8 @@ class StageEnemy {
       if (description != null) 'description': description,
       if (level != 0) 'level': level,
       if (overridden.isNotEmpty) 'overridden': overridden,
-      if (ruleFactors.isNotEmpty) 'ruleFactors': ruleFactors,
+      if (ruleBase.isNotEmpty) 'ruleBase': ruleBase,
+      if (assumedStats.isNotEmpty) 'assumedStats': assumedStats,
       if (!inRegionData) 'inRegionData': inRegionData,
     };
   }
