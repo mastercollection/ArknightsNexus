@@ -87,8 +87,10 @@ void main() {
       );
       expect(floors.first.normal.stageId, 'lt_09_01');
       expect(floors.first.emergency!.stageId, 'lt_09_01_ex');
-      expect([for (final floor in floors) floor.normal.danger],
-          [0, 1, 2, 3, 4, 5]);
+      expect(
+        [for (final floor in floors) floor.normal.danger],
+        [0, 1, 2, 3, 4, 5],
+      );
       expect(
         [for (final floor in floors) floor.emergency!.danger],
         [2, 3, 4, 5, 6, 7],
@@ -249,8 +251,10 @@ void main() {
 
       expect(ahead.dangerText, contains('\n'));
       expect(jsonEncode(ahead.toJson()), isNot(contains(r'\\n')));
-      expect([for (final floor in ahead.floors) floor.normal.danger],
-          [0, 1, 2, 3, 4, 5]);
+      expect(
+        [for (final floor in ahead.floors) floor.normal.danger],
+        [0, 1, 2, 3, 4, 5],
+      );
     });
 
     test('is absent without a source', () {
@@ -317,7 +321,8 @@ void main() {
       );
       expect(
         splitTowerDanger(
-            '<color=#FF4200>Initial Danger Level: 12</color>\nText'),
+          '<color=#FF4200>Initial Danger Level: 12</color>\nText',
+        ),
         (12, 'Text'),
       );
       expect(
