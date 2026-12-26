@@ -270,7 +270,20 @@ void main() {
       expect(gaps({'attack@max_stack_cnt': 5}), {DpsGap.buildUp});
       expect(gaps({'damage_scale': 1.3}), {DpsGap.weakens});
       expect(gaps({'magic_resistance': -0.3}), {DpsGap.weakens});
+      expect(gaps({'def': -0.35}), {DpsGap.weakens});
       expect(gaps({'cnt': 2}), {DpsGap.summons});
+    });
+
+    test('is a weaker enemy in a skill without attacks too', () {
+      final skill = read(
+        operator(
+          {'def': -0.35, 'something_new': 1},
+          branch: 'bearer',
+          duration: 10,
+        ),
+      );
+      expect(skill.skillDealsDamage, isFalse);
+      expect(skill.gaps, {DpsGap.weakens});
     });
 
     test('is a plain atk_scale in a skill that runs on', () {

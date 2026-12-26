@@ -10,7 +10,9 @@ import 'dps_rules.dart';
 /// key, so it is right at every skill level.
 ///
 /// A new operator needs an entry only if the general reading is wrong; an
-/// unknown key marks the skill as partly modelled by itself.
+/// unknown key marks the skill as partly modelled by itself. "Stops
+/// attacking" and "is stunned afterwards" have no key: look for them in the
+/// text of every new skill.
 
 typedef _R = DpsSkillRule;
 typedef _K = DpsKey;
@@ -41,6 +43,10 @@ const _artsBurstAll = _R(
 );
 const _heals = _R(stopsAttacking: true, bursts: []);
 const _dodges = _R(known: {'prob'});
+const _bestTrait = _R(bestTrait: true);
+
+/// "Stops attacking" in the text, and no key says so.
+const _stops = _R(stopsAttacking: true);
 const _talent = _R(gaps: {DpsGap.talent});
 const _whenHitOnly = _R(
   stopsAttacking: true,
@@ -289,7 +295,8 @@ const dpsSkillRules = <String, DpsSkillRule>{
     known: {'cast_cnt'},
     gaps: {DpsGap.laterUses},
   ),
-  'skchr_f12yin_2': _blockedReach,
+  // The DEF it lowers is his own.
+  'skchr_f12yin_2': _R(reach: _blocked, known: {'def'}),
   'skchr_f12yin_3': _R(
     hits: _N(2),
     leaves: {'attack@max_target'},
@@ -373,7 +380,7 @@ const dpsSkillRules = <String, DpsSkillRule>{
   ),
   'skchr_spikes_1': _twice,
   'skchr_spikes_2': _R(damage: _arts, bestTrait: true),
-  'skchr_leto_2': _R(bestTrait: true),
+  'skchr_leto_2': _bestTrait,
   'skchr_ayer_1': _artsAttacks,
   'skchr_ayer_2': _R(
     damage: _arts,
@@ -387,7 +394,8 @@ const dpsSkillRules = <String, DpsSkillRule>{
     reach: DpsReach.count(_N(2)),
     bestTrait: true,
   ),
-  'skchr_svrash_3': _R(bestTrait: true),
+  // The DEF it lowers is his own.
+  'skchr_svrash_3': _R(bestTrait: true, known: {'def'}),
   'skchr_thorns_2': _R(
     stopsAttacking: true,
     leaves: {'max_target'},
@@ -558,6 +566,7 @@ const dpsSkillRules = <String, DpsSkillRule>{
   'skchr_helage_1': _twice,
   'skchr_helage_2': _R(hits: _N(2), known: {'prob'}),
   // "After deployment ... for 16 seconds".
+  'skchr_utage_1': _stops,
   'skchr_utage_2': _R(damage: _arts, form: DpsForm.timed, seconds: _N(16)),
   'skchr_akafyu_1': _twice,
   'skchr_zuole_1': _R(
@@ -1055,10 +1064,14 @@ const dpsSkillRules = <String, DpsSkillRule>{
     known: {'attack@dist'},
     gaps: {DpsGap.condition},
   ),
+  // "Attacks apply the trait to all enemies within range."
+  'skchr_excu_1': _bestTrait,
   'skchr_excu_2': _twice,
+  'skchr_chen2_1': _bestTrait,
   // "Each attack consumes 2 ammo."
   'skchr_chen2_3': _R(
     hits: _N(2),
+    bestTrait: true,
     shots: DpsScaled(_K('attack@trigger_time'), factor: 0.5),
     gaps: {DpsGap.weakens},
   ),
@@ -1165,7 +1178,8 @@ const dpsSkillRules = <String, DpsSkillRule>{
   ),
   'skchr_rosmon_3': _R(
     known: {'attack@append_atk_scale'},
-    gaps: {DpsGap.summons},
+    // The equipment lowers DEF by 160, which only the text says.
+    gaps: {DpsGap.summons, DpsGap.weakens},
   ),
   'skchr_greyy2_2': _R(
     // "A lightning ball that lasts for 12 seconds."
@@ -1207,8 +1221,11 @@ const dpsSkillRules = <String, DpsSkillRule>{
   ),
   'skchr_caper_2': _R(hits: _N(2), known: {'cnt'}),
   'skchr_ray_1': _R(known: {'cnt'}),
+  // "Stops attacking until fully loaded": how long that takes depends on
+  // the ammunition left.
   'skchr_ray_3': _R(
     known: {'reload_interval', 'attack@unmove_duration', 'sp'},
+    gaps: {DpsGap.condition},
   ),
   'skchr_coldst_2': _R(known: {'reload_interval'}),
   'skchr_snhunt_2': _R(
@@ -1402,10 +1419,11 @@ const dpsSkillRules = <String, DpsSkillRule>{
     stopsAttacking: true,
     pulses: [_P(_H(scale: _scale, reach: _all), every: _K('interval'))],
   ),
+  // "Stops attacking for 3 seconds", then fires its ammunition.
   'skchr_aphris_3': _R(
+    pause: _K('charge_time'),
     leaves: {'attack@extra_atk_scale'},
     known: {
-      'charge_time',
       'attack@max_times',
       'mode_default',
       'token_recharge_cnt',
@@ -1778,6 +1796,7 @@ const dpsSkillRules = <String, DpsSkillRule>{
       'demkni_s_3.damage_scale',
       'fake.b',
     },
+    gaps: {DpsGap.weakens},
   ),
   'skchr_blemsh_3': _R(
     attacks: [
@@ -1817,6 +1836,8 @@ const dpsSkillRules = <String, DpsSkillRule>{
     bursts: [_H(scale: _scale, reach: _all)],
     known: {'buff_prob'},
   ),
+  'skchr_snakek_2': _stops,
+  'skchr_zebra_2': _stops,
   // "Stops attacking for 10 seconds" at the start of its 30.
   'skchr_mudrok_3': _R(
     pause: _N(10),
@@ -1852,6 +1873,8 @@ const dpsSkillRules = <String, DpsSkillRule>{
   ),
   'skchr_hsgma2_3': _R(hits: _N(2), known: {'before_dead_duration'}),
   'skchr_zumama_3': _R(rest: _N(5)),
+  // Stunned after the skill.
+  'skchr_aurora_1': _R(rest: _K('stun')),
   // Nine rounds, a number only the text has; the 330% needs a frozen enemy.
   'skchr_aurora_2': _R(
     shots: _N(9),
@@ -1948,6 +1971,7 @@ const dpsSkillRules = <String, DpsSkillRule>{
     pulses: [_P(_H(scale: _scale, reach: _all), every: _K('interval'))],
     known: {'max_cnt', 'conveyor_speed'},
     leaves: {'thumpy[ep_break_water].def'},
+    gaps: {DpsGap.weakens},
   ),
   'skchr_tanya_1': _R(known: {'ep_heal'}),
   'skchr_tanya_2': _R(
@@ -2339,6 +2363,8 @@ const dpsSkillRules = <String, DpsSkillRule>{
   ),
   'skchr_strong_2': _R(known: {'scale'}),
   // One of three effects at random; the attack speed is one of them.
+  // "Stops attacking" only when its HP is below 20%.
+  'skchr_nothin_1': _R(gaps: {DpsGap.condition}),
   'skchr_nothin_2': _R(
     form: DpsForm.lasting,
     leaves: {
@@ -2508,6 +2534,8 @@ const dpsSkillRules = <String, DpsSkillRule>{
     leaves: {'attack@atk_share'},
     gaps: {DpsGap.extraDamage},
   ),
+  // "Stops attacking" for the sleep, attacks faster afterwards.
+  'skchr_grabds_2': _R(pause: _K('sleep')),
   'skchr_grabds_1': _R(
     bursts: [_H(scale: _scale, reach: DpsReach.count(_N(2)))],
   ),

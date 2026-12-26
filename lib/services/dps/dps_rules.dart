@@ -26,7 +26,8 @@ enum DpsGap {
   /// More damage than the attacks counted (a trail, a field, a splash).
   extraDamage,
 
-  /// Lower DEF or RES of the enemy, or more damage taken by it.
+  /// Lower DEF or RES of the enemy, or more damage taken by it, also when
+  /// only others gain from it.
   weakens,
 
   /// Damage dealt only when the operator is attacked.
@@ -280,7 +281,8 @@ class DpsSkillRule {
   /// How many attacks the ammunition is good for.
   final DpsNum? shots;
 
-  /// Seconds of the skill without an attack.
+  /// Seconds of the skill without an attack. They come on top of the time
+  /// that ammunition lasts.
   final DpsNum? pause;
 
   /// Seconds without an attack after the skill (the operator is stunned).

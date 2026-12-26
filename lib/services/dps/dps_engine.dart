@@ -700,9 +700,10 @@ class _SkillReader {
     final shots = form != DpsForm.ammo
         ? null
         : rule.shots?.of(_values) ?? _ammoKeys.map(_left).nonNulls.firstOrNull;
+    final pause = rule.pause?.of(_values) ?? 0;
     final seconds = switch (form) {
       DpsForm.timed => rule.seconds?.of(_values) ?? level.rawDuration,
-      DpsForm.ammo => shots == null ? null : shots * skillInterval,
+      DpsForm.ammo => shots == null ? null : shots * skillInterval + pause,
       _ => null,
     };
     final (gaps, unknown) = _gaps(level, instant: instant, form: form);
@@ -734,10 +735,7 @@ class _SkillReader {
       attacks: attacks,
       bursts: bursts,
       pulses: pulses,
-      attackSeconds: math.max(
-        0,
-        (seconds ?? 0) - (rule.pause?.of(_values) ?? 0),
-      ),
+      attackSeconds: math.max(0, (seconds ?? 0) - pause),
       rest: rule.rest?.of(_values) ?? 0,
       replacesAttack: rule.replacesAttack,
       once: rule.once || passive,
@@ -921,11 +919,14 @@ class _SkillReader {
       if (branch.droneScaleKey != null && key == 'attack@cnt') {
         continue;
       }
-      if (!branch.attacksInSkill && !key.contains('atk_scale')) {
-        continue;
-      }
       final gap = _gapOf(key, value, level);
       if (gap == null) {
+        continue;
+      }
+      // What else a skill without attacks changes is no damage.
+      if (!branch.attacksInSkill &&
+          gap != DpsGap.weakens &&
+          !key.contains('atk_scale')) {
         continue;
       }
       gaps.add(gap);
@@ -938,11 +939,9 @@ class _SkillReader {
 
   DpsGap? _gapOf(String key, double value, OperatorSkillLevel level) {
     final plain = key.startsWith('attack@') ? key.substring(7) : key;
-    // Defence taken away is the enemy's, except from oneself: an operator
-    // that gives up all or a share of its own DEF hits no harder for it.
-    if ((plain == 'def' && value <= -100) ||
-        (plain == 'magic_resistance' && value < 0) ||
-        (key == 'attack@def' && value < 0)) {
+    // Defence taken away is the enemy's, a number of points as well as a
+    // share. The skills that lower the operator's own have a rule.
+    if (value < 0 && (plain == 'def' || plain == 'magic_resistance')) {
       return DpsGap.weakens;
     }
     if (_harmlessKeys.contains(plain) ||

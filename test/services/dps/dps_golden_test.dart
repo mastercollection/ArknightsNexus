@@ -339,4 +339,114 @@ void main() {
     expect(numbers.skillDps, about(387.5 / 0.51));
     expect(numbers.average, about((775 / 3 * 15 + 387.5 / 0.51 * 5) / 20));
   });
+
+  test('no damage in a skill that stops the attacks', () {
+    // Cuora, Shell Defense: ATK 365, no ATK from trust, 1.2 s, 40 SP over
+    // time, 30 s. Heavyrain: 378, 1.2 s, 40 SP, 20 s. Utage, Space Out:
+    // 693 + 30 = 723, 1.2 s, 15 SP, 8 s. "Stops attacking" is in each text
+    // and in no key.
+    for (final (id, attack, charge, seconds) in [
+      ('char_150_snakek', 365, 40, 30),
+      ('char_304_zebra', 378, 40, 20),
+      ('char_337_utage', 723, 15, 8),
+    ]) {
+      final skill = profile(id);
+      final numbers = skill.against(const DpsEnemy(defense: 100));
+      final normal = (attack - 100) / 1.2;
+      expect(numbers.normalDps, about(normal), reason: id);
+      expect(skill.skillDealsDamage, isFalse, reason: id);
+      expect(numbers.skillDps, isNull, reason: id);
+      expect(numbers.activation, isNull, reason: id);
+      expect(numbers.skillHitsToKill, isNull, reason: id);
+      expect(
+        numbers.average,
+        about(normal * charge / (charge + seconds)),
+        reason: id,
+      );
+    }
+  });
+
+  test('Grain Buds, Hometown Lullaby (decel binder): 5 s without attacks', () {
+    // ATK 525 + 65 = 590, 1.9 s. {max_target: 3, sleep: 5,
+    // attack_speed: 130}, 25 SP over time, 15 s. "Stops attacking" for the
+    // sleep, then faster attacks on three.
+    final numbers = profile('char_4122_grabds').against(
+      const DpsEnemy(resistance: 10, count: 5),
+    );
+    // 590 x 0.9 = 531 to each of 3, for 10 s, every 1.9 / 2.3 s.
+    const activation = 531 * 3 * 10 / (1.9 / 2.3);
+    expect(numbers.activation, about(activation));
+    expect(numbers.skillDps, about(activation / 15));
+    expect(numbers.average, about((531 / 1.9 * 25 + activation) / 40));
+  });
+
+  test('Aurora, Homeland Protector (duelist): stunned for 5 s afterwards', () {
+    // ATK 901 + 55 = 956, 1.6 s. {stun: 5}, 20 SP over time, 30 s.
+    final numbers = profile('char_422_aurora').against(
+      const DpsEnemy(defense: 156),
+    );
+    // 800 / 1.6 = 500 with and without the skill, but none for 5 of 50 s.
+    expect(numbers.skillDps, about(500));
+    expect(numbers.average, about(450));
+  });
+
+  test('Aphris, The Essence of Chaos (blast caster): 3 s before the ammunition',
+      () {
+    // ATK 876 + 110 = 986, 2.9 s, all in range. {charge_time: 3, atk: 1.45,
+    // attack@atk_scale: 2, base_attack_time: -1.1,
+    // attack@trigger_time: 20}, 40 SP over time.
+    final skill = profile('char_4229_aphris');
+    final numbers = skill.against(const DpsEnemy(count: 2));
+    // 3 s and 20 attacks of 1.8 s.
+    expect(skill.shots, 20);
+    expect(skill.seconds, about(39));
+    // 986 x 2.45 x 2 = 4831.4 to each of 2.
+    expect(numbers.activation, about(4831.4 * 2 * 20));
+    expect(numbers.skillDps, about(4831.4 * 2 * 20 / 39));
+    expect(
+      numbers.average,
+      about((986 * 2 / 2.9 * 40 + 4831.4 * 2 * 20) / 79),
+    );
+  });
+
+  test('the trait counts for all enemies when the skill says so', () {
+    // "Attacks apply the trait to all enemies within range", 150%, whether
+    // or not normal attacks are taken to hit the front row.
+    const enemy = DpsEnemy(defense: 500, count: 2);
+    // Ch'en the Holungday: ATK 773 + 80 = 853, 2.3 s. {atk: 1}: 853 x 2 x
+    // 1.5 - 500 = 2059 to each of 2; four attacks, or 32 rounds in 16
+    // attacks that hit twice.
+    // Executor: ATK 720 + 65 = 785, 2.3 s. {atk: 0.7}, 35 s: 785 x 1.7 x
+    // 1.5 - 500 = 1501.75.
+    for (final (id, skill, attack, activation) in [
+      ('char_1013_chen2', 0, 853, 2059.0 * 2 * 4),
+      ('char_1013_chen2', 1, 853, 2059.0 * 2 * 2 * 16),
+      ('char_279_excu', 0, 785, 1501.75 * 2 / 2.3 * 35),
+    ]) {
+      for (final traitBonus in [true, false]) {
+        final numbers =
+            profile(id, skill: skill, traitBonus: traitBonus).against(enemy);
+        expect(
+          numbers.normalDps,
+          about((attack * (traitBonus ? 1.5 : 1) - 500) * 2 / 2.3),
+          reason: '$id $traitBonus',
+        );
+        expect(numbers.activation, about(activation), reason: '$id $skill');
+      }
+    }
+  });
+
+  test('Meteor, Armor Breaker (marksman): says that DEF -35% is left out', () {
+    // ATK 465 + 65 = 530, 1.0 s. {atk_scale: 1.8, def: -0.35}, 4 SP from
+    // attacks.
+    final skill = profile('char_126_shotst');
+    // 530 x 1.8 - 400 = 554, with the DEF as it was.
+    expect(
+      skill.against(const DpsEnemy(defense: 400)).activation,
+      about(554),
+    );
+    expect(skill.gaps, {DpsGap.weakens});
+    // The DEF that SilverAsh gives up is his own.
+    expect(profile('char_172_svrash').isComplete, isTrue);
+  });
 }
