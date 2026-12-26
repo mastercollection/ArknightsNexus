@@ -1,5 +1,7 @@
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -483,6 +485,103 @@ void main() {
         'stages',
         'account',
       ]);
+    });
+  });
+
+  group('search buttons', () {
+    // The palette has tests of its own: here a recorder stands in for it.
+    late int opened;
+    setUp(() => opened = 0);
+    List<Override> withSearch() => [
+          searchEnabledProvider.overrideWithValue(true),
+          searchOpenerProvider.overrideWithValue(
+            (context, {query = ''}) async => opened++,
+          ),
+        ];
+
+    testWidgets('the rail starts with one', (tester) async {
+      await pumpTool(
+        tester,
+        tool: fakeTool('x'),
+        size: _desktop,
+        overrides: withSearch(),
+      );
+
+      expect(tester.takeException(), isNull);
+      final rail = _sections(tester, 'rail');
+      expect(rail.take(2), ['search', 'home']);
+      expect(rail.last, 'settings');
+      expect(_selected(tester, 'rail-search'), isFalse);
+      await tester.tap(find.byKey(const Key('rail-search')));
+      expect(opened, 1);
+      expect(toolLocation(tester), '/tools/x');
+    });
+
+    testWidgets('the rail counts it when it decides to scroll', (tester) async {
+      // Nine entries need 496px inside the rail's 20px padding.
+      await pumpTool(
+        tester,
+        tool: fakeTool('x'),
+        size: const Size(800, 536),
+        overrides: withSearch(),
+      );
+      expect(tester.takeException(), isNull);
+      final scrollable =
+          find.descendant(of: _rail(), matching: find.byType(Scrollable));
+      expect(scrollable, findsNothing);
+
+      tester.view.physicalSize = const Size(800, 535);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(scrollable, findsOneWidget);
+    });
+
+    testWidgets('the sidebar of the home page starts with one', (tester) async {
+      await pumpTool(
+        tester,
+        tool: fakeTool('x'),
+        location: '/',
+        size: _desktop,
+        overrides: withSearch(),
+      );
+
+      expect(tester.takeException(), isNull);
+      final search = find.byKey(const Key('sidebar-search'));
+      expect(
+        tester.getRect(search).bottom,
+        lessThan(tester.getRect(find.byKey(const Key('sidebar-home'))).top),
+      );
+      await tester.tap(search);
+      expect(opened, 1);
+    });
+
+    testWidgets('the phone tab bar stays as it is', (tester) async {
+      await pumpTool(
+        tester,
+        tool: fakeTool('x'),
+        location: '/',
+        size: _phone,
+        overrides: withSearch(),
+      );
+      expect(
+        _sections(tester, 'tab'),
+        ['home', 'operators', 'plan', 'items', 'tools'],
+      );
+    });
+
+    testWidgets('without a palette there is none', (tester) async {
+      await pumpTool(
+        tester,
+        tool: fakeTool('x'),
+        location: '/',
+        size: _desktop,
+        overrides: [searchEnabledProvider.overrideWithValue(false)],
+      );
+      expect(find.byKey(const Key('sidebar-search')), findsNothing);
+      await tester.tap(find.byKey(const Key('sidebar-tools')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rail-search')), findsNothing);
+      expect(find.byKey(const Key('hub-search')), findsNothing);
     });
   });
 }

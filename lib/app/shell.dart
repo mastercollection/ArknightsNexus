@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/home/home_sidebar_panel.dart';
+import '../features/search/search_entry.dart';
+import '../features/search/search_rows.dart'
+    show SearchKeyCap, searchShortcutLabel;
 import '../features/settings/app_notices.dart';
 import '../features/shared/region_sync.dart';
 import '../features/tools/tool_registry.dart';
@@ -113,6 +116,9 @@ enum NexusSection {
 /// joins the rail and the sidebar, and the phone tab bar shrinks to the
 /// sections with [NexusSection.inTabBar]: the last tab, "More", opens the
 /// tools hub, which links to the sections that lost their tab.
+///
+/// The rail and the sidebar start with a button for the search palette while
+/// [searchEnabledProvider] is true; phones open it from home and the hub.
 class NexusShell extends ConsumerWidget {
   const NexusShell({
     required this.location,
@@ -136,6 +142,8 @@ class NexusShell extends ConsumerWidget {
     final layout = context.rdLayout;
     final atSectionRoot = Uri.parse(location).path == section.path;
     final hub = ref.watch(toolsHubEnabledProvider);
+    final onSearch =
+        ref.watch(searchEnabledProvider) ? () => openSearch(context) : null;
     final sections = [
       for (final candidate in NexusSection.values)
         if (hub || candidate != NexusSection.tools) candidate,
@@ -184,6 +192,7 @@ class NexusShell extends ConsumerWidget {
                 sections: sections,
                 current: section,
                 onSelect: select,
+                onSearch: onSearch,
               )
             else
               _IconRail(
@@ -191,6 +200,7 @@ class NexusShell extends ConsumerWidget {
                 sections: sections,
                 current: section,
                 onSelect: select,
+                onSearch: onSearch,
               ),
             Expanded(child: page),
           ],
@@ -262,6 +272,7 @@ class _IconRail extends StatelessWidget {
     required this.sections,
     required this.current,
     required this.onSelect,
+    required this.onSearch,
   });
 
   final NexusI18n i18n;
@@ -270,6 +281,9 @@ class _IconRail extends StatelessWidget {
   final List<NexusSection> sections;
   final NexusSection current;
   final ValueChanged<NexusSection> onSelect;
+
+  /// Null hides the search button.
+  final VoidCallback? onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -297,6 +311,16 @@ class _IconRail extends StatelessWidget {
             builder: (context, constraints) {
               final entries = Column(
                 children: [
+                  if (onSearch case final onSearch?) ...[
+                    _RailButton(
+                      key: const Key('rail-search'),
+                      icon: Icons.search,
+                      label: i18n.t('search.title'),
+                      hint: searchShortcutLabel(),
+                      onTap: onSearch,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   for (final section in sections)
                     if (section != NexusSection.settings) ...[
                       item(section),
@@ -309,7 +333,8 @@ class _IconRail extends StatelessWidget {
               // 48px buttons, 8px apart. The rail scrolls only in a window
               // too low for them, so at normal heights the page's scroll
               // view stays the first one in the shell.
-              final needed = 56.0 * (sections.length - 1) + 48;
+              final entryCount = sections.length + (onSearch == null ? 0 : 1);
+              final needed = 56.0 * (entryCount - 1) + 48;
               if (constraints.maxHeight >= needed) {
                 return entries;
               }
@@ -331,20 +356,24 @@ class _RailButton extends StatelessWidget {
   const _RailButton({
     required this.icon,
     required this.label,
-    required this.selected,
     required this.onTap,
+    this.selected = false,
+    this.hint,
     super.key,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
+
+  /// The keys that do the same, after the label of the tooltip.
+  final String? hint;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: label,
+      message: hint == null ? label : '$label ($hint)',
       waitDuration: const Duration(milliseconds: 400),
       child: Semantics(
         button: true,
@@ -379,6 +408,7 @@ class _Sidebar extends StatelessWidget {
     required this.sections,
     required this.current,
     required this.onSelect,
+    required this.onSearch,
   });
 
   final NexusI18n i18n;
@@ -387,6 +417,9 @@ class _Sidebar extends StatelessWidget {
   final List<NexusSection> sections;
   final NexusSection current;
   final ValueChanged<NexusSection> onSelect;
+
+  /// Null hides the search button.
+  final VoidCallback? onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -432,7 +465,17 @@ class _Sidebar extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      if (onSearch case final onSearch?) ...[
+                        const SizedBox(height: 20),
+                        _SidebarSearch(
+                          key: const Key('sidebar-search'),
+                          label: i18n.t('search.title'),
+                          hint: searchShortcutLabel(),
+                          onTap: onSearch,
+                        ),
+                        const SizedBox(height: 16),
+                      ] else
+                        const SizedBox(height: 28),
                       for (final section in sections)
                         if (section != NexusSection.settings)
                           Padding(
@@ -454,6 +497,62 @@ class _Sidebar extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The search palette's button: it looks like the field it opens.
+class _SidebarSearch extends StatelessWidget {
+  const _SidebarSearch({
+    required this.label,
+    required this.hint,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+
+  /// The keys that do the same; null on a device without them.
+  final String? hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(RdRadii.control),
+      side: const BorderSide(color: RdColors.border),
+    );
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: RdColors.surface3,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onTap,
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.search, size: 20, color: RdColors.text3),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14, color: RdColors.text3),
+                  ),
+                ),
+                if (hint case final hint?) SearchKeyCap(hint),
+              ],
             ),
           ),
         ),

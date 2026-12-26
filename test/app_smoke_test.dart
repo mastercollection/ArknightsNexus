@@ -4,9 +4,12 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/features/search/search_entry.dart';
+import 'package:arknight_nexus/features/settings/settings_screen.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,6 +67,117 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const Key('home-search-field')), findsNothing);
+  });
+
+  group('search palette in the real app', () {
+    final field = find.byKey(const Key('search-field'));
+    final settings = find.byType(SettingsScreen);
+
+    /// Long enough for a page or dialog to come or go. The settings page may
+    /// show a spinner, so settling could wait forever.
+    Future<void> frames(WidgetTester tester) async {
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    /// Pumps the app with the palette on and goes to the settings page.
+    Future<void> pumpSettings(WidgetTester tester, {bool search = true}) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            operatorServiceProvider.overrideWithValue(_EmptyOperatorService()),
+            regionSyncServiceProvider
+                .overrideWithValue(_NoopRegionSyncService()),
+            packServiceProvider.overrideWithValue(FakePackService()),
+            searchEnabledProvider.overrideWithValue(search),
+          ],
+          child: const ArknightNexusApp(),
+        ),
+      );
+      await frames(tester);
+      await tester.tap(find.byKey(const Key('rail-settings')));
+      await frames(tester);
+      expect(settings, findsOneWidget);
+    }
+
+    Future<void> press(
+      WidgetTester tester,
+      LogicalKeyboardKey modifier,
+    ) async {
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(modifier);
+      await frames(tester);
+    }
+
+    for (final (name, modifier) in [
+      ('Ctrl+K', LogicalKeyboardKey.controlLeft),
+      ('Cmd+K', LogicalKeyboardKey.metaLeft),
+    ]) {
+      testWidgets('$name opens it once, Esc closes only the palette', (
+        tester,
+      ) async {
+        await pumpSettings(tester);
+        await press(tester, modifier);
+        expect(field, findsOneWidget);
+        // Again while it is open: nothing.
+        await press(tester, modifier);
+        expect(field, findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await frames(tester);
+        expect(field, findsNothing);
+        expect(settings, findsOneWidget);
+
+        // It opens again, and only the next Esc leaves the page.
+        await press(tester, modifier);
+        expect(field, findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await frames(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await frames(tester);
+        expect(settings, findsNothing);
+      });
+    }
+
+    testWidgets('the mouse back button closes it and leaves the page', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+      await tester.tap(find.byKey(const Key('rail-search')));
+      await frames(tester);
+      expect(field, findsOneWidget);
+
+      final mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+        buttons: kBackMouseButton,
+      );
+      await mouse.down(tester.getCenter(field));
+      await mouse.up();
+      await frames(tester);
+      expect(field, findsNothing);
+      expect(settings, findsOneWidget);
+    });
+
+    testWidgets('Ctrl+K does nothing over another dialog', (tester) async {
+      await pumpSettings(tester);
+      showDialog<void>(
+        context: tester.element(settings),
+        builder: (_) => const Text('another dialog'),
+      );
+      await frames(tester);
+      await press(tester, LogicalKeyboardKey.controlLeft);
+      expect(field, findsNothing);
+      expect(find.text('another dialog'), findsOneWidget);
+    });
+
+    testWidgets('Ctrl+K does nothing without a palette', (tester) async {
+      await pumpSettings(tester, search: false);
+      await press(tester, LogicalKeyboardKey.controlLeft);
+      expect(field, findsNothing);
+      expect(find.byKey(const Key('rail-search')), findsNothing);
+    });
   });
 }
 

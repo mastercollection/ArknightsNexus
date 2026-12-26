@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../app/shell.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../search/search_entry.dart';
 import 'nexus_tool.dart';
 import 'tool_registry.dart';
 
 /// Root page of the Tools section: the available tools by group and, on
-/// phones, links to the sections the "More" tab stands for.
+/// phones, links to the sections the "More" tab stands for. The header opens
+/// the search palette, which phones have no rail button for.
 ///
 /// Rows switch page with `go`, like the rail: back then follows the shell's
 /// rule (tool, hub, home) and section roots never stack.
@@ -69,7 +71,18 @@ class ToolsHubScreen extends ConsumerWidget {
         ),
     ];
 
-    final header = RdPageHeader(title: i18n.t('tools.title'));
+    final header = RdPageHeader(
+      title: i18n.t('tools.title'),
+      actions: [
+        if (ref.watch(searchEnabledProvider))
+          RdIconButton(
+            key: const Key('hub-search'),
+            icon: Icons.search,
+            tooltip: i18n.t('search.title'),
+            onPressed: () => openSearch(context),
+          ),
+      ],
+    );
     final gap = compact ? 20.0 : 28.0;
     final content = [
       for (var i = 0; i < blocks.length; i++) ...[
