@@ -53,7 +53,8 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.effects.title': '위험 등급과 긴급 보급 조건',
     'sss.effects.danger': '위험 등급',
     'sss.ladder.title': '최초 달성 보상',
-    'sss.ladder.note': '구역마다 처음 달성할 때 한 번만 받습니다.',
+    'sss.ladder.note':
+        '각 단계를 처음 달성했을 때 받는 보상입니다. 구역이 이후 시즌에 다시 등장했을 때 또 받을 수 있는지는 게임 데이터에 없습니다.',
     'sss.caps.title': '보상 획득 한도',
     'sss.caps.note': '단계 보상으로 받을 수 있는 최대 수량입니다. 한도가 초기화되는 주기는 게임 데이터에 없습니다.',
     'sss.card.components': '에너지 전도 부품',
@@ -116,7 +117,7 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.effects.title': '危险等级与应急补给条件',
     'sss.effects.danger': '危险等级',
     'sss.ladder.title': '首次达成奖励',
-    'sss.ladder.note': '每个区域仅在首次达成时获得一次。',
+    'sss.ladder.note': '首次达成各层时获得的奖励。区域在之后的赛季复刻时能否再次获得，游戏数据中没有写明。',
     'sss.caps.title': '奖励获取上限',
     'sss.caps.note': '通过关卡奖励可获得的最大数量。上限的重置周期未写在游戏数据中。',
     'sss.card.components': '导能配件',
@@ -180,7 +181,8 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.effects.title': '危険レベルと応急補給条件',
     'sss.effects.danger': '危険レベル',
     'sss.ladder.title': '初回達成報酬',
-    'sss.ladder.note': 'エリアごとに、初めて達成したときに一度だけ獲得できます。',
+    'sss.ladder.note':
+        '各階層に初めて到達したときの報酬です。エリアが後のシーズンに再登場したとき、もう一度獲得できるかはゲームデータにありません。',
     'sss.caps.title': '報酬の獲得上限',
     'sss.caps.note': '階層の報酬で獲得できる上限です。上限がリセットされる周期はゲームデータにありません。',
     'sss.card.components': '拡張パーツ',
@@ -243,7 +245,7 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.effects.title': '危險等級與應急補給條件',
     'sss.effects.danger': '危險等級',
     'sss.ladder.title': '首次達成獎勵',
-    'sss.ladder.note': '每個區域僅在首次達成時獲得一次。',
+    'sss.ladder.note': '首次達成各層時獲得的獎勵。區域在之後的賽季復刻時能否再次獲得，遊戲資料中沒有寫明。',
     'sss.caps.title': '獎勵取得上限',
     'sss.caps.note': '通過關卡獎勵可獲得的最大數量。上限的重置週期未寫在遊戲資料中。',
     'sss.card.components': '導能配件',
@@ -309,7 +311,8 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.effects.title': 'Danger Level and Emergency Supply Condition',
     'sss.effects.danger': 'Danger Level',
     'sss.ladder.title': 'First-clear rewards',
-    'sss.ladder.note': 'Given once per area, the first time you get that far.',
+    'sss.ladder.note':
+        'For reaching each floor for the first time. The game data does not say whether you can earn them again when an area returns in a later season.',
     'sss.caps.title': 'Reward cap',
     'sss.caps.note':
         'The most the floor rewards can give. The game data does not say how often the cap resets.',
