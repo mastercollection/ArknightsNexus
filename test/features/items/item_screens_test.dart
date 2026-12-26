@@ -47,6 +47,15 @@ void main() {
       expect(formatOwnedCount(1000, lmdItemId), '1.0K');
     });
 
+    test('shortens what a tile says is missing, and never down', () {
+      expect(formatShortCount(0.4), '1');
+      expect(formatShortCount(9999), '9,999');
+      expect(formatShortCount(12301), '12.4K');
+      expect(formatShortCount(999900), '999.9K');
+      expect(formatShortCount(999901), '1.0M');
+      expect(formatShortCount(7765433), '7.8M');
+    });
+
     test('normalizes owned count input', () {
       expect(normalizeOwnedCountInput(''), '0');
       expect(normalizeOwnedCountInput('0a12'), '12');

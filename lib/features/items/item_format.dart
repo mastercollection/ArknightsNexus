@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../../domain/item.dart';
+import '../shared/number_format.dart';
 
 /// Upper bound of the owned-count editor (`items.vue`).
 const maxOwnedCount = 9999999;
@@ -19,6 +20,19 @@ String formatOwnedCount(num count, [String? itemId]) {
     return '${(normalized / 1000).toStringAsFixed(1)}K';
   }
   return '${(normalized / 1000000).toStringAsFixed(1)}M';
+}
+
+/// How many the plan lacks, short enough for a tile: `9,999`, then `12.4K`
+/// and `7.8M`. Rounded up, so that it never says less than is missing.
+String formatShortCount(num count) {
+  final whole = count.ceil();
+  if (whole < 10000) {
+    return formatWholeNumber(whole);
+  }
+  final thousands = (whole / 100).ceil() / 10;
+  return thousands < 1000
+      ? '${thousands.toStringAsFixed(1)}K'
+      : '${((whole / 100000).ceil() / 10).toStringAsFixed(1)}M';
 }
 
 /// Port of `normalizeOwnedCountInput`: digits only, empty -> `0`, clamped.

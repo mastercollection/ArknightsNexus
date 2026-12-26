@@ -57,9 +57,7 @@ class _ItemTileState extends State<ItemTile> {
     final onEditCount = widget.onEditCount;
     final versions = widget.group.versions.length;
     final unreleased = widget.group.unreleasedSource;
-    final short = widget.short > 0 ? formatWholeNumber(widget.short) : null;
-    final shortLabel =
-        short == null ? null : i18n.t('rd.items.short', {'count': short});
+    final short = widget.short > 0 ? formatShortCount(widget.short) : null;
     final radius = BorderRadius.circular(RdRadii.tile);
     final name = Text(
       item.name,
@@ -103,12 +101,6 @@ class _ItemTileState extends State<ItemTile> {
                 ),
               ),
             ),
-          if (compact && short != null)
-            Positioned(
-              left: 24,
-              top: -5,
-              child: _ShortMark(count: short),
-            ),
         ],
       ),
     );
@@ -117,7 +109,11 @@ class _ItemTileState extends State<ItemTile> {
       label: [
         i18n.t('rd.items.openItem', {'name': item.name}),
         if (versions > 1) i18n.t('rd.items.versions', {'count': versions}),
-        if (shortLabel != null) shortLabel,
+        if (short != null)
+          i18n.t(
+            'rd.items.short',
+            {'count': formatWholeNumber(widget.short)},
+          ),
         if (unreleased != null) unreleasedLabel(i18n, unreleased),
       ].join(', '),
       excludeSemantics: true,
@@ -125,15 +121,32 @@ class _ItemTileState extends State<ItemTile> {
         borderRadius: radius,
         onTap: widget.onOpen,
         child: compact
-            ? Padding(
-                padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
-                child: Column(
-                  children: [
-                    icon,
-                    const SizedBox(height: 6),
-                    Expanded(child: name),
-                  ],
-                ),
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
+                    child: Column(
+                      children: [
+                        icon,
+                        const SizedBox(height: 6),
+                        Expanded(child: name),
+                      ],
+                    ),
+                  ),
+                  if (short != null)
+                    Positioned(
+                      left: 4,
+                      right: 4,
+                      top: 4,
+                      // A cut number would read as a smaller one.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: _ShortMark(count: short),
+                      ),
+                    ),
+                ],
               )
             : Padding(
                 padding: const EdgeInsets.only(left: 12),
@@ -147,17 +160,11 @@ class _ItemTileState extends State<ItemTile> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Flexible(child: name),
-                          if (shortLabel != null) ...[
+                          if (short != null) ...[
                             const SizedBox(height: 2),
-                            Text(
-                              shortLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                height: 16 / 12,
-                                color: RdColors.warningText,
-                              ),
+                            _ShortLine(
+                              label: i18n.t('rd.items.short', {'count': short}),
+                              count: short,
                             ),
                           ],
                         ],
@@ -250,7 +257,47 @@ class _VersionsMark extends StatelessWidget {
   }
 }
 
-/// How many the plan lacks, on the corner of the phone tile's icon.
+/// How many the plan lacks, under the name on PC: in words where they fit,
+/// else as the phone writes it. The number is never cut, since the rest of
+/// it would read as a smaller one.
+class _ShortLine extends StatelessWidget {
+  const _ShortLine({required this.label, required this.count});
+
+  final String label;
+  final String count;
+
+  static const _style = TextStyle(
+    fontSize: 12,
+    height: 16 / 12,
+    color: RdColors.warningText,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: DefaultTextStyle.of(context).style.merge(_style),
+          ),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final fits = painter.width <= constraints.maxWidth;
+        painter.dispose();
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(fits ? label : '-$count', maxLines: 1, style: _style),
+        );
+      },
+    );
+  }
+}
+
+/// How many the plan lacks, on the corner of the phone tile.
 class _ShortMark extends StatelessWidget {
   const _ShortMark({required this.count});
 

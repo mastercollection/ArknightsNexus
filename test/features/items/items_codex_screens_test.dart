@@ -29,6 +29,7 @@ import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -209,13 +210,39 @@ void main() {
           '/items',
           size: size,
           filters: const ItemFilters(kinds: {ItemKind.skill}),
-          shortage: _shortage({'3303': (107, 0)}),
+          shortage: _shortage({'3303': (7, 0)}),
         );
         expect(
-          find.text(compact ? '-107' : '107개 부족'),
+          find.text(compact ? '-7' : '7개 부족'),
           findsOneWidget,
         );
-        expect(find.bySemanticsLabel(RegExp('107개 부족')), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('7개 부족')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('shows a shortage in the millions whole at $label',
+          (tester) async {
+        await pump(
+          tester,
+          '/items',
+          size: size,
+          filters: const ItemFilters(kinds: {ItemKind.currency}),
+          shortage: _shortage({'4001': (9000000, 1234567)}),
+        );
+        final mark = find.descendant(
+          of: tile('4001'),
+          matching: find.textContaining('7.8M'),
+        );
+        expect(mark, findsOneWidget);
+        expect(
+          tester.renderObject<RenderParagraph>(mark).didExceedMaxLines,
+          isFalse,
+        );
+        final bounds = tester.getRect(tile('4001'));
+        final own = tester.getRect(mark);
+        expect(own.left, greaterThanOrEqualTo(bounds.left));
+        expect(own.right, lessThanOrEqualTo(bounds.right));
+        expect(find.bySemanticsLabel(RegExp('7,765,433개 부족')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
