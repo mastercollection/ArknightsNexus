@@ -51,7 +51,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stat.top': '상위 {percent}%',
     'enemies.stat.grade': '등급 {grade}',
     'enemies.stat.note':
-        '등급은 게임 도감의 구간표로 매긴 것이고, 막대와 상위 %는 도감의 적 {count}종의 기본 능력치와 비교해 앱이 계산한 값입니다.',
+        '등급은 게임 도감의 구간표로 매긴 것이고, 막대와 상위 %는 도감의 적 {count}종의 기본 능력치와 비교해 앱이 계산한 값입니다. 두 구간의 경계에 놓이는 값을 어느 구간으로 볼지는 앱의 해석이어서, 게임에 표시되는 등급과 한 단계 다를 수 있습니다.',
     'enemies.hint.physical': '공격력 {atk} 이하의 물리 공격은 최소 대미지(공격력의 5%)만 들어갑니다.',
     'enemies.hint.arts': '마법 대미지는 {percent}%가 들어갑니다.',
     'enemies.hint.note': '기본 대미지 공식으로 계산한 값이며, 방어력·마법 저항을 바꾸는 효과는 반영하지 않습니다.',
@@ -121,7 +121,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stat.top': '前 {percent}%',
     'enemies.stat.grade': '评级 {grade}',
     'enemies.stat.note':
-        '评级按游戏图鉴的区间表得出；进度条与前 % 是本应用与图鉴中 {count} 种敌人的基础属性比较后计算的。',
+        '评级按游戏图鉴的区间表得出；进度条与前 % 是本应用与图鉴中 {count} 种敌人的基础属性比较后计算的。恰好落在两个区间分界上的数值归入哪一档是本应用的推定，可能与游戏内显示相差一档。',
     'enemies.hint.physical': '攻击力不高于 {atk} 的物理攻击只能造成保底伤害（攻击力的 5%）。',
     'enemies.hint.arts': '法术伤害生效 {percent}%。',
     'enemies.hint.note': '按基础伤害公式计算，未计入改变防御力或法术抗性的效果。',
@@ -159,7 +159,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.facet.rank': '階級',
     'enemies.facet.race': '種族',
     'enemies.facet.attack': '攻撃方式',
-    'enemies.facet.immunity': '状態異常耐性',
+    'enemies.facet.immunity': '状態異常無効',
     'enemies.facet.levels': '強化段階',
     'enemies.filter.reinforced': '強化段階のある敵のみ',
     'enemies.attack.MELEE': '近距離',
@@ -188,7 +188,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stat.top': '上位 {percent}%',
     'enemies.stat.grade': '評価 {grade}',
     'enemies.stat.note':
-        '評価はゲーム内図鑑の区分表によるものです。バーと上位 % は、図鑑の敵 {count}種の基本ステータスと比べてアプリが計算した値です。',
+        '評価はゲーム内図鑑の区分表によるものです。バーと上位 % は、図鑑の敵 {count}種の基本ステータスと比べてアプリが計算した値です。区分の境界ちょうどの値をどちらの区分に含めるかはアプリの解釈で、ゲーム内の表示と1段階ずれることがあります。',
     'enemies.hint.physical': '攻撃力 {atk} 以下の物理攻撃は最低ダメージ（攻撃力の 5%）しか通りません。',
     'enemies.hint.arts': '術ダメージは {percent}% が通ります。',
     'enemies.hint.note': '基本のダメージ計算式による値で、防御力や術耐性を変える効果は含みません。',
@@ -196,11 +196,11 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.range.caption':
         '半径 {radius} マス。円がデータ上の範囲で、塗られたマスは中心が円に入るマスを推定したものです。',
     'enemies.range.wide': '半径 {radius} マス：マップのほぼ全域に届きます。',
-    'enemies.status.immune': '耐性',
-    'enemies.status.notImmune': '耐性なし',
-    'enemies.status.note': '敵データの耐性属性に基づきます。戦闘中に特性で得る耐性は特性欄をご覧ください。',
+    'enemies.status.immune': '無効',
+    'enemies.status.notImmune': '無効ではない',
+    'enemies.status.note': '敵データの状態異常無効の設定に基づきます。戦闘中に特性で無効化するものは特性欄をご覧ください。',
     'enemies.status.hint': '状態異常を押すと、その効果を与えるオペレーターが表示されます。',
-    'enemies.status.ignored': 'この敵は耐性を持つため、この効果は効きません。',
+    'enemies.status.ignored': 'この敵には無効のため、この効果は効きません。',
     'enemies.sp': 'SP · {type} · 最大 {max} · 初期 {initial}',
     'enemies.raw.other': 'その他',
     'enemies.raw.changedNote': 'オレンジ色は基本段階と異なる値です。',
@@ -257,7 +257,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stat.top': '前 {percent}%',
     'enemies.stat.grade': '評級 {grade}',
     'enemies.stat.note':
-        '評級依遊戲圖鑑的區間表得出；進度條與前 % 是本應用與圖鑑中 {count} 種敵人的基礎屬性比較後計算的。',
+        '評級依遊戲圖鑑的區間表得出；進度條與前 % 是本應用與圖鑑中 {count} 種敵人的基礎屬性比較後計算的。恰好落在兩個區間分界上的數值歸入哪一檔是本應用的推定，可能與遊戲內顯示相差一檔。',
     'enemies.hint.physical': '攻擊力不高於 {atk} 的物理攻擊只能造成保底傷害（攻擊力的 5%）。',
     'enemies.hint.arts': '法術傷害生效 {percent}%。',
     'enemies.hint.note': '依基礎傷害公式計算，未計入改變防禦力或法術抗性的效果。',
@@ -326,7 +326,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stat.top': 'Top {percent}%',
     'enemies.stat.grade': 'Grade {grade}',
     'enemies.stat.note':
-        'Grades follow the bracket table of the in-game archive. The bars and "top %" are computed by this app against the base stats of the {count} archive enemies.',
+        'Grades follow the bracket table of the in-game archive. The bars and "top %" are computed by this app against the base stats of the {count} archive enemies. Which bracket takes a value exactly on the bound between two is this app\'s reading of the table, so the game may show the neighbouring grade.',
     'enemies.hint.physical':
         'Physical hits with {atk} ATK or less deal only the minimum damage (5% of ATK).',
     'enemies.hint.arts': 'Arts damage deals {percent}% of its value.',

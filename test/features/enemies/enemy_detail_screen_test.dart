@@ -138,9 +138,14 @@ void main() {
           inSection('stats', find.textContaining('마법 대미지는 55%')),
           findsOneWidget,
         );
-        // Standing and letters are said to be the app's reading.
+        // The standing is said to be the app's, and so is its reading of a
+        // value on the bound of two brackets.
         expect(
           inSection('stats', find.textContaining('앱이 계산한 값')),
+          findsOneWidget,
+        );
+        expect(
+          inSection('stats', find.textContaining('앱의 해석')),
           findsOneWidget,
         );
 
