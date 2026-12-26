@@ -61,7 +61,9 @@ void main() {
       profile: accountProfile,
     );
     expect(
-        contents(depot)[DepotGroup.currency], [('4002', 42), ('4003', 5400)]);
+      contents(depot)[DepotGroup.currency],
+      [('4002', 42), ('4003', 5400)],
+    );
   });
 
   test('leaves out what is used up', () {
