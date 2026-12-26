@@ -8,6 +8,7 @@ import '../repositories/region_cache_repository.dart';
 import '../repositories/user_data_repository.dart';
 import '../services/account/account_proxy_client.dart';
 import '../services/image_cache_service.dart';
+import '../services/image_export_service.dart';
 import '../services/diagnostics_service.dart';
 import '../services/item_service.dart';
 import '../services/operator_service.dart';
@@ -156,6 +157,11 @@ final dataRevisionProvider = StateProvider<int>((ref) => 0);
 
 final userDataFileServiceProvider = Provider<UserDataFileService>((ref) {
   return platform.createUserDataFileService();
+});
+
+/// Saves a picture made in the app (`capturePng`) where the user wants it.
+final imageExportServiceProvider = Provider<ImageExportService>((ref) {
+  return platform.createImageExportService();
 });
 
 /// The imported game account; reloads with [dataRevisionProvider], which an

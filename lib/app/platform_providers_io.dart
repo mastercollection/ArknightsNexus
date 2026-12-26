@@ -15,9 +15,11 @@ import '../repositories/json_user_data_repository.dart';
 import '../repositories/region_cache_repository.dart';
 import '../repositories/user_data_repository.dart';
 import '../services/diagnostics_service.dart';
+import '../services/file_picker_image_export_service.dart';
 import '../services/file_picker_user_data_file_service.dart';
 import '../services/file_diagnostics_service.dart';
 import '../services/image_cache_service.dart';
+import '../services/image_export_service.dart';
 import '../services/region_sync_service.dart';
 import '../services/user_data_file_service.dart';
 
@@ -80,4 +82,8 @@ DiagnosticsService createDiagnosticsService(Ref ref) {
 
 UserDataFileService createUserDataFileService() {
   return const FilePickerUserDataFileService();
+}
+
+ImageExportService createImageExportService() {
+  return const FilePickerImageExportService();
 }
