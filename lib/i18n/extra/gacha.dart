@@ -36,7 +36,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.past': '종료 {count}',
     'gacha.pools.ahead.note':
         '이 지역에 아직 열리지 않은 CN 서버의 배너입니다. 이름과 날짜는 CN 서버 기준이며, 예상 시기는 최근 '
-            '한정·콜라보 배너의 서버 간 간격으로 추정했습니다.',
+            '한정·콜라보 배너의 서버 간 간격으로 추정했습니다. 날짜로 비교한 목록이라 이미 열린 복각 배너가 섞여 있을 '
+            '수 있습니다.',
     'gacha.pool.leave': '배너 선택 해제',
     'gacha.pool.unknown': '링크의 배너를 이 지역의 데이터에서 찾을 수 없습니다.',
     'gacha.pool.free': '무료 헤드헌팅 제공 · {dates}',
@@ -44,12 +45,14 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.rule.guarantee.once': '{pulls}회 안에 {name} 확정 (1회)',
     'gacha.rule.guarantee.repeat': '{pulls}회마다 {name} 확정',
     'gacha.rule.guarantee.featured': '픽업 6★',
+    'gacha.rule.guarantee.unset': '{pulls}회 확정은 6★ 픽업을 골라야 적용됩니다.',
     'gacha.rule.only6': '6★은 정해진 {count}명 중에서만 등장',
     'gacha.rule.selection': '"{name}" 규칙은 수치가 데이터에 없어 반영하지 않습니다.',
     'gacha.rule.other': '이 앱이 모르는 유형입니다. 표준 헤드헌팅 규칙으로 계산합니다.',
     'gacha.slots.title': '{stars} 픽업',
     'gacha.slots.share': '{stars} 중 {share}',
     'gacha.slots.none': '픽업 없음',
+    'gacha.slots.unknown': '데이터에 없음',
     'gacha.slots.choose': '최대 {count}명 선택',
     'gacha.slots.empty': '추가',
     'gacha.slots.pick': '{stars} 픽업 선택',
@@ -58,6 +61,9 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.inferred.note':
         '"추정" 픽업은 데이터에 적혀 있지 않아 배너 시작일에 처음 등장한 오퍼레이터로 추정했습니다. 다르면 직접 '
             '바꿔 주세요.',
+    'gacha.missing.note':
+        '이 배너의 {stars} 픽업은 {total}명이지만 지금 {count}명만 채워져 있습니다. 빠진 픽업을 '
+            '추가할 때까지 채워진 픽업은 자기 몫({share})으로만 나옵니다.',
     'gacha.change.hint': '배너나 픽업을 바꾸면 지금까지의 결과가 지워집니다.',
     'gacha.stat.pulls': '헤드헌팅',
     'gacha.stat.since': '마지막 6★ 이후',
@@ -110,7 +116,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
         '한정 배너에 함께 나오는 지난 한정 오퍼레이터는 넣지 않았습니다. 지난 배너도 지금의 오퍼레이터 목록으로 '
             '계산합니다.',
     'gacha.help.limits.inferred':
-        '픽업이 비어 있는 배너는 데이터에 픽업이 없는 것입니다. 직접 골라 넣을 수 있습니다.',
+        '픽업이 비어 있는 배너는 데이터에 픽업이 없는 것입니다. 직접 골라 넣을 수 있습니다. 한정 배너의 6★ '
+            '픽업이 2명이라는 것은 앱의 해석이며, 1명만 알 수 있을 때는 그 1명 몫만 계산합니다.',
   },
   'cn': {
     'gacha.tool.title': '寻访模拟器',
@@ -146,7 +153,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.ahead': '未实装 {count}',
     'gacha.pools.group.past': '已结束 {count}',
     'gacha.pools.ahead.note':
-        '这些是本地区尚未开放的国服卡池。名称与日期以国服为准，预计时间根据近期限定与联动卡池的服务器间隔估算。',
+        '这些是本地区尚未开放的国服卡池。名称与日期以国服为准，预计时间根据近期限定与联动卡池的服务器间隔估算。列表按日期比较得出，可'
+            '能包含本地区已开放的复刻卡池。',
     'gacha.pool.leave': '取消选择卡池',
     'gacha.pool.unknown': '在该地区的数据中找不到链接指向的卡池。',
     'gacha.pool.free': '提供免费寻访 · {dates}',
@@ -154,18 +162,22 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.rule.guarantee.once': '{pulls} 次内必得{name}（仅一次）',
     'gacha.rule.guarantee.repeat': '每 {pulls} 次内必得{name}',
     'gacha.rule.guarantee.featured': '概率提升的 6★',
+    'gacha.rule.guarantee.unset': '选择概率提升的 6★ 后，{pulls} 次保底才会生效。',
     'gacha.rule.only6': '6★ 仅从指定的 {count} 名干员中出现',
     'gacha.rule.selection': '“{name}”规则在数据中没有数值，未计入模拟。',
     'gacha.rule.other': '本应用尚不了解的类型，按标准寻访规则计算。',
     'gacha.slots.title': '{stars} 概率提升',
     'gacha.slots.share': '占 {stars} 的 {share}',
     'gacha.slots.none': '无概率提升',
+    'gacha.slots.unknown': '数据中未注明',
     'gacha.slots.choose': '最多选择 {count} 名',
     'gacha.slots.empty': '添加',
     'gacha.slots.pick': '选择 {stars} 概率提升干员',
     'gacha.inferred.mark': '推测',
     'gacha.inferred.name': '{name}（推测）',
     'gacha.inferred.note': '标为“推测”的干员未写在数据中，是根据卡池开放当天首次登场推测的。如有不符，请自行更改。',
+    'gacha.missing.note': '该卡池有 {total} 名 {stars} 概率提升干员，目前只填入了 {count} '
+        '名。补全之前，已填入的干员只按自己的份额（{share}）计算。',
     'gacha.change.hint': '更换卡池或概率提升干员会清除当前结果。',
     'gacha.stat.pulls': '寻访次数',
     'gacha.stat.since': '距上次 6★',
@@ -210,7 +222,9 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.help.limits.celebration':
         '庆典寻访按相同概率从指定的 6★ 名单中抽取。名单附带的获得数量（1 名）在数据中没有规则说明，因此未计入。',
     'gacha.help.limits.past': '限定卡池中同时出现的往期限定干员未计入。往期卡池也按当前的干员名单计算。',
-    'gacha.help.limits.inferred': '概率提升为空的卡池，是因为数据中没有相关信息，可自行选择。',
+    'gacha.help.limits.inferred':
+        '概率提升为空的卡池，是因为数据中没有相关信息，可自行选择。限定卡池有 2 名 6★ 概率提升干员是本应用的理解；只知道 1 '
+            '名时，仅计算该干员的份额。',
   },
   'jp': {
     'gacha.tool.title': 'スカウトシミュレーター',
@@ -247,7 +261,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.past': '終了 {count}',
     'gacha.pools.ahead.note':
         'この地域でまだ開催されていない中国版のスカウトです。名称と日付は中国版のもので、時期は最近の限定・コラボスカウトのサーバー間'
-            'の差から推定しています。',
+            'の差から推定しています。日付で比べた一覧のため、すでに開催された復刻スカウトが混ざることがあります。',
     'gacha.pool.leave': 'スカウトの選択を解除',
     'gacha.pool.unknown': 'リンク先のスカウトはこの地域のデータにありません。',
     'gacha.pool.free': '無料スカウトあり · {dates}',
@@ -255,12 +269,14 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.rule.guarantee.once': '{pulls}回以内に{name}が確定（1回のみ）',
     'gacha.rule.guarantee.repeat': '{pulls}回ごとに{name}が確定',
     'gacha.rule.guarantee.featured': 'ピックアップ★6',
+    'gacha.rule.guarantee.unset': '{pulls}回の確定は、ピックアップ★6を選ぶと適用されます。',
     'gacha.rule.only6': '★6は指定の{count}名からのみ出現',
     'gacha.rule.selection': '「{name}」のルールはデータに数値がないため反映していません。',
     'gacha.rule.other': '未対応の種類です。スタンダードスカウトのルールで計算します。',
     'gacha.slots.title': '{stars} ピックアップ',
     'gacha.slots.share': '{stars}のうち{share}',
     'gacha.slots.none': 'ピックアップなし',
+    'gacha.slots.unknown': 'データになし',
     'gacha.slots.choose': '最大{count}名まで選択',
     'gacha.slots.empty': '追加',
     'gacha.slots.pick': '{stars} ピックアップを選択',
@@ -268,6 +284,9 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.inferred.name': '{name}（推定）',
     'gacha.inferred.note':
         '「推定」のピックアップはデータに記載がなく、開始日に初登場したオペレーターから推定しています。違う場合は変更してください。',
+    'gacha.missing.note':
+        'このスカウトの{stars}ピックアップは{total}名ですが、いまは{count}名しか入っていません。残りを追加するま'
+            'で、入っているピックアップは自分の分（{share}）だけで計算します。',
     'gacha.change.hint': 'スカウトやピックアップを変えると、これまでの結果は消えます。',
     'gacha.stat.pulls': 'スカウト回数',
     'gacha.stat.since': '最後の★6から',
@@ -318,7 +337,9 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
             '映していません。',
     'gacha.help.limits.past':
         'リミテッドで一緒に出る過去の限定オペレーターは含めていません。過去のスカウトも現在のオペレーター一覧で計算します。',
-    'gacha.help.limits.inferred': 'ピックアップが空のスカウトは、データに記載がないものです。自分で選んで入れられます。',
+    'gacha.help.limits.inferred':
+        'ピックアップが空のスカウトは、データに記載がないものです。自分で選んで入れられます。リミテッドの★6ピックアップを2名とする'
+            'のはアプリの解釈で、1名しか分からないときはその1名の分だけを計算します。',
   },
   'tw': {
     'gacha.tool.title': '尋訪模擬器',
@@ -353,8 +374,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.upcoming': '即將開始 {count}',
     'gacha.pools.group.ahead': '未實裝 {count}',
     'gacha.pools.group.past': '已結束 {count}',
-    'gacha.pools.ahead.note':
-        '這些是本地區尚未開放的 CN 伺服器卡池。名稱與日期以 CN 伺服器為準，預計時間依近期限定與聯動卡池的伺服器間隔估算。',
+    'gacha.pools.ahead.note': '這些是本地區尚未開放的 CN 伺服器卡池。名稱與日期以 CN '
+        '伺服器為準，預計時間依近期限定與聯動卡池的伺服器間隔估算。清單依日期比較得出，可能包含本地區已開放的復刻卡池。',
     'gacha.pool.leave': '取消選擇卡池',
     'gacha.pool.unknown': '在此地區的資料中找不到連結所指的卡池。',
     'gacha.pool.free': '提供免費尋訪 · {dates}',
@@ -362,18 +383,22 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.rule.guarantee.once': '{pulls} 次內必得{name}（僅一次）',
     'gacha.rule.guarantee.repeat': '每 {pulls} 次內必得{name}',
     'gacha.rule.guarantee.featured': '機率提升的 6★',
+    'gacha.rule.guarantee.unset': '選擇機率提升的 6★ 後，{pulls} 次保底才會生效。',
     'gacha.rule.only6': '6★ 僅從指定的 {count} 名幹員中出現',
     'gacha.rule.selection': '「{name}」規則在資料中沒有數值，未計入模擬。',
     'gacha.rule.other': '本應用尚不了解的類型，依標準尋訪規則計算。',
     'gacha.slots.title': '{stars} 機率提升',
     'gacha.slots.share': '佔 {stars} 的 {share}',
     'gacha.slots.none': '無機率提升',
+    'gacha.slots.unknown': '資料中未註明',
     'gacha.slots.choose': '最多選擇 {count} 名',
     'gacha.slots.empty': '新增',
     'gacha.slots.pick': '選擇 {stars} 機率提升幹員',
     'gacha.inferred.mark': '推測',
     'gacha.inferred.name': '{name}（推測）',
     'gacha.inferred.note': '標為「推測」的幹員未寫在資料中，是依卡池開放當天首次登場推測的。如有不符，請自行更改。',
+    'gacha.missing.note': '此卡池有 {total} 名 {stars} 機率提升幹員，目前只填入了 {count} '
+        '名。補齊之前，已填入的幹員只依自己的份額（{share}）計算。',
     'gacha.change.hint': '更換卡池或機率提升幹員會清除目前結果。',
     'gacha.stat.pulls': '尋訪次數',
     'gacha.stat.since': '距上次 6★',
@@ -418,7 +443,9 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.help.limits.celebration':
         '羅德島歡慶依相同機率從指定的 6★ 名單中抽取。名單附帶的獲得數量（1 名）在資料中沒有規則說明，因此未計入。',
     'gacha.help.limits.past': '限定卡池中同時出現的往期限定幹員未計入。往期卡池也依目前的幹員名單計算。',
-    'gacha.help.limits.inferred': '機率提升為空的卡池，是因為資料中沒有相關資訊，可自行選擇。',
+    'gacha.help.limits.inferred':
+        '機率提升為空的卡池，是因為資料中沒有相關資訊，可自行選擇。限定卡池有 2 名 6★ 機率提升幹員是本應用的理解；只知道 1 '
+            '名時，僅計算該幹員的份額。',
   },
   'en': {
     'gacha.tool.title': 'Headhunting simulator',
@@ -457,7 +484,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
         'Banners of the CN server that have not opened here yet. Names '
             'and dates are those of the CN server; the expected month is '
             'estimated from the gap between the servers in recent limited '
-            'and collaboration banners.',
+            'and collaboration banners. The list compares dates, so a '
+            'rerun that has already opened here may be in it.',
     'gacha.pool.leave': 'Stop using this banner',
     'gacha.pool.unknown': 'The linked banner is not in this region’s data.',
     'gacha.pool.free': 'Free headhunting · {dates}',
@@ -467,6 +495,9 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.rule.guarantee.repeat':
         '{name} guaranteed within every {pulls} pulls',
     'gacha.rule.guarantee.featured': 'the rate-up 6★',
+    'gacha.rule.guarantee.unset':
+        'The guarantee at {pulls} pulls applies once you choose the '
+            'rate-up 6★.',
     'gacha.rule.only6': '6★ operators come from a list of {count} only',
     'gacha.rule.selection':
         'The “{name}” rule has no numbers in the data and is not '
@@ -477,6 +508,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.slots.title': '{stars} rate-up',
     'gacha.slots.share': '{share} of {stars}',
     'gacha.slots.none': 'No rate-up',
+    'gacha.slots.unknown': 'Not in the data',
     'gacha.slots.choose': 'Choose up to {count}',
     'gacha.slots.empty': 'Add',
     'gacha.slots.pick': 'Choose {stars} rate-ups',
@@ -486,6 +518,10 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
         '“Inferred” rate-ups are not named in the data: they are the '
             'operators who joined the game on the opening day. Change them '
             'if they are wrong.',
+    'gacha.missing.note':
+        'This banner has {total} rate-ups of {stars}, but only {count} is '
+            'set. Until you add the missing one, the one that is set gets '
+            'its own share ({share}) and no more.',
     'gacha.change.hint':
         'Changing the banner or its rate-ups clears the results.',
     'gacha.stat.pulls': 'Pulls',
@@ -551,6 +587,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
             'are not included. Past banners use today’s operators too.',
     'gacha.help.limits.inferred':
         'A banner without rate-ups has none in the data. You can fill '
-            'them in yourself.',
+            'them in yourself. That limited banners have two 6★ rate-ups '
+            'is this app’s reading; where only one is known, it gets one '
+            'share.',
   },
 };

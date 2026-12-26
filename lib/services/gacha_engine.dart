@@ -25,6 +25,16 @@ const gachaLimitedShare6 = 0.7;
 const gachaOrienteeringShare6 = 1.0;
 const gachaOrienteeringShare5 = 0.6;
 
+/// How many six-star rate-ups a banner of the data has, for the types where
+/// that is known; null for the others. DOUBLE says it in its name (the
+/// kernel ones of that name list two). LIMITED is our own reading: its
+/// limited operator and the debuts of the day are two on about half of these
+/// banners and never more.
+int? gachaRateUps6(GachaPool pool) => switch (pool.ruleType) {
+      'LIMITED' || 'DOUBLE' => 2,
+      _ => null,
+    };
+
 /// The chance of a six-star in the pull after [pullsSinceSix] pulls without
 /// one: 2% up to the 50th, 4% in the 51st, 100% in the 99th.
 double gachaSixChance(int pullsSinceSix) => math.min(
@@ -112,6 +122,28 @@ final class GachaSetup {
 
   List<String> featured(int rarity) => rarity == 6 ? featured6 : featured5;
 
+  /// How many six-star rate-ups [pool], the banner of this setup, has
+  /// beyond the ones that are set; 0 when none is or the number is unknown.
+  int missing6(GachaPool? pool) {
+    final all = pool == null ? null : gachaRateUps6(pool);
+    return all == null || featured6.isEmpty
+        ? 0
+        : math.max(0, all - featured6.length);
+  }
+
+  /// The part of [rarity] the rate-ups that are set take together. Where
+  /// some of [pool] are missing, the set ones do not get that part as well.
+  double shareOf(int rarity, GachaPool? pool) {
+    if (rarity != 6) {
+      return pool?.share5 ?? type.share5;
+    }
+    final share = pool?.share6 ?? type.share6;
+    final missing = missing6(pool);
+    return missing == 0
+        ? share
+        : share * featured6.length / (featured6.length + missing);
+  }
+
   /// Null when [json] is no setup.
   static GachaSetup? tryParse(Map<String, Object?>? json) {
     final type = GachaBannerType.values.asNameMap()[json?['type']];
@@ -168,8 +200,8 @@ final class GachaBanner {
       },
       featured: {6: setup.featured6, 5: setup.featured5},
       featuredShare: {
-        6: preset?.share6 ?? type.share6,
-        5: preset?.share5 ?? type.share5,
+        6: setup.shareOf(6, preset),
+        5: setup.shareOf(5, preset),
       },
       fiveStarWithin: preset?.fiveStarWithin ?? 10,
       guaranteePulls: guaranteeId == null ? null : guarantee?.pulls,

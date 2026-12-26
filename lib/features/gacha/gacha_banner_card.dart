@@ -48,6 +48,7 @@ class GachaBannerCard extends ConsumerWidget {
             for (final id in [...setup.featured6, ...setup.featured5])
               if (pool.inferred.contains(id)) id,
           };
+    final missing = setup.missing6(pool);
     return RdCard.tile(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,6 +82,7 @@ class GachaBannerCard extends ConsumerWidget {
           else
             _PoolBox(
               pool: pool,
+              setup: setup,
               view: view,
               i18n: i18n,
               onChange: () => _choosePool(context, ref),
@@ -96,6 +98,19 @@ class GachaBannerCard extends ConsumerWidget {
               i18n: i18n,
               onChanged: (ids) => notifier.setFeatured(rarity, ids),
             ),
+            if (rarity == 6 && missing > 0) ...[
+              const SizedBox(height: 12),
+              RdNotice(
+                key: const Key('gacha-missing'),
+                text: i18n.t('gacha.missing.note', {
+                  'stars': gachaStars(i18n, 6),
+                  'total': setup.featured6.length + missing,
+                  'count': setup.featured6.length,
+                  'share': gachaPercent(setup.shareOf(6, pool)),
+                }),
+                tone: RdNoticeTone.warn,
+              ),
+            ],
           ],
           if (inferred.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -115,6 +130,7 @@ class GachaBannerCard extends ConsumerWidget {
 class _PoolBox extends ConsumerWidget {
   const _PoolBox({
     required this.pool,
+    required this.setup,
     required this.view,
     required this.i18n,
     required this.onChange,
@@ -122,6 +138,7 @@ class _PoolBox extends ConsumerWidget {
   });
 
   final GachaPool pool;
+  final GachaSetup setup;
   final GachaView view;
   final NexusI18n i18n;
   final VoidCallback onChange;
@@ -178,9 +195,12 @@ class _PoolBox extends ConsumerWidget {
             _Fact(
               icon: Icons.verified_outlined,
               text: i18n.t(
-                guarantee.repeats
-                    ? 'gacha.rule.guarantee.repeat'
-                    : 'gacha.rule.guarantee.once',
+                // Nobody to give: the simulator cannot apply it.
+                target == null && setup.featured6.isEmpty
+                    ? 'gacha.rule.guarantee.unset'
+                    : guarantee.repeats
+                        ? 'gacha.rule.guarantee.repeat'
+                        : 'gacha.rule.guarantee.once',
                 {
                   'name': target == null
                       ? i18n.t('gacha.rule.guarantee.featured')
@@ -316,8 +336,6 @@ class _Slots extends StatelessWidget {
     }
     final ids = setup.featured(rarity);
     final choices = rarity == 6 ? pool?.choices6 : pool?.choices5;
-    final share = (rarity == 6 ? pool?.share6 : pool?.share5) ??
-        (rarity == 6 ? setup.type.share6 : setup.type.share5);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -339,10 +357,16 @@ class _Slots extends StatelessWidget {
               ids.isEmpty
                   ? choices?.isNotEmpty ?? false
                       ? i18n.t('gacha.slots.choose', {'count': _max})
-                      : i18n.t('gacha.slots.none')
+                      : i18n.t(
+                          // Of a banner of the data nobody says there is
+                          // no rate-up; the tables are silent.
+                          pool == null
+                              ? 'gacha.slots.none'
+                              : 'gacha.slots.unknown',
+                        )
                   : i18n.t('gacha.slots.share', {
                       'stars': gachaStars(i18n, rarity),
-                      'share': gachaPercent(share),
+                      'share': gachaPercent(setup.shareOf(rarity, pool)),
                     }),
               style: RdText.caption,
             ),

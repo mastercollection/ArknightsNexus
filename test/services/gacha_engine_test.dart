@@ -292,6 +292,56 @@ void main() {
       expect(of('LIMITED_KR_4_3_1').guaranteeId, isNull);
     });
 
+    test('with an unknown second rate-up gives the known one its half', () {
+      for (final id in ['LIMITED_KR_4_3_1', 'LIMITED_79_0_1']) {
+        final pool = data.pool(id)!;
+        final setup = GachaSetup.ofPool(pool);
+        final known = setup.featured6.single;
+        expect(setup.missing6(pool), 1, reason: id);
+        final banner = GachaBanner.of(data, setup);
+        expect(banner.featuredShare[6], closeTo(0.35, 1e-9), reason: id);
+
+        final sixes = GachaSession(
+          GachaBanner(
+            pool: banner.pool,
+            featured: banner.featured,
+            featuredShare: banner.featuredShare,
+          ),
+          random: Random(6),
+        ).pull(200000).where((pull) => pull.rarity == 6).toList();
+        expect(
+          sixes.where((pull) => pull.operatorId == known).length / sixes.length,
+          closeTo(0.35, 0.03),
+          reason: id,
+        );
+
+        // With the second one set both together have the whole part.
+        final full = setup.withFeatured(6, [known, 'char_4133_logos']);
+        expect(full.missing6(pool), 0);
+        expect(GachaBanner.of(data, full).featuredShare[6], 0.7);
+      }
+    });
+
+    test('knows how many rate-ups are missing only where the type says', () {
+      final both = data.pool('LIMITED_KR_42_0_1')!;
+      expect(GachaSetup.ofPool(both).missing6(both), 0);
+
+      final double = data.pool('DOUBLE_KR_43_0_2')!;
+      final empty = GachaSetup.ofPool(double);
+      // Without any rate-up there is no part to hold back.
+      expect((empty.missing6(double), empty.shareOf(6, double)), (0, 0.5));
+      final one = empty.withFeatured(6, ['char_4133_logos']);
+      expect((one.missing6(double), one.shareOf(6, double)), (1, 0.25));
+
+      final single = data.pool('SINGLE_KR_43_0_1')!;
+      expect(GachaSetup.ofPool(single).missing6(single), 0);
+      // Set by hand, one rate-up is all there is.
+      final manual =
+          GachaSetup.ofPool(data.pool('LIMITED_KR_4_3_1')!).withoutPool();
+      expect(manual.missing6(null), 0);
+      expect(GachaBanner.of(data, manual).featuredShare[6], 0.7);
+    });
+
     test('of a collaboration makes its six-star certain at 120', () {
       final loop = of('LINKAGE_KR_42_0_7');
       expect(

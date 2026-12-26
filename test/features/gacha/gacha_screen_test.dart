@@ -301,6 +301,55 @@ void main() {
         expectNoErrors(tester);
       });
 
+      testWidgets('says that a limited banner misses a rate-up',
+          (tester) async {
+        await _pump(tester, size, location: gachaPoolPath('LIMITED_79_0_1'));
+        final known = _play(tester).setup.featured6.single;
+        final note = _key('gacha-missing');
+        expect(
+          _within(note, find.textContaining('6★ 픽업은 2명이지만 지금 1명만')),
+          findsOneWidget,
+        );
+        expect(_within(note, find.textContaining('(35%)')), findsOneWidget);
+        expect(find.text('6★ 중 35%'), findsOneWidget);
+
+        await _tap(tester, _key('gacha-slot-6-1'));
+        await tester.enterText(
+          _within(find.byType(RdSearchField), find.byType(EditableText)).last,
+          _name('char_4133_logos'),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(_name('char_4133_logos')).last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(_i18n.t('kit.picker.confirm')));
+        await tester.pumpAndSettle();
+        expect(
+          _play(tester).setup.featured6,
+          unorderedEquals([known, 'char_4133_logos']),
+        );
+        expect(note, findsNothing);
+        expect(find.text('6★ 중 70%'), findsOneWidget);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('promises no guarantee it cannot apply', (tester) async {
+        await _pump(tester, size, location: gachaPoolPath('LINKAGE_KR_9_2_1'));
+        expect(_play(tester).setup.featured6, isEmpty);
+        expect(find.text('120회 확정은 6★ 픽업을 골라야 적용됩니다.'), findsOneWidget);
+        expect(find.textContaining('120회 안에'), findsNothing);
+        expect(find.text('데이터에 없음'), findsWidgets);
+        expect(find.text('픽업 없음'), findsNothing);
+        expect(_key('gacha-until-sure'), findsNothing);
+
+        _container(tester)
+            .read(gachaPlayProvider.notifier)
+            .setFeatured(6, ['char_456_ash']);
+        await tester.pumpAndSettle();
+        expect(find.text('120회 안에 픽업 6★ 확정 (1회)'), findsOneWidget);
+        expect(_key('gacha-until-sure'), findsOneWidget);
+        expectNoErrors(tester);
+      });
+
       testWidgets('saves the results as a picture', (tester) async {
         final export = FakeImageExportService();
         await _pump(
