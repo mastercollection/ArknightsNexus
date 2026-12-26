@@ -280,7 +280,8 @@ SimRanges simRanges(OperatorDetail operator, SimLoadout loadout) {
           ? rule.moduleReach
           : rule.reach;
 
-  final own = base == null ? const SimReach({}) : SimReach.of(base);
+  final own = simModuleRanges[loadout.moduleId] ??
+      (base == null ? const SimReach({}) : SimReach.of(base));
   final normal = rule != null && !rule.duringSkill ? ruleReach! : own;
   final attack = normal.extended(always);
 
@@ -290,8 +291,8 @@ SimRanges simRanges(OperatorDetail operator, SimLoadout loadout) {
     final skill = operator.skills[index];
     final levels = skill.levels;
     final level = levels[(loadout.skillLevel - 1).clamp(0, levels.length - 1)];
-    if (simWholeMapSkills.contains(skill.id)) {
-      skillReach = SimReach.everywhere;
+    if (simSkillReaches[skill.id] case final reach?) {
+      skillReach = reach;
     } else {
       final range = level.range;
       var reach = rule != null && rule.duringSkill

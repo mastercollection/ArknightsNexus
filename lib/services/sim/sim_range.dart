@@ -41,18 +41,38 @@ enum SimFacing {
 }
 
 /// The tiles a unit reaches, seen from the unit: columns ahead of it, rows
-/// to its left counted up. [wholeMap] is a skill that reaches every tile.
+/// to its left counted up. Some skills reach what depends on the map as well:
+/// [wholeMap], [toEdge] and [groundSteps].
 class SimReach {
-  const SimReach(this.cells, {this.wholeMap = false});
+  const SimReach(
+    this.cells, {
+    this.wholeMap = false,
+    this.toEdge = false,
+    this.groundSteps = 0,
+  });
 
   factory SimReach.of(OperatorRange range) => SimReach({
         for (final grid in range.grids) (row: grid.row, col: grid.col),
       });
 
   static const everywhere = SimReach({}, wholeMap: true);
+  static const straightAhead = SimReach({(row: 0, col: 0)}, toEdge: true);
 
   final Set<({int row, int col})> cells;
+
+  /// Every tile of the map.
   final bool wholeMap;
+
+  /// Also the unit's own row ahead of it, to the edge of the map.
+  final bool toEdge;
+
+  /// Also the ground tiles so many steps away, 0 for none. The game says
+  /// "along ground tiles, up to 3 tiles"; that a step goes to one of the
+  /// four tiles beside and that high ground stops it is our reading.
+  final int groundSteps;
+
+  /// Whether [cells] alone say what is reached, on every map.
+  bool get isGrid => !wholeMap && !toEdge && groundSteps == 0;
 
   /// This reach with every row [tiles] tiles longer ahead, or shorter when
   /// [tiles] is negative: what the tables call
@@ -61,7 +81,7 @@ class SimReach {
   /// The tables give the number only. Lengthening each row at its far end is
   /// our reading of it; a row never loses its last tile.
   SimReach extended(int tiles) {
-    if (tiles == 0 || wholeMap) {
+    if (tiles == 0 || !isGrid) {
       return this;
     }
     final rows = <int, ({int first, int last})>{};
@@ -111,11 +131,46 @@ class SimReach {
         tiles.add(tile);
       }
     }
+    if (toEdge) {
+      final step = facing.step;
+      var row = at.row;
+      var col = at.col;
+      while (row >= 0 && row < map.height && col >= 0 && col < map.width) {
+        tiles.add(GridPosition(row: row, col: col));
+        row += step.row;
+        col += step.col;
+      }
+    }
+    if (groundSteps > 0) {
+      tiles.addAll(_alongGround(map, at));
+    }
     return tiles;
+  }
+
+  Set<GridPosition> _alongGround(StageMap map, GridPosition at) {
+    final reached = {at};
+    var edge = {at};
+    for (var step = 0; step < groundSteps; step++) {
+      edge = {
+        for (final from in edge)
+          for (final SimFacing(step: (:row, :col)) in SimFacing.values)
+            if (from.row + row >= 0 &&
+                from.row + row < map.height &&
+                from.col + col >= 0 &&
+                from.col + col < map.width)
+              GridPosition(row: from.row + row, col: from.col + col),
+      }..removeWhere(
+          (tile) => reached.contains(tile) || map.tileAt(tile).isHighland,
+        );
+      reached.addAll(edge);
+    }
+    return reached;
   }
 
   bool sameAs(SimReach other) =>
       wholeMap == other.wholeMap &&
+      toEdge == other.toEdge &&
+      groundSteps == other.groundSteps &&
       cells.length == other.cells.length &&
       cells.containsAll(other.cells);
 }

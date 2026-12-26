@@ -66,6 +66,57 @@ void main() {
     );
   });
 
+  test('a line runs to the edge of the map', () {
+    const line = SimReach.straightAhead;
+    final unit = _at(3, 4);
+    expect(line.tilesOn(map, unit, SimFacing.right), {
+      for (var col = 4; col < 9; col++) _at(3, col),
+    });
+    expect(line.tilesOn(map, unit, SimFacing.down), {
+      for (var row = 0; row <= 3; row++) _at(row, 4),
+    });
+    expect(identical(line.extended(1), line), isTrue);
+    expect(line.sameAs(_reach(['O'])), isFalse);
+  });
+
+  test('a range along the ground goes round high ground', () {
+    StageTile tile(String height) => StageTile(
+          tileKey: '',
+          heightType: height,
+          buildableType: 'ALL',
+          passableMask: '',
+        );
+    // From the bottom row up; `^` is high ground.
+    const rows = ['.....', '.O^..', '.^...'];
+    final walls = StageMap(
+      width: 5,
+      height: 3,
+      tiles: [
+        for (final row in rows)
+          for (final cell in row.split(''))
+            tile(cell == '^' ? 'HIGHLAND' : 'LOWLAND'),
+      ],
+    );
+    // The normal range keeps its tile on the wall.
+    const reach =
+        SimReach({(row: 0, col: 0), (row: 0, col: 1)}, groundSteps: 3);
+    for (final (facing, wall) in [
+      (SimFacing.right, _at(1, 2)),
+      (SimFacing.up, _at(2, 1)),
+    ]) {
+      expect(reach.tilesOn(walls, _at(1, 1), facing), {
+        wall,
+        _at(1, 1),
+        _at(1, 0),
+        _at(0, 1),
+        _at(0, 0),
+        _at(2, 0),
+        _at(0, 2),
+        _at(0, 3),
+      });
+    }
+  });
+
   test('gets longer and shorter ahead, row by row', () {
     final reach = _reach(['##.', 'O##', '##.']);
     expect(

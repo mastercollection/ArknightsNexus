@@ -11,6 +11,9 @@ String _draw(SimReach reach) {
   if (reach.wholeMap) {
     return 'all';
   }
+  if (reach.toEdge) {
+    return 'line';
+  }
   final rows = [0, for (final cell in reach.cells) cell.row]..sort();
   final cols = [0, for (final cell in reach.cells) cell.col]..sort();
   return [
@@ -120,6 +123,56 @@ void main() {
       expect(_draw(ranges(umiri).attack), '###./#O##/###.');
       expect(_draw(ranges(umiri).skill!), '####./#O###/####.');
       expect(ranges(umiri, elite: 1).skill, isNull);
+    });
+
+    test('a module that says "attack range expands"', () {
+      // From the first stage on; it is what the maximum loadout has.
+      const nightingale = 'char_179_cgbird';
+      const hope = 'uniequip_002_cgbird';
+      expect(_draw(ranges(nightingale).attack), '####/#O##/####');
+      for (var stage = 1; stage <= 3; stage++) {
+        final with_ = ranges(nightingale, module: hope, stage: stage);
+        expect(_draw(with_.attack), '####./#O###/####.');
+        // It is the attack range, not the area of a talent.
+        expect(with_.talent, isNull);
+        // Her first skill brings no range and starts from the module's.
+        expect(with_.skill, isNull);
+      }
+      expect(SimLoadout.max(op(nightingale)).moduleId, hope);
+      // The third skill has a range of its own.
+      expect(
+        _draw(ranges(nightingale, skill: 2, module: hope).skill!),
+        _draw(ranges(nightingale, skill: 2).skill!),
+      );
+      // Her other module leaves the range alone.
+      expect(
+        _draw(ranges(nightingale, module: 'uniequip_003_cgbird').attack),
+        '####/#O##/####',
+      );
+
+      const mostima = 'char_213_mostma';
+      expect(_draw(ranges(mostima).attack), '###/O##/###');
+      expect(
+        _draw(ranges(mostima, module: 'uniequip_003_mostma').attack),
+        '###./O###/###.',
+      );
+      const tecno = 'char_4164_tecno';
+      expect(_draw(ranges(tecno).attack), '###./O###/###.');
+      expect(
+        _draw(ranges(tecno, module: 'uniequip_002_tecno').attack),
+        '##../###./O###/###./##..',
+      );
+    });
+
+    test('skills whose range only their text says', () {
+      const fartooth = 'char_430_fartth';
+      expect(ranges(fartooth).skill, isNull);
+      expect(_draw(ranges(fartooth, skill: 2).skill!), 'line');
+      const leizi = 'char_1043_leizi2';
+      final spread = ranges(leizi, skill: 1);
+      expect(_draw(spread.attack), '#./O#/#.');
+      expect(spread.skill!.groundSteps, 3);
+      expect(spread.skill!.cells, spread.attack.cells);
     });
 
     test('a skill over the whole map', () {

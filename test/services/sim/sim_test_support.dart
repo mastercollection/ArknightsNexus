@@ -9,7 +9,7 @@ import 'package:arknight_nexus/raw_models/enemy_handbook.dart';
 import 'package:arknight_nexus/raw_models/level_data.dart';
 import 'package:arknight_nexus/services/normalizers/stage_normalizer.dart';
 
-/// Seventeen operators of the KR tables, by id, with only what the
+/// Twenty-one operators of the KR tables, by id, with only what the
 /// simulator reads: position, branch, and the ranges and range changes of
 /// phases, skills, talents and modules (`fixtures/operators_kr.json`).
 Map<String, OperatorDetail> simOperators() {
