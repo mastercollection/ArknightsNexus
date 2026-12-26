@@ -15,6 +15,7 @@ import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_base_skills_section.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_related_block.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_sections.dart';
+import 'package:arknight_nexus/features/shared/operator_obtain.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
@@ -34,6 +35,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../support/fake_pack_service.dart';
 import '../../support/noop_app_logger.dart';
 import '../../support/tool_test_support.dart';
 
@@ -421,6 +423,7 @@ void main() {
               ),
             ),
             regionSyncServiceProvider.overrideWithValue(sync),
+            packServiceProvider.overrideWithValue(FakePackService()),
             userDataServiceProvider
                 .overrideWithValue(UserDataService(userData)),
             imageCacheServiceProvider.overrideWithValue(images),
@@ -500,6 +503,34 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('operator-detail-limited')), findsNothing);
+    });
+
+    testWidgets('hero: what the headhunting data knows about the operator',
+        (tester) async {
+      await pumpDetail(
+        tester,
+        overrides: [
+          nexusToolsProvider.overrideWithValue([fakeTool('recruit')]),
+          operatorObtainFlagsProvider.overrideWithValue(
+            const OperatorObtainFlags(
+              recruitOnly: {_schwarzId},
+              limited: {_schwarzId},
+            ),
+          ),
+        ],
+      );
+
+      final badge = find.byKey(const Key('operator-detail-recruit'));
+      expect(
+        find.descendant(of: badge, matching: find.text('공개모집 전용')),
+        findsOneWidget,
+      );
+      expect(find.text(_t('obtain.recruit')), findsNothing);
+      expect(find.byKey(const Key('operator-detail-limited')), findsOneWidget);
+      // Still the way to the calculator.
+      await tester.tap(badge);
+      await tester.pumpAndSettle();
+      expect(find.text('RECRUIT $_schwarzId'), findsOneWidget);
     });
 
     testWidgets('the recruitment badge is a link only once the tool exists',
