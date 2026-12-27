@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../tools/nexus_tool.dart';
+import 'anchor/ra_anchor_season.dart';
+import 'ra_screen.dart';
+import 'ra_season.dart';
+import 'sand/ra_sand_season.dart';
+
+/// The seasons of Reclamation Algorithm, the newest first.
+const raSeasons = [raAnchorSeason, raSandSeason];
+
+/// The registered seasons. Tests override this; nothing reads `raSeasons`
+/// directly except this provider and the routes.
+final raSeasonsProvider = Provider<List<RaSeason>>((ref) => raSeasons);
+
+/// The seasons whose pages can be shown.
+final raAvailableSeasonsProvider = Provider<List<RaSeason>>(
+  (ref) => [
+    for (final season in ref.watch(raSeasonsProvider))
+      if (season.available) season,
+  ],
+);
+
+/// Appears with the first season that is ready.
+const raTool = NexusTool(
+  id: 'ra',
+  slug: 'ra',
+  group: NexusToolGroup.modes,
+  icon: Icons.landscape_outlined,
+  routes: raRoutes,
+  available: raSandAvailable || raAnchorAvailable,
+  order: 40,
+);
+
+/// `/tools/ra` and the routes of every season, available or not.
+List<RouteBase> raRoutes(NexusPageBuilder page) => [
+      GoRoute(
+        path: '/tools/ra',
+        name: RaScreen.routeName,
+        pageBuilder: (context, state) => page(state, const RaScreen()),
+      ),
+      for (final season in raSeasons) ...season.routes(page),
+    ];
+
+/// The first page of a season.
+String raSeasonPath(String seasonId) =>
+    '/tools/ra/${Uri.encodeComponent(seasonId)}';

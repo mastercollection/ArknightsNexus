@@ -124,7 +124,7 @@ void main() {
         tester,
         size: const Size(800, 600),
         overrides: [
-          nexusToolsProvider.overrideWithValue([fakeTool('one')]),
+          nexusToolsProvider.overrideWithValue([fakeTool('enemies')]),
         ],
       );
       expectNoErrors(tester);
@@ -442,21 +442,35 @@ void main() {
     List<Override> tools(List<NexusTool> tools) =>
         [nexusToolsProvider.overrideWithValue(tools)];
 
-    test('are the available tools in the order of the hub, at most eight', () {
-      final shortcuts = homeShortcutTools([
-        fakeTool('mode', group: NexusToolGroup.modes),
-        fakeTool('late', order: 20),
-        fakeTool('hidden', available: false),
-        fakeTool('calc', group: NexusToolGroup.calculators),
-        fakeTool('early', order: 10),
-      ]);
+    List<String> shortcuts(List<NexusTool> tools) =>
+        [for (final tool in homeShortcutTools(tools)) tool.id];
+
+    test('are the listed tools in the order of the list', () {
       expect(
-        [for (final tool in shortcuts) tool.id],
-        ['early', 'late', 'calc', 'mode'],
+        shortcuts([
+          fakeTool('gacha', group: NexusToolGroup.calculators),
+          fakeTool('other'),
+          fakeTool('events', order: 20),
+          fakeTool('skins', available: false),
+          fakeTool('enemies', order: 30),
+        ]),
+        ['enemies', 'events', 'gacha'],
       );
+    });
+
+    test('stay the same eight when every registered tool is available', () {
       expect(
-        homeShortcutTools([for (var i = 0; i < 11; i++) fakeTool('t$i')]),
-        hasLength(8),
+        shortcuts([for (final tool in nexusTools) fakeTool(tool.id)]),
+        [
+          'enemies',
+          'events',
+          'skins',
+          'recruit',
+          'farm',
+          'dps',
+          'gacha',
+          'modules',
+        ],
       );
     });
 
@@ -467,20 +481,20 @@ void main() {
           tester,
           size: size,
           overrides: tools([
-            fakeTool('one'),
-            fakeTool('two', order: 1),
-            fakeTool('hidden', available: false),
+            fakeTool('enemies'),
+            fakeTool('events', order: 1),
+            fakeTool('skins', available: false),
           ]),
         );
         expectNoErrors(tester);
-        expect(find.byKey(const Key('home-tool-hidden')), findsNothing);
+        expect(find.byKey(const Key('home-tool-skins')), findsNothing);
 
-        final two = find.byKey(const Key('home-tool-two'));
+        final two = find.byKey(const Key('home-tool-events'));
         await tester.ensureVisible(two);
         expect(tester.getSize(two).height, greaterThanOrEqualTo(48));
         await tester.tap(two);
         await tester.pumpAndSettle();
-        expect(find.text('stub tool:two'), findsOneWidget);
+        expect(find.text('stub tool:events'), findsOneWidget);
 
         router.pop();
         await tester.pumpAndSettle();
@@ -496,7 +510,7 @@ void main() {
       await pumpHomeArea(
         tester,
         size: desktopSize,
-        overrides: tools([fakeTool('hidden', available: false)]),
+        overrides: tools([fakeTool('enemies', available: false)]),
       );
       expect(find.byKey(const Key('home-tools')), findsNothing);
     });
@@ -694,7 +708,7 @@ void main() {
           items: HomeFakeItemService(items: [homeLmdItem()]),
           userData: userData,
           overrides: [
-            nexusToolsProvider.overrideWithValue([fakeTool('one')]),
+            nexusToolsProvider.overrideWithValue([fakeTool('enemies')]),
           ],
         );
         expect(find.text(emptyPlan), findsOneWidget);
@@ -709,11 +723,11 @@ void main() {
         expect(find.byKey(const Key('home-planned-char_x')), findsOneWidget);
 
         // The same through a tool shortcut.
-        final tool = find.byKey(const Key('home-tool-one'));
+        final tool = find.byKey(const Key('home-tool-enemies'));
         await tester.ensureVisible(tool);
         await tester.tap(tool);
         await tester.pumpAndSettle();
-        expect(find.text('stub tool:one'), findsOneWidget);
+        expect(find.text('stub tool:enemies'), findsOneWidget);
         userData.data = const UserData();
         router.pop();
         await tester.pumpAndSettle();

@@ -245,9 +245,9 @@ String _backTarget(
       for (final segment in path.split('/'))
         if (segment.isNotEmpty) segment,
     ];
-    // A guide's own pages (`/tools/<slug>/<theme>/<page>/<id>`) lead back to
-    // the theme they belong to.
-    if (segments.length > 4) {
+    // A guide's own pages (`/tools/<slug>/<theme>/<page>` and deeper) lead
+    // back to the theme they belong to.
+    if (segments.length > 3) {
       return '${section.path}/${segments[1]}/${segments[2]}';
     }
     if (segments.length > 2) {

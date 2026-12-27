@@ -9,28 +9,29 @@ import '../tools/nexus_tool.dart';
 import '../tools/tool_registry.dart';
 import 'home_section_header.dart';
 
-/// How many tools home links to; the hub has the rest.
-const _shortcutCount = 8;
+/// The tools home links to, in this order; the hub has the rest. A new tool
+/// gets a shortcut only when it is added here.
+const _shortcutIds = [
+  'enemies',
+  'events',
+  'skins',
+  'recruit',
+  'farm',
+  'dps',
+  'gacha',
+  'modules',
+];
 
-/// The available tools home links to, in the hub's order: by group, then by
-/// position in the group.
-List<NexusTool> homeShortcutTools(List<NexusTool> tools) {
-  final available = [
-    for (final tool in tools)
-      if (tool.available) tool,
-  ]..sort((a, b) {
-      final byGroup = a.group.index.compareTo(b.group.index);
-      if (byGroup != 0) {
-        return byGroup;
-      }
-      final byOrder = a.order.compareTo(b.order);
-      return byOrder != 0 ? byOrder : a.id.compareTo(b.id);
-    });
-  return available.take(_shortcutCount).toList();
-}
+/// The tools of [tools] home links to. One that is not available is left
+/// out, and nothing takes its place.
+List<NexusTool> homeShortcutTools(List<NexusTool> tools) => [
+      for (final id in _shortcutIds)
+        for (final tool in tools)
+          if (tool.id == id && tool.available) tool,
+    ];
 
 /// Compact grid of links to the tools, with a link to the hub. Nothing while
-/// no tool is available. [gap] is the space kept above it.
+/// none of them is available. [gap] is the space kept above it.
 class HomeToolShortcuts extends ConsumerWidget {
   const HomeToolShortcuts({this.gap = 0, super.key});
 

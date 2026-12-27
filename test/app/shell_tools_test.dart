@@ -290,43 +290,47 @@ void main() {
     });
   });
 
-  testWidgets('a page deep in a guide climbs to its theme first', (
-    tester,
-  ) async {
-    Widget body(String label) => Material(child: Text(label));
-    final guide = NexusTool(
-      id: 'x',
-      slug: 'x',
-      group: NexusToolGroup.modes,
-      icon: Icons.build_outlined,
-      available: true,
-      routes: (page) => [
-        GoRoute(
-          path: '/tools/x',
-          pageBuilder: (context, state) => page(state, body('x')),
-        ),
-        GoRoute(
-          path: '/tools/x/:theme',
-          pageBuilder: (context, state) => page(state, body('theme')),
-        ),
-        GoRoute(
-          path: '/tools/x/:theme/op/:id',
-          pageBuilder: (context, state) => page(state, body('op')),
-        ),
-      ],
-    );
-    await pumpTool(
-      tester,
-      tool: guide,
-      location: '/tools/x/one/op/two',
-      size: _desktop,
-    );
+  // An episode of a story set, a page of a season, an operation of a theme.
+  for (final location in ['/tools/x/one/two', '/tools/x/one/op/two'])
+    testWidgets('$location climbs to its theme first', (tester) async {
+      Widget body(String label) => Material(child: Text(label));
+      final guide = NexusTool(
+        id: 'x',
+        slug: 'x',
+        group: NexusToolGroup.modes,
+        icon: Icons.build_outlined,
+        available: true,
+        routes: (page) => [
+          GoRoute(
+            path: '/tools/x',
+            pageBuilder: (context, state) => page(state, body('x')),
+          ),
+          GoRoute(
+            path: '/tools/x/:theme',
+            pageBuilder: (context, state) => page(state, body('theme')),
+          ),
+          GoRoute(
+            path: '/tools/x/:theme/:page',
+            pageBuilder: (context, state) => page(state, body('page')),
+          ),
+          GoRoute(
+            path: '/tools/x/:theme/op/:id',
+            pageBuilder: (context, state) => page(state, body('op')),
+          ),
+        ],
+      );
+      await pumpTool(
+        tester,
+        tool: guide,
+        location: location,
+        size: _desktop,
+      );
 
-    await _back(tester);
-    expect(toolLocation(tester), '/tools/x/one');
-    await _back(tester);
-    expect(toolLocation(tester), '/tools/x');
-  });
+      await _back(tester);
+      expect(toolLocation(tester), '/tools/x/one');
+      await _back(tester);
+      expect(toolLocation(tester), '/tools/x');
+    });
 
   group('icon rail', () {
     for (final size in [_desktop, _tablet]) {
