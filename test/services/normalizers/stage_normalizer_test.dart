@@ -231,6 +231,197 @@ void main() {
     });
   });
 
+  group('an enemy the game does not count', () {
+    // The table leaves the slug out of the number; the level can say
+    // otherwise, for any enemy.
+    Future<(List<EnemyEntry>, StageDetail)> load({
+      bool? slugInLevel,
+      bool? riotInLevel,
+    }) async {
+      final database = await _fixture('enemy_database.json');
+      for (final (id, defined) in [
+        ('enemy_1007_slime_2', true),
+        // As the table has it for two enemies: a value nobody defined.
+        ('enemy_1028_mocock', false),
+      ]) {
+        final row = (database[id]! as List).first as Map;
+        (row['enemyData'] as Map)['notCountInTotal'] = {
+          'm_defined': defined,
+          'm_value': true,
+        };
+      }
+      final level = await _fixture('level_main_01-07.json');
+      void overwrite(String enemyId, bool? value) {
+        if (value == null) {
+          return;
+        }
+        for (final ref in level['enemyDbRefs']! as List) {
+          if ((ref as Map)['id'] == enemyId) {
+            ref['overwrittenData'] = {
+              ...?ref['overwrittenData'] as Map?,
+              'notCountInTotal': {'m_defined': true, 'm_value': value},
+            };
+          }
+        }
+      }
+
+      overwrite('enemy_1007_slime_2', slugInLevel);
+      overwrite('enemy_1027_mob', riotInLevel);
+      final enemies = normalizer.enemies(
+        RawEnemyDatabase.fromJson(database),
+        RawEnemyHandbookTable.fromJson(
+          await _fixture('enemy_handbook_table.json'),
+        ),
+      );
+      return (
+        enemies,
+        normalizer.detail(
+          'main_01-07',
+          RawLevelData.fromJson(level),
+          {for (final enemy in enemies) enemy.enemyId: enemy},
+        ),
+      );
+    }
+
+    List<String> uncounted(StageDetail detail) => [
+          for (final enemy in detail.enemies)
+            if (enemy.notCounted) enemy.enemyId,
+        ];
+
+    test('is marked where the table says so', () async {
+      final (enemies, detail) = await load();
+      expect(
+        [
+          for (final enemy in enemies)
+            if (enemy.notCounted) enemy.enemyId,
+        ],
+        ['enemy_1007_slime_2'],
+      );
+      expect(uncounted(detail), ['enemy_1007_slime_2']);
+      final slug = detail.enemies
+          .singleWhere((enemy) => enemy.enemyId == 'enemy_1007_slime_2');
+      // It spawns all the same, and the flag is no stat of its own.
+      expect(slug.count, 23);
+      expect(slug.stats.definedAttributes, isNot(contains('notCountInTotal')));
+      expect(StageEnemy.fromJson(slug.toJson()).notCounted, isTrue);
+    });
+
+    test('follows what the level says, both ways', () async {
+      final (_, counted) = await load(slugInLevel: false);
+      expect(uncounted(counted), isEmpty);
+      final (enemies, detail) = await load(riotInLevel: true);
+      expect(uncounted(detail), ['enemy_1027_mob', 'enemy_1007_slime_2']);
+      expect(
+        enemies.firstWhere((e) => e.enemyId == 'enemy_1027_mob').notCounted,
+        isFalse,
+      );
+    });
+  });
+
+  group('the operators a level brings', () {
+    Map<String, Object?> character(
+      String id, {
+      int elite = 2,
+      int level = 60,
+      int skillIndex = 1,
+      int skillLevel = 7,
+      Map<String, Object?> more = const {},
+    }) =>
+        {
+          'position': null,
+          'hidden': false,
+          'inst': {
+            'characterKey': id,
+            'level': level,
+            'phase': 'PHASE_$elite',
+            'favorPoint': 100,
+            'potentialRank': 0,
+          },
+          'skillIndex': skillIndex,
+          'mainSkillLvl': skillLevel,
+          'uniEquipIds': null,
+          ...more,
+        };
+
+    test('are its squad: the cards, then those on the map', () async {
+      final json = await _fixture('level_main_01-07.json');
+      json['predefines'] = {
+        ...json['predefines']! as Map,
+        'characterInsts': [
+          character(
+            'char_010_chen',
+            more: {
+              'position': {'row': 2, 'col': 5},
+            },
+          ),
+          character(
+            'char_003_kalts',
+            more: {
+              'position': {'row': 3, 'col': 1},
+              'hidden': true,
+            },
+          ),
+        ],
+        'characterCards': [
+          character(
+            'char_002_amiya',
+            level: 80,
+            skillIndex: 2,
+            skillLevel: 10,
+            more: {
+              'uniEquipIds': [
+                {'key': 'uniequip_002_amiya', 'level': 3},
+              ],
+            },
+          ),
+          character(
+            'char_285_medic2',
+            elite: 0,
+            level: 30,
+            skillIndex: -1,
+            skillLevel: 1,
+          ),
+        ],
+      };
+      final detail = normalizer.detail(
+        'mem_amiya_1',
+        RawLevelData.fromJson(json),
+        const {},
+      );
+      final [amiya, medic, chen, kaltsit] = detail.squad;
+
+      expect(amiya.operatorId, 'char_002_amiya');
+      expect((amiya.elite, amiya.level), (2, 80));
+      expect((amiya.skillIndex, amiya.skillLevel), (2, 10));
+      expect(amiya.modules, {'uniequip_002_amiya': 3});
+      expect(amiya.placedAt, isNull);
+      expect(medic.elite, 0);
+      expect(medic.skillIndex, isNull);
+      expect(medic.modules, isEmpty);
+      expect(chen.placedAt, const GridPosition(row: 2, col: 5));
+      expect(chen.hidden, isFalse);
+      expect(kaltsit.hidden, isTrue);
+
+      final wire = jsonDecode(jsonEncode(detail.toJson()));
+      final copy = StageDetail.fromJson(Map<String, Object?>.from(wire as Map));
+      expect(copy.toJson(), detail.toJson());
+      expect(copy.squad.first.modules, {'uniequip_002_amiya': 3});
+      expect(copy.squad[1].skillIndex, isNull);
+      expect(copy.squad.last.placedAt, const GridPosition(row: 3, col: 1));
+      expect(copy.squad.last.hidden, isTrue);
+    });
+
+    test('of a level without any are left out of the JSON', () async {
+      final detail = normalizer.detail(
+        'main_01-07',
+        RawLevelData.fromJson(await _fixture('level_main_01-07.json')),
+        const {},
+      );
+      expect(detail.squad, isEmpty);
+      expect(detail.toJson().containsKey('squad'), isFalse);
+    });
+  });
+
   group('the rules of a difficulty', () {
     late Map<String, EnemyEntry> enemies;
     late Map<String, EnemyEntry> ruleEnemies;

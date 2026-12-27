@@ -11,6 +11,8 @@ class RawLevelData {
     this.enemyDbRefs = const [],
     this.waves = const [],
     this.tokenInsts = const [],
+    this.characterCards = const [],
+    this.characterInsts = const [],
     this.runes = const [],
     this.optionalRunes = const {},
     this.globalBuffs = const [],
@@ -25,6 +27,12 @@ class RawLevelData {
   /// Devices placed on the map before the battle, such as the Stun Generator
   /// of 1-7.
   final List<RawTokenInst> tokenInsts;
+
+  /// The operators the level hands the player to place.
+  final List<RawLevelCharacter> characterCards;
+
+  /// The operators already on the map.
+  final List<RawLevelCharacter> characterInsts;
 
   /// Extra rules some modes add (Challenge Mode, Adverse Environment, ...);
   /// [RawLevelRune.difficultyMask] says which.
@@ -49,6 +57,14 @@ class RawLevelData {
       tokenInsts: rawListOf(
         rawMap(json['predefines'])['tokenInsts'],
         RawTokenInst.fromJson,
+      ),
+      characterCards: rawListOf(
+        rawMap(json['predefines'])['characterCards'],
+        RawLevelCharacter.fromJson,
+      ),
+      characterInsts: rawListOf(
+        rawMap(json['predefines'])['characterInsts'],
+        RawLevelCharacter.fromJson,
       ),
       runes: rawListOf(json['runes'], RawLevelRune.fromJson),
       optionalRunes: {
@@ -391,6 +407,61 @@ class RawTokenInst {
       position: RawGridPosition.fromJson(rawMap(json['position'])),
       hidden: json['hidden'] == true,
       alias: rawOptString(json, 'alias'),
+    );
+  }
+}
+
+/// An operator of a level's `predefines`: a card of the squad, or one that
+/// stands on the map and so has a [position].
+class RawLevelCharacter {
+  const RawLevelCharacter({
+    required this.characterKey,
+    this.phase = 'PHASE_0',
+    this.level = 1,
+    this.skillIndex = -1,
+    this.skillLevel = 1,
+    this.modules = const {},
+    this.position,
+    this.hidden = false,
+  });
+
+  /// Such as `char_002_amiya`.
+  final String characterKey;
+
+  /// `PHASE_0` to `PHASE_2`.
+  final String phase;
+  final int level;
+
+  /// -1 for an operator without a skill.
+  final int skillIndex;
+
+  /// `mainSkillLvl`: 1 to 10, the masteries included.
+  final int skillLevel;
+
+  /// Module id to its stage.
+  final Map<String, int> modules;
+  final RawGridPosition? position;
+
+  /// Not there when the battle starts: a wave (`ACTIVATE_PREDEFINED`) brings
+  /// it.
+  final bool hidden;
+
+  factory RawLevelCharacter.fromJson(Map<String, Object?> json) {
+    final inst = rawMap(json['inst']);
+    return RawLevelCharacter(
+      characterKey: rawString(inst, 'characterKey'),
+      phase: rawString(inst, 'phase'),
+      level: rawInt(inst, 'level'),
+      skillIndex: rawInt(json, 'skillIndex'),
+      skillLevel: rawInt(json, 'mainSkillLvl'),
+      modules: {
+        for (final module in rawListOf(json['uniEquipIds'], (json) => json))
+          rawString(module, 'key'): rawInt(module, 'level'),
+      },
+      position: json['position'] is Map
+          ? RawGridPosition.fromJson(rawMap(json['position']))
+          : null,
+      hidden: json['hidden'] == true,
     );
   }
 }

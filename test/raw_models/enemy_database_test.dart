@@ -10,6 +10,24 @@ void main() {
           if (entry.value.value) entry.key,
       ];
 
+  test('reads whether an enemy counts, and lets a level say otherwise', () {
+    final data = RawEnemyData.fromJson({
+      'notCountInTotal': _field(true),
+      'attributes': {'maxHp': _field(1000)},
+    });
+    expect(data.notCountInTotal.value, isTrue);
+    // No stat.
+    expect(data.definedAttributes, isNot(contains('notCountInTotal')));
+
+    final silent = RawEnemyData.fromJson({
+      'notCountInTotal': _field(false, defined: false),
+    });
+    final said = RawEnemyData.fromJson({'notCountInTotal': _field(false)});
+    expect(data.overlay(silent).notCountInTotal.value, isTrue);
+    expect(data.overlay(said).notCountInTotal.value, isFalse);
+    expect(RawEnemyData.fromJson({}).notCountInTotal.value, isFalse);
+  });
+
   test('reads the immunities of a row under their own names', () {
     final attributes = RawEnemyAttributes.fromJson({
       'maxHp': _field(1000),
