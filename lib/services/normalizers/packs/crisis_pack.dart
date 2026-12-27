@@ -169,6 +169,7 @@ HologramSeason _season(
           description: gameText(medal.description).trim(),
           stageId: stageId,
           score: score,
+          needs: medal.preMedalIds,
         ),
       );
     }

@@ -100,6 +100,7 @@ final class HologramMedal {
     this.description = '',
     this.stageId,
     this.score,
+    this.needs = const [],
   });
 
   final String id;
@@ -114,6 +115,9 @@ final class HologramMedal {
   final String? stageId;
   final int? score;
 
+  /// The medals that have to be there first.
+  final List<String> needs;
+
   factory HologramMedal.fromJson(Object? json) {
     final map = json! as Map<String, Object?>;
     return HologramMedal(
@@ -123,6 +127,7 @@ final class HologramMedal {
       description: map['desc'] as String? ?? '',
       stageId: map['stage'] as String?,
       score: map['score'] as int?,
+      needs: _strings(map['needs']),
     );
   }
 
@@ -133,6 +138,7 @@ final class HologramMedal {
         if (description.isNotEmpty) 'desc': description,
         if (stageId != null) 'stage': stageId,
         if (score != null) 'score': score,
+        if (needs.isNotEmpty) 'needs': needs,
       };
 }
 

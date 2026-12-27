@@ -369,9 +369,9 @@ const hologramStatFields = [
 /// The enemies of [stage] while [active] are on, in the level's order.
 ///
 /// Values come from [detail]. The counts and who appears at all come from
-/// [entry]: [detail] has dropped the spawns of the groups that are off, and
-/// says nothing of which group a spawn is in. Without [entry] every enemy of
-/// the level is listed, without counts.
+/// [entry]: [detail] adds up the spawns of every hidden group, on or off, and
+/// does not say which group a spawn is in. Without [entry] every enemy of the
+/// level is listed, without counts.
 List<HologramEnemy> hologramEnemies(
   HologramStage stage,
   List<HologramContract> active,

@@ -111,6 +111,14 @@ void main() {
         }
       }
       final medals = kr.seasons.last.medals;
+      expect(
+        {
+          for (final medal in medals)
+            if (medals.first.needs.contains(medal.id)) medal.score,
+        },
+        {15},
+      );
+      expect(medals.first.needs, hasLength(4));
       expect(medals.first.name, '첫 번째 매트릭스 훈장');
       expect(medals[1].obtain, '#애국자의 죽음에서 평점 8 획득');
       // Season 2 has not reached TW, so its medals are those of CN.
