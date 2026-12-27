@@ -19,6 +19,13 @@ const raAnchorPath = '/tools/ra/anchor';
 String raAnchorTabPath(RaAnchorTab tab) =>
     tab == RaAnchorTab.items ? raAnchorPath : '$raAnchorPath?tab=${tab.name}';
 
+/// The scenes of the events, narrowed to [query].
+String raAnchorScenesPath(String query) =>
+    '${raAnchorTabPath(RaAnchorTab.events)}'
+    '&$raAnchorQueryParameter=${Uri.encodeQueryComponent(query)}';
+
+const raAnchorQueryParameter = 'q';
+
 String raAnchorItemPath(String itemId) =>
     '$raAnchorPath/item/${Uri.encodeComponent(itemId)}';
 
