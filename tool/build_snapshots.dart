@@ -49,6 +49,7 @@ import 'package:arknight_nexus/services/normalizers/packs/pack_registry.dart';
 
 import 'src/level_index_builder.dart';
 import 'src/pack_builder.dart';
+import 'src/retrying_http_client.dart';
 import 'src/snapshot_builder.dart';
 
 Future<void> main(List<String> arguments) async {
@@ -88,7 +89,8 @@ Future<void> main(List<String> arguments) async {
   final previous = options['previous-manifest'];
   final levelsDir = options['levels-dir'];
 
-  final httpClient = PackageHttpClient();
+  final packageClient = PackageHttpClient();
+  final httpClient = RetryingHttpClient(packageClient);
   final stopwatch = Stopwatch()..start();
   try {
     if (listLevelRegions) {
@@ -124,7 +126,7 @@ Future<void> main(List<String> arguments) async {
       exitCode = 1;
     }
   } finally {
-    httpClient.close();
+    packageClient.close();
   }
 }
 
