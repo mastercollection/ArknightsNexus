@@ -30,12 +30,28 @@ final class RogueTheme {
     if (pattern == null) {
       return const [];
     }
+    // A tag ends a word: English texts lack the space before some.
+    final plain = text.replaceAll(_markup, '|');
     return {
-      // A tag ends a word: English texts lack the space before some.
-      for (final match in pattern.allMatches(text.replaceAll(_markup, '|')))
-        if (_relicsByName[match[0]!] case final id?) id,
+      for (final match in pattern.allMatches(plain))
+        if (_relicsByName[match[0]!] case final id?
+            when _standsAlone(plain, match))
+          id,
     }.toList();
   }
+
+  /// Whether the short name at [match] is a name there: a collectible of
+  /// theme 4 is called 花びら, which a sentence also says of petals. The
+  /// texts mark the names they mean or end the clause at them; a longer
+  /// name is no common word.
+  static bool _standsAlone(String text, RegExpMatch match) =>
+      match[0]!.length > 3 ||
+      match.start == 0 ||
+      match.end == text.length ||
+      !_letter.hasMatch(text[match.start - 1]) ||
+      !_letter.hasMatch(text[match.end]);
+
+  static final _letter = RegExp(r'\p{L}', unicode: true);
 
   static final _markup = RegExp('<@[^>]*>|</>');
 
