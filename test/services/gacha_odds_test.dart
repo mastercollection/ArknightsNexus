@@ -56,6 +56,8 @@ void main() {
   test('the selection rule makes the next six-star certain after 150', () {
     const odds = GachaOdds(share: 0.5, selectionAfter: gachaSelectionPulls);
     expectChances(odds, {150: 0.912456, 200: 0.995631, 299: 1});
+    // Exactly: a number a hair below it would not read as certain.
+    expect(odds.chance(300), 1);
   });
 
   test('a limited operator is certain in the 300th pull', () {

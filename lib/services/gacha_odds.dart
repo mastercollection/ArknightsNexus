@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../domain/packs/gacha.dart';
 import 'gacha_engine.dart';
 
@@ -86,7 +84,8 @@ final class GachaOdds {
         got = 1;
         states.fillRange(0, states.length, 0);
       }
-      result.add(math.min(1, got));
+      // Certain is certain, whatever the sums of the parts lost.
+      result.add(got > 1 - 1e-10 ? 1 : got);
     }
     return result;
   }

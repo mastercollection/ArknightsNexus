@@ -9,13 +9,13 @@ const gachaPlanMaxPulls = 3000;
 
 /// The most of one currency it takes.
 const gachaPlanMaxAmount = 9999999;
-const gachaPlanMaxCustom = 30;
-const gachaPlanMaxTargets = 6;
-const gachaPlanMaxName = 60;
+const gachaPlanMaxCustom = 20;
+const gachaPlanMaxTargets = 4;
+const gachaPlanMaxName = 40;
 
 /// What a pull and an Originite Prime are worth in orundum when a pack
 /// written before `GachaIncome` is read: the values of `gamedata_const`.
-const _fallbackIncome = GachaIncome(pullOrundum: 600, primeOrundum: 180);
+const gachaFallbackIncome = GachaIncome(pullOrundum: 600, primeOrundum: 180);
 
 /// A calendar day as a number, so that days can be counted without the hour
 /// daylight saving time adds or takes.
@@ -1128,7 +1128,7 @@ GachaLedger gachaLedger({
   EventsData? events,
   bool includeUnreleased = true,
 }) {
-  final costs = data.income ?? _fallbackIncome;
+  final costs = data.income ?? gachaFallbackIncome;
   final today = gachaDayOf(now.toLocal());
   // A clock that went back must not make days disappear.
   final since = math.min(holdings.day, today);
