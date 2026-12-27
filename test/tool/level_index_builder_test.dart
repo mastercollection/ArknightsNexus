@@ -140,6 +140,7 @@ void main() {
         'enemydata/enemy_database',
         'levels_meta',
         'obt/main/level_main_03-01',
+        'obt/main/level_main_15-04',
         'obt/main/level_main_17-16',
         'obt/roguelike/ro1/level_rogue1_1-5',
         'obt/roguelike/ro5/level_rogue5_sv-7',
@@ -149,6 +150,7 @@ void main() {
       ]);
       expect(levels.levelIds('obt/main').toList(), [
         'obt/main/level_main_03-01',
+        'obt/main/level_main_15-04',
         'obt/main/level_main_17-16',
       ]);
       expect(levels.levelIds('/Obt/Sandbox/'), hasLength(3));
@@ -216,7 +218,7 @@ void main() {
 
       final kr = IoLevelDirectory.ofCheckout(checkout, _kr)!;
       expect(kr.versionControl, '53.2.0');
-      expect(kr.levelIds(), hasLength(11));
+      expect(kr.levelIds(), hasLength(12));
       expect(
         IoLevelDirectory.ofCheckout(checkout, _en)!.versionControl,
         isNull,
@@ -277,6 +279,7 @@ void main() {
       final shard = levelIndexPack.decode(envelope.data);
       expect(shard.levels.keys, [
         'obt/main/level_main_03-01',
+        'obt/main/level_main_15-04',
         'obt/main/level_main_17-16',
       ]);
       expect(shard.levels['obt/main/level_main_03-01']!.fixedSpawns, 83);

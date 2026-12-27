@@ -27,7 +27,7 @@ void main() {
 
   /// `<title>: <code> <what> ...` per zone of [kind], [what] being
   /// `<label>=<count>[+]`, `?` for "may appear" and `-` for "not in waves",
-  /// with a `*` where a rule may swap the enemy.
+  /// with a `*` where a rule swaps the enemy on one of two difficulties.
   List<String> rows(EnemyAppearances appearances, AppearanceGroupKind kind) {
     String spawn(AppearanceVariant variant) => switch (variant.spawn) {
           AppearanceSpawn.fixed => '${variant.count}${variant.more ? '+' : ''}',
@@ -193,45 +193,112 @@ void main() {
       );
     });
 
-    test('marks what a rule of a harder stage may swap', () {
+    test('applies what the rules of a harder stage swap', () {
       // The six-star stage of 15-5 puts the second in the place of the
-      // first (`level_enemy_replace`), which the index does not say.
+      // first (`level_enemy_replace`), so the first is in the ordinary
+      // stage only.
       const zone = 'Dissociative Recombination 해리성 결합: 15-5';
       expect(
         rows(index.of('enemy_10074_mpcata'), AppearanceGroupKind.main),
-        ['$zone normal=15 sixStar=15*'],
+        ['$zone =15'],
       );
       expect(
         rows(index.of('enemy_10074_mpcata_2'), AppearanceGroupKind.main),
-        ['$zone normal=- sixStar=-*'],
+        ['$zone normal=- sixStar=15'],
       );
     });
 
-    test('a co-op stage may swap enemies too', () {
-      final coop = EnemyAppearanceIndex(
-        stages: [fixture.stage('act2multi_01'), fixture.stage('main_00-01')],
-        index: LevelIndex([
-          LevelIndexShard(
-            levels: {
-              for (final id in [
-                'activities/act2multi/level_act2multi_01',
-                'obt/main/level_main_00-01',
-              ])
-                id: LevelIndexEntry(
-                  levelId: id,
-                  enemies: const [
-                    LevelIndexEnemy(enemyId: 'e', fixedCount: 3),
-                    LevelIndexEnemy(enemyId: 'e_2'),
-                  ],
-                ),
-            },
-          ),
-        ]),
-      );
-      expect(
-        [for (final variant in coop.of('e').variants) variant.maySwap],
-        [false, true],
-      );
+    group('with a rule that swaps enemies', () {
+      const levelId = 'obt/main/level_main_00-01';
+      const coopId = 'activities/act2multi/level_act2multi_01';
+
+      EnemyAppearanceIndex levelOf(
+        String id,
+        Map<String, Map<String, String>> replacements,
+      ) =>
+          EnemyAppearanceIndex(
+            stages: fixture.stages,
+            index: LevelIndex([
+              LevelIndexShard(
+                levels: {
+                  id: LevelIndexEntry(
+                    levelId: id,
+                    enemies: const [
+                      LevelIndexEnemy(
+                        enemyId: 'a',
+                        fixedCount: 3,
+                        hiddenCounts: {'normal': 1, 'raid': 2},
+                      ),
+                      LevelIndexEnemy(enemyId: 'b', fixedCount: 4),
+                      LevelIndexEnemy(enemyId: 'c'),
+                      LevelIndexEnemy(enemyId: 'd', randomCount: 5),
+                    ],
+                    hiddenGroups: const {
+                      'normal': ['NORMAL'],
+                      'raid': ['FOUR_STAR'],
+                    },
+                    replacements: replacements,
+                  ),
+                },
+              ),
+            ]),
+          );
+      List<String> main(EnemyAppearanceIndex index, String enemyId) => [
+            for (final row in rows(index.of(enemyId), AppearanceGroupKind.main))
+              row.split(': ').last,
+          ];
+      List<String> event(EnemyAppearanceIndex index, String enemyId) => [
+            for (final row
+                in rows(index.of(enemyId), AppearanceGroupKind.event))
+              row.split(': ').last,
+          ];
+
+      test('an enemy that comes in takes over the counts', () {
+        final index = levelOf(levelId, {
+          'FOUR_STAR': {'a': 'b', 'd': 'c'},
+        });
+        expect(main(index, 'a'), ['0-1 =4']);
+        // Its own four, and the three and two of the other.
+        expect(main(index, 'b'), ['0-1 normal=4 challenge=9']);
+        expect(main(index, 'c'), ['0-1 normal=- challenge=?']);
+        expect(main(index, 'd'), ['0-1 =?']);
+      });
+
+      test('two enemies may trade places', () {
+        final index = levelOf(levelId, {
+          'FOUR_STAR': {'a': 'b', 'b': 'a'},
+        });
+        expect(main(index, 'a'), ['0-1 normal=4 challenge=4']);
+        expect(main(index, 'b'), ['0-1 normal=4 challenge=5']);
+      });
+
+      test('a rule for every difficulty holds on each', () {
+        final index = levelOf(levelId, {
+          'ALL': {'b': 'c'},
+        });
+        expect(main(index, 'b'), isEmpty);
+        expect(main(index, 'c'), ['0-1 normal=4 challenge=4']);
+      });
+
+      test('a co-op stage may have it or not', () {
+        // The table calls both stages of the file NORMAL.
+        final index = levelOf(coopId, {
+          'FOUR_STAR': {'b': 'c'},
+        });
+        expect(event(index, 'a'), ['IG-1 IG-1=3+ IG-EX-1=3+']);
+        expect(event(index, 'b'), ['IG-1 IG-1=4* IG-EX-1=4*']);
+        expect(event(index, 'c'), ['IG-1 IG-1=?* IG-EX-1=?*']);
+        expect(event(index, 'd'), ['IG-1 IG-1=? IG-EX-1=?']);
+      });
+
+      test('a co-op stage has what holds on both difficulties', () {
+        final index = levelOf(coopId, {
+          for (final difficulty in ['EASY', 'FOUR_STAR', 'NORMAL'])
+            difficulty: {'b': 'c'},
+        });
+        expect(event(index, 'b'), isEmpty);
+        expect(event(index, 'c'), ['IG-1 IG-1=4 IG-EX-1=4']);
+      });
     });
 
     test('an Adverse Environment stage has its own reinforced level', () {
@@ -555,7 +622,7 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('says where a rule may swap enemies', (tester) async {
+      testWidgets('counts an enemy a six-star rule brings in', (tester) async {
         await open(
           tester,
           'enemy_10074_mpcata_2',
@@ -567,10 +634,22 @@ void main() {
           findsOneWidget,
         );
         expect(
-          within('enemy-stage-variant-main_15-04#s', find.text('웨이브 외*')),
+          within('enemy-stage-variant-main_15-04#s', find.text('×15')),
           findsOneWidget,
         );
-        expect(inSection(find.textContaining('교체가 반영되지 않아')), findsOneWidget);
+        expect(inSection(find.textContaining('바뀌기 전의 수')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('says where a co-op stage may swap enemies', (tester) async {
+        await open(tester, 'enemy_1277_sgman', size, packs: fixture.packs());
+        for (final id in ['act1multi_03', 'act1multi_ex03']) {
+          expect(
+            within('enemy-stage-variant-$id', find.text('×14*')),
+            findsOneWidget,
+          );
+        }
+        expect(inSection(find.textContaining('바뀌기 전의 수')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
@@ -585,7 +664,7 @@ void main() {
             findsOneWidget,
           );
         }
-        expect(inSection(find.textContaining('교체가 반영되지 않아')), findsNothing);
+        expect(inSection(find.textContaining('바뀌기 전의 수')), findsNothing);
         expect(tester.takeException(), isNull);
       });
 
@@ -804,6 +883,8 @@ const _json = r'''
   {"stageId":"main_15-04#s","code":"15-5","name":"소란스런 분쟁","zoneId":"act2mainss_zone1","zoneName":"Dissociative Recombination 해리성 결합","zoneType":"MAINLINE_ACTIVITY","stageType":"MAIN","difficulty":"SIX_STAR","diffGroup":"NONE","levelId":"Obt/Main/level_main_15-04","apCost":21},
   {"stageId":"act1multi_04","code":"IG-9","name":"이동표적 사격훈련","zoneId":"act1multi_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1MULTI/level_act1multi_04","apCost":0},
   {"stageId":"act1multi_ex04","code":"IG-EX-9","name":"이동표적 사격훈련","zoneId":"act1multi_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1MULTI/level_act1multi_04","apCost":0},
+  {"stageId":"act1multi_03","code":"IG-2","name":"암투","zoneId":"act1multi_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1MULTI/level_act1multi_03","apCost":0},
+  {"stageId":"act1multi_ex03","code":"IG-EX-2","name":"암투","zoneId":"act1multi_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1MULTI/level_act1multi_03","apCost":0},
   {"stageId":"act1vautochess_m03","code":"표준 모드","name":"AC-2","zoneId":"act1vautochess_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1VAUTOCHESS/level_act1vautochess_m03","apCost":0},
   {"stageId":"act1vautochess_m04","code":"표준 모드","name":"AC-2","zoneId":"act1vautochess_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1VAUTOCHESS/level_act1vautochess_m04","apCost":0},
   {"stageId":"act1vautochess_m05","code":"표준 모드","name":"AC-2","zoneId":"act1vautochess_zone1","zoneName":"","zoneType":"ACTIVITY","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/ACT1VAUTOCHESS/level_act1vautochess_m05","apCost":0},
@@ -839,7 +920,7 @@ const _json = r'''
   "activities/act5bossrush/level_bossrush5_ex01":{"enemies":[{"id":"enemy_2014_csicer","overridden":true,"count":1}]},
   "obt/main/level_main_14-01":{"enemies":[{"id":"enemy_1420_lrmm","count":1}]},
   "obt/main/level_tough_14-01":{"enemies":[{"id":"enemy_1420_lrmm","level":1,"count":1}]},
-  "obt/main/level_main_15-04":{"enemies":[{"id":"enemy_10074_mpcata","count":15},{"id":"enemy_10074_mpcata_2"}]},
+  "obt/main/level_main_15-04":{"enemies":[{"id":"enemy_10074_mpcata","count":15},{"id":"enemy_10074_mpcata_2"}],"replace":{"SIX_STAR":{"enemy_10074_mpcata":"enemy_10074_mpcata_2"}}},
   "activities/act6bossrush/level_bossrush6_04":{},
   "activities/act6bossrush/level_bossrush6_ex04":{},
   "activities/act6bossrush/level_bossrush6_fin04":{"enemies":[{"id":"enemy_2090_skzjbc","overridden":true,"count":6}]},
@@ -850,6 +931,7 @@ const _json = r'''
   "obt/legion/lt01/level_lt01_03":{"enemies":[{"id":"enemy_1058_traink","overridden":true,"count":1,"random":5}]},
   "obt/main/level_main_15-03":{"enemies":[{"id":"enemy_10075_mpwrj","count":7,"hidden":{"six":3}}]},
   "activities/act1multi/level_act1multi_04":{"enemies":[{"id":"enemy_1363_spnshd_2","hidden":{"fstar":7}}],"groups":{"fstar":["FOUR_STAR"]}},
+  "activities/act1multi/level_act1multi_03":{"enemies":[{"id":"enemy_1277_sgman","count":14},{"id":"enemy_1277_sgman_2"}],"replace":{"FOUR_STAR":{"enemy_1277_sgman":"enemy_1277_sgman_2"}}},
   "activities/act36side/level_act36side_01":{"enemies":[{"id":"enemy_1007_slime","count":45}]},
   "activities/act17mini/level_act17mini_02":{"enemies":[{"id":"enemy_1027_mob","count":21,"hidden":{"g1":2}}],"groups":{"g1":["NORMAL"],"g2":["FOUR_STAR"]}},
   "activities/act17mini/level_act17mini_05":{"enemies":[{"id":"enemy_1273_stmgun","count":3,"hidden":{"fstar":2,"normal":2}}],"groups":{"fstar":["FOUR_STAR"],"normal":["NORMAL"]}},

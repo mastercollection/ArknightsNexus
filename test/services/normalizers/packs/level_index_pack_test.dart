@@ -26,6 +26,7 @@ const _kr = RegionCode.kr;
 const _fixtures = 'test/support/fixtures/packs/level_index/levels';
 
 const _main0301 = 'obt/main/level_main_03-01';
+const _main1504 = 'obt/main/level_main_15-04';
 const _main1716 = 'obt/main/level_main_17-16';
 const _rogue = 'obt/roguelike/ro1/level_rogue1_1-5';
 const _packs = 'obt/roguelike/ro5/level_rogue5_sv-7';
@@ -126,6 +127,7 @@ void main() {
       expect(levelIndexPack.tables, isEmpty);
       expect(levelIndexPack.sourceRegions(_kr), isEmpty);
       expect(levelIndexPack.formatVersion, 1);
+      expect(levelIndexPack.buildRevision, 2);
     });
 
     test('puts every level in the shard of its folder group', () {
@@ -138,7 +140,7 @@ void main() {
         },
         {
           'activities': [_training, _act38],
-          'obt_main': [_main0301, _main1716],
+          'obt_main': [_main0301, _main1504, _main1716],
           'obt_roguelike': [_rogue, _packs],
           'obt_sandbox': [_empty, _caves, _cave],
         },
@@ -164,7 +166,7 @@ void main() {
 
       expect(index.level('enemydata/enemy_database'), isNull);
       expect(index.level('levels_meta'), isNull);
-      expect(index.levels, hasLength(9));
+      expect(index.levels, hasLength(10));
     });
 
     test('lower-cases the ids a directory gives in another case', () {
@@ -213,6 +215,10 @@ void main() {
       });
       expect(plain.containsKey('groups'), isFalse);
       expect(plain.containsKey('unnamed'), isFalse);
+      expect(plain.containsKey('replace'), isFalse);
+      expect(shards['obt_main']!.levels[_main1504]!.toJson()['replace'], {
+        'SIX_STAR': {'enemy_10074_mpcata': 'enemy_10074_mpcata_2'},
+      });
       expect(shards['obt_sandbox']!.levels[_empty]!.toJson(), isEmpty);
       expect(
         const LevelIndexEntry(
@@ -258,6 +264,10 @@ void main() {
               'g': ['ALL'],
             },
             'unnamed': {'enemy_b': 3, 'enemy_c': 'junk'},
+            'replace': {
+              'FOUR_STAR': {'enemy_a': 'enemy_b', 'enemy_c': 3},
+              'junk': 1,
+            },
             'later': 1,
           },
           'junk': 3,
@@ -273,6 +283,9 @@ void main() {
         'g': ['ALL'],
       });
       expect(level.unnamedSpawns, {'enemy_b': 3, 'enemy_c': 0});
+      expect(level.replacements, {
+        'FOUR_STAR': {'enemy_a': 'enemy_b'},
+      });
       expect(levelIndexPack.decode(const {}).levels, isEmpty);
     });
   });
@@ -333,6 +346,22 @@ void main() {
       expect(level.spawnsOn('SIX_STAR'), 60);
       expect(level.spawnsOn('FOUR_STAR'), 58);
       expect(level.hasOptionalSpawns, isTrue);
+    });
+
+    test('says which enemy a rule puts in the place of another', () {
+      final level = _entry(_main1504);
+
+      expect(
+        level.replacementsOn('SIX_STAR'),
+        {'enemy_10074_mpcata': 'enemy_10074_mpcata_2'},
+      );
+      expect(level.replacementsOn('NORMAL'), isEmpty);
+      expect(level.replacementsOn('FOUR_STAR'), isEmpty);
+      // The counts stay those of the file.
+      expect(level.enemy('enemy_10074_mpcata')!.fixedCount, 15);
+      expect(level.enemy('enemy_10074_mpcata_2')!.isOnlyNamed, isTrue);
+      expect(level.spawnsOn('SIX_STAR'), level.spawnsOn('NORMAL'));
+      expect(_entry(_main1716).replacements, isEmpty);
     });
 
     test('tells a normal mode group from a challenge mode one', () {
@@ -675,6 +704,92 @@ void main() {
       });
     });
 
+    group('replaces an enemy', () {
+      Map<String, Object?> rune(Object? mask, Object? from, Object? to) => {
+            'difficultyMask': mask,
+            'key': 'level_enemy_replace',
+            'blackboard': [
+              {'key': 'key', 'value': 0.0, 'valueStr': from},
+              {'key': 'value', 'value': 0.0, 'valueStr': to},
+            ],
+          };
+      LevelIndexEntry withRules(List<Map<String, Object?>> runes) => indexLevel(
+            'obt/main/level_x',
+            _level(
+              refs: [_ref('enemy_a'), _ref('enemy_a#1'), _ref('enemy_b')],
+              actions: [
+                _spawn('enemy_a', 1),
+                _spawn('enemy_a#1', 1),
+                _spawn('enemy_c', 1),
+              ],
+              runes: runes,
+            ),
+          );
+
+      test('on the difficulties of the rule', () {
+        // `level_act1multi_football_hard-01` has 7.
+        final level = withRules([
+          rune(7, 'enemy_a', 'enemy_b'),
+          rune('SIX_STAR', 'enemy_c', 'enemy_b#1'),
+        ]);
+
+        for (final difficulty in ['EASY', 'FOUR_STAR', 'NORMAL']) {
+          expect(level.replacementsOn(difficulty), {'enemy_a': 'enemy_b'});
+        }
+        // The one that comes in goes by its plain id.
+        expect(level.replacementsOn('SIX_STAR'), {'enemy_c': 'enemy_b'});
+      });
+
+      test('on every one alike under one key', () {
+        for (final runes in [
+          [rune('ALL', 'enemy_a', 'enemy_b')],
+          [
+            rune('SIX_STAR', 'enemy_a', 'enemy_b'),
+            rune(7, 'enemy_a', 'enemy_b'),
+          ],
+        ]) {
+          final level = withRules(runes);
+          expect(level.replacements, {
+            'ALL': {'enemy_a': 'enemy_b'},
+          });
+          expect(level.replacementsOn('EASY'), {'enemy_a': 'enemy_b'});
+        }
+      });
+
+      test('as the last rule for a difficulty says', () {
+        final level = withRules([
+          rune('ALL', 'enemy_a', 'enemy_b'),
+          rune('FOUR_STAR', 'enemy_a', 'enemy_c'),
+        ]);
+
+        expect(level.replacementsOn('NORMAL'), {'enemy_a': 'enemy_b'});
+        expect(level.replacementsOn('FOUR_STAR'), {'enemy_a': 'enemy_c'});
+      });
+
+      test('under the alias the rule names', () {
+        // `level_rogue1_1-5` replaces one of two.
+        expect(
+          withRules([rune('FOUR_STAR', 'enemy_a#1', 'enemy_b')])
+              .replacementsOn('FOUR_STAR'),
+          {'enemy_a#1': 'enemy_b'},
+        );
+      });
+
+      test('only where the level has it and the rule names both', () {
+        expect(
+          withRules([
+            // `level_act2multi_raft_ex_basic` repeats the rules of others.
+            rune('FOUR_STAR', 'enemy_x', 'enemy_b'),
+            rune('FOUR_STAR', 'enemy_a', null),
+            rune('FOUR_STAR', '', 'enemy_b'),
+            rune('NONE', 'enemy_a', 'enemy_b'),
+            {'difficultyMask': 'ALL', 'key': 'level_enemy_replace'},
+          ]).replacements,
+          isEmpty,
+        );
+      });
+    });
+
     test('takes skills, talents or skill points as an override', () {
       bool overridden(Map<String, Object?> data) => indexLevel(
             'obt/main/level_x',
@@ -781,6 +896,7 @@ void main() {
         _training,
         _act38,
         _main0301,
+        _main1504,
         _main1716,
         _rogue,
         _packs,
@@ -895,7 +1011,7 @@ void main() {
     test('puts every shard together, once per content', () async {
       final index = await service.index(_kr);
 
-      expect(index.levels, hasLength(9));
+      expect(index.levels, hasLength(10));
       expect(index.appearancesOf('enemy_7064_xbostrch'), hasLength(2));
       expect(
         packs.loads,
@@ -968,7 +1084,7 @@ void main() {
 
       expect((await online.level(_kr, _rogue))!.fixedSpawns, 20);
       final index = await online.index(_kr);
-      expect(index.levels, hasLength(9));
+      expect(index.levels, hasLength(10));
       expect(index.level(_main1716)!.spawnsOn('NORMAL'), 62);
 
       // Offline, same session: the manifest and the shards it remembers.
@@ -1072,11 +1188,11 @@ void main() {
           },
           versionControl: '53.3.0',
         );
-        expect((await open().index(_kr)).levels, hasLength(4));
+        expect((await open().index(_kr)).levels, hasLength(5));
         site.client.offline = true;
 
-        // Not the four of the first session, two of which are still stored.
-        expect((await open().index(_kr)).levels, hasLength(4));
+        // Not the four shards of the first session, two of which are still stored.
+        expect((await open().index(_kr)).levels, hasLength(5));
       });
 
       test('ignores a list that is not one of shard names', () async {
@@ -1139,7 +1255,7 @@ void main() {
     test('goes on when the shard names cannot be stored', () async {
       final service = LevelIndexService(packs, store: _BrokenBlobStore());
 
-      expect((await service.index(_kr)).levels, hasLength(9));
+      expect((await service.index(_kr)).levels, hasLength(10));
       expect((await service.level(_kr, _main0301))!.fixedSpawns, 83);
     });
   });

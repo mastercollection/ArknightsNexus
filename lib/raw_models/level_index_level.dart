@@ -2,7 +2,8 @@ import 'raw_helpers.dart';
 
 /// What the level index reads of a level file under `gamedata/levels`: the
 /// enemies it names, every spawn of its waves and branches, and the rules
-/// that turn hidden groups of spawns on or off.
+/// that turn hidden groups of spawns on or off or put one enemy in the place
+/// of another.
 ///
 /// Its own model: `level_data.dart` is the stage page's and parses the whole
 /// battle, which costs too much over the thousands of files of a region.
@@ -11,6 +12,7 @@ class RawIndexLevel {
     this.enemyRefs = const [],
     this.spawns = const [],
     this.groupRules = const [],
+    this.replaceRules = const [],
   });
 
   /// `enemyDbRefs`.
@@ -23,6 +25,12 @@ class RawIndexLevel {
   /// The `level_hidden_group_enable` and `level_hidden_group_disable` runes,
   /// in the level's order: where two contradict, the later one holds.
   final List<RawIndexGroupRule> groupRules;
+
+  /// The `level_enemy_replace` runes, in the level's order.
+  ///
+  /// Those among `optionalRunes`, which a player may pick on a six-star
+  /// stage, are not read: a single level has one.
+  final List<RawIndexReplaceRule> replaceRules;
 
   /// Null when [json] is not a level: the levels folder also holds
   /// `enemydata/enemy_database.json` and `levels_meta.json`.
@@ -52,7 +60,14 @@ class RawIndexLevel {
     }
 
     final rules = <RawIndexGroupRule>[];
+    final replaceRules = <RawIndexReplaceRule>[];
     for (final rune in _maps(json['runes'])) {
+      if (rune['key'] == 'level_enemy_replace') {
+        if (RawIndexReplaceRule.tryParse(rune) case final rule?) {
+          replaceRules.add(rule);
+        }
+        continue;
+      }
       final enable = switch (rune['key']) {
         'level_hidden_group_enable' => true,
         'level_hidden_group_disable' => false,
@@ -91,6 +106,7 @@ class RawIndexLevel {
       ],
       spawns: spawns,
       groupRules: rules,
+      replaceRules: replaceRules,
     );
   }
 
@@ -209,6 +225,104 @@ class RawIndexSpawn {
       value is String && value.isNotEmpty ? value : null;
 }
 
+/// The difficulties a rune of a level holds on.
+class RawIndexDifficulties {
+  const RawIndexDifficulties({this.every = false, this.names = const {}});
+
+  /// Those of [mask], the rune's `difficultyMask`: `ALL`, one difficulty
+  /// (`NORMAL`, `FOUR_STAR`, `SIX_STAR`, `EASY`), several
+  /// (`NORMAL, FOUR_STAR`), `NONE`, or a number.
+  ///
+  /// A number is a sum of the game's difficulty flags ([flags]), written
+  /// where the sum has no name of its own: a single level has one, 7, every
+  /// difficulty but `SIX_STAR`. The flag values are in no table. They are
+  /// the game's `Difficulty` enum as it is known (`ALL` is 15), an
+  /// assumption the files support only so far as 7 is not written `ALL`.
+  factory RawIndexDifficulties.ofMask(Object? mask) {
+    final names = <String>{};
+    var every = false;
+    if (mask is num) {
+      final sum = mask.toInt();
+      for (final MapEntry(key: name, value: flag) in flags.entries) {
+        if (sum & flag != 0) {
+          names.add(name);
+        }
+      }
+      every = names.length == flags.length;
+    } else if (mask is String) {
+      for (final part in mask.split(_separator)) {
+        if (part == _all) {
+          every = true;
+        } else if (part.isNotEmpty && part != _none) {
+          names.add(part);
+        }
+      }
+    }
+    return RawIndexDifficulties(every: every, names: every ? const {} : names);
+  }
+
+  /// The game's difficulty flags, by the names the level files use.
+  static const flags = {
+    'NORMAL': 1,
+    'FOUR_STAR': 2,
+    'EASY': 4,
+    'SIX_STAR': 8,
+  };
+
+  static const _all = 'ALL';
+  static const _none = 'NONE';
+  static final _separator = RegExp(r'[,|\s]+');
+
+  /// Whether the rune holds whatever the stage's difficulty is.
+  final bool every;
+
+  /// The difficulties the rune holds on; empty with [every].
+  final Set<String> names;
+
+  bool contains(String difficulty) => every || names.contains(difficulty);
+}
+
+/// A rune of a level that puts one enemy in the place of another.
+class RawIndexReplaceRule {
+  const RawIndexReplaceRule({
+    required this.from,
+    required this.to,
+    this.difficulties = const RawIndexDifficulties(every: true),
+  });
+
+  /// The enemy the level spawns, as its spawns name it (with the alias, if
+  /// it has one).
+  final String from;
+
+  /// The enemy that comes instead.
+  final String to;
+
+  final RawIndexDifficulties difficulties;
+
+  /// Null for a rune without both ids.
+  static RawIndexReplaceRule? tryParse(Map<String, Object?> rune) {
+    String? id(String key) {
+      for (final entry in _maps(rune['blackboard'])) {
+        final value = entry['valueStr'];
+        if (entry['key'] == key && value is String && value.trim().isNotEmpty) {
+          return value.trim();
+        }
+      }
+      return null;
+    }
+
+    final from = id('key');
+    final to = id('value');
+    return from == null || to == null
+        ? null
+        : RawIndexReplaceRule(
+            from: from,
+            to: to,
+            difficulties: RawIndexDifficulties.ofMask(rune['difficultyMask']),
+          );
+  }
+}
+
 /// A rune of a level that turns a hidden group on or off.
 class RawIndexGroupRule {
   const RawIndexGroupRule({
@@ -218,58 +332,21 @@ class RawIndexGroupRule {
     this.difficulties = const {},
   });
 
-  /// A rule of the rune whose `difficultyMask` is [difficultyMask]: `ALL`,
-  /// one difficulty (`NORMAL`, `FOUR_STAR`, `SIX_STAR`, `EASY`), several
-  /// (`NORMAL, FOUR_STAR`), `NONE`, or a number.
-  ///
-  /// A number is a sum of the game's difficulty flags ([difficultyFlags]),
-  /// written where the sum has no name of its own: a single level has one,
-  /// 7, every difficulty but `SIX_STAR`. The flag values are in no table.
-  /// They are the game's `Difficulty` enum as it is known (`ALL` is 15), an
-  /// assumption the files support only so far as 7 is not written `ALL`.
+  /// A rule of the rune whose `difficultyMask` is [difficultyMask] (see
+  /// [RawIndexDifficulties.ofMask]).
   factory RawIndexGroupRule.ofMask({
     required bool enable,
     required String group,
     required Object? difficultyMask,
   }) {
-    final difficulties = <String>{};
-    var every = false;
-    if (difficultyMask is num) {
-      final mask = difficultyMask.toInt();
-      for (final MapEntry(key: name, value: flag) in difficultyFlags.entries) {
-        if (mask & flag != 0) {
-          difficulties.add(name);
-        }
-      }
-      every = difficulties.length == difficultyFlags.length;
-    } else if (difficultyMask is String) {
-      for (final part in difficultyMask.split(_maskSeparator)) {
-        if (part == _all) {
-          every = true;
-        } else if (part.isNotEmpty && part != _none) {
-          difficulties.add(part);
-        }
-      }
-    }
+    final difficulties = RawIndexDifficulties.ofMask(difficultyMask);
     return RawIndexGroupRule(
       enable: enable,
       group: group,
-      everyDifficulty: every,
-      difficulties: every ? const {} : difficulties,
+      everyDifficulty: difficulties.every,
+      difficulties: difficulties.names,
     );
   }
-
-  /// The game's difficulty flags, by the names the level files use.
-  static const difficultyFlags = {
-    'NORMAL': 1,
-    'FOUR_STAR': 2,
-    'EASY': 4,
-    'SIX_STAR': 8,
-  };
-
-  static const _all = 'ALL';
-  static const _none = 'NONE';
-  static final _maskSeparator = RegExp(r'[,|\s]+');
 
   final bool enable;
   final String group;
