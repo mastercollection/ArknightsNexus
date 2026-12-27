@@ -78,7 +78,7 @@ final class _StoriesNormalizer {
     ) =>
         [
           for (final set in sets)
-            if (set.kind == kind) set
+            if (set.kind == kind) set,
         ]..sort(compare);
     int newestFirst(StorySet a, StorySet b) =>
         (b.startTime ?? 0).compareTo(a.startTime ?? 0);

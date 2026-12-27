@@ -153,7 +153,8 @@ void main() {
       );
       expect(
         [
-          for (final step in data.storylines.first.steps) (step.setId, step.act)
+          for (final step in data.storylines.first.steps)
+            (step.setId, step.act),
         ],
         [
           ('main_1', 'HOUR OF AN AWAKENING'),
