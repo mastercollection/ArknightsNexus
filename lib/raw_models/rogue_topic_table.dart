@@ -113,9 +113,26 @@ class RawRogueDetail {
   /// same parts, so their normalizers read them.
   final Map<String, Object?> modules;
 
-  /// The parts of the theme only the lists beside its mechanics read, as they
-  /// are: `recruitTickets`, `monthSquad`, `challenges` and `archiveComp`.
+  /// The parts of the theme only its mechanics and the lists beside them read,
+  /// as they are ([_listKeys]).
   final Map<String, Object?> lists;
+
+  static const _listKeys = [
+    'archiveComp',
+    'capsuleDict',
+    'challenges',
+    'charBuffData',
+    'exploreTools',
+    'fusionData',
+    'legacyItems',
+    'monthSquad',
+    'recruitTickets',
+    'squadBuffData',
+    'taskData',
+    'traps',
+    'upgradeTickets',
+    'variationData',
+  ];
 
   factory RawRogueDetail.fromJson(
     Map<String, Object?> json, [
@@ -175,12 +192,7 @@ class RawRogueDetail {
       sceneKinds: sceneKinds,
       modules: modules,
       lists: {
-        for (final key in const [
-          'recruitTickets',
-          'monthSquad',
-          'challenges',
-          'archiveComp',
-        ])
+        for (final key in _listKeys)
           if (json[key] case final value?) key: value,
       },
     );

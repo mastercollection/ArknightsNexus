@@ -5,6 +5,8 @@ import '../data_sources/region_code.dart';
 import '../domain/packs/rogue.dart';
 import '../domain/packs/rogue_events.dart';
 import '../domain/packs/rogue_guide.dart';
+import '../domain/packs/rogue_mechanics.dart';
+import 'normalizers/packs/rogue_mechanics_pack.dart';
 import 'normalizers/packs/rogue_pack.dart';
 import 'pack_service.dart';
 
@@ -28,6 +30,11 @@ class RogueService {
   /// The encounters of [topicId]; the largest part of a theme.
   Future<RogueEvents> events(RegionCode region, String topicId) =>
       _packs.load(region, rogueEventsPack, shard: topicId);
+
+  /// What only [topicId] has, with its vouchers, tools, monthly squads and
+  /// challenges.
+  Future<RogueMechanics> mechanics(RegionCode region, String topicId) =>
+      _packs.load(region, rogueMechanicsPack, shard: topicId);
 }
 
 final rogueServiceProvider = Provider<RogueService>((ref) {

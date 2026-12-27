@@ -7,10 +7,12 @@ import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/rogue.dart';
 import 'package:arknight_nexus/domain/packs/rogue_events.dart';
 import 'package:arknight_nexus/domain/packs/rogue_guide.dart';
+import 'package:arknight_nexus/domain/packs/rogue_mechanics.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/rogue_mechanics_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/rogue_pack.dart';
 
 import '../../../fake_pack_service.dart';
@@ -57,11 +59,13 @@ final class RogueFixture {
   RogueFixture(PackInput input)
       : index = _throughJson(roguePack, roguePack.normalize(input)['']!),
         guides = _shards(rogueGuidePack, input),
-        events = _shards(rogueEventsPack, input);
+        events = _shards(rogueEventsPack, input),
+        mechanics = _shards(rogueMechanicsPack, input);
 
   final RogueIndex index;
   final Map<String, RogueGuide> guides;
   final Map<String, RogueEvents> events;
+  final Map<String, RogueMechanics> mechanics;
 
   /// A pack service that has the packs published for [region].
   FakePackService packs({RegionCode region = RegionCode.kr}) {
@@ -71,6 +75,9 @@ final class RogueFixture {
     }
     for (final MapEntry(key: shard, :value) in events.entries) {
       packs.put(region, rogueEventsPack, value, shard: shard);
+    }
+    for (final MapEntry(key: shard, :value) in mechanics.entries) {
+      packs.put(region, rogueMechanicsPack, value, shard: shard);
     }
     return packs;
   }
