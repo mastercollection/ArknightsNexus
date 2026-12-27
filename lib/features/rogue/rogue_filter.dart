@@ -189,7 +189,7 @@ bool _eventMatches(RogueEvent event, String query) =>
           rogueSearchText(choice.effect).contains(query),
     );
 
-final _markup = RegExp(r'<@[^>]*>|</>|<color[^>]*>|</color>');
+final _markup = RegExp(r'<@[^>]*>|</>|<color[^>]*>|</color>|</?i>');
 
 String stripRogueMarkup(String text) => text.replaceAll(_markup, '');
 

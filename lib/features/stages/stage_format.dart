@@ -540,7 +540,7 @@ class StageTextRun {
 
 final _runPattern = RegExp(
   r'<@([^>]*)>|</>|<color=#([0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?)>|</color>'
-  r'|<\$[^>]*>',
+  r'|<\$[^>]*>|</?i>',
 );
 
 /// A stage briefing, a condition or a tile text split at the game's markup:

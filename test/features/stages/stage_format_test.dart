@@ -482,6 +482,12 @@ void main() {
       );
     });
 
+    test('drops the italics of the English texts', () {
+      expect(stageTextRuns('an <i>aoidos</i> sings'), [
+        const StageTextRun('an aoidos sings'),
+      ]);
+    });
+
     test('reads a colour with and without alpha', () {
       // As the Stationary Security Service writes its floors.
       expect(

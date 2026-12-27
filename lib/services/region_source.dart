@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import '../core/concurrency/background.dart';
 import '../core/errors/app_failure.dart';
 import '../core/http/http_client.dart';
@@ -30,6 +28,7 @@ import 'normalizers/operator_normalizer.dart';
 import 'normalizers/recruit_normalizer.dart';
 import 'normalizers/reference_normalizer.dart';
 import 'normalizers/stage_normalizer.dart';
+import 'game_text.dart';
 
 /// Fetches a region's raw upstream tables and normalizes them into a
 /// [RegionSnapshot], without touching any cache.
@@ -367,7 +366,7 @@ class _RawTables {
 
   factory _RawTables.decode(DownloadedTables downloaded) {
     Map<String, Object?> table(String file) =>
-        jsonDecode(downloaded.bodies[file]!) as Map<String, Object?>;
+        decodeGameTable(downloaded.bodies[file]!)! as Map<String, Object?>;
 
     // Read softly: recruitment must not cost the region its snapshot.
     Object? softTable(String file) {
@@ -376,7 +375,7 @@ class _RawTables {
         return null;
       }
       try {
-        return jsonDecode(body);
+        return decodeGameTable(body);
       } on FormatException {
         return const <Object?>[];
       }

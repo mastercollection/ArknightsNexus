@@ -89,15 +89,15 @@ class StageNormalizer {
       result.add(
         EnemyEntry(
           enemyId: id,
-          name: archive?.name ?? base.name.value ?? id,
+          name: (archive?.name ?? base.name.value)?.trim() ?? id,
           enemyIndex: archive?.enemyIndex,
           levelType: archive?.enemyLevel ?? base.levelType.value ?? 'NORMAL',
-          description: archive?.description ?? base.description.value,
+          description: (archive?.description ?? base.description.value)?.trim(),
           damageType: archive?.damageType ?? const [],
           abilities: [
             for (final ability
                 in archive?.abilityList ?? const <RawEnemyAbility>[])
-              ability.text,
+              ability.text.trim(),
           ],
           levels: {
             for (final level in levels)
@@ -113,7 +113,7 @@ class StageNormalizer {
             for (final ability
                 in archive?.abilityList ?? const <RawEnemyAbility>[])
               EnemyAbilityLine(
-                text: ability.text,
+                text: ability.text.trim(),
                 format: ability.textFormat ?? 'NORMAL',
               ),
           ],
@@ -397,7 +397,7 @@ class StageNormalizer {
     };
     return StageEnemy(
       enemyId: ref.id,
-      name: renamed ?? entry?.name ?? ref.id,
+      name: renamed?.trim() ?? entry?.name ?? ref.id,
       enemyIndex: entry?.enemyIndex,
       levelType: entry?.levelType ?? 'NORMAL',
       count: count,
