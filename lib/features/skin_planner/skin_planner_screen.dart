@@ -691,10 +691,15 @@ class _Summary extends StatelessWidget {
         ),
         if (short != null)
           RdNotice(
-            text: i18n.t('skin_planner.sum.short', {
-              'name': short.entry.outfit.name,
-              'count': formatPlanNumber(-short.left),
-            }),
+            text: i18n.t(
+              short.isEstimate || short.isDateEstimate
+                  ? 'skin_planner.sum.shortEstimate'
+                  : 'skin_planner.sum.short',
+              {
+                'name': short.entry.outfit.name,
+                'count': formatPlanNumber(-short.left),
+              },
+            ),
             tone: RdNoticeTone.danger,
           ),
         if (budget.unpriced > 0)

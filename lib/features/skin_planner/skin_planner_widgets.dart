@@ -526,6 +526,10 @@ class PlannerStepTile extends StatelessWidget {
     final outfit = entry.outfit;
     final source = outfit.unreleasedSource;
     final defaultPrice = this.defaultPrice;
+    final after = i18n.t(
+      'skin_planner.list.after',
+      {'left': formatPlanNumber(step.left)},
+    );
     return Material(
       color: RdColors.card,
       clipBehavior: Clip.antiAlias,
@@ -575,7 +579,7 @@ class PlannerStepTile extends StatelessWidget {
                     ),
                     Text(
                       plannerWhen(i18n, entry),
-                      maxLines: 2,
+                      maxLines: 3,
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.35,
@@ -614,11 +618,11 @@ class PlannerStepTile extends StatelessWidget {
                   const SizedBox(height: 6),
                   if (step.price != null)
                     Text(
-                      i18n.t(
-                        'skin_planner.list.after',
-                        {'left': formatPlanNumber(step.left)},
-                      ),
+                      step.isEstimate
+                          ? '$after\n${i18n.t('skin_planner.list.estimate')}'
+                          : after,
                       key: ValueKey('planner-left-${outfit.id}'),
+                      textAlign: TextAlign.end,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,

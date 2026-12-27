@@ -336,6 +336,65 @@ void main() {
 
     test('without outfits the prime stays', () {
       final result = budget(const [], owned: 12, income: 5);
+    test('an estimate less than a month away is one too', () {
+      // January: nothing has come in by the 1st, and one more by the 20th.
+      final result =
+          budget([aheadId], owned: 10, income: 6, prices: {aheadId: 15});
+      expect((result.income, result.left), (0, -5));
+      expect(result.isEstimate, isTrue);
+      expect(result.firstShort!.isEstimate, isTrue);
+      expect(result.firstShort!.isDateEstimate, isTrue);
+
+      // Without an income the sum is the same whenever the sale starts.
+      final fixed = budget([aheadId], owned: 10, prices: {aheadId: 15});
+      expect(fixed.isEstimate, isFalse);
+      expect(fixed.firstShort!.isEstimate, isFalse);
+      expect(fixed.firstShort!.isDateEstimate, isTrue);
+    });
+
+    test('exact dates before an estimated month stay exact', () {
+      final result = budget([onSaleId, announcedId, aheadId], income: 6);
+      expect(
+        [for (final step in result.steps) step.isEstimate],
+        [false, false, true],
+      );
+      expect(
+        [for (final step in result.steps) step.isDateEstimate],
+        [false, false, true],
+      );
+    });
+
+    test('a date after the estimated month makes the income exact again', () {
+      PlannerOutfit announced(int day) => PlannerOutfit(
+            outfit: _outfit('a', 0, [_at(2027, 2, day)]),
+            timing: OutfitTiming.announced,
+            sale: OutfitSale(start: _at(2027, 2, day), end: _at(2027, 3, 20)),
+          );
+      PlannerBudget after(int estimatedMonth) => PlannerBudget.of(
+            entries: [
+              announced(10),
+              PlannerOutfit(
+                outfit: _outfit('b', 0, const []),
+                timing: OutfitTiming.estimated,
+                estimatedAt: _at(2027, estimatedMonth, 20),
+              ),
+            ],
+            owned: 0,
+            income: 6,
+            priceOf: (_) => 1,
+            now: plannerNow,
+          );
+      final exact = after(1);
+      expect([for (final step in exact.steps) step.entry.id], ['b', 'a']);
+      expect(exact.steps.first.isEstimate, isTrue);
+      expect(exact.isEstimate, isFalse);
+      // In the same month, the estimated sale may well be the later one.
+      final same = after(2);
+      expect([for (final step in same.steps) step.entry.id], ['b', 'a']);
+      expect(same.isEstimate, isTrue);
+      expect(same.steps.last.isDateEstimate, isTrue);
+    });
+
       expect((result.needed, result.income, result.left), (0, 0, 12));
       expect(result.isEstimate, isFalse);
     });

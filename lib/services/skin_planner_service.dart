@@ -297,6 +297,8 @@ final class PlannerStep {
     required this.price,
     required this.income,
     required this.left,
+    this.isEstimate = false,
+    this.isDateEstimate = false,
   });
 
   final PlannerOutfit entry;
@@ -309,6 +311,15 @@ final class PlannerStep {
 
   /// May be negative: what is missing at that time.
   final int left;
+
+  /// Whether [income], and with it [left], depends on when in or around an
+  /// estimated month a sale really starts. Also when nothing has come in by
+  /// the month's first day: a later start would bring more.
+  final bool isEstimate;
+
+  /// Whether the time of this purchase, or its place among the others, rests
+  /// on an estimated month.
+  final bool isDateEstimate;
 }
 
 /// The buy list in the order of its sales, with the prime left after each.
@@ -345,13 +356,24 @@ final class PlannerBudget {
       });
     var spent = 0;
     var credited = 0;
+    // How far the exact dates reach, and how far the estimated months.
+    DateTime? known;
+    DateTime? guessed;
     final steps = <PlannerStep>[];
     for (final entry in order) {
       final until = entry.fundsUntil(now);
       if (until != null) {
         final sum = income * wholeMonthsBetween(now, until);
         credited = sum > credited ? sum : credited;
+        if (entry.timing == OutfitTiming.estimated) {
+          final month = entry.month!;
+          guessed = DateTime(month.year, month.month + 1);
+        } else {
+          known = until;
+        }
       }
+      final rests =
+          guessed != null && (known == null || guessed.isAfter(known));
       final price = priceOf(entry);
       spent += price ?? 0;
       steps.add(
@@ -360,6 +382,8 @@ final class PlannerBudget {
           price: price,
           income: credited,
           left: owned + credited - spent,
+          isEstimate: rests && income > 0,
+          isDateEstimate: rests && until != null,
         ),
       );
     }
@@ -379,15 +403,7 @@ final class PlannerBudget {
   int get income => steps.lastOrNull?.income ?? 0;
 
   /// Whether [income], and with it [left], rests on an estimated month.
-  bool get isEstimate {
-    PlannerStep? last;
-    for (final step in steps) {
-      if (step.income > (last?.income ?? 0)) {
-        last = step;
-      }
-    }
-    return last?.entry.timing == OutfitTiming.estimated;
-  }
+  bool get isEstimate => steps.lastOrNull?.isEstimate ?? false;
 
   /// What the last purchase leaves.
   int get left => steps.lastOrNull?.left ?? owned;

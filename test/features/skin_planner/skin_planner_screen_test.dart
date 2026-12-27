@@ -242,6 +242,7 @@ void main() {
           findsOneWidget,
         );
       });
+        // The outfit on sale is short now; that is no estimate.
 
       testWidgets('large text overflows nothing', (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = 1.6;
@@ -253,6 +254,48 @@ void main() {
           saved: {
             'owned': 99999,
             'income': 99999,
+      testWidgets('an estimate less than a month away is labelled everywhere',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          saved: {
+            'owned': 10,
+            'income': 6,
+            'price': 15,
+            'wanted': {aheadId: null},
+          },
+        );
+        String estimate(String key, [Map<String, Object?> params = const {}]) =>
+            _t('sum.estimate', {'label': _t(key, params)});
+        if (size == _phone) {
+          expect(
+            find.text(estimate('sum.barLeft', {'left': '-5'})),
+            findsOneWidget,
+          );
+        }
+        await _showList(tester, size, 1);
+        expect((_sum(tester, 'income'), _sum(tester, 'left')), ('0', '-5'));
+        expect(find.text(estimate('sum.income')), findsOneWidget);
+        expect(find.text(estimate('sum.left')), findsOneWidget);
+        expect(
+          find.text(
+            _t('sum.shortEstimate', {
+              'name': plannerFixture('kr').outfit(aheadId)!.name,
+              'count': '5',
+            }),
+          ),
+          findsOneWidget,
+        );
+        await _scrollTo(tester, _step(aheadId), _list);
+        expect(
+          find.text(
+            '${_t('list.after', {'left': '-5'})}\n${_t('list.estimate')}',
+          ),
+          findsOneWidget,
+        );
+      });
+
             'wanted': {onSaleId: 99999, aheadId: null, neverId: 1},
           },
         );
