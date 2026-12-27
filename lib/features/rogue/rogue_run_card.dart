@@ -60,6 +60,8 @@ class RogueRunCard extends ConsumerWidget {
     final i18n = ref.watch(i18nProvider);
     final run = ref.watch(rogueRunProvider);
     final held = run.heldIn(topicId);
+    // The guide leaves out what the "include unreleased" preference hides.
+    final shown = guide.relics.where((relic) => held.contains(relic.id)).length;
     final provider = rogueRelicFilterProvider(topicId);
     final heldOnly = ref.watch(provider.select((filter) => filter.heldOnly));
     final changes = rogueBossChanges(guide, held);
@@ -74,7 +76,7 @@ class RogueRunCard extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                i18n.t('rogue.run.count', {'count': held.length}),
+                i18n.t('rogue.run.count', {'count': shown}),
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -104,6 +106,13 @@ class RogueRunCard extends ConsumerWidget {
           if (held.isEmpty) ...[
             const SizedBox(height: 8),
             Text(i18n.t('rogue.run.hint'), style: RdText.small),
+          ],
+          if (held.length > shown) ...[
+            const SizedBox(height: 8),
+            Text(
+              i18n.t('rogue.run.hidden', {'count': held.length - shown}),
+              style: RdText.small.copyWith(height: 1.5),
+            ),
           ],
           if (changes.isNotEmpty) ...[
             const SizedBox(height: 14),

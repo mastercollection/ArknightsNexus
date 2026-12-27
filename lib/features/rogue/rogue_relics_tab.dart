@@ -145,7 +145,8 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
             child: RdStatePanel(
               kind: RdStateKind.empty,
               title: i18n.t(
-                filter.heldOnly && held.isEmpty
+                filter.heldOnly &&
+                        !widget.guide.relics.any((r) => held.contains(r.id))
                     ? 'rogue.run.empty'
                     : 'rogue.empty',
               ),

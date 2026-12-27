@@ -76,6 +76,56 @@ void main() {
     expect(change.relics, [relic]);
   });
 
+  testWidgets('counts held collectibles the list hides apart', (tester) async {
+    const topicId = 'rogue_6';
+    final own = rogueFixtureGuides[topicId]!.relics.first;
+    final hidden = rogueAheadFixture.guides[topicId]!.relics
+        .firstWhere((relic) => relic.unreleasedSource != null);
+    final userData = UserDataService(HomeMemoryUserDataRepository());
+    Future<void> pump({
+      required Set<String> held,
+      required bool includeUnreleased,
+    }) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      await userData.writeToolState(
+        rogueTool.id,
+        rogueHeldToJson({topicId: held}),
+      );
+      await pumpRogue(
+        tester,
+        location: roguePath(topicId, tab: RogueTab.relics),
+        size: rogueSizes.first.$2,
+        packs: rogueAheadFixture.packs(),
+        includeUnreleased: includeUnreleased,
+        overrides: [userDataServiceProvider.overrideWithValue(userData)],
+      );
+    }
+
+    final note = find.text('이 목록에 보이지 않는 소장품 1개도 보유로 표시되어 있습니다.');
+
+    await pump(held: {own.id, hidden.id}, includeUnreleased: true);
+    expect(find.text('보유 2개'), findsOneWidget);
+    expect(note, findsNothing);
+
+    await pump(held: {own.id, hidden.id}, includeUnreleased: false);
+    expect(find.text('보유 1개'), findsOneWidget);
+    expect(note, findsOneWidget);
+
+    // Nothing the list shows is held, and the mark can still be cleared.
+    await pump(held: {hidden.id}, includeUnreleased: false);
+    expect(find.text('보유 0개'), findsOneWidget);
+    await tester.tap(_key('rogue-held-only'));
+    await tester.pumpAndSettle();
+    expect(find.text('보유로 표시한 소장품이 없습니다.'), findsOneWidget);
+    await tester.tap(_key('rogue-run-new'));
+    await tester.pumpAndSettle();
+    await tester.tap(_key('rogue-run-clear'));
+    await tester.pumpAndSettle();
+    expect(note, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final (name, size) in rogueSizes) {
     testWidgets('marks, filters, warns and starts over on $name',
         (tester) async {
