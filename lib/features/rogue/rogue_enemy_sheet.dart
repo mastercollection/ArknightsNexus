@@ -15,11 +15,11 @@ import '../enemies/enemies_tool.dart';
 import '../enemies/enemy_detail_screen.dart';
 import '../enemies/enemy_format.dart';
 import '../enemies/enemy_widgets.dart';
-import '../shared/number_format.dart';
 import '../shared/region_async.dart';
 import '../tools/tool_registry.dart';
 import 'rogue_enemies.dart';
 import 'rogue_enemies_tab.dart';
+import 'rogue_numbers.dart';
 import 'rogue_operations_tab.dart';
 import 'rogue_tool.dart';
 import 'rogue_widgets.dart';
@@ -74,10 +74,14 @@ class _EnemySheet extends ConsumerWidget {
     final hasEnemies = ref
         .watch(nexusToolsProvider)
         .any((tool) => tool.id == enemiesTool.id && tool.available);
-    final stats = enemy.stats;
+    final emergency = filter.emergency;
     final appearances = rogueAppearancesOf(enemy, filter);
-    final numbers =
-        rogueTableNumbersOf(appearances, emergency: filter.emergency);
+    final numbers = rogueNumbersOf(enemy, appearances, emergency: emergency);
+    // Whether some of them are a level's and not the enemy table's.
+    final hasLevelNumbers = [
+      for (final appearance in appearances)
+        ...appearance.spotsAt(emergency: emergency),
+    ].any((spot) => spot.changesStats && rogueNumbersIn(enemy, spot) != null);
     void open(String location) => Navigator.of(context).pop(location);
     return RdSheetFrame(
       semanticLabel: enemy.name,
@@ -125,28 +129,42 @@ class _EnemySheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (stats == null || numbers == RogueTableNumbers.none)
+          if (numbers == null)
             Text(
               i18n.t(
-                stats == null ? 'rogue.enemy.variant' : 'rogue.enemy.adjusted',
+                enemy.stats == null
+                    ? 'rogue.enemy.variant'
+                    : 'rogue.enemy.adjusted',
               ),
               style: RdText.small.copyWith(height: 1.5),
             )
           else ...[
-            Text(i18n.t('rogue.enemy.base'), style: RdText.small),
+            Text(
+              i18n.t(
+                !numbers.isSingle
+                    ? 'rogue.enemy.rangeNumbers'
+                    : hasLevelNumbers
+                        ? 'rogue.enemy.levelNumbers'
+                        : 'rogue.enemy.base',
+              ),
+              style: RdText.small,
+            ),
             const SizedBox(height: 6),
             _Stats(
-              stats: stats,
+              numbers: numbers,
               growth: growth,
               floor: filter.floor,
               i18n: i18n,
             ),
-            if (numbers == RogueTableNumbers.some) ...[
+            for (final note in [
+              if (hasLevelNumbers) 'rogue.enemy.beforeRules',
+              if (numbers.someUnknown)
+                hasLevelNumbers
+                    ? 'rogue.enemy.someUnknownNote'
+                    : 'rogue.enemy.someAdjustedNote',
+            ]) ...[
               const SizedBox(height: 6),
-              RogueNoteLine(
-                icon: Icons.info_outline,
-                text: i18n.t('rogue.enemy.someAdjustedNote'),
-              ),
+              RogueNoteLine(icon: Icons.info_outline, text: i18n.t(note)),
             ],
           ],
           if (hasEnemies && linked != null) ...[
@@ -181,6 +199,9 @@ class _EnemySheet extends ConsumerWidget {
                 appearance: appearance,
                 filter: filter,
                 growth: growth,
+                // Where all are alike the sheet has said them once.
+                showNumbers: numbers != null &&
+                    (!numbers.isSingle || numbers.someUnknown),
                 i18n: i18n,
                 onOpen: (stageId) => open(rogueOperationPath(topicId, stageId)),
               ),
@@ -191,83 +212,190 @@ class _EnemySheet extends ConsumerWidget {
   }
 }
 
-/// HP, ATK, DEF and RES with the estimate of the first two.
+/// The label, range and growth of each number, in the order shown.
+List<(String, RogueStatRange, int?)> _rowsOf(
+  RogueNumbersView numbers,
+  RogueGrowth? growth,
+) =>
+    [
+      ('stages.col.hp', numbers.hp, growth?.hpPercent),
+      ('stages.col.atk', numbers.atk, growth?.atkPercent),
+      ('stages.col.def', numbers.def, null),
+      ('stages.col.res', numbers.res, null),
+    ];
+
+/// A resistance can have decimals in the tables; the others are whole.
+String _valueText(
+  String label,
+  RogueStatRange range,
+  int? percent,
+  int floor,
+) {
+  if (label != 'stages.col.res') {
+    return rogueRangeText(range, percent, floor);
+  }
+  final low = formatStageWhole(range.low.toDouble());
+  return range.isSingle
+      ? low
+      : '$low–${formatStageWhole(range.high.toDouble())}';
+}
+
+/// Whether [growth] changes anything on the [floor]th floor.
+bool _isEstimated(RogueGrowth? growth, int floor) =>
+    growth != null && !RogueEstimate.factorOf(1, floor).isUnchanged;
+
+/// `추정 3번째 구역`: beside numbers that are.
+class _EstimateMark extends StatelessWidget {
+  const _EstimateMark({required this.floor, required this.i18n});
+
+  final int floor;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          RogueEstimatePill(i18n: i18n),
+          Text(
+            i18n.t('rogue.enemy.nthFloor', {'number': floor}),
+            style: RdText.small,
+          ),
+        ],
+      );
+}
+
+/// HP, ATK, DEF and RES with the estimate of the first two. Of a range it
+/// says which operations have its ends.
 class _Stats extends StatelessWidget {
   const _Stats({
-    required this.stats,
+    required this.numbers,
     required this.growth,
     required this.floor,
     required this.i18n,
   });
 
-  final EnemyStats stats;
+  final RogueNumbersView numbers;
   final RogueGrowth? growth;
   final int floor;
   final NexusI18n i18n;
 
+  /// `감화 외 2개`. Operations of one name are told apart below.
+  String _names(List<RogueOperation> operations) {
+    final names = {for (final operation in operations) operation.name};
+    return names.length == 1
+        ? names.first
+        : i18n.t(
+            'rogue.enemy.andMore',
+            {'name': names.first, 'count': names.length - 1},
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final growth = this.growth;
-    final estimated =
-        growth != null && !RogueEstimate.factorOf(1, floor).isUnchanged;
     return RdInset(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (label, value, percent) in [
-            ('stages.col.hp', stats.maxHp, growth?.hpPercent),
-            ('stages.col.atk', stats.atk, growth?.atkPercent),
-          ])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: _line(
-                i18n.t(label),
-                rogueStatText(value, percent, floor),
-              ),
+          for (final (index, (label, range, percent))
+              in _rowsOf(numbers, growth).indexed) ...[
+            if (index > 0) const SizedBox(height: 4),
+            _line(
+              i18n.t(label),
+              _valueText(label, range, percent, floor),
+              note: range.lowIn.isEmpty
+                  ? null
+                  : [
+                      i18n.t(
+                        'rogue.enemy.lowestIn',
+                        {'operations': _names(range.lowIn)},
+                      ),
+                      i18n.t(
+                        'rogue.enemy.highestIn',
+                        {'operations': _names(range.highIn)},
+                      ),
+                    ].join('\n'),
             ),
-          _line(i18n.t('stages.col.def'), formatWholeNumber(stats.def)),
-          const SizedBox(height: 4),
-          _line(
-            i18n.t('stages.col.res'),
-            formatStageWhole(stats.magicResistance),
-          ),
-          if (estimated) ...[
+          ],
+          if (_isEstimated(growth, floor)) ...[
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                RogueEstimatePill(i18n: i18n),
-                Text(
-                  i18n.t('rogue.enemy.nthFloor', {'number': floor}),
-                  style: RdText.small,
-                ),
-              ],
-            ),
+            _EstimateMark(floor: floor, i18n: i18n),
           ],
         ],
       ),
     );
   }
 
-  static Widget _line(String label, String value) => Row(
+  static Widget _line(String label, String value, {String? note}) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(width: 84, child: Text(label, style: RdText.small)),
           Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: RdColors.text,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(value, style: _valueStyle),
+                if (note != null)
+                  Text(note, style: RdText.small.copyWith(height: 1.45)),
+              ],
             ),
           ),
         ],
       );
+
+  static const _valueStyle = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: RdColors.text,
+  );
+}
+
+/// The numbers of one operation in its row, from the index: before the rules
+/// of the level, which opening it applies.
+class _RowNumbers extends StatelessWidget {
+  const _RowNumbers({
+    required this.numbers,
+    required this.growth,
+    required this.floor,
+    required this.i18n,
+    super.key,
+  });
+
+  final RogueNumbersView numbers;
+  final RogueGrowth? growth;
+  final int floor;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final (label, range, percent) in _rowsOf(numbers, growth))
+          Text.rich(
+            TextSpan(
+              text: '${i18n.t(label)} ',
+              children: [
+                TextSpan(
+                  text: _valueText(label, range, percent, floor),
+                  style: const TextStyle(
+                    color: RdColors.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            style: RdText.small,
+          ),
+        if (_isEstimated(growth, floor))
+          _EstimateMark(floor: floor, i18n: i18n),
+      ],
+    );
+  }
 }
 
 class _OperationRow extends ConsumerStatefulWidget {
@@ -277,6 +405,7 @@ class _OperationRow extends ConsumerStatefulWidget {
     required this.appearance,
     required this.filter,
     required this.growth,
+    required this.showNumbers,
     required this.i18n,
     required this.onOpen,
     super.key,
@@ -287,6 +416,9 @@ class _OperationRow extends ConsumerStatefulWidget {
   final RogueEnemyAppearance appearance;
   final RogueEnemyFilter filter;
   final RogueGrowth? growth;
+
+  /// Whether the row says the operation's numbers where they are known.
+  final bool showNumbers;
   final NexusI18n i18n;
 
   /// With the stage to open.
@@ -298,6 +430,14 @@ class _OperationRow extends ConsumerStatefulWidget {
 
 class _OperationRowState extends ConsumerState<_OperationRow> {
   var _open = false;
+
+  /// The floor the operation is on is the floor its numbers are for.
+  int get _floor {
+    final own = widget.appearance.operation.floor;
+    return own != null && rogueFloorLabel(widget.i18n, own) != null
+        ? own
+        : widget.filter.floor;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -318,6 +458,13 @@ class _OperationRowState extends ConsumerState<_OperationRow> {
                 ?.name ??
             '${operation.floor}';
     final spot = spots.first;
+    final numbers = widget.showNumbers
+        ? rogueNumbersOf(
+            widget.enemy,
+            [widget.appearance],
+            emergency: emergency,
+          )
+        : null;
     return RdInset(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Column(
@@ -356,6 +503,16 @@ class _OperationRowState extends ConsumerState<_OperationRow> {
               ),
             ],
           ),
+          if (numbers != null && !numbers.someUnknown) ...[
+            const SizedBox(height: 8),
+            _RowNumbers(
+              key: ValueKey('rogue-enemy-numbers-${operation.id}'),
+              numbers: numbers,
+              growth: widget.growth,
+              floor: _floor,
+              i18n: i18n,
+            ),
+          ],
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -407,10 +564,6 @@ class _OperationRowState extends ConsumerState<_OperationRow> {
         ),
       ),
     );
-    // The floor the operation is on is the floor its numbers are for.
-    final own = operation.floor;
-    final floor =
-        own != null && rogueFloorLabel(i18n, own) != null ? own : null;
     return ref.watch(provider).orLoading.when(
           loading: () => const Padding(
             padding: EdgeInsets.all(8),
@@ -459,9 +612,11 @@ class _OperationRowState extends ConsumerState<_OperationRow> {
                   const SizedBox(height: 4),
                 ],
                 _Stats(
-                  stats: found.stats,
+                  numbers: RogueNumbersView.single(
+                    rogueNumbersOfStats(found.stats),
+                  ),
                   growth: widget.growth,
-                  floor: floor ?? widget.filter.floor,
+                  floor: _floor,
                   i18n: i18n,
                 ),
               ],

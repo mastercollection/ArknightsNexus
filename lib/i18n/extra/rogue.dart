@@ -120,7 +120,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.base': '기본 수치',
     'rogue.enemy.page': '적 상세 보기',
     'rogue.enemy.perOperation':
-        '작전별 수치에는 그 작전 파일의 규칙이 적용됩니다. 구역이 정해진 작전은 그 구역을 기준으로 추정합니다.',
+        '작전별 수치를 열면 그 작전 파일의 규칙이 적용된 값이 나옵니다. 구역이 정해진 작전은 그 구역을 기준으로 추정합니다.',
     'rogue.enemy.values': '이 작전의 수치',
     'rogue.enemy.hideValues': '수치 접기',
     'rogue.enemy.openOperation': '작전 보기',
@@ -130,6 +130,16 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.someAdjusted': '일부 조정',
     'rogue.enemy.someAdjustedNote':
         '이 수치는 적의 수치를 조정하지 않는 작전의 것입니다. 조정된 작전의 수치는 아래에서 여세요.',
+    'rogue.enemy.levelOwn': '작전 수치',
+    'rogue.enemy.rangeNumbers': '작전에 따라 다른 수치',
+    'rogue.enemy.levelNumbers': '작전 파일이 정한 수치',
+    'rogue.enemy.beforeRules':
+        '작전 규칙(긴급 작전의 강화 등)을 적용하기 전의 수치입니다. 아래에서 작전의 수치를 열면 적용한 값을 볼 수 있습니다.',
+    'rogue.enemy.someUnknownNote':
+        '일부 작전의 수치는 데이터에 없어 위에 포함되지 않았습니다. 그 작전의 수치는 아래에서 여세요.',
+    'rogue.enemy.lowestIn': '가장 낮음: {operations}',
+    'rogue.enemy.highestIn': '가장 높음: {operations}',
+    'rogue.enemy.andMore': '{name} 외 {count}개',
     'rogue.enemy.count': '{count}마리',
     'rogue.enemy.countOrMore': '{count}마리 이상',
     'rogue.enemy.maybe': '나올 수도 있음',
@@ -144,7 +154,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
         '첫 번째 구역에서는 적이 강해지지 않는다고 보고 계산합니다. 게임이 밝힌 내용이 아니라 이 앱의 가정입니다.',
     'rogue.enemy.help.adjusted.title': '작전이 수치를 따로 정하는 적',
     'rogue.enemy.help.adjusted':
-        '작전 파일이 적의 체력, 공격력, 방어력, 마법 저항을 따로 정하기도 합니다. 나오는 작전이 모두 그런 적은 목록에 수치와 추정을 표시하지 않습니다. 일부 작전만 그런 적에는 "일부 조정"을 붙이며, 목록의 수치는 조정하지 않는 작전의 것입니다. 얼마나 바뀌는지는 작전별 수치를 열어야 알 수 있습니다. 능력이나 이름만 바꾸는 작전에는 목록의 수치가 그대로 맞으며, 작전 옆에 따로 표시합니다.',
+        '작전 파일이 적의 체력, 공격력, 방어력, 마법 저항을 따로 정하기도 합니다. 그런 적은 작전 파일이 정한 수치로 표시하고, 작전마다 다르면 가장 낮은 값부터 가장 높은 값까지의 범위로 표시합니다. 적을 누르면 어느 작전의 값인지 볼 수 있습니다. 모든 작전이 수치를 따로 정한 적에는 "작전 수치", 일부 작전만 그런 적에는 "일부 조정"을 붙입니다. 데이터에 수치가 없는 작전은 작전별 수치를 열어야 알 수 있습니다.\n이 수치는 작전 규칙을 적용하기 전의 것입니다. 긴급 작전이 아니어도 적을 강화하는 규칙이 있는 작전이 있으며, 작전별 수치를 열면 적용한 값이 나옵니다. 능력이나 이름만 바꾸는 작전은 작전 옆에 따로 표시합니다.',
     'rogue.enemy.help.emergency.title': '긴급 작전',
     'rogue.enemy.help.emergency':
         '긴급 작전은 작전 파일마다 다른 강화 규칙을 가집니다. 작전별 수치를 열면 그 규칙이 적용된 값을 보여 줍니다. 목록의 수치에는 들어 있지 않습니다.',
@@ -377,7 +387,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.variant': '仅在关卡文件中定义的变体，数值请按作战查看。',
     'rogue.enemy.base': '基础数值',
     'rogue.enemy.page': '查看敌人详情',
-    'rogue.enemy.perOperation': '各作战的数值已计入该关卡文件的规则。所在区域固定的作战，以该区域为准推测。',
+    'rogue.enemy.perOperation': '展开作战的数值后，显示的是计入该关卡文件规则的结果。所在区域固定的作战，以该区域为准推测。',
     'rogue.enemy.values': '此作战的数值',
     'rogue.enemy.hideValues': '收起数值',
     'rogue.enemy.openOperation': '查看作战',
@@ -386,6 +396,14 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.adjusted': '各作战都单独调整了此敌人的数值，请按作战查看。',
     'rogue.enemy.someAdjusted': '部分调整',
     'rogue.enemy.someAdjustedNote': '以上数值适用于没有调整其数值的作战。有调整的作战请在下方展开查看。',
+    'rogue.enemy.levelOwn': '作战数值',
+    'rogue.enemy.rangeNumbers': '因作战而异的数值',
+    'rogue.enemy.levelNumbers': '关卡文件设定的数值',
+    'rogue.enemy.beforeRules': '这是计入作战规则（如紧急作战的强化）之前的数值。在下方展开作战的数值，可查看计入后的结果。',
+    'rogue.enemy.someUnknownNote': '部分作战的数值不在数据中，未计入以上数值，请在下方展开查看。',
+    'rogue.enemy.lowestIn': '最低：{operations}',
+    'rogue.enemy.highestIn': '最高：{operations}',
+    'rogue.enemy.andMore': '{name} 及其他 {count} 个作战',
     'rogue.enemy.count': '{count} 个',
     'rogue.enemy.countOrMore': '{count} 个以上',
     'rogue.enemy.maybe': '可能出现',
@@ -399,7 +417,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.help.first': '计算时假定敌人在第一个区域不会增强。这是本应用的假设，并非游戏给出的说明。',
     'rogue.enemy.help.adjusted.title': '由作战单独设定数值的敌人',
     'rogue.enemy.help.adjusted':
-        '有些关卡文件会单独设定敌人的生命、攻击、防御或法抗。若出现的作战全都如此，列表不显示数值和推测。若只有部分作战如此，则标注“部分调整”，列表中的数值适用于没有调整的作战。具体改动需展开各作战的数值查看。只改动能力或名称的作战，列表中的数值依然适用，并会在该作战旁注明。',
+        '有些关卡文件会单独设定敌人的生命、攻击、防御或法抗。列表对这类敌人显示关卡文件设定的数值；若各作战不同，则显示从最低到最高的范围，点击敌人可查看是哪个作战的数值。所有作战都单独设定的敌人标注“作战数值”，只有部分作战如此则标注“部分调整”。数据中没有数值的作战，需展开该作战的数值查看。\n这些是计入作战规则之前的数值。有些作战即使不是紧急作战也带有强化敌人的规则，展开该作战的数值即可看到计入后的结果。只改动能力或名称的作战，会在该作战旁注明。',
     'rogue.enemy.help.emergency.title': '紧急作战',
     'rogue.enemy.help.emergency':
         '紧急作战的强化规则写在各自的关卡文件中，彼此不同。展开某个作战的数值即可看到计入规则后的结果，列表中的数值不包含这些规则。',
@@ -628,7 +646,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.base': '基本値',
     'rogue.enemy.page': '敵の詳細を見る',
     'rogue.enemy.perOperation':
-        '作戦ごとの数値には、その作戦ファイルのルールを適用しています。階層が決まっている作戦は、その階層を基準に推定します。',
+        '作戦の数値を開くと、その作戦ファイルのルールを適用した値が表示されます。階層が決まっている作戦は、その階層を基準に推定します。',
     'rogue.enemy.values': 'この作戦の数値',
     'rogue.enemy.hideValues': '数値を閉じる',
     'rogue.enemy.openOperation': '作戦を見る',
@@ -638,6 +656,16 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.someAdjusted': '一部調整',
     'rogue.enemy.someAdjustedNote':
         'この数値は、敵の数値を調整していない作戦のものです。調整のある作戦の数値は下で開いて確認してください。',
+    'rogue.enemy.levelOwn': '作戦の数値',
+    'rogue.enemy.rangeNumbers': '作戦によって異なる数値',
+    'rogue.enemy.levelNumbers': '作戦ファイルが定める数値',
+    'rogue.enemy.beforeRules':
+        '作戦のルール（緊急作戦の強化など）を適用する前の数値です。下で作戦の数値を開くと、適用後の値を確認できます。',
+    'rogue.enemy.someUnknownNote':
+        'データに数値のない作戦があり、上の数値には含まれていません。その作戦の数値は下で開いて確認してください。',
+    'rogue.enemy.lowestIn': '最低：{operations}',
+    'rogue.enemy.highestIn': '最高：{operations}',
+    'rogue.enemy.andMore': '{name} 他 {count} 件',
     'rogue.enemy.count': '{count} 体',
     'rogue.enemy.countOrMore': '{count} 体以上',
     'rogue.enemy.maybe': '出現する可能性あり',
@@ -652,7 +680,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
         '最初の階層では敵が強くならないものとして計算します。ゲームの説明ではなく、このアプリの仮定です。',
     'rogue.enemy.help.adjusted.title': '作戦ごとに数値が定められた敵',
     'rogue.enemy.help.adjusted':
-        '作戦ファイルが敵のHP、攻撃力、防御力、術耐性を個別に定めていることがあります。出現するすべての作戦がそうである敵は、一覧に数値と推定を表示しません。一部の作戦だけの場合は「一部調整」と表示し、一覧の数値は調整のない作戦のものです。どれだけ変わるかは、作戦ごとの数値を開くと確認できます。能力や名前だけを変える作戦では一覧の数値がそのまま当てはまり、作戦の横にその旨を表示します。',
+        '作戦ファイルが敵のHP、攻撃力、防御力、術耐性を個別に定めていることがあります。そのような敵は作戦ファイルが定める数値で表示し、作戦によって異なる場合は最低から最高までの範囲で表示します。敵を押すと、どの作戦の値かを確認できます。すべての作戦が数値を定めている敵には「作戦の数値」、一部の作戦だけの場合は「一部調整」と表示します。データに数値のない作戦は、作戦ごとの数値を開くと確認できます。\nこれらは作戦のルールを適用する前の数値です。緊急作戦でなくても敵を強化するルールを持つ作戦があり、作戦ごとの数値を開くと適用後の値が表示されます。能力や名前だけを変える作戦は、作戦の横にその旨を表示します。',
     'rogue.enemy.help.emergency.title': '緊急作戦',
     'rogue.enemy.help.emergency':
         '緊急作戦の強化ルールは作戦ファイルごとに異なります。作戦ごとの数値を開くと、ルールを適用した値が表示されます。一覧の数値には含まれていません。',
@@ -882,7 +910,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.variant': '僅在關卡檔案中定義的變體，數值請按作戰查看。',
     'rogue.enemy.base': '基礎數值',
     'rogue.enemy.page': '查看敵人詳情',
-    'rogue.enemy.perOperation': '各作戰的數值已計入該關卡檔案的規則。所在區域固定的作戰，以該區域為準推測。',
+    'rogue.enemy.perOperation': '展開作戰的數值後，顯示的是計入該關卡檔案規則的結果。所在區域固定的作戰，以該區域為準推測。',
     'rogue.enemy.values': '此作戰的數值',
     'rogue.enemy.hideValues': '收起數值',
     'rogue.enemy.openOperation': '查看作戰',
@@ -891,6 +919,14 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.adjusted': '各作戰都單獨調整了此敵人的數值，請按作戰查看。',
     'rogue.enemy.someAdjusted': '部分調整',
     'rogue.enemy.someAdjustedNote': '以上數值適用於沒有調整其數值的作戰。有調整的作戰請在下方展開查看。',
+    'rogue.enemy.levelOwn': '作戰數值',
+    'rogue.enemy.rangeNumbers': '因作戰而異的數值',
+    'rogue.enemy.levelNumbers': '關卡檔案設定的數值',
+    'rogue.enemy.beforeRules': '這是計入作戰規則（如緊急作戰的強化）之前的數值。在下方展開作戰的數值，可查看計入後的結果。',
+    'rogue.enemy.someUnknownNote': '部分作戰的數值不在資料中，未計入以上數值，請在下方展開查看。',
+    'rogue.enemy.lowestIn': '最低：{operations}',
+    'rogue.enemy.highestIn': '最高：{operations}',
+    'rogue.enemy.andMore': '{name} 及其他 {count} 個作戰',
     'rogue.enemy.count': '{count} 個',
     'rogue.enemy.countOrMore': '{count} 個以上',
     'rogue.enemy.maybe': '可能出現',
@@ -904,7 +940,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.help.first': '計算時假定敵人在第一個區域不會增強。這是本應用的假設，並非遊戲給出的說明。',
     'rogue.enemy.help.adjusted.title': '由作戰單獨設定數值的敵人',
     'rogue.enemy.help.adjusted':
-        '有些關卡檔案會單獨設定敵人的生命、攻擊、防禦或法抗。若出現的作戰全都如此，列表不顯示數值和推測。若只有部分作戰如此，則標註「部分調整」，列表中的數值適用於沒有調整的作戰。具體改動需展開各作戰的數值查看。只改動能力或名稱的作戰，列表中的數值依然適用，並會在該作戰旁註明。',
+        '有些關卡檔案會單獨設定敵人的生命、攻擊、防禦或法抗。列表對這類敵人顯示關卡檔案設定的數值；若各作戰不同，則顯示從最低到最高的範圍，點擊敵人可查看是哪個作戰的數值。所有作戰都單獨設定的敵人標註「作戰數值」，只有部分作戰如此則標註「部分調整」。資料中沒有數值的作戰，需展開該作戰的數值查看。\n這些是計入作戰規則之前的數值。有些作戰即使不是緊急作戰也帶有強化敵人的規則，展開該作戰的數值即可看到計入後的結果。只改動能力或名稱的作戰，會在該作戰旁註明。',
     'rogue.enemy.help.emergency.title': '緊急作戰',
     'rogue.enemy.help.emergency':
         '緊急作戰的強化規則寫在各自的關卡檔案中，彼此不同。展開某個作戰的數值即可看到計入規則後的結果，列表中的數值不包含這些規則。',
@@ -1148,7 +1184,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.base': 'Base numbers',
     'rogue.enemy.page': "Open the enemy's page",
     'rogue.enemy.perOperation':
-        'The numbers of an operation include the rules of its own file. An operation with a fixed floor is estimated for that floor.',
+        'Opening the numbers of an operation applies the rules of its own file. An operation with a fixed floor is estimated for that floor.',
     'rogue.enemy.values': 'Numbers here',
     'rogue.enemy.hideValues': 'Hide numbers',
     'rogue.enemy.openOperation': 'Open operation',
@@ -1159,6 +1195,16 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.someAdjusted': 'Some adjusted',
     'rogue.enemy.someAdjustedNote':
         'These are for the operations that do not adjust its numbers. Open those of the others below.',
+    'rogue.enemy.levelOwn': 'Set by operation',
+    'rogue.enemy.rangeNumbers': 'Numbers that differ by operation',
+    'rogue.enemy.levelNumbers': 'Numbers set by the operations',
+    'rogue.enemy.beforeRules':
+        'These are before the rules of an operation, such as those of an emergency operation. Open the numbers of an operation below to see them applied.',
+    'rogue.enemy.someUnknownNote':
+        'The data lacks the numbers of some operations, so they are left out above. Open those below.',
+    'rogue.enemy.lowestIn': 'Lowest: {operations}',
+    'rogue.enemy.highestIn': 'Highest: {operations}',
+    'rogue.enemy.andMore': '{name} and {count} more',
     'rogue.enemy.count': '×{count}',
     'rogue.enemy.countOrMore': '×{count} or more',
     'rogue.enemy.maybe': 'may appear',
@@ -1175,7 +1221,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.help.adjusted.title':
         'Enemies whose numbers an operation sets',
     'rogue.enemy.help.adjusted':
-        'A level file can set its own HP, ATK, DEF or RES for an enemy. If every operation the enemy is in does so, the list shows no numbers and no estimate. If only some do, it is marked "Some adjusted", and the numbers in the list are for the operations that do not adjust them. Open the numbers per operation to see how much they differ. Where an operation changes only abilities or the name, the numbers in the list still hold, and the operation says so.',
+        'A level file can set its own HP, ATK, DEF or RES for an enemy. The list then shows the numbers of the level files, as a range from the lowest to the highest where the operations differ. Open the enemy to see which operation they belong to. If every operation sets its own numbers, the enemy is marked "Set by operation", and if only some do, "Some adjusted". Where the data lacks the numbers of an operation, open them on that operation.\nThese are the numbers before the rules of an operation. Some operations have rules that strengthen enemies even outside emergency operations: open the numbers of an operation to see them applied. Where an operation changes only abilities or the name, it says so.',
     'rogue.enemy.help.emergency.title': 'Emergency operations',
     'rogue.enemy.help.emergency':
         'Every emergency operation has strengthening rules of its own in its file. Open its numbers to see them applied. The numbers in the list leave them out.',

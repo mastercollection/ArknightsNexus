@@ -13,6 +13,7 @@ import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'rogue_enemies.dart';
 import 'rogue_enemy_sheet.dart';
+import 'rogue_numbers.dart';
 import 'rogue_operations_tab.dart';
 import 'rogue_providers.dart';
 import 'rogue_widgets.dart';
@@ -269,7 +270,12 @@ class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
                 key: ValueKey('rogue-enemy-${enemy.key}'),
                 enemy: enemy,
                 operations: appearances.length,
-                numbers: rogueTableNumbersOf(
+                numbers: rogueNumbersOf(
+                  enemy,
+                  appearances,
+                  emergency: filter.emergency,
+                ),
+                tableNumbers: rogueTableNumbersOf(
                   appearances,
                   emergency: filter.emergency,
                 ),
@@ -532,6 +538,7 @@ class _EnemyTile extends StatelessWidget {
     required this.enemy,
     required this.operations,
     required this.numbers,
+    required this.tableNumbers,
     required this.growth,
     required this.floor,
     required this.i18n,
@@ -542,8 +549,11 @@ class _EnemyTile extends StatelessWidget {
   final RogueEnemy enemy;
   final int operations;
 
-  /// Where the enemy's own numbers hold; they are not shown where none does.
-  final RogueTableNumbers numbers;
+  /// Over the operations; null where only the level files have them.
+  final RogueNumbersView? numbers;
+
+  /// For how many of them these are the enemy table's.
+  final RogueTableNumbers tableNumbers;
   final RogueGrowth? growth;
   final int floor;
   final NexusI18n i18n;
@@ -563,9 +573,29 @@ class _EnemyTile extends StatelessWidget {
   static final _adjusted =
       RogueCardText.body.copyWith(color: RdColors.warningText);
 
+  /// Says beside the name that operations set numbers of their own; a copy
+  /// only level files define has no others.
+  String? get _mark => enemy.stats == null || numbers == null
+      ? null
+      : switch (tableNumbers) {
+          RogueTableNumbers.all => null,
+          RogueTableNumbers.some => 'rogue.enemy.someAdjusted',
+          RogueTableNumbers.none => numbers!.someUnknown
+              ? 'rogue.enemy.someAdjusted'
+              : 'rogue.enemy.levelOwn',
+        };
+
+  /// A number that does not fit is made smaller: cut off, it would read as
+  /// another one.
+  static Widget _line(String text) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: RogueCardText(text, style: _stat),
+      );
+
   @override
   Widget build(BuildContext context) {
-    final stats = enemy.stats;
+    final numbers = this.numbers;
     final type = enemy.levelType;
     return RogueTapCard(
       onTap: onTap,
@@ -586,12 +616,9 @@ class _EnemyTile extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(child: RogueCardText(enemy.name, style: _name)),
-                    if (stats != null && numbers == RogueTableNumbers.some) ...[
+                    if (_mark case final mark?) ...[
                       const SizedBox(width: 6),
-                      RogueCardText(
-                        i18n.t('rogue.enemy.someAdjusted'),
-                        style: _adjusted,
-                      ),
+                      RogueCardText(i18n.t(mark), style: _adjusted),
                     ],
                   ],
                 ),
@@ -609,10 +636,10 @@ class _EnemyTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                if (stats == null || numbers == RogueTableNumbers.none)
+                if (numbers == null)
                   RogueCardText(
                     i18n.t(
-                      stats == null
+                      enemy.stats == null
                           ? 'rogue.enemy.variant'
                           : 'rogue.enemy.adjusted',
                     ),
@@ -620,15 +647,13 @@ class _EnemyTile extends StatelessWidget {
                     maxLines: 2,
                   )
                 else ...[
-                  RogueCardText(
+                  _line(
                     '${i18n.t('stages.col.hp')} '
-                    '${rogueStatText(stats.maxHp, growth?.hpPercent, floor)}',
-                    style: _stat,
+                    '${rogueRangeText(numbers.hp, growth?.hpPercent, floor)}',
                   ),
-                  RogueCardText(
+                  _line(
                     '${i18n.t('stages.col.atk')} '
-                    '${rogueStatText(stats.atk, growth?.atkPercent, floor)}',
-                    style: _stat,
+                    '${rogueRangeText(numbers.atk, growth?.atkPercent, floor)}',
                   ),
                 ],
               ],
@@ -642,19 +667,25 @@ class _EnemyTile extends StatelessWidget {
 
 /// `8,000 → 9,600–10,240`: a stat and its estimate; the stat alone where
 /// nothing changes it.
-String rogueStatText(num base, int? percent, int floor) {
-  final plain = formatWholeNumber(base);
-  if (percent == null || base == 0) {
+String rogueStatText(num base, int? percent, int floor) =>
+    rogueRangeText(RogueStatRange.single(base), percent, floor);
+
+/// [rogueStatText] of a stat that differs between operations: from the low
+/// estimate of the lowest to the high one of the highest.
+String rogueRangeText(RogueStatRange range, int? percent, int floor) {
+  String span(num low, num high) => low == high
+      ? formatWholeNumber(low)
+      : '${formatWholeNumber(low)}–${formatWholeNumber(high)}';
+  final plain = span(range.low, range.high);
+  if (percent == null || range.high == 0) {
     return plain;
   }
   final estimate = RogueEstimate.factorOf(percent, floor);
   if (estimate.isUnchanged) {
     return plain;
   }
-  final (low, high) = estimate.of(base);
-  return low == high
-      ? '$plain → ${formatWholeNumber(low)}'
-      : '$plain → ${formatWholeNumber(low)}–${formatWholeNumber(high)}';
+  return '$plain → '
+      '${span(estimate.of(range.low).$1, estimate.of(range.high).$2)}';
 }
 
 /// Marks numbers the game does not give.
