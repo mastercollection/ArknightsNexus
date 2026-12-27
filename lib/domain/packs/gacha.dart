@@ -271,6 +271,64 @@ final class GachaTicket {
       [itemId, endTime, pulls, if (poolId != null) poolId];
 }
 
+/// What the game's tables say about pulls and what pays for them.
+final class GachaIncome {
+  const GachaIncome({
+    required this.pullOrundum,
+    required this.primeOrundum,
+    this.dailyMissions = 0,
+    this.weeklyMissions = 0,
+    this.annihilation = 0,
+    this.monthlyCard = 0,
+    this.monthlyPermits = 0,
+  });
+
+  /// Orundum for one pull (`advancedGachaCrystalCost`).
+  final int pullOrundum;
+
+  /// Orundum for one Originite Prime (`diamondToShdRate`).
+  final int primeOrundum;
+
+  /// Orundum of all daily missions, a day.
+  final int dailyMissions;
+
+  /// Orundum of all weekly missions, a week.
+  final int weeklyMissions;
+
+  /// The weekly orundum limit of Annihilation for an account that has
+  /// raised it as far as it goes.
+  final int annihilation;
+
+  /// Orundum of the monthly card, a day.
+  final int monthlyCard;
+
+  /// Headhunting Permits of the monthly sign-in, a month.
+  final int monthlyPermits;
+
+  factory GachaIncome.fromJson(Object? json) {
+    final map = json! as Map;
+    return GachaIncome(
+      pullOrundum: _int(map['pull']),
+      primeOrundum: _int(map['prime']),
+      dailyMissions: _int(map['daily']),
+      weeklyMissions: _int(map['weekly']),
+      annihilation: _int(map['annihilation']),
+      monthlyCard: _int(map['card']),
+      monthlyPermits: _int(map['permits']),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'pull': pullOrundum,
+        'prime': primeOrundum,
+        'daily': dailyMissions,
+        'weekly': weeklyMissions,
+        'annihilation': annihilation,
+        'card': monthlyCard,
+        'permits': monthlyPermits,
+      };
+}
+
 /// The `gacha` pack: a region's banners and who comes from headhunting.
 final class GachaData {
   GachaData({
@@ -283,6 +341,8 @@ final class GachaData {
     this.collaborationIds = const {},
     this.freePulls = const [],
     this.tickets = const [],
+    this.aheadFreePulls = const [],
+    this.income,
   });
 
   /// The region's banners and, after them, the ones only another region has
@@ -311,6 +371,13 @@ final class GachaData {
 
   final List<GachaFreePulls> freePulls;
   final List<GachaTicket> tickets;
+
+  /// The free pulls of the unreleased banners among [pools], with the dates
+  /// of the region that had them.
+  final List<GachaFreePulls> aheadFreePulls;
+
+  /// Null in a pack written before it was added.
+  final GachaIncome? income;
 
   late final Map<String, GachaPool> _byId = {
     for (final pool in pools) pool.id: pool,
@@ -352,6 +419,9 @@ final class GachaData {
       collaborationIds: _strings(json['collaboration']).toSet(),
       freePulls: _list(json['freePulls'], GachaFreePulls.fromJson),
       tickets: _list(json['tickets'], GachaTicket.fromJson),
+      aheadFreePulls: _list(json['aheadFreePulls'], GachaFreePulls.fromJson),
+      income:
+          json['income'] == null ? null : GachaIncome.fromJson(json['income']),
     );
   }
 
@@ -368,6 +438,11 @@ final class GachaData {
         'collaboration': collaborationIds.toList(),
         'freePulls': [for (final entry in freePulls) entry.toJson()],
         'tickets': [for (final ticket in tickets) ticket.toJson()],
+        if (aheadFreePulls.isNotEmpty)
+          'aheadFreePulls': [
+            for (final entry in aheadFreePulls) entry.toJson(),
+          ],
+        if (income != null) 'income': income!.toJson(),
       };
 }
 

@@ -1,0 +1,21 @@
+{"events":[
+{"id":"act43sre","name":"붉게 물든 벨벳 (재개방)","kind":"sideStory","type":"TYPE_ACT9D0","start":1798225200,"end":1799089199,"rerun":true},
+{"id":"act21mini","name":"밀림의 화근","kind":"vignette","type":"MINISTORY","start":1797472800,"end":1798052399},
+{"id":"act9switch","name":"우정은 마법 콜라보 이벤트","kind":"signIn","type":"SWITCH_ONLY","start":1797472800,"end":1798311599},
+{"id":"act24sre","name":"불을 쫓는 낙엽 (재개방)","kind":"sideStory","type":"TYPE_ACT24SIDE","start":1796022000,"end":1796842799,"rerun":true},
+{"id":"act1football","name":"진지 축구 챔피언십","kind":"special","type":"ACT_FOOTBALL","start":1795417200,"end":1796583599},
+{"id":"act4signvs","name":"'햇빛이여 비추소서' 출석 이벤트","kind":"signIn","type":"CHECKIN_VS","start":1795417200,"end":1796237999,"signIn":{"days":7,"totals":[["GOLD","4001",30000],["DIAMOND_SHD","4003",200]]}},
+{"id":"act50side","name":"포영을 뚫는 창뢰","kind":"sideStory","type":"TYPE_ACT24SIDE","start":1794812400,"end":1795978799},
+{"id":"act58sign","name":"사냥의 나날","kind":"signIn","type":"CHECKIN_ONLY","start":1794812400,"end":1795978799,"signIn":{"days":10,"totals":[["LINKAGE_TKT_GACHA_10","LINKAGE_TKT_GACHA_10_7401",2],["DIAMOND_SHD","4003",600],["GOLD","4001",30000]]}},
+{"id":"act59sign","name":"축전 출석 이벤트","kind":"signIn","type":"CHECKIN_ONLY","start":1791943200,"end":1793127599,"signIn":{"days":10,"totals":[["LIMITED_TKT_GACHA_10","LIMITED_TKT_GACHA_10_7301",1],["GOLD","4001",30000],["DIAMOND_SHD","4003",600]]}},
+{"id":"act27login","name":"로그인하여 보상 수령","kind":"signIn","type":"LOGIN_ONLY","start":1784185200,"end":1785351599,"signIn":{"days":1,"totals":[["LIMITED_TKT_GACHA_10","LIMITED_TKT_GACHA_10_7001",1]]}},
+{"id":"act56sign","name":"감사 축제 누적 출석","kind":"signIn","type":"CHECKIN_ONLY","start":1777316400,"end":1778180399,"signIn":{"days":7,"totals":[["CLASSIC_TKT_GACHA","classic_gacha",7]]}},
+{"id":"act54sign","name":"감사 축제 전망 출석","kind":"signIn","type":"CHECKIN_ONLY","start":1775674800,"end":1776538799,"signIn":{"days":7,"totals":[["DIAMOND","4002",6]]}}
+],
+"upcoming":[
+{"id":"act53side","name":"直到大地变成一颗酸橙","kind":"sideStory","type":"TYPE_ACT53SIDE","start":1785538800,"end":1787342399,"estimate":1799469000,"stages":true,"operators":["char_4236_tmslot"],"unreleasedSource":"cn"},
+{"id":"act60sign","name":"透明信笺签到活动","kind":"signIn","type":"CHECKIN_ONLY","start":1785538800,"end":1786737599,"estimate":1799469000,"unreleasedSource":"cn"},
+{"id":"act1arkhub","name":"奇象巡展","kind":"special","type":"ARK_HUB","start":1786176000,"end":1788465599,"estimate":1800106200,"stages":true,"unreleasedSource":"cn"},
+{"id":"act44sre","name":"墟·复刻","kind":"sideStory","type":"TYPE_ACT44SIDE","start":1787342400,"end":1788206399,"estimate":1801272600,"rerun":true,"stages":true,"operators":["char_4199_makiri"],"unreleasedSource":"cn"},
+{"id":"act54side","name":"月行水上","kind":"sideStory","type":"TYPE_ACT54SIDE","start":1788476400,"end":1789675199,"estimate":1802406600,"stages":true,"operators":["char_4220_kormr"],"unreleasedSource":"cn"}
+]}

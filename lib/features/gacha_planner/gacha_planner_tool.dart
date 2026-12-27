@@ -10,11 +10,12 @@ const gachaPlannerTool = NexusTool(
   group: NexusToolGroup.planners,
   icon: Icons.savings_outlined,
   routes: gachaPlannerRoutes,
+  available: true,
   order: 30,
 );
 
-/// Routes under `/tools/gacha-planner`, written with absolute paths like the routes
-/// in `router.dart`. `?pool=<id>` adds that banner.
+/// Routes under `/tools/gacha-planner`, written with absolute paths like the
+/// routes in `router.dart`. `?pool=<id>` opens it on that banner.
 List<RouteBase> gachaPlannerRoutes(NexusPageBuilder page) => [
       GoRoute(
         path: '/tools/gacha-planner',
