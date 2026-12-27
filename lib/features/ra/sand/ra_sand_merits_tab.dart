@@ -45,6 +45,12 @@ class RaSandMeritsTab extends ConsumerWidget {
           : RaSandList(
               name: 'merits',
               groups: [
+                RaSandGroup.single(
+                  Text(
+                    i18n.t('ra_sand.merit.note'),
+                    style: RdText.small.copyWith(height: 1.45),
+                  ),
+                ),
                 RaSandGroup(
                   count: shown.length,
                   builder: (context, index) => _MeritCard(merit: shown[index]),
