@@ -5,6 +5,7 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/raw_models/enemy_database.dart';
@@ -12,11 +13,13 @@ import 'package:arknight_nexus/raw_models/enemy_handbook.dart';
 import 'package:arknight_nexus/raw_models/stage_table.dart';
 import 'package:arknight_nexus/raw_models/zone_table.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/services/normalizers/stage_normalizer.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_http_client.dart';
+import '../support/fake_pack_service.dart';
 
 void main() {
   late MemoryRegionCacheRepository cache;
@@ -114,6 +117,136 @@ void main() {
       ahead = null;
     }
     expect(identical(ahead, own), isFalse);
+  });
+
+  group('a level of a region ahead', () {
+    // A level file only CN has, with the enemies of 1-7: the region's
+    // snapshot knows all of them but the Rioter and the Hound.
+    const levelId = 'Obt/Roguelike/ro6/level_rogue6_1-1';
+    const ref = LevelRef(levelId: levelId, source: RegionCode.cn);
+    const rioter = 'enemy_1027_mob';
+    const hound = 'enemy_1002_nsabr';
+    late FakePackService packs;
+    late EnemyEntry preview;
+
+    setUp(() async {
+      final full = await _snapshot();
+      preview = full.enemies.firstWhere((enemy) => enemy.enemyId == rioter);
+      cache = MemoryRegionCacheRepository();
+      await cache.writeSnapshot(await _snapshot(without: {rioter, hound}));
+      packs = FakePackService();
+      service = CachedStageService(cache, http, packs: packs);
+      http.registerText(
+        RegionCode.cn.descriptor.levelUri(levelId),
+        await _fixtureText('level_main_01-07.json'),
+      );
+    });
+
+    void publish() => packs.put(
+          RegionCode.kr,
+          previewPack,
+          PreviewData(
+            bySource: {
+              'en': const PreviewContent(),
+              'cn': PreviewContent(enemies: [preview]),
+            },
+          ),
+          shard: PreviewShard.enemies,
+        );
+
+    test('is downloaded from there, with the enemies it has', () async {
+      publish();
+
+      final detail = await service.levelDetail(RegionCode.kr, ref);
+
+      expect(http.requestedUris, [RegionCode.cn.descriptor.levelUri(levelId)]);
+      expect(detail.enemies.map((enemy) => enemy.enemyId), hasLength(5));
+      final ahead = detail.enemies.first;
+      expect(ahead.enemyId, rioter);
+      expect(ahead.name, 'Rioter');
+      expect(ahead.count, greaterThan(0));
+      expect(ahead.stats.maxHp, 1700);
+      // The enemy list of the region has no page for it.
+      expect(ahead.inRegionData, isFalse);
+      expect(
+        detail.enemies.skip(1).every((enemy) => enemy.inRegionData),
+        isTrue,
+      );
+      // Nobody has the other one: left out for good.
+      expect(detail.enemies.any((enemy) => enemy.enemyId == hound), isFalse);
+
+      final again = await service.levelDetail(RegionCode.kr, ref);
+      expect(identical(again, detail), isTrue);
+      expect(packs.loads, ['kr|preview|enemies']);
+    });
+
+    test('is shown without them, but not kept, while the pack fails', () async {
+      final without = await service.levelDetail(RegionCode.kr, ref);
+      expect(without.enemies, hasLength(4));
+      expect(packs.loads, hasLength(1));
+
+      publish();
+      final complete = await service.levelDetail(RegionCode.kr, ref);
+      expect(complete.enemies, hasLength(5));
+      expect(complete.enemies.first.enemyId, rioter);
+
+      await service.levelDetail(RegionCode.kr, ref);
+      expect(packs.loads, hasLength(2));
+    });
+
+    test('does not lend its enemies to the region\'s own stages', () async {
+      publish();
+      http.registerText(
+        RegionCode.kr.descriptor.levelUri('Obt/Main/level_main_01-07'),
+        await _fixtureText('level_main_01-07.json'),
+      );
+
+      await service.levelDetail(RegionCode.kr, ref);
+      final own = await service.stageDetail(RegionCode.kr, 'main_01-07');
+
+      expect(own.enemies.any((enemy) => enemy.enemyId == rioter), isFalse);
+      expect(packs.loads, hasLength(1), reason: 'asked for the level only');
+    });
+
+    test('needs no pack when the region knows every enemy', () async {
+      await cache.writeSnapshot(await _snapshot());
+      service = CachedStageService(cache, http, packs: packs);
+
+      final detail = await service.levelDetail(RegionCode.kr, ref);
+
+      expect(detail.enemies, hasLength(6));
+      expect(packs.loads, isEmpty);
+    });
+
+    test('is shown and kept without a pack service', () async {
+      service = CachedStageService(cache, http);
+
+      final detail = await service.levelDetail(RegionCode.kr, ref);
+
+      expect(detail.enemies, hasLength(4));
+      expect(
+        identical(await service.levelDetail(RegionCode.kr, ref), detail),
+        isTrue,
+      );
+    });
+
+    test('is missing when the region ahead has no such file', () async {
+      http.registerText(
+        RegionCode.kr.descriptor.levelUri('Obt/Main/level_main_01-07'),
+        await _fixtureText('level_main_01-07.json'),
+      );
+
+      await expectLater(
+        service.levelDetail(
+          RegionCode.kr,
+          const LevelRef(
+            levelId: 'Obt/Main/level_main_01-07',
+            source: RegionCode.cn,
+          ),
+        ),
+        throwsA(isA<MissingLevelFailure>()),
+      );
+    });
   });
 
   test('reports a stage whose level file is missing', () async {
@@ -274,7 +407,7 @@ void main() {
   });
 }
 
-Future<RegionSnapshot> _snapshot() async {
+Future<RegionSnapshot> _snapshot({Set<String> without = const {}}) async {
   const normalizer = StageNormalizer();
   return RegionSnapshot(
     schemaVersionValue: RegionSnapshot.schemaVersion,
@@ -286,12 +419,15 @@ Future<RegionSnapshot> _snapshot() async {
       RawStageTable.fromJson(await _fixture('stage_table.json')),
       RawZoneTable.fromJson(await _fixture('zone_table.json')),
     ),
-    enemies: normalizer.enemies(
-      RawEnemyDatabase.fromJson(await _fixture('enemy_database.json')),
-      RawEnemyHandbookTable.fromJson(
-        await _fixture('enemy_handbook_table.json'),
-      ),
-    ),
+    enemies: normalizer
+        .enemies(
+          RawEnemyDatabase.fromJson(await _fixture('enemy_database.json')),
+          RawEnemyHandbookTable.fromJson(
+            await _fixture('enemy_handbook_table.json'),
+          ),
+        )
+        .where((enemy) => !without.contains(enemy.enemyId))
+        .toList(),
   );
 }
 

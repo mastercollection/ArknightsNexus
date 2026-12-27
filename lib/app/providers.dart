@@ -74,7 +74,11 @@ final stageServiceProvider = Provider<StageService>((ref) {
   final httpClient = PackageHttpClient();
   ref.onDispose(httpClient.close);
   return EnsuringStageService(
-    CachedStageService(ref.watch(regionCacheRepositoryProvider), httpClient),
+    CachedStageService(
+      ref.watch(regionCacheRepositoryProvider),
+      httpClient,
+      packs: ref.watch(packServiceProvider),
+    ),
     ref.watch(regionReadinessProvider),
   );
 });

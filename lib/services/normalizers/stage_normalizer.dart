@@ -125,8 +125,9 @@ class StageNormalizer {
   }
 
   /// The battle of [stageId], whose level file is [level], with the enemies
-  /// of [enemies] (by id). Enemies missing from it are left out unless the
-  /// level defines them itself.
+  /// of [enemies] (by id). One missing from it comes from [enemiesAhead],
+  /// what another region has already, and is left out when that lacks it
+  /// too, unless the level defines it itself.
   ///
   /// The level's rules for [difficulty] (see [stageRuneDifficulty]) are
   /// applied: to the level's numbers, to the enemies' stats, and to which
@@ -136,6 +137,7 @@ class StageNormalizer {
     RawLevelData level,
     Map<String, EnemyEntry> enemies, {
     String difficulty = 'NORMAL',
+    Map<String, EnemyEntry> enemiesAhead = const {},
   }) {
     final rules = StageRuneApplier(level, difficulty: difficulty);
     final map = _map(level.mapData);
@@ -265,9 +267,10 @@ class StageNormalizer {
       }
       final enemy = _stageEnemy(
         ref,
-        enemies[ref.id],
+        enemies[ref.id] ?? enemiesAhead[ref.id],
         counts[ref.id] ?? 0,
         rules,
+        inRegionData: enemies.containsKey(ref.id),
       );
       if (enemy != null) {
         stageEnemies.add(enemy);
@@ -361,13 +364,15 @@ class StageNormalizer {
 
   /// The enemy as this stage has it: its level's stats with the stage's own
   /// changes on top, then what [rules] do to them. Null when neither
-  /// [entry] nor the level defines it.
+  /// [entry] nor the level defines it. [inRegionData] is false for an
+  /// [entry] that is another region's: this one has no page for it.
   StageEnemy? _stageEnemy(
     RawEnemyDbRef ref,
     EnemyEntry? entry,
     int count,
-    StageRuneApplier rules,
-  ) {
+    StageRuneApplier rules, {
+    required bool inRegionData,
+  }) {
     final overwritten = ref.overwrittenData;
     final base = ref.useDb ? entry : null;
     final hasLevel = base?.levels.containsKey(ref.level) ?? false;
@@ -414,7 +419,7 @@ class StageNormalizer {
         for (final field in ruleBase.keys)
           if (factors.containsKey(field) && adds.containsKey(field)) field,
       ],
-      inRegionData: entry != null,
+      inRegionData: inRegionData,
     );
   }
 

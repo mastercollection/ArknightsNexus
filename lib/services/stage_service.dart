@@ -5,12 +5,16 @@ import '../core/errors/app_failure.dart';
 import '../core/http/http_client.dart';
 import '../data_sources/region_code.dart';
 import '../domain/level_ref.dart';
+import '../domain/packs/pack_spec.dart';
+import '../domain/packs/preview.dart';
 import '../domain/region_snapshot.dart';
 import '../domain/stage.dart';
 import '../raw_models/level_data.dart';
 import '../repositories/region_cache_repository.dart';
+import 'normalizers/packs/preview_pack.dart';
 import 'normalizers/stage_normalizer.dart';
 import 'normalizers/stage_rune_applier.dart';
+import 'pack_service.dart';
 
 abstract interface class StageService {
   /// Every stage of [region] with a code, in stage table order.
@@ -26,23 +30,32 @@ abstract interface class StageService {
 
   /// The battle of any level file, with the region's enemies. Same cache,
   /// in-flight sharing and failures as [stageDetail].
+  ///
+  /// With a [LevelRef.source] the file is that region's, and the enemies
+  /// [region] does not have yet are the ones a region ahead of it has.
   Future<StageDetail> levelDetail(RegionCode region, LevelRef ref);
 }
 
 /// Stage list and enemies from the cached region snapshot; level files on
 /// demand, kept for the session (the most recent [maxCachedDetails]).
+///
+/// Without a [PackService] a level of another region is shown without the
+/// enemies the region's own snapshot lacks.
 class CachedStageService implements StageService {
   CachedStageService(
     this._cache,
     this._httpClient, {
     StageNormalizer normalizer = const StageNormalizer(),
-  }) : _normalizer = normalizer;
+    PackService? packs,
+  })  : _normalizer = normalizer,
+        _packs = packs;
 
   static const maxCachedDetails = 12;
 
   final RegionCacheRepository _cache;
   final NexusHttpClient _httpClient;
   final StageNormalizer _normalizer;
+  final PackService? _packs;
 
   /// Keyed by region, data version and stage or level, most recent last.
   final _details = <String, StageDetail>{};
@@ -106,6 +119,7 @@ class CachedStageService implements StageService {
       detailId: ref.levelId,
       levelId: ref.levelId,
       difficulty: ref.difficulty,
+      source: ref.source,
       missing: '${ref.levelId}: no level file',
     );
   }
@@ -113,7 +127,8 @@ class CachedStageService implements StageService {
   /// The detail cached as [entry] for the snapshot's data version, else
   /// built from the level file [levelId] with its rules for [difficulty],
   /// sharing a download in flight. A level without a stage is played at
-  /// the difficulty its [LevelRef] names.
+  /// the difficulty its [LevelRef] names, and is [source]'s file when it
+  /// names a region.
   Future<StageDetail> _detail(
     RegionCode region,
     RegionSnapshot snapshot, {
@@ -122,6 +137,7 @@ class CachedStageService implements StageService {
     required String levelId,
     required String missing,
     String difficulty = 'NORMAL',
+    RegionCode? source,
   }) {
     final version = snapshot.sourceVersion.versionControl;
     final key = '${region.value}|$version|$entry';
@@ -142,31 +158,71 @@ class CachedStageService implements StageService {
       try {
         final String text;
         try {
-          text = await _httpClient.getText(region.descriptor.levelUri(levelId));
+          text = await _httpClient.getText(
+            (source ?? region).descriptor.levelUri(levelId),
+          );
         } on NetworkFailure catch (error) {
           if (error.statusCode == 404) {
             throw MissingLevelFailure(missing);
           }
           rethrow;
         }
-        final detail = await _runDetailJob(
-          _DetailJob(
-            normalizer: _normalizer,
-            stageId: detailId,
-            levelText: text,
-            enemies: enemies,
-            difficulty: difficulty,
-          ),
+        final job = _DetailJob(
+          normalizer: _normalizer,
+          stageId: detailId,
+          levelText: text,
+          enemies: enemies,
+          difficulty: difficulty,
         );
-        _details[key] = detail;
-        while (_details.length > maxCachedDetails) {
-          _details.remove(_details.keys.first);
+        var built = await _runDetailJob(job);
+        var complete = true;
+        if (built.unknownEnemies.isNotEmpty &&
+            aheadRegionsOf(region).contains(source)) {
+          final ahead = await _enemiesAhead(region, built.unknownEnemies);
+          complete = ahead != null;
+          if (ahead != null && ahead.isNotEmpty) {
+            built = await _runDetailJob(job.withEnemiesAhead(ahead));
+          }
         }
-        return detail;
+        // One without enemies that could not be loaded is not kept: the
+        // next look at the level may get them.
+        if (complete) {
+          _details[key] = built.detail;
+          while (_details.length > maxCachedDetails) {
+            _details.remove(_details.keys.first);
+          }
+        }
+        return built.detail;
       } finally {
         _inFlight.remove(key);
       }
     });
+  }
+
+  /// Those of [ids] a region ahead of [region] has. They stay out of
+  /// [_enemies], which every stage of the region shares. Null when they
+  /// cannot be had right now.
+  Future<Map<String, EnemyEntry>?> _enemiesAhead(
+    RegionCode region,
+    Set<String> ids,
+  ) async {
+    final packs = _packs;
+    if (packs == null) {
+      return const {};
+    }
+    try {
+      final preview = await packs.load(
+        region,
+        previewPack,
+        shard: PreviewShard.enemies,
+      );
+      return {
+        for (final id in ids)
+          if (preview.enemy(id) case final enemy?) id: enemy,
+      };
+    } on PackUnavailableFailure {
+      return null;
+    }
   }
 }
 
@@ -178,6 +234,7 @@ class _DetailJob {
     required this.levelText,
     required this.enemies,
     required this.difficulty,
+    this.enemiesAhead = const {},
   });
 
   final StageNormalizer normalizer;
@@ -185,17 +242,44 @@ class _DetailJob {
   final String levelText;
   final Map<String, EnemyEntry> enemies;
   final String difficulty;
+
+  /// Enemies the region does not have yet, by id.
+  final Map<String, EnemyEntry> enemiesAhead;
+
+  _DetailJob withEnemiesAhead(Map<String, EnemyEntry> enemiesAhead) =>
+      _DetailJob(
+        normalizer: normalizer,
+        stageId: stageId,
+        levelText: levelText,
+        enemies: enemies,
+        difficulty: difficulty,
+        enemiesAhead: enemiesAhead,
+      );
 }
 
+/// The detail, and the enemies its level names that no map had.
+typedef _BuiltDetail = ({StageDetail detail, Set<String> unknownEnemies});
+
 // Top-level so the closure handed to [runInBackground] captures only the job.
-Future<StageDetail> _runDetailJob(_DetailJob job) =>
+Future<_BuiltDetail> _runDetailJob(_DetailJob job) =>
     runInBackground(() => _buildDetail(job));
 
-StageDetail _buildDetail(_DetailJob job) {
-  return job.normalizer.detail(
-    job.stageId,
-    RawLevelData.fromJson(jsonDecode(job.levelText) as Map<String, Object?>),
-    job.enemies,
-    difficulty: job.difficulty,
+_BuiltDetail _buildDetail(_DetailJob job) {
+  final level =
+      RawLevelData.fromJson(jsonDecode(job.levelText) as Map<String, Object?>);
+  return (
+    detail: job.normalizer.detail(
+      job.stageId,
+      level,
+      job.enemies,
+      difficulty: job.difficulty,
+      enemiesAhead: job.enemiesAhead,
+    ),
+    unknownEnemies: {
+      for (final ref in level.enemyDbRefs)
+        if (!job.enemies.containsKey(ref.id) &&
+            !job.enemiesAhead.containsKey(ref.id))
+          ref.id,
+    },
   );
 }
