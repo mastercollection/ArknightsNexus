@@ -371,6 +371,14 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     context.pushReplacement('/plan/$operatorId');
   }
 
+  /// The page of the operator, a form's own for a form.
+  Future<void> _openOperator(String operatorId) async {
+    await _autoPersist.persistNow();
+    if (mounted) {
+      await context.push('/operators/${Uri.encodeComponent(operatorId)}');
+    }
+  }
+
   void _goBack() {
     if (context.canPop()) {
       context.pop();
@@ -683,7 +691,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
           Row(
             children: [
               RdPortrait(
-                charId: planPortraitId(operator),
+                charId: operator.id,
                 name: operator.name,
                 size: compact ? 60 : 72,
                 radius: RdRadii.control,
@@ -732,6 +740,14 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              RdIconButton(
+                key: const Key('plan-open-operator'),
+                icon: Icons.diamond_outlined,
+                tooltip: i18n.t('rd.plan.openOperator'),
+                size: compact ? 44 : 40,
+                onPressed: () => unawaited(_openOperator(operator.id)),
               ),
             ],
           ),

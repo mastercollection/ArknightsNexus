@@ -173,6 +173,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
         '다른 서버에 먼저 나온 모듈 {count}개를 불러오지 못해 비용에서 빠졌습니다. 플랜에는 그대로 남아 있습니다.',
     'rd.plan.form.shared':
         '정예화, 레벨, 스킬 레벨은 {name}의 플랜에서 정합니다. 여기에서는 {class}의 마스터리와 모듈만 계획합니다.',
+    'rd.plan.openOperator': '오퍼레이터 정보',
     'rd.plan.form.openBase': '{name} 플랜 열기',
     'rd.plan.form.others': '프로모션한 직군은 마스터리와 모듈을 따로 올리므로 플랜도 따로 있습니다.',
     'rd.plan.form.open': '{class} 플랜',
@@ -395,6 +396,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.ahead.basis': '以 {source} 服务器的数据为准。',
     'rd.plan.ahead.missing': '未能加载其他服务器先行上线的 {count} 个模组，消耗未计入。计划本身保持不变。',
     'rd.plan.form.shared': '精英化、等级与技能等级在{name}的计划中设置，此处只规划{class}的专精与模组。',
+    'rd.plan.openOperator': '查看干员详情',
     'rd.plan.form.openBase': '打开{name}的计划',
     'rd.plan.form.others': '升变后的职业拥有各自的专精与模组，计划也分开保存。',
     'rd.plan.form.open': '{class}计划',
@@ -624,6 +626,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
         '他サーバーで先に実装されたモジュール{count}件を読み込めなかったため、コストに含まれていません。プランには残っています。',
     'rd.plan.form.shared':
         '昇進、レベル、スキルレベルは{name}のプランで設定します。ここでは{class}の特化とモジュールのみを計画します。',
+    'rd.plan.openOperator': 'オペレーター情報',
     'rd.plan.form.openBase': '{name}のプランを開く',
     'rd.plan.form.others': '昇格後の職分は特化とモジュールが別になるため、プランも別々です。',
     'rd.plan.form.open': '{class}のプラン',
@@ -845,6 +848,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.ahead.basis': '以 {source} 伺服器的資料為準。',
     'rd.plan.ahead.missing': '未能載入其他伺服器先行推出的 {count} 個模組，消耗未計入。計畫本身保持不變。',
     'rd.plan.form.shared': '精英化、等級與技能等級在{name}的計畫中設定，此處只規劃{class}的專精與模組。',
+    'rd.plan.openOperator': '查看幹員詳情',
     'rd.plan.form.openBase': '開啟{name}的計畫',
     'rd.plan.form.others': '升變後的職業擁有各自的專精與模組，計畫也分開儲存。',
     'rd.plan.form.open': '{class}計畫',
@@ -1055,6 +1059,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
         'Modules other servers already have could not be loaded: {count}. Their cost is missing here, but they are still in your plan.',
     'rd.plan.form.shared':
         'Elite phase, level and skill level belong to the plan of {name}. Here you plan only the masteries and modules of the {class} class.',
+    'rd.plan.openOperator': 'Operator page',
     'rd.plan.form.openBase': 'Open the plan of {name}',
     'rd.plan.form.others':
         'After a class conversion, masteries and modules are separate, and so are their plans.',

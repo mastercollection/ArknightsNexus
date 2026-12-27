@@ -25,9 +25,7 @@ const _guard = PlanFormsFixture.guard;
 const _medic = PlanFormsFixture.medic;
 const _shu = PlanFormsFixture.shu;
 
-/// The forms have the art of elite 2 alone: the image source has no file
-/// under the bare id of the Medic form.
-const _formArt = ['${_guard}_2', '${_medic}_2'];
+const _formArt = [_guard, _medic];
 const _ahead = PlanFormsFixture.aheadModule;
 
 /// The forms of an operator and the modules of a region ahead on the plan
@@ -158,6 +156,19 @@ void main() {
               .operatorId,
           _medic,
         );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('the plan of a form leads to the page of the form',
+          (tester) async {
+        save([defaultPlan(_guard)]);
+        await pump(tester, size: size);
+        await openPlanDetail(tester, _guard);
+        await tapPlanKey(tester, 'plan-open-operator');
+        expect(find.text('operator:$_guard'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(OperatorPlanScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

@@ -73,14 +73,6 @@ TextStyle planRouteStyle(OperatorDetail detail, {required double fontSize}) =>
         ? TextStyle(fontSize: fontSize, color: RdColors.secondary2)
         : RdText.mono(fontSize: fontSize, color: RdColors.secondary2);
 
-/// The picture of [detail] (`RdPortrait.charId`).
-String planPortraitId(OperatorDetail detail) =>
-    isPlanForm(detail) ? planFormPortraitId(detail.id) : detail.id;
-
-/// The picture of the form [formId]. A form has the art of elite 2 alone,
-/// and the image source files not every form under its bare id as well.
-String planFormPortraitId(String formId) => '${formId}_2';
-
 /// The name for a screen reader and wherever a form stands without its
 /// class: `아미야 (가드)`.
 String planOperatorName(NexusI18n i18n, OperatorDetail detail) =>

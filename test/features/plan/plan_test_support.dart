@@ -101,6 +101,11 @@ GoRouter _planTestRouter({required bool inShell, String? location}) {
       ),
     ),
     GoRoute(
+      path: '/operators/:operatorId',
+      builder: (context, state) => Scaffold(
+          body: Text('operator:${state.pathParameters['operatorId']}')),
+    ),
+    GoRoute(
       path: '/items/:itemId',
       builder: (context, state) =>
           Scaffold(body: Text('item:${state.pathParameters['itemId']}')),

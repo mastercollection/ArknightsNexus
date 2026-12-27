@@ -489,8 +489,7 @@ void main() {
         );
         expect(find.text('好时节'), findsOneWidget);
         expect(find.textContaining('离离枯荣'), findsOneWidget);
-        // KR has neither the stage of its mission nor its story, and the
-        // module missions do not list it.
+        // KR has neither the stage of its mission nor its story.
         expect(find.textContaining('HS-8'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('module-mission-stage-uniequip_003_shu_2')),
@@ -502,7 +501,7 @@ void main() {
         );
         expect(
           find.byKey(const ValueKey('module-missions-tool')),
-          findsNothing,
+          findsOneWidget,
         );
         expect(topLocation(container), '/operators/$_shu');
 

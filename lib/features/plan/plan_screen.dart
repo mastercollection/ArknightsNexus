@@ -1817,7 +1817,7 @@ class _RouteCard extends StatelessWidget {
       child: Row(
         children: [
           RdPortrait(
-            charId: planPortraitId(entry.detail),
+            charId: entry.detail.id,
             name: entry.detail.name,
             size: compact ? 44 : 48,
             radius: RdRadii.control,

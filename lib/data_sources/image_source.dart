@@ -89,6 +89,7 @@ class ImageDescriptor {
 
 final RegExp _allowedImageId = RegExp(r'^[\w.\-\[\]]+$');
 final RegExp _rogueItemStage = RegExp(r'_[abc]$');
+final RegExp _bareOperatorId = RegExp(r'^char_\d+_[a-z0-9]+$');
 
 /// Validates and trims an image id. Returns `null` when the id is unsafe to use
 /// in a file path or URL, matching the Tauri `normalizeImageId` checks.
@@ -145,6 +146,10 @@ ImageDescriptor? buildImageDescriptor(CachedImageKind kind, String id) {
             'images/portraits/${_imageFileName(normalizedId)}.part',
         candidateUrls: [
           '$imageRemoteBaseUrl/avatar/ASSISTANT/${_urlId(normalizedId)}.png',
+          // A form of an operator may have the picture of elite 2 alone:
+          // `char_1037_amiya3` is only there as `char_1037_amiya3_2`.
+          if (_bareOperatorId.hasMatch(normalizedId))
+            '$imageRemoteBaseUrl/avatar/ASSISTANT/${normalizedId}_2.png',
         ],
       );
     case CachedImageKind.moduleEquip:

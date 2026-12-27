@@ -64,7 +64,7 @@ void main() {
               find.descendant(of: row, matching: find.byType(RdPortrait)),
             )
             .charId,
-        'char_1001_amiya2_2',
+        'char_1001_amiya2',
       );
       // The class, as both have the same name, and no level of its own.
       expect(
