@@ -37,6 +37,9 @@ class RaSandSitesTab extends ConsumerWidget {
     };
     // The chips are about what a site gives, so a picked one leaves these out.
     final zones = items.isEmpty ? search.zones(regions) : const <RaSandNamed>[];
+    final zoneEffects = items.isEmpty
+        ? search.zoneEffects(regions)
+        : const <RaSandZoneEffect>[];
     final upgrades =
         items.isEmpty ? search.upgrades(regions) : const <RaSandSiteUpgrade>[];
     return RaSandTabBody(
@@ -56,7 +59,10 @@ class RaSandSitesTab extends ConsumerWidget {
           ],
         ),
       ],
-      child: shown.isEmpty && zones.isEmpty && upgrades.isEmpty
+      child: shown.isEmpty &&
+              zones.isEmpty &&
+              zoneEffects.isEmpty &&
+              upgrades.isEmpty
           ? RaSandNothing(i18n: i18n)
           : RaSandList(
               name: 'sites',
@@ -91,6 +97,16 @@ class RaSandSitesTab extends ConsumerWidget {
                       ],
                     ),
                   ),
+                if (zoneEffects.isNotEmpty)
+                  RaSandGroup(
+                    header: RaSandHeader(
+                      title: i18n.t('ra_sand.site.zoneEffects'),
+                      note: i18n.t('ra_sand.site.zoneEffectsNote'),
+                    ),
+                    count: zoneEffects.length,
+                    builder: (context, index) =>
+                        _ZoneEffectCard(effect: zoneEffects[index]),
+                  ),
                 if (upgrades.isNotEmpty)
                   RaSandGroup(
                     header: RaSandHeader(
@@ -109,6 +125,10 @@ class RaSandSitesTab extends ConsumerWidget {
                             ),
                             const SizedBox(height: 4),
                             RaSandText(upgrade.effect),
+                            RaSandInBattle(
+                              upgrade.inBattle,
+                              shown: [upgrade.effect],
+                            ),
                             const SizedBox(height: 4),
                             RaSandText(
                               upgrade.condition,
@@ -123,6 +143,38 @@ class RaSandSitesTab extends ConsumerWidget {
             ),
     );
   }
+}
+
+class _ZoneEffectCard extends StatelessWidget {
+  const _ZoneEffectCard({required this.effect});
+
+  final RaSandZoneEffect effect;
+
+  @override
+  Widget build(BuildContext context) => RaSandCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    effect.name,
+                    style: RdText.sectionTitle.copyWith(fontSize: 14),
+                  ),
+                ),
+                if (effect.zoneName.isNotEmpty) RdPill(label: effect.zoneName),
+              ],
+            ),
+            const SizedBox(height: 4),
+            RaSandText(effect.effect),
+            if (effect.text.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              RaSandText(effect.text, style: RaSandText.story),
+            ],
+          ],
+        ),
+      );
 }
 
 class _SiteCard extends StatelessWidget {

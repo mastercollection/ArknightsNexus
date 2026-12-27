@@ -11,6 +11,7 @@ import '../../../services/rich_description.dart';
 import '../../../ui/redesign/rd_widgets.dart';
 import '../../../widgets/cached_image.dart';
 import '../../enemies/enemy_widgets.dart';
+import 'ra_sand_effects.dart';
 import 'ra_sand_links.dart';
 import 'ra_sand_providers.dart';
 import 'ra_sand_routes.dart';
@@ -607,6 +608,86 @@ class RaSandNothing extends StatelessWidget {
         ),
       );
 }
+
+/// What an effect does in battle, where the game's rules say more of it than
+/// the text above. [guessed]: that it is this entry's is read from an id.
+class RaSandInBattle extends ConsumerWidget {
+  const RaSandInBattle(
+    this.text, {
+    required this.shown,
+    this.name = '',
+    this.guessed = false,
+    this.numbersOnly = true,
+    super.key,
+  });
+
+  final String text;
+
+  /// The texts of the page it is measured against.
+  final Iterable<String> shown;
+  final String name;
+  final bool guessed;
+
+  /// See [raSandMoreInBattle].
+  final bool numbersOnly;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final more = raSandMoreInBattle(
+      text,
+      shown: shown,
+      name: name,
+      numbersOnly: numbersOnly,
+    );
+    if (more.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final i18n = ref.watch(i18nProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(
+            left: BorderSide(color: RdColors.accentLine, width: 2),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 9),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                i18n.t(guessed ? 'ra_sand.inBattleGuess' : 'ra_sand.inBattle'),
+                style: RdText.small.copyWith(color: RdColors.accentText),
+              ),
+              const SizedBox(height: 1),
+              RaSandText(
+                more,
+                style: RaSandText.body.copyWith(fontSize: 12.5),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _professions = {
+  'PIONEER': 'Vanguard',
+  'WARRIOR': 'Guard',
+  'TANK': 'Defender',
+  'SNIPER': 'Sniper',
+  'CASTER': 'Caster',
+  'MEDIC': 'Medic',
+  'SUPPORT': 'Supporter',
+  'SPECIAL': 'Specialist',
+};
+
+/// The class the table calls [id].
+String raSandProfession(NexusI18n i18n, String id) =>
+    i18n.profession(_professions[id] ?? id);
 
 /// The name of a raid: its own, or its kind with its number in the table.
 String raSandRaidName(RaSandNumberedRaid entry) => entry.raid.name.isNotEmpty

@@ -390,7 +390,19 @@ class _TeamCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Expanded(child: RaSandText(effect)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          RaSandText(effect),
+                          RaSandInBattle(
+                            team.inBattle.elementAtOrNull(index) ?? '',
+                            shown: [effect],
+                            guessed: true,
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

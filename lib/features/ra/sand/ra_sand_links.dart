@@ -172,6 +172,18 @@ typedef RaSandNumberedRaid = ({
   int number,
 });
 
+/// The raid of a monthly challenge.
+RaSandRaid? raSandRaidOf(RaSandRegions regions, RaSandChallenge challenge) {
+  for (final type in regions.raids) {
+    for (final raid in type.groups) {
+      if (raid.id == challenge.raidId) {
+        return raid;
+      }
+    }
+  }
+  return null;
+}
+
 List<RaSandNumberedRaid> raSandRaidsOf(RaSandRegions regions) {
   final numbers = <String, int>{};
   return [
@@ -192,6 +204,7 @@ final class RaSandFoe {
     this.drops = const [],
     this.bossRewards = const [],
     this.livestock,
+    this.racer,
     this.raidTypes = const [],
   });
 
@@ -206,12 +219,16 @@ final class RaSandFoe {
   /// What it becomes when caught.
   final RaSandLivestock? livestock;
 
+  /// The racer it becomes when caught.
+  final RaSandRacer? racer;
+
   /// The kinds of raids it is in.
   final List<RaSandRaidType> raidTypes;
 }
 
 /// The enemies with drops, prey and raiders of the mode: those that leave
-/// something first, in the table's order, then the raiders.
+/// something first, in the table's order, then the raiders, then what is only
+/// caught for the races.
 List<RaSandFoe> raSandFoesOf(RaSandCatalogue catalogue, RaSandRegions regions) {
   final bosses = {
     for (final boss in regions.bosses)
@@ -237,6 +254,8 @@ List<RaSandFoe> raSandFoesOf(RaSandCatalogue catalogue, RaSandRegions regions) {
     ...bosses.keys,
     ...prey.keys,
     ...raidTypes.keys,
+    for (final racer in catalogue.races.racers)
+      if (racer.wildId.isNotEmpty) racer.wildId,
   };
   return [
     for (final id in ids)
@@ -248,6 +267,7 @@ List<RaSandFoe> raSandFoesOf(RaSandCatalogue catalogue, RaSandRegions regions) {
         ],
         bossRewards: bosses[id] ?? const [],
         livestock: prey[id],
+        racer: catalogue.races.racerOfWild(id),
         raidTypes: raidTypes[id] ?? const [],
       ),
   ];

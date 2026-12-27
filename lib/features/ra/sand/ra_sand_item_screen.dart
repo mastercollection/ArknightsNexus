@@ -10,6 +10,7 @@ import 'ra_sand_detail_page.dart';
 import 'ra_sand_dishes_tab.dart';
 import 'ra_sand_links.dart';
 import 'ra_sand_providers.dart';
+import 'ra_sand_races_tab.dart';
 import 'ra_sand_routes.dart';
 import 'ra_sand_shop_tab.dart';
 import 'ra_sand_widgets.dart';
@@ -57,6 +58,8 @@ class RaSandItemScreen extends ConsumerWidget {
             _Variants(food: food, catalogue: catalogue, i18n: i18n),
             _Recipes(food: food, catalogue: catalogue, i18n: i18n),
           ],
+          if (catalogue.races.racerOfItem(itemId) case final racer?)
+            _Racer(races: catalogue.races, racer: racer, i18n: i18n),
           if (_Sources.has(links))
             _Sources(catalogue: catalogue, links: links, i18n: i18n),
           if (_Uses.has(links, material))
@@ -153,6 +156,11 @@ class _Head extends StatelessWidget {
                     ),
                   ),
                 ],
+                RaSandInBattle(
+                  item.inBattle,
+                  shown: [item.usage],
+                  numbersOnly: false,
+                ),
                 if (item.text.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   RaSandText(item.text, style: RaSandText.story),
@@ -182,6 +190,36 @@ class _Head extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What a caught slug is worth in a race.
+class _Racer extends StatelessWidget {
+  const _Racer({required this.races, required this.racer, required this.i18n});
+
+  final RaSandRaces races;
+  final RaSandRacer racer;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) => RaSandSection(
+        title: i18n.t('ra_sand.tab.races'),
+        note: i18n.t('ra_sand.race.valuesNote'),
+        children: [
+          RaSandRaceValues(races: races, racer: racer),
+          if (racer.wildId.isNotEmpty)
+            RaSandBlock(
+              label: i18n.t('ra_sand.race.wild'),
+              child: RaSandEnemyChip(
+                key: ValueKey('ra-sand-from-${racer.wildId}'),
+                enemyId: racer.wildId,
+              ),
+            ),
+          RaSandBlock(
+            label: i18n.t('ra_sand.race.racer'),
+            child: RaSandEnemyChip(enemyId: racer.id),
+          ),
+        ],
+      );
 }
 
 /// How it is made, each level of a building with what the next one takes.
@@ -324,6 +362,11 @@ class _Variants extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             RaSandText(variant.usage),
+            RaSandInBattle(
+              variant.inBattle,
+              shown: [variant.usage],
+              guessed: variant.kind != RaSandVariantKind.plain,
+            ),
             if (_seasonings(variant.kind) case final names
                 when names.isNotEmpty)
               Text(

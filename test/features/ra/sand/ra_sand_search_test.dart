@@ -1,3 +1,4 @@
+import 'package:arknight_nexus/features/ra/sand/ra_sand_races_tab.dart';
 import 'package:arknight_nexus/features/ra/sand/ra_sand_routes.dart';
 import 'package:arknight_nexus/features/ra/sand/ra_sand_search.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,9 +26,10 @@ void main() {
     final items = search.items();
     expect(items, hasLength(raSandFixtureCatalogue.items.length));
     expect(items.first.name, '목재');
-    // With what stands below them: two effects, two zones, two upgrades.
-    expect(_count(search, RaSandTab.encounters), 7 + 2);
-    expect(_count(search, RaSandTab.sites), 9 + 2 + 2);
+    // With what stands below them: three effects; three zones, one effect
+    // of a zone and two upgrades.
+    expect(_count(search, RaSandTab.encounters), 7 + 3);
+    expect(_count(search, RaSandTab.sites), 11 + 3 + 1 + 2);
   });
 
   test('the same name comes first, then those that have the text', () {
@@ -99,6 +101,39 @@ void main() {
     );
     expect(_count(_search('아라키슈투'), RaSandTab.sites), greaterThan(0));
     expect(_count(_search('붉은 탑', names), RaSandTab.enemies), 1);
+  });
+
+  test('the races, the logistics and the challenges are found', () {
+    // By the name of the wild one, and by its own.
+    const wild = RaSandNames(enemies: {'enemy_7045_xbtd': '야생 돌격'});
+    expect(_search('야생 돌격', wild).racers().single.name, '돌격 원석충');
+    expect(_search('원석충').racers(), hasLength(4));
+    expect(_search('기본 특성').raceTraits().single.isBorn, isTrue);
+    expect(_search('견인기').raceItems(), hasLength(1));
+    expect(_search('두안나').medals(), hasLength(1));
+    expect(
+      _search('가드').logistics((id) => id == 'WARRIOR' ? '가드' : id),
+      hasLength(1),
+    );
+    const reward = RaSandNames(items: {'4001': (name: '용문폐', iconId: '')});
+    expect(_search('용문폐', reward).challenges(raSandFixtureRegions).length, 2);
+    // Only the battle's text has the number.
+    expect(
+      _search('회복 효과 +20%').challenges(raSandFixtureRegions).single.name,
+      '폭주',
+    );
+  });
+
+  test('racers with the same value keep their order', () {
+    final racers = raSandFixtureCatalogue.races.racers;
+    List<String> names(int? index) => [
+          for (final racer in raSandRacersBy(racers, index))
+            racer.name.split(' ').first,
+        ];
+    expect(names(null), ['돌격', '날개', '폭렬', '작열']);
+    expect(names(0), ['돌격', '폭렬', '날개', '작열']);
+    // Weight 5, 3, 2 and 2.
+    expect(names(4), ['돌격', '폭렬', '날개', '작열']);
   });
 
   test('every tab says how much it has', () {

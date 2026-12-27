@@ -66,6 +66,10 @@ final raSandNamesOfProvider =
       for (final enemy in snapshot.enemies) enemy.enemyId: enemy.name,
     },
     traps: snapshot.reference.traps,
+    items: {
+      for (final item in snapshot.items)
+        item.itemId: (name: item.name, iconId: item.iconId),
+    },
   );
 });
 
@@ -146,7 +150,7 @@ final raSandCraftTagsProvider =
 final raSandSiteItemsProvider =
     StateProvider.autoDispose<Set<String>>((ref) => const {});
 
-enum RaSandFoeKind { drops, prey, bosses, raids }
+enum RaSandFoeKind { drops, prey, racers, bosses, raids }
 
 final raSandFoeKindsProvider =
     StateProvider.autoDispose<Set<RaSandFoeKind>>((ref) => const {});
@@ -167,6 +171,13 @@ final raSandTechBranchProvider = StateProvider.autoDispose<RaSandTechBranch>(
 final raSandMeritTypesProvider =
     StateProvider.autoDispose<Set<String>>((ref) => const {});
 
+/// The value of the racers that comes first, by its place; null for the
+/// game's order.
+final raSandRaceOrderProvider = StateProvider.autoDispose<int?>((ref) => null);
+
+/// The level of the logistics, from 1.
+final raSandLogisticsLevelProvider = StateProvider.autoDispose<int>((ref) => 1);
+
 /// Every filter above, for the page that keeps them.
 final List<AutoDisposeStateProvider<Object?>> raSandFilterProviders = [
   raSandItemTypesProvider,
@@ -180,6 +191,8 @@ final List<AutoDisposeStateProvider<Object?>> raSandFilterProviders = [
   raSandEncounterGroupsProvider,
   raSandTechBranchProvider,
   raSandMeritTypesProvider,
+  raSandRaceOrderProvider,
+  raSandLogisticsLevelProvider,
 ];
 
 /// The search over the loaded guide; null until its items are there.

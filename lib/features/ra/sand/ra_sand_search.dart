@@ -8,13 +8,22 @@ import 'ra_sand_routes.dart';
 /// Without the snapshot an entry is called by its id.
 @immutable
 class RaSandNames {
-  const RaSandNames({this.enemies = const {}, this.traps = const {}});
+  const RaSandNames({
+    this.enemies = const {},
+    this.traps = const {},
+    this.items = const {},
+  });
 
   final Map<String, String> enemies;
   final Map<String, String> traps;
 
+  /// The items of the game, which are not the season's, with their pictures.
+  final Map<String, ({String name, String iconId})> items;
+
   String enemy(String id) => enemies[id] ?? id;
   String trap(String id) => traps[id] ?? id;
+
+  String gameItem(String id) => items[id]?.name ?? id;
 
   /// An enemy or a device.
   String unit(String id) => enemies[id] ?? traps[id] ?? id;
@@ -73,7 +82,7 @@ final class RaSandSearch {
           for (final type in RaSandItemType.values)
             for (final item in catalogue.items)
               if (item.type == type &&
-                  _has([item.name, item.usage, item.obtain]))
+                  _has([item.name, item.usage, item.obtain, item.inBattle]))
                 item,
         ],
         (item) => item.name,
@@ -84,7 +93,10 @@ final class RaSandSearch {
         catalogue.foods.where(
           (food) => _has([
             catalogue.nameOf(food.itemId),
-            for (final variant in food.variants) variant.usage,
+            for (final variant in food.variants) ...[
+              variant.usage,
+              variant.inBattle,
+            ],
             ..._namesOf({for (final recipe in food.recipes) ...recipe}),
           ]),
         ),
@@ -106,6 +118,7 @@ final class RaSandSearch {
           for (final craft in levels) ...[
             catalogue.nameOf(craft.itemId),
             catalogue.item(craft.itemId)?.usage ?? '',
+            catalogue.item(craft.itemId)?.inBattle ?? '',
             catalogue.tags[craft.tag] ?? '',
             ..._namesOf([
               for (final entry in [...craft.materials, ...craft.upgrade])
@@ -149,7 +162,81 @@ final class RaSandSearch {
 
   List<RaSandSiteUpgrade> upgrades(RaSandRegions regions) => [
         for (final upgrade in regions.upgrades)
-          if (_has([upgrade.name, upgrade.effect, upgrade.condition])) upgrade,
+          if (_has([
+            upgrade.name,
+            upgrade.effect,
+            upgrade.condition,
+            upgrade.inBattle,
+          ]))
+            upgrade,
+      ];
+
+  List<RaSandZoneEffect> zoneEffects(RaSandRegions regions) => [
+        for (final effect in regions.zoneEffects)
+          if (_has([effect.name, effect.effect, effect.zoneName, effect.text]))
+            effect,
+      ];
+
+  /// Also by the enemies that come and what it gives.
+  List<RaSandChallenge> challenges(RaSandRegions regions) => [
+        for (final challenge in regions.challenges)
+          if (_has([
+            challenge.name,
+            challenge.text,
+            challenge.condition,
+            challenge.inBattle,
+            if (!isEmpty) ...[
+              for (final id in raSandRaidOf(regions, challenge)?.enemies.keys ??
+                  const <String>[])
+                names.enemy(id),
+              for (final reward in challenge.rewards)
+                names.gameItem(reward.itemId),
+            ],
+          ]))
+            challenge,
+      ];
+
+  /// Also by the name of the wild one.
+  List<RaSandRacer> racers() => _ranked(
+        catalogue.races.racers.where(
+          (racer) => _has([racer.name, names.enemy(racer.wildId)]),
+        ),
+        (racer) => racer.name,
+      );
+
+  List<RaSandRaceTrait> raceTraits() => [
+        for (final trait in catalogue.races.traits)
+          if (_has([
+            trait.text,
+            trait.isBorn
+                ? catalogue.races.bornName
+                : catalogue.races.learnedName,
+          ]))
+            trait,
+      ];
+
+  List<RaSandRaceItem> raceItems() => [
+        for (final item in catalogue.races.items)
+          if (_has([item.name, item.text])) item,
+      ];
+
+  List<RaSandMedal> medals() => [
+        for (final medal in catalogue.races.medals)
+          if (_has([medal.name, medal.text])) medal,
+      ];
+
+  /// By what they do; [className] names a class.
+  List<RaSandLogisticsEffect> logistics([
+    String Function(String profession)? className,
+  ]) =>
+      [
+        for (final effect in catalogue.logistics.effects)
+          if (_has([
+            effect.text,
+            ...effect.inBattle,
+            className?.call(effect.profession) ?? '',
+          ]))
+            effect,
       ];
 
   /// The devices with rewards of their own, which have no enemy page.
@@ -168,6 +255,7 @@ final class RaSandSearch {
               for (final drop in foe.drops) drop.itemId,
               ...foe.bossRewards,
               if (foe.livestock case final animal?) animal.itemId,
+              if (foe.racer case final racer?) racer.itemId,
             ]),
             for (final type in foe.raidTypes) type.name,
           ]),
@@ -197,6 +285,7 @@ final class RaSandSearch {
             weather.typeName,
             weather.effect,
             weather.text,
+            weather.inBattle,
           ]))
             weather,
       ];
@@ -222,7 +311,7 @@ final class RaSandSearch {
 
   List<RaSandLastingEffect> effects(RaSandEvents events) => [
         for (final effect in events.effects)
-          if (_has([effect.text])) effect,
+          if (_has([effect.text, effect.inBattle])) effect,
       ];
 
   List<RaSandTech> techs() => _ranked(
@@ -267,7 +356,7 @@ final class RaSandSearch {
 
   List<RaSandTeam> teams(RaSandRift rift) => [
         for (final team in rift.teams)
-          if (_has([team.name, ...team.levels])) team,
+          if (_has([team.name, ...team.levels, ...team.inBattle])) team,
       ];
 
   List<RaSandStep> steps(RaSandLadder ladder) => [
@@ -290,6 +379,7 @@ final class RaSandSearch {
     RaSandRegions? regions,
     RaSandEvents? events,
     RaSandRift? rift,
+    String Function(String profession)? className,
   }) =>
       switch (tab) {
         RaSandTab.items => items().length,
@@ -297,11 +387,19 @@ final class RaSandSearch {
         RaSandTab.crafts => crafts().length + smelting().length,
         RaSandTab.techs => techs().length,
         RaSandTab.merits => merits().length,
+        RaSandTab.races => racers().length +
+            raceTraits().length +
+            raceItems().length +
+            medals().length,
+        RaSandTab.logistics => logistics(className).length,
+        RaSandTab.challenges =>
+          regions == null ? null : challenges(regions).length,
         RaSandTab.shop => goods().length,
         RaSandTab.sites => regions == null
             ? null
             : sites(regions).length +
                 zones(regions).length +
+                zoneEffects(regions).length +
                 upgrades(regions).length,
         RaSandTab.enemies => regions == null
             ? null

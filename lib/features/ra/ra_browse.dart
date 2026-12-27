@@ -190,8 +190,8 @@ class RaNoMatches<T extends Enum> extends StatelessWidget {
   }
 }
 
-/// One choice of a [RaChipBar].
-typedef RaOption<T> = ({T value, String label, int count});
+/// One choice of a [RaChipBar]; without a count where nothing is counted.
+typedef RaOption<T> = ({T value, String label, int? count});
 
 /// Filter chips in one row: scrolling on a phone, on as many lines as they
 /// need where there is room. None on means all.

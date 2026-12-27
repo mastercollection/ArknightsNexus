@@ -80,7 +80,17 @@ class RaSandEncountersTab extends ConsumerWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: RaSandText(effects[index].text),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                RaSandText(effects[index].text),
+                                RaSandInBattle(
+                                  effects[index].inBattle,
+                                  shown: [effects[index].text],
+                                  numbersOnly: false,
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(width: 10),
                           RdPill(

@@ -47,6 +47,8 @@ void main() {
         'sandbox_1_food_0',
         'sandbox_1_food_2',
         'sandbox_1_animal_11',
+        'sandbox_1_insect_1',
+        'sandbox_1_tactical_35',
       }.contains(item.id)) {
         continue;
       }
@@ -74,6 +76,36 @@ void main() {
         raSandItemPath('sandbox_1_tactical_2'),
       );
       expect(find.text('상자: 코일'), findsWidgets);
+    });
+
+    testWidgets('$label goes from a slug to the wild one and back',
+        (tester) async {
+      await pumpRaSand(
+        tester,
+        raSandItemPath('sandbox_1_insect_1'),
+        size: size,
+      );
+      expect(find.text('60'), findsOneWidget);
+      final wild = raSandKey('ra-sand-from-enemy_1305_mhslim');
+      await tester.ensureVisible(wild.last);
+      await tester.pumpAndSettle();
+      await tester.tap(wild.last);
+      await tester.pumpAndSettle();
+      expect(toolTopLocation(tester), raSandEnemyPath('enemy_1305_mhslim'));
+      expect(find.text(raSandT('ra_sand.tab.races')), findsOneWidget);
+      expect(raSandKey('ra-sand-chip-sandbox_1_insect_1'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$label shows the numbers only the battle knows',
+        (tester) async {
+      await pumpRaSand(
+        tester,
+        raSandItemPath('sandbox_1_tactical_35'),
+        size: size,
+      );
+      expect(find.text(raSandT('ra_sand.inBattle')), findsOneWidget);
+      expect(find.textContaining('15초마다'), findsOneWidget);
     });
 
     testWidgets('$label shows the rewards of a site over its map',

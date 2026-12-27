@@ -237,20 +237,6 @@ class _ChoiceBox extends StatelessWidget {
       );
 }
 
-const _professions = {
-  'PIONEER': 'Vanguard',
-  'WARRIOR': 'Guard',
-  'TANK': 'Defender',
-  'SNIPER': 'Sniper',
-  'CASTER': 'Caster',
-  'MEDIC': 'Medic',
-  'SUPPORT': 'Supporter',
-  'SPECIAL': 'Specialist',
-};
-
-String _profession(NexusI18n i18n, String id) =>
-    i18n.profession(_professions[id] ?? id);
-
 /// Who has to go, for how long, and what it may bring.
 class _Dispatch extends StatelessWidget {
   const _Dispatch({required this.dispatch, required this.i18n});
@@ -276,7 +262,7 @@ class _Dispatch extends StatelessWidget {
               dispatch.professions.isEmpty
                   ? i18n.t('ra_sand.dispatch.any')
                   : dispatch.professions
-                      .map((id) => _profession(i18n, id))
+                      .map((id) => raSandProfession(i18n, id))
                       .join(' · '),
             ),
             (

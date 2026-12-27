@@ -15,6 +15,7 @@ import 'ra_sand_widgets.dart';
 bool _isOf(RaSandFoe foe, RaSandFoeKind kind) => switch (kind) {
       RaSandFoeKind.drops => foe.drops.isNotEmpty,
       RaSandFoeKind.prey => foe.livestock != null,
+      RaSandFoeKind.racers => foe.racer != null,
       RaSandFoeKind.bosses => foe.bossRewards.isNotEmpty,
       RaSandFoeKind.raids => foe.raidTypes.isNotEmpty,
     };
@@ -136,6 +137,12 @@ class _FoeCard extends StatelessWidget {
                   (
                     'ra_sand.foe.prey',
                     livestock == null ? '' : catalogue.nameOf(livestock.itemId),
+                  ),
+                  (
+                    'ra_sand.foe.racers',
+                    foe.racer == null
+                        ? ''
+                        : catalogue.nameOf(foe.racer!.itemId),
                   ),
                   (
                     'ra_sand.foe.raids',

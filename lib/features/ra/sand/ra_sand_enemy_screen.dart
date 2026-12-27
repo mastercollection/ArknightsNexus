@@ -12,6 +12,7 @@ import '../../tools/tool_registry.dart';
 import 'ra_sand_detail_page.dart';
 import 'ra_sand_links.dart';
 import 'ra_sand_providers.dart';
+import 'ra_sand_races_tab.dart';
 import 'ra_sand_routes.dart';
 import 'ra_sand_widgets.dart';
 
@@ -101,6 +102,16 @@ class RaSandEnemyScreen extends ConsumerWidget {
                     label: i18n.t('ra_sand.foe.fence'),
                     child: RaSandLinkChip(label: names.trap(animal.fenceId)),
                   ),
+              ],
+            ),
+          if (foe.racer case final racer?)
+            RaSandSection(
+              title: i18n.t('ra_sand.tab.races'),
+              note: i18n.t('ra_sand.race.valuesNote'),
+              children: [
+                RaSandRaceValues(races: catalogue.races, racer: racer),
+                const SizedBox(height: 10),
+                RaSandChips.items(catalogue, [racer.itemId]),
               ],
             ),
           _Sites(
