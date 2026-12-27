@@ -10,6 +10,7 @@ const galleryTool = NexusTool(
   slug: 'gallery',
   group: NexusToolGroup.reference,
   icon: Icons.photo_library_outlined,
+  available: true,
   routes: galleryRoutes,
   order: 50,
 );
