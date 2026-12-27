@@ -107,12 +107,20 @@ void main() {
         ),
         findsOneWidget,
       );
+      // What the numbers leave out is said here, not only in the sheet.
+      expect(find.text(t('story_cast.note')), findsOneWidget);
       expectTextsWhole(tester, section);
 
       // The rest in the sheet, down to the last.
       await tap(tester, find.byKey(const Key('story-cast-all')));
       await tester.pumpAndSettle();
-      expect(find.text(t('story_cast.note')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('story-cast-list')),
+          matching: find.text(t('story_cast.note')),
+        ),
+        findsOneWidget,
+      );
       final rope = find.byKey(const ValueKey('story-cast-char_236_rope'));
       await tester.dragUntilVisible(
         rope,
@@ -171,12 +179,24 @@ void main() {
     await harness.pump(tester, location: storySetPath('act9d0'));
 
     expect(find.text(t('story_cast.failed')), findsOneWidget);
+    expect(find.text(t('kit.pack.network')), findsOneWidget);
     expect(toggle, findsNothing);
     final asked = failing.loads.length;
     await tap(tester, find.byKey(const Key('story-cast-retry')));
     await tester.pumpAndSettle();
     expect(failing.loads.length, asked + 1);
     expect(find.text(t('story_cast.failed')), findsOneWidget);
+  });
+
+  testWidgets('explains a pack this version cannot read', (tester) async {
+    final harness = StoriesHarness()
+      ..packs = (packs()
+        ..fail(_kr, storyCastPack.id, PackUnavailableReason.formatMismatch));
+    await harness.pump(tester, location: storySetPath('act9d0'));
+
+    expect(find.text(t('story_cast.failed')), findsOneWidget);
+    expect(find.text(t('kit.pack.formatMismatch')), findsOneWidget);
+    expectTextsWhole(tester, find.byType(StoryCastSection));
   });
 
   testWidgets('has room for large text on a phone', (tester) async {

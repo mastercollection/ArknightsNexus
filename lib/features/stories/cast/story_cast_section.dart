@@ -46,6 +46,7 @@ class _StoryCastSectionState extends ConsumerState<StoryCastSection> {
     if (data == null) {
       return _Failed(
         i18n: i18n,
+        error: cast.error,
         busy: cast.isLoading,
         onRetry: () => ref.invalidate(storyCastOfProvider),
       );
@@ -115,21 +116,32 @@ class _StoryCastSectionState extends ConsumerState<StoryCastSection> {
 class _Failed extends StatelessWidget {
   const _Failed({
     required this.i18n,
+    required this.error,
     required this.busy,
     required this.onRetry,
   });
 
   final NexusI18n i18n;
+  final Object? error;
   final bool busy;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final error = this.error;
     return RdCard.tile(
       child: Row(
         children: [
           Expanded(
-            child: Text(i18n.t('story_cast.failed'), style: RdText.muted),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(i18n.t('story_cast.failed'), style: RdText.muted),
+                if (error != null)
+                  Text(failureText(i18n, error), style: RdText.small),
+              ],
+            ),
           ),
           const SizedBox(width: 10),
           RdButton(
@@ -178,14 +190,13 @@ class _Cast extends StatelessWidget {
               ),
           ],
         ),
+        Text(i18n.t('story_cast.note'), style: RdText.small),
         if (more)
           RdButton(
             key: const Key('story-cast-all'),
             label: i18n.t('story_cast.all', {'count': speakers.length}),
             onPressed: () => _showAll(context),
-          )
-        else
-          Text(i18n.t('story_cast.note'), style: RdText.small),
+          ),
       ],
     );
   }
