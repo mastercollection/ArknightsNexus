@@ -384,10 +384,7 @@ class _StageRow extends StatelessWidget {
                         ],
                         _SpawnText(i18n: i18n, variant: single),
                         if (_countingLabel(i18n, single) case final counting?)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 6),
-                            child: RdPill(label: counting, fontSize: 11),
-                          ),
+                          _CountingPill(counting),
                       ],
                     ),
                   )
@@ -475,10 +472,7 @@ class _VariantChip extends StatelessWidget {
                   const SizedBox(width: 6),
                   _SpawnText(i18n: i18n, variant: variant),
                   if (_countingLabel(i18n, variant) case final counting?)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 6),
-                      child: RdPill(label: counting, fontSize: 11),
-                    ),
+                    _CountingPill(counting),
                 ],
               ),
             ),
@@ -535,6 +529,19 @@ String? _variantLabel(NexusI18n i18n, AppearanceVariant variant) =>
 
 String _levelLabel(NexusI18n i18n, AppearanceVariant variant) =>
     i18n.t('enemies.level.reinforced', {'level': variant.level});
+
+/// [_countingLabel] after the number it is about, darker than the row.
+class _CountingPill extends StatelessWidget {
+  const _CountingPill(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: RdPill(label: label, color: RdColors.bg, fontSize: 11),
+      );
+}
 
 /// "Not counted" or "Counted", where the level says otherwise than the enemy's
 /// own page.
