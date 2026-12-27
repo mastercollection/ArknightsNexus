@@ -214,9 +214,12 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
         '게임 데이터의 값입니다. 두 생각의 레어도를 각각 제곱해 더한 값에 따라 결과의 등급이 정해진다는 설명은 필드 이름에서 추정한 것입니다.',
     'rogue.mech.note.tosses':
         '어느 사건의 결과인지는 게임 데이터에 적혀 있지 않습니다. 결과가 같은 것은 한 번만 표시합니다.',
+    'rogue.mech.note.monthly':
+        '테마 재화는 게임 데이터에 개수만 있고 종류는 적혀 있지 않습니다. 보상 트랙에 쓰는 재화로 보고 표시합니다.',
     'rogue.mech.toss': '던지기 {number}',
     'rogue.mech.rule': '표 {number}',
     'rogue.mech.roll': '판정 {number}',
+    'rogue.mech.rewards': '보상',
     'rogue.mech.relic': '결과 소장품',
     'rogue.mech.fact.light': '등불',
     'rogue.mech.fact.goodFrom': '좋은 결과',
@@ -460,9 +463,11 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.mech.note.collapse': '各坍缩等级对应的坍缩值。数据中有三张表，但没有注明各自在何时使用。',
     'rogue.mech.note.interpretation': '数值来自游戏数据。“两个思绪的稀有度平方之和决定产物等级”是根据字段名推测的。',
     'rogue.mech.note.tosses': '游戏数据未注明这些结果属于哪个事件。结果相同的只列出一次。',
+    'rogue.mech.note.monthly': '主题代币在游戏数据中只有数量，没有写明种类。此处按奖励进度所用的代币显示。',
     'rogue.mech.toss': '投钱 {number}',
     'rogue.mech.rule': '表 {number}',
     'rogue.mech.roll': '判定 {number}',
+    'rogue.mech.rewards': '奖励',
     'rogue.mech.relic': '产出收藏品',
     'rogue.mech.fact.light': '灯火',
     'rogue.mech.fact.goodFrom': '好结果',
@@ -714,9 +719,12 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.mech.note.interpretation':
         'ゲームデータの値です。二つの思案のレア度をそれぞれ二乗して足した値で結果の等級が決まるという読み方は、項目名からの推定です。',
     'rogue.mech.note.tosses': 'どのイベントの結果かはゲームデータに書かれていません。結果が同じものは一度だけ表示します。',
+    'rogue.mech.note.monthly':
+        'テーマの通貨は、ゲームのデータに個数だけがあり種類は書かれていません。報酬トラックに使う通貨とみなして表示しています。',
     'rogue.mech.toss': '振り銭 {number}',
     'rogue.mech.rule': '表 {number}',
     'rogue.mech.roll': '判定 {number}',
+    'rogue.mech.rewards': '報酬',
     'rogue.mech.relic': 'できあがる秘宝',
     'rogue.mech.fact.light': '灯火',
     'rogue.mech.fact.goodFrom': '良い結果',
@@ -961,9 +969,11 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.mech.note.interpretation':
         '數值來自遊戲資料。「兩個思緒的稀有度平方之和決定產物等級」是根據欄位名稱推測的。',
     'rogue.mech.note.tosses': '遊戲資料未註明這些結果屬於哪個事件。結果相同的只列出一次。',
+    'rogue.mech.note.monthly': '主題代幣在遊戲資料中只有數量，沒有寫明種類。此處按獎勵進度所用的代幣顯示。',
     'rogue.mech.toss': '投錢 {number}',
     'rogue.mech.rule': '表 {number}',
     'rogue.mech.roll': '判定 {number}',
+    'rogue.mech.rewards': '獎勵',
     'rogue.mech.relic': '產出收藏品',
     'rogue.mech.fact.light': '燈火',
     'rogue.mech.fact.goodFrom': '好結果',
@@ -1237,9 +1247,12 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
         'The values are from the game data. That the squares of both rarities, added up, decide the tier of the result is inferred from the field names.',
     'rogue.mech.note.tosses':
         'The game data does not say which encounter a result belongs to. Tosses with the same results are listed once.',
+    'rogue.mech.note.monthly':
+        'The game data gives only the number of the theme\'s tokens, not which kind. They are shown as those of the reward track.',
     'rogue.mech.toss': 'Toss {number}',
     'rogue.mech.rule': 'Table {number}',
     'rogue.mech.roll': 'Roll {number}',
+    'rogue.mech.rewards': 'Rewards',
     'rogue.mech.relic': 'Resulting collectible',
     'rogue.mech.fact.light': 'Light',
     'rogue.mech.fact.goodFrom': 'Good',
