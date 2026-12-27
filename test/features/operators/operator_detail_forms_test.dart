@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/packs/operator_forms.dart';
 import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
@@ -13,6 +15,8 @@ import 'package:arknight_nexus/features/shared/operator_lookup.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/operator_forms_pack.dart';
 import 'package:arknight_nexus/domain/packs/archive.dart';
+import 'package:arknight_nexus/services/operator_service.dart';
+import 'package:arknight_nexus/services/pack_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +33,25 @@ const _shalem = 'char_512_aprot';
 const _makiri = 'char_4199_makiri';
 const _shu = 'char_2025_shu';
 const _texas = 'char_102_texas';
+
+const _rguard = 'char_504_rguard';
+const _angelina = 'char_291_aglina';
+const _wish = 'char_1015_aglna2';
+
+/// A reserve operator of the KR data, without its stats and skills.
+const _raidian = OperatorDetail(
+  id: 'char_614_acsupo',
+  name: '라이디언',
+  codename: 'Raidian',
+  rarity: 6,
+  profession: 'Supporter',
+  branch: '감속자',
+  thumbnailHue: 330,
+  quote: _raidianTrait,
+  archetypeDescription: _raidianTrait,
+);
+const _raidianTrait = '공격 시 <@ba.kw>마법 대미지</>를 입히고, '
+    r'적에게 일시적인 <$ba.sluggish>정지</> 효과 부여';
 
 const _hidden = UserData(prefs: UserPrefs(includeUnreleased: false));
 
@@ -55,6 +78,63 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+Finder _version(String id) => find.byKey(ValueKey('operator-version-$id'));
+
+/// CN's group that KR's own data does not have.
+const _angelinaVersions = OperatorFormsData(
+  versions: {
+    _angelina: [_angelina, _wish],
+    _wish: [_angelina, _wish],
+  },
+);
+
+FakePackService _angelinaPacks() => formsFixturePacks()
+  ..put(RegionCode.cn, operatorFormsPack, _angelinaVersions);
+
+/// KR's list with Angelina and, unreleased, her version from CN.
+class _AngelinaService extends FixtureOperatorService {
+  static const _added = [
+    OperatorSummary(
+      id: _angelina,
+      name: '안젤리나',
+      codename: 'Angelina',
+      rarity: 6,
+      profession: 'Supporter',
+      branch: '감속자',
+      thumbnailHue: 300,
+      releaseOrder: 81,
+    ),
+    OperatorSummary(
+      id: _wish,
+      name: '予愿安洁莉娜',
+      codename: 'Angelina the Mellow Wish',
+      rarity: 6,
+      profession: 'Specialist',
+      branch: '스카이레인저',
+      thumbnailHue: 288,
+      releaseOrder: 432,
+      unreleasedSource: 'cn',
+    ),
+  ];
+
+  @override
+  Future<List<OperatorSummary>> listOperators(OperatorQuery query) async =>
+      [...await super.listOperators(query), ..._added];
+
+  @override
+  Future<OperatorDetail?> getOperatorDetail(
+    RegionCode region,
+    String operatorId,
+  ) async {
+    for (final operator in _added) {
+      if (operator.id == operatorId) {
+        return emptyDetailOf(operator);
+      }
+    }
+    return super.getOperatorDetail(region, operatorId);
+  }
+}
+
 /// The packs of the fixture that can be held back, or fail until a test
 /// repairs them.
 class _Packs extends FakePackService {
@@ -65,6 +145,9 @@ class _Packs extends FakePackService {
   Completer<void>? gate;
   PackUnavailableReason? broken;
 
+  /// The only region whose packs are [broken]; null for all.
+  RegionCode? brokenRegion;
+
   @override
   Future<T> load<T>(
     RegionCode region,
@@ -72,7 +155,8 @@ class _Packs extends FakePackService {
     String shard = '',
   }) async {
     await gate?.future;
-    if (broken case final reason?) {
+    if (broken case final reason?
+        when brokenRegion == null || brokenRegion == region) {
       throw PackUnavailableFailure('broken', packId: spec.id, reason: reason);
     }
     return super.load(region, spec, shard: shard);
@@ -256,26 +340,59 @@ void main() {
         }
       });
 
-      testWidgets('versions are links, without those nobody has',
+      testWidgets('versions are links, without those the region lacks',
           (tester) async {
-        // Texas' group and, as the region has no such case, one it has not
-        // released and one it does not know.
-        const group = [_texas, 'char_103_angel', 'char_4241_renatu', 'char_no'];
-        FakePackService packs() => FakePackService()
-          ..put(
-            RegionCode.kr,
-            operatorFormsPack,
-            OperatorFormsData(versions: {for (final id in group) id: group}),
-          );
-        final container = await open(tester, _texas, packs: packs());
-        Finder link(String id) => find.byKey(ValueKey('operator-version-$id'));
+        const group = [_texas, 'char_103_angel', 'char_no'];
+        final container = await open(
+          tester,
+          _texas,
+          packs: FakePackService()
+            ..put(
+              RegionCode.kr,
+              operatorFormsPack,
+              OperatorFormsData(versions: {for (final id in group) id: group}),
+            ),
+        );
 
-        expect(link(_texas), findsNothing);
-        expect(link('char_no'), findsNothing);
+        expect(_version(_texas), findsNothing);
+        expect(_version('char_no'), findsNothing);
         for (final text in ['엑시아', '★6', '스나이퍼']) {
           expect(
             find.descendant(
-              of: link('char_103_angel'),
+              of: _version('char_103_angel'),
+              matching: find.text(text),
+            ),
+            findsOneWidget,
+          );
+        }
+        expect(tester.takeException(), isNull);
+        await _tap(tester, _version('char_103_angel'));
+        expect(topLocation(container), '/operators/char_103_angel');
+      });
+
+      testWidgets('an unreleased version is known from the region ahead',
+          (tester) async {
+        Future<ProviderContainer> angelina(
+          String id, {
+          PackService? packs,
+          UserData data = const UserData(),
+        }) =>
+            pumpOperatorsApp(
+              tester,
+              size: size,
+              location: '/operators/$id',
+              packs: packs ?? _angelinaPacks(),
+              data: data,
+              overrides: [
+                operatorServiceProvider.overrideWithValue(_AngelinaService()),
+              ],
+            );
+
+        final container = await angelina(_angelina);
+        for (final text in ['予愿安洁莉娜', '★6', '스페셜리스트']) {
+          expect(
+            find.descendant(
+              of: _version(_wish),
               matching: find.text(text),
             ),
             findsOneWidget,
@@ -283,18 +400,62 @@ void main() {
         }
         expect(
           find.descendant(
-            of: link('char_4241_renatu'),
+            of: _version(_wish),
             matching: find.widgetWithText(UnreleasedBadge, 'CN'),
           ),
           findsOneWidget,
         );
+        expect(_failed, findsNothing);
         expect(tester.takeException(), isNull);
-        await _tap(tester, link('char_103_angel'));
-        expect(topLocation(container), '/operators/char_103_angel');
+        // And back.
+        await _tap(tester, _version(_wish));
+        expect(topLocation(container), '/operators/$_wish');
+        await _tap(tester, _version(_angelina));
+        expect(topLocation(container), '/operators/$_angelina');
 
-        await open(tester, _texas, packs: packs(), data: _hidden);
-        expect(link('char_103_angel'), findsOneWidget);
-        expect(link('char_4241_renatu'), findsNothing);
+        await angelina(_angelina, data: _hidden);
+        expect(_versions, findsNothing);
+
+        // The pack of the region ahead fails, then comes.
+        final packs = _Packs()
+          ..put(RegionCode.cn, operatorFormsPack, _angelinaVersions)
+          ..broken = PackUnavailableReason.network
+          ..brokenRegion = RegionCode.cn;
+        await angelina(_angelina, packs: packs);
+        expect(_versions, findsNothing);
+        expect(_failed, findsOneWidget);
+        packs.broken = null;
+        await _tap(tester, find.byKey(const ValueKey('operator-extras-retry')));
+        expect(_failed, findsNothing);
+        expect(_version(_wish), findsOneWidget);
+      });
+
+      testWidgets('a reserve operator without a quote or skills',
+          (tester) async {
+        // Its quote is the text of its trait, tags and all.
+        await open(
+          tester,
+          _raidian.id,
+          packs: FakePackService()
+            ..put(
+              RegionCode.kr,
+              operatorFormsPack,
+              const OperatorFormsData(reserve: [_raidian]),
+            ),
+        );
+        expect(_inDetail(find.text('라이디언')), findsOneWidget);
+        expect(find.textContaining('마법 대미지'), findsNothing);
+        expect(find.textContaining('<'), findsNothing);
+        await _tap(tester, _tab('abilities'));
+        expect(
+          find.textContaining('적에게 일시적인 정지', findRichText: true),
+          findsOneWidget,
+        );
+        expect(find.textContaining('<', findRichText: true), findsNothing);
+
+        await open(tester, _rguard);
+        expect(_tab('abilities'), findsOneWidget);
+        expect(_tab('skills'), findsNothing);
       });
 
       testWidgets('an operator without other versions says nothing',

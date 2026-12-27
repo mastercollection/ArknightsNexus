@@ -49,23 +49,26 @@ class FixtureOperatorService implements OperatorService {
     }
     for (final operator in fixtureOperators()) {
       if (operator.id == operatorId) {
-        return OperatorDetail(
-          id: operator.id,
-          name: operator.name,
-          codename: operator.codename,
-          rarity: operator.rarity,
-          profession: operator.profession,
-          branch: operator.branch,
-          thumbnailHue: operator.thumbnailHue,
-          unreleasedSource: operator.unreleasedSource,
-          quote: '',
-          archetypeDescription: '',
-        );
+        return emptyDetailOf(operator);
       }
     }
     return null;
   }
 }
+
+/// A detail with what [operator] has and nothing more.
+OperatorDetail emptyDetailOf(OperatorSummary operator) => OperatorDetail(
+      id: operator.id,
+      name: operator.name,
+      codename: operator.codename,
+      rarity: operator.rarity,
+      profession: operator.profession,
+      branch: operator.branch,
+      thumbnailHue: operator.thumbnailHue,
+      unreleasedSource: operator.unreleasedSource,
+      quote: '',
+      archetypeDescription: '',
+    );
 
 class FixtureSyncService implements RegionSyncService {
   @override

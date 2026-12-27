@@ -383,6 +383,13 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     if (ref.read(modules).hasError) {
       ref.invalidate(modules);
     }
+    final sources =
+        _versionSources(includeUnreleased: ref.read(includeUnreleasedProvider));
+    for (final source in sources) {
+      if (ref.read(operatorFormsOfProvider(source)).hasError) {
+        ref.invalidate(operatorFormsOfProvider(source));
+      }
+    }
     if (_operator == null) {
       _load();
     }
@@ -545,8 +552,8 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     return operator.skills.isEmpty ? null : operator.skills.first;
   }
 
-  /// Summons, potentials and modules only exist when the operator has
-  /// them (`v-if`).
+  /// Summons, potentials, modules and skills only exist when the operator
+  /// has them (`v-if`).
   List<DetailSection> _sections(OperatorDetail operator) {
     return [
       DetailSection.stats,
@@ -554,7 +561,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       if (operator.tokens.isNotEmpty) DetailSection.tokens,
       if (operator.potentials.isNotEmpty) DetailSection.potentials,
       if (operator.modules.isNotEmpty) DetailSection.modules,
-      DetailSection.skills,
+      if (operator.skills.isNotEmpty) DetailSection.skills,
     ];
   }
 
@@ -595,13 +602,29 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     ];
   }
 
+  /// The regions that the unreleased operators of the list come from: their
+  /// data alone says whose versions these are. None without
+  /// [includeUnreleased].
+  Set<RegionCode> _versionSources({required bool includeUnreleased}) => {
+        if (includeUnreleased && _origin == OperatorOrigin.released)
+          for (final operator in _allOperators)
+            if (operator.unreleasedSource case final source?)
+              RegionCode.parse(source),
+      };
+
   /// The other versions of the operator that the region's data has. One the
-  /// region has not released is there only with [includeUnreleased].
+  /// region has not released is there only with [includeUnreleased]: its own
+  /// data then does not know the pair, so [ahead], that of the regions the
+  /// unreleased operators come from, is asked for it.
   List<OperatorSummary> _versions(
-    OperatorListExtras extras, {
+    OperatorListExtras extras,
+    Iterable<OperatorFormsData> ahead, {
     required bool includeUnreleased,
   }) {
-    final ids = _lookup?.versions ?? const <String>[];
+    final ids = {
+      ...?_lookup?.versions,
+      for (final data in ahead) ...data.otherVersionsOf(widget.operatorId),
+    };
     if (ids.isEmpty) {
       return const [];
     }
@@ -624,19 +647,26 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   /// not published has nothing to miss, and nobody misses what the user does
   /// not want to see.
   bool _lacksExtras(
-    AsyncValue<OperatorFormsData> forms, {
+    AsyncValue<OperatorFormsData> forms,
+    Iterable<AsyncValue<OperatorFormsData>> ahead, {
     required bool includeUnreleased,
   }) {
+    if (ahead.any(_failed)) {
+      return true;
+    }
     if (_lookup?.extrasFailed != true) {
       return false;
     }
-    final error = forms.error;
-    final formsFailed = error != null &&
-        !(error is PackUnavailableFailure &&
-            error.reason == PackUnavailableReason.notPublished);
-    return formsFailed ||
+    return _failed(forms) ||
         includeUnreleased &&
             ref.watch(previewShardProvider(PreviewShard.modules)).hasError;
+  }
+
+  static bool _failed(AsyncValue<OperatorFormsData> forms) {
+    final error = forms.error;
+    return error != null &&
+        !(error is PackUnavailableFailure &&
+            error.reason == PackUnavailableReason.notPublished);
   }
 
   /// Another class of the same operator takes this one's place: back leaves
@@ -830,7 +860,16 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     final forms = ref.watch(operatorFormsProvider);
     final extras = _extrasOf(forms.valueOrNull);
     final classes = _classes(extras);
-    final versions = _versions(extras, includeUnreleased: includeUnreleased);
+    final ahead = [
+      for (final source
+          in _versionSources(includeUnreleased: includeUnreleased))
+        ref.watch(operatorFormsOfProvider(source)),
+    ];
+    final versions = _versions(
+      extras,
+      ahead.map((forms) => forms.valueOrNull).nonNulls,
+      includeUnreleased: includeUnreleased,
+    );
 
     final sections = _sections(operator);
     final section = sections.contains(_section) ? _section : sections.first;
@@ -873,6 +912,9 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       operator: operator,
       i18n: i18n,
       compact: _compact,
+      // The game has none of a reserve operator: the field then holds the
+      // text of its trait, which the page shows as such, or a placeholder.
+      quote: reserve ? '' : operator.quote,
       portraitBusy: _openingPortrait,
       onPortraitTap: () => _openPortrait(operator),
       recruitOnly: obtain.recruitOnly.contains(operator.id),
@@ -936,7 +978,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
           i18n: i18n,
           onSelect: (other) => _openOperator(other.id),
         ),
-      if (_lacksExtras(forms, includeUnreleased: includeUnreleased))
+      if (_lacksExtras(forms, ahead, includeUnreleased: includeUnreleased))
         OperatorExtrasFailed(i18n: i18n, onRetry: _retryExtras),
     ];
     final background = _compact ? RdColors.bg : RdColors.surface1;
@@ -1631,6 +1673,7 @@ class _HeroCard extends StatelessWidget {
     required this.operator,
     required this.i18n,
     required this.compact,
+    required this.quote,
     required this.onPortraitTap,
     this.portraitBusy = false,
     this.recruitOnly = false,
@@ -1644,6 +1687,9 @@ class _HeroCard extends StatelessWidget {
   final OperatorDetail operator;
   final NexusI18n i18n;
   final bool compact;
+
+  /// Empty for an operator without one.
+  final String quote;
 
   /// Opens the full portrait.
   final VoidCallback onPortraitTap;
@@ -1874,7 +1920,7 @@ class _HeroCard extends StatelessWidget {
           ],
         ),
         if (obtainRow != null) obtainRow,
-        if (operator.quote.isNotEmpty) _QuoteLine(operator.quote),
+        if (quote.isNotEmpty) _QuoteLine(quote),
         ...tags,
         if (onDpsTap != null)
           Align(
