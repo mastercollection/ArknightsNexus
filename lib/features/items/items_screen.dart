@@ -580,7 +580,11 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
       );
     }
     if (_shownOf(result) == 0) {
-      return SliverToBoxAdapter(child: _buildEmpty(i18n));
+      return SliverToBoxAdapter(
+        child: result.aheadPending
+            ? AheadLoading(key: const Key('items-ahead-loading'), i18n: i18n)
+            : _buildEmpty(i18n),
+      );
     }
     final sections = _sectionsOf(i18n, result);
     return SliverLayoutBuilder(
@@ -837,7 +841,8 @@ class _ListTop extends StatelessWidget {
                           {'count': formatOwnedCount(count)},
                         ),
                       // Apart from the region's own.
-                      if (ahead > 0 || filters.aheadOnly)
+                      if (ahead > 0 ||
+                          (filters.aheadOnly && !result.aheadPending))
                         i18n.t(
                           'rd.items.ahead.count',
                           {'count': formatOwnedCount(ahead)},

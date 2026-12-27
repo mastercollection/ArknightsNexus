@@ -44,9 +44,11 @@ void main() {
     Size size, {
     String? location,
     List<Override> overrides = const [],
+    bool settle = true,
   }) =>
       pumpTool(
         tester,
+        settle: settle,
         tool: enemiesTool,
         size: size,
         location: location,
@@ -240,6 +242,57 @@ void main() {
         await tester.tap(find.byKey(const Key('ahead-retry')));
         await tester.pumpAndSettle();
         expect(packs.loads.length, greaterThan(before));
+      });
+
+      testWidgets('while they load it does not say that nothing matches',
+          (tester) async {
+        final held = HeldPreviewPackService()
+          ..put(
+            RegionCode.kr,
+            previewPack,
+            loadEnemiesAhead(),
+            shard: PreviewShard.enemies,
+          );
+        packs = held;
+        await pump(
+          tester,
+          size,
+          location: '/tools/enemies?q=SD1',
+          settle: false,
+        );
+        await pumpToolFrames(tester);
+        expect(find.byKey(const Key('enemy-ahead-loading')), findsOneWidget);
+        expect(find.text('미실장 콘텐츠를 불러오는 중…'), findsOneWidget);
+        expect(find.text('조건에 맞는 적이 없습니다'), findsNothing);
+        expect(countText(tester), '$total종 중 0종');
+
+        // Only them, none of which is there to be counted.
+        final list = ProviderScope.containerOf(
+          tester.element(find.byKey(const Key('enemy-count'))),
+        ).read(enemiesListControllerProvider)
+          ..setAheadOnly(true);
+        await pumpToolFrames(tester);
+        expect(countText(tester), isEmpty);
+        expect(find.byKey(const Key('enemy-ahead-loading')), findsOneWidget);
+
+        // The region's own do not wait.
+        list
+          ..setAheadOnly(false)
+          ..setQuery('원석충');
+        await pumpToolFrames(tester);
+        expect(card('enemy_1007_slime'), findsOneWidget);
+        expect(find.byKey(const Key('enemy-ahead-loading')), findsNothing);
+
+        list.setQuery('SD1');
+        held.release();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('enemy-ahead-loading')), findsNothing);
+        expect(card('enemy_10184_pppsbr'), findsOneWidget);
+
+        // Now it is known.
+        list.setQuery('nobody has this');
+        await tester.pumpAndSettle();
+        expect(find.text('조건에 맞는 적이 없습니다'), findsOneWidget);
       });
 
       testWidgets('the page of one says where it is from', (tester) async {

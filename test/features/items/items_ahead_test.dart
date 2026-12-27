@@ -38,6 +38,7 @@ import '../../support/fake_pack_service.dart';
 import '../../support/fake_penguin_stats_service.dart';
 import '../../support/fixtures/packs/item_extras/item_extras_fixture.dart';
 import '../../support/tool_test_support.dart';
+import '../enemies/enemy_test_support.dart' show HeldPreviewPackService;
 import '../home/home_test_support.dart';
 import 'items_test_support.dart';
 
@@ -197,6 +198,7 @@ void main() {
     ItemFilters? filters,
     bool unreleased = true,
     RegionSnapshot? data,
+    bool settle = true,
   }) async {
     final region = data ?? snapshot;
     final cache = MemoryRegionCacheRepository();
@@ -204,6 +206,7 @@ void main() {
     final userData = HomeMemoryUserDataRepository(const UserData());
     await pumpTool(
       tester,
+      settle: settle,
       tool: farmTool,
       location: location,
       size: size,
@@ -377,6 +380,59 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await pump(tester, '/items/act52side_token_scope', size: size);
         expect(find.text('다시 시도'), findsOneWidget);
+      });
+
+      testWidgets('while they load it does not say that nothing matches',
+          (tester) async {
+        final held = HeldPreviewPackService()
+          ..put(
+            RegionCode.kr,
+            previewPack,
+            loadItemsAhead(),
+            shard: PreviewShard.items,
+          );
+        packs = held;
+        await pump(
+          tester,
+          '/items',
+          size: size,
+          filters: all.copyWith(query: '未来瞻望镜'),
+          settle: false,
+        );
+        await pumpToolFrames(tester);
+        final loading = find.byKey(const Key('items-ahead-loading'));
+        expect(loading, findsOneWidget);
+        expect(find.text('조건에 맞는 아이템이 없습니다.'), findsNothing);
+        expect(count(tester), '0개');
+
+        final filters = ProviderScope.containerOf(
+          tester.element(find.byKey(const Key('items-count'))),
+        ).read(itemFiltersProvider.notifier);
+        filters.state = all.copyWith(aheadOnly: true);
+        await pumpToolFrames(tester);
+        expect(loading, findsOneWidget);
+        expect(count(tester), isEmpty);
+
+        // The depot has none of them, and the region's own do not wait.
+        filters.state = const ItemFilters(query: '未来瞻望镜');
+        await pumpToolFrames(tester);
+        expect(loading, findsNothing);
+        expect(find.text('조건에 맞는 아이템이 없습니다.'), findsOneWidget);
+        filters.state = all;
+        await pumpToolFrames(tester);
+        expect(find.byType(ItemTile), findsWidgets);
+
+        filters.state = all.copyWith(query: '未来瞻望镜');
+        await pumpToolFrames(tester);
+        expect(loading, findsOneWidget);
+        held.release();
+        // Not for a frame either, while the list takes them in.
+        for (var frame = 0; frame < 10; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(find.text('조건에 맞는 아이템이 없습니다.'), findsNothing);
+        }
+        await tester.pumpAndSettle();
+        expect(tile('act52side_token_scope'), findsOneWidget);
       });
 
       testWidgets('another version that is ahead has its badge',

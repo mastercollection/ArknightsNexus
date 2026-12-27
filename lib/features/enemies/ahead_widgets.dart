@@ -96,6 +96,20 @@ class AheadFilterChip extends StatelessWidget {
   }
 }
 
+/// Stands in for a list that has nothing of the region's own while the
+/// content of the regions ahead still loads: what is looked for may be there.
+class AheadLoading extends StatelessWidget {
+  const AheadLoading({required this.i18n, super.key});
+
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) => RdToolLoading(
+        i18n: i18n,
+        label: i18n.t('enemies.ahead.loading'),
+      );
+}
+
 /// Says at the end of a list that the content of the regions ahead could not
 /// be loaded; the region's own is complete without it.
 class AheadFailure extends StatelessWidget {

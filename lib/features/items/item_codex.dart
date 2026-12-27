@@ -361,6 +361,7 @@ class ItemListResult {
     required this.total,
     this.ahead = const [],
     this.aheadTotal = 0,
+    this.aheadPending = false,
   });
 
   final List<ItemGroup> groups;
@@ -371,6 +372,10 @@ class ItemListResult {
 
   /// Groups of the regions ahead before the filters.
   final int aheadTotal;
+
+  /// Whether the regions ahead still load: [ahead] is empty then, which does
+  /// not say that they have nothing.
+  final bool aheadPending;
 
   /// Every kind, tier and source of the scope is a key, also with a count
   /// of 0.
@@ -390,6 +395,7 @@ ItemListResult filterItemGroups(
   required Set<ItemSource> Function(ItemGroup group) sourcesOf,
   ItemEventIndex events = ItemEventIndex.empty,
   List<ItemGroup> ahead = const [],
+  bool aheadPending = false,
 }) {
   final needle = filters.query.trim().toLowerCase();
   final kinds = <ItemKind, int>{};
@@ -442,6 +448,7 @@ ItemListResult filterItemGroups(
     groups: filters.aheadOnly ? const [] : passed,
     ahead: pass(ahead, counted: filters.aheadOnly),
     aheadTotal: ahead.length,
+    aheadPending: aheadPending,
     kindCounts: {
       for (final kind in ItemKind.values)
         if (kinds[kind] case final count?) kind: count,

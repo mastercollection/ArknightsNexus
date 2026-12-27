@@ -155,6 +155,7 @@ final itemListOfProvider = FutureProvider.autoDispose
   final extras = ref.watch(itemExtrasOfProvider(region)).valueOrNull;
   final includeUnreleased = ref.watch(includeUnreleasedProvider);
   final codex = ref.watch(itemCodexOfProvider(region));
+  final aheadItems = ref.watch(itemsAheadOfProvider(region));
   final List<ItemGroup> groups;
   final List<ItemGroup> ahead;
   if (filters.scope == ItemScope.depot) {
@@ -191,6 +192,9 @@ final itemListOfProvider = FutureProvider.autoDispose
     ),
     events: events,
     ahead: ahead,
+    aheadPending: filters.scope == ItemScope.all &&
+        aheadItems.isLoading &&
+        !aheadItems.hasValue,
   );
 });
 

@@ -119,6 +119,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.count': '미실장 {count}종',
     'enemies.ahead.only': '미실장 적만',
     'enemies.ahead.note': '먼저 공개된 서버의 데이터를 그 서버의 언어로 표시합니다. 이 서버의 수에는 넣지 않습니다.',
+    'enemies.ahead.loading': '미실장 콘텐츠를 불러오는 중…',
     'enemies.ahead.failed': '미실장 콘텐츠를 불러오지 못했습니다.',
     'enemies.ahead.stats':
         '이 서버에 아직 없는 적입니다. 등급과 상위 %는 이 서버 도감의 적 {count}종과 비교한 것이며, 이 적은 그 안에 들어 있지 않습니다.',
@@ -240,6 +241,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.count': '未实装 {count} 种',
     'enemies.ahead.only': '仅显示未实装敌人',
     'enemies.ahead.note': '以下为进度领先的服务器的数据，按该服务器的语言显示，不计入本服务器的数量。',
+    'enemies.ahead.loading': '正在加载未实装内容…',
     'enemies.ahead.failed': '未能加载未实装内容。',
     'enemies.ahead.stats':
         '该敌人尚未在本服务器实装。评级与前 % 是与本服务器图鉴中的 {count} 种敌人比较得出的，该敌人不在其中。',
@@ -365,6 +367,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.count': '未実装 {count}種',
     'enemies.ahead.only': '未実装の敵のみ',
     'enemies.ahead.note': '先行するサーバーのデータを、そのサーバーの言語で表示しています。このサーバーの数には含めません。',
+    'enemies.ahead.loading': '未実装コンテンツを読み込み中…',
     'enemies.ahead.failed': '未実装コンテンツを読み込めませんでした。',
     'enemies.ahead.stats':
         'このサーバーでは未実装の敵です。評価と上位 % は、このサーバーの図鑑の敵 {count}種と比べたもので、この敵はその中に含まれません。',
@@ -486,6 +489,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.count': '未實裝 {count} 種',
     'enemies.ahead.only': '僅顯示未實裝敵人',
     'enemies.ahead.note': '以下為進度領先的伺服器的資料，依該伺服器的語言顯示，不計入本伺服器的數量。',
+    'enemies.ahead.loading': '正在載入未實裝內容…',
     'enemies.ahead.failed': '未能載入未實裝內容。',
     'enemies.ahead.stats':
         '該敵人尚未在本伺服器實裝。評級與前 % 是與本伺服器圖鑑中的 {count} 種敵人比較得出的，該敵人不在其中。',
@@ -620,6 +624,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.only': 'Unreleased enemies only',
     'enemies.ahead.note':
         'Data of a server that is ahead, in its own language. Not part of this server\'s numbers.',
+    'enemies.ahead.loading': 'Loading unreleased content…',
     'enemies.ahead.failed': 'Unreleased content could not be loaded.',
     'enemies.ahead.stats':
         'This enemy is not on this server yet. The grades and "top %" compare it with the {count} archive enemies of this server, which it is not one of.',

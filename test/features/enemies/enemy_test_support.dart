@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,16 +6,19 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/services/enemy_service.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_pack_service.dart';
 import '../home/home_test_support.dart';
 
 /// `fixtures/enemies_kr.json`: 26 real enemies cut from the KR snapshot,
@@ -92,6 +96,25 @@ PreviewData loadEnemiesAhead() => PreviewData.fromJson(
             .readAsStringSync(),
       ) as Map<String, Object?>,
     );
+
+/// A [FakePackService] whose `preview` pack is on its way until [release].
+class HeldPreviewPackService extends FakePackService {
+  final _released = Completer<void>();
+
+  void release() => _released.complete();
+
+  @override
+  Future<T> load<T>(
+    RegionCode region,
+    PackSpec<T> spec, {
+    String shard = '',
+  }) async {
+    if (spec.id == previewPack.id) {
+      await _released.future;
+    }
+    return super.load(region, spec, shard: shard);
+  }
+}
 
 /// The ids of [enemies], for comparing lists.
 List<String> enemyIds(Iterable<EnemyEntry> enemies) =>

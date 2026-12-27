@@ -441,8 +441,10 @@ class _ListToolbarState extends ConsumerState<_ListToolbar> {
     final total = codex?.entries.length ?? 0;
     final shown = codex == null ? 0 : list.results(codex).length;
     // Those of the regions ahead are counted apart from the region's own.
-    final ahead = ref.watch(enemyAheadProvider).valueOrNull;
+    final aheadState = ref.watch(enemyAheadProvider);
+    final ahead = aheadState.valueOrNull;
     final aheadShown = ahead == null ? 0 : list.aheadResults(ahead).length;
+    final aheadPending = aheadState.isLoading && ahead == null;
     final count = Text(
       codex == null
           ? ''
@@ -454,7 +456,7 @@ class _ListToolbarState extends ConsumerState<_ListToolbar> {
                   'count': formatWholeNumber(shown),
                   'total': formatWholeNumber(total),
                 }),
-              if (aheadShown > 0 || list.filters.aheadOnly)
+              if (aheadShown > 0 || (list.filters.aheadOnly && !aheadPending))
                 i18n.t('enemies.ahead.count', {
                   'count': formatWholeNumber(aheadShown),
                 }),
@@ -584,6 +586,11 @@ class _EnemyGridState extends ConsumerState<_EnemyGrid> {
       onRetry: () => retryEnemiesAhead(ref),
     );
     if (results.isEmpty && aheadResults.isEmpty) {
+      if (aheadState.isLoading && !aheadState.hasValue) {
+        return _state(
+          AheadLoading(key: const Key('enemy-ahead-loading'), i18n: i18n),
+        );
+      }
       return _state(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
