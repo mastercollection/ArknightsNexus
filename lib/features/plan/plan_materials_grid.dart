@@ -330,30 +330,33 @@ class _MaterialTile extends StatelessWidget {
           const SizedBox(height: 6),
           SizedBox(width: double.infinity, child: name),
           const SizedBox(height: 6),
-          Text.rich(
-            TextSpan(
-              text: required,
+          // Each count stays in one piece: Korean would break within a word.
+          DefaultTextStyle.merge(
+            style: const TextStyle(fontSize: 12, color: RdColors.secondary2),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 2,
               children: [
-                if (shortageLabel != null) ...[
-                  const TextSpan(
-                    text: ' / ',
-                    style: TextStyle(color: PlanColors.faint),
-                  ),
-                  TextSpan(
-                    text: shortageLabel,
+                _count(required),
+                if (shortageLabel != null)
+                  _count(
+                    shortageLabel,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: PlanColors.shortage,
                     ),
                   ),
-                ],
               ],
             ),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: RdColors.secondary2),
           ),
         ],
       ),
     );
   }
+
+  Widget _count(String label, {TextStyle? style}) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(label, maxLines: 1, softWrap: false, style: style),
+      );
 }

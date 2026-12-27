@@ -213,7 +213,11 @@ class RosterOverviewCard extends StatelessWidget {
     List<(int, RosterCounts)> rows,
     RosterCounts total,
   ) {
-    const headerStyle = TextStyle(fontSize: 12, color: RdColors.text3);
+    const headerStyle = TextStyle(
+      fontSize: 12,
+      height: 1.25,
+      color: RdColors.text3,
+    );
     final fontSize = compact ? 12.5 : 14.0;
 
     Widget cell(Widget child, {bool first = false}) => Padding(
@@ -229,15 +233,20 @@ class RosterOverviewCard extends StatelessWidget {
             cell(head, first: true),
             for (final (_, value, _) in columns)
               cell(
-                Text(
-                  value(counts) ?? '—',
-                  maxLines: 1,
-                  softWrap: false,
-                  style: RdText.mono(
-                    fontSize: fontSize,
-                    fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
-                    color:
-                        value(counts) == null ? RdColors.text3 : RdColors.text,
+                // A number that lost a digit would still read as a number.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    value(counts) ?? '—',
+                    maxLines: 1,
+                    softWrap: false,
+                    style: RdText.mono(
+                      fontSize: fontSize,
+                      fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+                      color: value(counts) == null
+                          ? RdColors.text3
+                          : RdColors.text,
+                    ),
                   ),
                 ),
               ),
@@ -263,11 +272,15 @@ class RosterOverviewCard extends StatelessWidget {
             ),
             for (final (header, _, _) in columns)
               cell(
-                Text(
-                  header,
-                  maxLines: 2,
-                  textAlign: TextAlign.end,
-                  style: headerStyle,
+                // Two lines on phones, broken between the words: Korean and
+                // Chinese would break within one.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    compact ? header.replaceFirst(' ', '\n') : header,
+                    textAlign: TextAlign.end,
+                    style: headerStyle,
+                  ),
                 ),
               ),
           ],

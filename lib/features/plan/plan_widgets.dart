@@ -1569,11 +1569,18 @@ class PlanLevelStepper extends StatelessWidget {
         const SizedBox(width: 6),
         SizedBox(
           width: compact ? 34 : 38,
-          child: Text(
-            '/ $upper',
-            maxLines: 1,
-            style:
-                RdText.mono(fontSize: compact ? 11 : 12, color: RdColors.muted),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              '/ $upper',
+              maxLines: 1,
+              softWrap: false,
+              style: RdText.mono(
+                fontSize: compact ? 11 : 12,
+                color: RdColors.muted,
+              ),
+            ),
           ),
         ),
       ],

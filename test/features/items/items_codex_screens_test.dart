@@ -414,6 +414,23 @@ void main() {
       });
     }
 
+    for (final size in [_phone, _pc]) {
+      testWidgets(
+          'the header chips grow with the text at ${size.width.toInt()}px',
+          (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, '/items/30012', size: size);
+        final label = find.text('재료').first;
+        final chip =
+            find.ancestor(of: label, matching: find.byType(Container)).first;
+        expect(
+          tester.getSize(chip).height,
+          greaterThan(tester.getSize(label).height),
+        );
+      });
+    }
+
     testWidgets('names a closed Security Service area', (tester) async {
       await pump(tester, '/items/mod_update_token_1');
       final all = find.text('전체 보기 (4)');

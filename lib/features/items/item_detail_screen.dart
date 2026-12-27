@@ -611,8 +611,9 @@ class _HeaderChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      // Grows with the text size and with a label on two lines.
+      constraints: const BoxConstraints(minHeight: 22),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: RdColors.surface3,
         borderRadius: BorderRadius.circular(RdRadii.chip),
@@ -621,11 +622,13 @@ class _HeaderChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            style: _tierLabel.hasMatch(label)
-                ? RdText.mono(fontSize: 12, color: RdColors.text2)
-                : const TextStyle(fontSize: 12, color: RdColors.text2),
+          Flexible(
+            child: Text(
+              label,
+              style: _tierLabel.hasMatch(label)
+                  ? RdText.mono(fontSize: 12, color: RdColors.text2)
+                  : const TextStyle(fontSize: 12, color: RdColors.text2),
+            ),
           ),
         ],
       ),
@@ -663,7 +666,7 @@ class _ShortButton extends StatelessWidget {
             borderRadius: radius,
             onTap: onPressed,
             child: Container(
-              height: 36,
+              constraints: const BoxConstraints(minHeight: 36),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

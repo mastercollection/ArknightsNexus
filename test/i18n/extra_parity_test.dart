@@ -1,3 +1,5 @@
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/i18n/nexus_messages.g.dart';
 import 'package:arknight_nexus/i18n/nexus_messages_extra.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +58,48 @@ void main() {
         }
       }
       expect(duplicates, isEmpty);
+    });
+
+    test('one thing has one name on every page', () {
+      // Each tool has strings of its own; these say the same thing.
+      const same = [
+        ['rd.operators.list2.obtain.recruitOnly', 'account.recruit.only'],
+        [
+          'operatorsList.filters.profession',
+          'modules.filter.profession',
+          'recruit.group.profession',
+        ],
+        [
+          'sss.tool.title',
+          'stages.category.security',
+          'enemies.stages.group.sss',
+          'rd.items.drops.sss',
+        ],
+        [
+          'events.kind.mainStory',
+          'stages.category.main',
+          'enemies.stages.group.main',
+          'rd.items.drops.mainStory',
+        ],
+        ['stages.levelType.BOSS', 'stages.boss', 'sss.floor.boss'],
+        [
+          'operatorDetail.labels.moduleStage',
+          'dps.module.stage',
+          'sim.module.stage',
+        ],
+        [
+          'rd.operators.detail2.obtain.limited',
+          'rd.operators.list2.obtain.limited',
+        ],
+      ];
+      final different = [
+        for (final keys in same)
+          for (final region in RegionCode.values)
+            if ({for (final key in keys) NexusI18n(region).t(key).toLowerCase()}
+                case final names when names.length > 1)
+              '${region.value}: $names',
+      ];
+      expect(different, isEmpty);
     });
   });
 }

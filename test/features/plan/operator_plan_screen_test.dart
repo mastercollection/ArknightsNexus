@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../support/text_fit.dart';
 import 'plan_fixture.dart';
 import 'plan_test_support.dart';
 
@@ -100,6 +101,18 @@ void main() {
       await tester.tap(finder);
     }
 
+    testWidgets('phone: large text leaves the level caps whole',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await openDetail(tester, size: const Size(390, 2400));
+      final caps = find.text('/ 50');
+      expect(caps, findsWidgets);
+      for (final cap in caps.evaluate()) {
+        expectTextsWhole(tester, find.byElementPredicate((e) => e == cap));
+      }
+    });
+
     testWidgets('loads the operator plan with the cost summary', (
       tester,
     ) async {
@@ -121,7 +134,10 @@ void main() {
       expect(find.text('30'), findsOneWidget);
       expect(find.text('72 이성 소모'), findsOneWidget);
       expect(find.text('Skill Book'), findsOneWidget);
-      expect(findPlanText('필요 3 / 부족 2'), findsOneWidget);
+      expect(
+        planMaterialCounts(tester, 'Skill Book'),
+        ['필요 3', '부족 2'],
+      );
       // Level caps and the idle autosave pill.
       expect(find.text('/ 50'), findsNWidgets(2));
       expect(saveStatusText(tester), '자동 저장');
@@ -262,7 +278,10 @@ void main() {
             .targetStage,
         2,
       );
-      expect(findPlanText('필요 7 / 부족 6'), findsOneWidget);
+      expect(
+        planMaterialCounts(tester, 'Skill Book'),
+        ['필요 7', '부족 6'],
+      );
       // The skill route shows the new target.
       expect(find.text('Lv.3'), findsOneWidget);
     });
@@ -289,8 +308,14 @@ void main() {
       );
       // Skill Book x7 for levels 2 and 3 (the fixture prices no others) and
       // Skill Page x15 for M1-M3.
-      expect(findPlanText('필요 7 / 부족 6'), findsOneWidget);
-      expect(findPlanText('필요 15 / 부족 15'), findsOneWidget);
+      expect(
+        planMaterialCounts(tester, 'Skill Book'),
+        ['필요 7', '부족 6'],
+      );
+      expect(
+        planMaterialCounts(tester, 'Skill Page'),
+        ['필요 15', '부족 15'],
+      );
 
       // A lower level is not offered while the mastery stands.
       await tapSegment(tester, 'plan-target-skill-level-3');

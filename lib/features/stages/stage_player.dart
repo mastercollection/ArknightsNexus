@@ -364,31 +364,47 @@ class _StagePlayerState extends ConsumerState<StagePlayer>
           ),
         ],
         const SizedBox(height: 14),
-        Row(
+        // The speeds go below the time where both do not fit: a battle of
+        // ten minutes and more, or large text, on a phone.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
           children: [
-            RdIconButton(
-              icon: _playing ? Icons.pause : Icons.play_arrow,
-              tooltip: i18n.t(_playing ? 'stages.pause' : 'stages.play'),
-              active: true,
-              onPressed: detail.spawns.isEmpty ? null : _toggle,
-            ),
-            const SizedBox(width: 12),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: formatStageTime(_time)),
-                  TextSpan(
-                    text: ' / ${formatStageTime(_playback.duration)}',
-                    style: RdText.mono(
-                      fontSize: 14,
-                      color: RdColors.muted,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RdIconButton(
+                  icon: _playing ? Icons.pause : Icons.play_arrow,
+                  tooltip: i18n.t(_playing ? 'stages.pause' : 'stages.play'),
+                  active: true,
+                  onPressed: detail.spawns.isEmpty ? null : _toggle,
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: formatStageTime(_time)),
+                          TextSpan(
+                            text: ' / ${formatStageTime(_playback.duration)}',
+                            style: RdText.mono(
+                              fontSize: 14,
+                              color: RdColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: RdText.mono(
+                          fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                   ),
-                ],
-              ),
-              style: RdText.mono(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+              ],
             ),
-            const Spacer(),
             SizedBox(
               width: _speeds.length * 52,
               child: RdSegmented<double>(

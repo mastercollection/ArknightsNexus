@@ -69,7 +69,7 @@ const Map<String, Map<String, String>> searchExtraMessages = {
     'search.more': 'さらに{count}件を表示',
     'search.loading': 'ゲームデータを読み込み中…',
     'search.none': '「{query}」は見つかりませんでした。',
-    'search.none.message': '名前、ステージ番号、職業、職分、スキル名で検索できます。',
+    'search.none.message': '名前、ステージ番号、職分、職分（詳細）、スキル名で検索できます。',
     'search.noData': 'このサーバーのゲームデータがまだありません。',
     'search.noData.message': 'データを同期すると、オペレーター、アイテム、ステージ、敵を検索できます。',
     'search.failed': '一部の項目を検索できませんでした。',
