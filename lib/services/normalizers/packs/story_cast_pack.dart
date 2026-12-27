@@ -23,6 +23,9 @@ final class StoryCastPackSpec extends PackSpec<StoryCastData> {
   int get formatVersion => 1;
 
   @override
+  int get buildRevision => 2;
+
+  @override
   bool get needsScripts => true;
 
   /// Only the region's own stories: a name is matched with the operators of
@@ -40,8 +43,7 @@ final class StoryCastPackSpec extends PackSpec<StoryCastData> {
 
     // Set to episode to speaker to lines. An episode has the id the `stories`
     // pack gives it.
-    final sets = <String, Map<String, Map<String, int>>>{};
-    final total = <String, int>{};
+    final written = <String, Map<String, Map<String, int>>>{};
     for (final group
         in rawStoryGroups(input.tables[_reviewTable] ?? const {}).values) {
       for (final episode in group.episodes) {
@@ -53,16 +55,16 @@ final class StoryCastPackSpec extends PackSpec<StoryCastData> {
         if (speakers.isEmpty) {
           continue;
         }
-        (sets[group.id] ??= {})[episode.script.split('/').last] = speakers;
-        for (final MapEntry(key: name, value: lines) in speakers.entries) {
-          total[name] = (total[name] ?? 0) + lines;
-        }
+        (written[group.id] ??= {})[episode.script.split('/').last] = speakers;
       }
     }
-    if (sets.isEmpty) {
+    if (written.isEmpty) {
       throw const ParseFailure('No script names a speaker');
     }
 
+    final sets = _oneSpellingEach(written);
+    final total =
+        _sum([for (final episodes in sets.values) ...episodes.values]);
     final names = _mostLinesFirst(total);
     final indexes = {for (final (index, name) in names.indexed) name: index};
     final operators = _operatorsByName(
@@ -92,6 +94,73 @@ final class StoryCastPackSpec extends PackSpec<StoryCastData> {
       ),
     };
   }
+
+  /// [sets] with one name for what the scripts spell in several ways: with
+  /// full-width or plain signs anywhere, and with other capitals within one
+  /// set only. In TW `FROST` is an operator and `Frost` somebody else, who
+  /// share no set.
+  static Map<String, Map<String, Map<String, int>>> _oneSpellingEach(
+    Map<String, Map<String, Map<String, int>>> sets,
+  ) {
+    final byWidth = _spellings(
+      _sum([for (final episodes in sets.values) ...episodes.values]),
+      _plainWidth,
+    );
+    return {
+      for (final MapEntry(key: setId, value: episodes) in sets.entries)
+        setId: () {
+          final plain = {
+            for (final MapEntry(key: id, value: speakers) in episodes.entries)
+              id: _renamed(speakers, byWidth),
+          };
+          final byCase =
+              _spellings(_sum(plain.values), (name) => name.toLowerCase());
+          return {
+            for (final MapEntry(key: id, value: speakers) in plain.entries)
+              id: _renamed(speakers, byCase),
+          };
+        }(),
+    };
+  }
+
+  static Map<String, int> _sum(Iterable<Map<String, int>> parts) {
+    final sum = <String, int>{};
+    for (final part in parts) {
+      for (final MapEntry(key: name, value: lines) in part.entries) {
+        sum[name] = (sum[name] ?? 0) + lines;
+      }
+    }
+    return sum;
+  }
+
+  /// Every name of [lines] to the one with most lines among those with the
+  /// same [key].
+  static Map<String, String> _spellings(
+    Map<String, int> lines,
+    String Function(String name) key,
+  ) {
+    final chosen = <String, String>{};
+    for (final name in _mostLinesFirst(lines)) {
+      chosen.putIfAbsent(key(name), () => name);
+    }
+    return {for (final name in lines.keys) name: chosen[key(name)]!};
+  }
+
+  static Map<String, int> _renamed(
+    Map<String, int> speakers,
+    Map<String, String> names,
+  ) =>
+      _sum([
+        for (final MapEntry(key: name, value: lines) in speakers.entries)
+          {names[name]!: lines},
+      ]);
+
+  /// [name] with the full-width forms of the ASCII signs (U+FF01 to U+FF5E)
+  /// as plain ones.
+  static String _plainWidth(String name) => String.fromCharCodes([
+        for (final rune in name.runes)
+          rune >= 0xFF01 && rune <= 0xFF5E ? rune - 0xFEE0 : rune,
+      ]);
 
   /// The names of [lines], the one with most first; those with the same
   /// number in the order they first speak.

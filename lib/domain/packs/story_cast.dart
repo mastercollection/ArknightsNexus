@@ -7,7 +7,8 @@ final class StoryCastData {
     this.sets = const {},
   });
 
-  /// Every speaker as the scripts write it, the one with most lines first.
+  /// Every speaker, the one with most lines first, as the scripts write it
+  /// most often.
   final List<String> names;
 
   /// Index in [names] to the id of the operator with exactly that name.

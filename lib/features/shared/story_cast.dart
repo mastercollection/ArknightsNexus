@@ -25,5 +25,28 @@ final storyCastOfProvider =
   });
 });
 
+/// Whether the region's `story_cast` pack can be asked for: what a page that
+/// waits for a tap before it downloads the pack looks at. A pack this app
+/// cannot read counts, for the page then says so.
+final storyCastListedOfProvider =
+    FutureProvider.family<bool, RegionCode>((ref, region) async {
+  ref.watch(dataRevisionProvider);
+  final shards =
+      await ref.watch(packServiceProvider).shards(region, storyCastPack);
+  if (shards.isNotEmpty) {
+    return true;
+  }
+  // Nothing is downloaded without a manifest that lists it; offline the
+  // stored copy answers.
+  try {
+    return await ref.watch(storyCastOfProvider(region).future) != null;
+  } on PackUnavailableFailure {
+    return true;
+  }
+});
+
+/// [storyCastListedOfProvider] of the selected region.
+final storyCastListedProvider = ofSelectedRegion(storyCastListedOfProvider);
+
 /// [storyCastOfProvider] of the selected region.
 final storyCastProvider = ofSelectedRegion(storyCastOfProvider);

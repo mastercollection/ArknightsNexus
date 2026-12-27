@@ -117,7 +117,7 @@ class _SetView extends ConsumerWidget {
           operators: operators,
           i18n: i18n,
         ),
-      if (StoryCastSection.maybeOf(ref, set.id) case final cast?) cast,
+      if (StoryCastSection.maybeOf(ref, set) case final cast?) cast,
     ];
     final end = rdPagePadding(context).bottom;
     // Built, and its synopsis downloaded, when it comes into view.

@@ -32,7 +32,8 @@ void main() {
       );
     });
 
-    test('are nobody without a name, or with question marks for one', () {
+    test('are nobody without a name, or with question marks or dots for one',
+        () {
       expect(
         storySpeakers('''
 [name=""]…
@@ -42,6 +43,8 @@ void main() {
 [name="？？？"]…
 [name="? ？"]…
 [multiline(name="？？？")]…
+[name="……"]…
+[name=". . ."]…
 [name="Talulah?"]…
 '''),
         {'Talulah?': 1},
@@ -53,6 +56,13 @@ void main() {
       expect(
         storySpeakers('[name=" <i>Tech Review</i> Reporter "]Doctor!'),
         {'Tech Review Reporter': 1},
+      );
+    });
+
+    test('are one with a no-break space or a space in the name', () {
+      expect(
+        storySpeakers('[name="외근 오퍼레이터"]…\n[name="외근\u00A0 오퍼레이터"]…'),
+        {'외근 오퍼레이터': 2},
       );
     });
   });
@@ -123,6 +133,36 @@ void main() {
         ],
         [('char_248_mgllan', 3), (null, 3), ('char_341_sntlla', 1)],
       );
+    });
+
+    test('gives several spellings of a name the one with most lines', () {
+      final data = cast(
+        storyCastInput(
+          RegionCode.kr,
+          scripts: const MemoryScripts({
+            // Full width and plain, across sets.
+            'activities/act17side/level_act17side_03_end': '''
+[name="크루스？"]…
+[name="FROST"]…
+''',
+            'activities/act19side/level_act19side_01_beg': '''
+[name="크루스?"]…
+[name="크루스?"]…
+[name="Frost"]…
+''',
+            // Capitals, within one.
+            'activities/act15mini/level_act15mini_st01': '''
+[name="Man in a Suit"]…
+[name="Man In a Suit"]…
+[name="Man In a Suit"]…
+''',
+          }),
+        ),
+      );
+      expect(data.names, ['크루스?', 'Man In a Suit', 'FROST', 'Frost']);
+      expect(data.sets['act17side']!.values.single, [0, 1, 2, 1]);
+      expect(data.sets['act19side']!.values.single, [0, 2, 3, 1]);
+      expect(data.sets['act15mini']!.values.single, [1, 3]);
     });
 
     test('fails without scripts, so that the published copy stays', () {
