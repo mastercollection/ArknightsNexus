@@ -110,7 +110,9 @@ final class AutochessSeason {
     this.enemyTypes = const [],
     this.stages = const [],
     this.rewards = const [],
+    this.rewardsRenew = false,
     this.shop = const [],
+    this.shopPrizes = const [],
   });
 
   final AutochessSeasonInfo info;
@@ -137,8 +139,16 @@ final class AutochessSeason {
   /// In the order they are reached.
   final List<AutochessReward> rewards;
 
+  /// Whether the track of [rewards] starts over while the season runs
+  /// (`periodicalRewards`). No table says after how long.
+  final bool rewardsRenew;
+
   /// The season's shop; empty where the tables have none.
   final List<AutochessShopGood> shop;
+
+  /// What the shop gives on top for the sum spent in it
+  /// ([AutochessReward.points]); empty where the tables have none.
+  final List<AutochessReward> shopPrizes;
 
   factory AutochessSeason.fromJson(Map<String, Object?> json) {
     final enemies = json['enemies'];
@@ -160,7 +170,9 @@ final class AutochessSeason {
       enemyTypes: _list(json['enemyTypes'], AutochessEnemyType.fromJson),
       stages: _list(json['stages'], AutochessStage.fromJson),
       rewards: _list(json['rewards'], AutochessReward.fromJson),
+      rewardsRenew: json['rewardsRenew'] == true,
       shop: _list(json['shop'], AutochessShopGood.fromJson),
+      shopPrizes: _list(json['shopPrizes'], AutochessReward.fromJson),
     );
   }
 
@@ -185,7 +197,10 @@ final class AutochessSeason {
         if (stages.isNotEmpty) 'stages': [for (final e in stages) e.toJson()],
         if (rewards.isNotEmpty)
           'rewards': [for (final e in rewards) e.toJson()],
+        if (rewardsRenew) 'rewardsRenew': true,
         if (shop.isNotEmpty) 'shop': [for (final e in shop) e.toJson()],
+        if (shopPrizes.isNotEmpty)
+          'shopPrizes': [for (final e in shopPrizes) e.toJson()],
       };
 }
 
@@ -259,7 +274,10 @@ final class AutochessMode {
     this.effects = const [],
     this.type = AutochessModeType.other,
     this.difficulty = AutochessDifficulty.other,
+    this.difficultyText = '',
+    this.factor,
     this.bondIds = const [],
+    this.inactiveEnemyIds = const [],
     this.rounds = const [],
     this.shopLevels = const [],
   });
@@ -272,13 +290,26 @@ final class AutochessMode {
   final String code;
   final String description;
 
-  /// What is different in the mode, one line each.
+  /// What is different in the mode, one line each. Empty for every mode of
+  /// act3, whose tables have no such lines.
   final List<String> effects;
   final AutochessModeType type;
   final AutochessDifficulty difficulty;
 
+  /// The game's own mark for how hard the mode is (`difficultyDesc`: `+12`);
+  /// empty where the season has none.
+  final String difficultyText;
+
+  /// The table's `factor` (1 to 1.5); null where the season has none. No
+  /// table says what it multiplies: do not call it the enemies' strength.
+  final double? factor;
+
   /// The bonds that exist in it.
   final List<String> bondIds;
+
+  /// The special enemies that never come in it, by [AutochessEnemy.enemyId];
+  /// all others of [AutochessSeason.enemies] can.
+  final List<String> inactiveEnemyIds;
 
   /// In order; how many there are differs between modes.
   final List<AutochessRound> rounds;
@@ -300,7 +331,10 @@ final class AutochessMode {
           json['difficulty'],
           AutochessDifficulty.other,
         ),
+        difficultyText: _string(json['difficultyText']),
+        factor: _optDouble(json['factor']),
         bondIds: _strings(json['bonds']),
+        inactiveEnemyIds: _strings(json['inactiveEnemies']),
         rounds: _list(json['rounds'], AutochessRound.fromJson),
         shopLevels: _list(json['shopLevels'], AutochessShopLevel.fromJson),
       );
@@ -313,7 +347,10 @@ final class AutochessMode {
         if (effects.isNotEmpty) 'effects': effects,
         'type': type.name,
         'difficulty': difficulty.name,
+        if (difficultyText.isNotEmpty) 'difficultyText': difficultyText,
+        if (factor != null) 'factor': factor,
         if (bondIds.isNotEmpty) 'bonds': bondIds,
+        if (inactiveEnemyIds.isNotEmpty) 'inactiveEnemies': inactiveEnemyIds,
         if (rounds.isNotEmpty) 'rounds': [for (final e in rounds) e.toJson()],
         if (shopLevels.isNotEmpty)
           'shopLevels': [for (final e in shopLevels) e.toJson()],
@@ -373,7 +410,8 @@ final class AutochessShopLevel {
 
   final int level;
 
-  /// What the next level costs at first; 0 at the last one.
+  /// What the next level costs at first; 0 at the last one, where the tables
+  /// have a filler (99 or 11) that the pack leaves out.
   final int upgradePrice;
 
   /// How many pieces and items it offers at once.
@@ -506,7 +544,9 @@ final class AutochessPieceForm {
   /// 1 to 7, then 8 to 10 for the masteries.
   final int skillLevel;
 
-  /// 0 without a module.
+  /// The stage of [AutochessPiece.moduleId], 0 without one. For a
+  /// [AutochessPieceKind.diy] slot the stage the table gives to whatever
+  /// module the player's operator has.
   final int moduleLevel;
   final List<AutochessTrait> traits;
 
@@ -860,7 +900,8 @@ final class AutochessBand {
   /// The bonds it is about; empty for most.
   final List<String> relatedBondIds;
 
-  /// Empty where the season has none.
+  /// Empty where the season has none. More than one: the stages of one skill
+  /// in the order they replace each other; the texts say when.
   final List<AutochessBandSkill> skills;
 
   factory AutochessBand.fromJson(Map<String, Object?> json) => AutochessBand(
@@ -890,16 +931,24 @@ final class AutochessBandSkill {
     required this.kind,
     this.cost = 0,
     this.uses = 0,
+    this.limit = '',
   });
 
   final String text;
 
-  /// The table's `skillType` (`PASSIVE`, ...).
+  /// The table's `skillType`: `ACTIVE`, `PASSIVE`, or `NONE` for one that is
+  /// still locked.
   final String kind;
   final int cost;
 
-  /// How often it can be used; 0 for one that is not used.
+  /// The table's `skillAvailCount`, which means nothing without [limit]. 0:
+  /// the table sets no number, also for some that can be used again and again.
   final int uses;
+
+  /// What [uses] counts, the table's `skillAvailType`: uses in a round
+  /// (`ROUND_RESET`), in the whole run (`ALL_LIMIT`), or the rounds until the
+  /// next one (`COOLDOWN`). Empty where it says nothing (`DEFAULT`).
+  final String limit;
 
   factory AutochessBandSkill.fromJson(Map<String, Object?> json) =>
       AutochessBandSkill(
@@ -907,6 +956,7 @@ final class AutochessBandSkill {
         kind: _string(json['kind']),
         cost: _int(json['cost']),
         uses: _int(json['uses']),
+        limit: _string(json['limit']),
       );
 
   Map<String, Object?> toJson() => {
@@ -914,6 +964,7 @@ final class AutochessBandSkill {
         'kind': kind,
         if (cost != 0) 'cost': cost,
         if (uses != 0) 'uses': uses,
+        if (limit.isNotEmpty) 'limit': limit,
       };
 }
 
@@ -1080,9 +1131,12 @@ final class AutochessReward {
     this.level,
     required this.itemId,
     this.itemType = '',
+    this.name,
     required this.count,
   });
 
+  /// The sum it takes from the start of the track, also where the table has
+  /// the cost of each step alone (`periodicalPointCost`).
   final int points;
 
   /// Which step of the reward track it is, where the season counts them.
@@ -1091,6 +1145,10 @@ final class AutochessReward {
 
   /// `MATERIAL`, `GOLD`, `CHAR_SKIN`, ...
   final String itemType;
+
+  /// The table's own name for something that is no item of the region; null
+  /// for an item, and for what no table names.
+  final String? name;
   final int count;
 
   factory AutochessReward.fromJson(Map<String, Object?> json) =>
@@ -1099,6 +1157,7 @@ final class AutochessReward {
         level: _optInt(json['level']),
         itemId: _string(json['item']),
         itemType: _string(json['type']),
+        name: _optString(json['name']),
         count: _int(json['count']),
       );
 
@@ -1107,6 +1166,7 @@ final class AutochessReward {
         if (level != null) 'level': level,
         'item': itemId,
         if (itemType.isNotEmpty) 'type': itemType,
+        if (name != null) 'name': name,
         'count': count,
       };
 }
@@ -1116,6 +1176,7 @@ final class AutochessShopGood {
   const AutochessShopGood({
     required this.itemId,
     this.itemType = '',
+    this.name,
     required this.count,
     required this.price,
     this.stock,
@@ -1125,6 +1186,9 @@ final class AutochessShopGood {
 
   /// As [AutochessReward.itemType].
   final String itemType;
+
+  /// As [AutochessReward.name].
+  final String? name;
 
   /// How many one purchase gives.
   final int count;
@@ -1137,6 +1201,7 @@ final class AutochessShopGood {
       AutochessShopGood(
         itemId: _string(json['item']),
         itemType: _string(json['type']),
+        name: _optString(json['name']),
         count: _int(json['count']),
         price: _int(json['price']),
         stock: _optInt(json['stock']),
@@ -1145,6 +1210,7 @@ final class AutochessShopGood {
   Map<String, Object?> toJson() => {
         'item': itemId,
         if (itemType.isNotEmpty) 'type': itemType,
+        if (name != null) 'name': name,
         'count': count,
         'price': price,
         if (stock != null) 'stock': stock,
@@ -1161,6 +1227,8 @@ String? _optString(Object? value) => value is String ? value : null;
 int _int(Object? value) => value is num ? value.toInt() : 0;
 
 int? _optInt(Object? value) => value is num ? value.toInt() : null;
+
+double? _optDouble(Object? value) => value is num ? value.toDouble() : null;
 
 double _double(Object? value) => value is num ? value.toDouble() : 0;
 

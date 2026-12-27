@@ -190,7 +190,12 @@ const autochessSampleSeason = AutochessSeason(
       tier: 5,
       name: '',
       normal: _form,
-      golden: _golden,
+      golden: AutochessPieceForm(
+        elite: 2,
+        level: 70,
+        skillLevel: 7,
+        moduleLevel: 3,
+      ),
       upgradeCount: 2,
     ),
     AutochessPiece(
@@ -367,6 +372,7 @@ const autochessSampleSeason = AutochessSeason(
           kind: 'ACTIVE',
           cost: 2,
           uses: 3,
+          limit: 'ROUND_RESET',
         ),
       ],
     ),
@@ -436,6 +442,15 @@ const autochessSampleSeason = AutochessSeason(
       count: 5,
       price: 40,
       stock: 10,
+    ),
+  ],
+  shopPrizes: [
+    AutochessReward(
+      points: 3000,
+      itemId: 'sample_prize',
+      itemType: 'FURN',
+      name: '동전 인형',
+      count: 1,
     ),
   ],
 );
@@ -530,6 +545,8 @@ const _shortMode = AutochessMode(
     sampleSoloBond,
     sampleGoldenBond,
   ],
+  // The only one of its type: nothing invisible comes in this mode.
+  inactiveEnemyIds: ['enemy_1024_mortar'],
   rounds: [
     AutochessRound(number: 1, battles: [_battle1]),
     AutochessRound(number: 2, battles: [_battle2]),
@@ -551,6 +568,8 @@ const _longMode = AutochessMode(
   description: '함께 싸우는 시뮬레이션',
   type: AutochessModeType.multi,
   difficulty: AutochessDifficulty.normal,
+  difficultyText: '+13',
+  factor: 1.2,
   bondIds: [
     sampleCoreBond,
     sampleTextStepsBond,

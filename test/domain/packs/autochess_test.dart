@@ -34,9 +34,14 @@ void main() {
       expect(short.difficulty, AutochessDifficulty.funny);
       expect(short.effects, hasLength(2));
       expect(short.bondIds, contains(sampleSoloBond));
+      expect(short.inactiveEnemyIds, ['enemy_1024_mortar']);
+      expect(short.factor, isNull);
       expect(short.rounds, hasLength(9));
       expect(short.rounds.last.battles.single.bossId, sampleBoss);
       expect(short.shopLevels.last.itemCount, 2);
+      expect(long.inactiveEnemyIds, isEmpty);
+      expect(long.difficultyText, '+13');
+      expect(long.factor, 1.2);
       expect(long.rounds, hasLength(15));
       expect(long.rounds[13].battles, hasLength(2));
 
@@ -58,6 +63,7 @@ void main() {
       final diy = season.pieces
           .singleWhere((piece) => piece.kind == AutochessPieceKind.diy);
       expect(diy.charId, isNull);
+      expect(diy.golden.moduleLevel, 3);
 
       final hammer = season.items.first;
       expect(hammer.damaztiBondId, sampleTextStepsBond);
@@ -70,6 +76,7 @@ void main() {
       expect(magic.price, isNull);
 
       expect(season.bands.last.skills.single.uses, 3);
+      expect(season.bands.last.skills.single.limit, 'ROUND_RESET');
       expect(season.bands.last.relatedBondIds, [sampleCoreBond]);
       expect(season.choices.single.type, 'EQUIP_FREE');
       expect(season.bosses.single.hpByMode[sampleShortMode], 312048);
@@ -79,7 +86,41 @@ void main() {
       expect(season.enemyTypes.first.name, '비행');
       expect(season.stages.last.modeIds, [sampleLongMode]);
       expect(season.rewards.first.itemType, 'GOLD');
+      expect(season.rewards.first.name, isNull);
+      expect(season.rewardsRenew, isFalse);
       expect(season.shop.single.stock, 10);
+      expect(season.shop.single.name, isNull);
+      expect(season.shopPrizes.single.points, 3000);
+      expect(season.shopPrizes.single.name, '동전 인형');
+    });
+
+    test('of a season whose rewards start over', () {
+      final json = _json(
+        const AutochessData(
+          season: AutochessSeason(
+            info: autochessSampleInfo,
+            rules: AutochessRules(
+              maxDeck: 10,
+              maxBoard: 8,
+              storeSize: 6,
+              refreshPrice: 1,
+            ),
+            rewardsRenew: true,
+            shop: [
+              AutochessShopGood(itemId: 'x', name: 'X', count: 1, price: 2),
+            ],
+          ),
+        ),
+      );
+      final season = autochessPack.decode(json).season!;
+      expect(season.rewardsRenew, isTrue);
+      expect(season.shop.single.name, 'X');
+    });
+
+    test('leaves out what a season does not have', () {
+      const mode = AutochessMode(id: 'x', name: 'x');
+      expect(mode.toJson().keys, ['id', 'name', 'type', 'difficulty']);
+      expect(AutochessMode.fromJson(mode.toJson()).inactiveEnemyIds, isEmpty);
     });
 
     test('of the index keeps the order and what makes a season differ', () {
@@ -145,6 +186,16 @@ void main() {
         byBond[id],
         reason: id,
       );
+    }
+  });
+
+  test('the sample switches off special enemies it has', () {
+    final special = {
+      for (final enemies in autochessSampleSeason.enemies.values)
+        for (final enemy in enemies) enemy.enemyId,
+    };
+    for (final mode in autochessSampleSeason.modes) {
+      expect(special, containsAll(mode.inactiveEnemyIds), reason: mode.id);
     }
   });
 
