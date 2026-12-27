@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../tools/nexus_tool.dart';
+import 'crisis_map_screen.dart';
 import 'crisis_screen.dart';
 import 'crisis_stage_screen.dart';
 
@@ -11,6 +12,7 @@ const crisisTool = NexusTool(
   group: NexusToolGroup.modes,
   icon: Icons.view_in_ar_outlined,
   routes: crisisRoutes,
+  available: true,
   order: 30,
 );
 
@@ -30,8 +32,19 @@ List<RouteBase> crisisRoutes(NexusPageBuilder page) => [
           CrisisStageScreen(stageId: state.pathParameters['stageId']!),
         ),
       ),
+      GoRoute(
+        path: '/tools/crisis/:stageId/map',
+        name: CrisisMapScreen.routeName,
+        pageBuilder: (context, state) => page(
+          state,
+          CrisisMapScreen(stageId: state.pathParameters['stageId']!),
+        ),
+      ),
     ];
 
 /// A stage of a season with its contracts.
 String crisisStagePath(String stageId) =>
     '/tools/crisis/${Uri.encodeComponent(stageId)}';
+
+/// The map of a stage.
+String crisisMapPath(String stageId) => '${crisisStagePath(stageId)}/map';
