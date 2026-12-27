@@ -35,7 +35,8 @@ class GalleryScreen extends ConsumerWidget {
   }
 }
 
-/// Text filter, the number of illustrations and the spoiler switch.
+/// Text filter, the number of illustrations or of results, and the spoiler
+/// switch.
 class _Toolbar extends ConsumerStatefulWidget {
   const _Toolbar();
 
@@ -74,11 +75,13 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
           ref.read(galleryQueryProvider.notifier).state = query,
     );
     final count = Text(
-      total == null
-          ? ''
-          : i18n.t('gallery.count', {
-              'count': matches?.illustrations.length ?? total,
-            }),
+      matches != null
+          ? i18n.t('gallery.search.count', {
+              'count': matches.groups.length + matches.illustrations.length,
+            })
+          : total != null
+              ? i18n.t('gallery.count', {'count': total})
+              : '',
       key: const Key('gallery-count'),
       style: const TextStyle(fontSize: 13, color: RdColors.text2),
     );

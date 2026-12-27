@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/gallery.dart';
 import 'package:arknight_nexus/features/gallery/gallery_filter.dart';
 import 'package:arknight_nexus/features/gallery/gallery_format.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
@@ -10,11 +11,16 @@ void main() {
   const i18n = NexusI18n(RegionCode.kr);
   final data = galleryFixtureData();
 
-  GalleryMatches search(String query, {bool captions = true}) => searchGallery(
+  GalleryMatches search(
+    String query, {
+    bool captions = true,
+    NexusI18n i18n = i18n,
+  }) =>
+      searchGallery(
         data,
         query,
         captions: captions,
-        chapterLabel: (group) => galleryChapterLabel(i18n, group),
+        chapterNames: (group) => galleryChapterNames(i18n, group),
       );
   List<String> titles(GalleryMatches matches) =>
       [for (final hit in matches.illustrations) hit.illustration.title];
@@ -26,6 +32,49 @@ void main() {
     ]);
     expect(search('에피소드 15').groups.single.setId, 'main_15');
     expect(search('프롤로그').groups.single.setId, 'main_0');
+  });
+
+  test('the name of a storyline finds its stories', () {
+    expect(search('방주').groups.map((group) => group.name), [
+      '흑야의 회고록',
+      '바벨',
+    ]);
+    expect(search('방주').illustrations, isEmpty);
+    expect(search('방주 바벨').groups.single.name, '바벨');
+  });
+
+  test('chapters are numbered as the game writes them', () {
+    GalleryGroup chapter(int number) => GalleryGroup(
+          id: '$number',
+          name: '',
+          setId: 'main_$number',
+          illustrations: const [],
+        );
+    String? label(RegionCode region, int number) =>
+        galleryChapterLabel(NexusI18n(region), chapter(number));
+
+    for (final region in [RegionCode.cn, RegionCode.jp, RegionCode.tw]) {
+      expect(
+        [
+          for (final number in const [0, 1, 8, 10, 14, 20, 21])
+            label(region, number)
+        ],
+        ['序章', '第一章', '第八章', '第十章', '第十四章', '第二十章', '第二十一章'],
+      );
+    }
+    expect(label(RegionCode.kr, 8), '에피소드 8');
+    expect(label(RegionCode.en, 8), 'Episode 8');
+  });
+
+  test('a chapter is found by its number in both ways of writing', () {
+    const chinese = NexusI18n(RegionCode.cn);
+    for (final query in ['第十五章', '第15章', '15']) {
+      expect(
+        search(query, captions: false, i18n: chinese).groups.single.setId,
+        'main_15',
+        reason: query,
+      );
+    }
   });
 
   test('illustrations are found by title and by episode', () {

@@ -53,6 +53,27 @@ void main() {
     expect(pictures.stateOf('avg_0_2'), GalleryPictureState.ready);
   });
 
+  test('a ready picture that got lost is fetched anew by the next tap',
+      () async {
+    final images = GalleryTestImages();
+    final pictures = picturesOf(images);
+    pictures.markLost('avg_0_2');
+    expect(pictures.stateOf('avg_0_2'), isNull);
+
+    await pictures.show(pair);
+    pictures.markLost('avg_0_2');
+    expect(pictures.stateOf('avg_0_2'), GalleryPictureState.missing);
+    expect(images.refreshed, isEmpty);
+
+    images.missing.add('avg_0_2');
+    await pictures.show(pair);
+    images.missing.clear();
+    await pictures.show(pair);
+    expect(pictures.stateOf('avg_0_2'), GalleryPictureState.ready);
+    // The service may keep what could not be shown until it has better.
+    expect(images.refreshed, ['avg_0_2', 'avg_0_2']);
+  });
+
   test('load all takes every picture once, a few at a time', () async {
     final images = GalleryTestImages(missing: {'avg_1_1'}, hold: true);
     final pictures = picturesOf(images);

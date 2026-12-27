@@ -353,7 +353,7 @@ class _PictureArea extends ConsumerWidget {
             shape: BoxShape.rectangle,
             borderRadius: BorderRadius.zero,
             loading: const _Spinner(),
-            placeholder: const SizedBox.shrink(),
+            placeholder: _Lost(onLost: () => pictures.markLost(lead)),
           ),
         );
       // [leadOf] passes over them.
@@ -390,6 +390,28 @@ class _PictureArea extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Stands where a picture that was ready cannot be shown, and reports it once
+/// the frame is done: the row then has a line with a retry in its place.
+class _Lost extends StatefulWidget {
+  const _Lost({required this.onLost});
+
+  final VoidCallback onLost;
+
+  @override
+  State<_Lost> createState() => _LostState();
+}
+
+class _LostState extends State<_Lost> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onLost());
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class _Spinner extends StatelessWidget {

@@ -27,6 +27,9 @@ class GalleryPictures extends ChangeNotifier {
 
   final ImageCacheService _images;
   final _states = <String, GalleryPictureState>{};
+
+  /// Pictures that were ready and could not be shown.
+  final _lost = <String>{};
   final _revealed = <String>{};
 
   /// What [loadAll] still has to ask for.
@@ -148,14 +151,31 @@ class GalleryPictures extends ChangeNotifier {
   Future<GalleryPictureState> _load(String id) async {
     try {
       final image = await _images.resolve(
-        ImageRequest(kind: CachedImageKind.storyImage, id: id),
+        ImageRequest(
+          kind: CachedImageKind.storyImage,
+          id: id,
+          // What the service has of a lost picture is of no use.
+          forceRefresh: _lost.contains(id),
+        ),
       );
-      return image.isReady
-          ? GalleryPictureState.ready
-          : GalleryPictureState.missing;
+      if (!image.isReady) {
+        return GalleryPictureState.missing;
+      }
+      _lost.remove(id);
+      return GalleryPictureState.ready;
     } catch (_) {
       // The service has logged it.
       return GalleryPictureState.missing;
+    }
+  }
+
+  /// The picture [id] was ready and is not any more: the service had dropped
+  /// it and could not fetch it again, or it does not decode. Its row offers a
+  /// retry instead of an empty frame.
+  void markLost(String id) {
+    if (!_disposed && _states[id] == GalleryPictureState.ready) {
+      _lost.add(id);
+      _set(id, GalleryPictureState.missing);
     }
   }
 

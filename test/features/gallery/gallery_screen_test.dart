@@ -4,10 +4,12 @@ import 'package:arknight_nexus/domain/packs/gallery.dart';
 import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
 import 'package:arknight_nexus/features/gallery/gallery_widgets.dart';
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/gallery_pack.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_pack_service.dart';
@@ -31,6 +33,9 @@ Finder _in(String id, String text) =>
 
 final _spoilers = find.byKey(const Key('gallery-spoilers'));
 final _loadAll = find.byKey(const Key('gallery-load-all'));
+
+String? _count(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('gallery-count'))).data;
 
 String _buttonLabel(WidgetTester tester, Finder finder) =>
     tester.widget<RdButton>(finder).label;
@@ -75,10 +80,7 @@ void main() {
           _in(prologue, _t('gallery.count', {'count': 7})),
           findsOneWidget,
         );
-        expect(
-          tester.widget<Text>(find.byKey(const Key('gallery-count'))).data,
-          _t('gallery.count', {'count': 22}),
-        );
+        expect(_count(tester), _t('gallery.count', {'count': 22}));
         await _scrollTo(tester, 'gallery-list', find.text('밀림의 화근'));
         expect(images.asked, isEmpty);
         expect(tester.takeException(), isNull);
@@ -258,16 +260,55 @@ void main() {
         );
       });
 
+      testWidgets('a picture that cannot be shown any more offers a retry',
+          (tester) async {
+        final images = GalleryTestImages();
+        await pumpGallery(
+          tester,
+          size: size,
+          images: images,
+          location: galleryGroupPath('setId_ssLine_act21mini'),
+        );
+        await _tap(tester, _spoilers);
+        const id = 'cgId_ssLine_act21mini_1';
+        // There for the download, gone when the row asks for it.
+        images.onAsked = () => images.missing.add('075_mini01');
+        await _tap(tester, _in(id, _t('gallery.picture.show')));
+
+        final line = _in(id, _t('gallery.picture.missing'));
+        expect(line, findsOneWidget);
+        expect(
+          find.descendant(of: _card(id), matching: find.byType(AspectRatio)),
+          findsNothing,
+        );
+        expect(images.asked, ['075_mini01', '075_mini01']);
+
+        images
+          ..onAsked = null
+          ..missing.clear();
+        await _tap(tester, line);
+        expect(
+          find.byKey(const ValueKey('gallery-picture-075_mini01')),
+          findsOneWidget,
+        );
+        expect(line, findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('the filter finds stories and illustrations', (tester) async {
         final images = GalleryTestImages();
         await pumpGallery(tester, size: size, images: images);
         await tester.enterText(find.byType(TextField), '암흑');
         await tester.pumpAndSettle();
         expect(find.byType(GalleryGroupTile), findsNWidgets(2));
+        // Stories count too: no illustration has the word.
+        expect(find.byType(GalleryIllustrationCard), findsNothing);
+        expect(_count(tester), _t('gallery.search.count', {'count': 2}));
 
         // A word of a caption, which is covered.
         await tester.enterText(find.byType(TextField), '그녀에겐');
         await tester.pumpAndSettle();
+        expect(_count(tester), _t('gallery.search.count', {'count': 0}));
         expect(find.text(_t('gallery.search.empty')), findsOneWidget);
         expect(find.text(_t('gallery.search.empty.hidden')), findsOneWidget);
 
@@ -311,6 +352,76 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       '',
     );
+  });
+
+  group('another region', () {
+    Future<void> changeTo(WidgetTester tester, RegionCode region) async {
+      ProviderScope.containerOf(
+        tester.element(find.byType(RdToolPage).last),
+      ).read(regionProvider.notifier).state = region;
+      await tester.pumpAndSettle();
+    }
+
+    FakePackService packs() => FakePackService()
+      ..put(RegionCode.kr, galleryPack, galleryFixtureData())
+      ..put(RegionCode.cn, galleryPack, galleryFixtureData(RegionCode.cn));
+    const chinese = NexusI18n(RegionCode.cn);
+
+    testWidgets('clears the filter', (tester) async {
+      await pumpGallery(tester, packs: packs());
+      await tester.enterText(find.byType(TextField), '암흑');
+      await tester.pumpAndSettle();
+      await changeTo(tester, RegionCode.cn);
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        '',
+      );
+      final groups =
+          galleryFixtureData(RegionCode.cn).lines.expand((line) => line.groups);
+      expect(find.byType(GalleryGroupTile), findsNWidgets(groups.length));
+      expect(
+        _count(tester),
+        chinese.t('gallery.count', {
+          'count': groups.fold<int>(
+            0,
+            (sum, group) => sum + group.illustrations.length,
+          ),
+        }),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows an open story in its words or says it is not there',
+        (tester) async {
+      final group =
+          galleryFixtureData(RegionCode.cn).lines.single.groups.single;
+      await pumpGallery(
+        tester,
+        packs: FakePackService()
+          ..put(RegionCode.kr, galleryPack, galleryFixtureData())
+          ..put(RegionCode.cn, galleryPack, galleryFixtureData(RegionCode.cn))
+          ..put(RegionCode.en, galleryPack, GalleryData()),
+        location: galleryGroupPath(prologue),
+      );
+      await changeTo(tester, RegionCode.en);
+      expect(
+        find.text(
+          const NexusI18n(RegionCode.en).t('gallery.group.missing'),
+        ),
+        findsOneWidget,
+      );
+
+      await pumpGallery(
+        tester,
+        packs: packs(),
+        location: galleryGroupPath(group.id),
+      );
+      await changeTo(tester, RegionCode.cn);
+      expect(find.text(group.name), findsWidgets);
+      expect(find.text(group.illustrations.single.title), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('links into the reader', () {

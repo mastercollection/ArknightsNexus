@@ -58,8 +58,14 @@ class GalleryTestImages implements ImageCacheService {
   final Set<String> missing;
   final bool hold;
 
+  /// Runs after every answer.
+  VoidCallback? onAsked;
+
   /// The ids asked for so far, in order.
   final asked = <String>[];
+
+  /// Those of them asked for past what the service has.
+  final refreshed = <String>[];
   final _held = <String, List<Completer<ResolvedImage>>>{};
 
   int get heldCount => _held.length;
@@ -68,12 +74,17 @@ class GalleryTestImages implements ImageCacheService {
   Future<ResolvedImage> resolve(ImageRequest request) async {
     expect(request.kind, CachedImageKind.storyImage);
     asked.add(request.id);
+    if (request.forceRefresh) {
+      refreshed.add(request.id);
+    }
     if (hold) {
       final completer = Completer<ResolvedImage>();
       (_held[request.id] ??= []).add(completer);
       return completer.future;
     }
-    return _answer(request.id);
+    final answer = _answer(request.id);
+    onAsked?.call();
+    return answer;
   }
 
   void release(String id) {

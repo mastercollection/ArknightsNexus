@@ -10,7 +10,7 @@ final class GalleryMatches {
     this.illustrations = const [],
   });
 
-  /// The stories whose name or chapter matches.
+  /// The stories whose name, chapter or storyline matches.
   final List<GalleryGroup> groups;
   final List<GalleryHit> illustrations;
 
@@ -28,13 +28,13 @@ final _whitespace = RegExp(r'[\s\u00a0]+');
 ///
 /// An illustration is found by its title, its episode and, with [captions],
 /// its caption. A page that hides the captions must not search them: the
-/// result would tell what they say. [chapterLabel] is what the page calls a
-/// chapter.
+/// result would tell what they say. [chapterNames] are the names a chapter is
+/// found by.
 GalleryMatches searchGallery(
   GalleryData data,
   String query, {
   required bool captions,
-  required String? Function(GalleryGroup group) chapterLabel,
+  required Iterable<String> Function(GalleryGroup group) chapterNames,
 }) {
   final words = galleryNeedle(query).split(' ');
   bool matches(Iterable<String?> texts) {
@@ -46,7 +46,7 @@ GalleryMatches searchGallery(
   final illustrations = <GalleryHit>[];
   for (final line in data.lines) {
     for (final group in line.groups) {
-      if (matches([group.name, chapterLabel(group)])) {
+      if (matches([line.name, group.name, ...chapterNames(group)])) {
         groups.add(group);
       }
       for (final illustration in group.illustrations) {

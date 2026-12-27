@@ -46,7 +46,7 @@ final galleryMatchesProvider = Provider.autoDispose<GalleryMatches?>((ref) {
     captions: !ref.watch(
       gallerySettingsProvider.select((settings) => settings.hideSpoilers),
     ),
-    chapterLabel: (group) => galleryChapterLabel(i18n, group),
+    chapterNames: (group) => galleryChapterNames(i18n, group),
   );
 });
 
