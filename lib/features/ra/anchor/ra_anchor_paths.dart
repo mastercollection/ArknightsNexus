@@ -3,6 +3,9 @@ enum RaAnchorTab {
   items,
   recipes,
   buildings,
+  shops,
+  animals,
+  energy,
   stages,
   plans,
   events;
@@ -21,6 +24,9 @@ String raAnchorItemPath(String itemId) =>
 
 String raAnchorStagePath(String stageId) =>
     '$raAnchorPath/stage/${Uri.encodeComponent(stageId)}';
+
+String raAnchorShopPath(String shopId) =>
+    '$raAnchorPath/shop/${Uri.encodeComponent(shopId)}';
 
 /// A map on its own page. [stageId] is where it was opened from: some maps
 /// belong to several stages.

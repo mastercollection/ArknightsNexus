@@ -1,14 +1,16 @@
 import '../../../../domain/packs/ra_sand.dart';
 import '../../../../raw_models/ra_sand_table.dart';
+import 'ra_sand_races_normalizer.dart';
 
 /// The items of the season with everything that is made of or sold as items,
-/// the tech tree and the merits.
+/// the tech tree, the merits, the races and the logistics.
 RaSandCatalogue normalizeRaSandCatalogue(RawSandTable table) {
   final season = table.season!;
   final constants = season.row('basicConst');
   final crafts = _crafts(season);
   final foods = _foods(season);
   final foodMaterials = _foodMaterials(season);
+  final traps = season.rowsById('itemTrapData');
   final tags = season.rows('itemTrapTagData')
     ..sort((a, b) => a.number('sortId').compareTo(b.number('sortId')));
 
@@ -42,6 +44,7 @@ RaSandCatalogue normalizeRaSandCatalogue(RawSandTable table) {
           text: row.text('itemDesc'),
           obtain: row.text('obtainApproach'),
           rarity: row.number('itemRarity'),
+          inBattle: _inBattle(season, row.text('itemId'), traps),
         ),
     ],
     crafts: crafts,
@@ -77,8 +80,22 @@ RaSandCatalogue normalizeRaSandCatalogue(RawSandTable table) {
     techPoints: season.row('developmentConst').number('techPointsTotal'),
     meritTypes: _meritTypes(season),
     merits: _merits(season),
+    races: normalizeRaSandRaces(season),
+    logistics: normalizeRaSandLogistics(season),
   );
 }
+
+/// The effect of a building or a tactical item is the one its device names;
+/// a keepsake has the one with its own id. The dishes, whose ids are effects
+/// too, have theirs with their variants.
+String _inBattle(
+  RawSandRow season,
+  String itemId,
+  Map<String, RawSandRow> traps,
+) =>
+    itemId.contains('_craft_')
+        ? season.effectText(itemId)
+        : season.effectText(traps[itemId]?.text('buffId') ?? '');
 
 List<RaSandLivestock> _livestock(RawSandRow season) {
   final wild = season
@@ -188,6 +205,12 @@ List<RaSandFood> _foods(RawSandRow season) {
               kind: _variant(variant.text('type')),
               name: variant.text('name'),
               usage: variant.text('usage'),
+              inBattle: switch (variant.text('type')) {
+                'NONE' => season.effectText(row.text('id')),
+                // By the id alone: the table does not say what `_x` is.
+                'BETA' => season.effectText('${row.text('id')}_x'),
+                _ => '',
+              },
             ),
         ],
         days: row.number('duration') < 0 ? null : row.number('duration'),

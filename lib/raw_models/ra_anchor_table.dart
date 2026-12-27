@@ -84,6 +84,9 @@ class RawRaAnchorRow {
           if (value is num) value.toInt(),
       ];
 
+  /// The object under [key], empty when there is none.
+  RawRaAnchorRow row(String key) => RawRaAnchorRow(rawMap(_json[key]));
+
   List<RawRaAnchorRow> rows(String key) =>
       rawListOf(_json[key], RawRaAnchorRow.new);
 

@@ -23,8 +23,9 @@ final class RaSandPackSpec extends PackSpec<RaSandPart> {
   int get formatVersion => 1;
 
   // 2: texts without space around them.
+  // 3: races, logistics, the monthly challenges and the effects in battle.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   @override
   List<String> get tables => const [_sandboxTable];

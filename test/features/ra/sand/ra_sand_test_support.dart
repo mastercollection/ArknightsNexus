@@ -30,8 +30,11 @@ const raSandTestNames = RaSandNames(
     'enemy_7006_xbcrab': '크랙핀서',
     'enemy_7009_mtmoun': "'이모탈'",
     'enemy_1270_nhstlk_2': '광기의 롯체이서',
+    'enemy_1305_mhslim': '작열 원석충',
+    'enemy_7501_rmhslm': '작열 원석충 (경주용)',
   },
   traps: {'trap_409_xbwood': '잡목림', 'trap_412_redtower': '붉은 탑'},
+  items: {'4001': (name: '용문폐', iconId: 'GOLD')},
 );
 
 /// Opens [location] of the season with the fixture packs.

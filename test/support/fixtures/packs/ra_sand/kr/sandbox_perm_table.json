@@ -194,6 +194,41 @@
       "repairCost": 90,
       "isHidden": false,
       "craftGroupId": "sandbox_1_tactical_2"
+     },
+     "sandbox_1_building_19": {
+      "itemId": "sandbox_1_building_19",
+      "type": "BASE_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.3 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 40,
+       "sandbox_1_stone": 30
+      },
+      "upgradeItems": {
+       "sandbox_1_wood": 40,
+       "sandbox_1_water": 20,
+       "sandbox_1_stone": 20,
+       "sandbox_1_iron": 20
+      },
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 500,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_19"
+     },
+     "sandbox_1_tactical_35": {
+      "itemId": "sandbox_1_tactical_35",
+      "type": "TACTICAL",
+      "buildingUnlockDesc": "주둔지 Lv.3 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 20,
+       "sandbox_1_stone": 3
+      },
+      "upgradeItems": null,
+      "outputRatio": 5,
+      "withdrawRatio": 90,
+      "repairCost": 250,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_tactical_35"
      }
     },
     "itemTrapData": {
@@ -287,6 +322,22 @@
       "buildingLevel": -1,
       "baseItemName": "포획된 레포비스트 숏혼",
       "itemTag": "OUTPUT"
+     },
+     "sandbox_1_building_19": {
+      "itemId": "sandbox_1_building_19",
+      "trapId": "trap_427_xbprsh",
+      "buildingLevel": 0,
+      "baseItemName": "자원 기획실",
+      "itemTag": "ENHANCE",
+      "buffId": "sandbox_1_building_19_buff"
+     },
+     "sandbox_1_tactical_35": {
+      "itemId": "sandbox_1_tactical_35",
+      "trapId": "trap_500_xbaflu",
+      "buildingLevel": -1,
+      "baseItemName": "형광봉 사출기",
+      "itemTag": "EXPLORE",
+      "buffId": "sandbox_1_tactical_35_buff"
      }
     },
     "itemTrapTagData": {
@@ -735,7 +786,8 @@
       "weatherType": "NORMAL",
       "weatherTypeName": "일반",
       "functionDesc": "특별한 효과가 없는 평범한 날씨",
-      "description": "그야말로 바람 한 점 없는 화창한 날씨다."
+      "description": "그야말로 바람 한 점 없는 화창한 날씨다.",
+      "buffId": null
      },
      "weather_thunder_storm": {
       "weatherId": "weather_thunder_storm",
@@ -744,7 +796,8 @@
       "weatherType": "RAINFOREST",
       "weatherTypeName": "우천",
       "functionDesc": "초당 아군 오퍼레이터에 침식 손상 20 입힘. 40초마다 랜덤 2칸(범위 중첩 가능)의 십자 범위 내 모든 유닛(시설 미포함)에 800 트루 대미지를 입히고, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.2/초",
-      "description": "밖에 천둥 번개가 내리치는데도 외출하시겠다? 운을 시험해 보겠다는 건가?"
+      "description": "밖에 천둥 번개가 내리치는데도 외출하시겠다? 운을 시험해 보겠다는 건가?",
+      "buffId": "sandbox_1_weather_thunder_storm"
      },
      "weather_thunder": {
       "weatherId": "weather_thunder",
@@ -753,7 +806,8 @@
       "weatherType": "RAINFOREST",
       "weatherTypeName": "우천",
       "functionDesc": "40초마다 랜덤 1칸의 십자 범위 내 모든 유닛(시설 미포함)에 800 트루 대미지를 입히고, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.15/초",
-      "description": "재수가 없으면 마른하늘에도 날벼락 맞는다던데……"
+      "description": "재수가 없으면 마른하늘에도 날벼락 맞는다던데……",
+      "buffId": "sandbox_1_weather_thunder"
      },
      "weather_acid_rain": {
       "weatherId": "weather_acid_rain",
@@ -762,7 +816,8 @@
       "weatherType": "RAINFOREST",
       "weatherTypeName": "우천",
       "functionDesc": "아군 오퍼레이터에 초당 침식 손상 20 입힘, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.1/초",
-      "description": "위험한 원소가 용해, 흡수된 빗물이 억수같이 쏟아져 강철로 만들어진 기계조차도 무사할 수 없다."
+      "description": "위험한 원소가 용해, 흡수된 빗물이 억수같이 쏟아져 강철로 만들어진 기계조차도 무사할 수 없다.",
+      "buffId": "sandbox_1_weather_acid_rain"
      }
     },
     "stageData": {
@@ -837,6 +892,22 @@
       "description": "<@lv.description><석문 장치></> 격파 시 탐색 가능한 새로운 지역 개방, 미격파 시 스테이지에 재진입하면 원상태로 복구\n앞으로 더 나아가면 전혀 다른 세상이다. 땅이 마구 솟아오르고 용암이 사방으로 튀어 오르고 있다. 혼란과 작열만이 이 모든 것의 끝이다.",
       "actionCost": 1,
       "actionCostEnemyRush": 1
+     },
+     "sandbox_1_88": {
+      "stageId": "sandbox_1_88",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_81",
+      "name": "에시눈나 랠리 레이스",
+      "description": "<@lv.description><부스터></> 일정 시간 동안 원석충의 속도 증가!\n에시눈나 랠리 레이스는 매우 특별하다. 트랙에 용암이 덮여 있어 조금만 속도가 느려도 이상한 타는 냄새를 맡을 수 있다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_91": {
+      "stageId": "sandbox_1_91",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_84",
+      "name": "두안나 크래시 레이스",
+      "description": "<@lv.description><부스터></> 일정 시간 동안 원석충의 속도 증가!\n<@lv.description><견인기></> 원석충이 다른 한 목표를 계속해서 끌어당기며 전진!\n<@lv.description><흡입기></> 원석충이 다른 한 목표의 체력을 계속해서 흡수!\n대회 후반부의 오프닝 경기로, 두안나 크래시 레이스의 트랙은 사람들에게 깊은 인상을 남길 것이고, 선수들은 서로 부딪히며 유리한 코스를 선점하려 할 것이다. 조금만 방심해도 깊은 심연에 빠지거나 장애물과 입을 맞추게 될 테니까.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
      }
     },
     "zoneData": {
@@ -857,18 +928,26 @@
       "zoneName": "수험의 회랑",
       "displayName": true,
       "appellation": "Circle of Gitmalutu"
+     },
+     "z_1_3": {
+      "zoneId": "z_1_3",
+      "zoneName": "에클루무 오아시스",
+      "displayName": true,
+      "appellation": "Eqlumuy\nOasis"
      }
     },
     "nodeUpgradeData": {
      "node_upgrade_battle": {
       "name": "보루",
       "description": "수량이 10% 미만인 비리더 적습이 해당 거점 경과 시 자동으로 소멸, 해당 거점에서 전투 시 모든 오퍼레이터의 공격력 +15%",
-      "upgradeDesc": "해당 거점에 Lv.2 이상의 방호 시설 2개 배치"
+      "upgradeDesc": "해당 거점에 Lv.2 이상의 방호 시설 2개 배치",
+      "nodeUpgradeId": "node_upgrade_battle"
      },
      "node_upgrade_scout": {
       "name": "초소",
       "description": "해당 거점에서 전투 시 모든 적의 이동 속도 -15%, 모든 오퍼레이터의 재배치 시간 -8%",
-      "upgradeDesc": "해당 거점에 Lv.2 이상의 정찰 시설 2개 배치"
+      "upgradeDesc": "해당 거점에 Lv.2 이상의 정찰 시설 2개 배치",
+      "nodeUpgradeId": "node_upgrade_scout"
      }
     },
     "rewardConfigData": {
@@ -1424,8 +1503,84 @@
     },
     "monthRushData": [
      {
+      "monthlyRushId": "sandbox_1_challenge_01",
+      "startTime": 1725130800,
+      "endTime": 1727722799,
+      "sortId": 1,
       "rushGroupKey": "monthly_1",
-      "monthlyRushName": "안갯속 순찰"
+      "monthlyRushName": "안갯속 순찰",
+      "monthlyRushDes": "사실 황무지에서 안개보다 더 위험한 건 뒤통수를 노리는 녀석들이다. 베일이 벗겨지는 순간 서로 등골이 싸늘해질 것이다.",
+      "weatherId": "weather_normal",
+      "nodeId": "n12B9",
+      "conditionGroup": "server_sandbox_1_monthly_1",
+      "conditionDesc": "아군 오퍼레이터의 저지 가능 수 +1\n적이 은신 상태에서 이동 속도 증가",
+      "rewardItemList": [
+       {
+        "id": "mod_unlock_token",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "32001",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "2004",
+        "count": 20,
+        "type": "CARD_EXP"
+       },
+       {
+        "id": "3303",
+        "count": 20,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       }
+      ]
+     },
+     {
+      "monthlyRushId": "sandbox_1_challenge_02",
+      "startTime": 1727722800,
+      "endTime": 1730401199,
+      "sortId": 2,
+      "rushGroupKey": "monthly_2",
+      "monthlyRushName": "폭주",
+      "monthlyRushDes": "우리 캠프를 초토화하는 건 재앙일 수도, 홍수일 수도, 폭주한 짐승 떼일 수도 있다. 물론, 최악은 이 모든 게 동시에 들이닥치는 것이지만.",
+      "weatherId": "weather_thunder",
+      "nodeId": "n12B9",
+      "conditionGroup": "server_sandbox_1_monthly_2",
+      "conditionDesc": "아군 오퍼레이터가 받는 치료 효과 증가\n적의 이동 속도 증가",
+      "rewardItemList": [
+       {
+        "id": "mod_unlock_token",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "32001",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "2004",
+        "count": 20,
+        "type": "CARD_EXP"
+       },
+       {
+        "id": "3303",
+        "count": 20,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       }
+      ]
      }
     ],
     "gameConst": {
@@ -1448,7 +1603,16 @@
      "dimensioncoinItemId": "sandbox_1_dimensioncoin",
      "failedCookFood": "sandbox_1_food_0",
      "maxFoodDuration": 30,
-     "drinkCostOnce": 60
+     "drinkCostOnce": 60,
+     "logisticsPosLimit": 18,
+     "logisticsUnlockLevel": 3,
+     "logisticsDrinkCost": 6,
+     "monthlyCoin": {
+      "id": "sandbox_1_tokencoin",
+      "count": 2500,
+      "type": "SANDBOX_TOKEN"
+     },
+     "monthlyRushIntro": "전쟁의 파도에서는 전진기지에 배치된 시설로 모의 작전을 진행하게 되며, 작전 결과는 전진기지에 영향 주지 않습니다"
     },
     "developmentConst": {
      "techPointsTotal": 445
@@ -2148,11 +2312,18 @@
     "eventEffectData": {
      "event_effect_xbbird": {
       "duration": 1,
-      "desc": "다음 날 샌드스필 후프비스트 한 마리 등장"
+      "desc": "다음 날 샌드스필 후프비스트 한 마리 등장",
+      "buffId": "sandbox_1_event_xbbird"
      },
      "event_effect_xbtor": {
       "duration": 1,
-      "desc": "다음 날 스파인드 셸비스트 한 마리 등장"
+      "desc": "다음 날 스파인드 셸비스트 한 마리 등장",
+      "buffId": "sandbox_1_event_xbtor"
+     },
+     "event_effect_hiddenstone": {
+      "duration": 3,
+      "desc": "파묻힌 금속 상자 위치 표시",
+      "buffId": "sandbox_1_event_hiddenstone_view"
      }
     },
     "shopGoodData": {
@@ -2608,6 +2779,406 @@
       "description": "아르살란의 데이터를 기반으로 한 실험 연산 모드! 실험 대상은 가장 심각한 압박 테스트를 받게 됩니다.",
       "color": "ef4225"
      }
+    },
+    "nodeBuffData": {
+     "z_1_3_buff": {
+      "runeId": "z_1_3_buff",
+      "name": "'통곡'",
+      "description": "오퍼레이터 배치 즉시 25초간 기절 (신비로운 증표 획득 시 해제)",
+      "extra": "정체 모를 소리에 뭔가 마음이 불안해진다"
+     }
+    },
+    "racingData": {
+     "racerBasicInfo": {
+      "enemy_7501_rmhslm": {
+       "racerId": "enemy_7501_rmhslm",
+       "sortId": 20,
+       "racerName": "작열 원석충",
+       "itemId": "sandbox_1_insect_1",
+       "attributeMaxValue": [
+        32,
+        60,
+        30,
+        30,
+        2
+       ]
+      },
+      "enemy_7506_rscrab": {
+       "racerId": "enemy_7506_rscrab",
+       "sortId": 6,
+       "racerName": "폭렬 원석충",
+       "itemId": "sandbox_1_insect_11",
+       "attributeMaxValue": [
+        40,
+        70,
+        10,
+        15,
+        3
+       ]
+      },
+      "enemy_7511_rxbl": {
+       "racerId": "enemy_7511_rxbl",
+       "sortId": 3,
+       "racerName": "날개 원석충",
+       "itemId": "sandbox_1_insect_18",
+       "attributeMaxValue": [
+        39,
+        25,
+        30,
+        16,
+        2
+       ]
+      },
+      "enemy_7512_rxbtd": {
+       "racerId": "enemy_7512_rxbtd",
+       "sortId": 1,
+       "racerName": "돌격 원석충",
+       "itemId": "sandbox_1_insect_19",
+       "attributeMaxValue": [
+        70,
+        15,
+        31,
+        21,
+        5
+       ]
+      }
+     },
+     "racerTalentInfo": {
+      "talent_racing_1": {
+       "talentId": "talent_racing_1",
+       "talentType": "LEARNED",
+       "desc": "경기 후반 순위가 하위권 3위 이내일 시 속도 +15"
+      },
+      "talent_racing_2": {
+       "talentId": "talent_racing_2",
+       "talentType": "LEARNED",
+       "desc": "경기 중 속도 +5"
+      },
+      "talent_racing_24": {
+       "talentId": "talent_racing_24",
+       "talentType": "BORN",
+       "desc": "탈진 상태 돌입 시 폭발, 주변의 모든 원석충에게 물리 대미지를 입힘"
+      }
+     },
+     "racerMedalInfo": {
+      "sandbox_1_racing_medal_1": {
+       "medalId": "sandbox_1_racing_medal_1",
+       "name": "에시눈나 챔피언 메달",
+       "desc": "에시눈나 랠리 레이스의 우승 증명"
+      },
+      "sandbox_1_racing_medal_4": {
+       "medalId": "sandbox_1_racing_medal_4",
+       "name": "두안나 챔피언 메달",
+       "desc": "두안나 크래시 레이스의 우승 증명"
+      },
+      "sandbox_1_racing_medal_7": {
+       "medalId": "sandbox_1_racing_medal_7",
+       "name": "시파르 챔피언 메달",
+       "desc": "시파르 클라이밍 레이스의 우승 증명"
+      }
+     },
+     "enemyItemMap": {
+      "enemy_1305_mhslim": "sandbox_1_insect_1",
+      "enemy_7018_scarab": "sandbox_1_insect_11",
+      "enemy_7044_xblbug": "sandbox_1_insect_18",
+      "enemy_7045_xbtd": "sandbox_1_insect_19"
+     },
+     "racingItemInfo": {
+      "item_racing_1": {
+       "racerItemId": "item_racing_1",
+       "name": "부스터",
+       "blackboard": [
+        {
+         "key": "key",
+         "value": 0.0,
+         "valueStr": "sandbox_1_racing_item[sprint]"
+        },
+        {
+         "key": "duration",
+         "value": 10.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "item_racing_2": {
+       "racerItemId": "item_racing_2",
+       "name": "견인기",
+       "blackboard": [
+        {
+         "key": "key",
+         "value": 0.0,
+         "valueStr": "sandbox_1_racing_item[magnet]"
+        },
+        {
+         "key": "duration",
+         "value": 10.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "item_racing_3": {
+       "racerItemId": "item_racing_3",
+       "name": "흡입기",
+       "blackboard": [
+        {
+         "key": "key",
+         "value": 0.0,
+         "valueStr": "sandbox_1_racing_item[lifesteal]"
+        },
+        {
+         "key": "duration",
+         "value": 10.0,
+         "valueStr": null
+        }
+       ]
+      }
+     },
+     "constData": {
+      "attributeNameList": [
+       "속도",
+       "가속도",
+       "체력",
+       "지구력",
+       "무게"
+      ],
+      "racerMaxValue": [
+       70,
+       70,
+       70,
+       70,
+       5
+      ],
+      "bornTalentTitle": "기본 특성",
+      "learnedTalentTitle": "습득 특성"
+     }
+    },
+    "logisticsData": [
+     {
+      "id": "entryGuard",
+      "desc": "모든 오퍼레이터의 공격 대미지 <@cc.vup>{0}%</> 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용",
+      "profession": "WARRIOR",
+      "sortId": 2,
+      "levelParams": [
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "8"
+      ]
+     },
+     {
+      "id": "entryPioneer",
+      "desc": "작전 시 초기 배치 코스트 <@cc.vup>+{0}</>, 주둔지 또는 전초기지의 경우 추가로 <@cc.vup>+4</>",
+      "profession": "PIONEER",
+      "sortId": 1,
+      "levelParams": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     }
+    ],
+    "logisticsCharMapping": {
+     "2": {
+      "0": [
+       {
+        "levelUpperLimit": 40,
+        "charUpperLimit": 1
+       }
+      ],
+      "1": [
+       {
+        "levelUpperLimit": 54,
+        "charUpperLimit": 1
+       },
+       {
+        "levelUpperLimit": 55,
+        "charUpperLimit": 1
+       }
+      ]
+     },
+     "5": {
+      "0": [
+       {
+        "levelUpperLimit": 50,
+        "charUpperLimit": 1
+       }
+      ],
+      "1": [
+       {
+        "levelUpperLimit": 79,
+        "charUpperLimit": 1
+       },
+       {
+        "levelUpperLimit": 80,
+        "charUpperLimit": 1
+       }
+      ],
+      "2": [
+       {
+        "levelUpperLimit": 59,
+        "charUpperLimit": 2
+       },
+       {
+        "levelUpperLimit": 90,
+        "charUpperLimit": 3
+       }
+      ]
+     }
+    },
+    "runeDatas": {
+     "sandbox_1_building_19_buff": {
+      "id": "sandbox_1_building_19_buff",
+      "description": "작전 시 배치 가능 인원수 +1"
+     },
+     "sandbox_1_tactical_35_buff": {
+      "id": "sandbox_1_tactical_35_buff",
+      "description": "패시브, 전투 시 15초마다 배치 가능한 무작위 4개의 지상에 형광봉 배치, 형광봉 배치 시 주변 8칸의 적을 2초간 기절시킴 (휴대 시 작전당 자동으로 1개 소모)"
+     },
+     "sandbox_1_craft_1": {
+      "id": "sandbox_1_craft_1",
+      "description": "아르살란 수림 분포도, 목재 채집 가능"
+     },
+     "sandbox_1_craft_11": {
+      "id": "sandbox_1_craft_11",
+      "description": "모든 아군 오퍼레이터가 받는 원소 손상 -10%"
+     },
+     "node_upgrade_battle": {
+      "id": "node_upgrade_battle",
+      "description": "모든 오퍼레이터의 공격력 +15%"
+     },
+     "node_upgrade_scout": {
+      "id": "node_upgrade_scout",
+      "description": "모든 적의 이동 속도 -15%"
+     },
+     "sandbox_1_event_hiddenstone_view": {
+      "id": "sandbox_1_event_hiddenstone_view",
+      "description": "파묻힌 금속 상자의 위치 표시 (3일간 지속)"
+     },
+     "sandbox_1_monthly_1": {
+      "id": "sandbox_1_monthly_1",
+      "description": "적이 은신 상태에서 이동 속도 증가, 아군 오퍼레이터의 저지 가능 수 +1"
+     },
+     "sandbox_1_monthly_2": {
+      "id": "sandbox_1_monthly_2",
+      "description": "적의 이동 속도 증가, 아군이 받는 치료 효과 및 HP 회복 효과 +20%"
+     },
+     "sandbox_1_weather_thunder_storm": {
+      "id": "sandbox_1_weather_thunder_storm",
+      "description": "뇌폭: 초당 아군 오퍼레이터에 침식 손상 20 입힘, 40초마다 랜덤 2칸(범위 중첩 가능)의 x-6 범위 내 모든 유닛(적 포함, 시설 및 은신 적 미포함)에 800 트루 대미지를 입히고 3초간 시야를 밝히며, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.2/초"
+     },
+     "sandbox_1_weather_thunder": {
+      "id": "sandbox_1_weather_thunder",
+      "description": "낙뢰: 40초마다 랜덤 1칸의 x-6 범위 내 모든 유닛(적 포함, 시설 및 은신 적 미포함)에 800 트루 대미지를 입히고 3초간 시야를 밝히며, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.15/초"
+     },
+     "sandbox_1_weather_acid_rain": {
+      "id": "sandbox_1_weather_acid_rain",
+      "description": "침식비: 아군 오퍼레이터에 초당 침식 손상 20 입힘, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.1/초"
+     },
+     "sandbox_1_food_0": {
+      "id": "sandbox_1_food_0",
+      "description": "최대 HP -10%, 공격력 +10%"
+     },
+     "sandbox_1_food_0_x": {
+      "id": "sandbox_1_food_0_x",
+      "description": "공격력 +15%"
+     },
+     "sandbox_1_food_1": {
+      "id": "sandbox_1_food_1",
+      "description": "최대 HP +8%, 방어력 +8%"
+     },
+     "sandbox_1_food_1_x": {
+      "id": "sandbox_1_food_1_x",
+      "description": "최대 HP +12%, 방어력 +12%"
+     },
+     "sandbox_1_food_2": {
+      "id": "sandbox_1_food_2",
+      "description": "최대 HP +10%"
+     },
+     "sandbox_1_food_2_x": {
+      "id": "sandbox_1_food_2_x",
+      "description": "배치 코스트 -1, 최대 HP +15%"
+     },
+     "sandbox_1_food_47": {
+      "id": "sandbox_1_food_47",
+      "description": "저지 가능 수 +2, 최대 HP +100%"
+     },
+     "sandbox_1_food_47_x": {
+      "id": "sandbox_1_food_47_x",
+      "description": "저지 가능 수 +2, 최대 HP +130%"
+     },
+     "sandbox_1_food_52": {
+      "id": "sandbox_1_food_52",
+      "description": "공격력과 최대 HP +25%, 저항 효과 획득, 쉽게 적의 목표가 되지 않음"
+     },
+     "sandbox_1_food_52_x": {
+      "id": "sandbox_1_food_52_x",
+      "description": "공격력과 최대 HP +35%, 저항 효과 획득, 쉽게 적의 목표가 되지 않음"
+     },
+     "sandbox_1_warrior_lv01": {
+      "id": "sandbox_1_warrior_lv01",
+      "description": "오퍼레이터가 적 저지 시 공격력 +10%"
+     },
+     "sandbox_1_warrior_lv02": {
+      "id": "sandbox_1_warrior_lv02",
+      "description": "오퍼레이터가 적 저지 시 방어력 +20%"
+     },
+     "sandbox_1_warrior_lv03": {
+      "id": "sandbox_1_warrior_lv03",
+      "description": "근거리 오퍼레이터의 저지 가능 수 +1"
+     },
+     "entry_guard_1": {
+      "id": "entry_guard_1",
+      "description": "모든 오퍼레이터가 입히는 대미지 2% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_2": {
+      "id": "entry_guard_2",
+      "description": "모든 오퍼레이터가 입히는 대미지 3% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_3": {
+      "id": "entry_guard_3",
+      "description": "모든 오퍼레이터가 입히는 대미지 4% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_4": {
+      "id": "entry_guard_4",
+      "description": "모든 오퍼레이터가 입히는 대미지 5% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_5": {
+      "id": "entry_guard_5",
+      "description": "모든 오퍼레이터가 입히는 대미지 6% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_6": {
+      "id": "entry_guard_6",
+      "description": "모든 오퍼레이터가 입히는 대미지 8% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_pioneer_1": {
+      "id": "entry_pioneer_1",
+      "description": "작전 시 초기 배치 코스트 +1, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_2": {
+      "id": "entry_pioneer_2",
+      "description": "작전 시 초기 배치 코스트 +2, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_3": {
+      "id": "entry_pioneer_3",
+      "description": "작전 시 초기 배치 코스트 +3, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_4": {
+      "id": "entry_pioneer_4",
+      "description": "작전 시 초기 배치 코스트 +4, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_5": {
+      "id": "entry_pioneer_5",
+      "description": "작전 시 초기 배치 코스트 +5, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_6": {
+      "id": "entry_pioneer_6",
+      "description": "작전 시 초기 배치 코스트 +6, 주둔지 또는 전초기지의 경우 추가로 +4"
+     }
     }
    }
   }
@@ -3012,6 +3583,66 @@
    "itemRarity": 0,
    "sortId": 10001,
    "obtainApproach": "전투 중 확률 드랍, 통합 시스템에서 획득"
+  },
+  "sandbox_1_building_19": {
+   "itemId": "sandbox_1_building_19",
+   "itemType": "BUILDING",
+   "itemName": "자원 기획실 I",
+   "itemUsage": "작전 시 추가로 배치 가능 인원수 +1",
+   "itemDesc": "주변 상황을 감지하여 현장 인원을 합리적으로 배치할 수 있다. 덕분에 소대 인원수 증가에 새로운 가능성을 제공했다.\n사람이 많으면 주먹도 많아지는 법, 주먹이 많아지면 승산도 높아진다.",
+   "itemRarity": 3,
+   "sortId": 1010006,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_tactical_35": {
+   "itemId": "sandbox_1_tactical_35",
+   "itemType": "TACTICAL",
+   "itemName": "형광봉 사출기",
+   "itemUsage": "일정 시간마다 배치 가능한 무작위 4개 위치에 형광봉 배치, 형광봉 배치 시 주변의 적이 기절\n(휴대 시 자동 소모, 패시브 발동)",
+   "itemDesc": "형광봉 다발 사출!\n하늘하늘 가벼워 보이는 표기용 도구여도 목표 근처에 떨어지면 상당한 대미지를 입힐 수 있다.",
+   "itemRarity": 2,
+   "sortId": 1050002,
+   "obtainApproach": "<작업대> 획득\n낯선 지역 전투 중 확률 드랍"
+  },
+  "sandbox_1_craft_11": {
+   "itemId": "sandbox_1_craft_11",
+   "itemType": "CRAFT",
+   "itemName": "리프레시 고글",
+   "itemUsage": "모든 아군 오퍼레이터가 받는 원소 손상 -10%",
+   "itemDesc": "머리가 맑아야 적의 공격으로 인한 지연감을 더 빨리 해소할 수 있다.",
+   "itemRarity": 0,
+   "sortId": 8000011,
+   "obtainApproach": "탐색하여 획득"
+  },
+  "sandbox_1_insect_11": {
+   "itemId": "sandbox_1_insect_11",
+   "itemType": "INSECT",
+   "itemName": "폭렬 원석충",
+   "itemUsage": "등록 후 회랑 원석충 축제 참가 가능",
+   "itemDesc": "이 작은 녀석은 느긋하게 먹이만 뜯고 있다. 당신의 시선에 아무런 관심도 두지 않은 채.",
+   "itemRarity": 4,
+   "sortId": 1030006,
+   "obtainApproach": "포획 획득"
+  },
+  "sandbox_1_insect_18": {
+   "itemId": "sandbox_1_insect_18",
+   "itemType": "INSECT",
+   "itemName": "날개 원석충",
+   "itemUsage": "등록 후 회랑 원석충 축제 참가 가능",
+   "itemDesc": "이 작은 녀석은 느긋하게 먹이만 뜯고 있다. 당신의 시선에 아무런 관심도 두지 않은 채.",
+   "itemRarity": 4,
+   "sortId": 1030003,
+   "obtainApproach": "포획 획득"
+  },
+  "sandbox_1_insect_19": {
+   "itemId": "sandbox_1_insect_19",
+   "itemType": "INSECT",
+   "itemName": "돌격 원석충",
+   "itemUsage": "등록 후 회랑 원석충 축제 참가 가능",
+   "itemDesc": "이 작은 녀석은 느긋하게 먹이만 뜯고 있다. 당신의 시선에 아무런 관심도 두지 않은 채.",
+   "itemRarity": 4,
+   "sortId": 1030001,
+   "obtainApproach": "포획 획득"
   }
  }
 }

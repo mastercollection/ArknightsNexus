@@ -7,9 +7,11 @@ import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
 import '../../shared/region_snapshot_providers.dart';
 import 'ra_anchor_buildings_tab.dart';
+import 'ra_anchor_energy_tab.dart';
 import 'ra_anchor_index.dart';
 import 'ra_anchor_paths.dart';
 import 'ra_anchor_recipes_tab.dart';
+import 'ra_anchor_shops_tab.dart';
 import 'ra_anchor_stage_screen.dart';
 import 'ra_anchor_widgets.dart';
 
@@ -54,6 +56,7 @@ class _ItemView extends StatelessWidget {
     final chain = index.chainOf(id);
     final sources = _sources(context);
     final uses = _uses(context);
+    final energy = index.energyOf(id);
     // The only text of this page that is not the region's own.
     final notice = index.spice(id) == null
         ? null
@@ -65,6 +68,7 @@ class _ItemView extends StatelessWidget {
         RaAnchorColumns(
           left: [
             _summary(),
+            if (energy != null) _energy(energy),
             if (chain.length > 1) _chain(context, chain),
           ],
           right: [
@@ -191,6 +195,36 @@ class _ItemView extends StatelessWidget {
     );
   }
 
+  Widget _energy(RaAnchorEnergy energy) {
+    final value = raAnchorEnergyText(index, energy);
+    return RaAnchorSection(
+      title: i18n.t('ra_anchor.energy.${energy.role.name}'),
+      note: i18n.t('ra_anchor.energy.${energy.role.name}Note'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (value.isNotEmpty)
+            Text(
+              value,
+              style: RdText.body.copyWith(fontWeight: FontWeight.w600),
+            ),
+          RaAnchorEnergyLinks(index: index, energy: energy, i18n: i18n),
+          if (energy.role == RaAnchorEnergyRole.supply)
+            RaAnchorItemWrap(
+              index: index,
+              i18n: i18n,
+              itemIds: [
+                for (final chain in index.energyChains)
+                  if (chain.first.role == RaAnchorEnergyRole.refiner &&
+                      chain.first.materials.any(energy.materials.contains))
+                    chain.first.itemId,
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _chain(BuildContext context, List<RaAnchorBaseBuilding> chain) {
     return RaAnchorSection(
       title: i18n.t('ra_anchor.item.upgrades'),
@@ -270,6 +304,17 @@ class _ItemView extends StatelessWidget {
     return [
       if (item.obtain.isNotEmpty)
         (i18n.t('ra_anchor.item.obtain'), RaAnchorText(item.obtain)),
+      if (index.animalOf(id) case final animal?) _caught(animal),
+      if (index.baseGoodOf(id) case final good?)
+        (
+          i18n.t('ra_anchor.shops.base'),
+          Text(
+            raAnchorBaseGoodFacts(i18n, index, good).join(' · '),
+            style: RdText.caption,
+          ),
+        ),
+      if (index.offersOf(id) case final offers when offers.isNotEmpty)
+        (i18n.t('ra_anchor.shops.field'), _offers(context, offers)),
       for (final line in index.processesMaking(id))
         (
           i18n.t('ra_anchor.recipes.processing'),
@@ -336,6 +381,58 @@ class _ItemView extends StatelessWidget {
     ];
   }
 
+  (String, Widget) _caught(RaAnchorAnimal animal) {
+    final shiny = animal.shinyItemId == item.id;
+    return (
+      i18n.t('ra_anchor.animals.caught'),
+      RaAnchorEnemyChip(
+        animal.enemyId,
+        note: shiny && animal.shinyChance > 0
+            ? raAnchorPercent(animal.shinyChance)
+            : null,
+      ),
+    );
+  }
+
+  /// The prices of the item in the shops of the stages, each with the shops
+  /// that can offer it at that price and the factor their slots put on it.
+  Widget _offers(BuildContext context, List<RaAnchorOffer> offers) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (place, offer) in offers.indexed) ...[
+            if (place > 0) const SizedBox(height: 10),
+            Text(
+              [
+                if (offer.good.count > 1) '×${offer.good.count}',
+                raAnchorPrice(index, offer.good.price, offer.good.coinId),
+                raAnchorStock(i18n, offer.good),
+                if (offer.priceFactor != 1)
+                  raAnchorPriceFactor(i18n, offer.priceFactor),
+              ].join(' · '),
+              style: RdText.caption,
+            ),
+            const SizedBox(height: 6),
+            RaAnchorFoldedWrap(
+              i18n: i18n,
+              children: [
+                for (final shop in offer.shops)
+                  RdChip(
+                    label: raAnchorShopName(i18n, index, shop),
+                    onPressed: () => context.push(raAnchorShopPath(shop.id)),
+                  ),
+              ],
+            ),
+          ],
+          if (offers.any((offer) => offer.priceFactor != 1)) ...[
+            const SizedBox(height: 8),
+            Text(
+              i18n.t('ra_anchor.shops.priceNote'),
+              style: RdText.small.copyWith(height: 1.5),
+            ),
+          ],
+        ],
+      );
+
   List<(String, Widget)> _uses(BuildContext context) {
     final id = item.id;
     (String, Widget) chips(String key, Iterable<String> ids) => (
@@ -363,6 +460,21 @@ class _ItemView extends StatelessWidget {
     ];
     final tasks = index.tasksTaking(id);
     return [
+      for (final (key, price) in [
+        ('ra_anchor.shops.sellField', index.sellPriceOf(id)),
+        ('ra_anchor.shops.sellBase', index.baseSellPriceOf(id)),
+      ])
+        if (price != null)
+          (
+            i18n.t(key),
+            Text(
+              [
+                if (price.count > 1) '×${price.count}',
+                raAnchorPrice(index, price.price, price.coinId),
+              ].join(' · '),
+              style: RdText.caption,
+            ),
+          ),
       if (index.blueprint(id) case final blueprint?)
         chips('ra_anchor.item.builds', [blueprint.outputId]),
       if (made.isNotEmpty) chips('ra_anchor.recipes.processing', made),

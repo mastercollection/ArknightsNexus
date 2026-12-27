@@ -356,6 +356,190 @@ void main() {
     });
   });
 
+  group('shops', () {
+    RaAnchorShop shop(String id) =>
+        _kr.shops.singleWhere((shop) => shop.id == id);
+
+    test('are listed once with the stages that have them', () {
+      expect(_kr.shops.map((shop) => shop.id), [
+        'shop_battle_03_1',
+        'shop_rest_01_1',
+        'shop_battle_05_1',
+      ]);
+      final rest = shop('shop_rest_01_1');
+      expect(rest.kind, 'REST');
+      expect(rest.stages.map((stage) => stage.stageId), [
+        'sandbox_2_03',
+        'sandbox_2_05',
+        'sandbox_2_20',
+      ]);
+      expect(rest.stages.every((stage) => stage.canRefresh), isTrue);
+      expect(shop('shop_battle_03_1').stages.single.canRefresh, isFalse);
+    });
+
+    test('always show two slots fewer than they have', () {
+      for (final shop in _kr.shops) {
+        for (final stage in shop.stages) {
+          expect(stage.shown, shop.slots.length - 2, reason: shop.id);
+        }
+      }
+    });
+
+    test('have their slots in the order of the shop, with a factor', () {
+      // By sort id: the relics at the end of the row are the third and fourth.
+      expect(
+        shop('shop_rest_01_1').slots.take(5).map((slot) => slot.poolId),
+        [
+          for (var i = 0; i < 4; i++) 'dimension_zone_1_relic',
+          'gold_wood_building_material',
+        ],
+      );
+      final slots = shop('shop_battle_03_1').slots;
+      expect(slots.first.poolId, 'campaign_03_wheat');
+      expect(slots.first.priceFactor, 0.5);
+      expect(slots[1].priceFactor, 1);
+    });
+
+    test('a pool without a guaranteed good gives shares of its weights', () {
+      final pool = _kr.shopPools['gold_all_food_material_15']!;
+      expect(pool.guaranteed, isEmpty);
+      expect(pool.weights, hasLength(5));
+      expect(pool.shareOf(pool.weights.keys.first), 0.2);
+      expect(pool.shareOf('nothing'), isNull);
+    });
+
+    test('a pool with a guaranteed good gives none', () {
+      final pool = _kr.shopPools['campaign_tactical']!;
+      expect(pool.weights.values, [5, 5, 5, 1]);
+      expect(pool.guaranteed, ['sandbox_2_good_tactical_4_10']);
+      expect(pool.weights.keys.map(pool.shareOf), everyElement(isNull));
+      // Also where the guaranteed good has no weight of its own.
+      expect(
+        _kr.shopPools['dimension_zone_1_relic']!.guaranteed,
+        ['sandbox_2_good_guarantee_1_1'],
+      );
+    });
+
+    test('leave out a pool no shop uses, and its goods', () {
+      final block = raAnchorBlockOf(raAnchorFixtureTable(RegionCode.cn));
+      expect(block['shopGoodPoolData'], contains('gold_food_crab'));
+      expect(_kr.shopPools, isNot(contains('gold_food_crab')));
+      expect(
+        _kr.shopGoods.map((good) => good.itemId),
+        isNot(contains('sandbox_2_crab')),
+      );
+    });
+
+    test('name the item a good is paid with, whatever the coin table calls it',
+        () {
+      // `coinTye`, as the table spells it, is not read: its key is the coin.
+      final relic = _kr.shopGoods
+          .firstWhere((good) => good.itemId == 'sandbox_2_relic_2');
+      expect(relic.coinId, 'sandbox_2_dimensioncoin');
+      expect((relic.price, relic.stock), (20, 1));
+      final prices = [
+        for (final good in _kr.shopGoods)
+          if (good.itemId == 'sandbox_2_wheat') (good.price, good.stock),
+      ];
+      expect(prices, containsAll([(5, 9), (100, 1)]));
+    });
+
+    test('buy an item back', () {
+      final wood = _kr.sellPrices
+          .singleWhere((price) => price.itemId == 'sandbox_2_wood');
+      expect((wood.price, wood.count, wood.coinId), (3, 1, 'sandbox_2_gold'));
+      final shiny = _kr.baseSellPrices
+          .singleWhere((price) => price.itemId == 'sandbox_2_animal_base_s_1');
+      expect(shiny.coinId, 'sandbox_2_basegoldEx');
+    });
+  });
+
+  group('the shop of the base', () {
+    RaAnchorGood good(String item, [RaAnchorGuide? guide]) =>
+        (guide ?? _kr).baseGoods.singleWhere(
+              (good) => good.itemId == 'sandbox_2_$item',
+            );
+
+    test('has no limit where the stock is -1', () {
+      expect(good('animal_base_1').stock, isNull);
+      expect(good('food_20').stock, 1);
+      expect(good('animal_base_1').price, 200);
+    });
+
+    test('says by structure what opens a good', () {
+      final stage = good('animal_base_1').unlock!;
+      expect((stage.stageCode, stage.text), ('RA-5', '通关RA-5'));
+      expect(good('food_20').unlock!.stageCode, 'RA-EX-3');
+      final level = good('building_base_pdline_8').unlock!;
+      expect((level.baseLevel, level.stageCode), (5, null));
+      final merits = good('building_base_decoration_7').unlock!;
+      expect((merits.merits, merits.baseLevel), (10, null));
+    });
+
+    test('reads the sentences of TW too', () {
+      final tw = raAnchorFixtureGuide(RegionCode.tw);
+      expect(good('building_base_path_1', tw).unlock!.stageCode, 'RA-2');
+      expect(good('building_base_pdline_7', tw).unlock!.baseLevel, 4);
+      expect(good('building_base_decoration_7', tw).unlock!.merits, 10);
+    });
+
+    test('keeps a sentence it does not know as text', () {
+      final guide = _normalizeCn((block) {
+        final extras = block['baseShopGoodExtraData']! as Map;
+        (extras['sandbox_2_good_animal_base_1_1'] as Map)['unlockDesc'] =
+            '通关RA-5并完成任务';
+        extras.remove('sandbox_2_food_20_1');
+      });
+      final unlock = good('animal_base_1', guide).unlock!;
+      expect(unlock.text, '通关RA-5并完成任务');
+      expect(
+        [unlock.stageCode, unlock.baseLevel, unlock.merits],
+        everyElement(isNull),
+      );
+      expect(good('food_20', guide).unlock, isNull);
+    });
+  });
+
+  test('a caught animal has a plain and a shiny form', () {
+    final animal = _kr.animals.first;
+    expect(animal.enemyId, 'enemy_7004_xbdeer');
+    expect(animal.itemId, 'sandbox_2_animal_1');
+    expect(animal.shinyItemId, 'sandbox_2_animal_s_1');
+    expect(animal.shinyChance, 0.1);
+    expect(
+      {for (final animal in _kr.baseAnimals) animal.itemId: animal.isShiny},
+      {
+        'sandbox_2_animal_base_1': false,
+        'sandbox_2_animal_base_11': false,
+        'sandbox_2_animal_base_s_1': true,
+      },
+    );
+  });
+
+  test('the production line has one entry per level of a building', () {
+    RaAnchorEnergy energy(int number) => _kr.energy.singleWhere(
+          (entry) => entry.itemId == 'sandbox_2_building_base_pdline_$number',
+        );
+    final station = energy(3);
+    expect(station.role, RaAnchorEnergyRole.station);
+    expect(
+      [for (final output in station.outputs) (output.itemId, output.factor)],
+      [('sandbox_2_basegold', 0.14), ('sandbox_2_basegoldEx', 0.01)],
+    );
+    // The table has 1000 there, and does not say what it is.
+    expect(station.energy, 0);
+    expect(energy(6).role, RaAnchorEnergyRole.supply);
+    expect(energy(6).materials, ['WOOD']);
+    final refiner = energy(10);
+    expect((refiner.role, refiner.energy), (RaAnchorEnergyRole.refiner, 18));
+    expect(refiner.materials, ['WOOD']);
+    expect(refiner.range, hasLength(5));
+    final amplifier = energy(39);
+    expect(amplifier.role, RaAnchorEnergyRole.amplifier);
+    expect((amplifier.factor, amplifier.energy), (1.2, 0));
+    expect(amplifier.range, hasLength(13));
+  });
+
   test('the tech tree keeps the grid and its lines', () {
     final second = _kr.plans[1];
     expect((second.column, second.row), (2, 3));

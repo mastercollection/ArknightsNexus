@@ -9,13 +9,16 @@ import '../../shared/region_async.dart';
 import '../ra_browse.dart';
 import '../ra_season_switch.dart';
 import '../ra_tool.dart';
+import 'ra_sand_challenges_tab.dart';
 import 'ra_sand_crafts_tab.dart';
 import 'ra_sand_dishes_tab.dart';
 import 'ra_sand_encounters_tab.dart';
 import 'ra_sand_foes_tabs.dart';
 import 'ra_sand_items_tab.dart';
+import 'ra_sand_logistics_tab.dart';
 import 'ra_sand_merits_tab.dart';
 import 'ra_sand_providers.dart';
+import 'ra_sand_races_tab.dart';
 import 'ra_sand_rift_tab.dart';
 import 'ra_sand_routes.dart';
 import 'ra_sand_season.dart';
@@ -23,6 +26,7 @@ import 'ra_sand_shop_tab.dart';
 import 'ra_sand_sites_tab.dart';
 import 'ra_sand_tech_tab.dart';
 import 'ra_sand_weather_tab.dart';
+import 'ra_sand_widgets.dart';
 
 /// `/tools/ra/sand?tab=`: the guide to Tales Within the Sand. One search
 /// goes over all of its tabs; while it is used, each says how much it has.
@@ -62,7 +66,13 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
     for (final provider in raSandFilterProviders) {
       ref.watch(provider.select((_) => null));
     }
-    final counts = _counts();
+    // A link of a tab can end the search.
+    ref.listen(raSandQueryProvider, (_, query) {
+      if (_query.text != query) {
+        _query.text = query;
+      }
+    });
+    final counts = _counts(i18n);
     final catalogue = ref.watch(raSandCatalogueProvider);
     String labelOf(RaSandTab tab) => i18n.t('ra_sand.tab.${tab.name}');
 
@@ -115,7 +125,7 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
 
   /// The matches of every tab; null while nothing is searched for. The
   /// parts are read for it, also those whose tab was never open.
-  Map<RaSandTab, int?>? _counts() {
+  Map<RaSandTab, int?>? _counts(NexusI18n i18n) {
     final search = ref.watch(raSandSearchProvider);
     if (search == null || search.isEmpty) {
       return null;
@@ -125,7 +135,13 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
     final rift = ref.watch(raSandRiftProvider).valueOrNull;
     return {
       for (final tab in RaSandTab.values)
-        tab: search.count(tab, regions: regions, events: events, rift: rift),
+        tab: search.count(
+          tab,
+          regions: regions,
+          events: events,
+          rift: rift,
+          className: (id) => raSandProfession(i18n, id),
+        ),
     };
   }
 
@@ -152,6 +168,12 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
           () => ref.invalidate(raSandRegionsOfProvider),
           (regions) => RaSandRaidsTab(regions: regions),
         ),
+      RaSandTab.challenges => _part(
+          i18n,
+          ref.watch(raSandRegionsProvider),
+          () => ref.invalidate(raSandRegionsOfProvider),
+          (regions) => RaSandChallengesTab(regions: regions),
+        ),
       RaSandTab.weather => _part(
           i18n,
           ref.watch(raSandEventsProvider),
@@ -164,6 +186,8 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
           () => ref.invalidate(raSandEventsOfProvider),
           (events) => RaSandEncountersTab(events: events),
         ),
+      RaSandTab.races => const RaSandRacesTab(),
+      RaSandTab.logistics => const RaSandLogisticsTab(),
       RaSandTab.techs => const RaSandTechTab(),
       RaSandTab.merits => const RaSandMeritsTab(),
       RaSandTab.rift => _part(

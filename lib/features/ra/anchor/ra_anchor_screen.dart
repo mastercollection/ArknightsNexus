@@ -7,7 +7,9 @@ import '../../../ui/redesign/rd_widgets.dart';
 import '../ra_browse.dart';
 import '../ra_season_switch.dart';
 import '../ra_tool.dart';
+import 'ra_anchor_animals_tab.dart';
 import 'ra_anchor_buildings_tab.dart';
+import 'ra_anchor_energy_tab.dart';
 import 'ra_anchor_events_tab.dart';
 import 'ra_anchor_items_tab.dart';
 import 'ra_anchor_paths.dart';
@@ -15,6 +17,7 @@ import 'ra_anchor_plans_tab.dart';
 import 'ra_anchor_providers.dart';
 import 'ra_anchor_recipes_tab.dart';
 import 'ra_anchor_season.dart';
+import 'ra_anchor_shops_tab.dart';
 import 'ra_anchor_stages_tab.dart';
 import 'ra_anchor_widgets.dart';
 
@@ -76,6 +79,9 @@ class RaAnchorScreen extends ConsumerWidget {
           RaAnchorTab.items => RaAnchorItemsTab(index: index),
           RaAnchorTab.recipes => RaAnchorRecipesTab(index: index),
           RaAnchorTab.buildings => RaAnchorBuildingsTab(index: index),
+          RaAnchorTab.shops => RaAnchorShopsTab(index: index),
+          RaAnchorTab.animals => RaAnchorAnimalsTab(index: index),
+          RaAnchorTab.energy => RaAnchorEnergyTab(index: index),
           RaAnchorTab.stages => RaAnchorStagesTab(index: index),
           RaAnchorTab.plans => RaAnchorPlansTab(index: index),
           RaAnchorTab.events => RaAnchorEventsTab(index: index),

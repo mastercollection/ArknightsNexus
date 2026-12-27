@@ -27,8 +27,11 @@ void main() {
       (RaSandTab.sites, ['우거진 숲']),
       (RaSandTab.enemies, ['크랙핀서']),
       (RaSandTab.raids, ['아미르군 1', '광기의 롯체이서']),
+      (RaSandTab.challenges, ['안갯속 순찰']),
       (RaSandTab.weather, ['성수기']),
       (RaSandTab.encounters, ['사라진 맷돌']),
+      (RaSandTab.races, ['돌격 원석충']),
+      (RaSandTab.logistics, ['뱅가드', '가드']),
       (RaSandTab.techs, ['시설 재료 기술']),
       (RaSandTab.merits, ['계획 변동']),
       (RaSandTab.rift, ['백변 낯선 지역']),
@@ -49,6 +52,114 @@ void main() {
         }
       });
     }
+
+    testWidgets('$label puts the racer with the most first', (tester) async {
+      await pumpRaSand(tester, raSandPath(RaSandTab.races), size: size);
+      List<String> names() => [
+            for (final card in tester.widgetList<RaSandCard>(
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is RaSandCard &&
+                    '${widget.key}'.contains('ra-sand-racer-'),
+              ),
+            ))
+              '${card.key}',
+          ];
+      expect(names().first, contains('insect_19'));
+      // Acceleration: 70, before 60, 25 and 15.
+      await tester.tap(raSandKey('ra-sand-race-order-1'));
+      await tester.pumpAndSettle();
+      expect(names().first, contains('insect_11'));
+      expect(names()[1], contains('insect_1\''));
+
+      // Again: back to the order of the game.
+      await tester.tap(raSandKey('ra-sand-race-order-1'));
+      await tester.pumpAndSettle();
+      expect(names().first, contains('insect_19'));
+      await tester.tap(raSandKey('ra-sand-racer-sandbox_1_insect_19'));
+      await tester.pumpAndSettle();
+      expect(toolTopLocation(tester), raSandItemPath('sandbox_1_insect_19'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$label fills in the logistics of the level', (tester) async {
+      await pumpRaSand(tester, raSandPath(RaSandTab.logistics), size: size);
+      expect(find.textContaining('코스트 +1', findRichText: true), findsWidgets);
+      final level = raSandKey('ra-sand-logistics-level-6');
+      // The chips scroll on a phone.
+      await Scrollable.ensureVisible(tester.element(level), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(level);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('코스트 +6', findRichText: true), findsWidgets);
+      expect(
+        find.textContaining('코스트 +1', findRichText: true),
+        findsNothing,
+      );
+      // A tap on the level that is on does not switch it off.
+      await tester.tap(level);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('코스트 +6', findRichText: true), findsWidgets);
+      expect(find.textContaining('{0}', findRichText: true), findsNothing);
+    });
+
+    testWidgets('$label shows the rules and rewards of a challenge',
+        (tester) async {
+      await pumpRaSand(tester, raSandPath(RaSandTab.challenges), size: size);
+      final second = raSandKey('ra-sand-challenge-sandbox_1_challenge_02');
+      await tester.scrollUntilVisible(
+        second,
+        300,
+        scrollable: find.descendant(
+          of: find.byType(RaSandList),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Finder inSecond(Finder matching) =>
+          find.descendant(of: second, matching: matching);
+      // The battle knows how much better the healing is; the first challenge
+      // is only worded anew.
+      expect(
+        inSecond(find.text(raSandT('ra_sand.inBattleGuess'))),
+        findsOneWidget,
+      );
+      expect(inSecond(find.textContaining('+20%')), findsOneWidget);
+      expect(find.text(raSandT('ra_sand.inBattleGuess')), findsOneWidget);
+      expect(inSecond(find.text('낙뢰')), findsOneWidget);
+      expect(inSecond(find.text('용문폐')), findsOneWidget);
+      expect(inSecond(find.text('×30,000')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$label ends the search on the way to a weather',
+        (tester) async {
+      await pumpRaSand(tester, raSandPath(RaSandTab.challenges), size: size);
+      await tester.enterText(
+        find.byType(TextField),
+        raSandFixtureRegions.challenges[1].name,
+      );
+      await tester.pumpAndSettle();
+      final link = raSandKey('ra-sand-weather-of-sandbox_1_challenge_02');
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(toolLocation(tester), raSandPath(RaSandTab.weather));
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      await tester.scrollUntilVisible(
+        find.text('낙뢰'),
+        300,
+        scrollable: find.descendant(
+          of: find.byType(RaSandList),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('$label searches all tabs at once', (tester) async {
       await pumpRaSand(tester, raSandPath(RaSandTab.items), size: size);
@@ -172,6 +283,35 @@ void main() {
     await pumpToolFrames(tester);
     expect(find.text('목재'), findsOneWidget);
   });
+
+  for (final tab in [
+    RaSandTab.races,
+    RaSandTab.logistics,
+    RaSandTab.challenges,
+  ]) {
+    testWidgets('a pack from before ${tab.name} shows an empty tab',
+        (tester) async {
+      final packs = raSandFixturePacks();
+      for (final (shard, parts) in [
+        ('items', const ['races', 'logistics']),
+        ('regions', const ['challenges', 'zoneEffects']),
+      ]) {
+        final json = raSandPack.encode(raSandFixtureParts[shard]!);
+        packs.put(
+          RegionCode.kr,
+          raSandPack,
+          raSandPack.decode({
+            for (final MapEntry(:key, :value) in json.entries)
+              if (!parts.contains(key)) key: value,
+          }),
+          shard: shard,
+        );
+      }
+      await pumpRaSand(tester, raSandPath(tab), packs: packs);
+      expect(find.text(raSandT('ra.empty')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a part that fails leaves the other tabs alone', (tester) async {
     final packs = FakePackService()

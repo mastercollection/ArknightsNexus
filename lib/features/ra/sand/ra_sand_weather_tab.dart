@@ -63,6 +63,7 @@ class RaSandWeatherTab extends ConsumerWidget {
                     ? null
                     : i18n.t('ra_sand.weather.level', {'level': weather.level}),
                 effect: weather.effect,
+                inBattle: weather.inBattle,
                 text: weather.text,
               );
             },
@@ -182,6 +183,7 @@ class _TextCard extends StatelessWidget {
     required this.title,
     required this.effect,
     required this.text,
+    this.inBattle = '',
     this.pill,
     this.color,
   });
@@ -189,6 +191,7 @@ class _TextCard extends StatelessWidget {
   final String title;
   final String? pill;
   final String effect;
+  final String inBattle;
   final String text;
   final Color? color;
 
@@ -222,6 +225,7 @@ class _TextCard extends StatelessWidget {
               effect,
               style: RaSandText.body.copyWith(color: RdColors.text),
             ),
+            RaSandInBattle(inBattle, shown: [effect], name: title),
             if (text.isNotEmpty) ...[
               const SizedBox(height: 5),
               RaSandText(text, style: RaSandText.story),

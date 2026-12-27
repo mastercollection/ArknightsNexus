@@ -31,7 +31,12 @@ void main() {
           for (final (craft, count) in iron.upgrades)
             (_short(craft.itemId), count),
         ],
-        [('building_2', 5), ('building_3', 45), ('building_8', 2)],
+        [
+          ('building_2', 5),
+          ('building_3', 45),
+          ('building_8', 2),
+          ('building_19', 20),
+        ],
       );
       expect(iron.smelting, hasLength(1));
       expect(iron.madeBySmelting, isEmpty);

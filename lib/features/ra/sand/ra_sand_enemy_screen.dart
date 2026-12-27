@@ -12,6 +12,7 @@ import '../../tools/tool_registry.dart';
 import 'ra_sand_detail_page.dart';
 import 'ra_sand_links.dart';
 import 'ra_sand_providers.dart';
+import 'ra_sand_races_tab.dart';
 import 'ra_sand_routes.dart';
 import 'ra_sand_widgets.dart';
 
@@ -47,7 +48,11 @@ class RaSandEnemyScreen extends ConsumerWidget {
         final foe = raSandFoesOf(catalogue, parts)
                 .where((foe) => foe.enemyId == enemyId)
                 .firstOrNull ??
-            RaSandFoe(enemyId: enemyId);
+            // What only runs in the races is in no list.
+            RaSandFoe(
+              enemyId: enemyId,
+              racer: catalogue.races.racerOfRunner(enemyId),
+            );
         final raids = [
           for (final entry in raSandRaidsOf(parts))
             if (entry.raid.enemies.containsKey(enemyId)) entry,
@@ -100,6 +105,21 @@ class RaSandEnemyScreen extends ConsumerWidget {
                   RaSandBlock(
                     label: i18n.t('ra_sand.foe.fence'),
                     child: RaSandLinkChip(label: names.trap(animal.fenceId)),
+                  ),
+              ],
+            ),
+          if (foe.racer case final racer?)
+            RaSandSection(
+              title: i18n.t('ra_sand.tab.races'),
+              note: i18n.t('ra_sand.race.valuesNote'),
+              children: [
+                RaSandRaceValues(races: catalogue.races, racer: racer),
+                const SizedBox(height: 10),
+                RaSandChips.items(catalogue, [racer.itemId]),
+                if (racer.id == enemyId && racer.wildId.isNotEmpty)
+                  RaSandBlock(
+                    label: i18n.t('ra_sand.race.wild'),
+                    child: RaSandEnemyChip(enemyId: racer.wildId),
                   ),
               ],
             ),

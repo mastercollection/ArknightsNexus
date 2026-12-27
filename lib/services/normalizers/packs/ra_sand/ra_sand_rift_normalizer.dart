@@ -1,6 +1,18 @@
 import '../../../../domain/packs/ra_sand.dart';
 import '../../../../raw_models/ra_sand_table.dart';
 
+/// The effects of the team [id] by level. The table does not link them; the
+/// ids have the team and the level.
+List<String> _teamEffects(RawSandRow season, String id, int levels) {
+  final effects = [
+    for (var level = 1; level <= levels; level++)
+      season.effectText(
+        '${RawSandTable.topicId}_${id}_lv${'$level'.padLeft(2, '0')}',
+      ),
+  ];
+  return effects.every((text) => text.isEmpty) ? const [] : effects;
+}
+
 /// The rifts: what they ask for, how hard they get and what they are like.
 RaSandRift normalizeRaSandRift(RawSandTable table) {
   final season = table.season!;
@@ -83,6 +95,7 @@ RaSandRift normalizeRaSandRift(RawSandTable table) {
             name: first.text('teamName'),
             text: first.text('teamDesc'),
             levels: [for (final level in levels) level.text('buffDesc')],
+            inBattle: _teamEffects(season, id, levels.length),
           ),
     ],
     teamText: constants.text('noTeamDescription'),

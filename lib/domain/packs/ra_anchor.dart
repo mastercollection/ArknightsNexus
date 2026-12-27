@@ -36,6 +36,15 @@ final class RaAnchorGuide {
     this.quests = const [],
     this.blueprintPools = const {},
     this.rewardPools = const {},
+    this.shops = const [],
+    this.shopPools = const {},
+    this.shopGoods = const [],
+    this.sellPrices = const [],
+    this.baseGoods = const [],
+    this.baseSellPrices = const [],
+    this.animals = const [],
+    this.baseAnimals = const [],
+    this.energy = const [],
   });
 
   /// `RegionCode.value` of the table the rules and texts were read from.
@@ -84,6 +93,32 @@ final class RaAnchorGuide {
   /// one of its rows each time a task names it.
   final Map<String, List<RaAnchorDropRow>> rewardPools;
 
+  /// The shops of the stages.
+  final List<RaAnchorShop> shops;
+
+  /// What a slot draws its good from, by [RaAnchorShopSlot.poolId]; only the
+  /// pools a shop uses.
+  final Map<String, RaAnchorShopPool> shopPools;
+
+  /// The goods of [shopPools].
+  final List<RaAnchorGood> shopGoods;
+
+  /// What the shops of the stages pay for an item.
+  final List<RaAnchorSellPrice> sellPrices;
+
+  /// The goods of the base's own shop.
+  final List<RaAnchorGood> baseGoods;
+  final List<RaAnchorSellPrice> baseSellPrices;
+
+  /// The wild animals that can be caught.
+  final List<RaAnchorAnimal> animals;
+
+  /// The animals that live in the base.
+  final List<RaAnchorBaseAnimal> baseAnimals;
+
+  /// What each building of the base's production line does with energy.
+  final List<RaAnchorEnergy> energy;
+
   factory RaAnchorGuide.fromJson(Map<String, Object?> json) => RaAnchorGuide(
         textRegion: _s(json['textRegion']),
         items: _list(json['items'], RaAnchorItem.fromJson),
@@ -128,6 +163,18 @@ final class RaAnchorGuide {
               in _map(json['rewardPools']).entries)
             key: _dropRows(value),
         },
+        shops: _list(json['shops'], RaAnchorShop.fromJson),
+        shopPools: {
+          for (final MapEntry(:key, :value) in _map(json['shopPools']).entries)
+            key: RaAnchorShopPool.fromJson(_map(value)),
+        },
+        shopGoods: _list(json['shopGoods'], RaAnchorGood.fromJson),
+        sellPrices: _sellPrices(json['sellPrices']),
+        baseGoods: _list(json['baseGoods'], RaAnchorGood.fromJson),
+        baseSellPrices: _sellPrices(json['baseSellPrices']),
+        animals: _list(json['animals'], RaAnchorAnimal.fromJson),
+        baseAnimals: _list(json['baseAnimals'], RaAnchorBaseAnimal.fromJson),
+        energy: _list(json['energy'], RaAnchorEnergy.fromJson),
       );
 
   Map<String, Object?> toJson() => {
@@ -161,6 +208,18 @@ final class RaAnchorGuide {
           for (final MapEntry(:key, :value) in rewardPools.entries)
             key: _dropRowsJson(value),
         },
+        'shops': [for (final e in shops) e.toJson()],
+        'shopPools': {
+          for (final MapEntry(:key, :value) in shopPools.entries)
+            key: value.toJson(),
+        },
+        'shopGoods': [for (final e in shopGoods) e.toJson()],
+        'sellPrices': [for (final e in sellPrices) e.toJson()],
+        'baseGoods': [for (final e in baseGoods) e.toJson()],
+        'baseSellPrices': [for (final e in baseSellPrices) e.toJson()],
+        'animals': [for (final e in animals) e.toJson()],
+        'baseAnimals': [for (final e in baseAnimals) e.toJson()],
+        'energy': [for (final e in energy) e.toJson()],
       };
 }
 
@@ -1340,6 +1399,374 @@ final class RaAnchorQuest {
         if (stageId != null) 'stage': stageId,
       };
 }
+
+/// A shop of the stages, with the stages that have it.
+final class RaAnchorShop {
+  const RaAnchorShop({
+    required this.id,
+    required this.kind,
+    this.slots = const [],
+    this.stages = const [],
+  });
+
+  final String id;
+
+  /// `BATTLE` or `REST`: open during a day, or between two.
+  final String kind;
+
+  /// In the shop's order. Not all of them appear at once; see
+  /// [RaAnchorShopStage.shown].
+  final List<RaAnchorShopSlot> slots;
+  final List<RaAnchorShopStage> stages;
+
+  factory RaAnchorShop.fromJson(Map<String, Object?> json) => RaAnchorShop(
+        id: _s(json['id']),
+        kind: _s(json['kind']),
+        slots: [
+          for (final row in _rows(json['slots']))
+            RaAnchorShopSlot(_s(row[0]), _d(row.elementAtOrNull(1), 1)),
+        ],
+        stages: _list(json['stages'], RaAnchorShopStage.fromJson),
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'kind': kind,
+        'slots': [
+          for (final slot in slots)
+            [slot.poolId, if (slot.priceFactor != 1) slot.priceFactor],
+        ],
+        'stages': [for (final e in stages) e.toJson()],
+      };
+}
+
+/// A place of a shop that offers one good of its pool.
+final class RaAnchorShopSlot {
+  const RaAnchorShopSlot(this.poolId, [this.priceFactor = 1]);
+
+  /// See [RaAnchorGuide.shopPools].
+  final String poolId;
+
+  /// What the price of the good is multiplied with in this slot.
+  final double priceFactor;
+}
+
+final class RaAnchorShopStage {
+  const RaAnchorShopStage({
+    required this.stageId,
+    this.shown = 0,
+    this.canRefresh = false,
+  });
+
+  final String stageId;
+
+  /// How many of the shop's slots the game shows; the table does not say
+  /// which.
+  final int shown;
+  final bool canRefresh;
+
+  factory RaAnchorShopStage.fromJson(Map<String, Object?> json) =>
+      RaAnchorShopStage(
+        stageId: _s(json['id']),
+        shown: _i(json['shown']),
+        canRefresh: json['refresh'] == true,
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': stageId,
+        'shown': shown,
+        if (canRefresh) 'refresh': true,
+      };
+}
+
+/// The goods a slot draws one of.
+final class RaAnchorShopPool {
+  const RaAnchorShopPool({
+    required this.weights,
+    this.guaranteed = const [],
+  });
+
+  /// The weight of each good, by its id, in the table's order.
+  final Map<String, int> weights;
+
+  /// Goods the table names apart as guaranteed. It does not say when that
+  /// applies.
+  final List<String> guaranteed;
+
+  /// The chance that a slot offers [goodId], 0 to 1: its share of the
+  /// weights. Null where the pool has a guaranteed good, whose rule is not
+  /// in the table and changes the share.
+  double? shareOf(String goodId) {
+    final total = weights.values.fold(0, (sum, weight) => sum + weight);
+    final weight = weights[goodId];
+    return guaranteed.isNotEmpty || weight == null || total <= 0
+        ? null
+        : weight / total;
+  }
+
+  factory RaAnchorShopPool.fromJson(Map<String, Object?> json) =>
+      RaAnchorShopPool(
+        weights: {
+          for (final MapEntry(:key, :value) in _map(json['goods']).entries)
+            key: _i(value),
+        },
+        guaranteed: _strings(json['guaranteed']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'goods': weights,
+        if (guaranteed.isNotEmpty) 'guaranteed': guaranteed,
+      };
+}
+
+/// Something a shop sells.
+final class RaAnchorGood {
+  const RaAnchorGood({
+    required this.id,
+    required this.itemId,
+    required this.coinId,
+    required this.price,
+    this.count = 1,
+    this.stock,
+    this.unlock,
+  });
+
+  final String id;
+  final String itemId;
+
+  /// The item it is paid with.
+  final String coinId;
+
+  /// Before the slot's [RaAnchorShopSlot.priceFactor].
+  final int price;
+
+  /// How many of the item one purchase gives.
+  final int count;
+
+  /// How often it can be bought; null without a limit.
+  final int? stock;
+
+  /// What opens it in the shop of the base.
+  final RaAnchorGoodUnlock? unlock;
+
+  factory RaAnchorGood.fromJson(Map<String, Object?> json) => RaAnchorGood(
+        id: _s(json['id']),
+        itemId: _s(json['item']),
+        coinId: _s(json['coin']),
+        price: _i(json['price']),
+        count: _i(json['count'], 1),
+        stock: (json['stock'] as num?)?.toInt(),
+        unlock: switch (json['unlock']) {
+          final Map<Object?, Object?> unlock =>
+            RaAnchorGoodUnlock.fromJson(_map(unlock)),
+          _ => null,
+        },
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'item': itemId,
+        'coin': coinId,
+        'price': price,
+        if (count != 1) 'count': count,
+        if (stock != null) 'stock': stock,
+        if (unlock != null) 'unlock': unlock!.toJson(),
+      };
+}
+
+/// What opens a good. At most one of the three numbers is set, for a text the
+/// app can say in the region's language; [text] is always the table's own.
+final class RaAnchorGoodUnlock {
+  const RaAnchorGoodUnlock({
+    required this.text,
+    this.stageCode,
+    this.baseLevel,
+    this.merits,
+  });
+
+  final String text;
+
+  /// A stage is cleared.
+  final String? stageCode;
+
+  /// The base has this level.
+  final int? baseLevel;
+
+  /// So many achievements are done.
+  final int? merits;
+
+  factory RaAnchorGoodUnlock.fromJson(Map<String, Object?> json) =>
+      RaAnchorGoodUnlock(
+        text: _s(json['text']),
+        stageCode: json['stage'] as String?,
+        baseLevel: (json['level'] as num?)?.toInt(),
+        merits: (json['merits'] as num?)?.toInt(),
+      );
+
+  Map<String, Object?> toJson() => {
+        'text': text,
+        if (stageCode != null) 'stage': stageCode,
+        if (baseLevel != null) 'level': baseLevel,
+        if (merits != null) 'merits': merits,
+      };
+}
+
+/// What [count] of an item are bought back for.
+final class RaAnchorSellPrice {
+  const RaAnchorSellPrice({
+    required this.itemId,
+    required this.coinId,
+    required this.price,
+    this.count = 1,
+  });
+
+  final String itemId;
+  final String coinId;
+  final int price;
+  final int count;
+
+  List<Object?> toJson() => [itemId, coinId, price, if (count != 1) count];
+}
+
+/// A wild animal, and the two forms a caught one can have.
+final class RaAnchorAnimal {
+  const RaAnchorAnimal({
+    required this.enemyId,
+    required this.itemId,
+    required this.shinyItemId,
+    this.shinyChance = 0,
+  });
+
+  /// The animal as it is met on a stage.
+  final String enemyId;
+  final String itemId;
+  final String shinyItemId;
+
+  /// The chance of the shiny form, 0 to 1.
+  final double shinyChance;
+
+  factory RaAnchorAnimal.fromJson(Map<String, Object?> json) => RaAnchorAnimal(
+        enemyId: _s(json['id']),
+        itemId: _s(json['item']),
+        shinyItemId: _s(json['shiny']),
+        shinyChance: _d(json['chance']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': enemyId,
+        'item': itemId,
+        'shiny': shinyItemId,
+        if (shinyChance != 0) 'chance': shinyChance,
+      };
+}
+
+final class RaAnchorBaseAnimal {
+  const RaAnchorBaseAnimal({
+    required this.itemId,
+    this.isShiny = false,
+  });
+
+  final String itemId;
+  final bool isShiny;
+
+  factory RaAnchorBaseAnimal.fromJson(Map<String, Object?> json) =>
+      RaAnchorBaseAnimal(
+        itemId: _s(json['id']),
+        isShiny: json['shiny'] == true,
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': itemId,
+        if (isShiny) 'shiny': true,
+      };
+}
+
+/// The part of a building in the base's production line.
+enum RaAnchorEnergyRole {
+  /// Turns energy into what [RaAnchorEnergy.outputs] names.
+  station,
+
+  /// Gives a raw material to the refiners around it.
+  supply,
+
+  /// Makes energy once every material it needs is in its range.
+  refiner,
+
+  /// Raises the energy of the refiners in its range.
+  amplifier,
+}
+
+final class RaAnchorEnergy {
+  const RaAnchorEnergy({
+    required this.itemId,
+    required this.role,
+    this.energy = 0,
+    this.factor = 0,
+    this.materials = const [],
+    this.rangeId = '',
+    this.range = const [],
+    this.outputs = const [],
+  });
+
+  /// One level of a base building.
+  final String itemId;
+  final RaAnchorEnergyRole role;
+
+  /// What an active refiner gives.
+  final int energy;
+
+  /// The number the table has for an amplifier; its text says "doubles" at
+  /// every level.
+  final double factor;
+
+  /// `WOOD`, `STONE`, `IRON`: what a supply gives or a refiner needs.
+  final List<String> materials;
+  final String rangeId;
+
+  /// The rows and columns of its range, counted from the building.
+  final List<(int row, int column)> range;
+
+  /// What a station makes, as a share of the energy.
+  final List<RaAnchorFactor> outputs;
+
+  factory RaAnchorEnergy.fromJson(Map<String, Object?> json) => RaAnchorEnergy(
+        itemId: _s(json['id']),
+        role: RaAnchorEnergyRole.values.asNameMap()[json['role']] ??
+            RaAnchorEnergyRole.supply,
+        energy: _i(json['energy']),
+        factor: _d(json['factor']),
+        materials: _strings(json['materials']),
+        rangeId: _s(json['rangeId']),
+        range: [
+          for (final row in _rows(json['range'])) (_i(row[0]), _i(row[1])),
+        ],
+        outputs: _factors(json['outputs']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': itemId,
+        'role': role.name,
+        if (energy != 0) 'energy': energy,
+        if (factor != 0) 'factor': factor,
+        if (materials.isNotEmpty) 'materials': materials,
+        if (rangeId.isNotEmpty) 'rangeId': rangeId,
+        if (range.isNotEmpty)
+          'range': [
+            for (final (row, column) in range) [row, column],
+          ],
+        if (outputs.isNotEmpty) 'outputs': _factorsJson(outputs),
+      };
+}
+
+List<RaAnchorSellPrice> _sellPrices(Object? value) => [
+      for (final row in _rows(value))
+        RaAnchorSellPrice(
+          itemId: _s(row[0]),
+          coinId: _s(row[1]),
+          price: _i(row[2]),
+          count: _i(row.elementAtOrNull(3), 1),
+        ),
+    ];
 
 String _s(Object? value) => value is String ? value : '';
 

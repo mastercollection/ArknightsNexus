@@ -469,6 +469,43 @@
       "itemSortId1": 950,
       "itemSortId2": 996
      }
+    },
+    "baseShopGoodData": {
+     "sandbox_2_good_base_path_1_1": {
+      "goodId": "sandbox_2_good_base_path_1_1",
+      "itemId": "sandbox_2_building_base_path_1",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 40,
+      "stock": -1
+     },
+     "sandbox_2_good_base_pdline_7_1": {
+      "goodId": "sandbox_2_good_base_pdline_7_1",
+      "itemId": "sandbox_2_building_base_pdline_7",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 80,
+      "stock": -1
+     },
+     "sandbox_2_good_base_decoration_7_1": {
+      "goodId": "sandbox_2_good_base_decoration_7_1",
+      "itemId": "sandbox_2_building_base_decoration_7",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 3000,
+      "stock": -1
+     }
+    },
+    "baseShopGoodExtraData": {
+     "sandbox_2_good_base_path_1_1": {
+      "unlockDesc": "通關RA-2"
+     },
+     "sandbox_2_good_base_pdline_7_1": {
+      "unlockDesc": "基地等級4"
+     },
+     "sandbox_2_good_base_decoration_7_1": {
+      "unlockDesc": "完成10個成就"
+     }
     }
    }
   }

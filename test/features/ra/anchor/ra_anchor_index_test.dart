@@ -33,7 +33,14 @@ void main() {
       [
         'sandbox_2_building_base_pdline_1',
         'sandbox_2_building_base_pdline_9',
+        'sandbox_2_building_base_pdline_6',
+        'sandbox_2_building_base_pdline_8',
+        'sandbox_2_building_base_pdline_39',
         'sandbox_2_building_base_path_1',
+        'sandbox_2_building_base_decoration_7',
+        'sandbox_2_animal_base_1',
+        'sandbox_2_animal_base_11',
+        'sandbox_2_animal_base_s_1',
       ],
     );
   });
@@ -210,6 +217,114 @@ void main() {
     );
   });
 
+  group('shops', () {
+    test('of a stage come with what it shows of them', () {
+      final shops = index.shopsOf('sandbox_2_05');
+      expect(
+        [for (final (shop, stage) in shops) (shop.id, stage.shown)],
+        [('shop_rest_01_1', 9), ('shop_battle_05_1', 6)],
+      );
+      expect(index.shopsOf('sandbox_2_01'), isEmpty);
+    });
+
+    test('put slots together that offer the same', () {
+      final groups = index.slotsOf(index.shop('shop_battle_05_1')!);
+      expect(
+        [for (final group in groups) (group.poolId, group.count)],
+        [('campaign_tactical', 6), ('gold_basic_building_material', 2)],
+      );
+      // Four at the front of the shop, though their ids are not in a row.
+      expect(index.slotsOf(index.shop('shop_rest_01_1')!).first.count, 4);
+    });
+
+    test('keep slots of one pool apart that differ in price', () {
+      const shop = RaAnchorShop(
+        id: 'shop',
+        kind: 'REST',
+        slots: [RaAnchorShopSlot('a'), RaAnchorShopSlot('a', 0.5)],
+      );
+      final index = RaAnchorIndex(
+        const RaAnchorGuide(
+          textRegion: 'cn',
+          shops: [shop],
+          shopPools: {
+            'a': RaAnchorShopPool(weights: {'good': 1}),
+          },
+          shopGoods: [
+            RaAnchorGood(id: 'good', itemId: 'item', price: 20, coinId: 'gold'),
+          ],
+        ),
+      );
+      expect(
+        index.slotsOf(shop).map((group) => group.priceFactor),
+        [1, 0.5],
+      );
+      expect(
+        index.offersOf('item').map((offer) => offer.priceFactor),
+        [1, 0.5],
+      );
+      expect(index.itemCountOf(shop), 1);
+    });
+
+    test('are found from an item, price by price', () {
+      final offers = index.offersOf('sandbox_2_wheat');
+      expect(
+        {
+          for (final offer in offers)
+            (offer.good.price, offer.priceFactor): [
+              for (final shop in offer.shops) shop.id,
+            ],
+        },
+        {
+          (5, 1): ['shop_rest_01_1'],
+          (100, 0.5): ['shop_battle_03_1'],
+        },
+      );
+      // Only as the guaranteed good.
+      expect(
+        index.offersOf('sandbox_2_tactical_4').single.shops.single.id,
+        'shop_battle_05_1',
+      );
+      expect(index.offersOf('sandbox_2_salt'), isEmpty);
+      expect(index.baseGoodOf('sandbox_2_animal_base_1')?.price, 200);
+      expect(index.sellPriceOf('sandbox_2_wood')?.price, 3);
+      expect(index.baseSellPriceOf('sandbox_2_wood'), isNull);
+    });
+  });
+
+  test('an animal is found from either form', () {
+    for (final id in ['sandbox_2_animal_1', 'sandbox_2_animal_s_1']) {
+      expect(index.animalOf(id)?.enemyId, 'enemy_7004_xbdeer', reason: id);
+    }
+    expect(index.animalOf('sandbox_2_animal_base_1'), isNull);
+  });
+
+  test('the production line has its buildings once, with their levels', () {
+    expect(
+      {
+        for (final chain in index.energyChains)
+          chain.first.itemId.split('_').last: chain.length,
+      },
+      {'1': 3, '6': 1, '8': 1, '9': 1, '39': 1},
+    );
+    expect(
+      index.suppliersOf('IRON'),
+      ['sandbox_2_building_base_pdline_8'],
+    );
+  });
+
+  test('a search looks into the shops, the animals and the energy', () {
+    expect(index.countsOf('섬광')[RaAnchorTab.animals], 4);
+    expect(index.countsOf('RA-5')[RaAnchorTab.shops], greaterThan(0));
+    expect(
+      index
+          .search(guide.shops, index.nameOf('sandbox_2_venison'))
+          .map((shop) => shop.id),
+      ['shop_rest_01_1'],
+    );
+    expect(index.search(index.energyChains, '증폭'), hasLength(1));
+  });
+
   test('a search finds by every word, in names of either language', () {
     expect(
       index.search(guide.items, '목재').map((item) => item.id),
@@ -217,7 +332,7 @@ void main() {
     );
     expect(
       index.search(guide.items, '에너지 목재').map((item) => item.name).toSet(),
-      {'목재 에너지 전환 장치'},
+      {'목재 에너지 전환 장치', '목재 처리 센터'},
     );
     // By what goes in.
     expect(index.search(guide.processes, '목재').single.outputId, isNotNull);

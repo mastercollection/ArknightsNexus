@@ -40,6 +40,12 @@ extension type RawSandRow(Map<String, Object?> json) {
     return {for (final id in map.keys) id: rawInt(map, id)};
   }
 
+  /// What the game's rules say an effect does, in the season's row: the table
+  /// has it apart from its owner. Empty for an id without one.
+  String effectText(String id) => id.isEmpty
+      ? ''
+      : RawSandRow(rawMap(rawMap(json['runeDatas'])[id])).text('description');
+
   /// A map of texts.
   Map<String, String> texts(String key) => {
         for (final MapEntry(:key, :value) in rawMap(json[key]).entries)
