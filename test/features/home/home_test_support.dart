@@ -98,6 +98,14 @@ Future<GoRouter> pumpHomeArea(
               '/${state.pathParameters['id']}',
             ),
           ),
+          GoRoute(
+            path: '/tools/:slug/:id/:part',
+            builder: (_, state) => _Stub(
+              'tool:${state.pathParameters['slug']}'
+              '/${state.pathParameters['id']}'
+              '/${state.pathParameters['part']}',
+            ),
+          ),
         ],
       ),
     ],

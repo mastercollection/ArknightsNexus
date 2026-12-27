@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../domain/packs/medals.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../crisis/crisis_history_providers.dart';
+import '../crisis/crisis_history_widgets.dart';
+import '../crisis/crisis_tool.dart';
 import '../events/events_providers.dart' show eventsLookupProvider;
 import '../events/events_tool.dart';
 import '../operators/operators_common.dart';
@@ -37,6 +40,9 @@ Future<void> showMedalSheet(
     await context.push(target);
   }
 }
+
+/// The page of the book with the medals of the events.
+const _activityType = 'activityMedal';
 
 class _MedalSheet extends ConsumerStatefulWidget {
   const _MedalSheet({
@@ -231,6 +237,13 @@ class _MedalSheetState extends ConsumerState<_MedalSheet> {
     final events = tools.offers(eventsTool)
         ? _catalog.eventsOf(medal)
         : const <MedalEvent>[];
+    // The pack knows no event for the medals of the Contingency Contract.
+    final contract = medal.typeId == _activityType &&
+            events.isEmpty &&
+            !medal.isUnreleased &&
+            tools.offers(crisisTool)
+        ? ref.watch(contractSeasonOfMedalProvider(medal.id))
+        : null;
     final operatorId = medal.operatorId;
     final operator = operatorId == null
         ? null
@@ -250,6 +263,14 @@ class _MedalSheetState extends ConsumerState<_MedalSheet> {
           onTap: () => _open(medalGroupPath(set.id)),
         ),
       for (final event in events) medalEventLink(i18n, event, _open),
+      if (contract != null)
+        MedalLink(
+          key: const Key('medal-contract'),
+          label: contract.name,
+          leading: icon(crisisTool.icon),
+          note: contractSeasonLabel(i18n, contract),
+          onTap: () => _open(crisisHistorySeasonPath(contract.id)),
+        ),
       if (storySetId != null)
         MedalLink(
           key: const Key('medal-story'),

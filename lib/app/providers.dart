@@ -190,3 +190,7 @@ final accountProfileProvider = FutureProvider<AccountProfile?>((ref) {
 /// (`NEXUS_ACCOUNT_PROXY_URL`) and has no import without one.
 const accountImportSupported = !bool.fromEnvironment('dart.library.js_util') ||
     AccountProxyClient.configured;
+
+/// [accountImportSupported], for tests to override.
+final accountImportSupportedProvider =
+    Provider<bool>((ref) => accountImportSupported);

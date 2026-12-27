@@ -6,12 +6,15 @@ import '../../domain/packs/events.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/event_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../crisis/crisis_history_providers.dart';
+import '../crisis/crisis_tool.dart';
 import '../events/events_format.dart';
 import '../events/events_providers.dart';
 import '../events/events_tool.dart';
 import '../events/events_widgets.dart';
 import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
+import '../ra/ra_tool.dart';
 import '../rogue/rogue_tool.dart';
 import '../shared/app_prefs.dart';
 import '../tools/nexus_tool.dart';
@@ -44,18 +47,49 @@ class HomeEventStrip extends ConsumerWidget {
     final clock = ref.watch(eventsClockProvider);
     final includeUpcoming = ref.watch(includeUnreleasedProvider);
     final tools = ref.watch(nexusToolsProvider);
-    bool available(NexusTool tool) =>
-        tools.any((other) => other.id == tool.id && other.available);
-    final eventPages = available(eventsTool);
-    final roguePages = available(rogueTool);
+    final eventPages = tools.offers(eventsTool);
+    final roguePages = tools.offers(rogueTool);
+    final contractPages = tools.offers(crisisTool);
+    final raPages = tools.offers(raTool);
+    final raOpen = ref.watch(raAvailableSeasonsProvider);
+    final opened = EventService.epochSecondsOf(clock());
+    // The history of the contract, only while a season of it can be listed.
+    final contracts = contractPages &&
+            loaded.modeWindows.any(
+              (window) =>
+                  window.kind == EventModeKind.contingencyContract &&
+                  window.end >= opened,
+            )
+        ? ref.watch(crisisHistoryProvider).valueOrNull
+        : null;
 
     /// The page of [entry]; null for a mode without one.
     String? targetOf(HomeEventEntry entry) {
       if (entry.modeKind == null) {
         return eventPages ? eventPath(entry.id) : null;
       }
-      final topicId = entry.topicId;
-      return topicId != null && roguePages ? roguePath(topicId) : null;
+      switch (entry.modeKind!) {
+        case EventModeKind.integratedStrategies:
+          final topicId = entry.topicId;
+          return topicId != null && roguePages ? roguePath(topicId) : null;
+        case EventModeKind.contingencyContract:
+          // A banner has the start of its season and nothing else of it.
+          final season = contracts?.seasons
+              .where((season) => season.start == entry.start)
+              .firstOrNull;
+          return !contractPages
+              ? null
+              : season == null
+                  ? crisisHistoryPath
+                  : crisisHistorySeasonPath(season.id);
+        case EventModeKind.reclamationAlgorithm:
+          final season = raSeasonOfBanner(entry.id, raOpen);
+          return !raPages
+              ? null
+              : season == null
+                  ? raTool.path
+                  : raSeasonPath(season.id);
+      }
     }
 
     return HomeTicker(

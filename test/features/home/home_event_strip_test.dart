@@ -3,15 +3,19 @@ import 'dart:async';
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/crisis_history.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/crisis/crisis_tool.dart';
 import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
+import 'package:arknight_nexus/features/ra/ra_tool.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/services/normalizers/packs/crisis_history_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -162,11 +166,72 @@ void main() {
     }
   });
 
-  testWidgets('a contract has no page to open', (tester) async {
-    await pump(tester, clock: () => _time(contract.start));
-    await tester.tap(tile(contract.id));
+  group('a contract', () {
+    final tools = [fakeTool(eventsTool.id), fakeTool(crisisTool.id)];
+    ContractSeason of(int start) => ContractSeason(
+          id: 'crisis_v2_season_$start',
+          kind: ContractSeriesKind.scored,
+          number: 5,
+          name: '적묵 작전',
+          start: start,
+          end: start + 1,
+        );
+    FakePackService packs(List<ContractSeason> seasons) => FakePackService()
+      ..put(RegionCode.kr, eventsPack, fixture)
+      ..put(RegionCode.kr, crisisHistoryPack,
+          CrisisHistoryData(seasons: seasons));
+
+    testWidgets('opens its season', (tester) async {
+      await pump(
+        tester,
+        clock: () => _time(contract.start),
+        tools: tools,
+        packs: packs([of(1), of(contract.start)]),
+      );
+      await tester.tap(tile(contract.id));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'stub tool:crisis/history/crisis_v2_season_${contract.start}',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('opens the list when no season starts with it', (tester) async {
+      await pump(
+        tester,
+        clock: () => _time(contract.start),
+        tools: tools,
+        packs: packs([of(1)]),
+      );
+      await tester.tap(tile(contract.id));
+      await tester.pumpAndSettle();
+      expect(find.text('stub tool:crisis/history'), findsOneWidget);
+    });
+
+    testWidgets('has no page without the tool', (tester) async {
+      final asked = packs([of(contract.start)]);
+      await pump(tester, clock: () => _time(contract.start), packs: asked);
+      await tester.tap(tile(contract.id));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('stub'), findsNothing);
+      expect(asked.loads, isNot(contains('kr|crisis_history|')));
+    });
+  });
+
+  testWidgets('Reclamation Algorithm opens the season of its banner',
+      (tester) async {
+    final window =
+        fixture.modeWindows.singleWhere((w) => w.id == 'dis_perm_sandbox_2');
+    await pump(
+      tester,
+      clock: () => _time(window.start),
+      tools: [fakeTool(eventsTool.id), fakeTool(raTool.id)],
+    );
+    await tester.tap(tile(window.id));
     await tester.pumpAndSettle();
-    expect(find.textContaining('stub'), findsNothing);
+    expect(find.text('stub tool:ra/anchor'), findsOneWidget);
   });
 
   testWidgets('the header leads to the event list', (tester) async {
