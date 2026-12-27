@@ -575,7 +575,7 @@ class _EnemyTile extends StatelessWidget {
 
   /// Says beside the name that operations set numbers of their own; a copy
   /// only level files define has no others.
-  String? get _mark => enemy.stats == null || numbers == null
+  String? get _mark => enemy.isVariant || numbers == null
       ? null
       : switch (tableNumbers) {
           RogueTableNumbers.all => null,
@@ -616,6 +616,13 @@ class _EnemyTile extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(child: RogueCardText(enemy.name, style: _name)),
+                    if (enemy.isVariant) ...[
+                      const SizedBox(width: 6),
+                      RogueCardText(
+                        rogueVariantLabel(i18n, enemy),
+                        style: _stat,
+                      ),
+                    ],
                     if (_mark case final mark?) ...[
                       const SizedBox(width: 6),
                       RogueCardText(i18n.t(mark), style: _adjusted),
@@ -664,6 +671,13 @@ class _EnemyTile extends StatelessWidget {
     );
   }
 }
+
+/// `변형`, or `변형 3` where the theme has several copies of one enemy.
+String rogueVariantLabel(NexusI18n i18n, RogueEnemy enemy) =>
+    switch (enemy.copyNumber) {
+      final number? => i18n.t('rogue.enemy.variantNumber', {'number': number}),
+      _ => i18n.t('rogue.enemy.variantMark'),
+    };
 
 /// `8,000 → 9,600–10,240`: a stat and its estimate; the stat alone where
 /// nothing changes it.

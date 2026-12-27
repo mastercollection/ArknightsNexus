@@ -82,6 +82,14 @@ class _EnemySheet extends ConsumerWidget {
       for (final appearance in appearances)
         ...appearance.spotsAt(emergency: emergency),
     ].any((spot) => spot.changesStats && rogueNumbersIn(enemy, spot) != null);
+    final sameName = rogueSameNameNumbers(guide.released());
+    String nameOf(RogueOperation operation) => switch (sameName[operation.id]) {
+          final number? => i18n.t(
+              'rogue.enemy.sameName',
+              {'name': operation.name, 'number': number},
+            ),
+          _ => operation.name,
+        };
     void open(String location) => Navigator.of(context).pop(location);
     return RdSheetFrame(
       semanticLabel: enemy.name,
@@ -113,11 +121,13 @@ class _EnemySheet extends ConsumerWidget {
                       RdPill(label: i18n.t('stages.levelType.$type')),
                     if (enemy.level > 0)
                       RdPill(label: enemyLevelLabel(i18n, enemy.level)),
-                    if (entry == null)
+                    if (enemy.isVariant) ...[
+                      RdPill(label: rogueVariantLabel(i18n, enemy)),
                       Text(
                         enemy.enemyId,
                         style: RdText.mono(fontSize: 12, color: RdColors.text3),
                       ),
+                    ],
                   ],
                 ),
               ],
@@ -139,6 +149,13 @@ class _EnemySheet extends ConsumerWidget {
               style: RdText.small.copyWith(height: 1.5),
             )
           else ...[
+            if (enemy.isVariant) ...[
+              Text(
+                i18n.t('rogue.enemy.variantNote'),
+                style: RdText.small.copyWith(height: 1.5),
+              ),
+              const SizedBox(height: 6),
+            ],
             Text(
               i18n.t(
                 !numbers.isSingle
@@ -155,9 +172,12 @@ class _EnemySheet extends ConsumerWidget {
               growth: growth,
               floor: filter.floor,
               i18n: i18n,
+              // The rules of emergency operations differ, so the operation
+              // with the lowest number here need not have it in the battle.
+              nameOf: emergency ? null : nameOf,
             ),
             for (final note in [
-              if (hasLevelNumbers) 'rogue.enemy.beforeRules',
+              if (hasLevelNumbers || emergency) 'rogue.enemy.beforeRules',
               if (numbers.someUnknown)
                 hasLevelNumbers
                     ? 'rogue.enemy.someUnknownNote'
@@ -189,6 +209,15 @@ class _EnemySheet extends ConsumerWidget {
             count: appearances.length,
             note: i18n.t('rogue.enemy.perOperation'),
           ),
+          if (appearances.any(
+            (appearance) => sameName.containsKey(appearance.operation.id),
+          )) ...[
+            RogueNoteLine(
+              icon: Icons.info_outline,
+              text: i18n.t('rogue.enemy.sameNameNote'),
+            ),
+            const SizedBox(height: 8),
+          ],
           for (final appearance in appearances)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -197,6 +226,7 @@ class _EnemySheet extends ConsumerWidget {
                 guide: guide,
                 enemy: enemy,
                 appearance: appearance,
+                name: nameOf(appearance.operation),
                 filter: filter,
                 growth: growth,
                 // Where all are alike the sheet has said them once.
@@ -274,6 +304,7 @@ class _Stats extends StatelessWidget {
     required this.growth,
     required this.floor,
     required this.i18n,
+    this.nameOf,
   });
 
   final RogueNumbersView numbers;
@@ -281,19 +312,27 @@ class _Stats extends StatelessWidget {
   final int floor;
   final NexusI18n i18n;
 
-  /// `감화 외 2개`. Operations of one name are told apart below.
-  String _names(List<RogueOperation> operations) {
-    final names = {for (final operation in operations) operation.name};
-    return names.length == 1
-        ? names.first
+  /// Names the operations at the ends of a range; null leaves them out.
+  final String Function(RogueOperation operation)? nameOf;
+
+  /// `감화 외 2개`.
+  static String _names(
+    NexusI18n i18n,
+    List<RogueOperation> operations,
+    String Function(RogueOperation operation) nameOf,
+  ) {
+    final name = nameOf(operations.first);
+    return operations.length == 1
+        ? name
         : i18n.t(
             'rogue.enemy.andMore',
-            {'name': names.first, 'count': names.length - 1},
+            {'name': name, 'count': operations.length - 1},
           );
   }
 
   @override
   Widget build(BuildContext context) {
+    final nameOf = this.nameOf;
     return RdInset(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Column(
@@ -305,16 +344,16 @@ class _Stats extends StatelessWidget {
             _line(
               i18n.t(label),
               _valueText(label, range, percent, floor),
-              note: range.lowIn.isEmpty
+              note: nameOf == null || range.lowIn.isEmpty
                   ? null
                   : [
                       i18n.t(
                         'rogue.enemy.lowestIn',
-                        {'operations': _names(range.lowIn)},
+                        {'operations': _names(i18n, range.lowIn, nameOf)},
                       ),
                       i18n.t(
                         'rogue.enemy.highestIn',
-                        {'operations': _names(range.highIn)},
+                        {'operations': _names(i18n, range.highIn, nameOf)},
                       ),
                     ].join('\n'),
             ),
@@ -359,6 +398,7 @@ class _RowNumbers extends StatelessWidget {
     required this.numbers,
     required this.growth,
     required this.floor,
+    required this.beforeRules,
     required this.i18n,
     super.key,
   });
@@ -366,6 +406,9 @@ class _RowNumbers extends StatelessWidget {
   final RogueNumbersView numbers;
   final RogueGrowth? growth;
   final int floor;
+
+  /// Whether to say so of the level's rules: an emergency operation has some.
+  final bool beforeRules;
   final NexusI18n i18n;
 
   @override
@@ -393,6 +436,11 @@ class _RowNumbers extends StatelessWidget {
           ),
         if (_isEstimated(growth, floor))
           _EstimateMark(floor: floor, i18n: i18n),
+        if (beforeRules)
+          Text(
+            i18n.t('rogue.enemy.beforeRulesMark'),
+            style: RdText.small.copyWith(color: RdColors.warningText),
+          ),
       ],
     );
   }
@@ -403,6 +451,7 @@ class _OperationRow extends ConsumerStatefulWidget {
     required this.guide,
     required this.enemy,
     required this.appearance,
+    required this.name,
     required this.filter,
     required this.growth,
     required this.showNumbers,
@@ -414,6 +463,9 @@ class _OperationRow extends ConsumerStatefulWidget {
   final RogueGuide guide;
   final RogueEnemy enemy;
   final RogueEnemyAppearance appearance;
+
+  /// The operation's, told apart from others of the same name.
+  final String name;
   final RogueEnemyFilter filter;
   final RogueGrowth? growth;
 
@@ -479,7 +531,7 @@ class _OperationRowState extends ConsumerState<_OperationRow> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      operation.name,
+                      widget.name,
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -510,6 +562,7 @@ class _OperationRowState extends ConsumerState<_OperationRow> {
               numbers: numbers,
               growth: widget.growth,
               floor: _floor,
+              beforeRules: emergency,
               i18n: i18n,
             ),
           ],
