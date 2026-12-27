@@ -35,6 +35,7 @@ class ReferenceNormalizer {
       enemyGrades: _soft(const [], () => _enemyGrades(enemyHandbook)),
       tiles: _soft(const {}, () => _tiles(stages)),
       traps: _soft(const {}, () => _traps(characters)),
+      trapDescriptions: _soft(const {}, () => _trapDescriptions(characters)),
       zoneOpenDays: _soft(const {}, () => zones?.weeklyOpenDays ?? const {}),
       forcedOpen: _soft(const [], () => _forcedOpen(stages)),
     );
@@ -117,6 +118,16 @@ class ReferenceNormalizer {
               .entries)
         if (character.profession == 'TRAP' && character.name.trim().isNotEmpty)
           id: character.name.trim(),
+    };
+  }
+
+  /// What the game says of the devices of [_traps]; it is silent on most.
+  Map<String, String> _trapDescriptions(RawCharacterTable? characters) {
+    return {
+      for (final id in _traps(characters).keys)
+        if (characters!.characters[id]?.description?.trim() case final text?
+            when text.isNotEmpty)
+          id: text,
     };
   }
 

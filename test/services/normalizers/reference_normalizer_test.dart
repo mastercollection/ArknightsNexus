@@ -117,6 +117,43 @@ void main() {
     });
   });
 
+  test('describes the devices the game describes', () {
+    // As the KR table has them, the last one but its description.
+    final reference = normalizer.normalize(
+      characters: RawCharacterTable.fromJson(const {
+        'trap_008_farm': {
+          'name': '감염생물 양식장',
+          'profession': 'TRAP',
+          'description': ' 파괴될 경우 스테이지 HP 1 차감',
+        },
+        'trap_001_crate': {
+          'name': '장애물',
+          'profession': 'TRAP',
+          'description': null,
+        },
+        'trap_002_blank': {
+          'name': ' ',
+          'profession': 'TRAP',
+          'description': 'Nameless',
+        },
+        'char_002_amiya': {
+          'name': '아미야',
+          'profession': 'CASTER',
+          'description': '적에게 <@ba.kw>마법 대미지</>를 줌',
+        },
+      }),
+    );
+
+    expect(reference.traps, {
+      'trap_008_farm': '감염생물 양식장',
+      'trap_001_crate': '장애물',
+    });
+    expect(
+      reference.trapDescriptions,
+      {'trap_008_farm': '파괴될 경우 스테이지 HP 1 차감'},
+    );
+  });
+
   test('a table that is not given leaves only its maps empty', () async {
     expect(normalizer.normalize().toJson(), isEmpty);
 

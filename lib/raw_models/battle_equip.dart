@@ -116,6 +116,7 @@ class RawBattleEquipTalentCandidate {
     required this.requiredPotentialRank,
     this.name,
     this.rangeId,
+    this.displayRangeId = false,
     this.blackboard = const [],
   });
 
@@ -124,6 +125,10 @@ class RawBattleEquipTalentCandidate {
   final double requiredPotentialRank;
   final String? name;
   final String? rangeId;
+
+  /// Whether the game shows [rangeId] as the operator's range. With no
+  /// [upgradeDescription] the candidate is nothing but that range.
+  final bool displayRangeId;
   final List<RawBlackboard> blackboard;
 
   factory RawBattleEquipTalentCandidate.fromJson(Map<String, Object?> json) {
@@ -133,6 +138,7 @@ class RawBattleEquipTalentCandidate {
       requiredPotentialRank: rawDouble(json, 'requiredPotentialRank'),
       name: rawOptString(json, 'name'),
       rangeId: rawOptString(json, 'rangeId'),
+      displayRangeId: rawBool(json, 'displayRangeId'),
       blackboard: rawListOf(json['blackboard'], RawBlackboard.fromJson),
     );
   }

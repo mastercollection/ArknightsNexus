@@ -31,6 +31,173 @@ void main() {
   OperatorDetail byId(String id) =>
       operators.firstWhere((operator) => operator.id == id);
 
+  group('the modules of the KR tables', () {
+    late Map<String, List<OperatorModule>> modules;
+
+    setUpAll(() async {
+      modules = const OperatorNormalizer().modules(
+        uniequip: RawUniequipTable.fromJson(
+          await _fixture('modules/uniequip_table.json'),
+        ),
+        battleEquip: RawBattleEquipTable.fromJson(
+          await _fixture('modules/battle_equip_table.json'),
+        ),
+        ranges: RawRangeTable.fromJson(
+          await _fixture('modules/range_table.json'),
+        ),
+        favor: const RawFavorTable(),
+        items: const RawItemTable(),
+      );
+    });
+
+    test('eleven change the attack range, and to these fields', () {
+      // Row and column from the operator, who faces the higher columns.
+      const longer = '1:-1 1:0 1:1 1:2 0:-1 0:0 0:1 0:2 0:3 '
+          '-1:-1 -1:0 -1:1 -1:2';
+      const wider = '1:0 1:1 1:2 0:0 0:1 0:2 0:3 -1:0 -1:1 -1:2';
+      const tecno = '2:0 2:1 1:0 1:1 1:2 0:0 0:1 0:2 0:3 '
+          '-1:0 -1:1 -1:2 -2:0 -2:1';
+
+      expect(
+        {
+          for (final list in modules.values)
+            for (final module in list)
+              if (module.attackRange case final range?)
+                module.uniEquipId: (
+                  range.id,
+                  [for (final grid in range.grids) '${grid.row}:${grid.col}']
+                      .join(' '),
+                ),
+        },
+        {
+          'uniequip_002_cgbird': ('y-3', longer),
+          'uniequip_002_breeze': ('y-3', longer),
+          'uniequip_002_plosis': ('y-3', longer),
+          'uniequip_002_rosesa': ('y-3', longer),
+          'uniequip_002_dusk': ('3-1', wider),
+          'uniequip_002_lava2': ('3-1', wider),
+          'uniequip_002_lionhd': ('3-1', wider),
+          'uniequip_002_fmout': ('3-1', wider),
+          'uniequip_002_accast': ('3-1', wider),
+          'uniequip_003_mostma': ('3-1', wider),
+          'uniequip_002_tecno': ('3-18', tecno),
+        },
+      );
+      // A trait that speaks of a range (Kazemaru) and a range the game does
+      // not show as the operator's (Magallan's drones) are not among them.
+      expect(modules, contains('char_4016_kazema'));
+      expect(modules, contains('char_248_mgllan'));
+    });
+
+    test('a module whose stages disagree on the range has none', () {
+      Map<String, Object?> phase(int level, String? rangeId) => {
+            'equipLevel': level,
+            'parts': [
+              {
+                'target': 'TALENT',
+                'addOrOverrideTalentDataBundle': {
+                  'candidates': [
+                    {'displayRangeId': true, 'rangeId': rangeId},
+                  ],
+                },
+              },
+            ],
+          };
+      OperatorRange? rangeOf(List<String?> rangeIds) =>
+          const OperatorNormalizer()
+              .modules(
+                uniequip: RawUniequipTable.fromJson(const {
+                  'equipDict': {
+                    'm': {'uniEquipId': 'm', 'charId': 'c'},
+                  },
+                }),
+                battleEquip: RawBattleEquipTable.fromJson({
+                  'm': {
+                    'phases': [
+                      for (final (index, id) in rangeIds.indexed)
+                        phase(index + 1, id),
+                    ],
+                  },
+                }),
+                ranges: RawRangeTable.fromJson(const {
+                  'y-3': {'id': 'y-3', 'grids': <Object?>[]},
+                  '3-1': {'id': '3-1', 'grids': <Object?>[]},
+                }),
+                favor: const RawFavorTable(),
+                items: const RawItemTable(),
+              )['c']!
+              .single
+              .attackRange;
+
+      expect(rangeOf(['y-3', 'y-3', 'y-3'])!.id, 'y-3');
+      expect(rangeOf(['y-3', 'y-3', '3-1']), isNull);
+      expect(rangeOf([null, 'y-3', 'y-3']), isNull);
+      expect(rangeOf(['unknown']), isNull);
+    });
+
+    test("Amiya's modules name the form they belong to", () {
+      expect(
+        [
+          for (final module in modules['char_002_amiya']!)
+            (module.uniEquipId, module.tmplId, module.releaseTime),
+        ],
+        [
+          ('uniequip_001_amiya2', 'char_1001_amiya2', 1749088800),
+          ('uniequip_001_amiya3', 'char_1037_amiya3', 1733191200),
+          ('uniequip_002_amiya2', 'char_1001_amiya2', 1749088800),
+          ('uniequip_002_amiya', '', 1690527600),
+        ],
+      );
+      expect(
+        [
+          for (final MapEntry(:key, value: list) in modules.entries)
+            if (key != 'char_002_amiya')
+              for (final module in list) module.tmplId,
+        ],
+        everyElement(isEmpty),
+      );
+    });
+
+    test('a module without a date has no release time', () {
+      final table = RawUniequipTable.fromJson(const {
+        'equipDict': {
+          'a': {'uniEquipId': 'a', 'charId': 'c', 'uniEquipGetTime': 0},
+          'b': {'uniEquipId': 'b', 'charId': 'c'},
+        },
+      });
+      final modules = const OperatorNormalizer().modules(
+        uniequip: table,
+        battleEquip: const RawBattleEquipTable(),
+        ranges: const RawRangeTable(),
+        favor: const RawFavorTable(),
+        items: const RawItemTable(),
+      );
+      expect(
+        [for (final module in modules['c']!) module.releaseTime],
+        [null, null],
+      );
+    });
+  });
+
+  group('normalize with ids', () {
+    test('gives exactly those, obtainable or not', () async {
+      final some = await _normalizeFixtures(
+        ids: {'char_hidden', 'char_100_alpha', 'char_not_there'},
+      );
+      expect(
+        some.map((operator) => operator.id),
+        unorderedEquals(['char_hidden', 'char_100_alpha']),
+      );
+      // Read as without the ids.
+      expect(
+        jsonEncode(
+          some.singleWhere((operator) => operator.id == 'char_100_alpha'),
+        ),
+        jsonEncode(byId('char_100_alpha')),
+      );
+    });
+  });
+
   group('OperatorNormalizer', () {
     test(
         'skips tokens, traps and unobtainable operators; sorts newest '
@@ -844,6 +1011,7 @@ Future<List<OperatorDetail>> _normalizeFixtures({
   RawSkillTable? skills,
   RawBuildingData? building,
   Set<String> recruitableIds = const {},
+  Set<String>? ids,
 }) async {
   return const OperatorNormalizer().normalize(
     region: RegionCode.kr,
@@ -868,6 +1036,7 @@ Future<List<OperatorDetail>> _normalizeFixtures({
         ),
     building: building,
     recruitableIds: recruitableIds,
+    ids: ids,
   );
 }
 

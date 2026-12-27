@@ -28,6 +28,11 @@ class OperatorNormalizer {
   /// [building] gives the base skills and [recruitableIds] (the ids of
   /// `RecruitData.pool`) the `recruitable` facet; without them those stay
   /// empty.
+  ///
+  /// The result has every operator a player can obtain, and no summon or
+  /// device. With [ids] it has exactly those of [characters] instead,
+  /// whatever they are: the reserve operators, or the further forms of an
+  /// operator, which a caller adds to [characters] from the patch table.
   List<OperatorDetail> normalize({
     required RegionCode region,
     required RawCharacterTable characters,
@@ -42,6 +47,7 @@ class OperatorNormalizer {
     required RawHandbookInfoTable handbookInfo,
     RawBuildingData? building,
     Set<String> recruitableIds = const {},
+    Set<String>? ids,
   }) {
     final releaseOrder = handbookInfo.releaseOrder();
     final context = _Context(
@@ -50,6 +56,7 @@ class OperatorNormalizer {
       constants: constants,
       ranges: ranges.ranges,
       modulesByChar: uniequip.modulesByChar(),
+      modulesByForm: uniequip.modulesByForm(),
       battleEquip: battleEquip.equips,
       favor: favor,
       itemsById: items.items,
@@ -66,15 +73,17 @@ class OperatorNormalizer {
 
     final result = <OperatorDetail>[];
     for (final entry in characters.characters.entries) {
+      final wanted = ids?.contains(entry.key) ?? _isObtainable(entry.value);
+      if (!wanted) {
+        continue;
+      }
       final operator = _operator(
         entry.key,
         entry.value,
         context,
         releaseOrder: releaseOrder[entry.key] ?? 0,
       );
-      if (operator != null) {
-        result.add(operator);
-      }
+      result.add(operator);
     }
 
     // Newest release first; operators missing from the handbook have
@@ -93,18 +102,41 @@ class OperatorNormalizer {
     return result;
   }
 
-  OperatorDetail? _operator(
+  /// Every module of [uniequip] as [normalize] puts it on its operator, by
+  /// that operator's id: Amiya's Guard modules are under `char_002_amiya`,
+  /// as in the table.
+  Map<String, List<OperatorModule>> modules({
+    required RawUniequipTable uniequip,
+    required RawBattleEquipTable battleEquip,
+    required RawRangeTable ranges,
+    required RawFavorTable favor,
+    required RawItemTable items,
+  }) {
+    final context = _Context(
+      ranges: ranges.ranges,
+      battleEquip: battleEquip.equips,
+      favor: favor,
+      itemsById: items.items,
+      missions: uniequip.missions,
+    );
+    return {
+      for (final MapEntry(key: id, value: modules)
+          in uniequip.modulesByChar().entries)
+        id: [for (final module in modules) _module(module, context)],
+    };
+  }
+
+  static bool _isObtainable(RawCharacterEntry character) =>
+      !character.isNotObtainable &&
+      character.profession != 'TOKEN' &&
+      character.profession != 'TRAP';
+
+  OperatorDetail _operator(
     String id,
     RawCharacterEntry character,
     _Context context, {
     required int releaseOrder,
   }) {
-    if (character.isNotObtainable ||
-        character.profession == 'TOKEN' ||
-        character.profession == 'TRAP') {
-      return null;
-    }
-
     final constants = context.constants;
     final rarity = character.rarity;
     final tierIndex = rarity > 0 ? rarity - 1 : 0;
@@ -172,7 +204,9 @@ class OperatorNormalizer {
 
     final normalizedSkills = _skills(character, context);
 
-    final rawModules = context.modulesByChar[id] ?? const <RawEquipEntry>[];
+    final rawModules = context.modulesByChar[id] ??
+        context.modulesByForm[id] ??
+        const <RawEquipEntry>[];
     final modules = [
       for (final module in rawModules) _module(module, context),
     ];
@@ -473,7 +507,31 @@ class OperatorNormalizer {
         for (final missionId in module.missionList)
           _mission(missionId, context.missions[missionId]),
       ],
+      tmplId: module.formId ?? '',
+      releaseTime: module.uniEquipGetTime > 0 ? module.uniEquipGetTime : null,
+      attackRange: battle == null ? null : _moduleRange(battle, context),
     );
+  }
+
+  /// The operator's attack range with the module on: the one range every
+  /// stage of it shows without a word of text. Null when the module leaves
+  /// the range alone, and when its stages disagree.
+  ///
+  /// A trait candidate may name a range as well (Kazemaru's module): that is
+  /// the range its text speaks of, not the operator's.
+  OperatorRange? _moduleRange(RawBattleEquipEntry battle, _Context context) {
+    final rangeIds = {
+      for (final phase in battle.phases)
+        [
+          for (final part in phase.parts)
+            for (final candidate in part.talentCandidates)
+              if (candidate.displayRangeId &&
+                  (candidate.upgradeDescription ?? '').trim().isEmpty &&
+                  (candidate.rangeId ?? '').trim().isNotEmpty)
+                candidate.rangeId!.trim(),
+        ].firstOrNull,
+    };
+    return rangeIds.length == 1 ? _range(rangeIds.single, context) : null;
   }
 
   /// A mission the table does not describe keeps its id alone.
@@ -777,21 +835,22 @@ class OperatorNormalizer {
 
 class _Context {
   const _Context({
-    required this.characters,
-    required this.skills,
-    required this.constants,
     required this.ranges,
-    required this.modulesByChar,
     required this.battleEquip,
     required this.favor,
     required this.itemsById,
-    required this.subProfNames,
-    required this.powerNames,
-    required this.baTermNames,
     required this.missions,
-    required this.limitedIds,
-    required this.baseSkills,
-    required this.recruitableIds,
+    this.characters = const {},
+    this.skills = const {},
+    this.constants = const RawGameDataConst(),
+    this.modulesByChar = const {},
+    this.modulesByForm = const {},
+    this.subProfNames = const {},
+    this.powerNames = const {},
+    this.baTermNames = const {},
+    this.limitedIds = const {},
+    this.baseSkills = const {},
+    this.recruitableIds = const {},
   });
 
   final Map<String, RawCharacterEntry> characters;
@@ -799,6 +858,10 @@ class _Context {
   final RawGameDataConst constants;
   final Map<String, RawRangeEntry> ranges;
   final Map<String, List<RawEquipEntry>> modulesByChar;
+
+  /// The modules of further forms by the form's id; no id of
+  /// [modulesByChar] is one.
+  final Map<String, List<RawEquipEntry>> modulesByForm;
   final Map<String, RawBattleEquipEntry> battleEquip;
   final RawFavorTable favor;
   final Map<String, RawItemEntry> itemsById;
