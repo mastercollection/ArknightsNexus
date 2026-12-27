@@ -3,13 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/item.dart';
 import '../../../i18n/nexus_i18n.dart';
+import '../../items/items_providers.dart';
 import '../../shared/app_prefs.dart';
 import '../../shared/region_snapshot_providers.dart';
 import '../search_match.dart';
+import 'enemies_search_source.dart' show hitsWithAhead;
 import 'search_source.dart';
 
 /// Every item of the region by name, tokens and vouchers included (the item
-/// list leaves those out).
+/// list leaves those out), then the items of the regions ahead.
 class ItemsSearchSource extends SearchSource {
   const ItemsSearchSource();
 
@@ -31,17 +33,28 @@ class ItemsSearchSource extends SearchSource {
       return const [];
     }
     final unreleased = ref.watch(includeUnreleasedProvider);
-    final index = await ref.watch(itemsSearchIndexProvider.future);
-    return searchHitsOf(
-      index,
+    final own = ref.watch(itemsSearchIndexProvider.future);
+    final ahead = ref.watch(itemsAheadSearchIndexProvider);
+    final aheadLoaded = ref.watch(itemsAheadSearchIndexProvider.future);
+    return hitsWithAhead(
+      searchHitsOf(
+        await own,
+        needle,
+        include: (hit) => unreleased || hit.unreleasedSource == null,
+      ),
+      ahead,
+      aheadLoaded,
       needle,
-      include: (hit) => unreleased || hit.unreleasedSource == null,
     );
   }
 
   @override
-  Future<SearchHit?> find(Ref ref, String hitId) async =>
-      (await ref.watch(itemsSearchIndexProvider.future))[hitId]?.value;
+  Future<SearchHit?> find(Ref ref, String hitId) async {
+    // Asked again when these are there: what the region has does not wait.
+    final ahead = ref.watch(itemsAheadSearchIndexProvider).valueOrNull;
+    final own = await ref.watch(itemsSearchIndexProvider.future);
+    return (own[hitId] ?? ahead?[hitId])?.value;
+  }
 
   @override
   String locationOf(String hitId) => '/items/${Uri.encodeComponent(hitId)}';
@@ -53,6 +66,22 @@ final itemsSearchIndexProvider =
     regionSnapshotOfProvider(ref.watch(regionProvider)).future,
   );
   return itemsSearchIndex(snapshot?.items ?? const []);
+});
+
+/// The items only the regions ahead have; empty while unreleased content is
+/// off.
+final itemsAheadSearchIndexProvider =
+    FutureProvider.autoDispose<SearchIndex<SearchHit>>((ref) async {
+  final region = ref.watch(regionProvider);
+  final ahead = ref.watch(itemsAheadOfProvider(region).future);
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
+  final known = {
+    for (final item in snapshot?.items ?? const <ItemEntry>[]) item.itemId,
+  };
+  return itemsSearchIndex([
+    for (final (source, item) in await ahead)
+      if (known.add(item.itemId)) item.asUnreleased(source),
+  ]);
 });
 
 /// Materials first, then what can be used, then the rest (event points,
