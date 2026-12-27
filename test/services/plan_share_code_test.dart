@@ -9,6 +9,7 @@ import 'package:arknight_nexus/services/share_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/plan/plan_fixture.dart';
+import '../features/plan/plan_forms_fixture.dart';
 
 const _service = DartPlanCostService();
 
@@ -119,6 +120,63 @@ void main() {
     expect(skills.level, 7);
     expect(skills.masteries, [0]);
     expect(entry.unknownModulesOf(detail), 1);
+  });
+
+  test('a form and a module of a region ahead survive the round trip', () {
+    final forms = PlanFormsFixture.load();
+    UserPlanOperator planOf(PlanOperatorDetail detail) {
+      final start = _service.createDefaultPlanOperator(detail);
+      return start.copyWith(
+        target: start.target.copyWith(
+          skillLevels: [8, 7, 7],
+          modules: [
+            for (final module in start.target.modules)
+              if (module.moduleId == PlanFormsFixture.aheadModule)
+                UserPlanModule(
+                  moduleId: module.moduleId,
+                  currentStage: 0,
+                  targetStage: 2,
+                )
+              else
+                module,
+          ],
+        ),
+      );
+    }
+
+    final details = [
+      forms.detail(PlanFormsFixture.guard),
+      forms.detail(PlanFormsFixture.shu),
+    ];
+    final code = encodePlanShareCode([
+      for (final detail in details)
+        PlanShareEntry.of(_service, detail, planOf(detail)),
+    ]);
+    final entries = decodePlanShareCode(code);
+    for (final (index, detail) in details.indexed) {
+      expect(entries[index].operatorId, detail.id);
+      expect(entries[index].unknownModulesOf(detail), 0);
+      expect(
+        entries[index].targetFor(_service, detail).toJson(),
+        _service.resolvePlanOperator(detail, planOf(detail)).target.toJson(),
+      );
+    }
+
+    // Where the data of the region ahead cannot be loaded, the module is
+    // kept instead of being taken for an unknown one.
+    final failed = forms.detail(PlanFormsFixture.shu, failed: true);
+    expect(entries[1].unknownModulesOf(failed), 0);
+    final target = entries[1].targetFor(_service, failed);
+    expect(target.module(PlanFormsFixture.aheadModule)!.targetStage, 2);
+    // And one a plan only keeps goes into a code as well.
+    expect(
+      PlanShareEntry.of(
+        _service,
+        failed,
+        _service.resolvePlanOperator(failed, planOf(details[1])),
+      ).modules,
+      containsPair(PlanFormsFixture.aheadModule, 2),
+    );
   });
 
   test('100 operators with every module stay under 4 KB of text', () {

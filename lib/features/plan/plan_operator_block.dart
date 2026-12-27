@@ -8,12 +8,12 @@ import '../../services/plan_cost_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
+import 'plan_ahead.dart';
+import 'plan_labels.dart';
 import 'plan_tracks.dart';
 import 'plan_widgets.dart';
 
-/// `E1 Lv.35`: how a state is written in a route.
-String planStateLabel(UserPlanOperatorState state) =>
-    'E${state.elite} Lv.${state.level}';
+export 'plan_labels.dart' show planStateLabel;
 
 /// One planned operator of the plan page: a row with its route that opens
 /// into step buttons in game order.
@@ -35,6 +35,7 @@ class PlanOperatorBlock extends StatelessWidget {
     required this.onChanged,
     required this.onOpenDetail,
     this.onUseAccount,
+    this.showsModule,
     super.key,
   });
 
@@ -55,6 +56,13 @@ class PlanOperatorBlock extends StatelessWidget {
   /// Takes the current state from the game account; null when the account
   /// does not have the operator.
   final VoidCallback? onUseAccount;
+
+  /// Whether the plan offers a module ([PlanAheadModules]); all when null.
+  final bool Function(OperatorModule module)? showsModule;
+
+  bool _shows(PlanTrack track) =>
+      track.kind != PlanTrackKind.module ||
+      (showsModule?.call(detail.modules[track.index]) ?? true);
 
   @override
   Widget build(BuildContext context) {
@@ -89,13 +97,10 @@ class PlanOperatorBlock extends StatelessWidget {
 
   Widget _header(bool compact) {
     final source = detail.unreleasedSource;
-    final spoken = source == null
-        ? detail.name
-        : '${detail.name} (${unreleasedLabel(i18n, source)})';
-    final route = i18n.t('planPage.summary.routeLabel', {
-      'current': planStateLabel(plan.current),
-      'target': planStateLabel(plan.target),
-    });
+    final name = planOperatorName(i18n, detail);
+    final spoken =
+        source == null ? name : '$name (${unreleasedLabel(i18n, source)})';
+    final route = planRouteLabel(i18n, costService, detail, plan);
     return Semantics(
       button: true,
       expanded: expanded,
@@ -116,7 +121,7 @@ class PlanOperatorBlock extends StatelessWidget {
           child: Row(
             children: [
               RdPortrait(
-                charId: detail.id,
+                charId: planPortraitId(detail),
                 name: detail.name,
                 size: 44,
                 radius: RdRadii.control,
@@ -155,8 +160,7 @@ class PlanOperatorBlock extends StatelessWidget {
                       route,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style:
-                          RdText.mono(fontSize: 12, color: RdColors.secondary2),
+                      style: planRouteStyle(detail, fontSize: 12),
                     ),
                   ],
                 ),
@@ -199,6 +203,16 @@ class PlanOperatorBlock extends StatelessWidget {
             text: i18n.t('rd.plan.edit.missingLevel', {
               'elite': missing.elite,
               'level': missing.level,
+            }),
+          ),
+        ],
+        if (costs.ahead.missing > 0) ...[
+          const SizedBox(height: 10),
+          RdNotice(
+            key: ValueKey('plan-block-missing-${detail.id}'),
+            tone: RdNoticeTone.warn,
+            text: i18n.t('rd.plan.ahead.missing', {
+              'count': costs.ahead.missing,
             }),
           ),
         ],
@@ -281,8 +295,16 @@ class PlanOperatorBlock extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        planStateLabel(plan.current),
-                        style: RdText.mono(fontSize: 12, color: RdColors.text2),
+                        isPlanForm(detail)
+                            ? planStateSummary(
+                                i18n,
+                                costService,
+                                detail,
+                                plan.current,
+                                target: false,
+                              )
+                            : planStateLabel(plan.current),
+                        style: planRouteStyle(detail, fontSize: 12),
                       ),
                       const SizedBox(width: 6),
                       Icon(
@@ -356,10 +378,15 @@ class PlanOperatorBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, track)
-            in planTracksOf(costService, detail).indexed) ...[
+            in planTracksOf(costService, detail).where(_shows).indexed) ...[
           if (index > 0) gap,
           _TrackRow(
             label: _trackLabel(track),
+            badge: switch (track.kind) {
+              PlanTrackKind.module =>
+                detail.modules[track.index].unreleasedSource,
+              _ => null,
+            },
             compact: compact,
             // Three steps leave room for the label beside them.
             stacked: compact && track.steps.length > 3,
@@ -453,7 +480,12 @@ class PlanOperatorBlock extends StatelessWidget {
           i18n.t('rd.plan.step.skill', {'level': step.value}),
         PlanTrackKind.mastery => '${_trackLabel(track)} '
             '${i18n.t('rd.plan.masteryRank', {'rank': step.value})}',
-        PlanTrackKind.module => '${_trackLabel(track)} Stage ${step.value}',
+        PlanTrackKind.module => [
+            _trackLabel(track),
+            if (detail.modules[track.index].unreleasedSource case final source?)
+              '(${unreleasedLabel(i18n, source)})',
+            'Stage ${step.value}',
+          ].join(' '),
       };
 }
 
@@ -464,9 +496,13 @@ class _TrackRow extends StatelessWidget {
     required this.compact,
     required this.children,
     this.stacked = false,
+    this.badge,
   });
 
   final String label;
+
+  /// The region a module comes from that the selected one lacks.
+  final String? badge;
   final bool compact;
 
   /// The label above the controls instead of beside them.
@@ -478,12 +514,23 @@ class _TrackRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(
+    Widget text = Text(
       label,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: const TextStyle(fontSize: 12, height: 1.3, color: RdColors.text2),
     );
+    if (badge case final source?) {
+      text = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          text,
+          const SizedBox(height: 2),
+          UnreleasedBadge(label: source.toUpperCase(), small: true),
+        ],
+      );
+    }
     Widget controls = Row(
       children: [
         for (final (index, child) in children.indexed) ...[

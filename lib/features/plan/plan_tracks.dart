@@ -81,25 +81,27 @@ enum PlanStepState {
 
 /// The rows of [detail]: level caps and promotions, the shared skill level,
 /// a mastery row per skill and a row per module. Rows the operator has
-/// nothing for are left out.
+/// nothing for are left out; a form ([isPlanForm]) has no level and skill
+/// level of its own.
 List<PlanTrack> planTracksOf(
   PlanCostService costService,
   OperatorDetail detail,
 ) {
   final maxSkill = costService.getMaxSkillLevel(detail);
   return [
-    PlanTrack(
-      kind: PlanTrackKind.level,
-      steps: [
-        for (var elite = 0;
-            elite < math.min(3, detail.eliteCaps.length);
-            elite++) ...[
-          if (elite > 0) PlanStep.level(elite, 1),
-          PlanStep.level(elite, costService.getEliteLevelCap(detail, elite)),
+    if (!isPlanForm(detail))
+      PlanTrack(
+        kind: PlanTrackKind.level,
+        steps: [
+          for (var elite = 0;
+              elite < math.min(3, detail.eliteCaps.length);
+              elite++) ...[
+            if (elite > 0) PlanStep.level(elite, 1),
+            PlanStep.level(elite, costService.getEliteLevelCap(detail, elite)),
+          ],
         ],
-      ],
-    ),
-    if (maxSkill > 1)
+      ),
+    if (maxSkill > 1 && !isPlanForm(detail))
       PlanTrack(
         kind: PlanTrackKind.skill,
         steps: [
@@ -244,6 +246,10 @@ class PlanStepEditor {
     UserPlanOperatorState state, {
     required bool current,
   }) {
+    if (isPlanForm(detail)) {
+      // The base operator's plan has the level.
+      return null;
+    }
     var elite = state.elite;
     var level = state.level;
     for (final track in planTracksOf(costService, detail)) {

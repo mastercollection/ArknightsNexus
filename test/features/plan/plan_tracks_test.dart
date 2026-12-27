@@ -5,6 +5,7 @@ import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'plan_fixture.dart';
+import 'plan_forms_fixture.dart';
 
 const _service = DartPlanCostService();
 
@@ -218,5 +219,24 @@ void main() {
           current: const UserPlanOperatorState(elite: 2, level: 40),
         );
     expect(edit(trained).minTargetLevel, 40);
+  });
+
+  test('a form has rows for its masteries and modules only', () {
+    final form = PlanFormsFixture.load().detail(PlanFormsFixture.guard);
+    final rows = planTracksOf(_service, form);
+    expect(
+      [for (final track in rows) (track.kind, track.index)],
+      [
+        (PlanTrackKind.mastery, 0),
+        (PlanTrackKind.mastery, 1),
+        (PlanTrackKind.module, 1),
+      ],
+    );
+    final editor = PlanStepEditor(_service, form, blank(form));
+    final after = editor.tapTarget(rows[1], const PlanStep.mastery(1, 3));
+    expect(_service.readSkillState(form, after.target).masteries, [0, 3]);
+    // The levels are the base operator's: nothing is raised, or missing.
+    expect((after.target.elite, after.target.level), (0, 1));
+    expect(PlanStepEditor(_service, form, after).missingLevel, isNull);
   });
 }

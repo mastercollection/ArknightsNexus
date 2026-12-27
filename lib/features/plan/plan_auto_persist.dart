@@ -36,6 +36,10 @@ class PlanAutoPersist<R> {
 
   bool get isPersisting => _persisting;
 
+  /// Whether the tracked state is what was stored or loaded last: no edit
+  /// waits, is being saved or has failed to save.
+  bool get isSaved => !_persisting && snapshot() == _lastPersisted;
+
   /// Whether a debounced save is waiting to run.
   bool get hasPendingSave => _timer != null;
 

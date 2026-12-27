@@ -10,16 +10,23 @@ import '../../data_sources/image_source.dart';
 import '../../domain/building_formula.dart';
 import '../../domain/item.dart';
 import '../../domain/operator.dart';
+import '../../domain/packs/operator_forms.dart';
 import '../../domain/user_data.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../../services/plan_cost_service.dart';
 import '../../services/user_data_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
 import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
+import '../shared/app_prefs.dart';
+import '../shared/operator_lookup.dart';
+import 'plan_ahead.dart';
 import 'plan_auto_persist.dart';
 import 'plan_cost_reference_sheet.dart';
+import 'plan_labels.dart';
 import 'plan_materials_grid.dart';
+import 'plan_operators.dart';
 import 'plan_shortage.dart';
 import 'plan_widgets.dart';
 import 'plan_totals.dart';
@@ -31,7 +38,9 @@ const _toastDuration = Duration(seconds: 3);
 /// layout: current/target elite, level, the skill level all skills share
 /// (1-7), a mastery per skill (M1-M3) and module stages on the left, the
 /// live cost breakdown on the right (stacked on narrow screens). "Max
-/// target" sets every target to the operator's maximum. Edits autosave
+/// target" sets every target to the operator's maximum. Another class of an
+/// operator ([PlanOperatorDetail.isForm]) has only its masteries and
+/// modules here, and a way to the plan of its base operator. Edits autosave
 /// after a 400ms debounce; the header pill shows the save state and a
 /// failed save also raises a toast with the error message.
 class OperatorPlanScreen extends ConsumerStatefulWidget {
@@ -51,7 +60,11 @@ class OperatorPlanScreen extends ConsumerStatefulWidget {
 class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
   bool _isLoading = true;
   String _errorMessage = '';
-  OperatorDetail? _operator;
+  PlanOperatorDetail? _operator;
+
+  /// Of a form: the operator whose level it shares.
+  PlanOperatorDetail? _base;
+  final _aheadModules = PlanAheadModules();
   UserPlanOperator? _localPlan;
   Map<String, ItemEntry> _itemsById = const {};
   BuildingFormulaBundle _buildingFormulas = const BuildingFormulaBundle();
@@ -189,15 +202,20 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     });
 
     try {
-      final detailFuture = ref
-          .read(operatorServiceProvider)
-          .getOperatorDetail(region, _operatorId);
+      final detailFuture = readPlanOperator(_container, region, _operatorId);
       final planFuture = ref.read(userDataServiceProvider).getUserPlan();
       final referencesFuture =
           loadPlanReferenceData(ref.read(itemServiceProvider), region);
+      // Together: a future that fails while an earlier one is still being
+      // awaited would report its error as unhandled.
+      await Future.wait<void>([detailFuture, planFuture, referencesFuture]);
       final detail = await detailFuture;
       final plan = await planFuture;
       final references = await referencesFuture;
+      final baseId = detail?.baseId;
+      final base = baseId == null
+          ? null
+          : await readPlanOperator(_container, region, baseId);
       if (!mounted || token != _loadToken) {
         return;
       }
@@ -215,6 +233,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
       final costService = ref.read(planCostServiceProvider);
       setState(() {
         _operator = detail;
+        _base = base;
         _localPlan = costService.resolvePlanOperator(
           detail,
           costService.getPlanByOperatorId(plan, detail.id),
@@ -295,6 +314,63 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     }
   }
 
+  /// Loads again what failed, the packs behind the operator included.
+  Future<void> _retry() async {
+    await _autoPersist.persistNow();
+    if (!mounted) {
+      return;
+    }
+    retryPlanPacks(_container, ref.read(regionProvider));
+    await _loadDetailPage();
+  }
+
+  /// Takes over what another page saved of this plan while this one lay
+  /// under it: the next edit here saves the whole plan. An edit made here
+  /// that is not stored yet stays.
+  Future<void> _readStoredPlan() async {
+    final operator = _operator;
+    if (_isLoading || operator == null || !_autoPersist.isSaved) {
+      return;
+    }
+    final token = _loadToken;
+    final UserPlan stored;
+    try {
+      stored = await _userDataService.getUserPlan();
+    } catch (error, stackTrace) {
+      if (mounted) {
+        ref
+            .read(appLoggerProvider)
+            .warning('plan reload failed', error, stackTrace);
+      }
+      return;
+    }
+    if (!mounted || token != _loadToken || !_autoPersist.isSaved) {
+      return;
+    }
+    final costService = ref.read(planCostServiceProvider);
+    final plan = costService.resolvePlanOperator(
+      operator,
+      costService.getPlanByOperatorId(stored, operator.id),
+    );
+    final signature = _buildTrackedPlanSignature(plan);
+    if (signature != _buildTrackedPlanSignature(_localPlan)) {
+      setState(() => _localPlan = plan);
+      _autoPersist.markPersisted(signature);
+    }
+  }
+
+  /// Opens the plan of another class of this operator in place of this one,
+  /// so that going to and fro does not pile up pages of the same plan. An
+  /// edit that cannot be saved keeps the page open.
+  Future<void> _openRelatedPlan(String operatorId) async {
+    await _autoPersist.persistNow();
+    if (!mounted ||
+        _saveStatus == PlanSaveStatus.failed && !_autoPersist.isSaved) {
+      return;
+    }
+    context.pushReplacement('/plan/$operatorId');
+  }
+
   void _goBack() {
     if (context.canPop()) {
       context.pop();
@@ -315,6 +391,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     final i18n = ref.watch(i18nProvider);
     ref.listen(regionProvider, (previous, next) => _loadDetailPage());
     ref.listen(dataRevisionProvider, (previous, next) => _loadDetailPage());
+    ref.listen(planSaveRevisionProvider, (previous, next) => _readStoredPlan());
 
     final compact = context.rdLayout == RdLayout.compact;
     final operator = _operator;
@@ -325,7 +402,9 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
         plan != null;
 
     final header = RdPageHeader(
-      title: operator?.name ?? i18n.t('planPage.detail.title'),
+      title: operator == null
+          ? i18n.t('planPage.detail.title')
+          : planOperatorName(i18n, operator),
       subtitle: i18n.t('planPage.detail.description'),
       onBack: _goBack,
       backTooltip: i18n.t('rd.plan.backToPlan'),
@@ -344,7 +423,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
         detail: _errorMessage,
         action: RdButton(
           label: i18n.t('planPage.actions.retry'),
-          onPressed: _loadDetailPage,
+          onPressed: _retry,
           variant: RdButtonVariant.tonal,
           height: context.rdLayout == RdLayout.compact ? 44 : 40,
         ),
@@ -370,17 +449,26 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
 
   Widget _buildContent(
     NexusI18n i18n,
-    OperatorDetail operator,
+    PlanOperatorDetail operator,
     UserPlanOperator plan,
     bool compact,
   ) {
     final gap = compact ? 12.0 : 14.0;
-    final hasModules = _visibleModules(operator).isNotEmpty;
+    final includeUnreleased = ref.watch(includeUnreleasedProvider);
+    final modules = [
+      for (final module in _visibleModules(operator))
+        if (_aheadModules.shows(
+          module,
+          plan,
+          includeUnreleased: includeUnreleased,
+        ))
+          module,
+    ];
     final mainCards = [
       _buildStateCard(i18n, operator, plan, compact),
       if (operator.skills.isNotEmpty)
         _buildSkillsCard(i18n, operator, plan, compact),
-      if (hasModules) _buildModulesCard(i18n, operator, plan, compact),
+      if (modules.isNotEmpty) _buildModulesCard(i18n, modules, plan, compact),
     ];
     final asideCards = _buildAside(i18n, operator, plan, compact);
 
@@ -419,7 +507,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
 
   Widget _buildStateCard(
     NexusI18n i18n,
-    OperatorDetail operator,
+    PlanOperatorDetail operator,
     UserPlanOperator plan,
     bool compact,
   ) {
@@ -544,11 +632,28 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
       );
     }
 
-    final stateHeading = RdHeading(
-      i18n.t('planPage.detail.stateTitle'),
-      description: i18n.t('planPage.detail.stateDescription'),
-      descriptionStyle: RdText.caption,
-    );
+    final base = _base ?? operator;
+    final stateHeading = operator.isForm
+        ? RdHeading(
+            i18n.t('rd.plan.form.open', {
+              'class': i18n.profession(operator.profession),
+            }),
+            description: i18n.t('rd.plan.form.shared', {
+              'name': base.name,
+              'class': i18n.profession(operator.profession),
+            }),
+            descriptionStyle: RdText.caption,
+          )
+        : RdHeading(
+            i18n.t('planPage.detail.stateTitle'),
+            description: i18n.t('planPage.detail.stateDescription'),
+            descriptionStyle: RdText.caption,
+          );
+    final forms = [
+      for (final form in ref.watch(operatorFormsProvider).valueOrNull?.forms ??
+          const <OperatorForm>[])
+        if (form.baseId == operator.id) form.operator,
+    ];
     final maxButton = Tooltip(
       message: i18n.t('rd.plan.maxTargetHint'),
       child: RdButton(
@@ -578,7 +683,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
           Row(
             children: [
               RdPortrait(
-                charId: operator.id,
+                charId: planPortraitId(operator),
                 name: operator.name,
                 size: compact ? 60 : 72,
                 radius: RdRadii.control,
@@ -658,10 +763,53 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                     ],
                   ),
                 SizedBox(height: compact ? 10 : 12),
-                comparison,
+                if (operator.isForm)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _PlanLink(
+                      key: const Key('plan-open-base'),
+                      label: i18n.t('rd.plan.form.openBase', {
+                        'name': '${base.name} '
+                            '(${i18n.profession(base.profession)})',
+                      }),
+                      compact: compact,
+                      onPressed: () => _openRelatedPlan(operator.baseId!),
+                    ),
+                  )
+                else
+                  comparison,
               ],
             ),
           ),
+          if (forms.isNotEmpty) ...[
+            SizedBox(height: compact ? 10 : 12),
+            RdInset(
+              key: const Key('plan-forms'),
+              padding: EdgeInsets.all(compact ? 12 : 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(i18n.t('rd.plan.form.others'), style: RdText.caption),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final form in forms)
+                        _PlanLink(
+                          key: Key('plan-open-form-${form.id}'),
+                          label: i18n.t('rd.plan.form.open', {
+                            'class': i18n.profession(form.profession),
+                          }),
+                          compact: compact,
+                          onPressed: () => _openRelatedPlan(form.id),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -810,50 +958,56 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
         children: [
           RdHeading(
             i18n.t('planPage.detail.skillsTitle'),
-            description: i18n.t('rd.plan.skills.description'),
+            // The level all skills share is the base operator's.
+            description: isPlanForm(operator)
+                ? null
+                : i18n.t('rd.plan.skills.description'),
             descriptionStyle: RdText.caption,
           ),
-          SizedBox(height: compact ? 10 : 12),
-          RdInset(
-            padding: inset,
-            radius: RdRadii.card,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                blockTitle(
-                  levelTitle,
-                  route: _PlanRoute(
-                    from: PlanSkillLevelBadge(
-                      level: currentSkills.level,
-                      masteryLabel: masteryLabel,
+          if (!isPlanForm(operator)) ...[
+            SizedBox(height: compact ? 10 : 12),
+            RdInset(
+              padding: inset,
+              radius: RdRadii.card,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  blockTitle(
+                    levelTitle,
+                    route: _PlanRoute(
+                      from: PlanSkillLevelBadge(
+                        level: currentSkills.level,
+                        masteryLabel: masteryLabel,
+                        fontSize: routeFontSize,
+                      ),
+                      to: PlanSkillLevelBadge(
+                        level: targetSkills.level,
+                        masteryLabel: masteryLabel,
+                        fontSize: routeFontSize,
+                      ),
                       fontSize: routeFontSize,
                     ),
-                    to: PlanSkillLevelBadge(
-                      level: targetSkills.level,
-                      masteryLabel: masteryLabel,
-                      fontSize: routeFontSize,
+                  ),
+                  SizedBox(height: compact ? 8 : 10),
+                  ...pair(
+                    currentLabel: i18n.t('rd.plan.skills.currentLevel'),
+                    targetLabel: i18n.t('rd.plan.skills.targetLevel'),
+                    current: levelPicker(target: false),
+                    target: levelPicker(target: true),
+                  ),
+                  if (hint != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      hint,
+                      key: const Key('plan-skill-hint'),
+                      style:
+                          const TextStyle(fontSize: 11, color: RdColors.muted),
                     ),
-                    fontSize: routeFontSize,
-                  ),
-                ),
-                SizedBox(height: compact ? 8 : 10),
-                ...pair(
-                  currentLabel: i18n.t('rd.plan.skills.currentLevel'),
-                  targetLabel: i18n.t('rd.plan.skills.targetLevel'),
-                  current: levelPicker(target: false),
-                  target: levelPicker(target: true),
-                ),
-                if (hint != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    hint,
-                    key: const Key('plan-skill-hint'),
-                    style: const TextStyle(fontSize: 11, color: RdColors.muted),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
           for (final index in masterable) ...[
             SizedBox(height: compact ? 10 : 12),
             RdInset(
@@ -899,7 +1053,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
 
   Widget _buildModulesCard(
     NexusI18n i18n,
-    OperatorDetail operator,
+    List<OperatorModule> modules,
     UserPlanOperator plan,
     bool compact,
   ) {
@@ -912,7 +1066,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
             description: i18n.t('planPage.detail.modulesDescription'),
             descriptionStyle: RdText.caption,
           ),
-          for (final module in _visibleModules(operator)) ...[
+          for (final module in modules) ...[
             SizedBox(height: compact ? 10 : 12),
             _buildModuleBlock(i18n, module, plan, compact),
           ],
@@ -992,13 +1146,27 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                 const SizedBox(width: 10),
               ],
               Expanded(
-                child: Text(
-                  module.uniEquipName,
-                  style: TextStyle(
-                    fontSize: compact ? 14 : 15,
-                    fontWeight: FontWeight.w700,
-                    color: RdColors.text,
-                  ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      module.uniEquipName,
+                      style: TextStyle(
+                        fontSize: compact ? 14 : 15,
+                        fontWeight: FontWeight.w700,
+                        color: RdColors.text,
+                      ),
+                    ),
+                    // Name and cost are the source region's.
+                    if (module.unreleasedSource case final source?)
+                      UnreleasedBadge(
+                        key: Key('plan-module-unreleased-$id'),
+                        label: unreleasedLabel(i18n, source),
+                        tooltip: unreleasedDescription(i18n, source),
+                      ),
+                  ],
                 ),
               ),
               if (typeLabel.isNotEmpty) ...[
@@ -1175,6 +1343,17 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
             SizedBox(height: compact ? 10 : 12),
             PlanValidationBox(messages: issues),
           ],
+          if (PlanAheadNotice.isNeeded(breakdown.ahead)) ...[
+            SizedBox(height: compact ? 10 : 12),
+            PlanAheadNotice(
+              i18n: i18n,
+              ahead: breakdown.ahead,
+              sources: planAheadSources([
+                PlanCostEntry(detail: operator, plan: plan),
+              ]),
+              onRetry: _retry,
+            ),
+          ],
         ],
       ),
     );
@@ -1208,6 +1387,31 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
           );
 
     return [result, materials];
+  }
+}
+
+/// Opens the plan of another class of the operator.
+class _PlanLink extends StatelessWidget {
+  const _PlanLink({
+    required this.label,
+    required this.compact,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String label;
+  final bool compact;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return RdButton(
+      label: label,
+      icon: Icons.arrow_forward,
+      variant: RdButtonVariant.tonal,
+      height: compact ? 44 : 38,
+      onPressed: onPressed,
+    );
   }
 }
 

@@ -8,7 +8,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
 import 'plan_import.dart';
-import 'plan_operator_block.dart';
+import 'plan_labels.dart';
 
 /// Shows what a shared plan holds before anything is changed. Completes with
 /// how to take it over, null when the user cancels. [hasPlan] is whether
@@ -118,6 +118,7 @@ class PlanImportSheet extends ConsumerWidget {
                 for (final (key, count) in [
                   ('unknownOperators', import.unknownOperators),
                   ('unknownModules', import.unknownModules),
+                  ('failedOperators', import.failedOperators),
                 ])
                   if (count > 0) ...[
                     const SizedBox(height: 8),
@@ -167,29 +168,23 @@ class _ImportRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final detail = row.detail;
-    final skills = costService.readSkillState(detail, row.target);
-    final modules = [
-      for (final module in detail.modules)
-        if (row.target.module(module.uniEquipId)?.targetStage case final stage?
-            when stage > 0)
-          stage,
-    ];
     final summary = [
-      planStateLabel(row.target),
-      if (skills.level > 1)
-        i18n.t('rd.plan.import.skill', {'level': skills.level}),
-      if (skills.hasMastery)
-        [for (final rank in skills.masteries) 'M$rank'].join('/'),
-      if (modules.isNotEmpty)
-        i18n.t('rd.plan.import.module', {'stage': modules.join('/')}),
+      if (isPlanForm(detail)) i18n.profession(detail.profession),
+      planStateSummary(i18n, costService, detail, row.target, target: true),
     ].join(' · ');
+    final sources = {
+      for (final module in detail.modules)
+        if (module.unreleasedSource case final source?)
+          if ((row.target.module(module.uniEquipId)?.targetStage ?? 0) > 0)
+            source,
+    };
     return RdInset(
       key: ValueKey('plan-import-row-${detail.id}'),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Row(
         children: [
           RdPortrait(
-            charId: detail.id,
+            charId: planPortraitId(detail),
             name: detail.name,
             size: 40,
             radius: RdRadii.control,
@@ -224,6 +219,23 @@ class _ImportRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(summary, style: RdText.caption),
+                if (sources.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      for (final source in sources)
+                        UnreleasedBadge(
+                          label: i18n.t(
+                            'rd.plan.ahead.module',
+                            {'label': unreleasedLabel(i18n, source)},
+                          ),
+                          small: true,
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

@@ -4,8 +4,11 @@ import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/account_profile.dart';
 import '../../domain/packs/level_index.dart';
+import '../../domain/packs/preview.dart';
+import '../../i18n/nexus_i18n.dart';
 import '../../services/level_index_service.dart';
 import '../shared/app_prefs.dart';
+import '../shared/preview_content.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'modules_data.dart';
@@ -90,15 +93,32 @@ void _keepSession(Ref ref, ModulesPage page) {
   }
 }
 
-/// The selected region's modules; null while the region has no data.
+/// The region's modules; null while the region has no data.
 final modulesDataOfProvider =
     FutureProvider.family<ModulesData?, RegionCode>((ref, region) async {
   final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   return snapshot == null ? null : ModulesData.of(snapshot);
 });
 
-/// [modulesDataOfProvider] of the selected region.
-final modulesDataProvider = ofSelectedRegion(modulesDataOfProvider);
+/// The modules only a region ahead has, of the selected region; null while
+/// the user does not want to see unreleased content.
+final modulesAheadProvider =
+    Provider.autoDispose<AsyncValue<PreviewData>?>((ref) {
+  return ref.watch(includeUnreleasedProvider)
+      ? ref.watch(previewShardProvider(PreviewShard.modules))
+      : null;
+});
+
+/// [modulesDataOfProvider] of the selected region, with the modules of
+/// [modulesAheadProvider] once those are loaded.
+final modulesDataProvider =
+    Provider.autoDispose<AsyncValue<ModulesData?>>((ref) {
+  final data = ref.watch(modulesDataOfProvider(ref.watch(regionProvider)));
+  final ahead = ref.watch(modulesAheadProvider)?.valueOrNull;
+  return ahead == null || ahead.bySource.isEmpty
+      ? data
+      : data.whenData((data) => data?.withAhead(ahead));
+});
 
 /// The spawn counts of the stages with missions, by `levelIndexKey`. Fails
 /// where the level index pack cannot be had; the runs do not need it.
@@ -132,7 +152,7 @@ final moduleFilterProvider = Provider.autoDispose
   );
   final includeUnreleased = ref.watch(includeUnreleasedProvider);
   return (entry) =>
-      (includeUnreleased || !entry.operator.isUnreleased) &&
+      (includeUnreleased || entry.unreleasedSource == null) &&
       // Amiya's modules belong to the class of their form.
       (professions.isEmpty ||
           professions.contains(entry.missions.first.profession)) &&

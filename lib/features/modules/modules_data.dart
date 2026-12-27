@@ -1,14 +1,16 @@
 import '../../domain/account_profile.dart';
 import '../../domain/operator.dart';
+import '../../domain/packs/preview.dart';
 import '../../domain/region_snapshot.dart';
 import '../../domain/stage.dart';
 import '../../services/module_mission_rules.dart';
 import '../../services/operator_stats.dart';
 import '../shared/operator_search.dart';
+import '../shared/preview_content.dart';
 
 /// Where the imported account stands with a module.
 enum ModuleAccess {
-  /// No account is imported.
+  /// No account is imported, or the region does not have the module yet.
   unknown,
   notOwned,
 
@@ -38,16 +40,33 @@ class ModuleEntry {
   /// In the game's order, with and without a stage.
   final List<ModuleStageMission> missions;
 
+  /// The region the module comes from when the selected one does not have it
+  /// or its operator yet; null for one that is out.
+  String? get unreleasedSource => moduleUnreleasedSource(operator, module);
+
+  /// The operator whose plan has the module: one of [operator]'s forms for a
+  /// module that belongs to it.
+  String get planId =>
+      module.tmplId.isEmpty ? missions.first.formId : module.tmplId;
+
   ModuleAccess accessIn(AccountProfile? account) =>
       moduleAccess(missions.first, account);
 }
+
+/// The region ahead [module] of [operator] comes from; null when the
+/// selected region has it.
+String? moduleUnreleasedSource(
+  OperatorDetail operator,
+  OperatorModule module,
+) =>
+    operator.unreleasedSource ?? module.unreleasedSource;
 
 /// Where [account] stands with the module of [mission].
 ModuleAccess moduleAccess(
   ModuleStageMission mission,
   AccountProfile? account,
 ) {
-  if (account == null) {
+  if (account == null || mission.module.unreleasedSource != null) {
     return ModuleAccess.unknown;
   }
   // Amiya's modules are filed under one operator in the snapshot, and under
@@ -87,7 +106,7 @@ class ModuleStageGroup {
     final unreleased = <ModuleStageMission>[];
     for (final (entry, mission) in missions) {
       if (keep == null || keep(entry)) {
-        (entry.operator.isUnreleased ? unreleased : released).add(mission);
+        (entry.unreleasedSource != null ? unreleased : released).add(mission);
       }
     }
     return ModuleStagePlan(
@@ -117,8 +136,8 @@ class ModuleStagePlan {
   final List<ModuleStageMission> missions;
   final List<ModuleRun> runs;
 
-  /// Missions of operators the region has not released. Nobody can do them
-  /// here yet, so they are in no run and in no kill count.
+  /// Missions of operators and modules the region does not have. Nobody can
+  /// do them here yet, so they are in no run and in no kill count.
   final List<ModuleStageMission> unreleased;
 
   bool get isEmpty => missions.isEmpty && unreleased.isEmpty;
@@ -137,21 +156,37 @@ class ModuleOperatorGroup {
 
 /// Everything the planner shows of a region.
 class ModulesData {
-  ModulesData._({
+  ModulesData._(
+    this._snapshot, {
     required this.operators,
     required this.stages,
     required this.types,
     required this.enemyNames,
   });
 
-  factory ModulesData.of(RegionSnapshot snapshot) {
+  /// [ahead] is the shard [PreviewShard.modules]: the modules its regions
+  /// have for operators of [snapshot] come after those the region has, each
+  /// marked with where it is from.
+  factory ModulesData.of(
+    RegionSnapshot snapshot, {
+    PreviewData ahead = const PreviewData(),
+  }) {
+    final added = <String, List<OperatorModule>>{};
+    for (final (source, module) in previewEntries(
+      ahead,
+      (content) => [for (final modules in content.modules.values) ...modules],
+    )) {
+      (added[module.charId] ??= []).add(module.asUnreleased(source));
+    }
     final operators = <ModuleOperatorGroup>[];
     final byStage = <String, List<(ModuleEntry, ModuleStageMission)>>{};
     final types = <String>{};
     for (final operator in snapshot.operators) {
+      final known = <String>{};
       final modules = [
-        for (final module in operator.modules)
-          if (module.missions.isNotEmpty) ModuleEntry(operator, module),
+        for (final module in [...operator.modules, ...?added[operator.id]])
+          if (known.add(module.uniEquipId) && module.missions.isNotEmpty)
+            ModuleEntry(operator, module),
       ];
       if (modules.isEmpty) {
         continue;
@@ -167,6 +202,7 @@ class ModulesData {
       }
     }
     return ModulesData._(
+      snapshot,
       operators: operators,
       // In the order of the stage table; a stage the region lacks at the end.
       stages: [
@@ -186,6 +222,12 @@ class ModulesData {
       },
     );
   }
+
+  final RegionSnapshot _snapshot;
+
+  /// This with the modules of the regions ahead; see [ModulesData.of].
+  ModulesData withAhead(PreviewData ahead) =>
+      ModulesData.of(_snapshot, ahead: ahead);
 
   /// The game counts its module types X, Y, then the letters from A.
   static int _byType(String a, String b) {

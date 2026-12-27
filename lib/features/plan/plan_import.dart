@@ -34,6 +34,7 @@ class PlanImport {
     required this.rows,
     this.unknownOperators = 0,
     this.unknownModules = 0,
+    this.failedOperators = 0,
   });
 
   factory PlanImport.of(
@@ -41,6 +42,7 @@ class PlanImport {
     required List<PlanShareEntry> entries,
     required Map<String, OperatorDetail> details,
     required Iterable<String> plannedIds,
+    int failedOperators = 0,
   }) {
     final planned = plannedIds.toSet();
     final rows = <PlanImportRow>[];
@@ -61,8 +63,9 @@ class PlanImport {
     }
     return PlanImport(
       rows: rows,
-      unknownOperators: entries.length - rows.length,
+      unknownOperators: entries.length - rows.length - failedOperators,
       unknownModules: unknownModules,
+      failedOperators: failedOperators,
     );
   }
 
@@ -72,6 +75,10 @@ class PlanImport {
   /// left out.
   final int unknownOperators;
   final int unknownModules;
+
+  /// Operators left out because the data that may have them could not be
+  /// loaded.
+  final int failedOperators;
 
   int get plannedCount => rows.where((row) => row.planned).length;
 
@@ -105,7 +112,18 @@ class PlanImport {
           ? costService.mergeTarget(detail, start, row.target)
           : costService.raiseTargetToCurrent(
               detail,
-              start.copyWith(target: row.target),
+              start.copyWith(
+                target: row.target.copyWith(
+                  // What the plan has and nothing here knows stays, as in
+                  // every other change of a plan.
+                  modules: [
+                    ...row.target.modules,
+                    for (final module
+                        in unknownPlanModules(detail, start.target))
+                      if (row.target.module(module.moduleId) == null) module,
+                  ],
+                ),
+              ),
             );
     }
     return UserPlan(

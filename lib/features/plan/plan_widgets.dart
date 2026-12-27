@@ -9,6 +9,7 @@ import '../../ui/nexus_media.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart' show UnreleasedBadge;
 import '../shared/number_format.dart';
+import 'plan_labels.dart';
 
 export '../shared/number_format.dart' show formatPlanNumber;
 
@@ -272,6 +273,7 @@ class PlanOperatorTile extends StatelessWidget {
     required this.onTap,
     required this.semanticLabel,
     this.pending = false,
+    this.classLabel,
     this.footer,
     this.unreleasedSource,
     super.key,
@@ -288,6 +290,9 @@ class PlanOperatorTile extends StatelessWidget {
   /// `OperatorSummary.unreleasedSource`: the region whose data and name the
   /// tile shows, or null for a released operator.
   final String? unreleasedSource;
+
+  /// The class of a form, which has the name of its base operator.
+  final String? classLabel;
 
   /// "+ 플랜에 추가" under favorite tiles.
   final String? footer;
@@ -364,7 +369,9 @@ class PlanOperatorTile extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     RdPortrait(
-                      charId: operatorId,
+                      charId: classLabel == null
+                          ? operatorId
+                          : planFormPortraitId(operatorId),
                       name: name,
                       size: portrait,
                       radius: RdRadii.control,
@@ -406,6 +413,15 @@ class PlanOperatorTile extends StatelessWidget {
                     color: RdColors.text,
                   ),
                 ),
+                if (classLabel case final label?) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: RdText.caption,
+                  ),
+                ],
                 if (footer != null) ...[
                   const SizedBox(height: 4),
                   Text(

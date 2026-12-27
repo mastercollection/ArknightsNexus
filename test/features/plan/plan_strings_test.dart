@@ -11,7 +11,10 @@ void main() {
   test('the plan pages use no text that a region lacks', () {
     final key = RegExp(r"'((?:planPage|rd\.plan)\.[\w.]+)'");
     final used = {
-      for (final file in Directory('lib/features/plan').listSync())
+      for (final file in [
+        ...Directory('lib/features/plan').listSync(),
+        File('lib/features/home/home_plan_summary.dart'),
+      ])
         if (file is File)
           for (final match in key.allMatches(file.readAsStringSync()))
             match.group(1)!,

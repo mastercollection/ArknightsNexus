@@ -128,7 +128,8 @@ class ModuleMissionTile extends StatelessWidget {
                         ),
                         ModuleTypeBadge(mission.module),
                         ModuleAccessPill(i18n: i18n, access: access),
-                        if (operator.unreleasedSource case final source?)
+                        if (moduleUnreleasedSource(operator, mission.module)
+                            case final source?)
                           UnreleasedBadge(
                             label: unreleasedLabel(i18n, source),
                           ),

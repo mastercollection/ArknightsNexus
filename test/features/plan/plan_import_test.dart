@@ -6,6 +6,7 @@ import 'package:arknight_nexus/services/plan_share_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'plan_fixture.dart';
+import 'plan_forms_fixture.dart';
 
 const _service = DartPlanCostService();
 const _angel = PlanKrFixture.exusiai;
@@ -110,6 +111,52 @@ void main() {
     // A new operator gets the code's target, not the default maximum.
     final wind = plan.operators.firstWhere((p) => p.operatorId == _wind);
     expect((wind.target.elite, wind.target.level), (1, 60));
+  });
+
+  test('a module nothing is known of stays in the plan', () {
+    final shu =
+        PlanFormsFixture.load().detail(PlanFormsFixture.shu, failed: true);
+    final plan = UserPlan(
+      selectedOperatorIds: [shu.id],
+      operators: [
+        UserPlanOperator(
+          operatorId: shu.id,
+          current: const UserPlanOperatorState(elite: 0, level: 1),
+          target: UserPlanOperatorState(
+            elite: 2,
+            level: 60,
+            modules: [_module(PlanFormsFixture.aheadModule, 0, 2)],
+          ),
+        ),
+      ],
+    );
+    for (final (stage, expected) in [(null, 2), (3, 3)]) {
+      final import = PlanImport.of(
+        _service,
+        entries: [
+          PlanShareEntry(
+            operatorId: shu.id,
+            elite: 1,
+            level: 1,
+            modules: {
+              if (stage != null) PlanFormsFixture.aheadModule: stage,
+            },
+          ),
+        ],
+        details: {shu.id: shu},
+        plannedIds: plan.selectedOperatorIds,
+      );
+      for (final mode in PlanImportMode.values) {
+        final after = import.apply(_service, plan, mode, startOf: untrained);
+        expect(
+          after.operators.single.target
+              .module(PlanFormsFixture.aheadModule)!
+              .targetStage,
+          expected,
+          reason: '$mode',
+        );
+      }
+    }
   });
 
   test('a planned operator without a record stays untrained', () {

@@ -3,15 +3,20 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/building_formula.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/plan/plan_operators.dart';
 import 'package:arknight_nexus/features/plan/plan_shortage.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/item_service.dart';
+import 'package:arknight_nexus/services/normalizers/packs/operator_forms_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_pack_service.dart';
 import 'plan_fixture.dart';
+import 'plan_forms_fixture.dart';
 import 'plan_test_support.dart';
 
 void main() {
@@ -47,6 +52,7 @@ void main() {
             PlanFakeOperatorService(fixture.operators),
           ),
           itemServiceProvider.overrideWithValue(itemService),
+          packServiceProvider.overrideWithValue(FakePackService()),
           userDataServiceProvider.overrideWithValue(
             UserDataService(repository),
           ),
@@ -219,6 +225,129 @@ void main() {
       await container0.read(planShortageOfProvider(
           (container0.read(regionProvider), PlanShortageMode.planned)).future);
       expect(itemService.lastRegion, RegionCode.en);
+    });
+  });
+
+  group('planShortageProvider with forms and modules of a region ahead', () {
+    const costService = DartPlanCostService();
+    late PlanFormsFixture fixture;
+    late ProviderContainer container;
+
+    /// The plan of [id] at its maximum, with the module of CN at stage 3.
+    UserPlanOperator maxPlan(String id) {
+      final detail = fixture.detail(id);
+      final plan = costService.maximizePlanTarget(
+        detail,
+        costService.createDefaultPlanOperator(detail),
+      );
+      return id != PlanFormsFixture.shu
+          ? plan
+          : plan.copyWith(
+              target: plan.target.withModuleStage(
+                PlanFormsFixture.aheadModule,
+                targetStage: 3,
+              ),
+            );
+    }
+
+    void plan(List<String> ids) {
+      container = ProviderContainer(
+        overrides: [
+          operatorServiceProvider.overrideWithValue(
+            PlanFakeOperatorService(fixture.operators),
+          ),
+          itemServiceProvider.overrideWithValue(
+            PlanFakeItemService(items: fixture.items),
+          ),
+          packServiceProvider.overrideWithValue(fixture.packs),
+          userDataServiceProvider.overrideWithValue(
+            UserDataService(
+              PlanMemoryUserDataRepository(
+                UserData(
+                  selectedOperatorIds: ids,
+                  operatorPlans: [for (final id in ids) maxPlan(id)],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+    }
+
+    Future<PlanShortage> read() {
+      const key = (RegionCode.kr, PlanShortageMode.planned);
+      container.listen(planShortageOfProvider(key), (previous, next) {});
+      return container.read(planShortageOfProvider(key).future);
+    }
+
+    Map<String, double> needOf(List<String> ids) => {
+          for (final material in costService.aggregatePlanCostsWithItems(
+            [
+              for (final id in ids)
+                PlanCostEntry(
+                  detail: fixture.detail(id),
+                  plan: maxPlan(id),
+                ),
+            ],
+            fixture.itemsById,
+          ).materials)
+            material.id: material.count,
+        };
+
+    Map<String, double> needs(PlanShortage shortage) => {
+          for (final entry in shortage.entries.values) entry.itemId: entry.need,
+        };
+
+    setUp(() => fixture = PlanFormsFixture.load());
+
+    test('a planned form counts, with its masteries and modules', () async {
+      const ids = [PlanFormsFixture.amiya, PlanFormsFixture.guard];
+      plan(ids);
+      final shortage = await read();
+
+      expect(shortage.complete, isTrue);
+      expect(needs(shortage), needOf(ids));
+      expect(needOf(ids), isNot(needOf([PlanFormsFixture.amiya])));
+    });
+
+    test('a form nobody can look up is missing, and the result says so',
+        () async {
+      fixture.packs.down.add(operatorFormsPack.id);
+      plan([PlanFormsFixture.amiya, PlanFormsFixture.guard]);
+      final shortage = await read();
+
+      expect(shortage.complete, isFalse);
+      expect(needs(shortage), needOf([PlanFormsFixture.amiya]));
+
+      fixture.packs.down.clear();
+      retryPlanPacks(container, RegionCode.kr);
+      final again = await read();
+      expect(again.complete, isTrue);
+      expect(
+        needs(again),
+        needOf([PlanFormsFixture.amiya, PlanFormsFixture.guard]),
+      );
+    });
+
+    test(
+        'a planned module of a region ahead counts; without its data the '
+        'result is not complete', () async {
+      plan([PlanFormsFixture.shu]);
+      final full = await read();
+      expect(full.complete, isTrue);
+      expect(needs(full), needOf([PlanFormsFixture.shu]));
+
+      fixture = PlanFormsFixture.load();
+      fixture.packs.down.add(previewPack.id);
+      plan([PlanFormsFixture.shu]);
+      final partial = await read();
+      expect(partial.complete, isFalse);
+      expect(partial.shortOf('4001'), lessThan(full.shortOf('4001')));
+
+      fixture.packs.down.clear();
+      retryPlanPacks(container, RegionCode.kr);
+      expect(needs(await read()), needs(full));
     });
   });
 }

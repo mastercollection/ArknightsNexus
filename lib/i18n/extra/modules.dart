@@ -30,7 +30,9 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.stage.runs': '{count}회 편성',
     'modules.stage.unreleased': '미실장 {count}개',
     'modules.stage.unlisted': '이 서버에 없는 스테이지',
-    'modules.unreleased.title': '미실장 오퍼레이터의 임무 (편성에 넣지 않음)',
+    'modules.unreleased.title': '미실장 오퍼레이터·모듈의 임무 (편성에 넣지 않음)',
+    'modules.aheadMissing': '다른 서버에 먼저 나온 모듈을 불러오지 못해 목록에서 빠져 있습니다.',
+    'modules.openPlan': '육성 계획',
     'modules.run.title': '편성 {number}',
     'modules.run.clears': '추정: 약 {count}회 반복 필요',
     'modules.run.unknown': '편성 조건을 읽을 수 없는 임무라 따로 두었습니다. 임무 설명을 확인하세요.',
@@ -44,6 +46,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.run.first': '{name}: 첫 번째로 배치, 퇴각·전투 불능 불가',
     'modules.run.nobodyFalls': '전투 불능 없이 클리어',
     'modules.run.kills': '필요 섬멸 수 {asked} · 고정 웨이브 {fixed}명',
+    'modules.run.uncounted': '적 수에 포함되지 않는 {count}명 제외',
     'modules.run.killsOf': '{enemy}: 필요 섬멸 수 {asked} · 고정 웨이브 {fixed}명',
     'modules.position.MELEE': '근거리',
     'modules.position.RANGED': '원거리',
@@ -62,7 +65,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
         '임무가 있는 오퍼레이터를 뺀 나머지 자리입니다. 지원 유닛 한 명을 포함해 최대 13명으로 셉니다. 임무가 있는 오퍼레이터는 모두 자신의 오퍼레이터여야 합니다.',
     'modules.help.kills.title': '섬멸 수 비교',
     'modules.help.kills.body':
-        '편성에 있는 임무들이 요구하는 섬멸 수의 합을 그 스테이지의 고정 웨이브에 나오는 적의 수와 비교합니다. 고정 웨이브의 75% 이상이면 노란색, 고정 웨이브보다 많으면 붉은색으로 표시합니다. 무작위로 나오거나 전투 중 소환되는 적은 세지 않으므로 실제로는 더 많이 나올 수 있고, 섬멸 수에 들어가지 않는 적은 데이터로 구분할 수 없습니다. 반복 횟수는 이 수로 계산한 추정치입니다.',
+        '편성에 있는 임무들이 요구하는 섬멸 수의 합을 그 스테이지의 고정 웨이브에 나오는 적의 수와 비교합니다. 고정 웨이브의 75% 이상이면 노란색, 고정 웨이브보다 많으면 붉은색으로 표시합니다. 무작위로 나오거나 전투 중 소환되는 적은 세지 않으므로 실제로는 더 많이 나올 수 있습니다. 게임이 스테이지의 적 수에 포함하지 않는 적은 제외하고, 제외한 수를 함께 표시합니다. 반복 횟수는 이 수로 계산한 추정치입니다.',
     'modules.help.account.title': '해금 가능 표시',
     'modules.help.account.body':
         '가져온 계정에서 정예화와 레벨이 모듈의 조건을 충족하고 아직 해금하지 않은 모듈입니다. 신뢰도와 임무 진행 상황은 계정 정보에 없어 반영하지 않습니다.',
@@ -96,7 +99,9 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.stage.runs': '{count} 次作战',
     'modules.stage.unreleased': '未实装 {count} 个',
     'modules.stage.unlisted': '此服务器尚无该关卡',
-    'modules.unreleased.title': '未实装干员的任务（不计入编队）',
+    'modules.unreleased.title': '未实装干员和模组的任务（不计入编队）',
+    'modules.aheadMissing': '未能加载其他服务器先行上线的模组，列表中没有这些模组。',
+    'modules.openPlan': '培养计划',
     'modules.run.title': '第 {number} 次作战',
     'modules.run.clears': '估计：约需重复 {count} 次',
     'modules.run.unknown': '无法读取该任务的编队条件，因此单独列出，请以任务说明为准。',
@@ -110,6 +115,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.run.first': '{name}：首个部署，不可撤退或被击倒',
     'modules.run.nobodyFalls': '全员不被击倒',
     'modules.run.kills': '所需歼灭数 {asked} · 固定波次 {fixed} 名',
+    'modules.run.uncounted': '已排除不计入敌人数量的 {count} 名',
     'modules.run.killsOf': '{enemy}：所需歼灭数 {asked} · 固定波次 {fixed} 名',
     'modules.position.MELEE': '近战位',
     'modules.position.RANGED': '远程位',
@@ -128,7 +134,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
         '除去有任务的干员后剩余的位置，包含 1 名助战在内最多按 13 名计算。有任务的干员必须是自己的干员。',
     'modules.help.kills.title': '歼灭数对比',
     'modules.help.kills.body':
-        '将一次作战中各任务要求的歼灭数之和与该关卡固定波次中的敌人数量进行比较。达到固定波次的 75% 时显示为黄色，超过固定波次时显示为红色。随机出现或战斗中召唤的敌人不计算在内，因此实际数量可能更多；不计入歼灭数的敌人无法从数据中区分。重复次数是据此得出的估计值。',
+        '将一次作战中各任务要求的歼灭数之和与该关卡固定波次中的敌人数量进行比较。达到固定波次的 75% 时显示为黄色，超过固定波次时显示为红色。随机出现或战斗中召唤的敌人不计算在内，因此实际数量可能更多。游戏不计入关卡敌人数量的敌人会被排除，并标明排除的数量。重复次数是据此得出的估计值。',
     'modules.help.account.title': '可解锁的标记',
     'modules.help.account.body':
         '在导入的账号中，精英化阶段和等级已满足模组条件且尚未解锁的模组。账号信息中没有信赖度和任务进度，因此未计入。',
@@ -162,7 +168,9 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.stage.runs': '{count}回の編成',
     'modules.stage.unreleased': '未実装 {count}件',
     'modules.stage.unlisted': 'このサーバーにはないステージ',
-    'modules.unreleased.title': '未実装オペレーターの任務（編成には含めません）',
+    'modules.unreleased.title': '未実装オペレーター・モジュールの任務（編成には含めません）',
+    'modules.aheadMissing': '他サーバーで先に実装されたモジュールを読み込めなかったため、一覧に含まれていません。',
+    'modules.openPlan': '育成計画',
     'modules.run.title': '編成 {number}',
     'modules.run.clears': '推定：約{count}回の周回が必要',
     'modules.run.unknown': '編成条件を読み取れない任務のため、個別に分けています。任務の説明をご確認ください。',
@@ -176,6 +184,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.run.first': '{name}：最初に配置し、撤退・戦闘不能は不可',
     'modules.run.nobodyFalls': '戦闘不能者を出さずにクリア',
     'modules.run.kills': '必要撃破数 {asked}・固定ウェーブ {fixed}体',
+    'modules.run.uncounted': '敵の数に含まれない{count}体を除く',
     'modules.run.killsOf': '{enemy}：必要撃破数 {asked}・固定ウェーブ {fixed}体',
     'modules.position.MELEE': '近距離',
     'modules.position.RANGED': '遠距離',
@@ -194,7 +203,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
         '任務を持つオペレーターを除いた残りの枠です。サポート1名を含めて最大13名で数えています。任務を持つオペレーターは、すべて自分のオペレーターである必要があります。',
     'modules.help.kills.title': '撃破数の比較',
     'modules.help.kills.body':
-        '編成内の任務が求める撃破数の合計を、そのステージの固定ウェーブに出現する敵の数と比較します。固定ウェーブの75%以上で黄色、固定ウェーブを超えると赤色で表示します。ランダムに出現する敵や戦闘中に召喚される敵は数えないため、実際の数はこれより多い場合があります。撃破数に含まれない敵はデータから区別できません。周回数はこの数から求めた推定値です。',
+        '編成内の任務が求める撃破数の合計を、そのステージの固定ウェーブに出現する敵の数と比較します。固定ウェーブの75%以上で黄色、固定ウェーブを超えると赤色で表示します。ランダムに出現する敵や戦闘中に召喚される敵は数えないため、実際の数はこれより多い場合があります。ゲームがステージの敵の数に含めない敵は除き、除いた数を併記します。周回数はこの数から求めた推定値です。',
     'modules.help.account.title': '解放可能の表示',
     'modules.help.account.body':
         '読み込んだアカウントで昇進段階とレベルがモジュールの条件を満たし、まだ解放していないモジュールです。信頼度と任務の進行状況はアカウント情報に含まれないため、反映していません。',
@@ -228,7 +237,9 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.stage.runs': '{count} 次作戰',
     'modules.stage.unreleased': '未實裝 {count} 個',
     'modules.stage.unlisted': '此伺服器尚無該關卡',
-    'modules.unreleased.title': '未實裝幹員的任務（不計入編隊）',
+    'modules.unreleased.title': '未實裝幹員和模組的任務（不計入編隊）',
+    'modules.aheadMissing': '未能載入其他伺服器先行推出的模組，列表中沒有這些模組。',
+    'modules.openPlan': '培養計劃',
     'modules.run.title': '第 {number} 次作戰',
     'modules.run.clears': '估計：約需重複 {count} 次',
     'modules.run.unknown': '無法讀取此任務的編隊條件，因此單獨列出，請以任務說明為準。',
@@ -242,6 +253,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.run.first': '{name}：首個部署，不可撤退或被擊倒',
     'modules.run.nobodyFalls': '全員不被擊倒',
     'modules.run.kills': '所需殲滅數 {asked} · 固定波次 {fixed} 名',
+    'modules.run.uncounted': '已排除不計入敵人數量的 {count} 名',
     'modules.run.killsOf': '{enemy}：所需殲滅數 {asked} · 固定波次 {fixed} 名',
     'modules.position.MELEE': '近戰位',
     'modules.position.RANGED': '遠程位',
@@ -260,7 +272,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
         '除去有任務的幹員後剩餘的位置，包含 1 名助戰在內最多按 13 名計算。有任務的幹員必須是自己的幹員。',
     'modules.help.kills.title': '殲滅數對比',
     'modules.help.kills.body':
-        '將一次作戰中各任務要求的殲滅數總和與該關卡固定波次中的敵人數量進行比較。達到固定波次的 75% 時顯示為黃色，超過固定波次時顯示為紅色。隨機出現或戰鬥中召喚的敵人不計算在內，因此實際數量可能更多；不計入殲滅數的敵人無法從資料中區分。重複次數是據此得出的估計值。',
+        '將一次作戰中各任務要求的殲滅數總和與該關卡固定波次中的敵人數量進行比較。達到固定波次的 75% 時顯示為黃色，超過固定波次時顯示為紅色。隨機出現或戰鬥中召喚的敵人不計算在內，因此實際數量可能更多。遊戲不計入關卡敵人數量的敵人會被排除，並標明排除的數量。重複次數是據此得出的估計值。',
     'modules.help.account.title': '可解鎖的標記',
     'modules.help.account.body':
         '在匯入的帳號中，精英化階段和等級已滿足模組條件且尚未解鎖的模組。帳號資訊中沒有信賴度和任務進度，因此未計入。',
@@ -299,7 +311,10 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.stage.unreleased': 'Unreleased: {count}',
     'modules.stage.unlisted': 'A stage this server does not have',
     'modules.unreleased.title':
-        'Missions of unreleased operators (not part of a run)',
+        'Missions of unreleased operators and modules (not part of a run)',
+    'modules.aheadMissing':
+        'The modules other servers already have could not be loaded, so they are missing here.',
+    'modules.openPlan': 'Training plan',
     'modules.run.title': 'Run {number}',
     'modules.run.clears': 'Estimate: about {count} clears needed',
     'modules.run.unknown':
@@ -315,6 +330,8 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
         '{name}: deployed first, may not retreat or be defeated',
     'modules.run.nobodyFalls': 'No operator may be defeated',
     'modules.run.kills': 'Kills needed: {asked} · Fixed waves: {fixed}',
+    'modules.run.uncounted':
+        '{count} left out that the game does not count as enemies',
     'modules.run.killsOf':
         '{enemy}: Kills needed: {asked} · Fixed waves: {fixed}',
     'modules.position.MELEE': 'Melee',
@@ -334,7 +351,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
         'The places left beside the operators with a mission, counted from a squad of 13 with one Support Unit. Operators with a mission have to be your own.',
     'modules.help.kills.title': 'Kill targets',
     'modules.help.kills.body':
-        'The kills all missions of a run need together are compared with the enemies in the fixed waves of the stage: yellow from 75% of them on, red above them. Enemies that appear at random or are summoned during the battle are not counted, so there may be more. Enemies that do not count as kills cannot be told apart in the data. The number of clears is an estimate from these counts.',
+        'The kills all missions of a run need together are compared with the enemies in the fixed waves of the stage: yellow from 75% of them on, red above them. Enemies that appear at random or are summoned during the battle are not counted, so there may be more. Enemies the game leaves out of a stage\'s enemy count are left out here too, and the card says how many. The number of clears is an estimate from these counts.',
     'modules.help.account.title': 'What "Can unlock" means',
     'modules.help.account.body':
         'A module that is not unlocked yet although the operator in your imported account has the promotion and level for it. Trust and mission progress are not in the account data and are not considered.',

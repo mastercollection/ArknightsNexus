@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/item.dart';
-import '../../domain/operator.dart';
 import '../../services/item_service.dart';
-import '../../services/operator_service.dart';
 import '../../services/plan_cost_service.dart';
 import '../shared/region_async.dart';
+import 'plan_operators.dart';
 import 'plan_totals.dart';
 
 /// How [planShortageProvider] treats items the workshop can make.
@@ -39,7 +38,6 @@ final planShortageOfProvider = FutureProvider.autoDispose
   final (region, mode) = key;
   ref.watch(dataRevisionProvider);
   ref.watch(planSaveRevisionProvider);
-  final operatorService = ref.watch(operatorServiceProvider);
   final itemService = ref.watch(itemServiceProvider);
   final costService = ref.watch(planCostServiceProvider);
 
@@ -51,16 +49,11 @@ final planShortageOfProvider = FutureProvider.autoDispose
   // The same operators as the plan page and the home summary count: ids the
   // region does not know are skipped.
   final operators =
-      await operatorService.listOperators(OperatorQuery(region: region));
-  final known = {for (final operator in operators) operator.id};
-  final ids = plan.selectedOperatorIds.where(known.contains).toList();
-  if (ids.isEmpty) {
-    return const PlanShortage();
+      await watchPlanOperators(ref, region, plan.selectedOperatorIds);
+  if (operators.details.isEmpty) {
+    return PlanShortage(complete: operators.failed.isEmpty);
   }
 
-  final detailsFuture = Future.wait([
-    for (final id in ids) operatorService.getOperatorDetail(region, id),
-  ]);
   final itemsFuture = itemService.listItems(ItemQuery(region: region));
   final formulasFuture = mode == PlanShortageMode.expanded
       ? itemService.listBuildingFormulas(region)
@@ -68,21 +61,29 @@ final planShortageOfProvider = FutureProvider.autoDispose
   // Together: a future that fails while an earlier one is still being
   // awaited would report its error as unhandled.
   await Future.wait<void>([
-    detailsFuture,
     itemsFuture,
     if (formulasFuture != null) formulasFuture,
   ]);
-  final details = (await detailsFuture).whereType<OperatorDetail>().toList();
   final itemsById = <String, ItemEntry>{
     for (final item in await itemsFuture) item.itemId: item,
   };
 
-  final entries = resolvePlanEntries(costService, details, plan);
-  return costService.computeShortage(
-    costService.aggregatePlanCostsWithItems(entries, itemsById),
+  final entries = resolvePlanEntries(costService, operators.details, plan);
+  final costs = costService.aggregatePlanCostsWithItems(entries, itemsById);
+  final shortage = costService.computeShortage(
+    costs,
     itemsById,
     formulas: await formulasFuture,
   );
+  // Known to be more: an operator or a module whose data is not there.
+  return operators.failed.isEmpty && costs.ahead.missing == 0
+      ? shortage
+      : PlanShortage(
+          entries: shortage.entries,
+          exp: shortage.exp,
+          expanded: shortage.expanded,
+          complete: false,
+        );
 });
 
 /// [planShortageOfProvider] of the selected region.

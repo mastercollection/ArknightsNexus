@@ -417,10 +417,14 @@ class _RunBlock extends StatelessWidget {
         ModuleFactRow(
           icon: _killIcon(total.level),
           color: _killColor(total.level),
-          text: i18n.t(
-            'modules.run.kills',
-            {'asked': total.asked, 'fixed': total.fixed},
-          ),
+          text: [
+            i18n.t(
+              'modules.run.kills',
+              {'asked': total.asked, 'fixed': total.fixed},
+            ),
+            if (check?.uncounted case final count? when count > 0)
+              i18n.t('modules.run.uncounted', {'count': count}),
+          ].join(' · '),
         ),
       for (final count in check?.named ?? const <ModuleKillCount>[])
         if (count.level != ModuleKillLevel.fine)
@@ -479,7 +483,7 @@ class _RunBlock extends StatelessWidget {
       };
 }
 
-/// The missions of operators the region does not have yet.
+/// The missions of operators and modules the region does not have yet.
 class _UnreleasedBlock extends StatelessWidget {
   const _UnreleasedBlock({
     required this.i18n,

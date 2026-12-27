@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/operator.dart';
+import '../../domain/packs/operator_forms.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
+import '../shared/operator_lookup.dart';
 import '../shared/operator_search.dart';
+import 'plan_labels.dart';
 
 /// Lets the plan page refresh or close the open picker.
 class PlanPickerController {
@@ -99,6 +102,11 @@ class _PlanOperatorPickerState extends ConsumerState<PlanOperatorPicker> {
     // The search widens when the skill and talent names arrive.
     ref.watch(operatorSearchNamesProvider);
     final operators = widget.operators();
+    final formIds = {
+      for (final form in ref.watch(operatorFormsProvider).valueOrNull?.forms ??
+          const <OperatorForm>[])
+        form.operator.id,
+    };
     final compact = widget.compact;
     final closeLabel = i18n.t('common.close');
 
@@ -154,6 +162,9 @@ class _PlanOperatorPickerState extends ConsumerState<PlanOperatorPicker> {
               final operator = operators[index];
               return _PickerRow(
                 operator: operator,
+                portraitId: formIds.contains(operator.id)
+                    ? planFormPortraitId(operator.id)
+                    : operator.id,
                 unreleasedLabel: switch (operator.unreleasedSource) {
                   final source? => unreleasedLabel(i18n, source),
                   null => null,
@@ -202,6 +213,7 @@ class _PlanOperatorPickerState extends ConsumerState<PlanOperatorPicker> {
 class _PickerRow extends StatelessWidget {
   const _PickerRow({
     required this.operator,
+    required this.portraitId,
     required this.unreleasedLabel,
     required this.professionLabel,
     required this.addLabel,
@@ -211,6 +223,7 @@ class _PickerRow extends StatelessWidget {
   });
 
   final OperatorSummary operator;
+  final String portraitId;
 
   /// Badge text of an operator the region has not released.
   final String? unreleasedLabel;
@@ -245,7 +258,7 @@ class _PickerRow extends StatelessWidget {
               child: Row(
                 children: [
                   RdPortrait(
-                    charId: operator.id,
+                    charId: portraitId,
                     name: operator.name,
                     size: 44,
                     radius: RdRadii.control,
