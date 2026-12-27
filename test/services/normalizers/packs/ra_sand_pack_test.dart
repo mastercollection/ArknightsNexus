@@ -175,6 +175,16 @@ void main() {
         );
         expect(chain.last.upgrade, isEmpty);
       }
+      // The upgrade of a level is what the next one costs more.
+      final chain = catalogue.chainOf('sandbox_1_building_2');
+      for (var level = 0; level < chain.length - 1; level++) {
+        final sum = _of(chain[level].materials);
+        _of(chain[level].upgrade).forEach(
+          (id, count) =>
+              sum.update(id, (n) => n + count, ifAbsent: () => count),
+        );
+        expect(sum, _of(chain[level + 1].materials));
+      }
       // -1 in the table: no levels.
       final kit = catalogue.chainOf('sandbox_1_building_1').single;
       expect(kit.level, 0);

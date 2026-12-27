@@ -719,7 +719,7 @@ final class RaSandMerit {
   /// What has to be done.
   final String text;
 
-  /// 1 to 3, the highest the rarest.
+  /// 1 to 3, the first the rarest.
   final int rank;
 
   /// [RaSandCatalogue.meritTypes] it is in.
