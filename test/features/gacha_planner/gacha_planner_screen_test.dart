@@ -244,6 +244,55 @@ void main() {
         expectNoErrors(tester);
       });
 
+      testWidgets('a celebration banner has a target and a pity count',
+          (tester) async {
+        const id = 'ATTAIN_80_0_6';
+        final only = _data.pool(id)!.only6;
+        final service = await _pump(
+          tester,
+          size,
+          pool: id,
+          stored: _stored(
+            _tenPulls({
+              'rows': {
+                id: {'pulls': 1},
+              },
+            }),
+          ),
+        );
+        expect(_key('gp-rateups-$id'), findsNothing);
+        expect(
+          _within(
+            'gp-odds-open-$id',
+            find.textContaining('대상 6★ ${only.length}명 중 특정 1명'),
+          ),
+          findsOneWidget,
+        );
+        await _enter(tester, 'gp-pity-$id', 98);
+        // The one pull is a six-star, any of the list.
+        expect(
+          _within(
+            'gp-odds-open-$id',
+            find.text(gachaPlannerPercent(1 / only.length)),
+          ),
+          findsOneWidget,
+        );
+        await _tap(tester, 'gp-target-$id');
+        final target =
+            _operators.firstWhere((entry) => only.contains(entry.id));
+        await tester.tap(find.text(target.name).last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('완료'));
+        await tester.pumpAndSettle();
+        expect(
+          _within('gp-odds-open-$id', find.textContaining(target.name)),
+          findsOneWidget,
+        );
+        final rows = (await _saved(tester, service))!['rows']! as Map;
+        expect((rows[id] as Map)['targets'], [target.id]);
+        expectNoErrors(tester);
+      });
+
       testWidgets('income can be switched, changed and estimated',
           (tester) async {
         final service = await _pump(tester, size);
@@ -524,6 +573,23 @@ void main() {
     await _tap(tester, 'gp-signin-$id');
     expect(_available(tester, id), '가능한 횟수 0회');
     expect(find.text('사냥의 나날 (출석 보상)'), findsOneWidget);
+  });
+
+  testWidgets('without a name the odds are those of one rate-up',
+      (tester) async {
+    await _pump(
+      tester,
+      _pc,
+      pool: 'DOUBLE_KR_43_0_4',
+      stored: _stored(_tenPulls()),
+    );
+    expect(_data.pool('DOUBLE_KR_43_0_4')!.featured6, isEmpty);
+    expect(find.textContaining('특정 픽업 6★ 1명 · 10회'), findsOneWidget);
+    // A quarter of the six-stars in ten pulls.
+    expect(
+      _within('gp-odds-open-DOUBLE_KR_43_0_4', find.text('4.9%')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('filters by plan and by kind', (tester) async {

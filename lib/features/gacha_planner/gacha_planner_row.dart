@@ -411,9 +411,13 @@ class GachaTargetOdds extends StatelessWidget {
         );
       }
       final chance = odds.chance(pulls, pity: entry.pity);
-      final name = target == null
-          ? i18n.t('gacha_planner.odds.anyone')
-          : view.nameOf(target);
+      final name = target != null
+          ? view.nameOf(target)
+          : entry.pool.only6.isNotEmpty
+              ? i18n.t('gacha_planner.odds.oneOf', {
+                  'count': entry.pool.only6.length,
+                })
+              : i18n.t('gacha_planner.odds.anyone');
       lines.add(
         Row(
           children: [
@@ -513,14 +517,14 @@ class _RowDetail extends StatelessWidget {
       );
 
   List<Widget> _odds(BuildContext context) {
-    final count = gachaRateUpCount(_pool);
-    final known = _pool.kind != GachaBannerKind.other;
+    // Without the user's number: whether the data is enough on its own.
+    final asks = gachaOddsOf(_pool).gap == GachaOddsGap.rateUpsUnknown;
     final guarantee = _pool.guarantee;
     final guaranteed = guarantee?.operatorId;
-    final ready = known && (count ?? entry.plan.rateUps) != null;
+    final ready = gachaOddsOf(_pool, rateUps: entry.plan.rateUps).odds != null;
     return [
       _title('gacha_planner.odds.title'),
-      if (known && count == null) ...[
+      if (asks) ...[
         GachaPlannerField(
           label: i18n.t('gacha_planner.odds.rateUps'),
           child: SizedBox(

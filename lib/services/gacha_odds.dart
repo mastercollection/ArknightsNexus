@@ -126,7 +126,9 @@ int? gachaRateUpCount(GachaPool pool) {
 }
 
 /// The odds of [target] on [pool], or why there are none. Without a target
-/// they are those of any one of the rate-ups.
+/// they are those of one particular rate-up, whichever it is, and on a
+/// banner with a list of its own (`GachaPool.only6`) those of one particular
+/// operator of it; never the odds of getting any of them.
 ///
 /// [rateUps] is the user's number for a banner whose own number is not known
 /// ([gachaRateUpCount]); [selectionRule] false leaves [gachaSelectionPulls]
