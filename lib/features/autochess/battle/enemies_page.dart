@@ -17,6 +17,38 @@ import 'battle_providers.dart';
 
 enum _Section { special, rounds, bosses }
 
+/// What stands in for whom in the level files of the rounds.
+enum _SlotKind { normal, elite, special }
+
+/// The enemies the level files put where others may come, the same six in
+/// every season: `templateEnemyNormal`, `templateEnemyNormalFly` and so on in
+/// `autoChessData.constData`, with how many of them are replaced beside them.
+/// The pack does not carry them. That the escorts of a training enemy take
+/// the normal and elite places and it takes the special ones is our reading.
+const _slots = <String, ({_SlotKind kind, bool air})>{
+  'enemy_1422_lrsldr': (kind: _SlotKind.normal, air: false),
+  'enemy_1427_lrnazg': (kind: _SlotKind.elite, air: false),
+  'enemy_1425_lrcmra': (kind: _SlotKind.special, air: false),
+  'enemy_1005_yokai': (kind: _SlotKind.normal, air: true),
+  'enemy_1042_frostd': (kind: _SlotKind.elite, air: true),
+  'enemy_1040_bombd': (kind: _SlotKind.special, air: true),
+};
+
+/// Whether the boss HP of [mode] is our own reading of the table: act1 and
+/// act2 have four numbers by difficulty, of which the one for the easiest
+/// modes has no name. A season with a number for each mode tells the modes
+/// of one difficulty apart.
+bool _hpInferred(AutochessSeason season, AutochessMode mode) {
+  if (mode.difficulty != AutochessDifficulty.funny ||
+      !season.bosses.any((boss) => boss.hpByMode.containsKey(mode.id))) {
+    return false;
+  }
+  final alike = season.modes.where((m) => m.difficulty == mode.difficulty);
+  return season.bosses.every(
+    (boss) => {for (final m in alike) boss.hpByMode[m.id]}.length == 1,
+  );
+}
+
 /// What a season is fought against: the special enemies by type, the enemies
 /// of every round and the bosses, all of one mode at a time.
 class AutochessEnemiesPage extends StatelessWidget {
@@ -203,6 +235,8 @@ class _EnemiesState extends ConsumerState<_Enemies> {
                   : 'autochess_deck.enemies.bosses.note',
             ),
           ),
+      if (bosses.isNotEmpty && _hpInferred(widget.season, mode))
+        () => _HpInferred(i18n: i18n),
       if (bosses.isNotEmpty)
         () => RdAutoGrid(
               minTileWidth: 300,
@@ -220,6 +254,19 @@ class _EnemiesState extends ConsumerState<_Enemies> {
             ),
     ];
   }
+}
+
+/// Says that the HP of the bosses is an estimate.
+class _HpInferred extends StatelessWidget {
+  const _HpInferred({required this.i18n});
+
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        i18n.t('autochess_deck.enemies.hpInferred'),
+        style: RdText.small.copyWith(color: RdColors.estimate),
+      );
 }
 
 /// Opens the page of [enemyId]; null while the app has none for it.
@@ -582,6 +629,7 @@ class _RoundCard extends ConsumerWidget {
                     ),
                     boss: _boss(round.battles[battle!]),
                     modeId: mode.id,
+                    hpInferred: _hpInferred(season, mode),
                   ),
                 ],
               ),
@@ -598,12 +646,14 @@ class _BattleEnemies extends ConsumerWidget {
     required this.levelKey,
     required this.boss,
     required this.modeId,
+    required this.hpInferred,
   });
 
   final NexusI18n i18n;
   final AutochessLevelKey levelKey;
   final AutochessBoss? boss;
   final String modeId;
+  final bool hpInferred;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -628,15 +678,30 @@ class _BattleEnemies extends ConsumerWidget {
                 style: RdText.muted,
               );
             }
+            final fixed = [
+              for (final enemy in enemies)
+                if (!_slots.containsKey(enemy.enemyId)) _tile(enemy),
+            ];
+            final slots = [
+              for (final MapEntry(key: id, value: slot) in _slots.entries)
+                for (final enemy in enemies)
+                  if (enemy.enemyId == id)
+                    _SlotTile(i18n: i18n, enemy: enemy, slot: slot),
+            ];
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 10,
               children: [
-                RdAutoGrid(
-                  minTileWidth: 240,
-                  gap: 8,
-                  children: [for (final enemy in enemies) _tile(enemy)],
-                ),
+                if (fixed.isNotEmpty) ...[
+                  _label('fixed'),
+                  RdAutoGrid(minTileWidth: 240, gap: 8, children: fixed),
+                  if (hpInferred && boss?.hpByMode[modeId] != null)
+                    _HpInferred(i18n: i18n),
+                ],
+                if (slots.isNotEmpty) ...[
+                  _label('slots'),
+                  RdAutoGrid(minTileWidth: 240, gap: 8, children: slots),
+                ],
                 if (detail.hasVariableSpawns)
                   Text(
                     i18n.t('autochess_deck.enemies.round.variable'),
@@ -647,6 +712,11 @@ class _BattleEnemies extends ConsumerWidget {
           },
         );
   }
+
+  Widget _label(String group) => Text(
+        i18n.t('autochess_deck.enemies.round.$group'),
+        style: RdText.small.copyWith(fontWeight: FontWeight.w600),
+      );
 
   Widget _tile(StageEnemy enemy) {
     final boss = this.boss;
@@ -669,6 +739,71 @@ class _BattleEnemies extends ConsumerWidget {
             style: RdText.small,
           ),
       ],
+    );
+  }
+}
+
+/// The places of a round one of [_slots] stands for.
+class _SlotTile extends ConsumerWidget {
+  const _SlotTile({
+    required this.i18n,
+    required this.enemy,
+    required this.slot,
+  });
+
+  final NexusI18n i18n;
+
+  /// As the level file has it.
+  final StageEnemy enemy;
+  final ({_SlotKind kind, bool air}) slot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(autochessEnemyLookupProvider)(enemy.enemyId)?.name ??
+        enemy.name;
+    return RdInset(
+      key: ValueKey('autochess-slot-${enemy.enemyId}'),
+      padding: const EdgeInsets.all(10),
+      child: Row(
+        spacing: 10,
+        children: [
+          Icon(
+            slot.air ? Icons.flight : Icons.terrain,
+            size: 20,
+            color: RdColors.text3,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 3,
+              children: [
+                Text(
+                  [
+                    i18n.t('autochess_deck.enemies.slot.${slot.kind.name}'),
+                    i18n.t(
+                      slot.air
+                          ? 'autochess_deck.enemies.slot.air'
+                          : 'autochess_deck.enemies.slot.ground',
+                    ),
+                  ].join(' · '),
+                  style: RdText.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  i18n.t(
+                    'autochess_deck.enemies.slot.default',
+                    {'name': name},
+                  ),
+                  style: RdText.small,
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '×${enemy.count}',
+            style: RdText.mono(fontSize: 14, color: RdColors.text),
+          ),
+        ],
+      ),
     );
   }
 }

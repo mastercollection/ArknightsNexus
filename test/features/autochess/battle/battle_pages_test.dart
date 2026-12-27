@@ -181,6 +181,21 @@ class _Stages implements StageService {
           count: 0,
           stats: _stats,
         ),
+        // Two of the six the files put where others may come.
+        const StageEnemy(
+          enemyId: 'enemy_1042_frostd',
+          name: '프로스트',
+          levelType: 'ELITE',
+          count: 3,
+          stats: _stats,
+        ),
+        const StageEnemy(
+          enemyId: 'enemy_1422_lrsldr',
+          name: '부패의 선봉',
+          levelType: 'NORMAL',
+          count: 11,
+          stats: _stats,
+        ),
         if (boss)
           const StageEnemy(
             enemyId: 'enemy_1559_vtlionk',
@@ -314,8 +329,11 @@ void main() {
       expect(inBoss('황금 사자'), findsOneWidget);
       expect(inBoss('312,048'), findsOneWidget);
       expect(inBoss(_text('round', {'number': 9})), findsOneWidget);
+      // The HP of the easiest modes is our reading of the table.
+      expect(find.text(_text('enemies.hpInferred')), findsOneWidget);
 
       await chooseLongMode(tester);
+      expect(find.text(_text('enemies.hpInferred')), findsNothing);
       expect(inBoss('624,096'), findsOneWidget);
       expect(inBoss('312,048'), findsNothing);
       expect(inBoss(_text('round', {'number': 14})), findsOneWidget);
@@ -343,6 +361,29 @@ void main() {
       // One the file has, but that no wave brings.
       expect(find.text('법술 드론'), findsNothing);
 
+      // The template enemies are places for others, not enemies of the round.
+      expect(find.text(_text('enemies.round.fixed')), findsOneWidget);
+      expect(find.text(_text('enemies.round.slots')), findsOneWidget);
+      for (final (id, label, name, count) in const [
+        ('enemy_1422_lrsldr', '일반 적 · 지상', '부패의 선봉', 11),
+        ('enemy_1042_frostd', '정예 적 · 공중', '프로스트', 3),
+      ]) {
+        for (final text in [
+          label,
+          _text('enemies.slot.default', {'name': name}),
+          '×$count',
+        ]) {
+          expect(
+            find.descendant(
+              of: key('autochess-slot-$id'),
+              matching: find.text(text),
+            ),
+            findsOneWidget,
+          );
+        }
+        expect(find.text(name), findsNothing);
+      }
+
       await tap(tester, 'autochess-round-1');
       expect(find.text('×4'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -369,6 +410,46 @@ void main() {
       stages.asked.last.$2.levelId,
       'Activities/ACT1AUTOCHESS/level_act1autochess_b12',
     );
+  });
+
+  testWidgets('the boss of a round says when its HP is an estimate',
+      (tester) async {
+    await open(tester, 'enemies');
+    await tap(tester, 'autochess-enemies-tab-rounds');
+    await tap(tester, 'autochess-round-9');
+    expect(find.textContaining('312,048'), findsOneWidget);
+    expect(find.text(_text('enemies.hpInferred')), findsOneWidget);
+  });
+
+  testWidgets('a season with an HP for every mode has no estimates',
+      (tester) async {
+    final season = autochessSampleSeason.toJson();
+    final [short as Map, ...] = season['modes']! as List;
+    final [boss as Map, ...] = season['bosses']! as List;
+    season
+      ..['modes'] = [
+        short,
+        {...short, 'id': 'mode_single_1'},
+      ]
+      ..['bosses'] = [
+        {
+          ...boss,
+          'hp': {sampleShortMode: 312048, 'mode_single_1': 400000},
+        },
+      ];
+    packs.put(
+      RegionCode.kr,
+      autochessPack,
+      AutochessData(season: AutochessSeason.fromJson(season)),
+      shard: 'act2autochess',
+    );
+    await open(tester, 'enemies');
+    await tap(tester, 'autochess-enemies-tab-bosses');
+    expect(
+      find.textContaining('312,048', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text(_text('enemies.hpInferred')), findsNothing);
   });
 
   testWidgets('a level that fails can be loaded again', (tester) async {
