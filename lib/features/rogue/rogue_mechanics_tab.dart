@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/operator.dart';
+import '../../domain/packs/events.dart';
 import '../../domain/packs/rogue_guide.dart';
 import '../../domain/packs/rogue_mechanics.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../events/events_providers.dart';
+import '../events/events_widgets.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'rogue_enemies_tab.dart' show RogueEstimatePill;
@@ -16,7 +19,14 @@ import 'rogue_relic_sheet.dart';
 import 'rogue_widgets.dart';
 
 /// Sections the page says something about that the game does not.
-const _noted = {'dice', 'rolls', 'collapse', 'interpretation', 'tosses'};
+const _noted = {
+  'dice',
+  'rolls',
+  'collapse',
+  'interpretation',
+  'tosses',
+  'monthly',
+};
 
 /// Sections whose values rest on a reading of the data (their note says
 /// which).
@@ -416,6 +426,7 @@ class _MechanicCard extends StatelessWidget {
             ),
           ],
           if (entry.operatorIds.isNotEmpty) _Operators(ids: entry.operatorIds),
+          if (entry.rewards.isNotEmpty) _Rewards(rewards: entry.rewards),
         ],
       ),
     );
@@ -500,6 +511,48 @@ class _Facts extends StatelessWidget {
             style: RdText.small,
           ),
       ],
+    );
+  }
+}
+
+/// What completing the entry gives, each leading to the item's page.
+class _Rewards extends ConsumerWidget {
+  const _Rewards({required this.rewards});
+
+  final List<RogueReward> rewards;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final i18n = ref.watch(i18nProvider);
+    final lookup =
+        ref.watch(eventsLookupProvider).valueOrNull ?? EventsLookup.empty;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(i18n.t('rogue.mech.rewards'), style: RdText.small),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final reward in rewards)
+                EventRewardChip(
+                  key: ValueKey('rogue-mech-reward-${reward.id}'),
+                  reward: EventReward(
+                    type: reward.type,
+                    id: reward.id,
+                    count: reward.count,
+                  ),
+                  lookup: lookup,
+                  i18n: i18n,
+                  dense: true,
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

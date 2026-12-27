@@ -17,8 +17,9 @@ final class RogueMechanicsPackSpec extends PackSpec<RogueMechanics> {
   int get formatVersion => 1;
 
   // 2: texts without space around them.
+  // 3: the rewards of challenges and monthly squads.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   @override
   List<String> get tables => const [rogueTopicTable];

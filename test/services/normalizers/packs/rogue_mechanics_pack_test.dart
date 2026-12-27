@@ -465,4 +465,62 @@ void main() {
     expect(squad.facts, {'month': '2022-07'});
     expect(squad.operatorIds, hasLength(3));
   });
+
+  group('rewards', () {
+    List<(String, String, int)> rewardsOf(RogueMechanic entry) => [
+          for (final reward in entry.rewards)
+            (reward.type, reward.id, reward.count),
+        ];
+
+    test('a challenge and a monthly squad have theirs', () {
+      expect(rewardsOf(_section(1, 'challenges').entries.single), [
+        ('MATERIAL', '30115', 1),
+        ('MATERIAL', '30074', 2),
+        ('CARD_EXP', '2003', 10),
+        ('GOLD', '4001', 10000),
+        ('MATERIAL', '3301', 15),
+      ]);
+      expect(rewardsOf(_section(6, 'monthly').entries.single), [
+        ('MATERIAL', 'mod_unlock_token', 1),
+        ('MATERIAL', '32001', 1),
+        ('MATERIAL', '3212', 4),
+        ('CARD_EXP', '2004', 15),
+        ('GOLD', '4001', 30000),
+        // The squad's own number of the theme's tokens.
+        ('MATERIAL', 'rogue_6_token_bp', 1000),
+      ]);
+    });
+
+    test('nothing else has any, and what CN adds keeps its own', () {
+      for (var theme = 1; theme <= 6; theme++) {
+        for (final section in _theme(theme).sections) {
+          final hasRewards = {'monthly', 'challenges'}.contains(section.id);
+          for (final entry in section.entries) {
+            expect(entry.rewards.isNotEmpty, hasRewards, reason: entry.id);
+          }
+        }
+      }
+      expect(
+        _section(6, 'monthly', of: rogueAheadFixture).entries.last.rewards,
+        hasLength(6),
+      );
+    });
+
+    test('a table without them, or with an odd row, gives none', () {
+      final table = rogueFixtureTable();
+      final detail = (table['details']! as Map)['rogue_1'] as Map
+        ..remove('detailConst');
+      ((detail['monthSquad'] as Map).values.single as Map).remove('items');
+      ((detail['challenges'] as Map).values.single as Map)['rewards'] = [
+        {'id': '', 'count': 1, 'type': 'MATERIAL'},
+        {'id': '4001', 'count': 0, 'type': 'GOLD'},
+        null,
+      ];
+      final mechanics =
+          rogueMechanicsPack.normalize(rogueFixtureInput(table))['rogue_1']!;
+      for (final id in ['monthly', 'challenges']) {
+        expect(mechanics.section(id)!.entries.single.rewards, isEmpty);
+      }
+    });
+  });
 }

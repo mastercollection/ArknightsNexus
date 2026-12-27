@@ -103,6 +103,12 @@ List<RogueMechanicSection> _listsOf(
   required bool isAhead,
 }) {
   final lists = theme.raw.lists;
+  // A squad's row gives a number of tokens and not which. A theme has two:
+  // the one of its reward track, and the one of its permanent upgrades. All
+  // upgrades together cost 1,900 at most (`outerBuffTokenSum`) and the squads
+  // of a theme give 8,000, so it is the first. The page says that we read it
+  // so.
+  final tokenId = rogueString(rawMap(lists['detailConst']), 'tokenBpId');
   return [
     ...rogueSection(
       'vouchers',
@@ -149,6 +155,12 @@ List<RogueMechanicSection> _listsOf(
             for (final member in rogueRows(row['teamChars']))
               rogueString(member, 'teamCharId'),
           ],
+          rewards: [
+            ..._rewardsOf(row['items']),
+            if (rawInt(row, 'tokenRewardNum') case final count
+                when count > 0 && tokenId.isNotEmpty)
+              RogueReward(id: tokenId, count: count),
+          ],
         ),
     ]),
     ...rogueSection('challenges', [
@@ -169,7 +181,22 @@ List<RogueMechanicSection> _listsOf(
                 case final goal when goal.isNotEmpty)
               'goal': goal,
           },
+          rewards: _rewardsOf(row['rewards']),
         ),
     ]),
   ];
 }
+
+List<RogueReward> _rewardsOf(Object? rows) => [
+      for (final row in rogueRows(rows))
+        if ((rogueString(row, 'id'), rawInt(row, 'count'))
+            case (final id, final count) when id.isNotEmpty && count > 0)
+          RogueReward(
+            id: id,
+            count: count,
+            type: switch (rogueString(row, 'type')) {
+              '' => RogueReward.defaultType,
+              final type => type,
+            },
+          ),
+    ];

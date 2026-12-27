@@ -25,6 +25,7 @@ final class RogueEnemy {
     required this.appearances,
     this.entry,
     this.variantOf,
+    this.copyNumber,
   });
 
   final String enemyId;
@@ -42,10 +43,17 @@ final class RogueEnemy {
   /// id with one more ending is a copy some level changes.
   final EnemyEntry? variantOf;
 
+  /// Tells the copies of [variantOf] in the theme apart, from 1; null when
+  /// there is one. Ours: the data has no names for them.
+  final int? copyNumber;
+
   /// In the guide's order.
   final List<RogueEnemyAppearance> appearances;
 
   String get key => '$enemyId|$level';
+
+  /// Whether only level files define it.
+  bool get isVariant => entry == null;
 
   /// Its own numbers; null when only a level file has them.
   EnemyStats? get stats => entry?.levels[level];
@@ -156,6 +164,19 @@ List<RogueEnemy> buildRogueEnemies(
     return null;
   }
 
+  final copies = <String, List<String>>{};
+  for (final id in {for (final (id, _) in found.keys) id}) {
+    if (entries[id] == null) {
+      if (variantOf(id) case final entry?) {
+        (copies[entry.enemyId] ??= []).add(id);
+      }
+    }
+  }
+  int? copyNumber(String id, EnemyEntry? of) => switch (copies[of?.enemyId]) {
+        final ids? when ids.length > 1 => ids.indexOf(id) + 1,
+        _ => null,
+      };
+
   final rows = [
     for (final MapEntry(key: (id, level), value: appearances) in found.entries)
       () {
@@ -167,6 +188,7 @@ List<RogueEnemy> buildRogueEnemies(
           name: (entry ?? variant)?.name ?? id,
           entry: entry,
           variantOf: variant,
+          copyNumber: copyNumber(id, variant),
           appearances: appearances,
         );
       }(),
@@ -269,6 +291,20 @@ final rogueEnemyFilterProvider =
 /// The section of the operations tab [operation] is in.
 String rogueSectionOf(RogueOperation operation) =>
     operation.floor == null ? operation.group.name : 'floor${operation.floor}';
+
+/// By operation id, a number for each operation of [guide] that shares its
+/// name with another, from 1 in the order of the operations tab.
+Map<String, int> rogueSameNameNumbers(RogueGuide guide) {
+  final byName = <String, List<String>>{};
+  for (final operation in guide.operations) {
+    (byName[operation.name] ??= []).add(operation.id);
+  }
+  return {
+    for (final ids in byName.values)
+      if (ids.length > 1)
+        for (final (index, id) in ids.indexed) id: index + 1,
+  };
+}
 
 /// The appearances of [enemy] that [filter] asks for.
 List<RogueEnemyAppearance> rogueAppearancesOf(
