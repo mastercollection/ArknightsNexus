@@ -974,7 +974,7 @@ void main() {
   });
 }
 
-/// Two level files that say which data version they are.
+/// The one script [TestPackSpec] reads, with the data version of its checkout.
 class _Scripts implements VersionedScriptDirectory {
   const _Scripts(this.text, this.versionControl);
 
@@ -987,6 +987,7 @@ class _Scripts implements VersionedScriptDirectory {
   String? read(String path) => path == testPackScript ? text : null;
 }
 
+/// Two level files that say which data version they are.
 class _VersionedLevels extends FakeLevelDirectory
     implements VersionedLevelDirectory {
   const _VersionedLevels(this.versionControl)

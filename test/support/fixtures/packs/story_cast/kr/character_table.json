@@ -29,10 +29,22 @@
   "profession": "TANK",
   "rarity": "TIER_6"
  },
+ "char_4228_closur": {
+  "name": "클로저",
+  "isNotObtainable": false,
+  "profession": "PIONEER",
+  "rarity": "TIER_6"
+ },
  "token_10002_kalts_mon3tr": {
   "name": "Mon3tr",
   "isNotObtainable": false,
   "profession": "TOKEN",
   "rarity": "TIER_6"
+ },
+ "trap_628_xb2cls": {
+  "name": "클로저",
+  "isNotObtainable": false,
+  "profession": "TRAP",
+  "rarity": "TIER_1"
  }
 }

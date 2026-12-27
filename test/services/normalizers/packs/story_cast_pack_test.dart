@@ -94,8 +94,8 @@ void main() {
     test('knows an operator by exactly its name', () {
       final data = cast(storyCastInput(RegionCode.kr));
 
-      // Not the reserve operator, nor the summon, of the same name. Closure
-      // is none.
+      // Not the reserve operator, the summon or the device of the same name.
+      // The 기계장치 has no operator.
       expect(
         {
           for (final MapEntry(key: index, value: id) in data.operators.entries)
@@ -104,6 +104,7 @@ void main() {
         {
           '메커니스트': 'char_4230_mcnist',
           '마젤란': 'char_248_mgllan',
+          '클로저': 'char_4228_closur',
           'Mon3tr': 'char_4179_monstr',
           '산탈라': 'char_341_sntlla',
         },
