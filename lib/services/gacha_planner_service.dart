@@ -13,6 +13,10 @@ const gachaPlanMaxCustom = 20;
 const gachaPlanMaxTargets = 4;
 const gachaPlanMaxName = 40;
 
+/// The most records of pulls really made in one region. Our own limit, so
+/// that the plans of all regions fit the tool's document.
+const gachaPlanMaxRecords = 60;
+
 /// What a pull and an Originite Prime are worth in orundum when a pack
 /// written before `GachaIncome` is read: the values of `gamedata_const`.
 const gachaFallbackIncome = GachaIncome(pullOrundum: 600, primeOrundum: 180);
@@ -267,10 +271,113 @@ final class GachaIncomeSettings {
   }
 }
 
+/// Pulls really made on a banner on one day.
+final class GachaRecord {
+  const GachaRecord({required this.day, required this.pulls, this.paid});
+
+  final int day;
+  final int pulls;
+
+  /// Whether the holdings no longer have what these pulls cost. Null for the
+  /// default: they do not when the orundum was entered on a later day
+  /// ([isPaid]).
+  final bool? paid;
+
+  /// Whether it is the one a banner has for the day of [other].
+  bool isSameAs(GachaRecord other) => day == other.day && paid == other.paid;
+
+  bool isPaid(GachaHoldings holdings) =>
+      paid ?? day < holdings.dayOf(GachaCurrency.orundum);
+
+  static GachaRecord? tryParse(Object? json) {
+    if (json case [final num day, final num pulls, ...final rest]) {
+      final count = _amount(pulls, max: gachaPlanMaxPulls);
+      return count == 0
+          ? null
+          : GachaRecord(
+              day: _amount(day),
+              pulls: count,
+              paid: switch (rest.firstOrNull) {
+                1 => true,
+                0 => false,
+                _ => null
+              },
+            );
+    }
+    return null;
+  }
+
+  List<int> toJson() => [
+        day,
+        pulls,
+        if (paid case final paid?) paid ? 1 : 0,
+      ];
+}
+
+/// The pulls since the last six-star as the user gave them: [count], plus
+/// what was recorded from the day [from] on.
+final class GachaPityEntry {
+  const GachaPityEntry({
+    required this.count,
+    required this.from,
+    this.isSixDay = false,
+  });
+
+  /// The last six-star came on [day]. What was recorded on that day counts
+  /// as made before it: nobody knows the order.
+  const GachaPityEntry.sixOn(int day)
+      : this(count: 0, from: day + 1, isSixDay: true);
+
+  /// Below 0 when the user gave a number that has pulls recorded on the same
+  /// day in it.
+  final int count;
+  final int from;
+
+  /// Whether the user gave the day of the six-star, the one before [from].
+  final bool isSixDay;
+
+  int? get sixDay => isSixDay ? from - 1 : null;
+
+  /// With [more] pulls that are no longer recorded.
+  GachaPityEntry plus(int more) =>
+      GachaPityEntry(count: count + more, from: from, isSixDay: isSixDay);
+
+  static GachaPityEntry? tryParse(Object? json) => switch (json) {
+        // As it was stored before there were records.
+        final num count when count > 0 =>
+          GachaPityEntry(count: _amount(count, max: gachaMaxPity), from: 0),
+        [final num count, final num from, ...final rest] => GachaPityEntry(
+            count: count.toInt().clamp(-gachaPlanMaxPulls, gachaPlanMaxPulls),
+            from: _amount(from),
+            isSixDay: rest.firstOrNull == 1,
+          ),
+        _ => null,
+      };
+
+  List<int> toJson() => [count, from, if (isSixDay) 1];
+}
+
+/// The pulls recorded in [records] from the day [from] on.
+int gachaRecordedSince(Iterable<GachaRecord> records, int from) => records.fold(
+      0,
+      (sum, record) => record.day >= from ? sum + record.pulls : sum,
+    );
+
+/// The pulls since the last six-star today: what the user said of a group
+/// and what was recorded in it since. More than `gachaMaxPity` when a
+/// six-star came that nobody entered.
+int gachaPityToday(GachaPityEntry? entry, Iterable<GachaRecord> records) =>
+    math.max(
+      0,
+      (entry?.count ?? 0) + gachaRecordedSince(records, entry?.from ?? 0),
+    );
+
 /// What the user set for one banner.
 final class GachaRowPlan {
   const GachaRowPlan({
     this.pulls = 0,
+    this.records = const [],
+    this.came = const {},
     this.targets = const [],
     this.rateUps,
     this.freePulls,
@@ -278,8 +385,26 @@ final class GachaRowPlan {
     this.signIn = true,
   });
 
-  /// Pulls to spend on it.
+  /// The name in [came] of a rate-up the data does not name.
+  static const unnamed = '';
+
+  /// Pulls to spend on it, from now on.
   final int pulls;
+
+  /// The pulls really made, by day.
+  final List<GachaRecord> records;
+
+  /// The operators the user got with them; [unnamed] for one without a name.
+  final Set<String> came;
+
+  int get recorded => gachaRecordedSince(records, 0);
+
+  bool hasCome(String? target) => came.contains(target ?? unnamed);
+
+  /// The operators [pool]'s odds are shown of; null for a rate-up without a
+  /// name.
+  List<String?> targetsOn(GachaPool pool) =>
+      targets.isNotEmpty ? targets : [gachaDefaultTarget(pool)];
 
   /// The operators to show the odds of; the banner's own rate-up else.
   final List<String> targets;
@@ -297,8 +422,72 @@ final class GachaRowPlan {
 
   bool get isDefault => toJson().isEmpty;
 
+  /// With [record] in the place of [old]. A new one takes the place of as
+  /// many planned pulls.
+  GachaRowPlan withRecord(GachaRecord record, {GachaRecord? old}) => copyWith(
+        pulls: old == null ? math.max(0, pulls - record.pulls) : pulls,
+        records: _merged([
+          for (final entry in records)
+            if (old == null || !entry.isSameAs(old)) entry,
+          record,
+        ]),
+      );
+
+  /// One record for every day and what is known of its price, by day.
+  static List<GachaRecord> _merged(Iterable<GachaRecord> records) {
+    final days = <(int, bool?), GachaRecord>{};
+    for (final entry in records) {
+      final key = (entry.day, entry.paid);
+      days[key] = GachaRecord(
+        day: entry.day,
+        pulls: math.min(
+          gachaPlanMaxPulls,
+          entry.pulls + (days[key]?.pulls ?? 0),
+        ),
+        paid: entry.paid,
+      );
+    }
+    return [...days.values]..sort(
+        (a, b) => a.day != b.day
+            ? a.day - b.day
+            // The order of one day must not depend on `sort`.
+            : (a.paid == null ? 0 : (a.paid! ? 1 : 2)) -
+                (b.paid == null ? 0 : (b.paid! ? 1 : 2)),
+      );
+  }
+
+  /// Without records nothing came of them either.
+  GachaRowPlan withoutRecord(GachaRecord record) {
+    final left = [
+      for (final entry in records)
+        if (!entry.isSameAs(record)) entry,
+    ];
+    return copyWith(records: left, came: left.isEmpty ? const {} : came);
+  }
+
+  /// Whether [target] came. Once every one of [targets] has, there is
+  /// nothing left to pull for: the planned pulls go.
+  GachaRowPlan withCome(
+    String? target, {
+    required bool came,
+    required List<String?> targets,
+  }) {
+    final all = {...this.came}..remove(target ?? unnamed);
+    if (came) {
+      all.add(target ?? unnamed);
+    }
+    return copyWith(
+      came: all,
+      pulls: came && targets.every((id) => all.contains(id ?? unnamed))
+          ? 0
+          : pulls,
+    );
+  }
+
   GachaRowPlan copyWith({
     int? pulls,
+    List<GachaRecord>? records,
+    Set<String>? came,
     List<String>? targets,
     int? rateUps,
     int? freePulls,
@@ -307,6 +496,8 @@ final class GachaRowPlan {
   }) =>
       GachaRowPlan(
         pulls: pulls ?? this.pulls,
+        records: records ?? this.records,
+        came: came ?? this.came,
         targets: targets ?? this.targets,
         rateUps: rateUps ?? this.rateUps,
         freePulls: freePulls ?? this.freePulls,
@@ -319,8 +510,19 @@ final class GachaRowPlan {
       return const GachaRowPlan();
     }
     final targets = json['targets'];
+    final records = json['made'];
+    final came = json['came'];
     return GachaRowPlan(
       pulls: _amount(json['pulls'], max: gachaPlanMaxPulls),
+      records: _merged([
+        if (records is List)
+          for (final entry in records.take(gachaPlanMaxRecords))
+            if (GachaRecord.tryParse(entry) case final record?) record,
+      ]),
+      came: {
+        if (came is List)
+          ...came.whereType<String>().take(gachaPlanMaxTargets + 1),
+      },
       targets: [
         if (targets is List)
           for (final id
@@ -339,6 +541,9 @@ final class GachaRowPlan {
 
   Map<String, Object?> toJson() => {
         if (pulls != 0) 'pulls': pulls,
+        if (records.isNotEmpty)
+          'made': [for (final record in records) record.toJson()],
+        if (came.isNotEmpty) 'came': [...came],
         if (targets.isNotEmpty) 'targets': targets,
         if (rateUps != null) 'rateUps': rateUps,
         if (freePulls != null) 'free': freePulls,
@@ -457,7 +662,11 @@ final class GachaPlan {
   final List<GachaCustomBanner> custom;
 
   /// Pulls since the last six-star, by [gachaPityGroup].
-  final Map<String, int> pity;
+  final Map<String, GachaPityEntry> pity;
+
+  /// How many records of pulls there are; at most [gachaPlanMaxRecords].
+  int get recordCount =>
+      rows.values.fold(0, (sum, row) => sum + row.records.length);
 
   GachaRowPlan row(String id) => rows[id] ?? const GachaRowPlan();
 
@@ -468,7 +677,7 @@ final class GachaPlan {
     GachaIncomeSettings? income,
     Map<String, GachaRowPlan>? rows,
     List<GachaCustomBanner>? custom,
-    Map<String, int>? pity,
+    Map<String, GachaPityEntry>? pity,
   }) =>
       GachaPlan(
         entered: entered ?? this.entered,
@@ -481,8 +690,31 @@ final class GachaPlan {
       );
 
   /// With [count] of [currency] as of [day]; the others keep theirs.
-  GachaPlan withEntered(GachaCurrency currency, int count, int day) =>
-      copyWith(entered: {...entered, currency: (count: count, day: day)});
+  ///
+  /// Who counts the orundum after recording pulls has paid for them: what is
+  /// recorded up to that day is out of the number.
+  GachaPlan withEntered(GachaCurrency currency, int count, int day) => copyWith(
+        entered: {...entered, currency: (count: count, day: day)},
+        rows: currency != GachaCurrency.orundum
+            ? rows
+            : {
+                for (final MapEntry(:key, :value) in rows.entries)
+                  key: value.records.isEmpty
+                      ? value
+                      : value.copyWith(
+                          records: GachaRowPlan._merged([
+                            for (final record in value.records)
+                              record.paid == null && record.day <= day
+                                  ? GachaRecord(
+                                      day: record.day,
+                                      pulls: record.pulls,
+                                      paid: true,
+                                    )
+                                  : record,
+                          ]),
+                        ),
+              },
+      );
 
   /// Without what was entered for [currencies].
   GachaPlan withoutEntered(Set<GachaCurrency> currencies) => copyWith(
@@ -496,10 +728,36 @@ final class GachaPlan {
           ..addAll({if (!row.isDefault) id: row}),
       );
 
-  GachaPlan withPity(String group, int pulls) => copyWith(
+  /// With [pulls] since the last six-star as of [today]. [records] are those
+  /// of the group. A day the user gave for the six-star stays as long as the
+  /// number can be true with it.
+  GachaPlan withPity(
+    String group,
+    int pulls, {
+    required int today,
+    List<GachaRecord> records = const [],
+  }) {
+    GachaPityEntry of(int from, {bool isSixDay = false}) => GachaPityEntry(
+          count: pulls - gachaRecordedSince(records, from),
+          from: from,
+          isSixDay: isSixDay,
+        );
+    final old = pity[group];
+    final kept =
+        old != null && old.isSixDay ? of(old.from, isSixDay: true) : null;
+    final entry = kept != null && kept.count >= 0 ? kept : of(today);
+    return withPityEntry(
+      group,
+      // Nothing to say that is not so without an entry.
+      !entry.isSixDay && pulls == 0 && records.isEmpty ? null : entry,
+    );
+  }
+
+  /// Null forgets what was set for [group].
+  GachaPlan withPityEntry(String group, GachaPityEntry? entry) => copyWith(
         pity: {...pity}
           ..remove(group)
-          ..addAll({if (pulls > 0) group: pulls}),
+          ..addAll({if (entry != null) group: entry}),
       );
 
   /// Adds [banner], or puts it in the place of the one with its id.
@@ -566,8 +824,8 @@ final class GachaPlan {
       pity: {
         if (pity is Map)
           for (final MapEntry(:key, :value) in pity.entries)
-            if (key is String && value is num && value > 0)
-              key: _amount(value, max: gachaMaxPity),
+            if (key is String)
+              if (GachaPityEntry.tryParse(value) case final entry?) key: entry,
       },
     );
   }
@@ -590,7 +848,11 @@ final class GachaPlan {
           },
         if (custom.isNotEmpty)
           'custom': [for (final banner in custom) banner.toJson()],
-        if (pity.isNotEmpty) 'pity': pity,
+        if (pity.isNotEmpty)
+          'pity': {
+            for (final MapEntry(:key, :value) in pity.entries)
+              key: value.toJson(),
+          },
       };
 }
 
@@ -606,6 +868,50 @@ String gachaPityGroup(GachaPool pool) => switch (pool.kind) {
       GachaBannerKind.kernel || GachaBannerKind.kernelLocating => 'kernel',
       _ => pool.id,
     };
+
+/// The banner with [id], of the game or of the user; null when [data] has it
+/// no more.
+GachaPool? _poolOf(GachaData data, GachaPlan plan, String id) =>
+    data.pool(id) ??
+    plan.custom.where((banner) => banner.id == id).firstOrNull?.toPool(data);
+
+/// Every record of [plan] by the count its banner belongs to
+/// ([gachaPityGroup]), those of banners that are over as well.
+Map<String, List<GachaRecord>> gachaRecordsByGroup(
+  GachaData data,
+  GachaPlan plan,
+) {
+  final groups = <String, List<GachaRecord>>{};
+  for (final MapEntry(key: id, value: row) in plan.rows.entries) {
+    if (row.records.isNotEmpty) {
+      final pool = _poolOf(data, plan, id);
+      (groups[pool == null ? id : gachaPityGroup(pool)] ??= [])
+          .addAll(row.records);
+    }
+  }
+  return groups;
+}
+
+/// [plan] without the banners of [ids] and what was set for them. Their
+/// recorded pulls stay in the number since the last six-star that other
+/// banners share.
+GachaPlan gachaForget(GachaData data, GachaPlan plan, Set<String> ids) {
+  var result = plan;
+  for (final id in ids) {
+    final records = plan.row(id).records;
+    final pool = _poolOf(data, plan, id);
+    if (records.isEmpty || pool == null) {
+      continue;
+    }
+    final group = gachaPityGroup(pool);
+    final entry = result.pity[group] ?? const GachaPityEntry(count: 0, from: 0);
+    final counted = gachaRecordedSince(records, entry.from);
+    if (counted > 0) {
+      result = result.withPityEntry(group, entry.plus(counted));
+    }
+  }
+  return result.without(ids);
+}
 
 /// A banner in the order of the schedule.
 final class GachaScheduleRow {
@@ -800,6 +1106,16 @@ final class GachaSpending {
   /// Pulls nothing is left to pay for.
   final int missing;
 
+  /// For pulls that were made: something did pay for them.
+  GachaSpending withoutMissing() => GachaSpending(
+        freePulls: freePulls,
+        ticketPulls: ticketPulls,
+        kernelPermits: kernelPermits,
+        permits: permits,
+        orundum: orundum,
+        prime: prime,
+      );
+
   GachaSpending operator +(GachaSpending other) => GachaSpending(
         freePulls: freePulls + other.freePulls,
         ticketPulls: ticketPulls + other.ticketPulls,
@@ -823,12 +1139,15 @@ final class GachaLedgerRow {
     required this.ticketDefault,
     required this.kernelPulls,
     required this.available,
+    required this.recorded,
     required this.spending,
     required this.after,
     required this.remaining,
     required this.pityGroup,
     required this.pity,
     required this.pityCarried,
+    required this.pityToday,
+    required this.groupRecords,
   });
 
   final GachaScheduleRow row;
@@ -837,7 +1156,9 @@ final class GachaLedgerRow {
   /// What came in since the banner before it.
   final List<GachaIncomeLine> income;
 
-  /// Pulls only this banner takes, and what they are without the user.
+  /// Pulls only this banner takes, and what they are without the user. Of
+  /// the free ones those from today on; of the tickets all, those that
+  /// recorded pulls took ([recorded]) as well.
   final int freePulls;
   final int freeDefault;
   final int ticketPulls;
@@ -848,6 +1169,12 @@ final class GachaLedgerRow {
 
   /// Every pull that can be made on it, the ones above included.
   final int available;
+
+  /// How the recorded pulls were paid, by our order. Only what is still in
+  /// the holdings has a place in it ([GachaRecord.isPaid]).
+  final GachaSpending recorded;
+
+  /// How the planned pulls are paid.
   final GachaSpending spending;
 
   /// What is left for the banners after it.
@@ -858,21 +1185,39 @@ final class GachaLedgerRow {
 
   final String pityGroup;
 
-  /// Pulls without a six-star when this banner begins.
-  final int pity;
+  /// Pulls without a six-star when this banner's planned pulls begin.
+  final GachaPity pity;
 
-  /// Whether pulls are planned on an earlier banner of the group: nobody
-  /// knows the count then, and it starts from 0.
+  /// Whether pulls are planned on an earlier banner of the group: [pity] is
+  /// what the rules let expect after them.
   final bool pityCarried;
+
+  /// The number of the group as of today, from what the user entered and
+  /// recorded. Above `gachaMaxPity` it cannot be true, and [pity] is what the
+  /// recorded pulls let expect.
+  final int pityToday;
+
+  /// The recorded pulls of all banners of the group.
+  final List<GachaRecord> groupRecords;
+
+  bool get pityImpossible => pityToday > gachaMaxPity;
+
+  /// Whether a target came with the recorded pulls while the number says
+  /// that all of them brought no six-star.
+  bool get pityMissesSix => plan.came.isNotEmpty && pityToday >= plan.recorded;
 
   String get id => row.id;
   GachaPool get pool => row.pool;
   int get bannerOnly => freePulls + ticketPulls;
   bool get isPlanned => plan.pulls > 0;
+  bool get isRecorded => plan.records.isNotEmpty;
+
+  /// Whether pulls can have been made on it: it is open, or the user's own
+  /// and due.
+  bool canRecord(int today) => row.isOpen || (row.isCustom && row.day <= today);
 
   /// The operators to show the odds of; null for a rate-up without a name.
-  List<String?> get targets =>
-      plan.targets.isNotEmpty ? plan.targets : [gachaDefaultTarget(pool)];
+  List<String?> get targets => plan.targetsOn(pool);
 }
 
 /// Whose odds a banner shows until the user chose: the operator with a
@@ -888,6 +1233,7 @@ final class GachaLedger {
     required this.holdings,
     required this.total,
     required this.gone,
+    required this.goneUnpaid,
   });
 
   final List<GachaLedgerRow> rows;
@@ -897,8 +1243,11 @@ final class GachaLedger {
   /// What all planned pulls take together.
   final GachaSpending total;
 
-  /// Banners with planned pulls that ended or left the data.
+  /// Banners with planned or recorded pulls that ended or left the data.
   final Set<String> gone;
+
+  /// Of their recorded pulls, those the first banner's holdings still pay.
+  final int goneUnpaid;
 
   Iterable<GachaLedgerRow> get planned => rows.where((row) => row.isPlanned);
 
@@ -1181,6 +1530,10 @@ GachaWallet gachaMonthlyIncome(
 ///
 /// Permits of the banner itself and free pulls go first, kernel permits
 /// next, then permits, orundum and last Originite Prime.
+///
+/// Recorded pulls come off first, as far as the holdings still have what they
+/// cost; those of banners that are over on the first banner. The planned
+/// pulls of a banner change what the next one of its count starts from.
 GachaLedger gachaLedger({
   required GachaData data,
   required GachaPlan plan,
@@ -1220,8 +1573,30 @@ GachaLedger gachaLedger({
   var from = GachaCurrency.values.map(since).reduce(math.min);
   var nextEvent = 0;
   var total = const GachaSpending();
+  final records = gachaRecordsByGroup(data, plan);
+  final pityToday = <String, int>{};
+  final pity = <String, GachaPity>{};
   final started = <String>{};
   final rows = <GachaLedgerRow>[];
+
+  final listed = {for (final row in schedule) row.id};
+  final gone = {
+    for (final MapEntry(key: id, value: row) in plan.rows.entries)
+      if ((row.pulls > 0 || row.records.isNotEmpty) && !listed.contains(id))
+        // One that is only hidden with the unreleased content stays.
+        if (!(data.pool(id)?.isUnreleased ?? false)) id,
+  };
+  // What `_recorded` leaves to pay for the banners that are over.
+  final goneUnpaid = {
+    for (final id in gone)
+      id: _recorded(
+        plan.row(id),
+        holdings,
+        free: plan.row(id).freePulls ?? gachaFreePullsOf(data, id),
+        tickets:
+            plan.row(id).ticketPulls ?? gachaTicketPullsOf(data, events, id),
+      ).unpaid,
+  };
   for (final row in schedule) {
     final rowPlan = plan.row(row.id);
     final income = _regularIncome(
@@ -1252,15 +1627,44 @@ GachaLedger gachaLedger({
       }
     }
 
+    if (rows.isEmpty) {
+      for (final MapEntry(key: id, value: pulls) in goneUnpaid.entries) {
+        wallet = _pay(
+          wallet,
+          costs,
+          pulls: pulls,
+          kernel:
+              data.pool(id)?.kind.isKernel ?? false ? wallet.kernelPermits : 0,
+          convertPrime: plan.convertPrime,
+        ).after;
+      }
+    }
+
     final freeDefault =
         row.isCustom ? 0 : gachaFreePullsOf(data, row.id, now: now);
     final ticketDefault =
         row.isCustom ? 0 : gachaTicketPullsOf(data, events, row.id);
     final free = rowPlan.freePulls ?? freeDefault;
     final tickets = rowPlan.ticketPulls ?? ticketDefault;
+    final made = _recorded(
+      rowPlan,
+      holdings,
+      // The free pulls of the days that have passed.
+      free: row.isOpen ? gachaFreePullsOf(data, row.id) - freeDefault : 0,
+      tickets: tickets,
+    );
+    final madePaid = _pay(
+      wallet,
+      costs,
+      pulls: made.unpaid,
+      kernel: row.pool.kind.isKernel ? wallet.kernelPermits : 0,
+      convertPrime: plan.convertPrime,
+    );
+    wallet = madePaid.after;
+    final ticketsLeft = tickets - made.tickets;
     final kernel = row.pool.kind.isKernel ? wallet.kernelPermits : 0;
     final available = free +
-        tickets +
+        ticketsLeft +
         kernel +
         wallet.pulls(costs, convertPrime: plan.convertPrime);
     final paid = _pay(
@@ -1268,7 +1672,7 @@ GachaLedger gachaLedger({
       costs,
       pulls: rowPlan.pulls,
       free: free,
-      tickets: tickets,
+      tickets: ticketsLeft,
       kernel: kernel,
       convertPrime: plan.convertPrime,
     );
@@ -1276,10 +1680,12 @@ GachaLedger gachaLedger({
     total += paid.spending;
 
     final group = gachaPityGroup(row.pool);
-    final carried = started.contains(group);
-    if (rowPlan.pulls > 0) {
-      started.add(group);
-    }
+    final groupRecords = records[group] ?? const <GachaRecord>[];
+    final known =
+        pityToday[group] ??= gachaPityToday(plan.pity[group], groupRecords);
+    final start = pity[group] ??= known <= gachaMaxPity
+        ? GachaPity.at(known)
+        : GachaPity.at(0).after(known);
     rows.add(
       GachaLedgerRow(
         row: row,
@@ -1291,28 +1697,74 @@ GachaLedger gachaLedger({
         ticketDefault: ticketDefault,
         kernelPulls: kernel,
         available: available,
+        recorded: GachaSpending(
+              freePulls: made.free,
+              ticketPulls: made.tickets,
+            ) +
+            madePaid.spending.withoutMissing(),
         spending: paid.spending,
         after: wallet,
         remaining: wallet.pulls(costs, convertPrime: plan.convertPrime),
         pityGroup: group,
-        pity: carried ? 0 : plan.pity[group] ?? 0,
-        pityCarried: carried,
+        pity: start,
+        pityCarried: started.contains(group),
+        pityToday: known,
+        groupRecords: groupRecords,
       ),
     );
+    if (rowPlan.pulls > 0) {
+      started.add(group);
+      pity[group] = start.after(
+        rowPlan.pulls,
+        odds: _sureSix(row.pool, rowPlan.recorded),
+      );
+    }
   }
 
-  final listed = {for (final row in schedule) row.id};
   return GachaLedger(
     rows: rows,
     costs: costs,
     holdings: holdings,
     total: total,
-    gone: {
-      for (final MapEntry(key: id, value: row) in plan.rows.entries)
-        if (row.pulls > 0 && !listed.contains(id))
-          // One that is only hidden with the unreleased content stays.
-          if (!(data.pool(id)?.isUnreleased ?? false)) id,
-    },
+    gone: gone,
+    goneUnpaid: goneUnpaid.values.fold(0, (sum, pulls) => sum + pulls),
+  );
+}
+
+/// When the operator of [pool]'s guarantee comes, which is a six-star too;
+/// [recorded] pulls are behind. For the pulls since the last six-star nothing
+/// else on a banner matters.
+GachaOdds _sureSix(GachaPool pool, int recorded) {
+  final odds =
+      gachaOddsOf(pool, target: pool.guarantee?.operatorId, rateUps: 1).odds;
+  return (odds ?? const GachaOdds(share: 0)).afterMiss(recorded);
+}
+
+/// How the recorded pulls of [row] were paid: the banner's own [free] pulls
+/// and [tickets] went first, by day. [unpaid] is what the holdings still
+/// have to pay.
+({int free, int tickets, int unpaid}) _recorded(
+  GachaRowPlan row,
+  GachaHoldings holdings, {
+  required int free,
+  required int tickets,
+}) {
+  var freeLeft = free;
+  var ticketsLeft = tickets;
+  var unpaid = 0;
+  for (final record in row.records) {
+    final ofFree = math.min(record.pulls, freeLeft);
+    freeLeft -= ofFree;
+    final ofTickets = math.min(record.pulls - ofFree, ticketsLeft);
+    ticketsLeft -= ofTickets;
+    if (!record.isPaid(holdings)) {
+      unpaid += record.pulls - ofFree - ofTickets;
+    }
+  }
+  return (
+    free: free - freeLeft,
+    tickets: tickets - ticketsLeft,
+    unpaid: unpaid,
   );
 }
 
@@ -1320,10 +1772,10 @@ GachaLedger gachaLedger({
   GachaWallet wallet,
   GachaIncome costs, {
   required int pulls,
-  required int free,
-  required int tickets,
   required int kernel,
   required bool convertPrime,
+  int free = 0,
+  int tickets = 0,
 }) {
   var open = pulls;
   int take(int from) {

@@ -14,6 +14,8 @@ import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
+import 'package:arknight_nexus/services/gacha_planner_service.dart'
+    show gachaDayOfSeconds;
 import 'package:arknight_nexus/services/normalizers/packs/gacha_pack.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -318,6 +320,102 @@ void main() {
         expectNoErrors(tester);
       });
 
+      testWidgets('pulls really made take the place of the plan',
+          (tester) async {
+        const second = 'DOUBLE_KR_43_0_4';
+        final service = await _pump(
+          tester,
+          size,
+          pool: _single,
+          stored: _stored(
+            _tenPulls({
+              'holdings': {
+                'orundum': {'count': 24000, 'day': _today - 1},
+              },
+              'rows': {
+                _single: {'pulls': 30},
+              },
+            }),
+          ),
+        );
+        final target = _data.pool(_single)!.featured6.first;
+        expect(_available(tester, second), '가능한 횟수 10회');
+        expect(_key('gp-came-$_single-$target'), findsNothing);
+
+        await _tap(tester, 'gp-record-add-$_single');
+        await _enter(tester, 'gp-record-pulls', 20);
+        await _tap(tester, 'gp-record-save');
+        // 20 of the 40 pulls are gone, 10 are still planned.
+        expect(_available(tester, _single), '가능한 횟수 20회');
+        expect(_available(tester, second), '가능한 횟수 10회');
+        expect(
+          _within('gp-recorded-$_single', find.text('20회')),
+          findsOneWidget,
+        );
+        expect(
+          _within('gp-paid-$_single', find.text('12,000')),
+          findsOneWidget,
+        );
+        expect(
+          _within('gp-odds-open-$_single', find.textContaining('앞으로 10회')),
+          findsOneWidget,
+        );
+        expect(_within('gp-pity-$_single', find.text('20')), findsOneWidget);
+
+        // Got it: nothing more is planned, but the count is wrong now.
+        await _tap(tester, 'gp-came-$_single-$target');
+        expect(_available(tester, second), '가능한 횟수 20회');
+        expect(
+          _within('gp-odds-open-$_single', find.text('획득')),
+          findsOneWidget,
+        );
+        expect(_key('gp-pity-check-$_single'), findsOneWidget);
+        await _tap(tester, 'gp-sixday-$_single');
+        expect(find.byType(DatePickerDialog), findsOneWidget);
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(_key('gp-pity-check-$_single'), findsNothing);
+        expect(_within('gp-pity-$_single', find.text('0')), findsOneWidget);
+        expect(
+          _within(
+            'gp-sixday-$_single',
+            find.text('마지막 6★: ${gachaPlannerDate(_today)}'),
+          ),
+          findsOneWidget,
+        );
+        // Four more after it on the same day.
+        await _enter(tester, 'gp-pity-$_single', 4);
+        final saved = (await _saved(tester, service))!;
+        expect(saved['pity'], {
+          'standard': [4, _today + 1, 1],
+        });
+        expect(saved['rows'], {
+          _single: {
+            'made': [
+              [_today, 20],
+            ],
+            'came': [target],
+          },
+        });
+
+        // The orundum as it is now has the pulls in it.
+        await _enter(tester, 'gp-have-orundum', 12000);
+        expect(
+          _within('gp-records-$_single', find.text('보유 자원에 이미 반영됨')),
+          findsOneWidget,
+        );
+        expect(_available(tester, _single), '가능한 횟수 20회');
+
+        await _tap(tester, 'gp-record-$_single-0');
+        await _tap(tester, 'gp-record-paid');
+        await _tap(tester, 'gp-record-save');
+        expect(_available(tester, _single), '가능한 횟수 0회');
+        await _tap(tester, 'gp-record-remove-$_single-0');
+        expect(_key('gp-came-$_single-$target'), findsNothing);
+        expect(_available(tester, _single), '가능한 횟수 20회');
+        expectNoErrors(tester);
+      });
+
       testWidgets('income can be switched, changed and estimated',
           (tester) async {
         final service = await _pump(tester, size);
@@ -442,9 +540,25 @@ void main() {
                   'events': {'story': 4, 'mini': 1, 'collaboration': 9},
                 },
                 'rows': {
-                  _single: {'pulls': 90},
+                  _single: {
+                    'pulls': 90,
+                    'made': [
+                      [_today - 50, 30],
+                      [_today, 120, 0],
+                    ],
+                    'came': [''],
+                  },
+                  'DOUBLE_KR_43_0_4': {'pulls': 5},
                   _limited: {'pulls': 200},
                   'LIMITED_KR_42_0_1': {'pulls': 1},
+                  'LIMITED_KR_4_3_1': {
+                    'made': [
+                      [_today - 20, 40],
+                    ],
+                  },
+                },
+                'pity': {
+                  'standard': [0, _today - 50, 1],
                 },
               },
               region: region.value,
@@ -452,17 +566,25 @@ void main() {
           );
           for (final id in [
             'CLASSIC_DOUBLE_KR_42_0_5',
+            'DOUBLE_KR_43_0_4',
             'NORM_79_0_3',
             _limited,
           ]) {
             await _tap(tester, 'gp-toggle-$id');
           }
+          expect(_key('gp-pity-carried-DOUBLE_KR_43_0_4'), findsOneWidget);
+          await _tap(tester, 'gp-gone-LIMITED_KR_4_3_1');
           if (size == _phone) {
             await _tap(tester, 'gp-income-toggle');
           }
           expect(find.textContaining('gacha_planner.'), findsNothing);
           expect(find.textContaining('{'), findsNothing);
           expectNoErrors(tester);
+          await _tap(tester, 'gp-record-$_single-0');
+          expect(find.textContaining('gacha_planner.'), findsNothing);
+          expectNoErrors(tester);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
           await _tap(tester, 'gp-help');
           expect(find.textContaining('gacha_planner.'), findsNothing);
           expect(find.textContaining('{'), findsNothing);
@@ -490,18 +612,38 @@ void main() {
             },
             'rows': {
               _limited: {'pulls': 3000},
+              _single: {
+                'pulls': 3000,
+                'made': [
+                  [_today - 1, 3000, 1],
+                ],
+                'came': [''],
+              },
+              'LIMITED_KR_42_0_1': {
+                'made': [
+                  [_today - 30, 3000],
+                ],
+              },
+            },
+            'pity': {
+              'standard': [0, _today - 20, 1],
             },
           },
           region: region.value,
         ),
       );
       await _tap(tester, 'gp-income-toggle');
+      await _tap(tester, 'gp-toggle-$_single');
+      await _tap(tester, 'gp-gone-LIMITED_KR_42_0_1');
+      await _tap(tester, 'gp-record-$_single-0');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await _tap(tester, 'gp-custom-add');
       expect(tester.takeException(), isNull, reason: region.value);
     }
   });
 
-  testWidgets('the pulls since the last six-star belong to the first banner',
+  testWidgets('the pulls since the last six-star go on to the next banner',
       (tester) async {
     final service = await _pump(tester, _phone, stored: _stored(_tenPulls()));
     await _tap(tester, 'gp-toggle-$_single');
@@ -514,8 +656,91 @@ void main() {
     );
     await _tap(tester, 'gp-toggle-DOUBLE_KR_43_0_4');
     expect(_key('gp-pity-DOUBLE_KR_43_0_4'), findsNothing);
-    expect(find.textContaining('0회에서 시작'), findsOneWidget);
-    expect((await _saved(tester, service))!['pity'], {'standard': 98});
+    // The six-star was certain: the next banner starts from none since.
+    expect(
+      _within('gp-row-DOUBLE_KR_43_0_4', find.textContaining('평균 0.0회')),
+      findsOneWidget,
+    );
+    expect((await _saved(tester, service))!['pity'], {
+      'standard': [98, _today],
+    });
+
+    await _enter(tester, 'gp-pity-$_single', 40);
+    await _enter(tester, 'gp-spend-$_single', 30);
+    expect(
+      _within('gp-row-DOUBLE_KR_43_0_4', find.textContaining('평균 12.5회')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a record that cannot be true with the six-star says so',
+      (tester) async {
+    await _pump(
+      tester,
+      _phone,
+      pool: _single,
+      stored: _stored(
+        _tenPulls({
+          'rows': {
+            _single: {
+              'made': [
+                [_today - 1, 120],
+              ],
+            },
+          },
+        }),
+      ),
+    );
+    final check = _within('gp-pity-check-$_single', find.byType(Text));
+    expect(tester.widget<Text>(check).data, contains('120회'));
+    await _enter(tester, 'gp-pity-$_single', 12);
+    expect(check, findsNothing);
+    final target = _data.pool(_single)!.featured6.first;
+    await _tap(tester, 'gp-came-$_single-$target');
+    expect(check, findsNothing);
+  });
+
+  testWidgets('the pulls of a banner that is over are recorded and kept',
+      (tester) async {
+    const over = 'SINGLE_KR_38_0_7';
+    final service = await _pump(
+      tester,
+      _phone,
+      stored: _stored(
+        _tenPulls({
+          'rows': {
+            over: {'pulls': 8},
+          },
+        }),
+      ),
+    );
+    expect(_within('gp-gone', find.text('계획 8회')), findsOneWidget);
+    await _tap(tester, 'gp-gone-$over');
+    await _tap(tester, 'gp-record-add-$over');
+    // The banner's last day is the latest there is, long before the day the
+    // orundum was entered.
+    final end = gachaDayOfSeconds(_data.pool(over)!.endTime);
+    expect(find.text(gachaPlannerDate(end)), findsOneWidget);
+    await _tap(tester, 'gp-record-save');
+    expect(
+      _within('gp-gone', find.text('보유 자원에 이미 반영됨')),
+      findsOneWidget,
+    );
+    expect(_available(tester, _single), '가능한 횟수 10회');
+    expect((await _saved(tester, service))!['rows'], {
+      over: {
+        'made': [
+          [end, 10],
+        ],
+      },
+    });
+
+    await _tap(tester, 'gp-toggle-$_single');
+    expect(_within('gp-pity-$_single', find.text('10')), findsOneWidget);
+    await _tap(tester, 'gp-gone-clear');
+    expect(_key('gp-gone'), findsNothing);
+    expect(_within('gp-pity-$_single', find.text('10')), findsOneWidget);
+    expect((await _saved(tester, service))!['rows'], isNull);
   });
 
   testWidgets('the 150-pull rule is named as ours and can be turned off',

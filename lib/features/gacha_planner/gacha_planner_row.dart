@@ -15,6 +15,7 @@ import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
 import '../shared/number_format.dart';
 import '../shared/operator_picker.dart';
+import 'gacha_planner_records.dart';
 import 'gacha_planner_settings.dart';
 import 'gacha_planner_widgets.dart';
 
@@ -29,6 +30,8 @@ class GachaPlanRowCard extends StatelessWidget {
     required this.view,
     required this.plan,
     required this.entry,
+    required this.holdings,
+    required this.today,
     required this.first,
     required this.open,
     required this.canSimulate,
@@ -42,6 +45,8 @@ class GachaPlanRowCard extends StatelessWidget {
   final GachaView view;
   final GachaPlan plan;
   final GachaLedgerRow entry;
+  final GachaHoldings holdings;
+  final int today;
 
   /// Whether no banner of the schedule comes before it.
   final bool first;
@@ -63,14 +68,16 @@ class GachaPlanRowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return RdCard.tile(
       key: Key('gp-row-${entry.id}'),
-      borderColor: entry.isPlanned ? RdColors.accentLine : RdColors.line2,
+      borderColor: entry.isPlanned || entry.isRecorded
+          ? RdColors.accentLine
+          : RdColors.line2,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(),
           const SizedBox(height: 10),
           _spend(),
-          if (entry.isPlanned) ...[
+          if (entry.isPlanned || entry.isRecorded) ...[
             const SizedBox(height: 10),
             _outcome(),
           ],
@@ -80,6 +87,8 @@ class GachaPlanRowCard extends StatelessWidget {
               view: view,
               plan: plan,
               entry: entry,
+              holdings: holdings,
+              today: today,
               first: first,
               i18n: i18n,
               onEdit: onEdit,
@@ -115,8 +124,9 @@ class GachaPlanRowCard extends StatelessWidget {
                       icon: Icons.delete_outline,
                       variant: RdButtonVariant.danger,
                       expand: true,
-                      onPressed: () =>
-                          onEdit((plan) => plan.without({entry.id})),
+                      onPressed: () => onEdit(
+                        (plan) => gachaForget(view.data, plan, {entry.id}),
+                      ),
                     ),
                   ),
                 ],
@@ -272,7 +282,7 @@ class GachaPlanRowCard extends StatelessWidget {
             spacing: 6,
             children: [
               // The open row has them below, with what they depend on.
-              if (!open)
+              if (!open && (entry.isPlanned || entry.plan.came.isNotEmpty))
                 GachaTargetOdds(
                   key: Key('gp-odds-${entry.id}'),
                   view: view,
@@ -280,6 +290,12 @@ class GachaPlanRowCard extends StatelessWidget {
                   entry: entry,
                   pulls: entry.plan.pulls,
                   i18n: i18n,
+                ),
+              if (entry.isRecorded)
+                _KeyValue(
+                  key: Key('gp-recorded-${entry.id}'),
+                  label: i18n.t('gacha_planner.record.title'),
+                  value: gachaPlannerPulls(i18n, entry.plan.recorded),
                 ),
               _KeyValue(
                 key: Key('gp-left-${entry.id}'),
@@ -392,8 +408,9 @@ class _KeyValue extends StatelessWidget {
   }
 }
 
-/// The chance of at least one copy of every target within [pulls] pulls, or
-/// why it is not known.
+/// The chance of at least one copy of every target within [pulls] more
+/// pulls, or why it is not known. A target that came with the recorded pulls
+/// has no chance any more.
 class GachaTargetOdds extends StatelessWidget {
   const GachaTargetOdds({
     required this.view,
@@ -418,6 +435,25 @@ class GachaTargetOdds extends StatelessWidget {
   Widget build(BuildContext context) {
     final lines = <Widget>[];
     for (final target in entry.targets) {
+      final name = gachaTargetName(i18n, view, entry.pool, target);
+      if (entry.plan.hasCome(target)) {
+        lines.add(
+          _line(
+            i18n.t('gacha_planner.odds.recorded', {
+              'name': name,
+              'count': formatWholeNumber(entry.plan.recorded),
+            }),
+            i18n.t('gacha_planner.odds.came'),
+            RdColors.success,
+            target,
+            name,
+          ),
+        );
+        continue;
+      }
+      if (pulls == 0 && entry.isRecorded) {
+        continue;
+      }
       final (:odds, :gap) = gachaOddsOf(
         entry.pool,
         target: target,
@@ -430,51 +466,23 @@ class GachaTargetOdds extends StatelessWidget {
           style: gachaPlannerNote,
         );
       }
-      final chance = odds.chance(pulls, pity: entry.pity);
-      final name = target != null
-          ? view.nameOf(target)
-          : entry.pool.only6.isNotEmpty
-              ? i18n.t('gacha_planner.odds.oneOf', {
-                  'count': entry.pool.only6.length,
-                })
-              : i18n.t('gacha_planner.odds.anyone');
+      final chance = odds
+          .afterMiss(entry.plan.recorded)
+          .run(pulls, start: entry.pity)
+          .chances
+          .last;
       lines.add(
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                i18n.t('gacha_planner.odds.line', {
-                  'name': name,
-                  'count': formatWholeNumber(pulls),
-                }),
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: RdColors.text2,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              gachaPlannerPercent(chance),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: chance >= 1 ? RdColors.success : RdColors.rarity,
-              ),
-            ),
-            if (onRemove case final onRemove?
-                when target != null && entry.plan.targets.contains(target))
-              RdIconButton(
-                key: Key('gp-target-remove-$target'),
-                icon: Icons.close,
-                size: 36,
-                iconSize: 16,
-                filled: false,
-                tooltip: i18n.t('gacha_planner.odds.remove', {'name': name}),
-                onPressed: () => onRemove(target),
-              ),
-          ],
+        _line(
+          i18n.t(
+            entry.isRecorded
+                ? 'gacha_planner.odds.line.more'
+                : 'gacha_planner.odds.line',
+            {'name': name, 'count': formatWholeNumber(pulls)},
+          ),
+          gachaPlannerPercent(chance),
+          chance >= 1 ? RdColors.success : RdColors.rarity,
+          target,
+          name,
         ),
       );
     }
@@ -484,6 +492,48 @@ class GachaTargetOdds extends StatelessWidget {
       children: lines,
     );
   }
+
+  Widget _line(
+    String label,
+    String value,
+    Color color,
+    String? target,
+    String name,
+  ) =>
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: RdColors.text2,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+          if (onRemove case final onRemove?
+              when target != null && entry.plan.targets.contains(target))
+            RdIconButton(
+              key: Key('gp-target-remove-$target'),
+              icon: Icons.close,
+              size: 36,
+              iconSize: 16,
+              filled: false,
+              tooltip: i18n.t('gacha_planner.odds.remove', {'name': name}),
+              onPressed: () => onRemove(target),
+            ),
+        ],
+      );
 }
 
 /// The odds, the pulls of this banner alone, and where the rest came from.
@@ -492,6 +542,8 @@ class _RowDetail extends StatelessWidget {
     required this.view,
     required this.plan,
     required this.entry,
+    required this.holdings,
+    required this.today,
     required this.first,
     required this.i18n,
     required this.onEdit,
@@ -501,6 +553,8 @@ class _RowDetail extends StatelessWidget {
   final GachaView view;
   final GachaPlan plan;
   final GachaLedgerRow entry;
+  final GachaHoldings holdings;
+  final int today;
   final bool first;
   final NexusI18n i18n;
   final GachaPlanEdit onEdit;
@@ -515,10 +569,23 @@ class _RowDetail extends StatelessWidget {
       children: [
         ..._odds(context),
         const SizedBox(height: 18),
+        if (entry.canRecord(today) || entry.isRecorded) ...[
+          _title('gacha_planner.record.title'),
+          GachaRecordsPanel(
+            view: view,
+            plan: plan,
+            pool: _pool,
+            holdings: holdings,
+            today: today,
+            i18n: i18n,
+            onEdit: onEdit,
+          ),
+          const SizedBox(height: 18),
+        ],
         ..._only(),
         const SizedBox(height: 18),
         ..._income(),
-        if (entry.isPlanned) ...[
+        if (entry.isPlanned || entry.isRecorded) ...[
           const SizedBox(height: 18),
           ..._payment(),
         ],
@@ -542,6 +609,7 @@ class _RowDetail extends StatelessWidget {
     final guarantee = _pool.guarantee;
     final guaranteed = guarantee?.operatorId;
     final ready = gachaOddsOf(_pool, rateUps: entry.plan.rateUps).odds != null;
+    final pulls = entry.isPlanned ? entry.plan.pulls : entry.available;
     return [
       _title('gacha_planner.odds.title'),
       if (asks) ...[
@@ -571,7 +639,7 @@ class _RowDetail extends StatelessWidget {
         view: view,
         plan: plan,
         entry: entry,
-        pulls: entry.isPlanned ? entry.plan.pulls : entry.available,
+        pulls: pulls,
         i18n: i18n,
         onRemove: (id) => onRow(
           (row) => row.copyWith(
@@ -583,6 +651,19 @@ class _RowDetail extends StatelessWidget {
         ),
       ),
       if (ready) ...[
+        if (pulls > 0) ...[
+          const SizedBox(height: 4),
+          Text(
+            i18n.t('gacha_planner.odds.any', {
+              'count': formatWholeNumber(pulls),
+              'chance': gachaPlannerPercent(
+                GachaOdds.anySix.run(pulls, start: entry.pity).chances.last,
+              ),
+            }),
+            key: Key('gp-anysix-${entry.id}'),
+            style: gachaPlannerNote,
+          ),
+        ],
         const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -596,27 +677,20 @@ class _RowDetail extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         if (entry.pityCarried)
-          Text(i18n.t('gacha_planner.pity.carried'), style: gachaPlannerNote)
+          Text(
+            i18n.t('gacha_planner.pity.carried', {
+              'mean': entry.pity.mean.toStringAsFixed(1),
+            }),
+            key: Key('gp-pity-carried-${entry.id}'),
+            style: gachaPlannerNote.copyWith(color: RdColors.estimate),
+          )
         else
-          GachaPlannerField(
-            label: i18n.t('gacha_planner.pity'),
-            note: i18n.t(
-              'gacha_planner.pity.note.${switch (entry.pityGroup) {
-                'standard' => 'standard',
-                'kernel' => 'kernel',
-                _ => 'own',
-              }}',
-            ),
-            child: GachaPlannerStepper(
-              id: 'pity-${entry.id}',
-              label: i18n.t('gacha_planner.pity'),
-              value: entry.pity,
-              max: gachaMaxPity,
-              width: 60,
-              i18n: i18n,
-              onChanged: (value) =>
-                  onEdit((plan) => plan.withPity(entry.pityGroup, value)),
-            ),
+          GachaPityField(
+            plan: plan,
+            entry: entry,
+            today: today,
+            i18n: i18n,
+            onEdit: onEdit,
           ),
         if (gachaHasSelectionRule(_pool)) ...[
           const SizedBox(height: 8),
@@ -721,6 +795,9 @@ class _RowDetail extends StatelessWidget {
                 onRow((row) => row.copyWith(ticketPulls: value)),
           ),
         ),
+        if (entry.recorded.freePulls + entry.recorded.ticketPulls case final own
+            when own > 0)
+          _note('gacha_planner.only.recorded', {'count': own}),
         if (_pool.kind.isKernel)
           _note('gacha_planner.only.kernel', {'count': entry.kernelPulls}),
       ];
@@ -792,14 +869,7 @@ class _RowDetail extends StatelessWidget {
       };
 
   List<Widget> _payment() {
-    final spending = entry.spending;
-    return [
-      _title('gacha_planner.row.payment'),
-      Column(
-        key: Key('gp-payment-${entry.id}'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
+    Iterable<Widget> lines(GachaSpending spending) => [
           for (final (label, count) in [
             ('only.free', spending.freePulls),
             ('only.tickets', spending.ticketPulls),
@@ -813,6 +883,26 @@ class _RowDetail extends StatelessWidget {
                 label: i18n.t('gacha_planner.$label'),
                 value: formatWholeNumber(count),
               ),
+        ];
+    final recorded = lines(entry.recorded);
+    return [
+      if (recorded.isNotEmpty) ...[
+        _title('gacha_planner.row.payment.recorded'),
+        Column(
+          key: Key('gp-paid-${entry.id}'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 6,
+          children: [...recorded],
+        ),
+        const SizedBox(height: 18),
+      ],
+      _title('gacha_planner.row.payment'),
+      Column(
+        key: Key('gp-payment-${entry.id}'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          ...lines(entry.spending),
           if (gachaPlannerWallet(i18n, entry.after) case final left
               when left.isNotEmpty)
             _KeyValue(label: i18n.t('gacha_planner.row.after'), value: left),

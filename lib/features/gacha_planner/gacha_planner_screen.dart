@@ -17,6 +17,7 @@ import '../tools/tool_registry.dart';
 import 'gacha_planner_controller.dart';
 import 'gacha_planner_custom_sheet.dart';
 import 'gacha_planner_help_sheet.dart';
+import 'gacha_planner_records.dart';
 import 'gacha_planner_row.dart';
 import 'gacha_planner_settings.dart';
 import 'gacha_planner_tool.dart';
@@ -214,12 +215,13 @@ class _GachaPlannerScreenState extends ConsumerState<GachaPlannerScreen> {
           tone: RdNoticeTone.warn,
         ),
       if (ledger.gone.isNotEmpty)
-        _Gone(
-          names: [
-            for (final id in ledger.gone) view.data.pool(id)?.name ?? id,
-          ],
+        GachaGoneCard(
+          view: view,
+          plan: plan,
+          ledger: ledger,
+          today: today,
           i18n: i18n,
-          onClear: () => onEdit((plan) => plan.without(ledger.gone)),
+          onEdit: onEdit,
         ),
       GachaSummaryCard(ledger: ledger, i18n: i18n),
       ..._schedule(
@@ -265,7 +267,7 @@ class _GachaPlannerScreenState extends ConsumerState<GachaPlannerScreen> {
       for (final row in ledger.rows)
         if (switch (_filter) {
           GachaPlannerFilter.all => true,
-          GachaPlannerFilter.planned => row.isPlanned,
+          GachaPlannerFilter.planned => row.isPlanned || row.isRecorded,
           GachaPlannerFilter.limited =>
             row.pool.kind == GachaBannerKind.limited ||
                 row.pool.kind == GachaBannerKind.collaboration,
@@ -320,6 +322,8 @@ class _GachaPlannerScreenState extends ConsumerState<GachaPlannerScreen> {
             view: view,
             plan: plan,
             entry: row,
+            holdings: ledger.holdings,
+            today: today,
             first: identical(row, ledger.rows.first),
             open: _open.contains(row.id),
             canSimulate: canSimulate,
@@ -383,37 +387,6 @@ class _Scroll extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 24),
         child: child,
-      ),
-    );
-  }
-}
-
-/// Banners with planned pulls that are over.
-class _Gone extends StatelessWidget {
-  const _Gone({required this.names, required this.i18n, required this.onClear});
-
-  final List<String> names;
-  final NexusI18n i18n;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    return RdCard.tile(
-      key: const Key('gp-gone'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          Text(
-            i18n.t('gacha_planner.gone', {'names': names.join(', ')}),
-            style: gachaPlannerLabel,
-          ),
-          RdButton(
-            key: const Key('gp-gone-clear'),
-            label: i18n.t('gacha_planner.gone.clear'),
-            onPressed: onClear,
-          ),
-        ],
       ),
     );
   }
