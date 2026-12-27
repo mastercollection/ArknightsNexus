@@ -60,6 +60,18 @@ final class PreviewData {
     return null;
   }
 
+  /// The stage [stageId] of the first source that has it, and that source.
+  (String, StageSummary)? stage(String stageId) {
+    for (final MapEntry(key: source, value: content) in bySource.entries) {
+      for (final stage in content.stages) {
+        if (stage.stageId == stageId) {
+          return (source, stage);
+        }
+      }
+    }
+    return null;
+  }
+
   /// The device [id] of the first source that has it, and that source.
   (String, PreviewDevice)? device(String id) {
     for (final MapEntry(key: source, value: content) in bySource.entries) {

@@ -23,6 +23,10 @@ abstract interface class StageService {
   /// The battle of [stageId]: its level file, fetched from the upstream
   /// repository on first use, with the region's enemies. Throws
   /// [MissingLevelFailure] for a stage without one.
+  ///
+  /// A stage the region does not have yet is the one a region ahead of it
+  /// has, with that region's level file. Whether the user wants to see such
+  /// a stage is for the caller to ask.
   Future<StageDetail> stageDetail(RegionCode region, String stageId);
 
   /// Name per `ba.*` battle term of [region].
@@ -40,7 +44,8 @@ abstract interface class StageService {
 /// demand, kept for the session (the most recent [maxCachedDetails]).
 ///
 /// Without a [PackService] a level of another region is shown without the
-/// enemies the region's own snapshot lacks.
+/// enemies the region's own snapshot lacks, and the stages of other regions
+/// are unknown.
 class CachedStageService implements StageService {
   CachedStageService(
     this._cache,
@@ -81,11 +86,18 @@ class CachedStageService implements StageService {
     if (snapshot == null) {
       throw MissingCacheFailure('No data for ${region.value}');
     }
-    final stage = snapshot.stages.where((stage) => stage.stageId == stageId);
-    if (stage.isEmpty) {
-      throw InvalidInputFailure('Unknown stage $stageId');
+    var stage =
+        snapshot.stages.where((stage) => stage.stageId == stageId).firstOrNull;
+    RegionCode? source;
+    if (stage == null) {
+      final ahead = await _stageAhead(region, stageId);
+      if (ahead == null) {
+        throw InvalidInputFailure('Unknown stage $stageId');
+      }
+      source = RegionCode.parse(ahead.$1);
+      stage = ahead.$2;
     }
-    final levelId = stage.first.levelId;
+    final levelId = _playedLevelId(stage);
     if (levelId == null || levelId.isEmpty) {
       throw MissingLevelFailure('$stageId has no level');
     }
@@ -98,9 +110,50 @@ class CachedStageService implements StageService {
       levelId: levelId,
       // Challenge Mode and the six-star mode share the level file of the
       // normal stage: the stage says which of its rules hold.
-      difficulty: stageRuneDifficulty(stage.first),
+      difficulty: stageRuneDifficulty(stage),
+      source: source,
       missing: '$stageId: no level file ($levelId)',
     );
+  }
+
+  static final _easyLevel = RegExp(r'level_easy_(sub_)?(?=[^/]*$)');
+
+  /// The level file [stage] is played on.
+  ///
+  /// The level a story environment stage names (`level_easy_10-08`) is in no
+  /// region's files: the game plays the standard stage's (`level_main_10-08`,
+  /// for S9-1 `level_sub_09-1-1`), which has the rules for it (`EASY`).
+  static String? _playedLevelId(StageSummary stage) => stage.diffGroup == 'EASY'
+      ? stage.levelId?.replaceFirstMapped(
+          _easyLevel,
+          (match) => 'level_${match.group(1) ?? 'main_'}',
+        )
+      : stage.levelId;
+
+  /// The stage of a region ahead of [region], with the code of that region;
+  /// null when none has it.
+  Future<(String, StageSummary)?> _stageAhead(
+    RegionCode region,
+    String stageId,
+  ) async {
+    final packs = _packs;
+    if (packs == null || aheadRegionsOf(region).isEmpty) {
+      return null;
+    }
+    try {
+      final preview = await packs.load(
+        region,
+        previewPack,
+        shard: PreviewShard.stages,
+      );
+      return preview.stage(stageId);
+    } on PackUnavailableFailure catch (failure) {
+      if (failure.reason == PackUnavailableReason.notPublished) {
+        return null;
+      }
+      // It may be there: not the answer that nobody has the stage.
+      rethrow;
+    }
   }
 
   @override

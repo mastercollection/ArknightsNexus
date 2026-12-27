@@ -249,6 +249,187 @@ void main() {
     });
   });
 
+  group('a stage of a region ahead', () {
+    const stageId = 'act56side_01';
+    const levelId = 'Activities/act56side/level_act56side_01';
+    late FakePackService packs;
+
+    setUp(() {
+      packs = FakePackService();
+      service = CachedStageService(cache, http, packs: packs);
+    });
+
+    void publish() => packs.put(
+          RegionCode.kr,
+          previewPack,
+          const PreviewData(
+            bySource: {
+              'en': PreviewContent(),
+              'cn': PreviewContent(
+                stages: [
+                  StageSummary(
+                    stageId: stageId,
+                    code: 'DS-1',
+                    name: '小仙女',
+                    zoneId: 'act56side_zone1',
+                    stageType: 'ACTIVITY',
+                    difficulty: 'NORMAL',
+                    diffGroup: 'NONE',
+                    levelId: levelId,
+                    apCost: 12,
+                  ),
+                  StageSummary(
+                    stageId: '$stageId#f#',
+                    code: 'DS-1',
+                    name: '小仙女',
+                    zoneId: 'act56side_zone1',
+                    stageType: 'ACTIVITY',
+                    difficulty: 'FOUR_STAR',
+                    diffGroup: 'NONE',
+                    levelId: levelId,
+                    apCost: 12,
+                  ),
+                  StageSummary(
+                    stageId: 'act56side_st01',
+                    code: 'DS-ST-1',
+                    name: '开场',
+                    zoneId: 'act56side_zone1',
+                    stageType: 'ACTIVITY',
+                    difficulty: 'NORMAL',
+                    diffGroup: 'NONE',
+                    apCost: 0,
+                  ),
+                ],
+              ),
+            },
+          ),
+          shard: PreviewShard.stages,
+        );
+
+    test('is built from the level file of that region', () async {
+      publish();
+      final uri = RegionCode.cn.descriptor.levelUri(levelId);
+      http.registerText(uri, await _fixtureText('level_main_01-07.json'));
+
+      final detail = await service.stageDetail(RegionCode.kr, stageId);
+      expect(detail.stageId, stageId);
+      expect(detail.spawns, hasLength(24));
+      expect(http.requestedUris, [uri]);
+      expect(
+        identical(await service.stageDetail(RegionCode.kr, stageId), detail),
+        isTrue,
+      );
+
+      final challenge = await service.stageDetail(RegionCode.kr, '$stageId#f#');
+      expect(challenge.difficulty, 'FOUR_STAR');
+    });
+
+    test('never takes the place of the region\'s own', () async {
+      publish();
+      final uri =
+          RegionCode.kr.descriptor.levelUri('Obt/Main/level_main_01-07');
+      http.registerText(uri, await _fixtureText('level_main_01-07.json'));
+
+      await service.stageDetail(RegionCode.kr, 'main_01-07');
+
+      expect(http.requestedUris, [uri]);
+      expect(packs.loads, isEmpty);
+    });
+
+    test('without a battle has no level', () async {
+      publish();
+      await expectLater(
+        service.stageDetail(RegionCode.kr, 'act56side_st01'),
+        throwsA(isA<MissingLevelFailure>()),
+      );
+      expect(http.requestedUris, isEmpty);
+    });
+
+    test('is unknown without the pack, and an error while that fails',
+        () async {
+      await expectLater(
+        service.stageDetail(RegionCode.kr, stageId),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+      packs.fail(RegionCode.kr, 'preview', PackUnavailableReason.network);
+      await expectLater(
+        service.stageDetail(RegionCode.kr, stageId),
+        throwsA(isA<PackUnavailableFailure>()),
+      );
+    });
+  });
+
+  group('a story environment stage', () {
+    Future<void> playedOn(
+      String stageId,
+      String levelId,
+      String played,
+    ) async {
+      final snapshot = await _snapshot();
+      await cache.writeSnapshot(
+        await _snapshot(
+          stages: [
+            ...snapshot.stages,
+            StageSummary(
+              stageId: stageId,
+              code: '1-7',
+              name: 'Story',
+              zoneId: 'main_1',
+              stageType: 'MAIN',
+              difficulty: 'NORMAL',
+              diffGroup: 'EASY',
+              levelId: levelId,
+              apCost: 0,
+            ),
+          ],
+        ),
+      );
+      final uri = RegionCode.kr.descriptor.levelUri(played);
+      final level = jsonDecode(await _fixtureText('level_main_01-07.json'))
+          as Map<String, Object?>;
+      // The rules every such stage has (10-8 of the game).
+      level['runes'] = [
+        ...level['runes']! as List,
+        {
+          'difficultyMask': 'EASY',
+          'key': 'global_initial_cost_add',
+          'blackboard': [
+            {'key': 'value', 'value': 20.0, 'valueStr': null},
+          ],
+        },
+      ];
+      http.registerText(uri, jsonEncode(level));
+
+      final detail = await service.stageDetail(RegionCode.kr, stageId);
+
+      expect(http.requestedUris, [uri]);
+      expect(detail.stageId, stageId);
+      expect(detail.difficulty, 'EASY');
+      expect(
+        detail.options.initialCost,
+        detail.baseOptions!.initialCost + 20,
+      );
+      // Not those of Challenge Mode, which the file has as well.
+      expect(detail.options.maxLifePoint, 10);
+    }
+
+    test('is played on the level of its standard stage', () async {
+      await playedOn(
+        'easy_10-08',
+        'Obt/Main/level_easy_10-08',
+        'Obt/Main/level_main_10-08',
+      );
+    });
+
+    test('is played on that of a side stage where it is one', () async {
+      await playedOn(
+        'easy_sub_09-1-1',
+        'Obt/Main/level_easy_sub_09-1-1',
+        'Obt/Main/level_sub_09-1-1',
+      );
+    });
+  });
+
   test('reports a stage whose level file is missing', () async {
     expect(
       () => service.stageDetail(RegionCode.kr, 'main_01-07'),
@@ -407,7 +588,10 @@ void main() {
   });
 }
 
-Future<RegionSnapshot> _snapshot({Set<String> without = const {}}) async {
+Future<RegionSnapshot> _snapshot({
+  Set<String> without = const {},
+  List<StageSummary>? stages,
+}) async {
   const normalizer = StageNormalizer();
   return RegionSnapshot(
     schemaVersionValue: RegionSnapshot.schemaVersion,
@@ -415,10 +599,11 @@ Future<RegionSnapshot> _snapshot({Set<String> without = const {}}) async {
     sourceRevision: 'etag',
     sourceVersion: const DataVersion(versionControl: '68.2.0'),
     fetchedAt: DateTime.utc(2026, 11, 3),
-    stages: normalizer.summaries(
-      RawStageTable.fromJson(await _fixture('stage_table.json')),
-      RawZoneTable.fromJson(await _fixture('zone_table.json')),
-    ),
+    stages: stages ??
+        normalizer.summaries(
+          RawStageTable.fromJson(await _fixture('stage_table.json')),
+          RawZoneTable.fromJson(await _fixture('zone_table.json')),
+        ),
     enemies: normalizer
         .enemies(
           RawEnemyDatabase.fromJson(await _fixture('enemy_database.json')),
