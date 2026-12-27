@@ -122,8 +122,8 @@ void main() {
       'sand/item/sandbox_1_animal_1',
       'sand/item/sandbox_1_animal_11',
     ]);
-    expect(hits.first.subtitle, isNot(contains('희귀')));
-    expect(hits.last.subtitle, endsWith('희귀 개체'));
+    expect(hits.first.subtitle, isNot(contains('섬광')));
+    expect(hits.last.subtitle, endsWith('섬광'));
   });
 
   test("an enemy opens its season's page, or the archive where it has none",
