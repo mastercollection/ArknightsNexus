@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data_sources/region_code.dart';
 import '../features/search/search_entry.dart';
 import '../i18n/nexus_i18n.dart';
+import 'late_font_layout.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -20,10 +21,12 @@ class ArknightNexusApp extends ConsumerWidget {
       title: 'ArknightsNexus',
       theme: NexusTheme.dark(),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => _GlobalBackHandler(
-        onBack: () => ref.read(routerProvider).routerDelegate.popRoute(),
-        onSearch: ref.watch(searchEnabledProvider) ? _openSearch : null,
-        child: child!,
+      builder: (context, child) => LateFontLayout(
+        child: _GlobalBackHandler(
+          onBack: () => ref.read(routerProvider).routerDelegate.popRoute(),
+          onSearch: ref.watch(searchEnabledProvider) ? _openSearch : null,
+          child: child!,
+        ),
       ),
       locale: _materialLocales[ref.watch(regionProvider)],
       supportedLocales: _materialLocales.values,
