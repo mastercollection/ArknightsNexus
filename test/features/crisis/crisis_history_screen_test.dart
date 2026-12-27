@@ -8,6 +8,7 @@ import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/crisis_history_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -279,6 +280,68 @@ void main() {
     });
   }
 
+  for (final (name, location, found) in [
+    (
+      'a season',
+      crisisHistorySeasonPath(_risk),
+      'crisis-map-level_rune_03-01',
+    ),
+    (
+      'a map of a season',
+      crisisHistoryMapPath(_scored, 'level_crisis_v2_03-01'),
+      null,
+    ),
+    (
+      'the maps without a season',
+      crisisHistorySeasonPath(crisisLooseSeasonId),
+      'crisis-map-level_rune_01-01',
+    ),
+    (
+      'a map without a season',
+      crisisHistoryMapPath(crisisLooseSeasonId, 'level_rune_01-01'),
+      null,
+    ),
+  ]) {
+    testWidgets('a retry loads $name once the pack is there', (tester) async {
+      final packs = contractPacks(RegionCode.kr, withHistory: false);
+      await pump(
+        tester,
+        size: crisisSizes.first.$2,
+        location: location,
+        packs: packs,
+      );
+      expect(find.byType(ToolFailureView), findsOneWidget);
+
+      packs.put(RegionCode.kr, crisisHistoryPack, history);
+      await tap(tester, text('kit.retry'));
+      expect(find.byType(ToolFailureView), findsNothing);
+      expect(
+        found == null ? text('crisis.history.map.note') : crisisKey(found),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('the maps without a season load again once there is an index',
+      (tester) async {
+    final packs = contractPacks(RegionCode.kr, levels: null);
+    await pump(
+      tester,
+      size: crisisSizes.first.$2,
+      location: crisisHistorySeasonPath(crisisLooseSeasonId),
+      packs: packs,
+    );
+    expect(find.byType(ToolFailureView), findsOneWidget);
+
+    for (final MapEntry(key: shard, value: index)
+        in crisisHistoryFixtureLevels(contractLevels).entries) {
+      packs.put(RegionCode.kr, levelIndexPack, index, shard: shard);
+    }
+    await tap(tester, text('kit.retry'));
+    expect(find.byType(ToolFailureView), findsNothing);
+    expect(crisisKey('crisis-map-level_rune_01-01'), findsOneWidget);
+  });
+
   testWidgets('without the level index the seasons are still there',
       (tester) async {
     await pump(
@@ -308,6 +371,19 @@ void main() {
       crisisHistorySeasonPath(crisisLooseSeasonId),
     );
     expect(crisisKey('crisis-map-level_rune_01-01'), findsOneWidget);
+  });
+
+  testWidgets('a season opened from its address goes back to the list',
+      (tester) async {
+    await pump(
+      tester,
+      size: crisisSizes.first.$2,
+      location: crisisHistorySeasonPath(_risk),
+    );
+    await tester.tap(find.byTooltip(kr.t('kit.back')));
+    await tester.pumpAndSettle();
+    expect(toolTopLocation(tester), crisisHistoryPath);
+    expect(crisisKey('crisis-season-$_risk'), findsOneWidget);
   });
 
   testWidgets('addresses the region has nothing for lead back', (tester) async {

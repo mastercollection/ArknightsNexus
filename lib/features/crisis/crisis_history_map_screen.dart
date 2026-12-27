@@ -47,15 +47,11 @@ class CrisisHistoryMapScreen extends ConsumerWidget {
         backFallback: fallback,
         child: CrisisHistoryState(
           data: loose ?? data,
-          onRetry: () {
-            final region = ref.read(regionProvider);
-            // The maps without a season are found by leaving out the others.
-            if (data.hasError || !isLoose) {
-              ref.invalidate(crisisHistoryOfProvider(region));
-            } else {
-              ref.invalidate(crisisLooseMapsOfProvider(region));
-            }
-          },
+          onRetry: () => isLoose
+              ? retryLooseContractMaps(ref)
+              : ref.invalidate(
+                  crisisHistoryOfProvider(ref.read(regionProvider)),
+                ),
           missing: ToolMissingView(
             title: i18n.t('crisis.history.map.missing.title'),
             message: i18n.t('crisis.history.map.missing.message'),

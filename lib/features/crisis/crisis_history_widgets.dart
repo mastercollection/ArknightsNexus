@@ -159,6 +159,18 @@ class ContractTile extends StatelessWidget {
   }
 }
 
+/// Loads the maps that belong to no season again. They are found by leaving
+/// out those of the seasons, so the seasons come first when they are what
+/// could not be loaded: the maps would only get the same failure again.
+void retryLooseContractMaps(WidgetRef ref) {
+  final region = ref.read(regionProvider);
+  if (ref.read(crisisHistoryOfProvider(region)).hasError) {
+    ref.invalidate(crisisHistoryOfProvider(region));
+  } else {
+    ref.invalidate(crisisLooseMapsOfProvider(region));
+  }
+}
+
 /// The maps that belong to no season.
 class LooseContractMaps extends ConsumerWidget {
   const LooseContractMaps({super.key});
@@ -186,9 +198,7 @@ class LooseContractMaps extends ConsumerWidget {
     }
     return CrisisHistoryState(
       data: maps,
-      onRetry: () => ref.invalidate(
-        crisisLooseMapsOfProvider(ref.read(regionProvider)),
-      ),
+      onRetry: () => retryLooseContractMaps(ref),
       missing: Text(
         i18n.t('crisis.history.loose.none'),
         style: RdText.secondary,

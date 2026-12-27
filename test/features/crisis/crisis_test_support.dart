@@ -80,14 +80,17 @@ FakePackService crisisPacks(RegionCode region, {bool withIndex = true}) {
   return packs;
 }
 
-/// The packs of the contract seasons of [region] next to [crisisPacks]; the
-/// index of their maps only with [levels].
+/// The packs of the contract seasons of [region] next to [crisisPacks]: the
+/// seasons only [withHistory], the index of their maps only with [levels].
 FakePackService contractPacks(
   RegionCode region, {
   Iterable<String>? levels = contractLevels,
+  bool withHistory = true,
 }) {
-  final packs = crisisPacks(region)
-    ..put(region, crisisHistoryPack, crisisHistoryFixtureData(region));
+  final packs = crisisPacks(region);
+  if (withHistory) {
+    packs.put(region, crisisHistoryPack, crisisHistoryFixtureData(region));
+  }
   if (levels != null) {
     for (final MapEntry(key: shard, value: index)
         in crisisHistoryFixtureLevels(levels).entries) {
