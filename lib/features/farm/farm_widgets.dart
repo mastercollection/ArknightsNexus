@@ -9,6 +9,7 @@ import '../../ui/nexus_ui.dart' show ItemIcon;
 import '../../ui/redesign/rd_widgets.dart';
 import '../stages/stage_providers.dart';
 import 'farm_format.dart';
+import 'farm_providers.dart';
 
 /// Opens the stage page of a stage.
 typedef FarmStageOpener = void Function(String stageId);
@@ -17,6 +18,15 @@ typedef FarmStageOpener = void Function(String stageId);
 typedef FarmItemOpener = void Function(String itemId);
 
 const _captionStyle = TextStyle(fontSize: 12, color: RdColors.text3);
+
+/// The game's frequency words the strings know (`farm.occ.<word>`).
+const farmFrequencies = {
+  'ALWAYS',
+  'ALMOST',
+  'USUAL',
+  'OFTEN',
+  'SOMETIMES',
+};
 
 /// [rows] as tiles numbered from 1, with the week of a weekly zone under the
 /// first of its stages: a weekly stage further down says "open today" too,
@@ -99,18 +109,19 @@ class FarmStageTile extends ConsumerWidget {
       secondary = '${i18n.t('farm.row.sanityValue', {'value': sanityText})} · '
           '$samples';
     }
-    // The clears of a permanent copy were paid with the copy's cost, which
-    // the region's data lacks: the event stage's cost is named as such, and
-    // a ticket stage's "no cost" would be wrong for the copy.
+    // The clears of a permanent copy were paid with the copy's cost. While
+    // that is not known the event stage's cost is named as such, and a
+    // ticket stage's "no cost" would be wrong for the copy.
     final String cost;
     if (row.costUnknown) {
       cost = i18n.t('farm.row.unknownSanity');
-    } else if (stage.apCost <= 0) {
+    } else if (row.sanityCost <= 0) {
       cost = i18n.t('farm.row.noSanity');
-    } else if (row.permanentCopy) {
-      cost = i18n.t('farm.row.apEvent', {'ap': stage.apCost});
     } else {
-      cost = i18n.t('farm.row.ap', {'ap': stage.apCost});
+      cost = i18n.t(
+        row.eventCost ? 'farm.row.apEvent' : 'farm.row.ap',
+        {'ap': row.sanityCost},
+      );
     }
     // The cost first: a long zone name is what the ellipsis may cut.
     final zone = ref.watch(stageZoneNamesProvider).headingOf(stage);
@@ -158,7 +169,7 @@ class FarmStageTile extends ConsumerWidget {
                                 runSpacing: 4,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  _StageCode(stage.code),
+                                  FarmStageCode(stage.code),
                                   if (row.tough)
                                     RdPill(
                                       label: i18n.t('farm.badge.tough'),
@@ -287,8 +298,8 @@ double _captionWidth(BuildContext context, String text) {
 }
 
 /// A stage code drawn as a link.
-class _StageCode extends StatelessWidget {
-  const _StageCode(this.code);
+class FarmStageCode extends StatelessWidget {
+  const FarmStageCode(this.code, {super.key});
 
   final String code;
 
@@ -463,7 +474,7 @@ class FarmSupplyBlock extends ConsumerWidget {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  _StageCode(stage.code),
+                  FarmStageCode(stage.code),
                   Text(
                     [
                       if (zone != null) zone,
@@ -500,15 +511,6 @@ class FarmListedBlock extends ConsumerWidget {
     this.limit = 3,
     super.key,
   });
-
-  /// The frequency words the strings know (`farm.occ.<word>`).
-  static const _frequencies = {
-    'ALWAYS',
-    'ALMOST',
-    'USUAL',
-    'OFTEN',
-    'SOMETIMES',
-  };
 
   final NexusI18n i18n;
   final List<FarmListedStage> listed;
@@ -556,8 +558,8 @@ class FarmListedBlock extends ConsumerWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _StageCode(stage.code),
-              if (_frequencies.contains(entry.frequency))
+              FarmStageCode(stage.code),
+              if (farmFrequencies.contains(entry.frequency))
                 RdPill(
                   label: i18n.t('farm.occ.${entry.frequency}'),
                   fontSize: 11,
@@ -834,3 +836,111 @@ String farmKindLabel(NexusI18n i18n, FarmMaterialKind kind) =>
 
 /// Whether a tier says something about [item]: LMD's rarity does not.
 bool farmShowsTier(ItemEntry item) => item.itemId != lmdItemId;
+
+/// "Short by 12": what the plan lacks of a material.
+class FarmShortPill extends StatelessWidget {
+  const FarmShortPill({
+    required this.i18n,
+    required this.count,
+    this.exp = false,
+    super.key,
+  });
+
+  final NexusI18n i18n;
+  final int count;
+
+  /// [count] is EXP, on a battle record.
+  final bool exp;
+
+  @override
+  Widget build(BuildContext context) => RdPill(
+        label: i18n.t(
+          exp ? 'farm.short.exp' : 'farm.short',
+          {'count': formatFarmCount(count)},
+        ),
+        color: RdColors.warningFill,
+        textColor: RdColors.warningText,
+        fontSize: 11,
+      );
+}
+
+/// Turns [FarmFilters.neededOnly] on and off, above either list.
+class FarmNeededSwitch extends ConsumerWidget {
+  const FarmNeededSwitch({required this.i18n, super.key});
+
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(
+      farmFiltersProvider.select((filters) => filters.neededOnly),
+    );
+    return Tooltip(
+      message: i18n.t('farm.needed.hint'),
+      child: RdChip(
+        key: const Key('farm-needed-only'),
+        label: i18n.t('farm.needed.only'),
+        leading: Icon(
+          on ? Icons.check_box_outlined : Icons.check_box_outline_blank,
+          size: 16,
+          color: on ? RdColors.accentText : RdColors.text3,
+        ),
+        height: context.rdLayout == RdLayout.compact ? 40 : 36,
+        selected: on,
+        onPressed: () => ref
+            .read(farmFiltersProvider.notifier)
+            .update((filters) => filters.copyWith(neededOnly: !on)),
+      ),
+    );
+  }
+}
+
+/// A quiet link under the rows of a card.
+class FarmFooterLink extends StatelessWidget {
+  const FarmFooterLink({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(RdRadii.inner),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: RdColors.link),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: RdColors.link,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

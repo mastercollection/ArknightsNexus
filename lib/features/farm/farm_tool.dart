@@ -22,7 +22,12 @@ List<RouteBase> farmRoutes(NexusPageBuilder page) => [
         name: FarmScreen.routeName,
         pageBuilder: (context, state) => page(
           state,
-          FarmScreen(itemId: state.uri.queryParameters['item']),
+          FarmScreen(
+            itemId: state.uri.queryParameters['item'],
+            view: state.uri.queryParameters['view'] == FarmView.events.name
+                ? FarmView.events
+                : FarmView.materials,
+          ),
         ),
       ),
     ];
@@ -30,3 +35,6 @@ List<RouteBase> farmRoutes(NexusPageBuilder page) => [
 /// The farming page, opened on one material.
 String farmItemPath(String itemId) =>
     '/tools/farm?item=${Uri.encodeComponent(itemId)}';
+
+/// The farming page, opened on the events that drop materials.
+final farmEventsPath = '/tools/farm?view=${FarmView.events.name}';

@@ -3,19 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../domain/penguin_matrix.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/farming_service.dart';
+import '../../services/plan_cost_service.dart';
 import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
 import '../../ui/redesign/rd_widgets.dart';
+import '../plan/plan_shortage.dart';
 import '../shared/app_prefs.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../stages/stages_screen.dart';
+import 'farm_events_view.dart';
+import 'farm_export_sheet.dart';
 import 'farm_filter_panel.dart';
 import 'farm_help.dart';
 import 'farm_material_card.dart';
 import 'farm_providers.dart';
 import 'farm_sources_sheet.dart';
 import 'farm_widgets.dart';
+
+/// The two ways into the farming page.
+enum FarmView { materials, events }
 
 /// The farming helper: one card per material operators are raised with,
 /// each with the stages that drop it now, ranked by what Penguin Statistics
@@ -24,13 +32,19 @@ import 'farm_widgets.dart';
 ///
 /// [itemId] (the `?item=` of `farmItemPath`) opens the page on one
 /// material, which may be any item of the region; a chip leads back to the
-/// whole list.
+/// whole list. [view] (`?view=`) opens it on the events instead: what the
+/// stages of running and coming events drop.
 class FarmScreen extends ConsumerStatefulWidget {
-  const FarmScreen({this.itemId, super.key});
+  const FarmScreen({
+    this.itemId,
+    this.view = FarmView.materials,
+    super.key,
+  });
 
   static const routeName = 'farm';
 
   final String? itemId;
+  final FarmView view;
 
   @override
   ConsumerState<FarmScreen> createState() => _FarmScreenState();
@@ -41,6 +55,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
 
   /// The one material shown; null lists all.
   String? _focusItemId;
+  late FarmView _view = widget.view;
 
   /// Cards opened by hand.
   final _expanded = <String>{};
@@ -67,6 +82,9 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
     if (oldWidget.itemId != widget.itemId) {
       _focusItemId = _clean(widget.itemId);
     }
+    if (oldWidget.view != widget.view) {
+      _view = widget.view;
+    }
   }
 
   @override
@@ -91,7 +109,16 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
   }
 
   void _openSources(String itemId) {
-    showFarmSourcesSheet(context, itemId: itemId);
+    showFarmSourcesSheet(
+      context,
+      itemId: itemId,
+      need: ref
+          .read(planShortageProvider(PlanShortageMode.planned))
+          .valueOrNull
+          ?.entries[itemId]
+          ?.need
+          .ceil(),
+    );
   }
 
   void _openFilters(NexusI18n i18n) {
@@ -102,18 +129,31 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
     );
   }
 
-  /// Downloads the matrix again, whatever the age of the copy.
+  void _resetFilters() {
+    _searchController.clear();
+    final notifier = ref.read(farmFiltersProvider.notifier);
+    notifier.state = FarmFilters(sort: notifier.state.sort);
+  }
+
+  /// Downloads what the view shows again, whatever the age of the copies.
   Future<void> _refresh(NexusI18n i18n) async {
     if (_refreshing) {
       return;
     }
     setState(() => _refreshing = true);
     try {
-      await ref
-          .read(farmingServiceProvider)
-          .matrix(ref.read(penguinServerProvider), refresh: true);
+      final service = ref.read(farmingServiceProvider);
+      final events = _view == FarmView.events;
+      await Future.wait([
+        service.matrix(ref.read(penguinServerProvider), refresh: true),
+        if (events)
+          service.matrix(PenguinServer.cn, refresh: true, closedZones: true),
+      ]);
       if (mounted) {
         ref.invalidate(farmDataOfProvider);
+        if (events) {
+          ref.invalidate(farmAheadMatrixProvider);
+        }
         showNexusMessage(
           context,
           i18n.t('farm.refresh.done'),
@@ -140,13 +180,31 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
     final i18n = ref.watch(i18nProvider);
     final layout = context.rdLayout;
     final compact = layout == RdLayout.compact;
-    final sideFilters = layout == RdLayout.expanded;
+    final events = _view == FarmView.events;
+    final sideFilters = layout == RdLayout.expanded && !events;
     final filters = ref.watch(farmFiltersProvider);
+    final includeUnreleased = ref.watch(includeUnreleasedProvider);
+    final shortage =
+        ref.watch(planShortageProvider(PlanShortageMode.planned)).valueOrNull;
     final data = ref.watch(farmDataProvider);
     final loaded = data.valueOrNull;
+    final materials = [
+      if (loaded != null)
+        for (final material in loaded.table.materials)
+          if ((includeUnreleased || material.item.unreleasedSource == null) &&
+              filters.matches(material, shortage: shortage))
+            material,
+    ];
 
     final Widget body;
-    if (data.isLoading && loaded == null) {
+    if (events) {
+      body = FarmEventsView(
+        shortage: shortage,
+        onOpenStage: _openStage,
+        onOpenSources: _openSources,
+        onResetFilters: _resetFilters,
+      );
+    } else if (data.isLoading && loaded == null) {
       body = Align(
         alignment: Alignment.topCenter,
         child: RdToolLoading(i18n: i18n, label: i18n.t('farm.loading')),
@@ -181,7 +239,8 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         filters: filters,
         focusItemId: _focusItemId,
         expanded: _expanded,
-        includeUnreleased: ref.watch(includeUnreleasedProvider),
+        materials: materials,
+        shortage: shortage,
         owned: ref.watch(farmOwnedCountsProvider).valueOrNull ?? const {},
         onToggle: (itemId) => setState(() {
           if (!_expanded.remove(itemId)) {
@@ -192,11 +251,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         onOpenStage: _openStage,
         onOpenSources: _openSources,
         onRetryMatrix: () => ref.invalidate(farmDataOfProvider),
-        onResetFilters: () {
-          _searchController.clear();
-          ref.read(farmFiltersProvider.notifier).state =
-              FarmFilters(sort: filters.sort);
-        },
+        onResetFilters: _resetFilters,
       );
       body = sideFilters
           ? Row(
@@ -224,6 +279,24 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
       backTooltip: i18n.t('kit.back'),
       scrollable: false,
       actions: [
+        // Of the filtered table only: the events and one material's page
+        // have no picture.
+        if (!events && _focusItemId == null)
+          RdIconButton(
+            key: const Key('farm-export'),
+            icon: Icons.image_outlined,
+            tooltip: i18n.t('farm.export.open'),
+            filled: !compact,
+            onPressed: loaded?.table.matrix == null || materials.isEmpty
+                ? null
+                : () => showFarmExportSheet(
+                      context,
+                      table: loaded!.table,
+                      materials: materials,
+                      filters: filters,
+                      shortage: shortage,
+                    ),
+          ),
         RdIconButton(
           key: const Key('farm-refresh'),
           icon: Icons.refresh,
@@ -242,18 +315,32 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
           onPressed: () => showFarmHelp(context, i18n),
         ),
       ],
-      headerBottom: Row(
-        children: [
+      headerBottom: _HeaderControls(
+        compact: compact,
+        view: RdSegmented<FarmView>(
+          segments: [
+            for (final view in FarmView.values)
+              RdSegment(
+                view,
+                i18n.t('farm.view.${view.name}'),
+                key: ValueKey('farm-view-${view.name}'),
+              ),
+          ],
+          selected: _view,
+          semanticLabel: i18n.t('farm.view.label'),
+          onChanged: (view) => setState(() => _view = view),
+        ),
+        search: [
           Expanded(
             child: RdSearchField(
               controller: _searchController,
-              hintText: i18n.t('farm.search'),
+              hintText: i18n.t(events ? 'farm.events.search' : 'farm.search'),
               height: compact ? 44 : 40,
               onChanged: _setQuery,
               onCleared: () => _setQuery(''),
             ),
           ),
-          if (!sideFilters) ...[
+          if (!sideFilters && !events) ...[
             const SizedBox(width: 8),
             RdIconButton(
               key: const Key('farm-filters'),
@@ -276,6 +363,42 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
   }
 }
 
+/// The switch between the views and the search: next to each other, on a
+/// phone the switch above.
+class _HeaderControls extends StatelessWidget {
+  const _HeaderControls({
+    required this.compact,
+    required this.view,
+    required this.search,
+  });
+
+  final bool compact;
+  final Widget view;
+  final List<Widget> search;
+
+  @override
+  Widget build(BuildContext context) {
+    if (compact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          view,
+          const SizedBox(height: 8),
+          Row(children: search),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        SizedBox(width: 260, child: view),
+        const SizedBox(width: 12),
+        ...search,
+      ],
+    );
+  }
+}
+
 String _errorText(Object error) =>
     error is AppFailure ? error.message : error.toString();
 
@@ -288,7 +411,8 @@ class _MaterialList extends StatelessWidget {
     required this.filters,
     required this.focusItemId,
     required this.expanded,
-    required this.includeUnreleased,
+    required this.materials,
+    required this.shortage,
     required this.owned,
     required this.onToggle,
     required this.onClearFocus,
@@ -307,7 +431,10 @@ class _MaterialList extends StatelessWidget {
   final FarmFilters filters;
   final String? focusItemId;
   final Set<String> expanded;
-  final bool includeUnreleased;
+
+  /// Those that pass [filters].
+  final List<FarmMaterial> materials;
+  final PlanShortage? shortage;
   final Map<String, int> owned;
   final ValueChanged<String> onToggle;
   final VoidCallback onClearFocus;
@@ -323,17 +450,7 @@ class _MaterialList extends StatelessWidget {
     final focusId = focusItemId;
     final focus = focusId == null ? null : table.material(focusId);
 
-    final List<FarmMaterial> materials;
-    if (focus != null) {
-      materials = [focus];
-    } else {
-      materials = [
-        for (final material in table.materials)
-          if ((includeUnreleased || material.item.unreleasedSource == null) &&
-              filters.matches(material))
-            material,
-      ];
-    }
+    final materials = focus != null ? [focus] : this.materials;
 
     final top = <Widget>[
       if (matrix == null)
@@ -398,6 +515,11 @@ class _MaterialList extends StatelessWidget {
             ],
           ],
         ),
+      if (focusId == null && farmNeededSwitchShown(shortage, filters))
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FarmNeededSwitch(i18n: i18n),
+        ),
     ];
 
     final bottom = <Widget>[
@@ -405,7 +527,9 @@ class _MaterialList extends StatelessWidget {
         RdStatePanel(
           kind: RdStateKind.empty,
           title: i18n.t('farm.empty.title'),
-          message: i18n.t('farm.empty.body'),
+          message: i18n.t(
+            filters.neededOnly ? 'farm.empty.needed' : 'farm.empty.body',
+          ),
           action: RdButton(
             label: i18n.t('kit.filter.reset'),
             variant: RdButtonVariant.tonal,
@@ -474,6 +598,7 @@ class _MaterialList extends StatelessWidget {
       material: material,
       filters: filters,
       owned: owned[itemId] ?? 0,
+      shortage: shortage,
       // The one material the page was opened on starts open.
       expanded: focused != expanded.contains(itemId),
       onToggle: () => onToggle(itemId),

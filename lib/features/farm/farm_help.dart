@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import 'farm_providers.dart';
 
 /// The topics of the help sheet, in order: `farm.help.<name>.title` and
 /// `.body`.
@@ -11,6 +12,8 @@ const _topics = [
   'stages',
   'weekly',
   'recipe',
+  'needed',
+  'events',
   'source',
 ];
 
@@ -30,7 +33,10 @@ Future<void> showFarmHelp(BuildContext context, NexusI18n i18n) {
             RdHeading(
               i18n.t('farm.help.$topic.title'),
               fontSize: 14,
-              description: i18n.t('farm.help.$topic.body'),
+              description: i18n.t(
+                'farm.help.$topic.body',
+                {'samples': FarmFilters.defaultMinSamples},
+              ),
               descriptionStyle: const TextStyle(
                 fontSize: 13,
                 height: 1.5,
