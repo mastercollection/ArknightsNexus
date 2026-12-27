@@ -8,6 +8,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
+import 'rogue_run.dart';
 import 'rogue_tool.dart';
 import 'rogue_widgets.dart';
 
@@ -48,6 +49,8 @@ class _RelicSheet extends ConsumerWidget {
         ? null
         : ref.watch(rogueEventsProvider(topicId)).valueOrNull;
     void open(String location) => Navigator.of(context).pop(location);
+    final run = ref.watch(rogueRunProvider);
+    final isHeld = run.isHeld(topicId, relic.id);
 
     return RdSheetFrame(
       semanticLabel: relic.name,
@@ -99,6 +102,23 @@ class _RelicSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: RdChip(
+              key: const ValueKey('rogue-relic-held'),
+              label: i18n.t('rogue.run.held'),
+              leading: Icon(
+                isHeld ? Icons.check_circle : Icons.add_circle_outline,
+                size: 18,
+                color: isHeld ? RdColors.accentText : RdColors.text2,
+              ),
+              selected: isHeld,
+              height: 40,
+              onPressed:
+                  run.isLoaded ? () => run.toggle(topicId, relic.id) : null,
+            ),
+          ),
+          const SizedBox(height: 14),
           if (relic.grades.isEmpty)
             RogueText(relic.effect, style: _effectStyle)
           else ...[

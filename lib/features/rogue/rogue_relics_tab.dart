@@ -7,6 +7,8 @@ import '../../ui/redesign/rd_widgets.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
 import 'rogue_relic_sheet.dart';
+import 'rogue_run.dart';
+import 'rogue_run_card.dart';
 import 'rogue_widgets.dart';
 
 /// The collectibles of a theme with a search and facets.
@@ -97,7 +99,13 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final filter = ref.watch(_provider);
-    final view = applyRogueRelicFilter(widget.guide.relics, filter);
+    final run = ref.watch(rogueRunProvider);
+    final held = run.heldIn(widget.topicId);
+    final view = applyRogueRelicFilter(
+      widget.guide.relics,
+      filter,
+      held: held,
+    );
     final layout = context.rdLayout;
     final sidePanel = layout == RdLayout.expanded;
 
@@ -123,17 +131,28 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
         ],
       ],
     );
-    final grid = view.relics.isEmpty
-        ? Align(
-            alignment: Alignment.topCenter,
+    final grid = CustomScrollView(
+      key: const PageStorageKey('rogue-relics'),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.only(bottom: 12),
+          sliver: SliverToBoxAdapter(
+            child: RogueRunCard(topicId: widget.topicId, guide: widget.guide),
+          ),
+        ),
+        if (view.relics.isEmpty)
+          SliverToBoxAdapter(
             child: RdStatePanel(
               kind: RdStateKind.empty,
-              title: i18n.t('rogue.empty'),
+              title: i18n.t(
+                filter.heldOnly && held.isEmpty
+                    ? 'rogue.run.empty'
+                    : 'rogue.empty',
+              ),
             ),
           )
-        : GridView.builder(
-            key: const PageStorageKey('rogue-relics'),
-            padding: EdgeInsets.only(bottom: rogueListEnd(context)),
+        else
+          SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 420,
               mainAxisExtent: _RelicTile.heightOf(context),
@@ -146,7 +165,11 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
               return _RelicTile(
                 key: ValueKey('rogue-relic-${relic.id}'),
                 relic: relic,
+                isHeld: held.contains(relic.id),
                 i18n: i18n,
+                onHeld: run.isLoaded
+                    ? () => run.toggle(widget.topicId, relic.id)
+                    : null,
                 onTap: () => showRogueRelicSheet(
                   context,
                   topicId: widget.topicId,
@@ -155,7 +178,10 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
                 ),
               );
             },
-          );
+          ),
+        SliverToBoxAdapter(child: SizedBox(height: rogueListEnd(context))),
+      ],
+    );
     final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -210,11 +236,18 @@ class _RelicFilterPanel extends ConsumerWidget {
     final provider = rogueRelicFilterProvider(topicId);
     final filter = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
-    final view = applyRogueRelicFilter(guide.relics, filter);
+    final view = applyRogueRelicFilter(
+      guide.relics,
+      filter,
+      held: ref.watch(rogueRunProvider).heldIn(topicId),
+    );
     return RdFilterPanel(
       resetLabel: i18n.t('kit.filter.reset'),
       activeCount: filter.activeCount,
-      onReset: () => notifier.state = RogueRelicFilter(query: filter.query),
+      onReset: () => notifier.state = RogueRelicFilter(
+        query: filter.query,
+        heldOnly: filter.heldOnly,
+      ),
       children: [
         RdFacetChips<RogueRarity>(
           facet: RdFacet(
@@ -258,14 +291,20 @@ class _RelicFilterPanel extends ConsumerWidget {
 class _RelicTile extends StatelessWidget {
   const _RelicTile({
     required this.relic,
+    required this.isHeld,
     required this.i18n,
     required this.onTap,
+    required this.onHeld,
     super.key,
   });
 
   final RogueRelic relic;
+  final bool isHeld;
   final NexusI18n i18n;
   final VoidCallback onTap;
+
+  /// Marks it as held or takes the mark back; null while the marks load.
+  final VoidCallback? onHeld;
 
   static final _name = RogueCardText.title.copyWith(fontSize: 14);
   static final _effect = RogueCardText.body.copyWith(color: RdColors.text2);
@@ -329,6 +368,14 @@ class _RelicTile extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(width: 6),
+          RogueHeldButton(
+            key: ValueKey('rogue-held-${relic.id}'),
+            relic: relic,
+            isHeld: isHeld,
+            i18n: i18n,
+            onPressed: onHeld,
           ),
         ],
       ),

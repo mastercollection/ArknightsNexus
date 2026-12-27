@@ -36,6 +36,7 @@ class RogueRelicFilter {
     this.query = '',
     this.rarities = const {},
     this.traits = const {},
+    this.heldOnly = false,
   });
 
   final String query;
@@ -44,18 +45,24 @@ class RogueRelicFilter {
   /// A collectible has to have all of them.
   final Set<RogueRelicTrait> traits;
 
-  /// Facets in use; the search text has its own clear button.
+  /// Only what is marked as held in the current run.
+  final bool heldOnly;
+
+  /// Facets in use; the search text has its own clear button, and
+  /// [heldOnly] its own switch.
   int get activeCount => rarities.length + traits.length;
 
   RogueRelicFilter copyWith({
     String? query,
     Set<RogueRarity>? rarities,
     Set<RogueRelicTrait>? traits,
+    bool? heldOnly,
   }) {
     return RogueRelicFilter(
       query: query ?? this.query,
       rarities: rarities ?? this.rarities,
       traits: traits ?? this.traits,
+      heldOnly: heldOnly ?? this.heldOnly,
     );
   }
 }
@@ -78,14 +85,17 @@ final class RogueRelicView {
   final Map<RogueRelicTrait, int> traitCounts;
 }
 
+/// [held] are the ids of the collectibles marked as held.
 RogueRelicView applyRogueRelicFilter(
   List<RogueRelic> relics,
-  RogueRelicFilter filter,
-) {
+  RogueRelicFilter filter, {
+  Set<String> held = const {},
+}) {
   final query = filter.query.trim().toLowerCase();
   final matching = [
     for (final relic in relics)
-      if (_relicMatches(relic, query) &&
+      if ((!filter.heldOnly || held.contains(relic.id)) &&
+          _relicMatches(relic, query) &&
           filter.traits.every((trait) => trait.matches(relic)))
         relic,
   ];
