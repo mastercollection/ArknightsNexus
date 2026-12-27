@@ -51,6 +51,7 @@ void main() {
       service: service,
       toolId: 'sim',
       snapshot: () => state,
+      onReplaced: () {},
       onError: (error, _) => errors.add(error),
     );
   });

@@ -25,6 +25,13 @@ class UserDataService {
 
   final UserDataRepository _repository;
 
+  /// Fires when the app in another browser tab may have changed the stored
+  /// data. Never on the other platforms.
+  Stream<void> get writtenElsewhere => switch (_repository) {
+        final SharedUserDataRepository shared => shared.writtenElsewhere,
+        _ => const Stream.empty(),
+      };
+
   /// Completes when the last queued operation has finished; null when the
   /// queue is idle.
   Future<void>? _tail;

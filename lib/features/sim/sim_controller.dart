@@ -87,6 +87,7 @@ class SimController extends Notifier<SimState> {
         if (state.lastStageId != null) 'stage': state.lastStageId,
         if (_boardJson() case final board?) 'board': board,
       },
+      onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => ref
           .read(appLoggerProvider)
           .warning('simulator state save failed', error, stackTrace),

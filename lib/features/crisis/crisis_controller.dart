@@ -40,6 +40,7 @@ class CrisisController extends Notifier<CrisisState> {
       service: ref.read(userDataServiceProvider),
       toolId: crisisTool.id,
       snapshot: () => {'stages': state.chosen},
+      onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => ref
           .read(appLoggerProvider)
           .warning('matrix state save failed', error, stackTrace),

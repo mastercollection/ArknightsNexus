@@ -56,6 +56,7 @@ class RogueRunController extends ChangeNotifier {
       service: _ref.read(userDataServiceProvider),
       toolId: rogueTool.id,
       snapshot: () => rogueHeldToJson(_held),
+      onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => _ref
           .read(appLoggerProvider)
           .warning('rogue: saving the run failed', error, stackTrace),

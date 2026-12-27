@@ -10,23 +10,36 @@ import '../../services/user_data_service.dart';
 /// changes (a user data import), shows what it returns, calls
 /// [notifyChanged] after each change and [dispose] at its end. States are
 /// compared by their JSON text, so a change taken back is not saved.
+///
+/// A save replaces the whole object, so a page left open in one browser tab
+/// would drop what the app in another tab has saved since. [onReplaced] is
+/// called for that: the stored state is another one than this page's.
 class ToolStatePersister {
   ToolStatePersister({
     required UserDataService service,
     required String toolId,
     required Map<String, Object?> Function() snapshot,
+    required void Function() onReplaced,
     Duration delay = const Duration(milliseconds: 600),
     void Function(Object error, StackTrace stackTrace)? onError,
   })  : _service = service,
         _toolId = toolId,
         _snapshot = snapshot,
+        _onReplaced = onReplaced,
         _delay = delay,
-        _onError = onError;
+        _onError = onError {
+    _elsewhere = service.writtenElsewhere.listen((_) => _checkStored());
+  }
 
   final UserDataService _service;
   final String _toolId;
   final Map<String, Object?> Function() _snapshot;
   final Duration _delay;
+
+  /// Told when another browser tab has saved the state and nothing of this
+  /// page waits to be saved; the page then calls [load] and shows the result.
+  final void Function() _onReplaced;
+  late final StreamSubscription<void> _elsewhere;
 
   /// Told when a save fails (a full disk, a state over the size limit); the
   /// next change tries again. Not called after [dispose].
@@ -100,11 +113,37 @@ class ToolStatePersister {
     }
   }
 
+  bool get _idle =>
+      !_disposed &&
+      _loads == 0 &&
+      _timer == null &&
+      _saving == null &&
+      !_changed;
+
+  Future<void> _checkStored() async {
+    // What the user has just changed here is the newest: it is saved over
+    // the other tab's state, which that tab then takes over.
+    if (!_idle) {
+      return;
+    }
+    final Map<String, Object?>? stored;
+    try {
+      stored = await _service.readToolState(_toolId);
+    } catch (_) {
+      // Unreadable: the page keeps what it shows.
+      return;
+    }
+    if (_idle && (stored == null ? null : jsonEncode(stored)) != _saved) {
+      _onReplaced();
+    }
+  }
+
   /// Saves a waiting change at once.
   void dispose() {
     if (_disposed) {
       return;
     }
+    unawaited(_elsewhere.cancel());
     final waiting = _timer != null || (_changed && _loads == 0);
     _cancelTimer();
     _disposed = true;

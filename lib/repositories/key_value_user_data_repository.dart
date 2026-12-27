@@ -11,7 +11,7 @@ import 'user_data_repository.dart';
 /// Every [read] parses the stored text again instead of keeping a copy: it
 /// is a few kilobytes, and another browser tab of the app may have written
 /// it in the meantime. [UserDataService] serializes the writes of this tab.
-class KeyValueUserDataRepository implements UserDataRepository {
+class KeyValueUserDataRepository implements SharedUserDataRepository {
   KeyValueUserDataRepository(this._store);
 
   static const dataKey = 'arknights_nexus.user_data';
@@ -20,6 +20,9 @@ class KeyValueUserDataRepository implements UserDataRepository {
   static const backupKey = 'arknights_nexus.user_data.bak';
 
   final KeyValueStore _store;
+
+  @override
+  late final Stream<void> writtenElsewhere = _store.writtenElsewhere(dataKey);
 
   @override
   Future<UserData> read() async {

@@ -14,6 +14,7 @@ class GallerySettings extends ChangeNotifier {
       service: _ref.read(userDataServiceProvider),
       toolId: galleryTool.id,
       snapshot: () => {'hideSpoilers': _hideSpoilers},
+      onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => _ref
           .read(appLoggerProvider)
           .warning('gallery: saving the settings failed', error, stackTrace),

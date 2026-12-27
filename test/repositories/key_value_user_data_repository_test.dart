@@ -177,4 +177,7 @@ class _RefusingStore implements KeyValueStore {
   void write(String key, String value) {
     throw StateError('QuotaExceededError');
   }
+
+  @override
+  Stream<void> writtenElsewhere(String key) => const Stream.empty();
 }

@@ -45,6 +45,7 @@ class GachaPlannerController extends Notifier<GachaPlannerState> {
             region: plan.toJson(),
         },
       },
+      onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => ref
           .read(appLoggerProvider)
           .warning('headhunting plan save failed', error, stackTrace),

@@ -35,6 +35,7 @@ class _StatTilesSectionState extends ConsumerState<StatTilesSection> {
     service: ref.read(userDataServiceProvider),
     toolId: accountToolId,
     snapshot: () => statTilesToJson(_tiles ?? const []),
+    onReplaced: () => unawaited(_load()),
     onError: (error, stackTrace) {
       if (mounted) {
         showNexusMessage(context, '$error', type: NexusMessageType.error);
