@@ -8,12 +8,19 @@ import 'package:arknight_nexus/services/dps/dps_loadout.dart';
 /// calculator reads: stats, trust, ATK potentials, the numbers of the trait
 /// and the skills the tests use. A skill has its last level only (mastery 3,
 /// or level 7 for Kroos), except Exusiai's, which has all ten.
-final Map<String, OperatorDetail> dpsOperators = {
-  for (final entry in jsonDecode(
-    File('test/services/dps/fixtures/operators.json').readAsStringSync(),
-  ) as List)
-    (entry as Map)['id'] as String: _operator(entry),
-};
+final Map<String, OperatorDetail> dpsOperators = _read('operators.json');
+
+/// The same for the talents and module effects the calculator counts: these
+/// have the talents of a rule, and every stage of the module a test uses.
+final Map<String, OperatorDetail> dpsTalentOperators =
+    _read('talent_operators.json');
+
+Map<String, OperatorDetail> _read(String file) => {
+      for (final entry in jsonDecode(
+        File('test/services/dps/fixtures/$file').readAsStringSync(),
+      ) as List)
+        (entry as Map)['id'] as String: _operator(entry),
+    };
 
 OperatorDetail _operator(Map<Object?, Object?> json) =>
     OperatorDetail.fromJson({
@@ -30,6 +37,7 @@ OperatorDetail _operator(Map<Object?, Object?> json) =>
         };
       }),
       'traits': _each(json['traits'], (trait) => {..._noTrait, ...trait}),
+      'talents': _each(json['talents'], (talent) => {..._noTrait, ...talent}),
       'potentials': _each(
         json['potentials'],
         (potential) => {'description': '', ...potential},
@@ -60,6 +68,10 @@ OperatorDetail _operator(Map<Object?, Object?> json) =>
                   'traitCandidates': _each(
                     part['traitCandidates'],
                     (trait) => {..._noTrait, ...trait},
+                  ),
+                  'talentCandidates': _each(
+                    part['talentCandidates'],
+                    (talent) => {..._noTrait, ...talent},
                   ),
                 };
               }),

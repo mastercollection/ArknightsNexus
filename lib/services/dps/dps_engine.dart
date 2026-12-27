@@ -6,11 +6,13 @@ import 'branch_rules.dart';
 import 'dps_loadout.dart';
 import 'dps_rules.dart';
 import 'skill_overrides.dart';
+import 'talent_rules.dart';
 
 /// The damage of an operator's attacks and skills against one kind of enemy,
 /// worked out from the game's tables. Pure functions; an estimate:
 ///
-///  * talents, module effects beyond stats and buffs of others do not count;
+///  * of the talents and module effects only those without a condition count
+///    (`talent_rules.dart`), and no buffs of others;
 ///  * attacks run without a pause and are not rounded to whole frames;
 ///  * enemies stand together and in range, and do not heal;
 ///  * skill points come from time or from the operator's own attacks only.
@@ -132,6 +134,7 @@ class _Hit {
     required this.starts,
     required this.block,
     required this.penetration,
+    this.factor = 1,
   });
 
   final double attack;
@@ -143,8 +146,12 @@ class _Hit {
   final int block;
   final _Penetration penetration;
 
+  /// Multiplies the damage after defence.
+  final double factor;
+
   DpsFigure against(DpsEnemy enemy) {
     final one = hits *
+        factor *
         dpsDamageOf(
           attack,
           damage,
@@ -268,6 +275,7 @@ class DpsProfile {
     required this.recovery,
     required this.gaps,
     required this.unknownKeys,
+    required this.bonuses,
     required List<_Hit> normal,
     required List<_Hit> attacks,
     required List<_Hit> bursts,
@@ -285,7 +293,7 @@ class DpsProfile {
         _replacesAttack = replacesAttack,
         _once = once;
 
-  /// ATK without the skill.
+  /// ATK without the skill, with the counted talents.
   final double attack;
 
   /// Seconds between two attacks without the skill.
@@ -313,6 +321,9 @@ class DpsProfile {
 
   /// The keys behind [DpsGap.other].
   final Set<String> unknownKeys;
+
+  /// The effects of talents and the module that are in the numbers.
+  final List<DpsBonus> bonuses;
 
   /// Whether the whole skill is in the numbers.
   bool get isComplete => gaps.isEmpty;
@@ -550,31 +561,8 @@ class _SkillReader {
     return values;
   }
 
-  /// DEF and RES a module's trait ignores without a condition. The other
-  /// module effects do not count.
-  _Penetration get _modulePenetration {
-    var defense = 0.0;
-    var resistance = 0.0;
-    final stage = module?.battlePhases
-        .where((phase) => phase.equipLevel == loadout.moduleStage)
-        .firstOrNull;
-    for (final part in stage?.parts ?? const <OperatorModuleBattlePart>[]) {
-      for (final trait in part.traitCandidates) {
-        if (trait.requiredPotentialRank >= loadout.potential) {
-          continue;
-        }
-        for (final entry in trait.blackboard) {
-          switch (entry.key) {
-            case 'def_penetrate_fixed':
-              defense = math.max(defense, entry.value ?? 0);
-            case 'magic_resist_penetrate_fixed':
-              resistance = math.max(resistance, entry.value ?? 0);
-          }
-        }
-      }
-    }
-    return _Penetration(defense: defense, resistance: resistance);
-  }
+  late final DpsBonusTotal _bonus =
+      DpsBonusTotal(dpsBonuses(detail, loadout, module));
 
   DpsDamage get _branchDamage => detail.facets.damageKind == 'MAGICAL' ||
           detail.facets.subProfessionId == 'phalanx'
@@ -598,9 +586,9 @@ class _SkillReader {
       base * 100 / speed.clamp(dpsMinimumSpeed, dpsMaximumSpeed);
 
   DpsProfile read() {
-    final attack = stats.attack.toDouble();
-    final speed = stats.attackSpeed.toDouble();
-    final interval = _interval(stats.attackInterval, speed);
+    final attack = stats.attack * (1 + _bonus.atk);
+    final speed = stats.attackSpeed + _bonus.speed;
+    final interval = _interval(_ownInterval, speed);
     final normal = !branch.normalAttacks || !rule.idleAttacks
         ? const <_Hit>[]
         : [
@@ -611,7 +599,12 @@ class _SkillReader {
                 damage: _branchDamage,
                 reach: branch.reach,
                 block: stats.block,
-                penetration: _modulePenetration,
+                penetration: _Penetration(
+                  share: _bonus.ignoredShare,
+                  defense: _bonus.ignoredDefense,
+                  resistance: _bonus.ignoredResistance,
+                ),
+                skill: false,
               ),
           ];
     final level = this.level;
@@ -630,6 +623,7 @@ class _SkillReader {
         recovery: DpsRecovery.none,
         gaps: const {},
         unknownKeys: const {},
+        bonuses: _bonus.bonuses,
         normal: normal,
         attacks: const [],
         bursts: const [],
@@ -644,21 +638,21 @@ class _SkillReader {
     final form = rule.form ?? _form(level);
     final instant = form == DpsForm.instant;
 
-    // ATK bonuses add up: the skill's and that of a liberator's trait.
+    // ATK bonuses add up: the talents', the skill's and that of a
+    // liberator's trait.
     final traitAtk = branch.traitAtkKey == null
         ? 0.0
         : (_trait[branch.traitAtkKey] ?? 0) *
             (rule.traitFactor?.of(_values) ?? 1);
     final atkBonus = _general('atk', rule.atk) + traitAtk;
-    final skillAttack = attack * (1 + atkBonus);
+    final skillAttack = stats.attack * (1 + _bonus.atk + atkBonus);
     final skillSpeed = speed + _general('attack_speed', rule.speed);
     final skillInterval = _interval(_baseInterval(), skillSpeed);
     final damage = rule.damage ?? branch.skillDamage ?? _branchDamage;
-    final modulePenetration = _modulePenetration;
     final penetration = _Penetration(
-      share: _left('def_penetrate') ?? 0,
-      defense: modulePenetration.defense + (_left('def_penetrate_fixed') ?? 0),
-      resistance: modulePenetration.resistance +
+      share: _bonus.ignoredShare + (_left('def_penetrate') ?? 0),
+      defense: _bonus.ignoredDefense + (_left('def_penetrate_fixed') ?? 0),
+      resistance: _bonus.ignoredResistance +
           (_left('magic_resist_penetrate_fixed') ?? 0),
     );
     final block = stats.block + (_values['block_cnt'] ?? 0).round();
@@ -731,6 +725,7 @@ class _SkillReader {
         if (form == DpsForm.ammo && shots == null) DpsGap.other,
       },
       unknownKeys: unknown,
+      bonuses: _bonus.bonuses,
       normal: normal,
       attacks: attacks,
       bursts: bursts,
@@ -751,13 +746,16 @@ class _SkillReader {
   double _general(String key, DpsNum? own) =>
       own != null ? own.of(_values) ?? 0 : _left(key) ?? 0;
 
+  /// The attack interval at attack speed 100 without a skill.
+  double get _ownInterval => stats.attackInterval + _bonus.interval;
+
   double _baseInterval() {
     final factor = rule.intervalFactor?.of(_values);
     if (factor != null) {
-      return stats.attackInterval * factor;
+      return _ownInterval * factor;
     }
-    final changed = stats.attackInterval + (_left('base_attack_time') ?? 0);
-    return changed > 0 ? changed : stats.attackInterval;
+    final changed = _ownInterval + (_left('base_attack_time') ?? 0);
+    return changed > 0 ? changed : _ownInterval;
   }
 
   DpsForm _form(OperatorSkillLevel level) {
@@ -869,12 +867,14 @@ class _SkillReader {
     required DpsReach reach,
     required int block,
     required _Penetration penetration,
+    bool skill = true,
   }) {
     final own = hit.reach ?? reach;
+    final type = hit.damage ?? damage;
     return _Hit(
       attack: attack * (hit.scale.of(_values) ?? 0),
       hits: hit.hits.of(_values) ?? 1,
-      damage: hit.damage ?? damage,
+      damage: type,
       reach: own.kind,
       count: own.count == null
           ? _anyNumber
@@ -882,6 +882,7 @@ class _SkillReader {
       starts: (own.starts?.of(_values) ?? 1).round(),
       block: block,
       penetration: penetration,
+      factor: _bonus.damage(type, skill: skill),
     );
   }
 
