@@ -177,7 +177,10 @@ void main() {
       numbers('char_1012_skadi2', skill: 1, allies: 4).skillDps,
       about(418 * 0.2 * 4),
     );
+    expect(profile('char_1012_skadi2').auraShare, 0.1);
+    expect(profile('char_1012_skadi2').skillAuraShare, 0.8);
     // The third takes HP instead.
+    expect(profile('char_1012_skadi2', skill: 2).skillAuraShare, 0);
     final third = numbers('char_1012_skadi2', skill: 2, allies: 4);
     expect(third.skillDps, isNull);
     expect(third.average, about(41.8 * 4 * 35 / 55));

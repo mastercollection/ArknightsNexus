@@ -313,8 +313,10 @@ class DpsProfile {
     required this.unknownKeys,
     required this.bonuses,
     this.heals = false,
+    this.isSummon = false,
     this.healShare,
     this.auraShare,
+    this.skillAuraShare,
     required List<_Hit> normal,
     List<(_Hit, double)> idle = const [],
     required List<_Hit> attacks,
@@ -369,12 +371,19 @@ class DpsProfile {
   /// Whether the numbers are healing.
   final bool heals;
 
+  /// Whether this is the attack of a summon. It has no skill to charge, so
+  /// the attack is also its average.
+  final bool isSummon;
+
   /// The share of its damage an attack heals for (incantation medics); null
   /// when attacks heal by themselves or are damage.
   final double? healShare;
 
   /// The share of ATK a bard gives everybody each second without a skill.
   final double? auraShare;
+
+  /// The same while the skill runs; 0 when it takes the healing away.
+  final double? skillAuraShare;
 
   /// Whether the healing depends on the enemy: it is a share of damage.
   bool get healsByDamage =>
@@ -419,7 +428,11 @@ class DpsProfile {
     final normalKill = killed(swing.single);
     final form = this.form;
     if (form == null) {
-      return DpsNumbers(normalDps: normalDps, normalHitsToKill: normalKill);
+      return DpsNumbers(
+        normalDps: normalDps,
+        average: isSummon ? normalDps : null,
+        normalHitsToKill: normalKill,
+      );
     }
 
     final burst = _sum(_bursts, enemy, allies);
@@ -662,6 +675,7 @@ DpsProfile? dpsSummonProfile(OperatorToken token, DpsLoadout loadout) {
     recovery: DpsRecovery.none,
     gaps: rule.gaps,
     unknownKeys: const {},
+    isSummon: true,
     bonuses: const [],
     normal: [
       _Hit(
@@ -947,6 +961,7 @@ class _SkillReader {
       heals: heals,
       healShare: healShare,
       auraShare: auraShare,
+      skillAuraShare: auraShare == null ? null : _aura,
       normal: normal,
       idle: idle,
       attacks: attacks,

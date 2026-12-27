@@ -150,6 +150,11 @@ List<(String, String)> dpsWorkings(NexusI18n i18n, DpsProfile profile) {
       ].join(' · ');
 
   String percent(double share) => '${formatDpsShort(share * 100)}%';
+  // What a bard gives every second does not come with its attacks.
+  String restores(double attack, double share) => [
+        i18n.t('dps.detail.attack', {'value': _whole.format(attack)}),
+        i18n.t('dps.detail.aura', {'value': percent(share)}),
+      ].join(' · ');
   final aura = profile.auraShare;
   final share = profile.healShare;
   final seconds = profile.seconds;
@@ -167,13 +172,7 @@ List<(String, String)> dpsWorkings(NexusI18n i18n, DpsProfile profile) {
     else if (aura != null)
       (
         i18n.t('dps.detail.normal'),
-        [
-          i18n.t(
-            'dps.detail.attack',
-            {'value': _whole.format(profile.attack)},
-          ),
-          i18n.t('dps.detail.aura', {'value': percent(aura)}),
-        ].join(' · '),
+        restores(profile.attack, aura),
       ),
     if (profile.form case final form?)
       (
@@ -182,11 +181,14 @@ List<(String, String)> dpsWorkings(NexusI18n i18n, DpsProfile profile) {
           if (form == DpsForm.instant)
             i18n.t('dps.detail.instant')
           else ...[
-            attack(
-              profile.skillAttack,
-              profile.skillInterval,
-              profile.skillDamage,
-            ),
+            if (profile.skillAuraShare case final aura?)
+              restores(profile.skillAttack, aura)
+            else
+              attack(
+                profile.skillAttack,
+                profile.skillInterval,
+                profile.skillDamage,
+              ),
             if (shots != null)
               i18n.t('dps.detail.shots', {'value': formatDpsShort(shots)}),
             if (seconds != null)

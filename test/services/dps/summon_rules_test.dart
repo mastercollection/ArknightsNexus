@@ -38,7 +38,8 @@ void main() {
     expect(numbers.normalDps, about(500));
     expect(numbers.normalHitsToKill, 5);
     expect(numbers.skillDps, isNull);
-    expect(numbers.average, isNull);
+    // Nothing to charge: the average is the attack.
+    expect(numbers.average, numbers.normalDps);
   });
 
   test('area, blocked enemies and True damage, by the descriptions', () {

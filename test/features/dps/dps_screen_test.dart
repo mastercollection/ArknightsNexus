@@ -573,14 +573,10 @@ void main() {
           DpsLoadout.full(detail, id: 1),
         )!
             .against(const DpsEnemy());
+        // Without a skill to charge the average is the attack.
         expect(
-          _in(
-            row,
-            find.text(
-              formatDps(one.normalDps! * 2),
-            ),
-          ),
-          findsOneWidget,
+          _in(row, find.text(formatDps(one.normalDps! * 2))),
+          findsNWidgets(2),
         );
         expect(
           _in(row, find.text('${one.normalHitsToKill}타')),

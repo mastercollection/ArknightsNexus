@@ -155,7 +155,7 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.heal.edit': '아군 설정 바꾸기',
     'dps.heal.metric.normal': '평타 HPS',
     'dps.heal.metric.skill': '스킬 중 HPS',
-    'dps.heal.metric.activation': '발동당 치유량',
+    'dps.heal.metric.activation': '발동 치유량',
     'dps.heal.metric.average': '평균 HPS',
     'dps.heal.metric.normal.hint': '스킬을 쓰지 않는 동안의 초당 치유량. 아군 모두의 합계',
     'dps.heal.metric.skill.hint': '스킬이 지속되는 동안의 초당 치유량',
