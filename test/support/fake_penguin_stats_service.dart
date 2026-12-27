@@ -32,6 +32,9 @@ class FakeFarmingService implements FarmingService {
 
   final Map<PenguinServer, PenguinMatrix> matrices;
 
+  /// What a call with `closedZones` answers, by server.
+  final closedMatrices = <PenguinServer, PenguinMatrix>{};
+
   /// Thrown instead of an answer while set.
   AppFailure? error;
 
@@ -41,18 +44,22 @@ class FakeFarmingService implements FarmingService {
   /// One entry per call: the server and whether it asked for a download.
   final requests = <(PenguinServer, bool)>[];
 
+  /// The same for the calls with `closedZones`, which are not in [requests].
+  final closedRequests = <(PenguinServer, bool)>[];
+
   @override
   Future<PenguinMatrix> matrix(
     PenguinServer server, {
     bool refresh = false,
+    bool closedZones = false,
   }) async {
-    requests.add((server, refresh));
+    (closedZones ? closedRequests : requests).add((server, refresh));
     await gate?.future;
     final failure = error;
     if (failure != null) {
       throw failure;
     }
-    final matrix = matrices[server];
+    final matrix = (closedZones ? closedMatrices : matrices)[server];
     if (matrix == null) {
       throw NetworkFailure('No fake matrix registered for ${server.value}');
     }

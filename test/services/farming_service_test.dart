@@ -236,6 +236,65 @@ void main() {
         CachedFarmingService.matrixUri(PenguinServer.cn),
       );
     });
+
+    test('the matrix with closed zones is a copy of its own', () async {
+      final closed = CachedFarmingService.matrixUri(
+        PenguinServer.kr,
+        closedZones: true,
+      );
+      expect(
+        closed.toString(),
+        'https://penguin-stats.io/PenguinStats/api/v2/result/matrix'
+        '?server=KR&show_closed_zones=true',
+      );
+      expect(
+        CachedFarmingService.blobKey(PenguinServer.cn, closedZones: true),
+        'penguin/cn_closed.json',
+      );
+      httpClient
+        ..registerText(krUri, loadFarmMatrixBody())
+        ..registerText(
+          closed,
+          '{"matrix":[{"stageId":"act12d0_06","itemId":"30013",'
+          '"times":6586,"quantity":5103,"start":1598342400000,'
+          '"end":1599508800000}]}',
+        );
+      final farming = service();
+
+      final usual = await farming.matrix(PenguinServer.kr);
+      final withClosed =
+          await farming.matrix(PenguinServer.kr, closedZones: true);
+
+      expect(httpClient.requestedUris, [krUri, closed]);
+      expect(usual.rows, hasLength(49));
+      expect(withClosed.rows.single.stageId, 'act12d0_06');
+      expect(
+        await store.read(
+          CachedFarmingService.blobKey(PenguinServer.kr, closedZones: true),
+        ),
+        isNotNull,
+      );
+      // Neither answers for the other.
+      expect((await farming.matrix(PenguinServer.kr)).rows, hasLength(49));
+      expect(httpClient.requestedUris, hasLength(2));
+    });
+
+    test('closed zones are kept for a day', () async {
+      final closed = CachedFarmingService.matrixUri(
+        PenguinServer.kr,
+        closedZones: true,
+      );
+      httpClient.registerText(closed, loadFarmMatrixBody());
+      await service().matrix(PenguinServer.kr, closedZones: true);
+
+      now = now.add(farmMatrixMaxAge * 2);
+      await service().matrix(PenguinServer.kr, closedZones: true);
+      expect(httpClient.requestedUris, hasLength(1));
+
+      now = now.add(farmClosedMatrixMaxAge);
+      await service().matrix(PenguinServer.kr, closedZones: true);
+      expect(httpClient.requestedUris, hasLength(2));
+    });
   });
 
   group('gameWeekday', () {
@@ -427,6 +486,61 @@ void main() {
       expect(rows.first.permanentCopy, isTrue);
       expect(rows.first.costUnknown, isFalse);
       expect(rows.skip(1).any((row) => row.permanentCopy), isFalse);
+    });
+
+    test('record costs replace the cost of the event', () {
+      final known = buildFarmTable(recordCosts: const {'a003_f03': 15});
+
+      final cube = known.material('30012')!;
+      final copy = cube.stages.firstWhere(
+        (row) => row.penguinStageId == 'a003_f03_perm',
+      );
+      expect(copy.sanityCost, 15);
+      expect(copy.costUnknown, isFalse);
+      expect(copy.eventCost, isFalse);
+      expect(copy.sanityPerItem, closeTo(15 * 57 / 12, 0.001));
+
+      // The table names the copies with another cost; the rest is as it was
+      // in the event, and no longer a guess.
+      final other = known.material('30013')!.stages.first;
+      expect(other.penguinStageId, 'act12d0_06_perm');
+      expect(other.sanityCost, 15);
+      expect(other.eventCost, isFalse);
+      expect(
+        table.material('30013')!.stages.first.eventCost,
+        isTrue,
+        reason: 'without the table the cost is the event\'s',
+      );
+
+      // Only copies: the stage of the event keeps its own cost.
+      final mainline = cube.stages.firstWhere(
+        (row) => row.penguinStageId == 'main_01-07',
+      );
+      expect(mainline.recordCost, isNull);
+      expect(mainline.sanityCost, 6);
+    });
+
+    test('the rerun of an event is joined to its stage', () {
+      final running = buildFarmTable(
+        matrix: PenguinMatrix(
+          server: PenguinServer.kr,
+          fetchedAt: farmFixtureFetchedAt,
+          rows: const [
+            PenguinMatrixEntry(
+              stageId: 'act12d0_06_rep',
+              itemId: '30013',
+              quantity: 7450,
+              times: 9482,
+              dropRate: 7450 / 9482,
+            ),
+          ],
+        ),
+      );
+
+      final row = running.material('30013')!.stages.single;
+      expect(row.stage.code, 'RI-6');
+      expect(row.permanentCopy, isFalse);
+      expect(row.sanityPerItem, closeTo(15 * 9482 / 7450, 0.001));
     });
 
     test('a running ticket stage costs no sanity: last, and not unknown', () {

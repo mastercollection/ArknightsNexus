@@ -27,12 +27,25 @@ abstract interface class FarmingService {
   /// older one is downloaded again, and returned all the same when that
   /// fails. [refresh] downloads whatever the age and throws when it fails.
   /// Throws an [AppFailure] when there is nothing to return.
-  Future<PenguinMatrix> matrix(PenguinServer server, {bool refresh = false});
+  ///
+  /// [closedZones] asks for another, larger matrix, which also has the
+  /// stages of events that are over: what a region ahead measured in an
+  /// event another region has still to come. A copy of its own.
+  Future<PenguinMatrix> matrix(
+    PenguinServer server, {
+    bool refresh = false,
+    bool closedZones = false,
+  });
 }
 
 /// How long a downloaded matrix is used before the next download. The rates
 /// of a stage with thousands of reports barely move in a day.
 const farmMatrixMaxAge = Duration(hours: 4);
+
+/// The same for the matrix with closed zones: what was measured in an event
+/// that is over does not change any more, and the file is half as large
+/// again.
+const farmClosedMatrixMaxAge = Duration(days: 1);
 
 /// [FarmingService] with two copies in front of the network: the matrix
 /// this session already read, and the one stored in a [BlobStore] (a file on
@@ -44,6 +57,7 @@ class CachedFarmingService implements FarmingService {
     required AppLogger logger,
     DateTime Function() now = DateTime.now,
     this.maxAge = farmMatrixMaxAge,
+    this.closedMaxAge = farmClosedMatrixMaxAge,
   })  : _httpClient = httpClient,
         _store = store,
         _logger = logger,
@@ -53,54 +67,66 @@ class CachedFarmingService implements FarmingService {
       'https://penguin-stats.io/PenguinStats/api/v2/result/matrix';
 
   /// The request for the whole matrix of [server] (557 KB for KR, 1 MB for
-  /// CN when this was written).
-  static Uri matrixUri(PenguinServer server) => Uri.parse(_endpoint).replace(
-        queryParameters: {'server': server.value},
+  /// CN when this was written; 1.6 MB for CN with [closedZones]).
+  static Uri matrixUri(PenguinServer server, {bool closedZones = false}) =>
+      Uri.parse(_endpoint).replace(
+        queryParameters: {
+          'server': server.value,
+          if (closedZones) 'show_closed_zones': 'true',
+        },
       );
 
   /// Blob keys are lower case, so the enum's name and not its `value`.
-  static String blobKey(PenguinServer server) => 'penguin/${server.name}.json';
+  static String blobKey(PenguinServer server, {bool closedZones = false}) =>
+      'penguin/${server.name}${closedZones ? '_closed' : ''}.json';
 
   /// How long a downloaded matrix is used before the next download.
   final Duration maxAge;
+
+  /// [maxAge] of a matrix with closed zones.
+  final Duration closedMaxAge;
 
   final NexusHttpClient _httpClient;
   final BlobStore _store;
   final AppLogger _logger;
   final DateTime Function() _now;
 
-  final _session = <PenguinServer, PenguinMatrix>{};
+  final _session = <_MatrixKey, PenguinMatrix>{};
 
   /// Running loads, so concurrent callers share one download.
-  final _loading = <(PenguinServer, bool), Future<PenguinMatrix>>{};
+  final _loading = <(_MatrixKey, bool), Future<PenguinMatrix>>{};
 
   @override
-  Future<PenguinMatrix> matrix(PenguinServer server, {bool refresh = false}) {
-    final key = (server, refresh);
-    return _loading[key] ??= _load(server, refresh).whenComplete(() {
-      _loading.remove(key);
+  Future<PenguinMatrix> matrix(
+    PenguinServer server, {
+    bool refresh = false,
+    bool closedZones = false,
+  }) {
+    final key = (server: server, closedZones: closedZones);
+    return _loading[(key, refresh)] ??= _load(key, refresh).whenComplete(() {
+      _loading.remove((key, refresh));
     });
   }
 
-  Future<PenguinMatrix> _load(PenguinServer server, bool refresh) async {
-    final known = _session[server] ?? await _readStored(server);
+  Future<PenguinMatrix> _load(_MatrixKey key, bool refresh) async {
+    final known = _session[key] ?? await _readStored(key);
     if (known != null) {
-      _session[server] = known;
-      if (!refresh && _isFresh(known)) {
+      _session[key] = known;
+      if (!refresh && _isFresh(known, key)) {
         return known;
       }
     }
     try {
-      final downloaded = await _download(server);
-      _session[server] = downloaded;
-      await _writeStored(downloaded);
+      final downloaded = await _download(key);
+      _session[key] = downloaded;
+      await _writeStored(downloaded, key);
       return downloaded;
     } on AppFailure catch (error) {
       if (refresh || known == null) {
         rethrow;
       }
       _logger.warning(
-        'Penguin Stats matrix of ${server.value} not refreshed; '
+        'Penguin Stats matrix ${_describe(key)} not refreshed; '
         'using the copy of ${known.fetchedAt.toIso8601String()}',
         error,
       );
@@ -108,14 +134,19 @@ class CachedFarmingService implements FarmingService {
     }
   }
 
-  /// A copy from the future (the clock was set back) is not fresh either.
-  bool _isFresh(PenguinMatrix matrix) =>
-      _now().difference(matrix.fetchedAt).abs() < maxAge;
+  static String _describe(_MatrixKey key) =>
+      'of ${key.server.value}${key.closedZones ? ' with closed zones' : ''}';
 
-  Future<PenguinMatrix> _download(PenguinServer server) async {
+  /// A copy from the future (the clock was set back) is not fresh either.
+  bool _isFresh(PenguinMatrix matrix, _MatrixKey key) =>
+      _now().difference(matrix.fetchedAt).abs() <
+      (key.closedZones ? closedMaxAge : maxAge);
+
+  Future<PenguinMatrix> _download(_MatrixKey key) async {
+    final uri = matrixUri(key.server, closedZones: key.closedZones);
     final String body;
     try {
-      body = await _httpClient.getText(matrixUri(server));
+      body = await _httpClient.getText(uri);
     } on AppFailure {
       rethrow;
     } catch (error) {
@@ -123,27 +154,29 @@ class CachedFarmingService implements FarmingService {
     }
     final fetchedAt = _now().toUtc();
     try {
-      return await _parseInBackground(body, server, fetchedAt);
+      return await _parseInBackground(body, key.server, fetchedAt);
     } on FormatException catch (error) {
       throw ParseFailure(
-        'Penguin Stats matrix of ${server.value} could not be read: '
+        'Penguin Stats matrix ${_describe(key)} could not be read: '
         '${error.message}',
-        source: matrixUri(server).toString(),
+        source: uri.toString(),
       );
     }
   }
 
-  Future<PenguinMatrix?> _readStored(PenguinServer server) async {
+  Future<PenguinMatrix?> _readStored(_MatrixKey key) async {
     try {
-      final bytes = await _store.read(blobKey(server));
+      final bytes = await _store.read(
+        blobKey(key.server, closedZones: key.closedZones),
+      );
       if (bytes == null) {
         return null;
       }
-      return await _readInBackground(bytes, server);
+      return await _readInBackground(bytes, key.server);
     } catch (error, stackTrace) {
       // A damaged copy is no copy: the download replaces it.
       _logger.warning(
-        'Stored Penguin Stats matrix of ${server.value} not readable',
+        'Stored Penguin Stats matrix ${_describe(key)} not readable',
         error,
         stackTrace,
       );
@@ -151,22 +184,24 @@ class CachedFarmingService implements FarmingService {
     }
   }
 
-  Future<void> _writeStored(PenguinMatrix matrix) async {
+  Future<void> _writeStored(PenguinMatrix matrix, _MatrixKey key) async {
     try {
       await _store.write(
-        blobKey(matrix.server),
+        blobKey(key.server, closedZones: key.closedZones),
         utf8.encode(jsonEncode(matrix.toJson())),
       );
     } catch (error, stackTrace) {
       // The session copy still serves; only the next start downloads again.
       _logger.warning(
-        'Penguin Stats matrix of ${matrix.server.value} not stored',
+        'Penguin Stats matrix ${_describe(key)} not stored',
         error,
         stackTrace,
       );
     }
   }
 }
+
+typedef _MatrixKey = ({PenguinServer server, bool closedZones});
 
 /// Half a megabyte of JSON and more: parsed off the UI isolate. Declared at
 /// the top level so the closures capture only their inputs.
@@ -326,6 +361,7 @@ class FarmStageRow {
     required this.quantity,
     this.closesAt,
     this.schedule,
+    this.recordCost,
   });
 
   /// The region's stage the row was joined to.
@@ -347,31 +383,47 @@ class FarmStageRow {
   /// Set for a stage of a weekly zone that is closed on some days.
   final FarmSchedule? schedule;
 
+  /// What a [permanentCopy] costs, from the game's own table of the
+  /// permanent records (the `events` pack); null while that is not known,
+  /// and for any other stage.
+  final int? recordCost;
+
   /// What Penguin Statistics appends to the id of an event stage for the
   /// copy that stays open after the event.
   static const permanentCopySuffix = '_perm';
+
+  /// What it appends for the rerun of an event stage.
+  static const rerunSuffix = '_rep';
 
   /// Items per clear, measured.
   double get dropRate => quantity / samples;
 
   /// Whether the clears were counted in the permanent copy of an event
-  /// stage. [stage] then is the event's own stage: the region's data has no
-  /// entry for the copy, whose sanity cost differs for a few stages (MN-6
-  /// costs 15 in the event and 18 in the copy).
+  /// stage. [stage] then is the event's own stage: the region's stage list
+  /// has no entry for the copy, whose sanity cost ([recordCost]) differs for
+  /// a few stages (MN-6 costs 15 in the event and 18 in the copy).
   bool get permanentCopy => penguinStageId.endsWith(permanentCopySuffix);
+
+  /// The sanity cost of the stage the clears were counted in, as far as it
+  /// is known: see [eventCost] and [costUnknown].
+  int get sanityCost => recordCost ?? stage.apCost;
+
+  /// Whether [sanityCost] is the event's, and the copy may cost another
+  /// amount.
+  bool get eventCost => permanentCopy && recordCost == null && stage.apCost > 0;
 
   /// Whether the sanity cost of the stage the clears were counted in is not
   /// known: a permanent copy whose event stage was paid with tickets (OF-F3)
-  /// costs sanity, and only the copy's own entry says how much.
-  bool get costUnknown => permanentCopy && stage.apCost <= 0;
+  /// costs sanity, and only [recordCost] says how much.
+  bool get costUnknown =>
+      permanentCopy && recordCost == null && stage.apCost <= 0;
 
-  /// The stage's sanity cost over [dropRate]. Null for a stage that costs no
-  /// sanity (event stages paid with tickets) and while [costUnknown]. An
-  /// estimate: it is as good as the number of [samples], it counts nothing
-  /// else the stage drops, and for a [permanentCopy] it rests on the event
-  /// stage's cost.
+  /// [sanityCost] over [dropRate]. Null for a stage that costs no sanity
+  /// (event stages paid with tickets) and while [costUnknown]. An estimate:
+  /// it is as good as the number of [samples], it counts nothing else the
+  /// stage drops, and with [eventCost] it rests on the event stage's cost.
   double? get sanityPerItem =>
-      stage.apCost > 0 ? stage.apCost * samples / quantity : null;
+      sanityCost > 0 ? sanityCost * samples / quantity : null;
 
   bool get permanent => closesAt == null;
 
@@ -530,6 +582,11 @@ int _bySamples(FarmStageRow left, FarmStageRow right) {
 /// Rows of the matrix that name no stage of the region are dropped: Penguin
 /// Statistics' pseudo stages (`recruit`, `randomMaterial_*`) and, for a
 /// matrix of another server, stages the region does not have yet.
+///
+/// `recordCosts` is `EventsData.recordCosts`: what the permanent copies of
+/// event stages cost where the stage list says something else. Empty means
+/// not known (no `events` pack yet, or one from before the field): the
+/// copies then keep the event's cost, named as such.
 class FarmingTable {
   FarmingTable({
     required this.region,
@@ -538,9 +595,11 @@ class FarmingTable {
     BuildingFormulaBundle formulas = const BuildingFormulaBundle(),
     Iterable<OperatorDetail> operators = const [],
     RegionReference reference = const RegionReference(),
+    Map<String, int> recordCosts = const {},
     this.matrix,
     required this.now,
-  })  : _items = {for (final item in items) item.itemId: item},
+  })  : _recordCosts = recordCosts,
+        _items = {for (final item in items) item.itemId: item},
         _stages = {for (final stage in stages) stage.stageId: stage},
         _workshop = {
           for (final formula in formulas.workshopFormulas)
@@ -622,6 +681,7 @@ class FarmingTable {
   late final List<FarmMaterial> materials;
 
   final Map<String, ItemEntry> _items;
+  final Map<String, int> _recordCosts;
   final Map<String, StageSummary> _stages;
   final Map<String, WorkshopFormula> _workshop;
   final Map<String, ManufacturingFormula> _manufacture;
@@ -638,6 +698,9 @@ class FarmingTable {
 
   /// The region's item of [itemId], such as LMD for a recipe's cost line.
   ItemEntry? item(String itemId) => _items[itemId];
+
+  /// The region's stage of [stageId], such as one an event names.
+  StageSummary? stage(String stageId) => _stages[stageId];
 
   /// What is known about any item of the region, raised with or not; null
   /// for an id the region's item list lacks.
@@ -683,6 +746,7 @@ class FarmingTable {
               ? null
               : DateTime.fromMillisecondsSinceEpoch(end, isUtc: true),
           schedule: _scheduleOf(stage.zoneId),
+          recordCost: _recordCostOf(stage, row.stageId),
         ),
       );
     }
@@ -713,19 +777,35 @@ class FarmingTable {
     return DateTime.fromMillisecondsSinceEpoch(next, isUtc: true);
   }
 
-  /// The permanent copy of an event stage is `<stage id>_perm` at Penguin
-  /// Statistics; the region's stage list only has the event's own stage,
-  /// under the plain id (see [FarmStageRow.permanentCopy]).
+  /// At Penguin Statistics the permanent copy of an event stage is
+  /// `<stage id>_perm` and the stage in the event's rerun `<stage id>_rep`;
+  /// the region's stage list has both under the plain id (see
+  /// [FarmStageRow.permanentCopy]).
   StageSummary? _stageOf(String penguinStageId) {
-    const suffix = FarmStageRow.permanentCopySuffix;
-    return _stages[penguinStageId] ??
-        (penguinStageId.endsWith(suffix)
-            ? _stages[penguinStageId.substring(
-                0,
-                penguinStageId.length - suffix.length,
-              )]
-            : null);
+    final exact = _stages[penguinStageId];
+    if (exact != null) {
+      return exact;
+    }
+    for (final suffix in const [
+      FarmStageRow.permanentCopySuffix,
+      FarmStageRow.rerunSuffix,
+    ]) {
+      if (penguinStageId.endsWith(suffix)) {
+        return _stages[penguinStageId.substring(
+          0,
+          penguinStageId.length - suffix.length,
+        )];
+      }
+    }
+    return null;
   }
+
+  /// The table names only the copies whose cost is another one.
+  int? _recordCostOf(StageSummary stage, String penguinStageId) =>
+      _recordCosts.isEmpty ||
+              !penguinStageId.endsWith(FarmStageRow.permanentCopySuffix)
+          ? null
+          : _recordCosts[stage.stageId] ?? stage.apCost;
 
   FarmSchedule? _scheduleOf(String zoneId) {
     return _schedules.putIfAbsent(zoneId, () {
