@@ -1,0 +1,323 @@
+{
+ "handbookDict": {
+  "char_4080_lin": {
+   "charID": "char_4080_lin",
+   "infoName": "Unknown",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_lin_set_1",
+     "storySetName": "새로운 물결과 낡은 파도",
+     "sortId": 1,
+     "storyGetTime": 1752735600,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "1",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "50",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_lin_set_1_story_1",
+       "storySetId": "story_lin_set_1",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "슬럼가의 규칙은 단 하나, 바로 이곳 사람들을 잘 살게 하는 것이다.",
+       "storyInfo": "info/obt/memory/story_lin_1_1",
+       "storyTxt": "obt/memory/story_lin_1_1"
+      }
+     ],
+     "charId": "char_4080_lin"
+    }
+   ]
+  },
+  "char_230_savage": {
+   "charID": "char_230_savage",
+   "infoName": "Unknown",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_savage_set_1",
+     "storySetName": "고통의 계기",
+     "sortId": 1,
+     "storyGetTime": 1634792400,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "1",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "50",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_savage_set_1_story_1",
+       "storySetId": "story_savage_set_1",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "하나의 책임, 한 번의 기회.",
+       "storyInfo": "info/obt/memory/story_savage_1_1",
+       "storyTxt": "obt/memory/story_savage_1_1"
+      }
+     ],
+     "charId": "char_230_savage"
+    },
+    {
+     "storySetId": "story_savage_set_2",
+     "storySetName": "자신만의 '스타일'",
+     "sortId": 2,
+     "storyGetTime": 1634792400,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "60",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "200",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_savage_set_2_story_1",
+       "storySetId": "story_savage_set_2",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "새비지는 왜 이렇게 카우투스에게 잘해주는 거야? 앗, 카우투스인이라면 사이좋게 모여있어야지!",
+       "storyInfo": "info/obt/memory/story_savage_2_1",
+       "storyTxt": "obt/memory/story_savage_2_1"
+      },
+      {
+       "storyId": "story_savage_set_2_story_2",
+       "storySetId": "story_savage_set_2",
+       "storySort": 2,
+       "storyCanShow": true,
+       "storyIntro": "당근 파이를 먹고 그녀의 생각을 들어봅시다.",
+       "storyInfo": "info/obt/memory/story_savage_2_2",
+       "storyTxt": "obt/memory/story_savage_2_2"
+      }
+     ],
+     "charId": "char_230_savage"
+    }
+   ]
+  },
+  "char_009_12fce": {
+   "charID": "char_009_12fce",
+   "infoName": "Unknown",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_12fce_set_1",
+     "storySetName": "어떤 선택",
+     "sortId": 1,
+     "storyGetTime": 1624327200,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "0",
+       "unlockParam2": "30",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "50",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_12fce_set_1_story_1",
+       "storySetId": "story_12fce_set_1",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "그의 과거는 비밀이 아니다. 단지 아무것도 없을 뿐.",
+       "storyInfo": "info/obt/memory/story_12fce_1_1",
+       "storyTxt": "obt/memory/story_12fce_1_1"
+      }
+     ],
+     "charId": "char_009_12fce"
+    }
+   ]
+  },
+  "char_476_blkngt": {
+   "charID": "char_476_blkngt",
+   "infoName": "Unknown",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_blkngt_set_1",
+     "storySetName": "황무지의 생령",
+     "sortId": 1,
+     "storyGetTime": 1692687600,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "1",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "50",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_blkngt_set_1_story_1",
+       "storySetId": "story_blkngt_set_1",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "언제나 그녀가 있는 건 아니지만, 필요할 때 그녀는 반드시 있을 것이다.",
+       "storyInfo": "info/obt/memory/story_blkngt_1_1",
+       "storyTxt": "obt/memory/story_blkngt_1_1"
+      }
+     ],
+     "charId": "char_476_blkngt"
+    }
+   ]
+  },
+  "char_4155_talr": {
+   "charID": "char_4155_talr",
+   "infoName": "Unknown",
+   "handbookAvgList": {}
+  },
+  "char_503_rang": {
+   "charID": "char_503_rang",
+   "infoName": "Unknown",
+   "handbookAvgList": {}
+  },
+  "char_002_amiya": {
+   "charID": "char_002_amiya",
+   "infoName": "Unknown",
+   "handbookAvgList": {}
+  }
+ },
+ "handbookStageData": {
+  "char_4080_lin": {
+   "charId": "char_4080_lin",
+   "stageId": "mem_lin_1",
+   "levelId": "Obt/Memory/level_memory_lin_1",
+   "zoneId": "storyMission",
+   "code": "mem_lin_1",
+   "name": "'자색의 린'",
+   "loadingPicId": "loading_WB_Wall",
+   "description": "    린이 어디에 있는지, 지금 무엇을 하고 있는지 묻지 마라. 적절한 시기가 되면 알아서 적절한 위치에 나타날 것이다. 당신이 해야 할 일은 그저 아름답게 모든 일을 해결하고 모래 먼지 속으로 사라지는 그녀의 모습을 지켜보는 것뿐이다.\n    놀랄 필요도 없고, 고마워할 필요도 없다. 그녀는 '자색의 린'이자 새로운 '래트킹'이기 때문이다.",
+   "unlockParam": [
+    {
+     "unlockType": "AWAKE",
+     "unlockParam1": "2",
+     "unlockParam2": "1",
+     "unlockParam3": null
+    }
+   ],
+   "rewardItem": [
+    {
+     "id": "4003",
+     "count": 200,
+     "type": "DIAMOND_SHD"
+    }
+   ],
+   "stageGetTime": 1752735600
+  },
+  "char_230_savage": {
+   "charId": "char_230_savage",
+   "stageId": "mem_savage_1",
+   "levelId": "Obt/Memory/level_memory_savage_1",
+   "zoneId": "storyMission",
+   "code": "mem_savage_1",
+   "name": "하압! 일격관통!",
+   "loadingPicId": "loadingE2",
+   "description": "    위험 속에서 살길을 찾고, 절망 속에서 반격을 한다. 험한 산길이든 깊은 골짜기든 오퍼레이터 새비지는 자신만의 독특한 오리지늄 아츠를 활용, 역경 속에서도 승리를 쟁취할 수 있다.\n    이번 전투는 지형적 제한을 받기에 오퍼레이터 새비지를 지원하는데 제약이 있다. 신중히 방안을 마련하고, 적절한 시기를 선택한다면 적은 수로도 많은 적을 이길 수 있을 것이다.\n<@lv.item><휴대용 보급기></> 캐릭터나 지휘 단말기가 추가 SP 획득",
+   "unlockParam": [
+    {
+     "unlockType": "AWAKE",
+     "unlockParam1": "2",
+     "unlockParam2": "1",
+     "unlockParam3": null
+    }
+   ],
+   "rewardItem": [
+    {
+     "id": "4003",
+     "count": 200,
+     "type": "DIAMOND_SHD"
+    }
+   ],
+   "stageGetTime": 1634792400
+  },
+  "char_009_12fce": {
+   "charId": "char_009_12fce",
+   "stageId": "mem_12fce_1",
+   "levelId": "Obt/Memory/level_memory_12fce_1",
+   "zoneId": "storyMission",
+   "code": "mem_12fce_1",
+   "name": "생환자",
+   "loadingPicId": "loading1",
+   "description": "    12F는 풍부한 경험을 지닌 기초 캐스터 오퍼레이터로, 아군의 생존을 보장하면서도 무리 지은 적에게는 오리지늄 아츠를 사용해 대미지를 줄 수 있다.\n    다른 오퍼레이터와 협력하며 지형적 우세를 살린다면, 12F는 자신의 우세를 적극적으로 활용해 아군에게 기회를 만들어 줄 수 있을 것이다.\n    갑작스러운 공격은 언제나 캐스터 오퍼레이터 활용의 장애물이지만, 12F에게는 나름의 대응 방책이 있다. 그리고 그 테크닉이야말로 그가 언제나 살아남을 수 있게 만드는 비결이다.\n<@lv.item><충격장치></> 배치 코스트를 소모하여 작동시키면 주변 적에게 대미지를 입히며 기절시킴",
+   "unlockParam": [
+    {
+     "unlockType": "AWAKE",
+     "unlockParam1": "0",
+     "unlockParam2": "30",
+     "unlockParam3": null
+    }
+   ],
+   "rewardItem": [
+    {
+     "id": "4003",
+     "count": 200,
+     "type": "DIAMOND_SHD"
+    }
+   ],
+   "stageGetTime": 1624327200
+  },
+  "char_476_blkngt": {
+   "charId": "char_476_blkngt",
+   "stageId": "mem_blkngt_1",
+   "levelId": "Obt/Memory/level_memory_blkngt_1",
+   "zoneId": "storyMission",
+   "code": "mem_blkngt_1",
+   "name": "어린 친구",
+   "loadingPicId": "loading_Painting_Day",
+   "description": "    블랙나이트는 황무지에서 살 때, 믿음직한 파트너가 있다는 것이 얼마나 중요한 점인지 잘 알고 있다. 개인적인 능력이 특출나다면 열악한 환경 속에서도 한동안 살아남을 수 있겠지만, 오랜 외로움이야말로 진정 사람을 갉아먹는 고통이 될 것이다.\n    게다가 황무지에서 쉽게 얻을 수 있는 건 없다. 수원, 음식, 약물…… 그리고 파트너까지.\n<@lv.rem>본 작전에선 배치 코스트가 자연 회복되지 않음</>",
+   "unlockParam": [
+    {
+     "unlockType": "AWAKE",
+     "unlockParam1": "2",
+     "unlockParam2": "1",
+     "unlockParam3": null
+    }
+   ],
+   "rewardItem": [
+    {
+     "id": "4003",
+     "count": 200,
+     "type": "DIAMOND_SHD"
+    }
+   ],
+   "stageGetTime": 1692687600
+  }
+ }
+}
