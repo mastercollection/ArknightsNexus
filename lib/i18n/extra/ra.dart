@@ -7,6 +7,9 @@ const Map<String, Map<String, String>> raExtraMessages = {
     'ra.season.sand': '사막 이야기',
     'ra.season.anchor': '리런치 앵커',
     'ra.season.choose': '시즌 선택',
+    'ra.search': '이 시즌의 아이템, 적, 사건 등 검색',
+    'ra.empty': '조건에 맞는 항목이 없습니다',
+    'ra.elsewhere': '다른 탭에는 결과가 있습니다.',
   },
   'cn': {
     'ra.tool.title': '生息演算',
@@ -14,6 +17,9 @@ const Map<String, Map<String, String>> raExtraMessages = {
     'ra.season.sand': '沙洲遗闻',
     'ra.season.anchor': '重启锚点',
     'ra.season.choose': '选择赛季',
+    'ra.search': '搜索本赛季的道具、敌人、事件等',
+    'ra.empty': '没有符合条件的内容',
+    'ra.elsewhere': '其他标签页中有结果。',
   },
   'jp': {
     'ra.tool.title': '生息演算',
@@ -21,6 +27,9 @@ const Map<String, Map<String, String>> raExtraMessages = {
     'ra.season.sand': '熱砂秘聞',
     'ra.season.anchor': '新たな礎',
     'ra.season.choose': 'シーズンを選択',
+    'ra.search': 'このシーズンのアイテム・敵・イベントなどを検索',
+    'ra.empty': '条件に合う項目がありません',
+    'ra.elsewhere': 'ほかのタブに結果があります。',
   },
   'tw': {
     'ra.tool.title': '生息演算',
@@ -28,6 +37,9 @@ const Map<String, Map<String, String>> raExtraMessages = {
     'ra.season.sand': '沙洲遺聞',
     'ra.season.anchor': '重啟錨點',
     'ra.season.choose': '選擇賽季',
+    'ra.search': '搜尋本賽季的道具、敵人、事件等',
+    'ra.empty': '沒有符合條件的內容',
+    'ra.elsewhere': '其他分頁中有結果。',
   },
   'en': {
     'ra.tool.title': 'Reclamation Algorithm',
@@ -35,5 +47,8 @@ const Map<String, Map<String, String>> raExtraMessages = {
     'ra.season.sand': 'Tales Within the Sand',
     'ra.season.anchor': 'Relaunch Anchor',
     'ra.season.choose': 'Choose a season',
+    'ra.search': 'Search this season',
+    'ra.empty': 'Nothing matches',
+    'ra.elsewhere': 'There are matches in other tabs.',
   },
 };

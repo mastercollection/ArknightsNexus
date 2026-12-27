@@ -158,7 +158,7 @@ class _SpanBox extends StatelessWidget {
           children: [
             Text(
               '${season?.name ?? span.seasonId}  '
-              '${i18n.t('ra_sand.days', {'count': span.days})}',
+              '${raSandDays(i18n, span.days)}',
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,

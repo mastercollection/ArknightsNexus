@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/packs/ra_sand.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../ra_browse.dart';
 import 'ra_sand_providers.dart';
 import 'ra_sand_routes.dart';
 import 'ra_sand_widgets.dart';
@@ -25,8 +26,8 @@ class RaSandItemsTab extends ConsumerWidget {
     ];
     return RaSandTabBody(
       filters: [
-        RaSandChipBar<RaSandItemType>(
-          name: 'type',
+        RaChipBar<RaSandItemType>(
+          name: 'sand-type',
           selected: types,
           onChanged: (types) =>
               ref.read(raSandItemTypesProvider.notifier).state = types,

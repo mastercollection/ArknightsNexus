@@ -74,7 +74,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.occ.SOMETIMES': '희귀',
     'farm.none.title': '현재 드랍하는 스테이지가 없습니다.',
     'farm.none.obtain': '획득처: {text}',
-    'farm.none.unreleased': '이 지역에 아직 출시되지 않은 재료입니다.',
+    'farm.none.unreleased': '이 서버에 아직 출시되지 않은 재료입니다.',
     'farm.none.filtered': '드랍 스테이지 {count}곳이 현재 필터에 가려져 있습니다.',
     'farm.none.noMatrix': '드랍 통계가 없어 스테이지 순위를 표시할 수 없습니다.',
     'farm.sources.open': '{name} 획득처 보기',
@@ -90,7 +90,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.refresh': '드랍 통계 새로고침',
     'farm.refresh.done': '드랍 통계를 새로 받았습니다.',
     'farm.refresh.failed': '드랍 통계를 받지 못했습니다: {error}',
-    'farm.noData.title': '지역 데이터가 없습니다',
+    'farm.noData.title': '서버 데이터가 없습니다',
     'farm.noData.body': '게임 데이터를 받은 뒤 다시 시도하세요.',
     'farm.matrixError.title': '드랍 통계를 불러오지 못했습니다',
     'farm.matrixError.body': '요일 개방 스테이지와 제작법만 표시합니다.',
@@ -106,10 +106,10 @@ const Map<String, Map<String, String>> farmExtraMessages = {
         '드랍률은 플레이어들이 Penguin Statistics에 제보한 기록이므로 모든 수치는 추정치입니다. 제보된 클리어 횟수가 적은 스테이지는 실제보다 훨씬 좋거나 나쁘게 보일 수 있어, 최소 표본 수 필터(기본 100회)로 숨깁니다.',
     'farm.help.stages.title': '표시되는 스테이지',
     'farm.help.stages.body':
-        '선택한 통계 서버에서 지금 열려 있고 이 지역 데이터에 있는 스테이지만 표시하며, 이벤트 스테이지는 이 지역에서 그 이벤트가 진행 중일 때만 나옵니다. "기간 한정"은 진행 중인 이벤트의 스테이지, "고난"은 일반 스테이지와 코드가 같은 고난 험지 환경 스테이지입니다. 이성을 소모하지 않는 스테이지는 이성 효율이 없어 맨 뒤에 놓입니다. 상시 개방된 지난 이벤트 스테이지는 기록 복원의 이성 소모량으로 계산합니다. 이벤트 데이터를 불러오지 못하면 이벤트 당시의 소모량으로 계산하고 "이벤트 기준"이라고 표시합니다. 드랍 통계가 아직 없는 재료는 게임 데이터에 나오는 상시 스테이지를 통계 없이 표시합니다.',
+        '선택한 통계 서버에서 지금 열려 있고 이 서버 데이터에 있는 스테이지만 표시하며, 이벤트 스테이지는 이 서버에서 그 이벤트가 진행 중일 때만 나옵니다. "기간 한정"은 진행 중인 이벤트의 스테이지, "고난"은 일반 스테이지와 코드가 같은 고난 험지 환경 스테이지입니다. 이성을 소모하지 않는 스테이지는 이성 효율이 없어 맨 뒤에 놓입니다. 상시 개방된 지난 이벤트 스테이지는 기록 복원의 이성 소모량으로 계산합니다. 이벤트 데이터를 불러오지 못하면 이벤트 당시의 소모량으로 계산하고 "이벤트 기준"이라고 표시합니다. 드랍 통계가 아직 없는 재료는 게임 데이터에 나오는 상시 스테이지를 통계 없이 표시합니다.',
     'farm.help.weekly.title': '요일 개방 스테이지',
     'farm.help.weekly.body':
-        'LS, CE, CA, PR 같은 스테이지는 정해진 요일에만 열립니다. "오늘 개방"은 이 지역 서버의 게임 날짜 기준이며, 게임 날짜는 서버 시간 04:00에 바뀝니다. 용문폐는 드랍 통계가 없어, 게임 데이터가 용문폐를 보상으로 표시하는 스테이지 중 마지막 스테이지를 보여 줍니다.',
+        'LS, CE, CA, PR 같은 스테이지는 정해진 요일에만 열립니다. "오늘 개방"은 이 서버의 게임 날짜 기준이며, 게임 날짜는 서버 시간 04:00에 바뀝니다. 용문폐는 드랍 통계가 없어, 게임 데이터가 용문폐를 보상으로 표시하는 스테이지 중 마지막 스테이지를 보여 줍니다.',
     'farm.help.recipe.title': '제작법',
     'farm.help.recipe.body':
         '기반시설에서 만들 수 있는 재료는 게임 데이터의 제작법을 함께 표시합니다. 부산물 확률은 오퍼레이터의 기반시설 스킬을 적용하기 전의 기본 확률입니다.',
@@ -720,7 +720,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.occ.SOMETIMES': 'Rare',
     'farm.none.title': 'No open stage drops it.',
     'farm.none.obtain': 'Obtained from: {text}',
-    'farm.none.unreleased': 'This material is not released in this region yet.',
+    'farm.none.unreleased': 'This material is not released on this server yet.',
     'farm.none.filtered': 'Stages hidden by the current filters: {count}',
     'farm.none.noMatrix': 'No drop statistics, so stages cannot be ranked.',
     'farm.sources.open': 'Sources of {name}',
@@ -736,7 +736,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.refresh': 'Refresh drop statistics',
     'farm.refresh.done': 'Drop statistics updated.',
     'farm.refresh.failed': 'Could not update drop statistics: {error}',
-    'farm.noData.title': 'No data for this region',
+    'farm.noData.title': 'No data for this server',
     'farm.noData.body': 'Try again once the game data has been downloaded.',
     'farm.matrixError.title': 'Could not load drop statistics',
     'farm.matrixError.body': 'Only weekly stages and recipes are shown.',
@@ -752,10 +752,10 @@ const Map<String, Map<String, String>> farmExtraMessages = {
         'Drop rates are what players reported to Penguin Statistics, so every figure is an estimate. A stage with few reported clears can look far better or worse than it is; the minimum sample filter (100 by default) hides such stages.',
     'farm.help.stages.title': 'Which stages are listed',
     'farm.help.stages.body':
-        'Only stages that are open now on the chosen statistics server and exist in this region\'s data; an event\'s stages only while the event runs in this region. "Limited" marks the stages of running events; "Adverse" marks the Adverse Environment version of a stage, which shares its code with the standard one. Stages that cost no sanity have no sanity figure and come last. For a past event\'s stage that stays open, the figure uses the sanity cost it has in Record Restoration; while the event data cannot be loaded it uses the cost the stage had during the event, marked "event cost". A material without statistics yet shows the permanent stages the game data lists for it, without figures.',
+        'Only stages that are open now on the chosen statistics server and exist in this server\'s data; an event\'s stages only while the event runs on this server. "Limited" marks the stages of running events; "Adverse" marks the Adverse Environment version of a stage, which shares its code with the standard one. Stages that cost no sanity have no sanity figure and come last. For a past event\'s stage that stays open, the figure uses the sanity cost it has in Record Restoration; while the event data cannot be loaded it uses the cost the stage had during the event, marked "event cost". A material without statistics yet shows the permanent stages the game data lists for it, without figures.',
     'farm.help.weekly.title': 'Weekly stages',
     'farm.help.weekly.body':
-        'Stages such as LS, CE, CA and PR open on fixed weekdays. "Open today" follows the game day of this region\'s server, which starts at 04:00 server time. LMD has no drop statistics, so its card shows the last of the stages the game data lists LMD for.',
+        'Stages such as LS, CE, CA and PR open on fixed weekdays. "Open today" follows the game day of this server, which starts at 04:00 server time. LMD has no drop statistics, so its card shows the last of the stages the game data lists LMD for.',
     'farm.help.recipe.title': 'Recipes',
     'farm.help.recipe.body':
         'Materials the base can make also show their recipe from the game data. The byproduct chance is the base chance, before any operator\'s Base Skill.',

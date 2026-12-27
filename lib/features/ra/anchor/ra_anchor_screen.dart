@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../ra_browse.dart';
 import '../ra_season_switch.dart';
 import '../ra_tool.dart';
 import 'ra_anchor_buildings_tab.dart';
@@ -37,45 +38,41 @@ class RaAnchorScreen extends ConsumerWidget {
     for (final filter in raAnchorFilterNames) {
       ref.watch(raAnchorFilterProvider(filter).select((_) => null));
     }
-    final seasons = RaSeasonSwitch.maybeOf(ref, current: raAnchorSeason.id);
-    final compact = context.rdLayout == RdLayout.compact;
     final query = ref.watch(raAnchorQueryProvider);
-    final tabs = _TabBar(
-      selected: tab,
-      i18n: i18n,
-      // One search serves every tab: each says whether to look there.
-      counts: query.trim().isEmpty
-          ? null
-          : ref.watch(raAnchorIndexProvider).valueOrNull?.countsOf(query),
-    );
-    const search = _Search();
+    // One search serves every tab: each says whether to look there.
+    final counts = query.trim().isEmpty
+        ? null
+        : ref.watch(raAnchorIndexProvider).valueOrNull?.countsOf(query);
+    String labelOf(RaAnchorTab tab) => i18n.t('ra_anchor.tab.${tab.name}');
+    void open(RaAnchorTab tab) => context.replace(raAnchorTabPath(tab));
 
     return RdToolPage(
       title: i18n.t(raAnchorSeason.titleKey),
       backTooltip: i18n.t('kit.back'),
       backFallback: raTool.path,
       scrollable: false,
-      headerBottom: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (seasons != null) ...[seasons, const SizedBox(height: 10)],
-          if (compact) ...[
-            tabs,
-            const SizedBox(height: 10),
-            search,
-          ] else
-            Row(
-              children: [
-                Expanded(child: tabs),
-                const SizedBox(width: 16),
-                const SizedBox(width: 300, child: search),
-              ],
-            ),
-        ],
+      headerBottom: RaBrowseHeader(
+        seasons: RaSeasonSwitch.maybeOf(ref, current: raAnchorSeason.id),
+        tabs: RaTabBar(
+          season: raAnchorSeason.id,
+          tabs: RaAnchorTab.values,
+          selected: tab,
+          labelOf: labelOf,
+          counts: counts,
+          onOpen: open,
+        ),
+        search: const _Search(),
       ),
       child: RaAnchorLoaded(
         builder: (index) => switch (tab) {
+          _ when counts?[tab] == 0 => RaNoMatches(
+              season: raAnchorSeason.id,
+              tabs: RaAnchorTab.values,
+              counts: counts!,
+              labelOf: labelOf,
+              onOpen: open,
+              i18n: i18n,
+            ),
           RaAnchorTab.items => RaAnchorItemsTab(index: index),
           RaAnchorTab.recipes => RaAnchorRecipesTab(index: index),
           RaAnchorTab.buildings => RaAnchorBuildingsTab(index: index),
@@ -123,84 +120,9 @@ class _SearchState extends ConsumerState<_Search> {
     return RdSearchField(
       key: const ValueKey('ra-anchor-search'),
       controller: _text,
-      hintText: ref.watch(i18nProvider).t('ra_anchor.search'),
+      hintText: ref.watch(i18nProvider).t('ra.search'),
       onChanged: _set,
       onCleared: () => _set(''),
-    );
-  }
-}
-
-/// The tabs as one row of chips; it scrolls where they do not all fit.
-class _TabBar extends StatefulWidget {
-  const _TabBar({
-    required this.selected,
-    required this.i18n,
-    required this.counts,
-  });
-
-  final RaAnchorTab selected;
-  final NexusI18n i18n;
-
-  /// What a search found on each tab; null without one.
-  final Map<RaAnchorTab, int>? counts;
-
-  @override
-  State<_TabBar> createState() => _TabBarState();
-}
-
-class _TabBarState extends State<_TabBar> {
-  final _selected = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    _reveal();
-  }
-
-  @override
-  void didUpdateWidget(_TabBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selected != widget.selected) {
-      _reveal();
-    }
-  }
-
-  /// A link can open a tab whose chip starts off the edge of a phone.
-  void _reveal() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final chip = _selected.currentContext;
-      if (chip != null && chip.mounted) {
-        Scrollable.ensureVisible(chip, alignment: 0.5);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RdScrollStrip(
-      background: RdColors.surface1,
-      child: Row(
-        children: [
-          for (final tab in RaAnchorTab.values) ...[
-            if (tab != RaAnchorTab.values.first) const SizedBox(width: 6),
-            KeyedSubtree(
-              key: tab == widget.selected ? _selected : null,
-              child: RdChip(
-                key: ValueKey('ra-anchor-tab-${tab.name}'),
-                label: [
-                  widget.i18n.t('ra_anchor.tab.${tab.name}'),
-                  if (widget.counts?[tab] case final count?) '$count',
-                ].join(' '),
-                selected: tab == widget.selected,
-                height: 40,
-                onPressed: tab == widget.selected
-                    ? null
-                    : () => context.replace(raAnchorTabPath(tab)),
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

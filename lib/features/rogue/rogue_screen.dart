@@ -143,11 +143,11 @@ class _TopicCard extends StatelessWidget {
   }
 }
 
-/// `2025.12.18`, the day on the device's calendar.
+/// `2025-12-18`, the day on the device's calendar.
 String rogueDate(int epochSeconds) {
   final date = DateTime.fromMillisecondsSinceEpoch(
     epochSeconds * Duration.millisecondsPerSecond,
   );
   String two(int value) => value.toString().padLeft(2, '0');
-  return '${date.year}.${two(date.month)}.${two(date.day)}';
+  return '${date.year}-${two(date.month)}-${two(date.day)}';
 }

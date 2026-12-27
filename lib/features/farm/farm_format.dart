@@ -37,11 +37,11 @@ String formatChance(double chance) {
       : '${percent.toStringAsFixed(1)}%';
 }
 
-/// `12/25 20:30` in the device's time zone.
+/// `2026-12-25 20:30` in the device's time zone.
 String formatFarmTime(DateTime time) {
   final local = time.toLocal();
   String two(int value) => value.toString().padLeft(2, '0');
-  return '${two(local.month)}/${two(local.day)} '
+  return '${local.year}-${two(local.month)}-${two(local.day)} '
       '${two(local.hour)}:${two(local.minute)}';
 }
 

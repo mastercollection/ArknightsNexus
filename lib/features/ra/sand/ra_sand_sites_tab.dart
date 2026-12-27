@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/packs/ra_sand.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../ra_browse.dart';
 import 'ra_sand_providers.dart';
 import 'ra_sand_routes.dart';
 import 'ra_sand_widgets.dart';
@@ -40,8 +41,8 @@ class RaSandSitesTab extends ConsumerWidget {
         items.isEmpty ? search.upgrades(regions) : const <RaSandSiteUpgrade>[];
     return RaSandTabBody(
       filters: [
-        RaSandChipBar<String>(
-          name: 'reward',
+        RaChipBar<String>(
+          name: 'sand-reward',
           selected: items,
           onChanged: (items) =>
               ref.read(raSandSiteItemsProvider.notifier).state = items,

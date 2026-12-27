@@ -27,7 +27,7 @@ const Map<String, Map<String, String>> settingsExtraMessages = {
     'rd.settings.contentTitle': '콘텐츠와 통계',
     'rd.settings.unreleased': '미실장 콘텐츠 포함',
     'rd.settings.unreleasedNote':
-        '이 지역에 아직 나오지 않은 오퍼레이터, 이벤트 등을 목록과 선택 창, 도구에 함께 표시합니다. 미실장 배지가 붙으며 이름과 설명은 먼저 출시된 지역의 원문 그대로입니다.',
+        '이 서버에 아직 나오지 않은 오퍼레이터, 이벤트 등을 목록과 선택 창, 도구에 함께 표시합니다. 미실장 배지가 붙으며 이름과 설명은 먼저 출시된 서버의 원문 그대로입니다.',
     'rd.settings.server': '드랍 통계 서버',
     'rd.settings.serverFollow': '데이터 지역에 맞춤 · {server}',
     'rd.settings.server.cn': 'CN (중국)',
@@ -67,7 +67,7 @@ const Map<String, Map<String, String>> settingsExtraMessages = {
     'rd.settings.contentTitle': '内容与统计',
     'rd.settings.unreleased': '包含未实装内容',
     'rd.settings.unreleasedNote':
-        '在列表、选择窗口和工具中一并显示本地区尚未推出的干员、活动等内容。这些内容带有未实装标记，名称和说明保留先行地区的原文。',
+        '在列表、选择窗口和工具中一并显示本服务器尚未推出的干员、活动等内容。这些内容带有未实装标记，名称和说明保留先行服务器的原文。',
     'rd.settings.server': '掉落统计服务器',
     'rd.settings.serverFollow': '跟随数据地区 · {server}',
     'rd.settings.server.cn': 'CN（中国大陆）',
@@ -107,7 +107,7 @@ const Map<String, Map<String, String>> settingsExtraMessages = {
     'rd.settings.contentTitle': 'コンテンツと統計',
     'rd.settings.unreleased': '未実装コンテンツを含める',
     'rd.settings.unreleasedNote':
-        'この地域でまだ登場していないオペレーターやイベントなどを、一覧・選択画面・ツールに表示します。未実装バッジが付き、名前と説明は先行地域の原文のままです。',
+        'このサーバーでまだ登場していないオペレーターやイベントなどを、一覧・選択画面・ツールに表示します。未実装バッジが付き、名前と説明は先行サーバーの原文のままです。',
     'rd.settings.server': 'ドロップ統計サーバー',
     'rd.settings.serverFollow': 'データ地域に合わせる · {server}',
     'rd.settings.server.cn': 'CN（中国）',
@@ -147,7 +147,7 @@ const Map<String, Map<String, String>> settingsExtraMessages = {
     'rd.settings.contentTitle': '內容與統計',
     'rd.settings.unreleased': '包含未實裝內容',
     'rd.settings.unreleasedNote':
-        '在列表、選擇視窗和工具中一併顯示本地區尚未推出的幹員、活動等內容。這些內容帶有未實裝標記，名稱和說明保留先行地區的原文。',
+        '在列表、選擇視窗和工具中一併顯示本伺服器尚未推出的幹員、活動等內容。這些內容帶有未實裝標記，名稱和說明保留先行伺服器的原文。',
     'rd.settings.server': '掉落統計伺服器',
     'rd.settings.serverFollow': '跟隨資料地區 · {server}',
     'rd.settings.server.cn': 'CN（中國大陸）',
@@ -187,7 +187,7 @@ const Map<String, Map<String, String>> settingsExtraMessages = {
     'rd.settings.contentTitle': 'Content and statistics',
     'rd.settings.unreleased': 'Include unreleased content',
     'rd.settings.unreleasedNote':
-        'Lists, pickers and tools also show operators, events and more that this region does not have yet. They carry the unreleased badge and keep the original text of the region that has them.',
+        'Lists, pickers and tools also show operators, events and more that this server does not have yet. They carry the unreleased badge and keep the original text of the server that has them.',
     'rd.settings.server': 'Drop statistics server',
     'rd.settings.serverFollow': 'Follow the data region · {server}',
     'rd.settings.server.cn': 'CN (China)',

@@ -35,12 +35,13 @@ class RaAnchorItemsTab extends ConsumerWidget {
     final i18n = ref.watch(i18nProvider);
     final group = ref.watch(raAnchorFilterProvider(raAnchorItemTypeFilter));
     final types = raAnchorItemGroups[group];
-    final items = index.search(
-      types == null
-          ? index.guide.items
-          : index.guide.items.where((item) => types.contains(item.type)),
+    final found = index.search(
+      index.guide.items,
       ref.watch(raAnchorQueryProvider),
     );
+    final items = types == null
+        ? found
+        : found.where((item) => types.contains(item.type));
     // One heading per kind of item, in the order the kinds first appear.
     final byType = <String, List<RaAnchorItem>>{};
     for (final item in items) {
@@ -54,8 +55,14 @@ class RaAnchorItemsTab extends ConsumerWidget {
             RaAnchorFilter(
               name: raAnchorItemTypeFilter,
               options: [
-                for (final group in raAnchorItemGroups.keys)
-                  (group, i18n.t('ra_anchor.group.$group')),
+                for (final MapEntry(key: group, value: types)
+                    in raAnchorItemGroups.entries)
+                  (
+                    value: group,
+                    label: i18n.t('ra_anchor.group.$group'),
+                    count:
+                        found.where((item) => types.contains(item.type)).length,
+                  ),
               ],
             ),
           ],

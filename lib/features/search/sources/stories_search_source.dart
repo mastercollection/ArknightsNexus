@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/stories.dart';
 import '../../../i18n/nexus_i18n.dart';
+import '../../shared/chapter_label.dart';
 import '../../stories/stories_format.dart';
 import '../../stories/stories_providers.dart';
 import '../../stories/stories_tool.dart';
@@ -39,6 +41,10 @@ class StoriesSearchSource extends SearchSource {
       needle,
     );
   }
+
+  @override
+  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
+      [...super.loads(ref, region), storiesDataOfProvider(region)];
 
   @override
   Future<SearchHit?> find(Ref ref, String hitId) async =>
@@ -86,7 +92,11 @@ SearchIndex<SearchHit> storiesSearchIndex(
         id: set.id,
         names: [set.name],
         details: [
-          if (storyChapterLabel(i18n, set) case final chapter?) chapter,
+          if (set.chapter case final chapter?) ...[
+            ...chapterNames(i18n, chapter),
+            // As the game writes it on the chapter's cover.
+            'EPISODE ${chapter.toString().padLeft(2, '0')}',
+          ],
           if (operators.byId[set.operatorId] case final operator?)
             operator.name,
         ],

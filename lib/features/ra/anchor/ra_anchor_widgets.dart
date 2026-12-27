@@ -10,6 +10,7 @@ import '../../../ui/redesign/rd_widgets.dart';
 import '../../../widgets/cached_image.dart';
 import '../../shared/number_format.dart';
 import '../../shared/region_async.dart';
+import '../ra_browse.dart';
 import 'ra_anchor_index.dart';
 import 'ra_anchor_paths.dart';
 import 'ra_anchor_providers.dart';
@@ -185,47 +186,50 @@ class RaAnchorItemChip extends StatelessWidget {
     final note = this.note;
     return Semantics(
       button: item != null,
-      child: Material(
-        color: RdColors.surface3,
-        // Some chips lie on a surface of their own colour.
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(RdRadii.chip),
-          side: const BorderSide(color: RdColors.border),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(RdRadii.chip),
-          onTap: item == null ? null : () => openRaAnchorItem(context, itemId),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 36),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(5, 4, 10, 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  RaAnchorItemIcon(item: item, size: 26),
-                  const SizedBox(width: 7),
-                  Flexible(
-                    child: Text(
-                      index.nameOf(itemId),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.3,
-                        color: RdColors.text,
+      child: RdTapTarget(
+        child: Material(
+          color: RdColors.surface3,
+          // Some chips lie on a surface of their own colour.
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(RdRadii.chip),
+            side: const BorderSide(color: RdColors.border),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(RdRadii.chip),
+            onTap:
+                item == null ? null : () => openRaAnchorItem(context, itemId),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(5, 4, 10, 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RaAnchorItemIcon(item: item, size: 26),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        index.nameOf(itemId),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.3,
+                          color: RdColors.text,
+                        ),
                       ),
                     ),
-                  ),
-                  if (note != null) ...[
-                    const SizedBox(width: 6),
-                    Text(
-                      note,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: RdColors.text2,
+                    if (note != null) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        note,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: RdColors.text2,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -519,7 +523,7 @@ class RaAnchorList extends StatelessWidget {
           if (shown.isEmpty)
             () => RdStatePanel(
                   kind: RdStateKind.empty,
-                  title: i18n.t('ra_anchor.empty'),
+                  title: i18n.t('ra.empty'),
                 ),
           for (final (place, group) in shown.indexed) ...[
             if (group.title case final title?)
@@ -662,7 +666,6 @@ class RaAnchorFilterBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final i18n = ref.watch(i18nProvider);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -670,27 +673,18 @@ class RaAnchorFilterBar extends ConsumerWidget {
         children: [
           for (final (place, filter) in filters.indexed) ...[
             if (place > 0) const SizedBox(height: 6),
-            RdScrollStrip(
-              background: RdColors.bg,
-              child: Row(
-                children: [
-                  for (final (index, (id, label)) in [
-                    (null, filter.allLabel ?? i18n.t('ra_anchor.all')),
-                    ...filter.options,
-                  ].indexed) ...[
-                    if (index > 0) const SizedBox(width: 6),
-                    RdChip(
-                      key: ValueKey('ra-anchor-${filter.name}-${id ?? 'all'}'),
-                      label: label,
-                      selected:
-                          ref.watch(raAnchorFilterProvider(filter.name)) == id,
-                      onPressed: () => ref
-                          .read(raAnchorFilterProvider(filter.name).notifier)
-                          .state = id,
-                    ),
-                  ],
-                ],
-              ),
+            RaChipBar<String>(
+              name: 'anchor-${filter.name}',
+              single: true,
+              selected: {
+                if (ref.watch(raAnchorFilterProvider(filter.name))
+                    case final id?)
+                  id,
+              },
+              onChanged: (picked) => ref
+                  .read(raAnchorFilterProvider(filter.name).notifier)
+                  .state = picked.firstOrNull,
+              options: filter.options,
             ),
           ],
         ],
@@ -700,16 +694,11 @@ class RaAnchorFilterBar extends ConsumerWidget {
 }
 
 class RaAnchorFilter {
-  const RaAnchorFilter({
-    required this.name,
-    required this.options,
-    this.allLabel,
-  });
+  const RaAnchorFilter({required this.name, required this.options});
 
   /// The key of `raAnchorFilterProvider`.
   final String name;
-  final List<(String?, String)> options;
-  final String? allLabel;
+  final List<RaOption<String>> options;
 }
 
 /// Wraps the states of a detail page around its [builder].

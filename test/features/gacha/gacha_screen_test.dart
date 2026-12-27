@@ -527,7 +527,7 @@ void main() {
     testWidgets('of an unknown type is simulated without rate-ups',
         (tester) async {
       await _pump(tester, _phone, location: gachaPoolPath('NORM_79_0_3'));
-      expect(find.text('기타 (GACHAWITHSPECIFIED6)'), findsOneWidget);
+      expect(find.text('기타 헤드헌팅'), findsOneWidget);
       expect(find.textContaining('이 앱이 모르는 유형입니다'), findsOneWidget);
       expect(_play(tester).setup.featured6, isEmpty);
       await tester.tap(_key('gacha-pull-10'));

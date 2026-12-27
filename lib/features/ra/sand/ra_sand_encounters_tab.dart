@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/packs/ra_sand.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../ra_browse.dart';
 import 'ra_sand_providers.dart';
 import 'ra_sand_routes.dart';
 import 'ra_sand_widgets.dart';
@@ -38,8 +39,8 @@ class RaSandEncountersTab extends ConsumerWidget {
         groups.isEmpty ? search.effects(events) : const <RaSandLastingEffect>[];
     return RaSandTabBody(
       filters: [
-        RaSandChipBar<RaSandEncounterGroup>(
-          name: 'encounter',
+        RaChipBar<RaSandEncounterGroup>(
+          name: 'sand-encounter',
           selected: groups,
           onChanged: (groups) =>
               ref.read(raSandEncounterGroupsProvider.notifier).state = groups,
@@ -83,9 +84,7 @@ class RaSandEncountersTab extends ConsumerWidget {
                           ),
                           const SizedBox(width: 10),
                           RdPill(
-                            label: i18n.t('ra_sand.days', {
-                              'count': effects[index].days,
-                            }),
+                            label: raSandDays(i18n, effects[index].days),
                           ),
                         ],
                       ),

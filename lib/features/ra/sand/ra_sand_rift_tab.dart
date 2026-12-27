@@ -232,7 +232,7 @@ class _GoalCard extends StatelessWidget {
               children: [
                 Expanded(child: Text(title, style: RdText.small)),
                 if (days case final days?)
-                  RdPill(label: i18n.t('ra_sand.days', {'count': days})),
+                  RdPill(label: raSandDays(i18n, days)),
               ],
             ),
             const SizedBox(height: 3),

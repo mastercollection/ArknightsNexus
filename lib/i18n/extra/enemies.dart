@@ -32,7 +32,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.empty': '조건에 맞는 적이 없습니다',
     'enemies.empty.hint': '검색어나 필터를 줄여 보세요.',
     'enemies.empty.reset': '검색과 필터 지우기',
-    'enemies.noData': '이 지역의 적 데이터가 없습니다',
+    'enemies.noData': '이 서버의 적 데이터가 없습니다',
     'enemies.notFound': '이 적을 찾을 수 없습니다',
     'enemies.backToList': '적 목록으로',
     'enemies.pane.none': '목록에서 적을 선택하면 여기에 상세 정보가 나옵니다.',
@@ -111,7 +111,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.swap':
         '*는 협동 경기의 두 난이도 중 한쪽에서 이 적이 다른 적으로, 또는 다른 적이 이 적으로 바뀌는 곳입니다. 어느 쪽인지는 데이터에 없어 바뀌기 전의 수를 표시합니다.',
     'enemies.stages.note.missing':
-        '일부 오래된 스테이지는 원본 데이터에 맵 파일이 없어 이 목록에 넣을 수 없습니다(이 지역 기준 {count}곳).',
+        '일부 오래된 스테이지는 원본 데이터에 맵 파일이 없어 이 목록에 넣을 수 없습니다(이 서버 기준 {count}곳).',
   },
   'cn': {
     'enemies.tool.title': '敌人',
@@ -144,7 +144,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.empty': '没有符合条件的敌人',
     'enemies.empty.hint': '请减少搜索词或筛选条件。',
     'enemies.empty.reset': '清除搜索与筛选',
-    'enemies.noData': '该地区没有敌人数据',
+    'enemies.noData': '该服务器没有敌人数据',
     'enemies.notFound': '找不到这名敌人',
     'enemies.backToList': '返回敌人列表',
     'enemies.pane.none': '在列表中选择敌人后，这里会显示详细信息。',
@@ -216,7 +216,8 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
         '不在波次中：关卡数据列出了该敌人，但波次列表中没有它。它可能由其他敌人召唤或直接放置在地图上，也可能实际并不出现。',
     'enemies.stages.note.swap':
         '“*”表示在促融共竞的两种难度之一中，该敌人会被替换为其他敌人，或由其他敌人替换而来。数据中没有说明是哪一种难度，因此显示的是替换前的数量。',
-    'enemies.stages.note.missing': '部分较早的关卡在源数据中缺少地图文件，无法列入此处（本地区共 {count} 个）。',
+    'enemies.stages.note.missing':
+        '部分较早的关卡在源数据中缺少地图文件，无法列入此处（本服务器共 {count} 个）。',
   },
   'jp': {
     'enemies.tool.title': '敵',
@@ -249,7 +250,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.empty': '条件に合う敵がいません',
     'enemies.empty.hint': '検索語やフィルターを減らしてみてください。',
     'enemies.empty.reset': '検索とフィルターをクリア',
-    'enemies.noData': 'この地域の敵データがありません',
+    'enemies.noData': 'このサーバーの敵データがありません',
     'enemies.notFound': 'この敵が見つかりません',
     'enemies.backToList': '敵一覧へ',
     'enemies.pane.none': '一覧から敵を選ぶと、ここに詳細が表示されます。',
@@ -327,7 +328,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.swap':
         '「*」は、協心競技の 2 つの難易度のどちらかで、この敵が別の敵に、または別の敵がこの敵に置き換わる箇所です。どちらの難易度かはデータにないため、置き換え前の数を表示しています。',
     'enemies.stages.note.missing':
-        '一部の古いステージは元データにマップファイルがなく、この一覧に含められません（この地域では {count} か所）。',
+        '一部の古いステージは元データにマップファイルがなく、この一覧に含められません（このサーバーでは {count} か所）。',
   },
   'tw': {
     'enemies.tool.title': '敵人',
@@ -360,7 +361,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.empty': '沒有符合條件的敵人',
     'enemies.empty.hint': '請減少搜尋詞或篩選條件。',
     'enemies.empty.reset': '清除搜尋與篩選',
-    'enemies.noData': '此地區沒有敵人資料',
+    'enemies.noData': '此伺服器沒有敵人資料',
     'enemies.notFound': '找不到這名敵人',
     'enemies.backToList': '返回敵人列表',
     'enemies.pane.none': '在列表中選擇敵人後，這裡會顯示詳細資訊。',
@@ -433,7 +434,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.swap':
         '「*」表示在促融共競的兩種難度之一中，該敵人會被替換為其他敵人，或由其他敵人替換而來。資料中沒有說明是哪一種難度，因此顯示的是替換前的數量。',
     'enemies.stages.note.missing':
-        '部分較早的關卡在原始資料中缺少地圖檔案，無法列入此處（本地區共 {count} 個）。',
+        '部分較早的關卡在原始資料中缺少地圖檔案，無法列入此處（本伺服器共 {count} 個）。',
   },
   'en': {
     'enemies.tool.title': 'Enemies',
@@ -466,7 +467,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.empty': 'No enemies match',
     'enemies.empty.hint': 'Try fewer search words or filters.',
     'enemies.empty.reset': 'Clear search and filters',
-    'enemies.noData': 'No enemy data for this region',
+    'enemies.noData': 'No enemy data for this server',
     'enemies.notFound': 'This enemy was not found',
     'enemies.backToList': 'Back to the enemy list',
     'enemies.pane.none': 'Select an enemy in the list to see its details here.',
@@ -551,6 +552,6 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.swap':
         '"*" marks Icebreaker Games stages where, on one of the two difficulties, this enemy is swapped for another or another for this one. The data does not say which difficulty, so the number is the one before the swap.',
     'enemies.stages.note.missing':
-        'Some older stages have no map file in the source data and cannot be listed here ({count} in this region).',
+        'Some older stages have no map file in the source data and cannot be listed here ({count} on this server).',
   },
 };

@@ -38,8 +38,9 @@ List<StorySet> storySetsOf(
 List<StoryMatch> searchStories(
   Iterable<StorySet> sets,
   String query,
-  StoryOperators operators,
-) {
+  StoryOperators operators, {
+  List<String> Function(int chapter)? chapterNames,
+}) {
   final needle = searchFold(query);
   if (needle.isEmpty) {
     return const [];
@@ -52,9 +53,14 @@ List<StoryMatch> searchStories(
 
   final found = <StoryMatch>[];
   for (final set in sets) {
-    final chapter = set.chapter?.toString().padLeft(2, '0');
+    final chapter = set.chapter;
     if (matches(set.name) ||
-        (chapter != null && matches('EPISODE $chapter')) ||
+        (chapter != null &&
+            [
+              // As the game writes it on the chapter's cover.
+              'EPISODE ${chapter.toString().padLeft(2, '0')}',
+              ...?chapterNames?.call(chapter),
+            ].any(matches)) ||
         matches(operators.byId[set.operatorId]?.name ?? '')) {
       found.add((set: set, episodes: const []));
       continue;

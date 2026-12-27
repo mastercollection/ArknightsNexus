@@ -66,6 +66,29 @@ Future<void> _pump(WidgetTester tester, Widget child) {
 }
 
 void main() {
+  testWidgets('a long title takes two lines on a phone', (tester) async {
+    _setWindow(tester, _phone);
+    Future<Text> title(String text) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: RdToolPage(
+              title: text,
+              backTooltip: 'back',
+              child: const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      return tester.widget<Text>(find.text(text));
+    }
+
+    expect((await title('Recruitment')).maxLines, 1);
+    const long = 'The Black Flow of the Drowning Sea';
+    expect((await title('$long, $long')).maxLines, 2);
+    expect((await title('$long, $long')).style!.fontSize, lessThan(18));
+  });
+
   group('toolBack', () {
     testWidgets('pops when the page was pushed', (tester) async {
       await _pumpRouter(tester, _router(initialLocation: '/'));
@@ -250,7 +273,7 @@ void main() {
   group('ToolFailureView', () {
     const texts = {
       PackUnavailableReason.notPublished:
-          'This data is not published for this region yet.',
+          'This data is not published for this server yet.',
       PackUnavailableReason.formatMismatch:
           'This data needs a newer version of the app.',
       PackUnavailableReason.network:

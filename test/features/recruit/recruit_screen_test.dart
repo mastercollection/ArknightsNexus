@@ -842,7 +842,7 @@ void main() {
           data: const RecruitData(problem: 'gacha_table: no recruitment pool'),
         );
 
-        expect(find.text('이 지역의 공개모집 데이터가 없습니다'), findsOneWidget);
+        expect(find.text('이 서버의 공개모집 데이터가 없습니다'), findsOneWidget);
         expect(find.text('gacha_table: no recruitment pool'), findsOneWidget);
         expect(find.byKey(const Key('recruit-rules')), findsNothing);
         expect(_tag(_robot), findsNothing);

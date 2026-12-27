@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/packs/ra_sand.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../ra_browse.dart';
 import 'ra_sand_links.dart';
 import 'ra_sand_providers.dart';
 import 'ra_sand_routes.dart';
@@ -38,8 +39,8 @@ class RaSandDishesTab extends ConsumerWidget {
     ];
     return RaSandTabBody(
       filters: [
-        RaSandChipBar<RaSandFoodTrait>(
-          name: 'trait',
+        RaChipBar<RaSandFoodTrait>(
+          name: 'sand-trait',
           selected: traits,
           onChanged: (traits) =>
               ref.read(raSandFoodTraitsProvider.notifier).state = traits,
@@ -207,10 +208,6 @@ String raSandRecipeText(RaSandCatalogue catalogue, List<String> recipe) {
   ].join(' + ');
 }
 
-String raSandDays(NexusI18n i18n, int? days) => days == null
-    ? i18n.t('ra_sand.dish.forever')
-    : i18n.t('ra_sand.days', {'count': days});
-
 class _DishCard extends StatelessWidget {
   const _DishCard({
     required this.catalogue,
@@ -251,7 +248,13 @@ class _DishCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(raSandDays(i18n, food.days), style: RdText.small),
+              Text(
+                [
+                  if (food.days != null) i18n.t('ra_sand.dish.lasts'),
+                  raSandDays(i18n, food.days),
+                ].join(' '),
+                style: RdText.small,
+              ),
             ],
           ),
           if (food.variants.isNotEmpty) ...[

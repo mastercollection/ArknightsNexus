@@ -59,15 +59,29 @@ class RaAnchorEventsTab extends ConsumerWidget {
                     name: raAnchorTaskKindFilter,
                     options: [
                       for (final kind in raAnchorTaskKinds)
-                        (kind, i18n.t('ra_anchor.task.$kind')),
+                        (
+                          value: kind,
+                          label: i18n.t('ra_anchor.task.$kind'),
+                          count:
+                              tasks.where((task) => task.kind == kind).length,
+                        ),
                     ],
                   ),
                   RaAnchorFilter(
                     name: raAnchorTaskDifficultyFilter,
-                    allLabel: i18n.t('ra_anchor.task.anyDifficulty'),
                     options: [
                       for (final id in _difficulties)
-                        (id, i18n.t('ra_anchor.task.$id')),
+                        (
+                          value: id,
+                          label: i18n.t('ra_anchor.task.$id'),
+                          count: tasks
+                              .where(
+                                (task) =>
+                                    task.difficulty == id &&
+                                    (kind == null || task.kind == kind),
+                              )
+                              .length,
+                        ),
                     ],
                   ),
                 ],
