@@ -9,6 +9,11 @@ import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_async.dart';
+import 'event_enemies.dart';
+import 'event_enemies_section.dart';
+import 'event_releases.dart';
+import 'event_releases_section.dart';
+import 'event_stage_costs.dart';
 import 'events_format.dart';
 import 'events_providers.dart';
 import 'events_tool.dart';
@@ -85,13 +90,30 @@ class _EventBody extends ConsumerWidget {
         ref.watch(eventsLookupProvider).valueOrNull ?? EventsLookup.empty;
     final retro = data.retros[event.retroId];
     final signIn = event.signIn;
+    final roster = ref.watch(eventEnemiesProvider(event.id)).valueOrNull;
+    final releases = ref.watch(eventReleasesProvider(event.id)).isEmpty
+        ? null
+        : EventReleasesSection(event: event);
 
     final overview = _Overview(data: data, event: event, i18n: i18n);
     final main = <Widget>[
       if (event.timeline.isNotEmpty) _Schedule(event: event, i18n: i18n),
-      if (event.hasStages) _Zones(event: event, lookup: lookup, i18n: i18n),
+      if (event.hasStages)
+        _Zones(
+          event: event,
+          costs: EventStageCosts(
+            event: event,
+            recordCosts: data.recordCosts,
+            tableCosts: lookup.stageCosts,
+          ),
+          lookup: lookup,
+          i18n: i18n,
+        ),
       if (event.drops.isNotEmpty)
         _Drops(event: event, lookup: lookup, i18n: i18n),
+      // While it loads it holds its place, and a failure says why.
+      if (event.hasStages && (roster == null || !roster.isEmpty))
+        EventEnemiesSection(event: event),
       if (signIn != null) _SignIn(signIn: signIn, lookup: lookup, i18n: i18n),
       if (event.missionCount > 0) _Missions(event: event),
     ];
@@ -111,11 +133,19 @@ class _EventBody extends ConsumerWidget {
           ],
         ];
 
-    if (context.rdLayout != RdLayout.expanded || main.isEmpty || side.isEmpty) {
-      // One column: what the event gives comes before the long lists.
+    if (context.rdLayout != RdLayout.expanded ||
+        main.isEmpty ||
+        side.isEmpty && releases == null) {
+      // One column: what the event gives comes before the long lists, and
+      // what only came out at the same time after them.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: spaced([overview, ...side, ...main]),
+        children: spaced([
+          overview,
+          ...side,
+          ...main,
+          if (releases != null) releases,
+        ]),
       );
     }
     return Column(
@@ -137,7 +167,7 @@ class _EventBody extends ConsumerWidget {
               width: 400,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: spaced(side),
+                children: spaced([...side, if (releases != null) releases]),
               ),
             ),
           ],
@@ -397,11 +427,13 @@ String? _rerunPagesNote(
 class _Zones extends StatelessWidget {
   const _Zones({
     required this.event,
+    required this.costs,
     required this.lookup,
     required this.i18n,
   });
 
   final EventEntry event;
+  final EventStageCosts costs;
   final EventsLookup lookup;
   final NexusI18n i18n;
 
@@ -429,6 +461,15 @@ class _Zones extends StatelessWidget {
       )
           case final note?)
         note,
+      if (costs.note case final note?)
+        i18n.t('events.detail.stages.cost.${note.name}'),
+      if (costs.recordDifferences.isNotEmpty)
+        i18n.t('events.detail.stages.cost.differs', {
+          'stages': [
+            for (final (:stage, :cost) in costs.recordDifferences)
+              '${eventStageLabel(stage)} $cost',
+          ].join(', '),
+        }),
     ];
     return EventSection(
       title: i18n.t('events.detail.stages'),
@@ -514,6 +555,7 @@ class _Zones extends StatelessWidget {
                 stage: stage,
                 i18n: i18n,
                 linked: lookup.stageIds.contains(stage.stageId),
+                cost: costs.costOf(stage),
                 note: stage.openAt == null
                     ? null
                     : i18n.t(

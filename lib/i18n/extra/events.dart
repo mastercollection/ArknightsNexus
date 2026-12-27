@@ -102,6 +102,23 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.missions.none': '임무 목록을 찾지 못했습니다.',
     'events.detail.missions.all': '모두 보기 ({count})',
     'events.detail.missions.less': '접기',
+    'events.detail.stages.cost.record': '이성 소모는 기록 복원 기준입니다.',
+    'events.detail.stages.cost.eventOnly':
+        '이성 소모는 이벤트 진행 당시 기준이며, 기록 복원에서는 다를 수 있습니다.',
+    'events.detail.stages.cost.differs': '기록 복원에서 이성 소모가 다른 스테이지: {stages}',
+    'events.detail.enemies': '등장하는 적',
+    'events.detail.enemies.note':
+        '스테이지의 레벨 데이터에 있는 적입니다. 특정 난이도나 조건에서만 나오는 적과 소환되는 적도 포함합니다.',
+    'events.detail.enemies.adverse': '목록에 없는 고난 험지 환경 스테이지의 적도 포함합니다.',
+    'events.detail.enemies.missing': '레벨 데이터가 없는 스테이지 {count}개는 제외했습니다.',
+    'events.detail.enemies.variants': '도감에 없는 스테이지 전용 변형 {count}종은 제외했습니다.',
+    'events.detail.enemies.stages': '스테이지 {count}개',
+    'events.detail.enemies.more': '{count}종 더 보기',
+    'events.detail.releases': '같은 시기에 출시',
+    'events.detail.releases.note':
+        '이벤트 기간({range})에 출시된 모듈과 컬렉션입니다. 출시일만 비교한 목록이며, 이벤트와 관련이 있다는 뜻은 아닙니다.',
+    'events.detail.releases.all': '오퍼레이터 {count}명 모두 보기',
+    'events.detail.releases.module': '모듈',
   },
   'cn': {
     'events.tool.title': '活动',
@@ -194,6 +211,20 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.missions.none': '未找到任务列表。',
     'events.detail.missions.all': '显示全部（{count}）',
     'events.detail.missions.less': '收起',
+    'events.detail.stages.cost.record': '理智消耗以记录修复为准。',
+    'events.detail.stages.cost.eventOnly': '理智消耗为活动开放时的数值，可能与记录修复不同。',
+    'events.detail.stages.cost.differs': '记录修复中理智消耗不同的关卡：{stages}',
+    'events.detail.enemies': '出现的敌人',
+    'events.detail.enemies.note': '关卡数据中的敌人，包含仅在特定难度或条件下出现的敌人以及召唤出的敌人。',
+    'events.detail.enemies.adverse': '也包含关卡列表中未列出的磨难险地环境关卡的敌人。',
+    'events.detail.enemies.missing': '已略去没有关卡数据的 {count} 个关卡。',
+    'events.detail.enemies.variants': '已略去图鉴未收录的 {count} 种关卡专用变体。',
+    'events.detail.enemies.stages': '{count} 个关卡',
+    'events.detail.enemies.more': '再显示 {count} 种',
+    'events.detail.releases': '同期上线',
+    'events.detail.releases.note': '活动期间（{range}）上线的模组和时装。仅按上线日期对照，不代表与活动有关。',
+    'events.detail.releases.all': '显示全部 {count} 名干员',
+    'events.detail.releases.module': '模组',
   },
   'jp': {
     'events.tool.title': 'イベント',
@@ -290,6 +321,22 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.missions.none': '任務の一覧が見つかりませんでした。',
     'events.detail.missions.all': 'すべて表示（{count}）',
     'events.detail.missions.less': '折りたたむ',
+    'events.detail.stages.cost.record': '消費理性は記録復元のものです。',
+    'events.detail.stages.cost.eventOnly': '消費理性はイベント開催時のもので、記録復元では異なる場合があります。',
+    'events.detail.stages.cost.differs': '記録復元で消費理性が異なるステージ：{stages}',
+    'events.detail.enemies': '登場する敵',
+    'events.detail.enemies.note':
+        'ステージデータに含まれる敵です。特定の難易度や条件でのみ出現する敵、召喚される敵も含みます。',
+    'events.detail.enemies.adverse': '一覧にない厄難奮戦環境のステージの敵も含みます。',
+    'events.detail.enemies.missing': 'データのない{count}ステージは除いています。',
+    'events.detail.enemies.variants': '図鑑にないステージ専用の{count}種は除いています。',
+    'events.detail.enemies.stages': '{count}ステージ',
+    'events.detail.enemies.more': 'さらに{count}種を表示',
+    'events.detail.releases': '同時期に実装',
+    'events.detail.releases.note':
+        'イベント期間（{range}）に実装されたモジュールとコーデです。実装日だけで照合しており、イベントとの関連を示すものではありません。',
+    'events.detail.releases.all': 'オペレーター{count}名をすべて表示',
+    'events.detail.releases.module': 'モジュール',
   },
   'tw': {
     'events.tool.title': '活動',
@@ -382,6 +429,20 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.missions.none': '找不到任務列表。',
     'events.detail.missions.all': '顯示全部（{count}）',
     'events.detail.missions.less': '收合',
+    'events.detail.stages.cost.record': '理智消耗以記錄修復為準。',
+    'events.detail.stages.cost.eventOnly': '理智消耗為活動開放時的數值，可能與記錄修復不同。',
+    'events.detail.stages.cost.differs': '記錄修復中理智消耗不同的關卡：{stages}',
+    'events.detail.enemies': '出現的敵人',
+    'events.detail.enemies.note': '關卡資料中的敵人，包含僅在特定難度或條件下出現的敵人以及召喚出的敵人。',
+    'events.detail.enemies.adverse': '也包含關卡列表中未列出的磨難險地環境關卡的敵人。',
+    'events.detail.enemies.missing': '已略去沒有關卡資料的 {count} 個關卡。',
+    'events.detail.enemies.variants': '已略去圖鑑未收錄的 {count} 種關卡專用變體。',
+    'events.detail.enemies.stages': '{count} 個關卡',
+    'events.detail.enemies.more': '再顯示 {count} 種',
+    'events.detail.releases': '同期上線',
+    'events.detail.releases.note': '活動期間（{range}）上線的模組與時裝。僅依上線日期對照，不代表與活動有關。',
+    'events.detail.releases.all': '顯示全部 {count} 名幹員',
+    'events.detail.releases.module': '模組',
   },
   'en': {
     'events.tool.title': 'Events',
@@ -489,5 +550,27 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.missions.none': 'The mission list was not found.',
     'events.detail.missions.all': 'Show all ({count})',
     'events.detail.missions.less': 'Show fewer',
+    'events.detail.stages.cost.record':
+        'Sanity costs are those of Record Restoration.',
+    'events.detail.stages.cost.eventOnly':
+        'Sanity costs are those of the event and may differ in Record Restoration.',
+    'events.detail.stages.cost.differs':
+        'Stages with another Sanity cost in Record Restoration: {stages}',
+    'events.detail.enemies': 'Enemies',
+    'events.detail.enemies.note':
+        'The enemies in the stages\' level data, including those that only appear on some difficulties or conditions and those that are summoned.',
+    'events.detail.enemies.adverse':
+        'Also includes the enemies of the Adverse Environment stages, which the stage list leaves out.',
+    'events.detail.enemies.missing':
+        'Stages without level data, left out: {count}.',
+    'events.detail.enemies.variants':
+        'Stage-only variants the enemy archive does not list, left out: {count}.',
+    'events.detail.enemies.stages': 'Stages: {count}',
+    'events.detail.enemies.more': 'Show {count} more',
+    'events.detail.releases': 'Released in the same period',
+    'events.detail.releases.note':
+        'Modules and outfits released while the event ran ({range}). Only the dates are compared; this does not mean they belong to the event.',
+    'events.detail.releases.all': 'Show all {count} operators',
+    'events.detail.releases.module': 'Module',
   },
 };
