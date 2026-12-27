@@ -609,15 +609,14 @@ class RaSandNothing extends StatelessWidget {
       );
 }
 
-/// What an effect does in battle, where the game's rules say more of it than
-/// the text above. [guessed]: that it is this entry's is read from an id.
+/// What an effect does in battle, where the game's rules have a number the
+/// text above lacks. [guessed]: that it is this entry's is read from an id.
 class RaSandInBattle extends ConsumerWidget {
   const RaSandInBattle(
     this.text, {
     required this.shown,
     this.name = '',
     this.guessed = false,
-    this.numbersOnly = true,
     super.key,
   });
 
@@ -628,17 +627,9 @@ class RaSandInBattle extends ConsumerWidget {
   final String name;
   final bool guessed;
 
-  /// See [raSandMoreInBattle].
-  final bool numbersOnly;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final more = raSandMoreInBattle(
-      text,
-      shown: shown,
-      name: name,
-      numbersOnly: numbersOnly,
-    );
+    final more = raSandMoreInBattle(text, shown: shown, name: name);
     if (more.isEmpty) {
       return const SizedBox.shrink();
     }

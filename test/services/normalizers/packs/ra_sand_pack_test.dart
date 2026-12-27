@@ -489,6 +489,7 @@ void main() {
       expect(racer.wildId, 'enemy_1305_mhslim');
       expect(races.racerOfWild('enemy_1305_mhslim'), same(racer));
       expect(races.racerOfWild('enemy_7501_rmhslm'), isNull);
+      expect(races.racerOfRunner('enemy_7501_rmhslm'), same(racer));
     });
 
     test('take the space off the names of the values', () {

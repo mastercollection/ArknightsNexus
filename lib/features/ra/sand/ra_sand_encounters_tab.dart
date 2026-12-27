@@ -86,8 +86,10 @@ class RaSandEncountersTab extends ConsumerWidget {
                                 RaSandText(effects[index].text),
                                 RaSandInBattle(
                                   effects[index].inBattle,
-                                  shown: [effects[index].text],
-                                  numbersOnly: false,
+                                  shown: [
+                                    effects[index].text,
+                                    raSandDays(i18n, effects[index].days),
+                                  ],
                                 ),
                               ],
                             ),

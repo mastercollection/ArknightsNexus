@@ -156,11 +156,7 @@ class _Head extends StatelessWidget {
                     ),
                   ),
                 ],
-                RaSandInBattle(
-                  item.inBattle,
-                  shown: [item.usage],
-                  numbersOnly: false,
-                ),
+                RaSandInBattle(item.inBattle, shown: [item.usage]),
                 if (item.text.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   RaSandText(item.text, style: RaSandText.story),

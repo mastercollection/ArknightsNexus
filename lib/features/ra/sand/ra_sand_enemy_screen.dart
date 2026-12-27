@@ -48,7 +48,11 @@ class RaSandEnemyScreen extends ConsumerWidget {
         final foe = raSandFoesOf(catalogue, parts)
                 .where((foe) => foe.enemyId == enemyId)
                 .firstOrNull ??
-            RaSandFoe(enemyId: enemyId);
+            // What only runs in the races is in no list.
+            RaSandFoe(
+              enemyId: enemyId,
+              racer: catalogue.races.racerOfRunner(enemyId),
+            );
         final raids = [
           for (final entry in raSandRaidsOf(parts))
             if (entry.raid.enemies.containsKey(enemyId)) entry,
@@ -112,6 +116,11 @@ class RaSandEnemyScreen extends ConsumerWidget {
                 RaSandRaceValues(races: catalogue.races, racer: racer),
                 const SizedBox(height: 10),
                 RaSandChips.items(catalogue, [racer.itemId]),
+                if (racer.id == enemyId && racer.wildId.isNotEmpty)
+                  RaSandBlock(
+                    label: i18n.t('ra_sand.race.wild'),
+                    child: RaSandEnemyChip(enemyId: racer.wildId),
+                  ),
               ],
             ),
           _Sites(

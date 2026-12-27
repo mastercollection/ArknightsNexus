@@ -72,6 +72,11 @@ class RaSandChallengesTab extends ConsumerWidget {
             weather: weathers[shown[index].weatherId],
             coins: coins,
             names: search.names,
+            onWeather: () {
+              // What found the challenge need not find its weather.
+              ref.read(raSandQueryProvider.notifier).state = '';
+              context.replace(raSandPath(RaSandTab.weather));
+            },
             i18n: i18n,
           ),
         ),
@@ -98,6 +103,7 @@ class _ChallengeCard extends StatelessWidget {
     required this.weather,
     required this.coins,
     required this.names,
+    required this.onWeather,
     required this.i18n,
   });
 
@@ -106,6 +112,7 @@ class _ChallengeCard extends StatelessWidget {
   final RaSandWeather? weather;
   final RaSandCount? coins;
   final RaSandNames names;
+  final VoidCallback onWeather;
   final NexusI18n i18n;
 
   @override
@@ -147,7 +154,7 @@ class _ChallengeCard extends StatelessWidget {
                   RaSandLinkChip(
                     key: ValueKey('ra-sand-weather-of-${challenge.id}'),
                     label: weather.name,
-                    onTap: () => context.replace(raSandPath(RaSandTab.weather)),
+                    onTap: onWeather,
                   ),
                   const SizedBox(height: 4),
                   RaSandText(

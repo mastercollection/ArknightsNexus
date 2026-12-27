@@ -66,6 +66,12 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
     for (final provider in raSandFilterProviders) {
       ref.watch(provider.select((_) => null));
     }
+    // A link of a tab can end the search.
+    ref.listen(raSandQueryProvider, (_, query) {
+      if (_query.text != query) {
+        _query.text = query;
+      }
+    });
     final counts = _counts(i18n);
     final catalogue = ref.watch(raSandCatalogueProvider);
     String labelOf(RaSandTab tab) => i18n.t('ra_sand.tab.${tab.name}');

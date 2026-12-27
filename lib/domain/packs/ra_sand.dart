@@ -1173,6 +1173,10 @@ final class RaSandRaces {
   RaSandRacer? racerOfItem(String itemId) =>
       racers.where((racer) => racer.itemId == itemId).firstOrNull;
 
+  /// The racer that is the enemy [enemyId] on the track.
+  RaSandRacer? racerOfRunner(String enemyId) =>
+      racers.where((racer) => racer.id == enemyId).firstOrNull;
+
   /// The racer the wild enemy [enemyId] becomes.
   RaSandRacer? racerOfWild(String enemyId) =>
       racers.where((racer) => racer.wildId == enemyId).firstOrNull;

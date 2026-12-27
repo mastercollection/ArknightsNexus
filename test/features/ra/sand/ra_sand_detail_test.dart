@@ -97,6 +97,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('$label goes from a slug to the one in the race and back',
+        (tester) async {
+      await pumpRaSand(
+        tester,
+        raSandItemPath('sandbox_1_insect_1'),
+        size: size,
+      );
+      final runner = find.text('작열 원석충 (경주용)');
+      await tester.ensureVisible(runner);
+      await tester.pumpAndSettle();
+      await tester.tap(runner);
+      await tester.pumpAndSettle();
+      expect(toolTopLocation(tester), raSandEnemyPath('enemy_7501_rmhslm'));
+      expect(find.text(raSandT('ra_sand.tab.races')), findsOneWidget);
+      expect(find.text(raSandT('ra_sand.race.wild')), findsOneWidget);
+      final item = raSandKey('ra-sand-chip-sandbox_1_insect_1');
+      await tester.ensureVisible(item.last);
+      await tester.pumpAndSettle();
+      await tester.tap(item.last);
+      await tester.pumpAndSettle();
+      expect(toolTopLocation(tester), raSandItemPath('sandbox_1_insect_1'));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('$label shows the numbers only the battle knows',
         (tester) async {
       await pumpRaSand(

@@ -132,6 +132,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('$label ends the search on the way to a weather',
+        (tester) async {
+      await pumpRaSand(tester, raSandPath(RaSandTab.challenges), size: size);
+      await tester.enterText(
+        find.byType(TextField),
+        raSandFixtureRegions.challenges[1].name,
+      );
+      await tester.pumpAndSettle();
+      final link = raSandKey('ra-sand-weather-of-sandbox_1_challenge_02');
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(toolLocation(tester), raSandPath(RaSandTab.weather));
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      await tester.scrollUntilVisible(
+        find.text('낙뢰'),
+        300,
+        scrollable: find.descendant(
+          of: find.byType(RaSandList),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('$label searches all tabs at once', (tester) async {
       await pumpRaSand(tester, raSandPath(RaSandTab.items), size: size);
       await tester.enterText(find.byType(TextField), '철광석');
