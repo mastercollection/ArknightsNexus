@@ -658,7 +658,8 @@ void main() {
       expect(find.text('600'), findsOneWidget);
       expect(find.text('1,060'), findsOneWidget);
       expect(
-        find.text('용문폐 부족 1,000 · CE-6 1회 · LS-6 1회 · 이성 72'),
+        find.text(
+            'EXP 부족 600 · 용문폐 부족 1,000 · CE-6 1회 · LS-6 1회 · EXP·용문폐 이성 72'),
         findsOneWidget,
       );
       final planned = find.byKey(const Key('home-planned-char_x'));

@@ -243,6 +243,7 @@ class HomePlanSummaryCard extends ConsumerWidget {
   }) {
     final totals = summary.totals!;
     final farming = summary.farming!;
+    final expShortage = farming.expRecords.shortage;
     final Widget? notice;
     if (!totals.valid) {
       notice = RdNotice(
@@ -251,8 +252,16 @@ class HomePlanSummaryCard extends ConsumerWidget {
       );
     } else if (farming.totalSanity > 0) {
       notice = RdNotice(
-        tone: summary.lmdShortage > 0 ? RdNoticeTone.warn : RdNoticeTone.info,
+        tone: summary.lmdShortage > 0 || expShortage > 0
+            ? RdNoticeTone.warn
+            : RdNoticeTone.info,
+        // The materials are left out: what they take is known only with the
+        // drop statistics, which the plan page loads.
         text: [
+          if (expShortage > 0)
+            i18n.t('rd.home.plan.expShortage', {
+              'count': formatWholeNumber(expShortage),
+            }),
           if (summary.lmdShortage > 0)
             i18n.t('rd.home.plan.lmdShortage', {
               'count': formatWholeNumber(summary.lmdShortage),
