@@ -6,6 +6,7 @@ import '../../domain/packs/skins.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/skin_planner_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../account/account_providers.dart' show storedItemCountsProvider;
 import '../shared/number_format.dart';
 import '../shared/region_async.dart';
 import '../skins/outfit_sheet.dart';
@@ -40,6 +41,25 @@ class _SkinPlannerScreenState extends ConsumerState<SkinPlannerScreen> {
 
   /// The outfit of the link, until its card is closed.
   late String? _linked = widget.outfitId;
+
+  /// Whether no other page lies over this one; false before the first look.
+  bool _wasOnTop = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // An item page changes the depot without telling anyone: one opened from
+    // here, or one that lies below.
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (onTop && !_wasOnTop) {
+      Future.microtask(() {
+        if (mounted) {
+          ref.invalidate(storedItemCountsProvider);
+        }
+      });
+    }
+    _wasOnTop = onTop;
+  }
 
   @override
   void didUpdateWidget(SkinPlannerScreen oldWidget) {
@@ -422,6 +442,7 @@ class _NoEstimates extends ConsumerWidget {
   const _NoEstimates({required this.i18n, required this.regions});
 
   final NexusI18n i18n;
+  final List<RegionCode> regions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -446,7 +467,6 @@ class _NoEstimates extends ConsumerWidget {
       ],
     );
   }
-  final List<RegionCode> regions;
 }
 
 /// The totals under the catalogue where the buy list is another view.

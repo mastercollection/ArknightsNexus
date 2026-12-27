@@ -267,7 +267,8 @@ final skinPlannerCalendarProvider =
 });
 
 /// Originite Prime in the depot, from the account or typed in on the item's
-/// page; null when it has none.
+/// page; null when it has none. The planner reads it anew when it is back on
+/// top ([storedItemCountsProvider] does not hear of an item page's change).
 final skinPlannerDepotProvider = Provider.autoDispose<int?>((ref) {
   final counts = ref.watch(storedItemCountsProvider).valueOrNull;
   final count = counts?[originiumItemId] ?? 0;

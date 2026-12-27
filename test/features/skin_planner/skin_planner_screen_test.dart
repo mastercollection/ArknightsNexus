@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
@@ -10,9 +12,9 @@ import 'package:arknight_nexus/features/skins/skins_providers.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/features/skins/skins_filter.dart';
+import 'package:arknight_nexus/services/skin_planner_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
-import 'package:arknight_nexus/services/skin_planner_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,13 +43,13 @@ String _t(String key, [Map<String, Object?> params = const {}]) =>
 
 late HomeMemoryUserDataRepository _repository;
 
-FakePackService _packs() => FakePackService()
-  ..put(RegionCode.kr, skinsPack, plannerFixture('kr'))
 FakePackService _twPacks() => FakePackService()
   ..put(RegionCode.tw, skinsPack, plannerFixture('tw'))
   ..put(RegionCode.en, skinsPack, plannerFixture('en'))
   ..put(RegionCode.cn, skinsPack, plannerFixture('cn'));
 
+FakePackService _packs() => FakePackService()
+  ..put(RegionCode.kr, skinsPack, plannerFixture('kr'))
   ..put(RegionCode.cn, skinsPack, plannerFixture('cn'));
 
 Future<void> _pump(
@@ -60,9 +62,9 @@ Future<void> _pump(
   RecordingImages? images,
   bool includeUnreleased = true,
   DateTime? now,
+  RegionCode region = RegionCode.kr,
 }) {
   _repository = HomeMemoryUserDataRepository(
-  RegionCode region = RegionCode.kr,
     UserData(
       itemCounts: {if (depot != null) _prime: depot},
       toolState: {if (saved != null) skinPlannerTool.id: saved},
@@ -74,9 +76,9 @@ Future<void> _pump(
     size: size,
     location: location,
     overrides: [
+      regionProvider.overrideWith((ref) => region),
       packServiceProvider.overrideWithValue(packs ?? _packs()),
       userDataRepositoryProvider.overrideWithValue(_repository),
-      regionProvider.overrideWith((ref) => region),
       userDataServiceProvider.overrideWithValue(UserDataService(_repository)),
       skinOperatorsProvider.overrideWithValue(const AsyncData(_operators)),
       skinsClockProvider.overrideWithValue(() => now ?? plannerNow),
@@ -240,6 +242,7 @@ void main() {
             findsOneWidget,
           );
         }
+        // The outfit on sale is short now; that is no estimate.
         expect(
           find.text(
             _t('sum.short', {
@@ -250,18 +253,7 @@ void main() {
           findsOneWidget,
         );
       });
-        // The outfit on sale is short now; that is no estimate.
 
-      testWidgets('large text overflows nothing', (tester) async {
-        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        await _pump(
-          tester,
-          size,
-          depot: 70,
-          saved: {
-            'owned': 99999,
-            'income': 99999,
       testWidgets('an estimate less than a month away is labelled everywhere',
           (tester) async {
         await _pump(
@@ -304,6 +296,16 @@ void main() {
         );
       });
 
+      testWidgets('large text overflows nothing', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await _pump(
+          tester,
+          size,
+          depot: 70,
+          saved: {
+            'owned': 99999,
+            'income': 99999,
             'wanted': {onSaleId: 99999, aheadId: null, neverId: 1},
           },
         );
@@ -320,10 +322,10 @@ void main() {
         await tester.tap(_key('planner-help'));
         await tester.pumpAndSettle();
         expect(find.text(_t('help.dates.estimate')), findsOneWidget);
-        expect(find.text(_t('help.price.text')), findsOneWidget);
-      });
         expect(find.textContaining('CN보다 약'), findsOneWidget);
         expect(find.textContaining('EN보다 약'), findsNothing);
+        expect(find.text(_t('help.price.text')), findsOneWidget);
+      });
     });
   }
 
@@ -353,6 +355,21 @@ void main() {
     expect(_sum(tester, 'left'), '42');
     await _saveNow(tester);
     expect(_saved?['owned'], isNull);
+  });
+
+  testWidgets('an amount changed on the item page counts after the return',
+      (tester) async {
+    await _pump(tester, _pc, depot: 10);
+    expect(_sum(tester, 'left'), '10');
+    final router = toolRouter(tester);
+    unawaited(router.push<void>('/items/$_prime'));
+    await tester.pumpAndSettle();
+    expect(toolTopLocation(tester), '/items/$_prime');
+    // The call the item page makes.
+    await UserDataService(_repository).saveUserItemCount(_prime, 99);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(_sum(tester, 'left'), '99');
   });
 
   testWidgets('the rerun switch leaves out what was sold before',
@@ -507,15 +524,6 @@ void main() {
     expect(packs.loads.length, greaterThan(before));
   });
 
-  testWidgets('without the outfit data the page shows the failure',
-      (tester) async {
-    final packs = _packs()
-      ..fail(RegionCode.kr, 'skins', PackUnavailableReason.network);
-    await _pump(tester, _phone, packs: packs);
-    expect(find.byType(PlannerCard), findsNothing);
-    expect(find.text(_i18n.t('kit.retry')), findsOneWidget);
-  });
-}
   testWidgets('the help names every region an estimate comes from',
       (tester) async {
     await _pump(tester, _phone, packs: _twPacks(), region: RegionCode.tw);
@@ -551,3 +559,12 @@ void main() {
     expect(timingOf(onSaleId), OutfitTiming.undated);
   });
 
+  testWidgets('without the outfit data the page shows the failure',
+      (tester) async {
+    final packs = _packs()
+      ..fail(RegionCode.kr, 'skins', PackUnavailableReason.network);
+    await _pump(tester, _phone, packs: packs);
+    expect(find.byType(PlannerCard), findsNothing);
+    expect(find.text(_i18n.t('kit.retry')), findsOneWidget);
+  });
+}
