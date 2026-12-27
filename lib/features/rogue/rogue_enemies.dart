@@ -104,7 +104,8 @@ final class RogueEnemySpot {
   bool isOnlyAtOtherThan({required bool emergency}) =>
       !enemy.isOnlyNamed && !mayHaveMore && countAt(emergency: emergency) == 0;
 
-  /// Whether the level changes its numbers.
+  /// Whether the level changes the enemy: its numbers, abilities or name. The
+  /// index does not say which, so its numbers may not be the table's.
   bool get isChanged => enemy.overridden || enemy.ownData;
 
   static String _difficulty(bool emergency) =>
@@ -278,6 +279,37 @@ List<RogueEnemyAppearance> rogueAppearancesOf(
             appearance.spotsAt(emergency: filter.emergency).isNotEmpty)
           appearance,
     ];
+
+/// For how many of an enemy's operations the numbers of the enemy table are
+/// the right ones.
+enum RogueTableNumbers {
+  /// No operation changes the enemy.
+  all,
+
+  /// Some operations change it, see [RogueEnemySpot.isChanged].
+  some,
+
+  /// Every operation changes it: the table's numbers, and an estimate made
+  /// from them, may be right in none of them.
+  none,
+}
+
+/// [RogueTableNumbers] over [appearances] at the difficulty.
+RogueTableNumbers rogueTableNumbersOf(
+  Iterable<RogueEnemyAppearance> appearances, {
+  required bool emergency,
+}) {
+  final spots = [
+    for (final appearance in appearances)
+      ...appearance.spotsAt(emergency: emergency),
+  ];
+  final changed = spots.where((spot) => spot.isChanged).length;
+  return switch (changed) {
+    0 => RogueTableNumbers.all,
+    _ when changed == spots.length => RogueTableNumbers.none,
+    _ => RogueTableNumbers.some,
+  };
+}
 
 /// The enemies [filter] leaves, each with the operations it asks for.
 /// [anyType] ignores the rank, for the counts beside its options.

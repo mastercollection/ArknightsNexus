@@ -76,6 +76,8 @@ class _EnemySheet extends ConsumerWidget {
         .any((tool) => tool.id == enemiesTool.id && tool.available);
     final stats = enemy.stats;
     final appearances = rogueAppearancesOf(enemy, filter);
+    final numbers =
+        rogueTableNumbersOf(appearances, emergency: filter.emergency);
     void open(String location) => Navigator.of(context).pop(location);
     return RdSheetFrame(
       semanticLabel: enemy.name,
@@ -123,9 +125,11 @@ class _EnemySheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (stats == null)
+          if (stats == null || numbers == RogueTableNumbers.none)
             Text(
-              i18n.t('rogue.enemy.variant'),
+              i18n.t(
+                stats == null ? 'rogue.enemy.variant' : 'rogue.enemy.adjusted',
+              ),
               style: RdText.small.copyWith(height: 1.5),
             )
           else ...[
@@ -137,6 +141,13 @@ class _EnemySheet extends ConsumerWidget {
               floor: filter.floor,
               i18n: i18n,
             ),
+            if (numbers == RogueTableNumbers.some) ...[
+              const SizedBox(height: 6),
+              RogueNoteLine(
+                icon: Icons.info_outline,
+                text: i18n.t('rogue.enemy.someAdjustedNote'),
+              ),
+            ],
           ],
           if (hasEnemies && linked != null) ...[
             const SizedBox(height: 12),

@@ -224,6 +224,10 @@ class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
                 key: ValueKey('rogue-enemy-${enemy.key}'),
                 enemy: enemy,
                 operations: appearances.length,
+                numbers: rogueTableNumbersOf(
+                  appearances,
+                  emergency: filter.emergency,
+                ),
                 growth: grade?.growth,
                 floor: filter.floor,
                 i18n: i18n,
@@ -482,6 +486,7 @@ class _EnemyTile extends StatelessWidget {
   const _EnemyTile({
     required this.enemy,
     required this.operations,
+    required this.numbers,
     required this.growth,
     required this.floor,
     required this.i18n,
@@ -491,6 +496,9 @@ class _EnemyTile extends StatelessWidget {
 
   final RogueEnemy enemy;
   final int operations;
+
+  /// Where the enemy's own numbers hold; they are not shown where none does.
+  final RogueTableNumbers numbers;
   final RogueGrowth? growth;
   final int floor;
   final NexusI18n i18n;
@@ -507,6 +515,8 @@ class _EnemyTile extends StatelessWidget {
       2 * rogueCardLines(context, _stat);
 
   static final _stat = RogueCardText.body.copyWith(color: RdColors.text2);
+  static final _adjusted =
+      RogueCardText.body.copyWith(color: RdColors.warningText);
 
   @override
   Widget build(BuildContext context) {
@@ -528,7 +538,18 @@ class _EnemyTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RogueCardText(enemy.name, style: _name),
+                Row(
+                  children: [
+                    Flexible(child: RogueCardText(enemy.name, style: _name)),
+                    if (stats != null && numbers == RogueTableNumbers.some) ...[
+                      const SizedBox(width: 6),
+                      RogueCardText(
+                        i18n.t('rogue.enemy.someAdjusted'),
+                        style: _adjusted,
+                      ),
+                    ],
+                  ],
+                ),
                 const SizedBox(height: 2),
                 RogueCardText(
                   [
@@ -543,9 +564,13 @@ class _EnemyTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                if (stats == null)
+                if (stats == null || numbers == RogueTableNumbers.none)
                   RogueCardText(
-                    i18n.t('rogue.enemy.variant'),
+                    i18n.t(
+                      stats == null
+                          ? 'rogue.enemy.variant'
+                          : 'rogue.enemy.adjusted',
+                    ),
                     style: _stat,
                     maxLines: 2,
                   )
@@ -574,7 +599,7 @@ class _EnemyTile extends StatelessWidget {
 /// nothing changes it.
 String rogueStatText(num base, int? percent, int floor) {
   final plain = formatWholeNumber(base);
-  if (percent == null) {
+  if (percent == null || base == 0) {
     return plain;
   }
   final estimate = RogueEstimate.factorOf(percent, floor);
@@ -685,6 +710,7 @@ class _HelpSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final topics = [
       if (hasGrowth) ...['growth', 'first'],
+      'adjusted',
       'emergency',
       'counts',
       'missing',

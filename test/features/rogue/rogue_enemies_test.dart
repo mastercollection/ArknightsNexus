@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
+import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/rogue/rogue_enemies.dart';
 import 'package:arknight_nexus/features/rogue/rogue_enemies_tab.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
+import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +34,29 @@ List<String> _operationsOf(RogueEnemy enemy, RogueEnemyFilter filter) => [
       for (final appearance in rogueAppearancesOf(enemy, filter))
         appearance.operation.id,
     ];
+
+/// [rogueFixtureLevels] with the flags of [enemyId] in [levelId] replaced.
+LevelIndexShard _levelsWith(
+  String levelId,
+  String enemyId, {
+  bool overridden = false,
+  bool ownData = false,
+}) {
+  final json = jsonDecode(jsonEncode(rogueFixtureLevels.toJson())) as Map;
+  final level = (json['levels'] as Map)[levelId] as Map;
+  final enemy = (level['enemies'] as List)
+      .cast<Map<String, Object?>>()
+      .singleWhere((enemy) => enemy['id'] == enemyId);
+  enemy['overridden'] = overridden;
+  enemy['ownData'] = ownData;
+  return LevelIndexShard.fromJson(json.cast());
+}
+
+/// An enemy of `ro6_n_1_1` and `ro6_n_3_1`, which both change it; here only
+/// the second does.
+const _partly = 'enemy_2133_shdopl';
+final _partlyLevels =
+    _levelsWith('obt/roguelike/ro6/level_rogue6_1-1', _partly);
 
 void main() {
   group('the list', () {
@@ -79,6 +106,52 @@ void main() {
       expect(_operationsOf(boss, emergency), isEmpty);
     });
 
+    test('says for which operations the numbers of the table hold', () {
+      RogueTableNumbers of(
+        LevelIndexShard levels,
+        String topicId,
+        String enemyId, [
+        RogueEnemyFilter filter = const RogueEnemyFilter(),
+      ]) {
+        final enemy = buildRogueEnemies(
+          rogueFixtureGuides[topicId]!,
+          levels.levels,
+          rogueFixtureSnapshot.enemies,
+        ).singleWhere((enemy) => enemy.key == '$enemyId|0');
+        return rogueTableNumbersOf(
+          rogueAppearancesOf(enemy, filter),
+          emergency: filter.emergency,
+        );
+      }
+
+      final levels = rogueFixtureLevels;
+      expect(of(levels, 'rogue_1', 'enemy_1007_slime'), RogueTableNumbers.all);
+      expect(of(levels, 'rogue_1', 'enemy_1014_rogue'), RogueTableNumbers.none);
+      expect(of(levels, 'rogue_6', _partly), RogueTableNumbers.none);
+      expect(of(_partlyLevels, 'rogue_6', _partly), RogueTableNumbers.some);
+      // Only what the filter leaves counts.
+      for (final (section, numbers) in [
+        ('floor1', RogueTableNumbers.all),
+        ('floor3', RogueTableNumbers.none),
+      ]) {
+        final filter = RogueEnemyFilter(section: section);
+        expect(of(_partlyLevels, 'rogue_6', _partly, filter), numbers);
+      }
+      // An enemy the level defines whole, though the table has it too.
+      expect(
+        of(
+          _levelsWith(
+            'obt/roguelike/ro1/level_rogue1_1-1',
+            'enemy_1007_slime',
+            ownData: true,
+          ),
+          'rogue_1',
+          'enemy_1007_slime',
+        ),
+        RogueTableNumbers.none,
+      );
+    });
+
     test('filters by name, rank and place', () {
       final all = _enemies['rogue_6']!;
       Iterable<String> ids(RogueEnemyFilter filter) =>
@@ -109,6 +182,7 @@ void main() {
   test('the text of a stat gives both ends of the estimate', () {
     expect(rogueStatText(1000, null, 6), '1,000');
     expect(rogueStatText(1000, 20, 1), '1,000');
+    expect(rogueStatText(0, 20, 6), '0');
     expect(rogueStatText(1000, 20, 2), '1,000 → 1,200');
     expect(rogueStatText(1000, 20, 6), '1,000 → 2,000–2,488');
   });
@@ -187,6 +261,7 @@ void main() {
         expect(find.textContaining('1 + N% × (구역 − 1)'), findsOneWidget);
         expect(find.textContaining('(1 + N%)^(구역 − 1)'), findsOneWidget);
         expect(find.textContaining('이 앱의 가정입니다'), findsOneWidget);
+        expect(find.text('작전이 따로 조정하는 적'), findsOneWidget);
         await tester.tap(find.byTooltip('닫기'));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('rogue-enemy-rules')));
@@ -227,6 +302,83 @@ void main() {
           toolTopLocation(tester),
           rogueOperationPath('rogue_6', 'ro6_e_3_1'),
         );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('shows no numbers of an enemy every operation changes',
+          (tester) async {
+        await pump(
+          tester,
+          location: roguePath('rogue_1', tab: RogueTab.enemies),
+          packs: rogueFixture.packs()
+            ..put(
+              RegionCode.kr,
+              levelIndexPack,
+              // Beside those with overrides, one its level defines whole.
+              _levelsWith(
+                'obt/roguelike/ro1/level_rogue1_1-1',
+                'enemy_1007_slime',
+                ownData: true,
+              ),
+              shard: 'obt_roguelike',
+            ),
+        );
+        const text = '나오는 작전마다 따로 조정된 적입니다. 작전별 수치를 확인하세요.';
+        for (final id in ['enemy_1007_slime', 'enemy_1014_rogue']) {
+          final tile = find.byKey(ValueKey('rogue-enemy-$id|0'));
+          await reveal(tester, tile);
+          expect(
+            find.descendant(of: tile, matching: find.text(text)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: tile, matching: find.textContaining('체력')),
+            findsNothing,
+          );
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+          final sheet = find.byType(RdSheetFrame);
+          expect(
+            find.descendant(of: sheet, matching: find.text(text)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: sheet, matching: find.text('기본 수치')),
+            findsNothing,
+          );
+          expect(
+            find.descendant(of: sheet, matching: find.textContaining('체력')),
+            findsNothing,
+          );
+          expect(find.textContaining('이 작전에서 조정됨'), findsOneWidget);
+          await tester.tap(find.byTooltip('닫기'));
+          await tester.pumpAndSettle();
+        }
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('marks an enemy only some operations change', (tester) async {
+        await pump(
+          tester,
+          packs: rogueFixture.packs()
+            ..put(
+              RegionCode.kr,
+              levelIndexPack,
+              _partlyLevels,
+              shard: 'obt_roguelike',
+            ),
+        );
+        final tile = find.byKey(const ValueKey('rogue-enemy-$_partly|0'));
+        await reveal(tester, tile);
+        Finder within(Finder finder) =>
+            find.descendant(of: tile, matching: finder);
+        expect(within(find.text('일부 조정')), findsOneWidget);
+        expect(within(find.textContaining('5,000')), findsOneWidget);
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.text('기본 수치'), findsOneWidget);
+        expect(find.textContaining('조정하지 않는 작전의 것입니다'), findsOneWidget);
+        expect(find.textContaining('이 작전에서 조정됨'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
