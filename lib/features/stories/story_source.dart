@@ -15,8 +15,8 @@ RegionCode storyTextRegion(String? source, RegionCode selected) =>
 String storyDoctorWord(NexusI18n i18n, String? source) =>
     NexusI18n(storyTextRegion(source, i18n.region)).t('stories.doctor');
 
-/// Marks a story, or the pictures of one, that only the region ahead
-/// [source] has.
+/// Marks a story, or the pictures of one, that the selected region lacks and
+/// the region ahead [source] has.
 class StorySourceBadge extends StatelessWidget {
   const StorySourceBadge({
     required this.source,
