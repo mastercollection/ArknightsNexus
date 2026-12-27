@@ -61,8 +61,11 @@ class MedalsSettings extends ChangeNotifier {
   }
 
   /// Whether the name, the picture and the texts of [medal] are held back.
-  bool isCovered(Medal medal) =>
-      medal.isHidden && !_showHidden && !_uncovered.contains(medal.id);
+  bool isCovered(Medal medal) => medal.isHidden && isHiddenCovered(medal.id);
+
+  /// [isCovered] of the hidden medal [medalId].
+  bool isHiddenCovered(String medalId) =>
+      !_showHidden && !_uncovered.contains(medalId);
 
   void uncover(Medal medal) {
     if (_uncovered.add(medal.id)) {

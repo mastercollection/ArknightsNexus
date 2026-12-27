@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../data_sources/region_code.dart';
-import '../../../domain/packs/crisis.dart';
-import '../../../domain/packs/crisis_history.dart';
+import '../../../domain/packs/search_data.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../crisis/crisis_history_providers.dart';
 import '../../crisis/crisis_history_widgets.dart';
@@ -16,6 +15,7 @@ import '../../shared/app_prefs.dart';
 import '../../tools/nexus_tool.dart';
 import '../../tools/tool_registry.dart';
 import '../search_match.dart';
+import 'packed_search_data.dart';
 import 'search_source.dart';
 
 /// The seasons of the Holographic Combat Matrix, also by their stages, and
@@ -52,7 +52,22 @@ class CrisisSearchSource extends SearchSource {
 
   @override
   Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
-      [crisisDataOfProvider(region), crisisHistoryOfProvider(region)];
+      packedSearchLoads(
+        ref,
+        region,
+        (data) => _bothOf(data),
+        () => [crisisDataOfProvider(region), crisisHistoryOfProvider(region)],
+      );
+
+  /// The seasons of both modes; null unless the pack has both.
+  static _Seasons? _bothOf(SearchData data) =>
+      switch ((data.matrix, data.contracts)) {
+        (final matrix?, final contracts?) => (
+            matrix: matrix,
+            contracts: contracts,
+          ),
+        _ => null,
+      };
 
   /// The list leaves out an unreleased season while the user does not want
   /// to see such content, and so does this.
@@ -65,8 +80,11 @@ class CrisisSearchSource extends SearchSource {
           ? hit.value
           : null;
     }
-    // Missing because its pack could not be loaded is not missing.
     final region = ref.watch(regionProvider);
+    if (await packedSearchPart(ref, region, _bothOf) != null) {
+      return null;
+    }
+    // Missing because its pack could not be loaded is not missing.
     if (hitId.startsWith(_contractPrefix)) {
       await ref.watch(crisisHistoryOfProvider(region).future);
     } else {
@@ -84,6 +102,11 @@ class CrisisSearchSource extends SearchSource {
       };
 }
 
+typedef _Seasons = ({
+  List<SearchMatrixSeason> matrix,
+  List<SearchContractSeason> contracts,
+});
+
 const _matrixPrefix = 'matrix/';
 const _contractPrefix = 'contract/';
 
@@ -93,6 +116,14 @@ final crisisSearchIndexOfProvider =
     FutureProvider.family<SearchIndex<SearchHit>, RegionCode>(
         (ref, region) async {
   final i18n = ref.watch(i18nProvider);
+  final packed = await packedSearchPart(
+    ref,
+    region,
+    CrisisSearchSource._bothOf,
+  );
+  if (packed != null) {
+    return crisisSearchIndex(packed.matrix, packed.contracts, i18n);
+  }
   final matrixData = ref.watch(crisisDataOfProvider(region).future);
   final historyData = _orNull(
     ref.watch(crisisHistoryOfProvider(region).future),
@@ -103,8 +134,8 @@ final crisisSearchIndexOfProvider =
     await matrixData;
   }
   return crisisSearchIndex(
-    matrix ?? const CrisisData(),
-    history ?? const CrisisHistoryData(),
+    matrix == null ? const [] : SearchMatrixSeason.listOf(matrix),
+    history == null ? const [] : SearchContractSeason.listOf(history),
     i18n,
   );
 });
@@ -124,30 +155,32 @@ final crisisSearchIndexProvider = FutureProvider<SearchIndex<SearchHit>>(
 
 /// The seasons of the matrix, then those of the contract, newest first.
 SearchIndex<SearchHit> crisisSearchIndex(
-  CrisisData matrix,
-  CrisisHistoryData history,
+  List<SearchMatrixSeason> matrix,
+  List<SearchContractSeason> contracts,
   NexusI18n i18n,
 ) {
   return SearchIndex([
-    for (final season in matrix.seasons)
+    for (final season in matrix)
       _entry(
         '$_matrixPrefix${season.id}',
         title: i18n.t('crisis.search.hologram', {'number': season.number}),
         subtitle: season.start > 0
-            ? i18n.t('crisis.season.start', {'date': crisisSeasonDate(season)})
+            ? i18n.t('crisis.season.start', {
+                'date': crisisSeasonDate(season.start, season.source),
+              })
             : '',
         unreleasedSource: season.unreleased ? season.source : null,
-        details: [for (final stage in season.stages) stage.title],
+        details: season.stageTitles,
       ),
-    for (final season in history.seasons)
+    for (final season in contracts)
       _entry(
         '$_contractPrefix${season.id}',
         title: season.name,
         subtitle: searchSubtitle([
-          contractSeasonLabel(i18n, season),
+          contractCodeLabel(i18n, season.code),
           if (season.start > 0) formatEventMonth(i18n, season.start),
         ]),
-        details: [contractSeasonLabel(i18n, season)],
+        details: [contractCodeLabel(i18n, season.code)],
       ),
   ]);
 }

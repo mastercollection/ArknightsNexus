@@ -40,7 +40,10 @@ class CrisisHistoryState extends ConsumerWidget {
 
 /// `위기 협약 #5`. The names of the seasons do not say which mode they are of.
 String contractSeasonLabel(NexusI18n i18n, ContractSeason season) =>
-    i18n.t('crisis.search.contract', {'code': season.code});
+    contractCodeLabel(i18n, season.code);
+
+String contractCodeLabel(NexusI18n i18n, String code) =>
+    i18n.t('crisis.search.contract', {'code': code});
 
 /// The dates of [season] in the reader's region, or nothing.
 String contractSeasonDates(ContractSeason season) => season.start <= 0

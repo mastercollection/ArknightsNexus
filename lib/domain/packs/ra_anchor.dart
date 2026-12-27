@@ -119,6 +119,34 @@ final class RaAnchorGuide {
   /// What each building of the base's production line does with energy.
   final List<RaAnchorEnergy> energy;
 
+  /// The level files of the maps of [stage] that the table names one by one;
+  /// a frontier stage draws its map from a pool instead.
+  List<String> levelIdsOf(RaAnchorStage stage) => [
+        for (final mapId in stage.grid)
+          if (maps[mapId] case final levelId? when levelId.isNotEmpty) levelId,
+      ];
+
+  /// The scenes of one title. The table repeats most of them word for word
+  /// under other ids; only versions that read differently are kept.
+  Map<String, List<RaAnchorScene>> scenesByTitle() {
+    final groups = <String, List<RaAnchorScene>>{};
+    final seen = <String>{};
+    for (final scene in scenes) {
+      if (seen.add(
+        [
+          scene.title,
+          scene.text,
+          for (final choice in scene.choices)
+            '${choice.text}|${choice.operators}|${choice.profession}'
+                '|${choice.elite}',
+        ].join('\n'),
+      )) {
+        (groups[scene.title] ??= []).add(scene);
+      }
+    }
+    return groups;
+  }
+
   factory RaAnchorGuide.fromJson(Map<String, Object?> json) => RaAnchorGuide(
         textRegion: _s(json['textRegion']),
         items: _list(json['items'], RaAnchorItem.fromJson),
@@ -221,6 +249,51 @@ final class RaAnchorGuide {
         'baseAnimals': [for (final e in baseAnimals) e.toJson()],
         'energy': [for (final e in energy) e.toJson()],
       };
+}
+
+/// The base buildings by item id and by what they are upgraded from.
+final class RaAnchorBuildings {
+  RaAnchorBuildings(this._all) {
+    for (final building in _all) {
+      _byItem[building.itemId] = building;
+      if (building.upgradeTo case final next?) {
+        _upgradedFrom[next] = building.itemId;
+      }
+    }
+  }
+
+  final List<RaAnchorBaseBuilding> _all;
+  final _byItem = <String, RaAnchorBaseBuilding>{};
+  final _upgradedFrom = <String, String>{};
+
+  RaAnchorBaseBuilding? operator [](String itemId) => _byItem[itemId];
+
+  /// The levels of the base building [itemId] is one of, the lowest first.
+  List<RaAnchorBaseBuilding> chainOf(String itemId) {
+    var first = itemId;
+    final seen = {itemId};
+    for (var id = _upgradedFrom[first]; id != null && seen.add(id);) {
+      first = id;
+      id = _upgradedFrom[id];
+    }
+    final chain = <RaAnchorBaseBuilding>[];
+    for (String? id = first;
+        id != null && !chain.any((e) => e.itemId == id);
+        id = chain.last.upgradeTo) {
+      final building = _byItem[id];
+      if (building == null) {
+        break;
+      }
+      chain.add(building);
+    }
+    return chain;
+  }
+
+  /// Every base building once, with its levels.
+  late final List<List<RaAnchorBaseBuilding>> chains = [
+    for (final building in _all)
+      if (!_upgradedFrom.containsKey(building.itemId)) chainOf(building.itemId),
+  ];
 }
 
 /// So many of one item.

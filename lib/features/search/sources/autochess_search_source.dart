@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/autochess.dart';
+import '../../../domain/packs/search_data.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../autochess/autochess_page.dart';
 import '../../autochess/autochess_providers.dart';
@@ -11,6 +12,7 @@ import '../../autochess/guide/guide_widgets.dart';
 import '../../shared/app_prefs.dart';
 import '../../tools/tool_registry.dart';
 import '../search_match.dart';
+import 'packed_search_data.dart';
 import 'search_source.dart';
 
 /// Bonds, items and strategies of the Stronghold Protocol, by name. Its
@@ -46,24 +48,28 @@ class AutochessSearchSource extends SearchSource {
     );
   }
 
-  /// Every season is loaded for the first search that says something: two
-  /// letters, or one Chinese character, which is a whole name (炎).
+  /// Without the pack of the search every season is loaded for the first
+  /// search that says something: two letters, or one Chinese character, which
+  /// is a whole name (炎).
   static bool _isEnough(String needle) =>
       needle.length > 1 || _han.hasMatch(needle);
 
   static final _han = RegExp(r'\p{Script=Han}', unicode: true);
 
   @override
-  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) {
-    final index = autochessIndexOfProvider(region);
-    final seasons =
-        ref.exists(index) ? ref.watch(index).valueOrNull?.seasons : null;
-    return [
-      index,
-      for (final season in seasons ?? const <AutochessSeasonInfo>[])
-        autochessSeasonOfProvider((region, season.id)),
-    ];
-  }
+  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
+      packedSearchLoads(ref, region, _part, () {
+        final index = autochessIndexOfProvider(region);
+        final seasons =
+            ref.exists(index) ? ref.watch(index).valueOrNull?.seasons : null;
+        return [
+          index,
+          for (final season in seasons ?? const <AutochessSeasonInfo>[])
+            autochessSeasonOfProvider((region, season.id)),
+        ];
+      });
+
+  static List<SearchAutochessSeason>? _part(SearchData data) => data.autochess;
 
   @override
   Future<SearchHit?> find(Ref ref, String hitId) async {
@@ -71,8 +77,11 @@ class AutochessSearchSource extends SearchSource {
     if (hit != null) {
       return hit.value;
     }
-    // Missing because its season could not be loaded is not missing.
     final region = ref.watch(regionProvider);
+    if (await packedSearchPart(ref, region, _part) != null) {
+      return null;
+    }
+    // Missing because its season could not be loaded is not missing.
     final seasonId = hitId.split('/').first;
     final index = await ref.watch(autochessIndexOfProvider(region).future);
     if (index?.seasons.any((season) => season.id == seasonId) ?? false) {
@@ -99,6 +108,11 @@ final autochessSearchIndexOfProvider =
     FutureProvider.family<SearchIndex<SearchHit>, RegionCode>(
         (ref, region) async {
   final i18n = ref.watch(i18nProvider);
+  final packed =
+      await packedSearchPart(ref, region, AutochessSearchSource._part);
+  if (packed != null) {
+    return autochessSearchIndex(packed, i18n);
+  }
   final index = await ref.watch(autochessIndexOfProvider(region).future);
   final seasons = await Future.wait<AutochessSeason?>([
     for (final season in index?.seasons ?? const <AutochessSeasonInfo>[])
@@ -107,7 +121,10 @@ final autochessSearchIndexOfProvider =
             onError: (Object _) => null,
           ),
   ]);
-  return autochessSearchIndex([...seasons.nonNulls], i18n);
+  return autochessSearchIndex(
+    [for (final season in seasons.nonNulls) SearchAutochessSeason.of(season)],
+    i18n,
+  );
 });
 
 final autochessSearchIndexProvider = FutureProvider<SearchIndex<SearchHit>>(
@@ -119,11 +136,11 @@ final autochessSearchIndexProvider = FutureProvider<SearchIndex<SearchHit>>(
 /// The bonds, strategies and items of [seasons], season by season. Most come
 /// back in the next one under the same name, so each hit names its season.
 SearchIndex<SearchHit> autochessSearchIndex(
-  List<AutochessSeason> seasons,
+  List<SearchAutochessSeason> seasons,
   NexusI18n i18n,
 ) {
   SearchHit hit(
-    AutochessSeason season, {
+    SearchAutochessSeason season, {
     required String path,
     required String title,
     required String pageKey,

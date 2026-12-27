@@ -9,9 +9,9 @@ name: Pages
 # (REQUIRED_PACKS), or the generator inputs differ from the published
 # manifest's fingerprint; pushes and manual runs always build.
 # Unchanged regions and packs are copied from the published site. Level files
-# (for the level index pack) and story scripts (for the pack of who speaks in
-# which story) are checked out only for the regions whose pack cannot be
-# copied.
+# (for the packs of the level index and of the search) and story scripts (for
+# the pack of who speaks in which story) are checked out only for the regions
+# whose pack cannot be copied.
 
 on:
   schedule:
@@ -55,7 +55,7 @@ env:
     level_index events events_missions gacha skins skins_text archive voice
     rogue rogue_guide rogue_events tower item_extras
     operator_forms stories gallery crisis ra_sand ra_anchor rogue_mechanics
-    operator_extras autochess crisis_history medals
+    operator_extras autochess crisis_history medals search_index
   UPSTREAM: 'https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/refs/heads/master'
   # The same repository and branch as a clone: for the level files and the
   # story scripts, which are thousands per region.
@@ -193,7 +193,10 @@ jobs:
         # 300 MB in 3,500 files). Like any pack it is copied from the
         # published site while its region's version is unchanged, so only a
         # region whose copy cannot be reused needs its files: on most runs
-        # none or one. The tool prints them on its last line.
+        # none or one. The search pack reads a few of them too and also
+        # follows the regions ahead, so a new CN or EN version asks for the
+        # files of the regions behind it. The tool prints them on its last
+        # line.
         run: |
           needed=""
           if dart run tool/build_snapshots.dart --list-level-regions \

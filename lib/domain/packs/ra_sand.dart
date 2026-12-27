@@ -26,6 +26,20 @@ sealed class RaSandPart {
   Map<String, Object?> encode() => {'part': shard.name, ...toJson()};
 }
 
+/// The enemies with drops, prey and raiders of the mode: those that leave
+/// something first, in the table's order, then the raiders, then what is only
+/// caught for the races.
+Set<String> raSandFoeIds(RaSandCatalogue catalogue, RaSandRegions regions) => {
+      for (final drop in catalogue.drops) drop.sourceId,
+      for (final boss in regions.bosses)
+        if (boss.unitId.startsWith('enemy_')) boss.unitId,
+      for (final animal in catalogue.livestock) animal.enemyId,
+      for (final type in regions.raids)
+        for (final raid in type.groups) ...raid.enemies.keys,
+      for (final racer in catalogue.races.racers)
+        if (racer.wildId.isNotEmpty) racer.wildId,
+    };
+
 /// So many of an item.
 final class RaSandCount {
   const RaSandCount(this.itemId, this.count);

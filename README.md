@@ -191,6 +191,14 @@ serves what it stored: single levels from their shard, the whole index once
 every shard was loaded. Upstream has no level file for some old events and for
 the story environment stages of the main story.
 
+Search index. The pack `search_index` has what the search finds in the tools
+with packs of their own (names, and what the rows say about them), in one file
+of about 65 KB gzipped per region; the first search would load some twenty
+files for it otherwise, ten times as much. The generator makes it from the
+same tables with the specs in `searchIndexedPacks`, so a new
+`buildRevision` of one of those asks for a new one here too (a test says so).
+Without it, or without a part of it, the search reads the tools' own packs.
+
 Regions ahead. The pack `preview` holds the enemies, stages, items, modules,
 recruitment additions, terms and level devices a region ahead already has and
 this one lacks, in the language of the region they come from. Nothing of it is

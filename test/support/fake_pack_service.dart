@@ -31,6 +31,11 @@ class FakePackService implements PackService {
     _failures['${region.value}|$packId'] = reason;
   }
 
+  /// Takes a [fail] back.
+  void recover(RegionCode region, String packId) {
+    _failures.remove('${region.value}|$packId');
+  }
+
   @override
   Future<T> load<T>(
     RegionCode region,

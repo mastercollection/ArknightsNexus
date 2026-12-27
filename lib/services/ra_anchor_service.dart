@@ -31,11 +31,7 @@ class RaAnchorService {
     if (stage == null || stage.enemies.isNotEmpty) {
       return stage?.enemies ?? const [];
     }
-    final levelIds = [
-      for (final mapId in stage.grid)
-        if (guide.maps[mapId] case final levelId? when levelId.isNotEmpty)
-          levelId,
-    ];
+    final levelIds = guide.levelIdsOf(stage);
     if (levelIds.isEmpty) {
       return const [];
     }

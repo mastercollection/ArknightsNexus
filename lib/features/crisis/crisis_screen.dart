@@ -116,7 +116,7 @@ class _Season extends ConsumerWidget {
                 Text(
                   i18n.t(
                     'crisis.season.start',
-                    {'date': crisisSeasonDate(season)},
+                    {'date': crisisSeasonDate(season.start, season.source)},
                   ),
                   style: RdText.muted,
                 ),

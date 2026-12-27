@@ -80,9 +80,8 @@ class CrisisSeasonLabel extends StatelessWidget {
 }
 
 /// `2025-08-28`, with the region it is from when that is not the reader's.
-String crisisSeasonDate(HologramSeason season) {
-  final date = formatEventDate(season.start);
-  final source = season.source;
+String crisisSeasonDate(int start, String? source) {
+  final date = formatEventDate(start);
   return source == null ? date : '${source.toUpperCase()} $date';
 }
 
