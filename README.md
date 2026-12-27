@@ -571,8 +571,8 @@ six-star and the chance of the next one, keeps a collection for the session
 that links to the operator pages, and saves the results as an image.
 `gachaPoolPath(id)` (`/tools/gacha?pool=<id>`) opens it on one banner, also a
 past or unreleased one. Banners only the CN server has had are listed with a
-month estimated from the delay of the last five shared limited and
-collaboration banners. Rate-ups the tables do not name are inferred from the
+month estimated like that of an upcoming event, from the usual delay of recent
+events. Rate-ups the tables do not name are inferred from the
 operators who joined on the opening day and marked as such; where a limited
 banner still lacks one of its two six-stars, the known one gets its own share
 only and the page says so. The help sheet tells the game's numbers from the

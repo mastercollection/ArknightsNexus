@@ -1162,9 +1162,10 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.help.first.title': 'The first floor is assumed unchanged',
     'rogue.enemy.help.first':
         "The estimate takes enemies on the first floor to be as they are. That is this app's assumption, not something the game states.",
-    'rogue.enemy.help.adjusted.title': 'Enemies with numbers of an operation',
+    'rogue.enemy.help.adjusted.title':
+        'Enemies whose numbers an operation sets',
     'rogue.enemy.help.adjusted':
-        'A level file can set its own HP, ATK, DEF or RES for an enemy. If every operation the enemy is in does so, the list shows no numbers and no estimate. If only some do, it is marked "Some adjusted", and the numbers in the list are for the operations that do not adjust them. By how much is in the numbers per operation. Where an operation changes only abilities or the name, the numbers in the list still hold, and the operation says so.',
+        'A level file can set its own HP, ATK, DEF or RES for an enemy. If every operation the enemy is in does so, the list shows no numbers and no estimate. If only some do, it is marked "Some adjusted", and the numbers in the list are for the operations that do not adjust them. Open the numbers per operation to see how much they differ. Where an operation changes only abilities or the name, the numbers in the list still hold, and the operation says so.',
     'rogue.enemy.help.emergency.title': 'Emergency operations',
     'rogue.enemy.help.emergency':
         'Every emergency operation has strengthening rules of its own in its file. Open its numbers to see them applied. The numbers in the list leave them out.',

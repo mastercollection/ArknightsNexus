@@ -17,7 +17,7 @@ import 'rogue_tool.dart';
 import 'rogue_widgets.dart';
 
 /// `/tools/rogue/:topicId/op/:stageId`: an operation in the shared stage
-/// view, below a bar that switches to the emergency operation and between
+/// view, with a bar that switches to the emergency operation and between
 /// the level files the game may load. The id of an emergency stage opens the
 /// page with the switch on.
 class RogueOperationScreen extends ConsumerWidget {

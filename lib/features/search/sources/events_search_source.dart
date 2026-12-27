@@ -47,12 +47,12 @@ class EventsSearchSource extends SearchSource {
     );
   }
 
-  /// An upcoming event has no page while the user leaves out unreleased
-  /// content, so it is not found then.
   @override
   Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
       [eventsDataOfProvider(region)];
 
+  /// An upcoming event has no page while the user leaves out unreleased
+  /// content, so it is not found then.
   @override
   Future<SearchHit?> find(Ref ref, String hitId) async {
     final unreleased = ref.watch(includeUnreleasedProvider);

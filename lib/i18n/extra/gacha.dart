@@ -36,7 +36,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.past': '종료 {count}',
     'gacha.pools.ahead.note':
         '이 서버에 아직 열리지 않은 CN 서버의 배너입니다. 이름과 날짜는 CN 서버 기준이며, 예상 시기는 최근 '
-            '한정·콜라보 배너의 서버 간 간격으로 추정했습니다. 날짜로 비교한 목록이라 이미 열린 복각 배너가 섞여 있을 '
+            '이벤트들의 서버 간 간격으로 추정했습니다. 날짜로 비교한 목록이라 이미 열린 복각 배너가 섞여 있을 '
             '수 있습니다.',
     'gacha.pool.leave': '배너 선택 해제',
     'gacha.pool.unknown': '링크의 배너를 이 서버의 데이터에서 찾을 수 없습니다.',
@@ -153,7 +153,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.ahead': '未实装 {count}',
     'gacha.pools.group.past': '已结束 {count}',
     'gacha.pools.ahead.note':
-        '这些是本服务器尚未开放的国服卡池。名称与日期以国服为准，预计时间根据近期限定与联动卡池的服务器间隔估算。列表按日期比较得出，可'
+        '这些是本服务器尚未开放的国服卡池。名称与日期以国服为准，预计时间根据近期活动在两个服务器之间的间隔估算。列表按日期比较得出，可'
             '能包含本服务器已开放的复刻卡池。',
     'gacha.pool.leave': '取消选择卡池',
     'gacha.pool.unknown': '在该服务器的数据中找不到链接指向的卡池。',
@@ -260,8 +260,8 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.ahead': '未実装 {count}',
     'gacha.pools.group.past': '終了 {count}',
     'gacha.pools.ahead.note':
-        'このサーバーでまだ開催されていない中国版のスカウトです。名称と日付は中国版のもので、時期は最近の限定・コラボスカウトのサーバー間'
-            'の差から推定しています。日付で比べた一覧のため、すでに開催された復刻スカウトが混ざることがあります。',
+        'このサーバーでまだ開催されていない中国版のスカウトです。名称と日付は中国版のもので、時期は最近のイベントのサーバー間の差から'
+            '推定しています。日付で比べた一覧のため、すでに開催された復刻スカウトが混ざることがあります。',
     'gacha.pool.leave': 'スカウトの選択を解除',
     'gacha.pool.unknown': 'リンク先のスカウトはこのサーバーのデータにありません。',
     'gacha.pool.free': '無料スカウトあり · {dates}',
@@ -375,7 +375,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.ahead': '未實裝 {count}',
     'gacha.pools.group.past': '已結束 {count}',
     'gacha.pools.ahead.note': '這些是本伺服器尚未開放的 CN 伺服器卡池。名稱與日期以 CN '
-        '伺服器為準，預計時間依近期限定與聯動卡池的伺服器間隔估算。清單依日期比較得出，可能包含本伺服器已開放的復刻卡池。',
+        '伺服器為準，預計時間依近期活動在兩個伺服器之間的間隔估算。清單依日期比較得出，可能包含本伺服器已開放的復刻卡池。',
     'gacha.pool.leave': '取消選擇卡池',
     'gacha.pool.unknown': '在此伺服器的資料中找不到連結所指的卡池。',
     'gacha.pool.free': '提供免費尋訪 · {dates}',
@@ -483,8 +483,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.ahead.note':
         'Banners of the CN server that have not opened here yet. Names '
             'and dates are those of the CN server; the expected month is '
-            'estimated from the gap between the servers in recent limited '
-            'and collaboration banners. The list compares dates, so a '
+            'estimated from the gap between the servers in recent events. The list compares dates, so a '
             'rerun that has already opened here may be in it.',
     'gacha.pool.leave': 'Stop using this banner',
     'gacha.pool.unknown': 'The linked banner is not in this server’s data.',
