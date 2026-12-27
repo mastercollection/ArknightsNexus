@@ -1,0 +1,838 @@
+{
+ "recalRuneData": {
+  "seasons": {
+   "recalRune_season_1": {
+    "seasonId": "recalRune_season_1",
+    "sortId": 1,
+    "startTs": 1772092800,
+    "seasonCode": "1",
+    "mainMedalId": "medal_activity_1recalrune_01",
+    "stages": {
+     "level_recalrune_01-01": {
+      "stageId": "level_recalrune_01-01",
+      "levelId": "Obt/Recalrune/level_recalrune_01-01",
+      "juniorMedalId": "medal_activity_1recalrune_02",
+      "seniorMedalId": "medal_activity_1recalrune_025",
+      "juniorMedalScore": 8,
+      "seniorMedalScore": 15,
+      "sourceName": "苦難搖籃",
+      "levelName": "#愛國者之死",
+      "levelCode": "7-18",
+      "levelDesc": "還原了初次遭遇愛國者時的作戰環境。\n感染者游擊隊“盾”的指揮官。薩卡茲勇士中古老至極的血脈。烏薩斯最壯毅的戰爭化身。整合運動的支柱。葉蓮娜之父。\n<@lv.item><源石祭壇></>週期性向四周釋放氣體，對我軍與敵軍造成傷害\n<@lv.item><干擾地雷></>爆炸時可對四周的所有敵人造成大量傷害，並使其15秒內受到的傷害增加",
+      "fixedRuneSeriesName": "指標·死而不朽",
+      "runes": {
+       "base": {
+        "runeId": "base",
+        "score": 0,
+        "sortId": 0,
+        "essential": true,
+        "exclusiveGroupId": null,
+        "packedRune": {
+         "description": "<愛國者><@recalrune.nag>不再等待</>\r\n<愛國者>行軍姿態受到來自非阻擋單位的物理與法術傷害減少<@recalrune.nag>90%</>，被阻擋較長時間該效果逐漸降低至<@recalrune.pos>0%</>，直到脫離阻擋\r\n<愛國者>毀滅姿態無敵時間<@recalrune.nag>提升，</>對周圍造成的真實傷害<@recalrune.nag>提升</>，投槍造成的傷害<@recalrune.nag>提升</>\r\n所有敵人生命值<@recalrune.nag>+100%</>，攻擊力<@recalrune.nag>+25%</>，獲得<@recalrune.nag>抵抗</>\r\n我方防禦點可承受的敵方數量變為2<@recalrune.nag></>",
+         "runes": [
+          {
+           "key": "enemy_attribute_additive_mul",
+           "blackboard": [
+            {
+             "key": "max_hp",
+             "value": 1.0
+            },
+            {
+             "key": "atk",
+             "value": 0.25
+            }
+           ]
+          },
+          {
+           "key": "env_gbuff_new_with_verify",
+           "blackboard": [
+            {
+             "key": "key",
+             "value": 0.0,
+             "valueStr": "enemy_damage_scale[not_block_by_source]"
+            },
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "enemy_1506_patrt"
+            },
+            {
+             "key": "physical",
+             "value": 1.0
+            },
+            {
+             "key": "magical",
+             "value": 1.0
+            },
+            {
+             "key": "damage_resistance",
+             "value": 0.9
+            },
+            {
+             "key": "block_time",
+             "value": 40.0
+            },
+            {
+             "key": "damage_scale[decay].decay_time",
+             "value": 5.0
+            }
+           ]
+          },
+          {
+           "key": "global_lifepoint",
+           "blackboard": [
+            {
+             "key": "value",
+             "value": 2.0
+            }
+           ]
+          },
+          {
+           "key": "enemy_talent_blackb_add",
+           "blackboard": [
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "enemy_1506_patrt"
+            },
+            {
+             "key": "reborn.patrt_t_state_2[reborn_invincible].duration",
+             "value": 10.0
+            }
+           ]
+          },
+          {
+           "key": "enemy_skill_blackb_add",
+           "blackboard": [
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "enemy_1506_patrt"
+            },
+            {
+             "key": "skill",
+             "value": 0.0,
+             "valueStr": "Immo[Rage]"
+            },
+            {
+             "key": "atk_scale",
+             "value": 0.14
+            }
+           ]
+          },
+          {
+           "key": "env_gbuff_new_with_verify",
+           "blackboard": [
+            {
+             "key": "key",
+             "value": 0.0,
+             "valueStr": "enemy_status_resistance"
+            }
+           ]
+          },
+          {
+           "key": "enemy_skill_blackb_add",
+           "blackboard": [
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "enemy_1506_patrt"
+            },
+            {
+             "key": "skill",
+             "value": 0.0,
+             "valueStr": "throwspear[Rage]"
+            },
+            {
+             "key": "atk_scale",
+             "value": 0.45
+            }
+           ]
+          }
+         ]
+        }
+       },
+       "enemy_leveltype_attribute_a": {
+        "runeId": "enemy_leveltype_attribute_a",
+        "score": 0,
+        "sortId": 1,
+        "essential": true,
+        "exclusiveGroupId": "enemy_leveltype"
+       },
+       "enemy_leveltype_attribute_b": {
+        "runeId": "enemy_leveltype_attribute_b",
+        "score": 0,
+        "sortId": 2,
+        "essential": true,
+        "exclusiveGroupId": "enemy_leveltype",
+        "packedRune": {
+         "description": "<愛國者>與所有普通敵人生命值提升至<@recalrune.nag>150%</>，攻擊速度<@recalrune.nag>+50</>",
+         "runes": [
+          {
+           "key": "enemy_attribute_mul",
+           "blackboard": [
+            {
+             "key": "max_hp",
+             "value": 1.5
+            },
+            {
+             "key": "enemy_level_type",
+             "value": 0.0,
+             "valueStr": "NORMAL|BOSS"
+            }
+           ]
+          },
+          {
+           "key": "enemy_attribute_add",
+           "blackboard": [
+            {
+             "key": "attack_speed",
+             "value": 50.0
+            },
+            {
+             "key": "enemy_level_type",
+             "value": 0.0,
+             "valueStr": "NORMAL|BOSS"
+            }
+           ]
+          }
+         ]
+        }
+       },
+       "enemy_patrt_5": {
+        "runeId": "enemy_patrt_5",
+        "score": 5,
+        "sortId": 3,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_sotidm_3": {
+        "runeId": "enemy_sotidm_3",
+        "score": 3,
+        "sortId": 4,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_movespeed_2": {
+        "runeId": "enemy_movespeed_2",
+        "score": 2,
+        "sortId": 5,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "char_cost_2": {
+        "runeId": "char_cost_2",
+        "score": 2,
+        "sortId": 6,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "char_highp_2": {
+        "runeId": "char_highp_2",
+        "score": 2,
+        "sortId": 7,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_sotiab_2": {
+        "runeId": "enemy_sotiab_2",
+        "score": 2,
+        "sortId": 8,
+        "essential": false,
+        "exclusiveGroupId": "enemy_sotiab"
+       },
+       "enemy_sotiab_3": {
+        "runeId": "enemy_sotiab_3",
+        "score": 3,
+        "sortId": 9,
+        "essential": false,
+        "exclusiveGroupId": "enemy_sotiab",
+        "packedRune": {
+         "description": "<游擊隊突襲戰士組長>替換為<烏薩斯高級突襲弩手>，<游擊隊突襲戰士>與<烏薩斯高級突襲弩手><@recalrune.nag>提前出現</>，且攻擊力<@recalrune.nag>+200%</>",
+         "runes": [
+          {
+           "key": "level_hidden_group_enable",
+           "blackboard": [
+            {
+             "key": "key",
+             "value": 0.0,
+             "valueStr": "sotiab2"
+            }
+           ]
+          },
+          {
+           "key": "level_hidden_group_disable",
+           "blackboard": [
+            {
+             "key": "key",
+             "value": 0.0,
+             "valueStr": "sotiab1"
+            }
+           ]
+          },
+          {
+           "key": "enemy_attribute_additive_mul",
+           "blackboard": [
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "enemy_1083_sotiab|enemy_1109_uabone_2"
+            },
+            {
+             "key": "atk",
+             "value": 2.0
+            }
+           ]
+          }
+         ]
+        }
+       },
+       "enemy_dpshld_a_3": {
+        "runeId": "enemy_dpshld_a_3",
+        "score": 3,
+        "sortId": 10,
+        "essential": false,
+        "exclusiveGroupId": "enemy_dpshld"
+       },
+       "enemy_dpshld_b_3": {
+        "runeId": "enemy_dpshld_b_3",
+        "score": 3,
+        "sortId": 11,
+        "essential": false,
+        "exclusiveGroupId": "enemy_dpshld"
+       },
+       "char_groatk_2": {
+        "runeId": "char_groatk_2",
+        "score": 2,
+        "sortId": 12,
+        "essential": false,
+        "exclusiveGroupId": "char_groatk"
+       },
+       "char_groatk_3": {
+        "runeId": "char_groatk_3",
+        "score": 3,
+        "sortId": 13,
+        "essential": false,
+        "exclusiveGroupId": "char_groatk"
+       },
+       "char_exclude_guard_2": {
+        "runeId": "char_exclude_guard_2",
+        "score": 2,
+        "sortId": 14,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_medic_2": {
+        "runeId": "char_exclude_medic_2",
+        "score": 2,
+        "sortId": 15,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_special_2": {
+        "runeId": "char_exclude_special_2",
+        "score": 2,
+        "sortId": 16,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       }
+      }
+     },
+     "level_recalrune_01-02": {
+      "stageId": "level_recalrune_01-02",
+      "levelId": "Obt/Recalrune/level_recalrune_01-02",
+      "juniorMedalId": "medal_activity_1recalrune_03",
+      "seniorMedalId": "medal_activity_1recalrune_035",
+      "juniorMedalScore": 8,
+      "seniorMedalScore": 15,
+      "sourceName": "戰術演習",
+      "levelName": "#特種戰演習",
+      "levelCode": "LS-4",
+      "levelDesc": "還原了取得作戰記錄最高難度的作戰環境。\n迎擊敵方的突襲部隊。\n<@lv.rem>本次行動不自動回復部署費用，每擊殺一名敵軍便可額外回復部署費用</>",
+      "fixedRuneSeriesName": "指標·傾巢",
+      "runes": {
+       "base": {
+        "runeId": "base",
+        "score": 0,
+        "sortId": 0,
+        "essential": true,
+        "exclusiveGroupId": null
+       },
+       "char_exclude_highland": {
+        "runeId": "char_exclude_highland",
+        "score": 0,
+        "sortId": 1,
+        "essential": true,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_ground": {
+        "runeId": "char_exclude_ground",
+        "score": 0,
+        "sortId": 2,
+        "essential": true,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_vansni_2": {
+        "runeId": "char_exclude_vansni_2",
+        "score": 3,
+        "sortId": 3,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_replace_ghost_3": {
+        "runeId": "enemy_replace_ghost_3",
+        "score": 3,
+        "sortId": 4,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_replace_yokai_3": {
+        "runeId": "enemy_replace_yokai_3",
+        "score": 3,
+        "sortId": 5,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_replace_laxe_2": {
+        "runeId": "enemy_replace_laxe_2",
+        "score": 2,
+        "sortId": 6,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_replace_litamr_2": {
+        "runeId": "enemy_replace_litamr_2",
+        "score": 2,
+        "sortId": 7,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_movespeed_2": {
+        "runeId": "enemy_movespeed_2",
+        "score": 2,
+        "sortId": 8,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_maxhp_2": {
+        "runeId": "enemy_maxhp_2",
+        "score": 2,
+        "sortId": 9,
+        "essential": false,
+        "exclusiveGroupId": "enemy_maxhp"
+       },
+       "enemy_maxhp_3": {
+        "runeId": "enemy_maxhp_3",
+        "score": 3,
+        "sortId": 10,
+        "essential": false,
+        "exclusiveGroupId": "enemy_maxhp"
+       },
+       "enemy_slime_repbsl_3": {
+        "runeId": "enemy_slime_repbsl_3",
+        "score": 2,
+        "sortId": 11,
+        "essential": false,
+        "exclusiveGroupId": "enemy_slime"
+       },
+       "enemy_slime_attr_3": {
+        "runeId": "enemy_slime_attr_3",
+        "score": 2,
+        "sortId": 12,
+        "essential": false,
+        "exclusiveGroupId": "enemy_slime"
+       },
+       "hidden_def_2": {
+        "runeId": "hidden_def_2",
+        "score": 2,
+        "sortId": 13,
+        "essential": false,
+        "exclusiveGroupId": "hidden_fly"
+       },
+       "hidden_magicresistance_2": {
+        "runeId": "hidden_magicresistance_2",
+        "score": 2,
+        "sortId": 14,
+        "essential": false,
+        "exclusiveGroupId": "hidden_fly"
+       },
+       "enemy_bhrknf_2": {
+        "runeId": "enemy_bhrknf_2",
+        "score": 2,
+        "sortId": 15,
+        "essential": false,
+        "exclusiveGroupId": "enemy_bhrknf"
+       },
+       "enemy_bhrknf_3": {
+        "runeId": "enemy_bhrknf_3",
+        "score": 3,
+        "sortId": 16,
+        "essential": false,
+        "exclusiveGroupId": "enemy_bhrknf"
+       }
+      }
+     },
+     "level_recalrune_01-03": {
+      "stageId": "level_recalrune_01-03",
+      "levelId": "Obt/Recalrune/level_recalrune_01-03",
+      "juniorMedalId": "medal_activity_1recalrune_04",
+      "seniorMedalId": "medal_activity_1recalrune_045",
+      "juniorMedalScore": 8,
+      "seniorMedalScore": 15,
+      "sourceName": "標靶藥物",
+      "levelName": "#煉獄行動-1",
+      "levelCode": "H5-1",
+      "levelDesc": "還原了在龍門遭遇大量無人機的作戰環境。\n敵方的無人機軍團發動全面攻勢！狙擊和術師單位的合理搭配在本次行動中必不可少。\n<@lv.item><干擾裝置></>部署後能夠使周圍的敵方無人機無法攻擊、速度大幅度減緩，且無法使用特殊能力",
+      "fixedRuneSeriesName": "指標·俯衝轟炸",
+      "runes": {
+       "base": {
+        "runeId": "base",
+        "score": 0,
+        "sortId": 0,
+        "essential": true,
+        "exclusiveGroupId": null
+       },
+       "token_build_a": {
+        "runeId": "token_build_a",
+        "score": 0,
+        "sortId": 1,
+        "essential": true,
+        "exclusiveGroupId": "token_build"
+       },
+       "token_build_b": {
+        "runeId": "token_build_b",
+        "score": 0,
+        "sortId": 2,
+        "essential": true,
+        "exclusiveGroupId": "token_build"
+       },
+       "enemy_speed_a": {
+        "runeId": "enemy_speed_a",
+        "score": 0,
+        "sortId": 3,
+        "essential": true,
+        "exclusiveGroupId": "enemy_speed"
+       },
+       "enemy_speed_b": {
+        "runeId": "enemy_speed_b",
+        "score": 0,
+        "sortId": 4,
+        "essential": true,
+        "exclusiveGroupId": "enemy_speed"
+       },
+       "enemy_silenceImmue_a": {
+        "runeId": "enemy_silenceImmue_a",
+        "score": 0,
+        "sortId": 5,
+        "essential": true,
+        "exclusiveGroupId": "enemy_silenceImmue"
+       },
+       "enemy_silenceImmue_b": {
+        "runeId": "enemy_silenceImmue_b",
+        "score": 0,
+        "sortId": 6,
+        "essential": true,
+        "exclusiveGroupId": "enemy_silenceImmue"
+       },
+       "emppnt_level_up_2": {
+        "runeId": "emppnt_level_up_2",
+        "score": 2,
+        "sortId": 7,
+        "essential": false,
+        "exclusiveGroupId": "emppnt"
+       },
+       "airforce_frost_2": {
+        "runeId": "airforce_frost_2",
+        "score": 3,
+        "sortId": 8,
+        "essential": false,
+        "exclusiveGroupId": "frostd"
+       },
+       "airforce_lazerd_2": {
+        "runeId": "airforce_lazerd_2",
+        "score": 2,
+        "sortId": 9,
+        "essential": false,
+        "exclusiveGroupId": "airforce"
+       },
+       "char_respawntime_2": {
+        "runeId": "char_respawntime_2",
+        "score": 2,
+        "sortId": 10,
+        "essential": false,
+        "exclusiveGroupId": "char_respawntime"
+       },
+       "tyokai_immue_3": {
+        "runeId": "tyokai_immue_3",
+        "score": 2,
+        "sortId": 11,
+        "essential": false,
+        "exclusiveGroupId": "tyokai"
+       },
+       "tyokai_fightback_3": {
+        "runeId": "tyokai_fightback_3",
+        "score": 2,
+        "sortId": 12,
+        "essential": false,
+        "exclusiveGroupId": "tyokai"
+       },
+       "enemy_attri_base_2": {
+        "runeId": "enemy_attri_base_2",
+        "score": 2,
+        "sortId": 13,
+        "essential": false,
+        "exclusiveGroupId": "enemy_attri_base"
+       },
+       "enemy_attri_atk_2": {
+        "runeId": "enemy_attri_atk_2",
+        "score": 2,
+        "sortId": 14,
+        "essential": false,
+        "exclusiveGroupId": "enemy_attri_base"
+       },
+       "global_magic_resist_2": {
+        "runeId": "global_magic_resist_2",
+        "score": 2,
+        "sortId": 15,
+        "essential": false,
+        "exclusiveGroupId": "magic_def_change"
+       },
+       "defdrn_up_2": {
+        "runeId": "defdrn_up_2",
+        "score": 2,
+        "sortId": 16,
+        "essential": false,
+        "exclusiveGroupId": "magic_def_change"
+       },
+       "emppnt_more_2": {
+        "runeId": "emppnt_more_2",
+        "score": 2,
+        "sortId": 17,
+        "essential": false,
+        "exclusiveGroupId": "start_more"
+       },
+       "lunmag_strong_2": {
+        "runeId": "lunmag_strong_2",
+        "score": 2,
+        "sortId": 18,
+        "essential": false,
+        "exclusiveGroupId": "start_more"
+       },
+       "global_costrecovery_2": {
+        "runeId": "global_costrecovery_2",
+        "score": 2,
+        "sortId": 19,
+        "essential": false,
+        "exclusiveGroupId": "global_cost_recover"
+       },
+       "global_costrecovery_3": {
+        "runeId": "global_costrecovery_3",
+        "score": 3,
+        "sortId": 20,
+        "essential": false,
+        "exclusiveGroupId": "global_cost_recover"
+       },
+       "global_squadnum_2": {
+        "runeId": "global_squadnum_2",
+        "score": 2,
+        "sortId": 21,
+        "essential": false,
+        "exclusiveGroupId": "global_squadnum"
+       },
+       "global_pcharnum_3": {
+        "runeId": "global_pcharnum_3",
+        "score": 2,
+        "sortId": 22,
+        "essential": false,
+        "exclusiveGroupId": "global_squadnum"
+       },
+       "char_exclude_tavasn_2": {
+        "runeId": "char_exclude_tavasn_2",
+        "score": 2,
+        "sortId": 23,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_tavasn_3": {
+        "runeId": "char_exclude_tavasn_3",
+        "score": 3,
+        "sortId": 24,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_spwime_2": {
+        "runeId": "char_exclude_spwime_2",
+        "score": 2,
+        "sortId": 25,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_spwime_3": {
+        "runeId": "char_exclude_spwime_3",
+        "score": 3,
+        "sortId": 26,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       }
+      }
+     },
+     "level_recalrune_01-04": {
+      "stageId": "level_recalrune_01-04",
+      "levelId": "Obt/Recalrune/level_recalrune_01-04",
+      "juniorMedalId": "medal_activity_1recalrune_05",
+      "seniorMedalId": "medal_activity_1recalrune_055",
+      "juniorMedalScore": 8,
+      "seniorMedalScore": 15,
+      "sourceName": "風暴瞭望",
+      "levelName": "#暴風行動-2",
+      "levelCode": "H9-2",
+      "levelDesc": "還原了在小丘郡遭遇深池術師部隊的作戰環境。\n敵人的火球遍布整個戰場，請在保護自己的同時，沉著應敵。\n<@lv.item><破碎支柱></>可被相鄰的幹員擊倒，對倒下方向的兩格造成真實傷害，並產生阻擋路線的廢墟",
+      "fixedRuneSeriesName": "指標·火海",
+      "runes": {
+       "base": {
+        "runeId": "base",
+        "score": 0,
+        "sortId": 0,
+        "essential": true,
+        "exclusiveGroupId": null
+       },
+       "enemy_dufrbl_a": {
+        "runeId": "enemy_dufrbl_a",
+        "score": 0,
+        "sortId": 1,
+        "essential": true,
+        "exclusiveGroupId": "enemy_dufrbl"
+       },
+       "enemy_dufrbl_b": {
+        "runeId": "enemy_dufrbl_b",
+        "score": 0,
+        "sortId": 2,
+        "essential": true,
+        "exclusiveGroupId": "enemy_dufrbl"
+       },
+       "enemy_global_b": {
+        "runeId": "enemy_global_b",
+        "score": 0,
+        "sortId": 4,
+        "essential": true,
+        "exclusiveGroupId": "enemy_global"
+       },
+       "enemy_global_a": {
+        "runeId": "enemy_global_a",
+        "score": 0,
+        "sortId": 3,
+        "essential": true,
+        "exclusiveGroupId": "enemy_global"
+       },
+       "enemy_duholydushdo_a_3": {
+        "runeId": "enemy_duholydushdo_a_3",
+        "score": 3,
+        "sortId": 5,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_duholydushdo_b_3": {
+        "runeId": "enemy_duholydushdo_b_3",
+        "score": 3,
+        "sortId": 6,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_duphlx_b_2": {
+        "runeId": "enemy_duphlx_b_2",
+        "score": 2,
+        "sortId": 7,
+        "essential": false,
+        "exclusiveGroupId": "enemy_duphlx"
+       },
+       "enemy_movespeed_2": {
+        "runeId": "enemy_movespeed_2",
+        "score": 2,
+        "sortId": 8,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "enemy_hiddengroup_b_2": {
+        "runeId": "enemy_hiddengroup_b_2",
+        "score": 2,
+        "sortId": 9,
+        "essential": false,
+        "exclusiveGroupId": "enemy_hiddengroup"
+       },
+       "trap_dupilr_2": {
+        "runeId": "trap_dupilr_2",
+        "score": 2,
+        "sortId": 10,
+        "essential": false,
+        "exclusiveGroupId": null
+       },
+       "map_forbid_a_2": {
+        "runeId": "map_forbid_a_2",
+        "score": 2,
+        "sortId": 11,
+        "essential": false,
+        "exclusiveGroupId": "map_forbid"
+       },
+       "enemy_atk_2": {
+        "runeId": "enemy_atk_2",
+        "score": 2,
+        "sortId": 12,
+        "essential": false,
+        "exclusiveGroupId": "enemy_atk"
+       },
+       "enemy_atk_3": {
+        "runeId": "enemy_atk_3",
+        "score": 3,
+        "sortId": 13,
+        "essential": false,
+        "exclusiveGroupId": "enemy_atk"
+       },
+       "enemy_duspfr_a_3": {
+        "runeId": "enemy_duspfr_a_3",
+        "score": 3,
+        "sortId": 14,
+        "essential": false,
+        "exclusiveGroupId": "enemy_duspfr"
+       },
+       "enemy_duspfr_b_3": {
+        "runeId": "enemy_duspfr_b_3",
+        "score": 3,
+        "sortId": 15,
+        "essential": false,
+        "exclusiveGroupId": "enemy_duspfr"
+       },
+       "char_exclude_medsip_2": {
+        "runeId": "char_exclude_medsip_2",
+        "score": 2,
+        "sortId": 16,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_medsip_3": {
+        "runeId": "char_exclude_medsip_3",
+        "score": 3,
+        "sortId": 17,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_magshel_2": {
+        "runeId": "char_exclude_magshel_2",
+        "score": 2,
+        "sortId": 18,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       },
+       "char_exclude_magshel_3": {
+        "runeId": "char_exclude_magshel_3",
+        "score": 3,
+        "sortId": 19,
+        "essential": false,
+        "exclusiveGroupId": "char_exclude"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

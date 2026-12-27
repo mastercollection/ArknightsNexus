@@ -1,0 +1,76 @@
+{
+ "enemyData": {
+  "enemy_1007_slime_2": {
+   "enemyId": "enemy_1007_slime_2",
+   "name": "Originium Slug α"
+  },
+  "enemy_1015_litamr": {
+   "enemyId": "enemy_1015_litamr",
+   "name": "Light-Armored Soldier"
+  },
+  "enemy_1008_ghost": {
+   "enemyId": "enemy_1008_ghost",
+   "name": "Wraith"
+  },
+  "enemy_1034_laxe": {
+   "enemyId": "enemy_1034_laxe",
+   "name": "Butcher"
+  },
+  "enemy_1080_sotidp_2": {
+   "enemyId": "enemy_1080_sotidp_2",
+   "name": "Guerrilla Herald Leader"
+  },
+  "enemy_1081_sotisd_2": {
+   "enemyId": "enemy_1081_sotisd_2",
+   "name": "Guerrilla Shieldguard Leader"
+  },
+  "enemy_1082_soticn": {
+   "enemyId": "enemy_1082_soticn",
+   "name": "Guerrilla Mortar"
+  },
+  "enemy_1083_sotiab": {
+   "enemyId": "enemy_1083_sotiab",
+   "name": "Guerrilla Siegebreaker"
+  },
+  "enemy_1083_sotiab_2": {
+   "enemyId": "enemy_1083_sotiab_2",
+   "name": "Guerrilla Siegebreaker Leader"
+  },
+  "enemy_1084_sotidm": {
+   "enemyId": "enemy_1084_sotidm",
+   "name": "Sarkaz Guerrilla Fighter"
+  },
+  "enemy_1109_uabone_2": {
+   "enemyId": "enemy_1109_uabone_2",
+   "name": "Elite Ursus Assault Crossbowman"
+  },
+  "enemy_1173_duspfr_2": {
+   "enemyId": "enemy_1173_duspfr_2",
+   "name": "Dublinn Flamerazer Leader"
+  },
+  "enemy_1174_duholy_2": {
+   "enemyId": "enemy_1174_duholy_2",
+   "name": "Dublinn Elite Companion Guard"
+  },
+  "enemy_1175_dushdo_2": {
+   "enemyId": "enemy_1175_dushdo_2",
+   "name": "Dublinn Elite Companion Shadowblade"
+  },
+  "enemy_1268_nhnrs": {
+   "enemyId": "enemy_1268_nhnrs",
+   "name": "Sarkaz Wither Caster"
+  },
+  "enemy_1275_dwlock": {
+   "enemyId": "enemy_1275_dwlock",
+   "name": "Sarkaz Royal Court Caster"
+  },
+  "enemy_1339_bhrgrd": {
+   "enemyId": "enemy_1339_bhrgrd",
+   "name": "Wasteland Plunderer"
+  },
+  "enemy_1506_patrt": {
+   "enemyId": "enemy_1506_patrt",
+   "name": "Patriot"
+  }
+ }
+}

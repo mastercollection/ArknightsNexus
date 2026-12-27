@@ -1,0 +1,76 @@
+{
+ "enemyData": {
+  "enemy_1007_slime_2": {
+   "enemyId": "enemy_1007_slime_2",
+   "name": "源石蟲·α"
+  },
+  "enemy_1015_litamr": {
+   "enemyId": "enemy_1015_litamr",
+   "name": "輕甲衛兵"
+  },
+  "enemy_1008_ghost": {
+   "enemyId": "enemy_1008_ghost",
+   "name": "幽靈"
+  },
+  "enemy_1034_laxe": {
+   "enemyId": "enemy_1034_laxe",
+   "name": "屠夫"
+  },
+  "enemy_1080_sotidp_2": {
+   "enemyId": "enemy_1080_sotidp_2",
+   "name": "遊擊隊傳令兵組長"
+  },
+  "enemy_1081_sotisd_2": {
+   "enemyId": "enemy_1081_sotisd_2",
+   "name": "遊擊隊盾衛組長"
+  },
+  "enemy_1082_soticn": {
+   "enemyId": "enemy_1082_soticn",
+   "name": "遊擊隊迫擊炮兵"
+  },
+  "enemy_1083_sotiab": {
+   "enemyId": "enemy_1083_sotiab",
+   "name": "遊擊隊突襲戰士"
+  },
+  "enemy_1083_sotiab_2": {
+   "enemyId": "enemy_1083_sotiab_2",
+   "name": "遊擊隊突襲戰士組長"
+  },
+  "enemy_1084_sotidm": {
+   "enemyId": "enemy_1084_sotidm",
+   "name": "遊擊隊薩卡茲戰士"
+  },
+  "enemy_1109_uabone_2": {
+   "enemyId": "enemy_1109_uabone_2",
+   "name": "烏薩斯高級突襲弩手"
+  },
+  "enemy_1173_duspfr_2": {
+   "enemyId": "enemy_1173_duspfr_2",
+   "name": "深池焚毀者隊長"
+  },
+  "enemy_1174_duholy_2": {
+   "enemyId": "enemy_1174_duholy_2",
+   "name": "深池夥友衛隊精英"
+  },
+  "enemy_1175_dushdo_2": {
+   "enemyId": "enemy_1175_dushdo_2",
+   "name": "深池夥友影刃精英"
+  },
+  "enemy_1268_nhnrs": {
+   "enemyId": "enemy_1268_nhnrs",
+   "name": "薩卡茲枯朽術師"
+  },
+  "enemy_1275_dwlock": {
+   "enemyId": "enemy_1275_dwlock",
+   "name": "薩卡茲王庭軍術師"
+  },
+  "enemy_1339_bhrgrd": {
+   "enemyId": "enemy_1339_bhrgrd",
+   "name": "荒原劫掠者"
+  },
+  "enemy_1506_patrt": {
+   "enemyId": "enemy_1506_patrt",
+   "name": "愛國者"
+  }
+ }
+}

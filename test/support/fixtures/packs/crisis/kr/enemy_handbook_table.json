@@ -1,0 +1,76 @@
+{
+ "enemyData": {
+  "enemy_1007_slime_2": {
+   "enemyId": "enemy_1007_slime_2",
+   "name": "원석충 α"
+  },
+  "enemy_1015_litamr": {
+   "enemyId": "enemy_1015_litamr",
+   "name": "경기갑병"
+  },
+  "enemy_1008_ghost": {
+   "enemyId": "enemy_1008_ghost",
+   "name": "유령"
+  },
+  "enemy_1034_laxe": {
+   "enemyId": "enemy_1034_laxe",
+   "name": "도축자"
+  },
+  "enemy_1080_sotidp_2": {
+   "enemyId": "enemy_1080_sotidp_2",
+   "name": "유격대 전령병 리더"
+  },
+  "enemy_1081_sotisd_2": {
+   "enemyId": "enemy_1081_sotisd_2",
+   "name": "유격대 방패병 리더"
+  },
+  "enemy_1082_soticn": {
+   "enemyId": "enemy_1082_soticn",
+   "name": "유격대 박격포병"
+  },
+  "enemy_1083_sotiab": {
+   "enemyId": "enemy_1083_sotiab",
+   "name": "유격대 돌격 전사"
+  },
+  "enemy_1083_sotiab_2": {
+   "enemyId": "enemy_1083_sotiab_2",
+   "name": "유격대 돌격 전사 리더"
+  },
+  "enemy_1084_sotidm": {
+   "enemyId": "enemy_1084_sotidm",
+   "name": "유격대 살카즈 전사"
+  },
+  "enemy_1109_uabone_2": {
+   "enemyId": "enemy_1109_uabone_2",
+   "name": "우르수스 석궁 돌격병 리더"
+  },
+  "enemy_1173_duspfr_2": {
+   "enemyId": "enemy_1173_duspfr_2",
+   "name": "더블린 소각자 리더"
+  },
+  "enemy_1174_duholy_2": {
+   "enemyId": "enemy_1174_duholy_2",
+   "name": "더블린 헤타이로이 위병대 정예"
+  },
+  "enemy_1175_dushdo_2": {
+   "enemyId": "enemy_1175_dushdo_2",
+   "name": "더블린 헤타이로이 그림자 칼날 정예"
+  },
+  "enemy_1268_nhnrs": {
+   "enemyId": "enemy_1268_nhnrs",
+   "name": "살카즈 부패의 캐스터"
+  },
+  "enemy_1275_dwlock": {
+   "enemyId": "enemy_1275_dwlock",
+   "name": "살카즈 왕정군 캐스터"
+  },
+  "enemy_1339_bhrgrd": {
+   "enemyId": "enemy_1339_bhrgrd",
+   "name": "황야의 약탈자"
+  },
+  "enemy_1506_patrt": {
+   "enemyId": "enemy_1506_patrt",
+   "name": "패트리어트"
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "medalList": [
+  {
+   "medalId": "medal_activity_1recalrune_01",
+   "medalName": "第一矩陣獎章",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "全像作戰矩陣中頒發給第一批在死地求生之人的蝕刻章。\n過往的戰鬥艱苦卓絕，而您如今已能從容應對。",
+   "preMedalIdList": [
+    "medal_activity_1recalrune_025",
+    "medal_activity_1recalrune_035",
+    "medal_activity_1recalrune_045",
+    "medal_activity_1recalrune_055"
+   ]
+  },
+  {
+   "medalId": "medal_activity_1recalrune_02",
+   "medalName": "死而不朽矩陣獎章",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-01",
+    "8"
+   ],
+   "getMethod": "在#愛國者之死中獲得8評分",
+   "description": "全像作戰矩陣中頒發給戰勝行軍之人的蝕刻章。\n永不放棄地戰勝對手，就是對他的最高敬意。",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_03",
+   "medalName": "傾巢矩陣獎章",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-02",
+    "8"
+   ],
+   "getMethod": "在#特種戰演習中獲得8評分",
+   "description": "全像作戰矩陣中頒發給戰勝蟲群之人的蝕刻章。\n自然賦予生物本能，而您的本能是選擇目標，然後勝利。",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_04",
+   "medalName": "俯衝轟炸矩陣獎章",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-03",
+    "8"
+   ],
+   "getMethod": "在#煉獄行動-1中獲得8評分",
+   "description": "全像作戰矩陣中頒發給戰勝機群之人的蝕刻章。\n機械的演算法未能敵過您對戰場的演算。",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_05",
+   "medalName": "火海矩陣獎章",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-04",
+    "8"
+   ],
+   "getMethod": "在#暴風行動-2中獲得8評分",
+   "description": "全像作戰矩陣中頒發給戰勝火海之人的蝕刻章。\n在火焰中淬鍊出的，是您卓絕的能力。",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_025",
+   "medalName": "死而不朽矩陣獎章",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-01",
+    "15"
+   ],
+   "getMethod": "在#愛國者之死中獲得15評分",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_1recalrune_035",
+   "medalName": "傾巢矩陣獎章",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-02",
+    "15"
+   ],
+   "getMethod": "在#特種戰演習中獲得15評分",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_1recalrune_045",
+   "medalName": "俯衝轟炸矩陣獎章",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-03",
+    "15"
+   ],
+   "getMethod": "在#煉獄行動-1中獲得15評分",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_1recalrune_055",
+   "medalName": "火海矩陣獎章",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-04",
+    "15"
+   ],
+   "getMethod": "在#暴風行動-2中獲得15評分",
+   "description": null,
+   "preMedalIdList": null
+  }
+ ]
+}
