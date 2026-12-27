@@ -30,7 +30,7 @@ class GachaPlanRowCard extends StatelessWidget {
     required this.view,
     required this.plan,
     required this.entry,
-    required this.holdings,
+    required this.ledger,
     required this.today,
     required this.first,
     required this.open,
@@ -45,7 +45,7 @@ class GachaPlanRowCard extends StatelessWidget {
   final GachaView view;
   final GachaPlan plan;
   final GachaLedgerRow entry;
-  final GachaHoldings holdings;
+  final GachaLedger ledger;
   final int today;
 
   /// Whether no banner of the schedule comes before it.
@@ -66,6 +66,7 @@ class GachaPlanRowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final unpaid = entry.row.isCustom ? ledger.unpaidOf({entry.id}) : 0;
     return RdCard.tile(
       key: Key('gp-row-${entry.id}'),
       borderColor: entry.isPlanned || entry.isRecorded
@@ -87,7 +88,7 @@ class GachaPlanRowCard extends StatelessWidget {
               view: view,
               plan: plan,
               entry: entry,
-              holdings: holdings,
+              ledger: ledger,
               today: today,
               first: first,
               i18n: i18n,
@@ -105,6 +106,14 @@ class GachaPlanRowCard extends StatelessWidget {
             ],
             if (entry.row.isCustom) ...[
               const SizedBox(height: 14),
+              if (unpaid > 0) ...[
+                Text(
+                  i18n.t('gacha_planner.custom.unpaid', {'count': unpaid}),
+                  key: Key('gp-unpaid-${entry.id}'),
+                  style: gachaPlannerNote.copyWith(color: RdColors.warningText),
+                ),
+                const SizedBox(height: 8),
+              ],
               Row(
                 spacing: 8,
                 children: [
@@ -305,6 +314,9 @@ class GachaPlanRowCard extends StatelessWidget {
             ],
           ),
         ),
+        // The open row has it with the number it is about.
+        if (!open && entry.isPlanned && entry.count.isEstimate)
+          GachaPityNotice(id: entry.id, count: entry.count, i18n: i18n),
         if (missing > 0)
           RdNotice(
             key: Key('gp-missing-${entry.id}'),
@@ -542,7 +554,7 @@ class _RowDetail extends StatelessWidget {
     required this.view,
     required this.plan,
     required this.entry,
-    required this.holdings,
+    required this.ledger,
     required this.today,
     required this.first,
     required this.i18n,
@@ -553,7 +565,7 @@ class _RowDetail extends StatelessWidget {
   final GachaView view;
   final GachaPlan plan;
   final GachaLedgerRow entry;
-  final GachaHoldings holdings;
+  final GachaLedger ledger;
   final int today;
   final bool first;
   final NexusI18n i18n;
@@ -575,7 +587,7 @@ class _RowDetail extends StatelessWidget {
             view: view,
             plan: plan,
             pool: _pool,
-            holdings: holdings,
+            ledger: ledger,
             today: today,
             i18n: i18n,
             onEdit: onEdit,
@@ -642,11 +654,12 @@ class _RowDetail extends StatelessWidget {
         pulls: pulls,
         i18n: i18n,
         onRemove: (id) => onRow(
-          (row) => row.copyWith(
-            targets: [
+          (row) => row.withTargets(
+            [
               for (final target in row.targets)
                 if (target != id) target,
             ],
+            _pool,
           ),
         ),
       ),
@@ -676,15 +689,19 @@ class _RowDetail extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        if (entry.pityCarried)
+        if (entry.pityCarried) ...[
           Text(
             i18n.t('gacha_planner.pity.carried', {
               'mean': entry.pity.mean.toStringAsFixed(1),
             }),
             key: Key('gp-pity-carried-${entry.id}'),
             style: gachaPlannerNote.copyWith(color: RdColors.estimate),
-          )
-        else
+          ),
+          if (entry.count.isEstimate) ...[
+            const SizedBox(height: 8),
+            _pityNotice(),
+          ],
+        ] else
           GachaPityField(
             plan: plan,
             entry: entry,
@@ -718,9 +735,28 @@ class _RowDetail extends StatelessWidget {
           }),
         if (_pool.featured6.any(_pool.inferred.contains))
           _note('gacha_planner.odds.inferred'),
+      ] else if (entry.count.isEstimate) ...[
+        const SizedBox(height: 10),
+        _pityNotice(),
       ],
     ];
   }
+
+  /// Where the number since the last six-star cannot be corrected: with a way
+  /// to enter its day.
+  Widget _pityNotice() => GachaPityNotice(
+        id: entry.id,
+        count: entry.count,
+        i18n: i18n,
+        day: GachaSixDayButton(
+          id: entry.id,
+          group: entry.pityGroup,
+          plan: plan,
+          today: today,
+          i18n: i18n,
+          onEdit: onEdit,
+        ),
+      );
 
   Future<void> _choose(BuildContext context) async {
     final setup = GachaSetup.ofPool(_pool);
@@ -748,7 +784,7 @@ class _RowDetail extends StatelessWidget {
             ),
     );
     if (picked != null) {
-      onRow((row) => row.copyWith(targets: picked));
+      onRow((row) => row.withTargets(picked, _pool));
     }
   }
 

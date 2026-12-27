@@ -201,6 +201,37 @@ void main() {
     expect(const GachaOdds(share: 0.5).afterMiss(9).certainAt, isNull);
   });
 
+  group('the pulls since a six-star that came some time', () {
+    test('are none after the one pull that brought it', () {
+      expect(GachaPity.at(40).afterSix(1).chances.first, 1);
+      final certain = GachaPity.at(gachaMaxPity).afterSix(1);
+      expect(certain.chances, GachaPity.at(0).chances);
+    });
+
+    test('are those of the ways with one', () {
+      // Two pulls at 2% each: either the second brought one, or only the
+      // first did.
+      final two = GachaPity.at(0).afterSix(2);
+      const first = 0.02 * 0.98;
+      const second = 0.02;
+      expect(two.chances[0], closeTo(second / (first + second), 1e-12));
+      expect(two.chances[1], closeTo(first / (first + second), 1e-12));
+      expect(two.chances.skip(2), everyElement(0));
+    });
+
+    test('are what the rules let expect without those that had none', () {
+      const pulls = 30;
+      final all = GachaPity.at(0).after(pulls).chances;
+      final some = GachaPity.at(0).afterSix(pulls).chances;
+      final none = all[pulls];
+      for (var since = 0; since < pulls; since++) {
+        expect(some[since], closeTo(all[since] / (1 - none), 1e-12));
+      }
+      expect(some[pulls], 0);
+      expect(some.fold(0.0, (sum, chance) => sum + chance), closeTo(1, 1e-12));
+    });
+  });
+
   group('the odds of a banner', () {
     final data = gachaFixtureData();
     GachaPool pool(String id) => data.pool(id)!;

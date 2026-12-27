@@ -391,9 +391,7 @@ void main() {
         });
         expect(saved['rows'], {
           _single: {
-            'made': [
-              [_today, 20],
-            ],
+            'made': '$_today:20',
             'came': [target],
           },
         });
@@ -542,19 +540,14 @@ void main() {
                 'rows': {
                   _single: {
                     'pulls': 90,
-                    'made': [
-                      [_today - 50, 30],
-                      [_today, 120, 0],
-                    ],
+                    'made': '${_today - 50}:30 $_today:120:0',
                     'came': [''],
                   },
                   'DOUBLE_KR_43_0_4': {'pulls': 5},
                   _limited: {'pulls': 200},
                   'LIMITED_KR_42_0_1': {'pulls': 1},
                   'LIMITED_KR_4_3_1': {
-                    'made': [
-                      [_today - 20, 40],
-                    ],
+                    'made': '${_today - 20}:40',
                   },
                 },
                 'pity': {
@@ -614,15 +607,11 @@ void main() {
               _limited: {'pulls': 3000},
               _single: {
                 'pulls': 3000,
-                'made': [
-                  [_today - 1, 3000, 1],
-                ],
+                'made': '${_today - 1}:3000:1',
                 'came': [''],
               },
               'LIMITED_KR_42_0_1': {
-                'made': [
-                  [_today - 30, 3000],
-                ],
+                'made': '${_today - 30}:3000',
               },
             },
             'pity': {
@@ -683,9 +672,7 @@ void main() {
         _tenPulls({
           'rows': {
             _single: {
-              'made': [
-                [_today - 1, 120],
-              ],
+              'made': '${_today - 1}:120',
             },
           },
         }),
@@ -698,6 +685,185 @@ void main() {
     final target = _data.pool(_single)!.featured6.first;
     await _tap(tester, 'gp-came-$_single-$target');
     expect(check, findsNothing);
+  });
+
+  testWidgets('a target that came with a banner that is over asks for the day',
+      (tester) async {
+    const over = 'SINGLE_KR_38_0_7';
+    const other = 'DOUBLE_KR_43_0_4';
+    final end = gachaDayOfSeconds(_data.pool(over)!.endTime);
+    final service = await _pump(
+      tester,
+      _phone,
+      stored: _stored(
+        _tenPulls({
+          'rows': {
+            over: {
+              'made': '$end:70',
+              'came': ['a'],
+            },
+            _single: {'pulls': 10},
+          },
+        }),
+      ),
+    );
+    Finder check(String id) => _key('gp-pity-check-$id');
+    expect(check('gone-standard'), findsOneWidget);
+    // Closed, the row with odds says it; one without does not.
+    expect(check(_single), findsOneWidget);
+    expect(check(other), findsNothing);
+    await _tap(tester, 'gp-toggle-$_single');
+    await _tap(tester, 'gp-toggle-$other');
+    expect(check(_single), findsOneWidget);
+    expect(check(other), findsOneWidget);
+    expect(
+      _within('gp-pity-check-$_single', find.textContaining('70회')),
+      findsOneWidget,
+    );
+
+    // Clearing the banner does not hide it.
+    await _tap(tester, 'gp-gone-clear');
+    expect(_key('gp-gone'), findsNothing);
+    expect(check(_single), findsOneWidget);
+    expect(check(other), findsOneWidget);
+    expect((await _saved(tester, service))!['pity'], {
+      'standard': [70, 0, 0, 70],
+    });
+
+    // The day can be entered on a row that only goes on from the others.
+    await _tap(tester, 'gp-sixday-$other');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(check(_single), findsNothing);
+    expect(check(other), findsNothing);
+    expect(_within('gp-pity-$_single', find.text('0')), findsOneWidget);
+  });
+
+  testWidgets('the day of the six-star can be entered with the ended banners',
+      (tester) async {
+    const over = 'SINGLE_KR_38_0_7';
+    await _pump(
+      tester,
+      _phone,
+      stored: _stored(
+        _tenPulls({
+          'rows': {
+            over: {
+              'made': '${_today - 40}:70',
+              'came': ['a'],
+            },
+          },
+        }),
+      ),
+    );
+    await _tap(tester, 'gp-sixday-gone-standard');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(_key('gp-pity-check-gone-standard'), findsNothing);
+    expect(_key('gp-gone'), findsOneWidget);
+  });
+
+  testWidgets('permits corrected after a record are not charged to orundum',
+      (tester) async {
+    final service = await _pump(
+      tester,
+      _phone,
+      stored: _stored(
+        _tenPulls({
+          'holdings': {
+            'orundum': {'count': 6000, 'day': _today},
+            'permits': {'count': 4, 'day': _today},
+          },
+          'rows': {
+            _single: {
+              'made': '$_today:10',
+            },
+          },
+        }),
+      ),
+    );
+    expect(_available(tester, _single), '가능한 횟수 4회');
+    expect(
+      tester.widget<Text>(_key('gp-charged')).data,
+      contains('합성옥 3,600 · 헤드헌팅 허가증 4'),
+    );
+    await _enter(tester, 'gp-have-permits', 0);
+    expect(_available(tester, _single), '가능한 횟수 4회');
+    expect(
+      tester.widget<Text>(_key('gp-charged')).data,
+      contains('합성옥 3,600.'),
+    );
+    await _tap(tester, 'gp-toggle-$_single');
+    expect(find.text('이 가운데 6회분만 보유 자원에서 뺌'), findsOneWidget);
+    // More of the same day's pulls keep what is settled.
+    await _tap(tester, 'gp-record-$_single-0');
+    await _enter(tester, 'gp-record-pulls', 11);
+    await _tap(tester, 'gp-record-save');
+    expect(_available(tester, _single), '가능한 횟수 3회');
+    await _enter(tester, 'gp-have-orundum', 1800);
+    expect(_available(tester, _single), '가능한 횟수 3회');
+    expect(_key('gp-charged'), findsNothing);
+    expect(find.text('보유 자원에 이미 반영됨'), findsOneWidget);
+    expect((await _saved(tester, service))!['rows'], {
+      _single: {
+        'made': '$_today:11:2:1:4:0:7',
+      },
+    });
+  });
+
+  testWidgets('removing an own banner says which pulls still are charged',
+      (tester) async {
+    const own = 'custom:1';
+    await _pump(
+      tester,
+      _phone,
+      stored: _stored(
+        _tenPulls({
+          'custom': [
+            {'id': own, 'day': _today - 1, 'type': 'LIMITED', 'name': 'x'},
+          ],
+          'rows': {
+            own: {
+              'made': '$_today:8',
+            },
+          },
+        }),
+      ),
+    );
+    await _tap(tester, 'gp-toggle-$own');
+    expect(
+      tester.widget<Text>(_key('gp-unpaid-$own')).data,
+      contains('8회'),
+    );
+    await _enter(tester, 'gp-have-orundum', 1200);
+    expect(_key('gp-unpaid-$own'), findsNothing);
+    await _tap(tester, 'gp-remove-$own');
+    expect(_available(tester, _single), '가능한 횟수 2회');
+  });
+
+  testWidgets('a target that came keeps its tick when others are chosen',
+      (tester) async {
+    final target = _data.pool(_single)!.featured6.first;
+    await _pump(
+      tester,
+      _phone,
+      pool: _single,
+      stored: _stored(
+        _tenPulls({
+          'rows': {
+            _single: {
+              'made': '$_today:8',
+              'came': ['char_other'],
+            },
+          },
+        }),
+      ),
+    );
+    expect(_key('gp-came-$_single-$target'), findsOneWidget);
+    expect(_key('gp-pity-check-$_single'), findsOneWidget);
+    await _tap(tester, 'gp-came-$_single-char_other');
+    expect(_key('gp-came-$_single-char_other'), findsNothing);
+    expect(_key('gp-pity-check-$_single'), findsNothing);
   });
 
   testWidgets('the pulls of a banner that is over are recorded and kept',
@@ -729,9 +895,7 @@ void main() {
     expect(_available(tester, _single), '가능한 횟수 10회');
     expect((await _saved(tester, service))!['rows'], {
       over: {
-        'made': [
-          [end, 10],
-        ],
+        'made': '$end:10',
       },
     });
 

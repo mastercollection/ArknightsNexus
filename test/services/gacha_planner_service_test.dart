@@ -679,7 +679,7 @@ void main() {
         ),
       );
       final first = row(result, 'SINGLE_KR_43_0_1');
-      expect((first.pityToday, first.pityImpossible), (120, true));
+      expect((first.count.today, first.count.isImpossible), (120, true));
       expect(first.pity.known, isNull);
       expect(first.pity.mean, closeTo(GachaPity.at(0).after(120).mean, 1e-9));
     });
@@ -699,10 +699,140 @@ void main() {
               ),
             ),
             'SINGLE_KR_43_0_1',
-          ).pityMissesSix;
+          ).count.missesSix;
       expect(misses(null), isTrue);
       expect(misses(GachaPityEntry.sixOn(today - 3)), isTrue);
       expect(misses(GachaPityEntry.sixOn(today - 1)), isFalse);
+      // 29 can have come after it, 30 cannot.
+      expect(misses(GachaPityEntry(count: 29, from: today)), isFalse);
+      expect(misses(GachaPityEntry(count: 30, from: today)), isTrue);
+    });
+
+    group('with a target that came and no day', () {
+      const over = 'SINGLE_KR_38_0_7';
+      const next = 'SINGLE_KR_43_0_1';
+      const other = 'DOUBLE_KR_43_0_2';
+      GachaPlan plan({
+        String on = over,
+        int pulls = 70,
+        GachaPityEntry? entry,
+        Map<String, GachaRowPlan> more = const {},
+      }) =>
+          GachaPlan(
+            income: nothing,
+            pity: {if (entry != null) 'standard': entry},
+            rows: {
+              on: GachaRowPlan(
+                came: const {'a'},
+                records: [GachaRecord(day: today - 9, pulls: pulls)],
+              ),
+              ...more,
+            },
+          );
+      double any(GachaLedgerRow row) =>
+          GachaOdds.anySix.run(10, start: row.pity).chances.last;
+
+      test('is an estimate for every banner of the group', () {
+        for (final on in [over, next]) {
+          final result = ledger(plan(on: on));
+          final standard =
+              result.rows.where((row) => row.pityGroup == 'standard');
+          expect(standard.length, greaterThan(2));
+          for (final row in standard) {
+            expect(row.count.missesSix, isTrue, reason: '$on ${row.id}');
+            expect(row.count.isImpossible, isFalse);
+            expect(row.pity.known, isNull);
+            expect(row.pity.mean, inInclusiveRange(10, 40));
+            // 70 in a row without one would make it near certain.
+            expect(any(row), inInclusiveRange(0.183, 0.4));
+          }
+          expect(result.counts['standard']!.today, 70);
+          final kernel = row(result, 'CLASSIC_DOUBLE_KR_43_0_1');
+          expect((kernel.count.missesSix, kernel.pity.known), (false, 0));
+        }
+        // One pull that brought it was the last six-star.
+        expect(
+          row(ledger(plan(pulls: 1)), next).pity.chances.first,
+          closeTo(1, 1e-12),
+        );
+      });
+
+      test('goes on with the pulls after it', () {
+        final result = ledger(
+          plan(
+            pulls: 1,
+            more: {
+              other: GachaRowPlan(
+                records: [GachaRecord(day: today, pulls: 5)],
+              ),
+            },
+          ),
+        );
+        final pity = row(result, next).pity;
+        expect(row(result, next).count.sixWithin, 6);
+        // Six pulls with one among them: none is 6 back.
+        expect(pity.chances[6], 0);
+        expect(pity.mean, inInclusiveRange(2, 3));
+      });
+
+      test('says so until the day or the number is entered', () {
+        for (final entry in [
+          GachaPityEntry.sixOn(today - 9),
+          GachaPityEntry(count: 12, from: today),
+        ]) {
+          final count = row(ledger(plan(entry: entry)), next).count;
+          expect(count.isEstimate, isFalse);
+          expect(count.pity.known, count.today);
+        }
+        // A day before the pulls that brought it is not the last one's.
+        final before = plan(entry: GachaPityEntry.sixOn(today - 10));
+        expect(row(ledger(before), next).count.missesSix, isTrue);
+      });
+
+      test('stays so when the banner is cleared', () {
+        final whole = plan(
+          entry: GachaPityEntry(count: 20, from: today - 30),
+          more: {
+            next: GachaRowPlan(records: [GachaRecord(day: today, pulls: 4)]),
+          },
+        );
+        final before = row(ledger(whole), next);
+        expect((before.count.today, before.count.sixWithin), (94, 74));
+        final cleared = gachaForget(data, whole, {over});
+        final stored = GachaPlan.fromJson(jsonDecode(jsonEncode(cleared)));
+        expect(stored.rows.keys, [next]);
+        for (final plan in [cleared, stored]) {
+          final after = row(ledger(plan), next);
+          expect((after.count.today, after.count.sixWithin), (94, 74));
+          expect(after.pity.chances, before.pity.chances);
+        }
+        // More pulls do not make it known, a number does.
+        final more = stored.withRow(
+          next,
+          stored.row(next).withRecord(GachaRecord(day: today, pulls: 3)),
+        );
+        expect(row(ledger(more), next).count.sixWithin, 77);
+        final entered = stored.withPity(
+          'standard',
+          8,
+          today: today,
+          records: stored.row(next).records,
+        );
+        expect(row(ledger(entered), next).pity.known, 8);
+        final dated =
+            stored.withPityEntry('standard', GachaPityEntry.sixOn(today - 9));
+        expect(row(ledger(dated), next).pity.known, 4);
+      });
+
+      test('that is accounted for stays a number when cleared', () {
+        final cleared = gachaForget(
+          data,
+          plan(entry: GachaPityEntry.sixOn(today - 9)),
+          {over},
+        );
+        expect(cleared.pity['standard']!.sixWithin, isNull);
+        expect(row(ledger(cleared), next).pity.known, 0);
+      });
     });
 
     test('a number the user changes is one of today', () {
@@ -812,8 +942,16 @@ void main() {
 
       // On the same day: whoever enters it after the record counted it.
       final record = with_([GachaRecord(day: today, pulls: 20)]);
-      final entered = record.withEntered(GachaCurrency.orundum, 18000, today);
-      expect(entered.row(id).records.single.paid, isTrue);
+      final charges = ledger(record, holdings: holdings).charges;
+      final entered = record.withEntered(
+        GachaCurrency.orundum,
+        18000,
+        today,
+        charges: charges,
+      );
+      expect(entered.row(id).records.single.settled, {
+        GachaCurrency.orundum: 20,
+      });
       expect(
         row(
           ledger(
@@ -824,16 +962,155 @@ void main() {
         ).available,
         30,
       );
-      expect(
-        record.withEntered(GachaCurrency.permits, 1, today).row(id).records,
-        record.row(id).records,
-      );
       // And what the user says about a record stands.
       final unpaid = with_(
         [GachaRecord(day: today - 9, pulls: 20, paid: false)],
-      ).withEntered(GachaCurrency.orundum, 30000, today);
+      ).withEntered(GachaCurrency.orundum, 30000, today, charges: const []);
       expect(unpaid.row(id).records.single.paid, isFalse);
       expect(row(ledger(unpaid, holdings: holdings), id).available, 30);
+    });
+
+    group('and the number of what paid for them', () {
+      /// [plan] with what it has entered as the holdings.
+      GachaLedger of(GachaPlan plan, [int? day]) => gachaLedger(
+            data: data,
+            plan: plan,
+            holdings: GachaHoldings(day: today).withEntries(plan.entered),
+            now: now.add(Duration(days: (day ?? today) - today)),
+          );
+      GachaPlan enter(GachaPlan plan, GachaCurrency currency, int count) =>
+          plan.withEntered(currency, count, today, charges: of(plan).charges);
+      GachaPlan start(
+        String id, {
+        int orundum = 6000,
+        int permits = 0,
+        int kernel = 0,
+        int prime = 0,
+        int pulls = 10,
+      }) =>
+          GachaPlan(
+            income: nothing,
+            convertPrime: prime > 0,
+            entered: {
+              GachaCurrency.orundum: (count: orundum, day: today),
+              GachaCurrency.permits: (count: permits, day: today),
+              GachaCurrency.kernel: (count: kernel, day: today),
+              GachaCurrency.prime: (count: prime, day: today),
+            },
+            rows: {
+              id: GachaRowPlan(
+                records: [GachaRecord(day: today, pulls: pulls)],
+              ),
+            },
+          );
+
+      test('permits are not charged again to the orundum', () {
+        final plan = start(id, permits: 12);
+        final before = of(plan);
+        expect(row(before, id).available, 12);
+        expect(before.charges.single.paidBy, {GachaCurrency.permits: 10});
+        expect(before.unpaidOf({id}), 10);
+        expect((before.charged.permits, before.charged.orundum), (10, 0));
+
+        final after = enter(plan, GachaCurrency.permits, 2);
+        final result = of(after);
+        expect(row(result, id).available, 12);
+        expect(row(result, id).after.permits, 2);
+        expect(result.charges, isEmpty);
+        // Entering it again, or the orundum, changes nothing more.
+        expect(
+          row(of(enter(after, GachaCurrency.permits, 2)), id).available,
+          12,
+        );
+        expect(
+          row(of(enter(after, GachaCurrency.orundum, 6000)), id).available,
+          12,
+        );
+        // As it is stored.
+        final stored = GachaPlan.fromJson(jsonDecode(jsonEncode(after)));
+        expect(stored.row(id).records.single.toText(), '$today:10:2:1:10');
+        expect(row(of(stored), id).available, 12);
+      });
+
+      test('permits entered days later settle them as well', () {
+        final plan = start(id, permits: 12);
+        final later = plan.withEntered(
+          GachaCurrency.permits,
+          2,
+          today + 3,
+          charges: of(plan, today + 3).charges,
+        );
+        expect(row(of(later, today + 3), id).available, 12);
+      });
+
+      test('orundum leaves what permits paid to the permits', () {
+        final plan = start(id, permits: 6);
+        expect(row(of(plan), id).available, 6);
+        final orundum = enter(plan, GachaCurrency.orundum, 3600);
+        final result = of(orundum);
+        // The permits are still those of before the pulls.
+        expect(row(result, id).available, 6);
+        expect(result.charges.single.paidBy, {GachaCurrency.permits: 6});
+        expect(
+          row(of(enter(orundum, GachaCurrency.permits, 0)), id).available,
+          6,
+        );
+        // The other way round the rest stays with the orundum.
+        final permits = enter(plan, GachaCurrency.permits, 0);
+        expect(of(permits).charges.single.paidBy, {GachaCurrency.orundum: 4});
+        expect(row(of(permits), id).available, 6);
+      });
+
+      test('kernel permits are not charged again', () {
+        const kernel = 'CLASSIC_DOUBLE_KR_43_0_1';
+        final plan = start(kernel, kernel: 10);
+        expect(row(of(plan), kernel).available, 10);
+        final after = enter(plan, GachaCurrency.kernel, 0);
+        expect(row(of(after), kernel).available, 10);
+        expect(row(of(after), id).available, 10);
+      });
+
+      test('prime is not charged again, by itself or with the orundum', () {
+        // Five pulls of orundum, the others take 17 Originite Prime.
+        final plan = start(id, orundum: 3000, prime: 40);
+        final before = of(plan);
+        expect(before.charges.single.paidBy, {
+          GachaCurrency.orundum: 5,
+          GachaCurrency.prime: 5,
+        });
+        expect(before.rows.last.after.prime, 23);
+        final prime = enter(plan, GachaCurrency.prime, 23);
+        expect(of(prime).rows.last.after.prime, 23);
+        expect(of(prime).rows.last.after.orundum, 0);
+        final both = enter(prime, GachaCurrency.orundum, 60);
+        expect(of(both).charges, isEmpty);
+      });
+
+      test('a record of a later day is taken out again', () {
+        final settled =
+            enter(start(id, permits: 12), GachaCurrency.permits, 12);
+        expect(row(of(settled), id).available, 22);
+        final more = settled.withRow(
+          id,
+          settled.row(id).withRecord(GachaRecord(day: today, pulls: 4)),
+        );
+        // It is not merged with the one that is settled.
+        expect(more.row(id).records, hasLength(2));
+        expect(row(of(more), id).available, 18);
+      });
+
+      test('the account in the place of a number charges them again', () {
+        final plan = start(id);
+        final entered = enter(plan, GachaCurrency.orundum, 0);
+        expect(of(entered).charges, isEmpty);
+        final back = entered.withoutEntered({GachaCurrency.orundum});
+        expect(back.row(id).records.single.settled, isEmpty);
+        final result = ledger(
+          back,
+          holdings: GachaHoldings(day: today - 1, orundum: 9000),
+        );
+        expect(row(result, id).available, 5);
+      });
     });
 
     test('are never missing, whatever the holdings say', () {
@@ -871,16 +1148,52 @@ void main() {
       );
       final banner = row(result, free.poolId);
       final all = gachaFreePullsOf(data, free.poolId);
-      final past = all - banner.freeDefault;
-      expect(past, inInclusiveRange(4, 6));
+      final past = gachaFreePullsOf(data, free.poolId, through: day);
+      expect(past, inInclusiveRange(5, 7));
       expect(banner.recorded.freePulls, past);
       expect(banner.recorded.ticketPulls, 12 - past);
       expect(banner.recorded.permits, 0);
-      // Permits, the other tickets and the free pulls from today on.
+      // Permits, the other tickets and the free pulls nobody took yet.
+      expect(banner.freeDefault, inInclusiveRange(all - past - 1, all - past));
       expect(
         banner.available,
         10 + 10 - (12 - past) + banner.freeDefault,
       );
+    });
+
+    test('take the free pulls of their own day and before, no later ones', () {
+      final free = data.freePulls.first;
+      final opening = gachaDayOfSeconds(free.openTime);
+      GachaLedgerRow at(int days, {int? freePulls, int pulls = 30}) => row(
+            ledger(
+              GachaPlan(
+                income: nothing,
+                rows: {
+                  free.poolId: GachaRowPlan(
+                    freePulls: freePulls,
+                    ticketPulls: 0,
+                    records: [GachaRecord(day: opening, pulls: pulls)],
+                  ),
+                },
+              ),
+              holdings: GachaHoldings(day: opening, permits: 40),
+              at: DateTime.fromMillisecondsSinceEpoch(
+                (free.openTime + days * Duration.secondsPerDay + 60) * 1000,
+              ),
+            ),
+            free.poolId,
+          );
+      final later = at(10);
+      expect(later.recorded.freePulls, 1);
+      expect(later.after.permits, 11);
+      expect(later.freePulls, 4);
+      // Today's is not there a second time.
+      final now = at(0);
+      expect(now.recorded.freePulls, 1);
+      expect(now.freePulls, gachaFreePullsOf(data, free.poolId) - 1);
+      // Who says there are none had none.
+      final none = at(10, freePulls: 0);
+      expect((none.recorded.freePulls, none.after.permits), (0, 10));
     });
 
     test('of a banner that is over are paid before the first one', () {
@@ -897,7 +1210,7 @@ void main() {
         holdings: holdings,
       );
       expect(result.gone, {'SINGLE_KR_38_0_7'});
-      expect(result.goneUnpaid, 20);
+      expect(result.unpaidOf(result.gone), 20);
       expect(result.rows.first.available, 30);
       expect(result.plannedPulls, 0);
     });
@@ -944,6 +1257,40 @@ void main() {
           .withCome(null, came: true, targets: [null]);
       expect((unnamed.pulls, unnamed.hasCome(null)), (0, true));
     });
+
+    test('keep who came when other targets are chosen', () {
+      final pool = data.pool(id)!;
+      final row = GachaRowPlan(
+        records: [GachaRecord(day: today, pulls: 9)],
+        came: const {GachaRowPlan.unnamed},
+      );
+      // The one chosen for a rate-up without a name is the one that came.
+      final one = row.withTargets(['a'], pool);
+      expect(one.came, {'a'});
+      expect(one.cameChoicesOn(pool), ['a']);
+      // Which of two it was nobody knows; the tick can be taken back.
+      final two = row.withTargets(['a', 'b'], pool);
+      expect(two.came, {GachaRowPlan.unnamed});
+      expect(two.cameChoicesOn(pool), ['a', 'b', null]);
+      // Another target does not undo that this one came.
+      final other = one.withTargets(['b'], pool);
+      expect((other.hasCome('a'), other.hasCome('b')), (true, false));
+      expect(other.cameChoicesOn(pool), ['b', 'a']);
+      final undone = other.withCome('a', came: false, targets: ['b']);
+      expect(undone.cameChoicesOn(pool), ['b']);
+    });
+
+    test('keep as many who came as are read again', () {
+      var row = GachaRowPlan(records: [GachaRecord(day: today, pulls: 9)]);
+      for (var number = 0; number < 9; number++) {
+        row = row.withCome('$number', came: true, targets: const []);
+      }
+      expect(row.came, {'4', '5', '6', '7', '8'});
+      expect(
+        GachaRowPlan.fromJson(jsonDecode(jsonEncode(row))).came,
+        row.came,
+      );
+    });
   });
 
   test('a banner that ended with planned pulls is named', () {
@@ -989,6 +1336,11 @@ void main() {
               GachaRecord(day: 20798, pulls: 12),
               GachaRecord(day: 20799, pulls: 3, paid: true),
               GachaRecord(day: 20800, pulls: 40, paid: false),
+              GachaRecord(
+                day: 20801,
+                pulls: 9,
+                settled: {GachaCurrency.permits: 4, GachaCurrency.kernel: 0},
+              ),
             ],
             came: {'char_3', GachaRowPlan.unnamed},
           ),
@@ -1004,6 +1356,13 @@ void main() {
         pity: const {
           'standard': GachaPityEntry(count: -3, from: 20800),
           'kernel': GachaPityEntry.sixOn(20790),
+          'A': GachaPityEntry(count: 9, from: 3, sixWithin: 5),
+          'B': GachaPityEntry(
+            count: 9,
+            from: 3,
+            isSixDay: true,
+            sixWithin: 0,
+          ),
         },
       );
       final json = jsonEncode(plan.toJson());
@@ -1055,16 +1414,14 @@ void main() {
             'pulls': 99999,
             'rateUps': 9,
             'targets': ['', 'a', 'a', 5],
-            'made': [
-              [20005, 7, 5],
-              [20003, 99999],
-              [20004, 0],
-              [20004],
-              'x',
-            ],
+            'made': '20005:7:5 20003:99999 20004:0 20004  -5:3 x:4 '
+                '20006:8:2:1:4:99:3:-1:3:0:x:2',
             'came': ['a', 5],
           },
           'B': 'nothing',
+          'C': {
+            'made': [1, 2],
+          },
         },
         'custom': [
           {'id': 'custom:1', 'day': 20000, 'type': 'NOTHING'},
@@ -1092,11 +1449,8 @@ void main() {
       expect(plan.custom.map((banner) => banner.id), ['custom:2']);
       expect(plan.custom.single.name, hasLength(gachaPlanMaxName));
       expect(
-        [for (final record in plan.row('A').records) record.toJson()],
-        [
-          [20003, gachaPlanMaxPulls],
-          [20005, 7],
-        ],
+        [for (final record in plan.row('A').records) record.toText()],
+        ['20003:$gachaPlanMaxPulls', '20005:7', '20006:8:2:1:4'],
       );
       expect(plan.row('A').came, {'a'});
       expect(plan.toJson()['pity'], {
@@ -1120,35 +1474,6 @@ void main() {
       expect(plan.custom, isEmpty);
       expect(plan.pity.keys, ['standard']);
       expect(plan.pity['standard']!.count, 6);
-    });
-
-    test('of a year of records in two regions fits the document', () {
-      final plan = GachaPlan(
-        entered: {
-          for (final currency in GachaCurrency.values)
-            currency: (count: gachaPlanMaxAmount, day: 20800),
-        },
-        pity: const {
-          'standard': GachaPityEntry.sixOn(20790),
-          'kernel': GachaPityEntry.sixOn(20790),
-        },
-        rows: {
-          for (var index = 0; index < gachaPlanMaxRecords; index++)
-            'CLASSIC_DOUBLE_KR_${index}_0_1': GachaRowPlan(
-              pulls: 100,
-              targets: const ['char_1035_wisdel', 'char_1012_skadi2'],
-              came: const {'char_1035_wisdel', 'char_1012_skadi2'},
-              records: [
-                GachaRecord(day: 20000 + index, pulls: 100, paid: true),
-              ],
-            ),
-        },
-      );
-      expect(plan.recordCount, gachaPlanMaxRecords);
-      final document = jsonEncode({
-        'regions': {'kr': plan.toJson(), 'jp': plan.toJson()},
-      });
-      expect(utf8.encode(document).length, lessThan(32 * 1024));
     });
   });
 }

@@ -72,6 +72,23 @@ final class GachaPity {
   /// operator is certain: that pull is a six-star as well.
   GachaPity after(int pulls, {GachaOdds odds = const GachaOdds(share: 0)}) =>
       pulls <= 0 ? this : odds.run(pulls, start: this).pity;
+
+  /// What it is after [pulls] more when at least one of them was a six-star,
+  /// nobody knows which.
+  GachaPity afterSix(int pulls) {
+    final none = [...chances];
+    final some = List<double>.filled(gachaSixCertainAt, 0);
+    for (var pull = 0; pull < pulls; pull++) {
+      final six = GachaOdds._pull(none).six;
+      some[0] = GachaOdds._pull(some).six + six;
+    }
+    final sum = some.fold(0.0, (sum, chance) => sum + chance);
+    return sum == 0
+        ? this
+        : GachaPity._(
+            List.unmodifiable([for (final chance in some) chance / sum]),
+          );
+  }
 }
 
 /// How one operator can come on a banner.

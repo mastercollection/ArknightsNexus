@@ -9,6 +9,7 @@ import '../../services/gacha_odds.dart';
 import '../../services/gacha_planner_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../gacha/gacha_providers.dart';
+import '../shared/number_format.dart';
 import 'gacha_planner_settings.dart';
 import 'gacha_planner_widgets.dart';
 
@@ -32,7 +33,7 @@ class GachaRecordsPanel extends StatelessWidget {
     required this.view,
     required this.plan,
     required this.pool,
-    required this.holdings,
+    required this.ledger,
     required this.today,
     required this.i18n,
     required this.onEdit,
@@ -42,7 +43,7 @@ class GachaRecordsPanel extends StatelessWidget {
   final GachaView view;
   final GachaPlan plan;
   final GachaPool pool;
-  final GachaHoldings holdings;
+  final GachaLedger ledger;
   final int today;
   final NexusI18n i18n;
   final GachaPlanEdit onEdit;
@@ -51,6 +52,16 @@ class GachaRecordsPanel extends StatelessWidget {
 
   void _edit(GachaRowPlan Function(GachaRowPlan row) edit) =>
       onEdit((plan) => plan.withRow(pool.id, edit(plan.row(pool.id))));
+
+  /// How many pulls of [record] the holdings still have to pay.
+  int _unpaid(GachaRecord record) =>
+      ledger.charges
+          .where(
+            (charge) => charge.id == pool.id && charge.record.isSameAs(record),
+          )
+          .firstOrNull
+          ?.pulls ??
+      0;
 
   Future<void> _open(BuildContext context, [GachaRecord? record]) async {
     // A banner of the user's own has no dates: a year is far enough back.
@@ -64,7 +75,9 @@ class GachaRecordsPanel extends StatelessWidget {
       context,
       first: first,
       last: last,
-      orundumDay: holdings.dayOf(GachaCurrency.orundum),
+      paidOn: (day) => record != null && day == record.day
+          ? _unpaid(record) == 0
+          : ledger.holdings.isAfter(day, kernel: pool.kind.isKernel),
       record: record,
     );
     if (saved != null) {
@@ -76,6 +89,7 @@ class GachaRecordsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = _row;
     final targets = row.targetsOn(pool);
+    final choices = row.cameChoicesOn(pool);
     final full = plan.recordCount >= gachaPlanMaxRecords;
     return Column(
       key: Key('gp-records-${pool.id}'),
@@ -108,11 +122,14 @@ class GachaRecordsPanel extends StatelessWidget {
                                   style: gachaPlannerLabel,
                                 ),
                                 Text(
-                                  i18n.t(
-                                    record.isPaid(holdings)
-                                        ? 'gacha_planner.record.paid'
-                                        : 'gacha_planner.record.unpaid',
-                                  ),
+                                  switch (_unpaid(record)) {
+                                    0 => i18n.t('gacha_planner.record.paid'),
+                                    final count when record.settledPulls > 0 =>
+                                      i18n.t('gacha_planner.record.partly', {
+                                        'count': formatWholeNumber(count),
+                                      }),
+                                    _ => i18n.t('gacha_planner.record.unpaid'),
+                                  },
                                   style: gachaPlannerNote,
                                 ),
                               ],
@@ -166,7 +183,7 @@ class GachaRecordsPanel extends StatelessWidget {
               onPressed: full ? null : () => _open(context),
             ),
             if (row.records.isNotEmpty)
-              for (final target in targets)
+              for (final target in choices)
                 RdChip(
                   key: Key('gp-came-${pool.id}-${target ?? ''}'),
                   label: i18n.t('gacha_planner.record.came', {
@@ -228,22 +245,6 @@ class GachaPityField extends StatelessWidget {
 
   String get _group => entry.pityGroup;
 
-  Future<void> _pickDay(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: gachaPlannerNoon(plan.pity[_group]?.sixDay ?? today),
-      // Older than that and nobody has the pulls since in the planner.
-      firstDate: gachaPlannerNoon(today - 3 * 366),
-      lastDate: gachaPlannerNoon(today),
-    );
-    if (picked != null) {
-      final day = math.min(today, gachaDayOf(picked));
-      onEdit(
-        (plan) => plan.withPityEntry(_group, GachaPityEntry.sixOn(day)),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final sixDay = plan.pity[_group]?.sixDay;
@@ -264,7 +265,7 @@ class GachaPityField extends StatelessWidget {
           child: GachaPlannerStepper(
             id: 'pity-${entry.id}',
             label: i18n.t('gacha_planner.pity'),
-            value: math.min(entry.pityToday, gachaMaxPity),
+            value: math.min(entry.count.today, gachaMaxPity),
             max: gachaMaxPity,
             width: 60,
             i18n: i18n,
@@ -283,17 +284,13 @@ class GachaPityField extends StatelessWidget {
           Row(
             children: [
               Flexible(
-                child: RdButton(
-                  key: Key('gp-sixday-${entry.id}'),
-                  label: sixDay == null
-                      ? i18n.t('gacha_planner.pity.day.set')
-                      : i18n.t('gacha_planner.pity.day', {
-                          'date': gachaPlannerDate(sixDay),
-                        }),
-                  icon: Icons.calendar_today_outlined,
-                  height: 40,
-                  maxLines: 2,
-                  onPressed: () => _pickDay(context),
+                child: GachaSixDayButton(
+                  id: entry.id,
+                  group: _group,
+                  plan: plan,
+                  today: today,
+                  i18n: i18n,
+                  onEdit: onEdit,
                 ),
               ),
               if (sixDay != null)
@@ -317,32 +314,128 @@ class GachaPityField extends StatelessWidget {
             ),
           ],
         ],
-        if (entry.pityImpossible || entry.pityMissesSix) ...[
+        if (entry.count.isEstimate) ...[
           const SizedBox(height: 8),
-          RdNotice(
-            key: Key('gp-pity-check-${entry.id}'),
-            tone: RdNoticeTone.warn,
-            text: entry.pityImpossible
-                ? i18n.t('gacha_planner.pity.impossible', {
-                    'count': entry.pityToday,
-                    'max': gachaMaxPity,
-                    'mean': entry.pity.mean.toStringAsFixed(1),
-                  })
-                : i18n.t('gacha_planner.pity.came'),
-          ),
+          GachaPityNotice(id: entry.id, count: entry.count, i18n: i18n),
         ],
       ],
     );
   }
 }
 
+/// Says that a number since the last six-star cannot be true, and what the
+/// planner assumes instead.
+class GachaPityNotice extends StatelessWidget {
+  const GachaPityNotice({
+    required this.id,
+    required this.count,
+    required this.i18n,
+    this.day,
+    super.key,
+  });
+
+  /// Its key is `gp-pity-check-$id`.
+  final String id;
+  final GachaPityCount count;
+  final NexusI18n i18n;
+
+  /// Where the day can be entered; null when that is next to the notice, or
+  /// in the open row.
+  final Widget? day;
+
+  @override
+  Widget build(BuildContext context) {
+    final notice = RdNotice(
+      key: Key('gp-pity-check-$id'),
+      tone: RdNoticeTone.warn,
+      text: i18n.t(
+        count.isImpossible
+            ? 'gacha_planner.pity.impossible'
+            : 'gacha_planner.pity.came',
+        {
+          'count': count.today,
+          'max': gachaMaxPity,
+          'mean': count.pity.mean.toStringAsFixed(1),
+        },
+      ),
+    );
+    final day = this.day;
+    return day == null
+        ? notice
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6,
+            children: [
+              notice,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: day,
+              ),
+            ],
+          );
+  }
+}
+
+/// The day of the last six-star of [group], and a way to enter it.
+class GachaSixDayButton extends StatelessWidget {
+  const GachaSixDayButton({
+    required this.id,
+    required this.group,
+    required this.plan,
+    required this.today,
+    required this.i18n,
+    required this.onEdit,
+    super.key,
+  });
+
+  /// Its key is `gp-sixday-$id`.
+  final String id;
+  final String group;
+  final GachaPlan plan;
+  final int today;
+  final NexusI18n i18n;
+  final GachaPlanEdit onEdit;
+
+  Future<void> _pick(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: gachaPlannerNoon(plan.pity[group]?.sixDay ?? today),
+      // Older than that and nobody has the pulls since in the planner.
+      firstDate: gachaPlannerNoon(today - 3 * 366),
+      lastDate: gachaPlannerNoon(today),
+    );
+    if (picked != null) {
+      final day = math.min(today, gachaDayOf(picked));
+      onEdit((plan) => plan.withPityEntry(group, GachaPityEntry.sixOn(day)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sixDay = plan.pity[group]?.sixDay;
+    return RdButton(
+      key: Key('gp-sixday-$id'),
+      label: sixDay == null
+          ? i18n.t('gacha_planner.pity.day.set')
+          : i18n.t('gacha_planner.pity.day', {
+              'date': gachaPlannerDate(sixDay),
+            }),
+      icon: Icons.calendar_today_outlined,
+      height: 40,
+      maxLines: 2,
+      onPressed: () => _pick(context),
+    );
+  }
+}
+
 /// Asks for pulls made on one day between [first] and [last], or changes
-/// [record]; null when it is closed without saving.
+/// [record]; null when it is closed without saving. [paidOn] says whether the
+/// holdings are without pulls of a day until the user says it.
 Future<GachaRecord?> showGachaRecordSheet(
   BuildContext context, {
   required int first,
   required int last,
-  required int orundumDay,
+  required bool Function(int day) paidOn,
   GachaRecord? record,
 }) {
   return showRdSheet<GachaRecord>(
@@ -350,7 +443,7 @@ Future<GachaRecord?> showGachaRecordSheet(
     builder: (_) => _RecordSheet(
       first: first,
       last: last,
-      orundumDay: orundumDay,
+      paidOn: paidOn,
       record: record,
     ),
   );
@@ -360,13 +453,13 @@ class _RecordSheet extends ConsumerStatefulWidget {
   const _RecordSheet({
     required this.first,
     required this.last,
-    required this.orundumDay,
+    required this.paidOn,
     required this.record,
   });
 
   final int first;
   final int last;
-  final int orundumDay;
+  final bool Function(int day) paidOn;
   final GachaRecord? record;
 
   @override
@@ -398,7 +491,7 @@ class _RecordSheetState extends ConsumerState<_RecordSheet> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final paid = _paid ?? _day < widget.orundumDay;
+    final paid = _paid ?? widget.paidOn(_day);
     return RdSheetFrame(
       title: i18n.t(
         widget.record == null
@@ -449,7 +542,15 @@ class _RecordSheetState extends ConsumerState<_RecordSheet> {
             onPressed: _pulls == 0
                 ? null
                 : () => Navigator.of(context).pop(
-                      GachaRecord(day: _day, pulls: _pulls, paid: _paid),
+                      GachaRecord(
+                        day: _day,
+                        pulls: _pulls,
+                        paid: _paid,
+                        // What the currencies are without stays so.
+                        settled: _paid == null
+                            ? widget.record?.settled ?? const {}
+                            : const {},
+                      ),
                     ),
           ),
         ],
@@ -497,7 +598,16 @@ class _GachaGoneCardState extends State<GachaGoneCard> {
         return byEnd != 0 ? byEnd : a.compareTo(b);
       });
     final open = ids.any((id) => plan.row(id).records.isEmpty);
-    final unpaid = widget.ledger.goneUnpaid;
+    final unpaid = widget.ledger.unpaidOf(widget.ledger.gone);
+    // What other banners go on from; a count of a banner's own is over.
+    final counts = {
+      for (final id in ids)
+        if (data.pool(id) case final pool?)
+          if (gachaPityGroup(pool) case final group when group != id)
+            if (widget.ledger.counts[group] case final count?
+                when count.isEstimate)
+              group: count,
+    };
     return RdCard.tile(
       key: const Key('gp-gone'),
       child: Column(
@@ -510,6 +620,26 @@ class _GachaGoneCardState extends State<GachaGoneCard> {
             style: gachaPlannerNote,
           ),
           for (final id in ids) _banner(id, data.pool(id)),
+          for (final MapEntry(key: group, value: count) in counts.entries) ...[
+            if (counts.length > 1)
+              Text(
+                i18n.t('gacha_planner.pity.note.$group'),
+                style: gachaPlannerLabel,
+              ),
+            GachaPityNotice(
+              id: 'gone-$group',
+              count: count,
+              i18n: i18n,
+              day: GachaSixDayButton(
+                id: 'gone-$group',
+                group: group,
+                plan: plan,
+                today: widget.today,
+                i18n: i18n,
+                onEdit: widget.onEdit,
+              ),
+            ),
+          ],
           if (unpaid > 0)
             Text(
               i18n.t('gacha_planner.gone.unpaid', {'count': unpaid}),
@@ -586,7 +716,7 @@ class _GachaGoneCardState extends State<GachaGoneCard> {
                 view: widget.view,
                 plan: widget.plan,
                 pool: pool,
-                holdings: widget.ledger.holdings,
+                ledger: widget.ledger,
                 today: widget.today,
                 i18n: i18n,
                 onEdit: widget.onEdit,
