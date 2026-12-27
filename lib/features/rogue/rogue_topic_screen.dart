@@ -18,6 +18,7 @@ class RogueTopicScreen extends ConsumerWidget {
   const RogueTopicScreen({
     required this.topicId,
     this.tab = RogueTab.overview,
+    this.relicId,
     super.key,
   });
 
@@ -29,10 +30,13 @@ class RogueTopicScreen extends ConsumerWidget {
   /// back from an entry both lead there.
   final RogueTab tab;
 
+  /// The collectible a link opens over [RogueTab.relics].
+  final String? relicId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final guide = ref.watch(rogueGuideProvider(topicId));
+    final guide = ref.watch(visibleRogueGuideProvider(topicId));
     final topic = ref.watch(rogueIndexProvider).valueOrNull?.topic(topicId);
     // Held here so that a tab keeps its search while another one is open.
     ref
@@ -63,7 +67,11 @@ class RogueTopicScreen extends ConsumerWidget {
           RogueTab.overview => RogueOverviewTab(guide: guide, i18n: i18n),
           RogueTab.operations =>
             RogueOperationsTab(topicId: topicId, guide: guide, i18n: i18n),
-          RogueTab.relics => RogueRelicsTab(topicId: topicId, guide: guide),
+          RogueTab.relics => RogueRelicsTab(
+              topicId: topicId,
+              guide: guide,
+              openRelicId: relicId,
+            ),
           RogueTab.events => RogueEventsTab(topicId: topicId, guide: guide),
           RogueTab.squads => RogueSquadsTab(guide: guide, i18n: i18n),
           RogueTab.difficulty => RogueDifficultyTab(guide: guide, i18n: i18n),

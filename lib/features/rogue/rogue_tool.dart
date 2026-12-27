@@ -33,6 +33,7 @@ List<RouteBase> rogueRoutes(NexusPageBuilder page) => [
           RogueTopicScreen(
             topicId: state.pathParameters['topicId']!,
             tab: RogueTab.parse(state.uri.queryParameters['tab']),
+            relicId: state.uri.queryParameters['relic'],
           ),
         ),
       ),
@@ -82,6 +83,11 @@ String roguePath(String topicId, {RogueTab tab = RogueTab.overview}) {
   final path = '/tools/rogue/${Uri.encodeComponent(topicId)}';
   return tab == RogueTab.overview ? path : '$path?tab=${tab.name}';
 }
+
+/// The collectibles of a theme with one of them open.
+String rogueRelicPath(String topicId, String relicId) =>
+    '${roguePath(topicId, tab: RogueTab.relics)}'
+    '&relic=${Uri.encodeQueryComponent(relicId)}';
 
 /// An operation of a theme, by the id of its normal or emergency stage.
 String rogueOperationPath(String topicId, String stageId) =>

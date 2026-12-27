@@ -244,6 +244,8 @@ class _Badges extends StatelessWidget {
           runSpacing: height,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            if (operation.unreleasedSource case final source?)
+              RogueUnreleasedBadge(source: source, i18n: i18n, small: true),
             if (operation.code.isNotEmpty)
               Text(
                 operation.code,

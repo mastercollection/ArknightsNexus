@@ -7,6 +7,7 @@ import '../../domain/packs/rogue_guide.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/region_async.dart';
+import 'rogue_event_art.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
 import 'rogue_relic_sheet.dart';
@@ -30,7 +31,12 @@ class RogueEventScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final events = ref.watch(rogueEventsProvider(topicId));
+    // What a link leads to opens whatever the lists show; an encounter they
+    // show has only the choices they count.
+    final listed = ref.watch(visibleRogueEventsProvider(topicId));
+    final events = listed.valueOrNull?.event(eventId) == null
+        ? ref.watch(rogueEventsProvider(topicId))
+        : listed;
     // The guide only adds names and links.
     final guide = ref.watch(rogueGuideProvider(topicId)).valueOrNull;
     final event = events.valueOrNull?.event(eventId);
@@ -118,6 +124,15 @@ class _EventBody extends StatelessWidget {
           ),
           const SizedBox(height: 14),
         ],
+        if (event.unreleasedSource case final source?) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: RogueUnreleasedBadge(source: source, i18n: i18n),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (event.image.isNotEmpty)
+          RogueEventArt(imageId: event.image, title: event.title, i18n: i18n),
         if (event.text.isNotEmpty) ...[
           RdCard.tile(child: RogueText(event.text, style: _prose)),
           const SizedBox(height: 22),
@@ -151,7 +166,11 @@ class _EventBody extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: RdCard.tile(
                 padding: const EdgeInsets.all(14),
-                child: _SceneText(scene: event.scenes[index]),
+                child: _SceneText(
+                  scene: event.scenes[index],
+                  i18n: i18n,
+                  marked: event.unreleasedSource == null,
+                ),
               ),
             ),
         ],
@@ -199,6 +218,15 @@ class _ChoiceCardState extends State<_ChoiceCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Of an encounter the region has: the whole page of another says it
+          // once.
+          if (choice.unreleasedSource case final source?) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: RogueUnreleasedBadge(source: source, i18n: i18n),
+            ),
+            const SizedBox(height: 6),
+          ],
           Text(
             choice.title,
             style: const TextStyle(
@@ -265,7 +293,12 @@ class _ChoiceCardState extends State<_ChoiceCard> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: RdInset(
-                    child: _SceneText(scene: widget.event.scenes[index]),
+                    child: _SceneText(
+                      scene: widget.event.scenes[index],
+                      i18n: i18n,
+                      // The choice says it.
+                      marked: choice.unreleasedSource == null,
+                    ),
                   ),
                 ),
           ],
@@ -276,15 +309,31 @@ class _ChoiceCardState extends State<_ChoiceCard> {
 }
 
 class _SceneText extends StatelessWidget {
-  const _SceneText({required this.scene});
+  const _SceneText({
+    required this.scene,
+    required this.i18n,
+    required this.marked,
+  });
 
   final RogueScene scene;
+  final NexusI18n i18n;
+
+  /// Whether a scene only a region ahead has says so.
+  final bool marked;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (marked)
+          if (scene.unreleasedSource case final source?) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: RogueUnreleasedBadge(source: source, i18n: i18n),
+            ),
+            const SizedBox(height: 6),
+          ],
         if (scene.title.isNotEmpty) ...[
           Text(scene.title, style: RdText.sectionTitle),
           const SizedBox(height: 4),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data_sources/region_code.dart';
 import '../../domain/level_ref.dart';
 import '../../domain/packs/rogue_guide.dart';
 import '../../i18n/nexus_i18n.dart';
@@ -33,7 +34,12 @@ class RogueOperationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final guide = ref.watch(rogueGuideProvider(topicId));
+    // What a link leads to opens whatever the lists show; an operation they
+    // show is linked to nothing they do not.
+    final listed = ref.watch(visibleRogueGuideProvider(topicId));
+    final guide = listed.valueOrNull?.operation(stageId) == null
+        ? ref.watch(rogueGuideProvider(topicId))
+        : listed;
     final fallback = roguePath(topicId, tab: RogueTab.operations);
     final operation = guide.valueOrNull?.operation(stageId);
     if (operation != null) {
@@ -145,6 +151,10 @@ class _OperationViewState extends State<_OperationView> {
                   code: operation.code,
                   title: operation.name,
                   difficulty: emergency ? 'FOUR_STAR' : 'NORMAL',
+                  // Only that region has the file.
+                  source: RegionCode.values
+                      .where((region) => region.name == layout.unreleasedSource)
+                      .firstOrNull,
                 ),
               ),
               onBack: widget.onBack,
@@ -197,7 +207,11 @@ class _OperationViewState extends State<_OperationView> {
                   if (index > 0) const SizedBox(width: 6),
                   RdChip(
                     key: ValueKey('rogue-layout-$index'),
-                    label: i18n.t('rogue.op.layout', {'number': index + 1}),
+                    label: [
+                      i18n.t('rogue.op.layout', {'number': index + 1}),
+                      if (layout.unreleasedSource case final source?)
+                        source.toUpperCase(),
+                    ].join(' · '),
                     selected: identical(layout, _layout),
                     onPressed: identical(layout, _layout)
                         ? null
@@ -237,6 +251,13 @@ class _OperationViewState extends State<_OperationView> {
             if (compact && layouts != null) ...[
               const SizedBox(height: 8),
               layouts,
+            ],
+            if (_layout.unreleasedSource case final source?) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: RogueUnreleasedBadge(source: source, i18n: i18n),
+              ),
             ],
             if (emergency && operation.emergencyText.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -294,6 +315,7 @@ class _InfoSheet extends StatelessWidget {
       for (final ending in guide.endings)
         if (operation.endings.contains(ending.id)) ending.name,
     ];
+    final source = operation.unreleasedSource;
     return RdSheetFrame(
       title: operation.name,
       closeLabel: i18n.t('kit.viewer.close'),
@@ -301,6 +323,13 @@ class _InfoSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (source != null) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: RogueUnreleasedBadge(source: source, i18n: i18n),
+            ),
+            const SizedBox(height: 10),
+          ],
           RogueText(
             operation.text,
             style: const TextStyle(

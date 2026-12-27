@@ -11,10 +11,18 @@ import 'rogue_widgets.dart';
 
 /// The collectibles of a theme with a search and facets.
 class RogueRelicsTab extends ConsumerStatefulWidget {
-  const RogueRelicsTab({required this.topicId, required this.guide, super.key});
+  const RogueRelicsTab({
+    required this.topicId,
+    required this.guide,
+    this.openRelicId,
+    super.key,
+  });
 
   final String topicId;
   final RogueGuide guide;
+
+  /// Opened once when the tab comes up, whether or not the list shows it.
+  final String? openRelicId;
 
   @override
   ConsumerState<RogueRelicsTab> createState() => _RogueRelicsTabState();
@@ -30,6 +38,39 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
   void initState() {
     super.initState();
     _search = TextEditingController(text: ref.read(_provider).query);
+    _openLinked();
+  }
+
+  @override
+  void didUpdateWidget(RogueRelicsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.openRelicId != widget.openRelicId) {
+      _openLinked();
+    }
+  }
+
+  void _openLinked() {
+    final id = widget.openRelicId;
+    if (id == null) {
+      return;
+    }
+    final relic = widget.guide.relic(id);
+    final guide = relic == null
+        ? ref.read(rogueGuideProvider(widget.topicId)).valueOrNull
+        : widget.guide;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || guide == null) {
+        return;
+      }
+      if (relic ?? guide.relic(id) case final relic?) {
+        showRogueRelicSheet(
+          context,
+          topicId: widget.topicId,
+          guide: guide,
+          relic: relic,
+        );
+      }
+    });
   }
 
   @override
@@ -105,6 +146,7 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
               return _RelicTile(
                 key: ValueKey('rogue-relic-${relic.id}'),
                 relic: relic,
+                i18n: i18n,
                 onTap: () => showRogueRelicSheet(
                   context,
                   topicId: widget.topicId,
@@ -214,9 +256,15 @@ class _RelicFilterPanel extends ConsumerWidget {
 }
 
 class _RelicTile extends StatelessWidget {
-  const _RelicTile({required this.relic, required this.onTap, super.key});
+  const _RelicTile({
+    required this.relic,
+    required this.i18n,
+    required this.onTap,
+    super.key,
+  });
 
   final RogueRelic relic;
+  final NexusI18n i18n;
   final VoidCallback onTap;
 
   static final _name = RogueCardText.title.copyWith(fontSize: 14);
@@ -253,6 +301,14 @@ class _RelicTile extends StatelessWidget {
                       Text(
                         relic.number,
                         style: RdText.mono(fontSize: 12, color: RdColors.text3),
+                      ),
+                    ],
+                    if (relic.unreleasedSource case final source?) ...[
+                      const SizedBox(width: 6),
+                      RogueUnreleasedBadge(
+                        source: source,
+                        i18n: i18n,
+                        small: true,
                       ),
                     ],
                     if (relic.unlock.isNotEmpty) ...[

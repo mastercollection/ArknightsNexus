@@ -71,6 +71,8 @@ class _RelicSheet extends ConsumerWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    if (relic.unreleasedSource case final source?)
+                      RogueUnreleasedBadge(source: source, i18n: i18n),
                     if (relic.number.isNotEmpty)
                       Text(
                         'No.${relic.number}',

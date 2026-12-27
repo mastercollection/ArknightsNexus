@@ -1,6 +1,11 @@
+import 'dart:convert';
+
+import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/features/rogue/rogue_filter.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
 import 'package:arknight_nexus/features/rogue/rogue_widgets.dart';
+import 'package:arknight_nexus/services/image_cache_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,4 +128,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(toolLocation(tester), roguePath('rogue_1', tab: RogueTab.events));
   });
+
+  group('the picture', () {
+    final path = rogueEventPath('rogue_6', 'ro6_final1');
+    final button = find.byKey(const ValueKey('rogue-event-art'));
+    final picture = find.byKey(const ValueKey('rogue-event-picture'));
+
+    for (final (label, size) in rogueSizes) {
+      testWidgets('$label loads it only after a tap that names its size',
+          (tester) async {
+        final images = _StoryImages(ready: true);
+        await pumpRogue(
+          tester,
+          location: path,
+          size: size,
+          overrides: [imageCacheServiceProvider.overrideWithValue(images)],
+        );
+        expect(images.stories, isEmpty);
+        expect(find.textContaining('1.3MB'), findsOneWidget);
+
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(images.stories, everyElement('pic_rogue_6_32'));
+        expect(picture, findsOneWidget);
+        expect(button, findsNothing);
+
+        await tester.tap(picture);
+        await tester.pumpAndSettle();
+        expect(find.byTooltip(_t('kit.viewer.close')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('goes when there is none', (tester) async {
+      await pumpRogue(
+        tester,
+        location: path,
+        overrides: [
+          imageCacheServiceProvider
+              .overrideWithValue(_StoryImages(ready: false)),
+        ],
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(button, findsNothing);
+      expect(picture, findsNothing);
+    });
+  });
+}
+
+class _StoryImages implements ImageCacheService {
+  _StoryImages({required this.ready});
+
+  final bool ready;
+
+  /// The story pictures asked for.
+  final stories = <String>[];
+
+  // One transparent pixel.
+  static final _png = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwAD'
+    'hgGAWjR9awAAAABJRU5ErkJggg==',
+  );
+
+  @override
+  Future<ResolvedImage> resolve(ImageRequest request) async {
+    if (request.kind != CachedImageKind.storyImage) {
+      return const ResolvedImage.missing();
+    }
+    stories.add(request.id);
+    return ready ? ResolvedImage.bytes(_png) : const ResolvedImage.missing();
+  }
+
+  @override
+  Future<void> prefetch(List<ImageRequest> requests) async {}
 }

@@ -49,7 +49,7 @@ class _RogueEventsTabState extends ConsumerState<RogueEventsTab> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    return ref.watch(rogueEventsProvider(widget.topicId)).orLoading.when(
+    return ref.watch(visibleRogueEventsProvider(widget.topicId)).orLoading.when(
           skipLoadingOnReload: true,
           loading: () => Align(
             alignment: Alignment.topCenter,
@@ -196,7 +196,17 @@ class _EventCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RogueCardText(event.title, style: RogueCardText.title),
+          Row(
+            children: [
+              Flexible(
+                child: RogueCardText(event.title, style: RogueCardText.title),
+              ),
+              if (event.unreleasedSource case final source?) ...[
+                const SizedBox(width: 8),
+                RogueUnreleasedBadge(source: source, i18n: i18n, small: true),
+              ],
+            ],
+          ),
           const SizedBox(height: 4),
           RogueCardText(
             [

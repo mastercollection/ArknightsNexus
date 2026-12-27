@@ -91,6 +91,8 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.ending.change': '이 엔딩으로 바뀔 때의 안내',
     'rogue.ending.operations': '마지막 작전',
     'rogue.ending.stories': '해금되는 이야기와 힌트',
+    'rogue.unreleased.note': '{source} 서버에 먼저 나온 내용입니다. 글은 {source} 서버의 원문입니다.',
+    'rogue.event.art': '그림 보기 (약 {size}MB)',
   },
   'cn': {
     'rogue.tool.title': '集成战略',
@@ -177,6 +179,8 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.ending.change': '转向此结局时的提示',
     'rogue.ending.operations': '最终作战',
     'rogue.ending.stories': '解锁的故事与提示',
+    'rogue.unreleased.note': '此内容仅在 {source} 服实装，文本为 {source} 服原文。',
+    'rogue.event.art': '查看图片（约 {size}MB）',
   },
   'jp': {
     'rogue.tool.title': '統合戦略',
@@ -264,6 +268,8 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.ending.change': 'このエンディングに変わるときの案内',
     'rogue.ending.operations': '最後の作戦',
     'rogue.ending.stories': '解放されるストーリーとヒント',
+    'rogue.unreleased.note': '{source}サーバーで先行実装された内容です。文章は{source}サーバーの原文です。',
+    'rogue.event.art': 'イラストを表示（約{size}MB）',
   },
   'tw': {
     'rogue.tool.title': '集成戰略',
@@ -350,6 +356,8 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.ending.change': '轉向此結局時的提示',
     'rogue.ending.operations': '最終作戰',
     'rogue.ending.stories': '解鎖的故事與提示',
+    'rogue.unreleased.note': '此內容目前僅在 {source} 伺服器實裝，文字為 {source} 伺服器原文。',
+    'rogue.event.art': '查看圖片（約 {size}MB）',
   },
   'en': {
     'rogue.tool.title': 'Integrated Strategies',
@@ -444,5 +452,8 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.ending.change': 'Shown when a run turns to this ending',
     'rogue.ending.operations': 'Final operation',
     'rogue.ending.stories': 'Stories it unlocks, with hints',
+    'rogue.unreleased.note':
+        'Only out on the {source} server so far. The text is the {source} original.',
+    'rogue.event.art': 'Show picture (about {size} MB)',
   },
 };
