@@ -16,6 +16,7 @@ import '../../domain/user_data.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
 import '../../services/plan_cost_service.dart';
+import '../../services/plan_form_modules.dart';
 import '../../services/plan_share_code.dart';
 import '../../services/share_code.dart';
 import '../../services/user_data_service.dart';
@@ -249,12 +250,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     });
 
     try {
-      final userData = ref.read(userDataServiceProvider);
       final favoritesFuture = ref.read(operatorFavoritesProvider.future);
       final operatorsFuture = ref
           .read(operatorServiceProvider)
           .listOperators(OperatorQuery(region: region));
-      final planFuture = userData.getUserPlan();
+      final planFuture = loadUserPlan(_container.read, region);
       final referenceFuture =
           loadPlanReferenceData(ref.read(itemServiceProvider), region);
 
@@ -562,7 +562,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       ]);
       // What is stored now, not what this page loaded: an operator's page
       // may have saved since.
-      final stored = await userData.getUserPlan();
+      final stored = await loadUserPlan(_container.read, region);
       final plans = <UserPlanOperator>[];
       for (final detail in details.whereType<OperatorDetail>()) {
         final saved = costService.getPlanByOperatorId(stored, detail.id);
@@ -615,7 +615,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Future<void> _reloadUserPlan() async {
     final token = _loadToken;
     try {
-      final plan = await ref.read(userDataServiceProvider).getUserPlan();
+      final plan = await loadUserPlan(_container.read, _region);
       final forms = await _lookUpForms(
         _region,
         _operators,
@@ -787,12 +787,13 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     });
   }
 
-  Future<void> _previewSharedPlan(List<PlanShareEntry> entries) async {
+  Future<void> _previewSharedPlan(List<PlanShareEntry> shared) async {
     final i18n = ref.read(i18nProvider);
     final costService = ref.read(planCostServiceProvider);
     final region = _region;
     try {
       retryPlanPacks(_container, region);
+      final entries = await _withFormEntries(shared, region);
       final operators = await readPlanOperators(
         _container,
         region,
@@ -837,11 +838,26 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     }
   }
 
+  /// [entries] with those of the forms whose modules an old code has under
+  /// their base operator. Without the pack they stay there, and in the plan.
+  Future<List<PlanShareEntry>> _withFormEntries(
+    List<PlanShareEntry> entries,
+    RegionCode region,
+  ) async {
+    try {
+      final forms =
+          await _container.read(operatorFormsOfProvider(region).future);
+      return splitFormModules(entries, forms.forms);
+    } catch (_) {
+      return entries;
+    }
+  }
+
   Future<void> _applyImport(PlanImport import, PlanImportMode mode) async {
     final costService = ref.read(planCostServiceProvider);
     final account = await _readAccount();
     await _saver.flush();
-    final stored = await _userDataService.getUserPlan();
+    final stored = await loadUserPlan(_container.read, _region);
     if (!mounted) {
       return;
     }

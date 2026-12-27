@@ -95,7 +95,7 @@ class PlanShareEntry {
             currentStage: 0,
             targetStage: _stageOf(module, modules[module.uniEquipId]),
           ),
-        // They may be modules of a region ahead, whose data is missing now.
+        // Their data may only be missing now.
         if (_keepsUnknown(detail))
           for (final id in _unknownIds(detail))
             UserPlanModule(
@@ -122,12 +122,8 @@ class PlanShareEntry {
   static bool _keepsUnknown(OperatorDetail detail) =>
       detail is PlanOperatorDetail && detail.extrasFailed;
 
-  /// Without those of the operator's forms, which have a plan of their own.
   Iterable<String> _unknownIds(OperatorDetail detail) {
-    final known = {
-      for (final module in detail.modules) module.uniEquipId,
-      if (detail is PlanOperatorDetail) ...detail.formModuleIds,
-    };
+    final known = {for (final module in detail.modules) module.uniEquipId};
     return modules.keys.where((id) => !known.contains(id));
   }
 

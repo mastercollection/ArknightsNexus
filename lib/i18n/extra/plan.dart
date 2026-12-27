@@ -176,7 +176,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.ahead.included': '합계에 미실장 모듈 {count}개의 비용이 포함되어 있습니다.',
     'rd.plan.ahead.basis': '{source} 서버의 데이터 기준입니다.',
     'rd.plan.ahead.missing':
-        '다른 서버에 먼저 나온 모듈 {count}개를 불러오지 못해 비용에서 빠졌습니다. 육성 계획에는 그대로 남아 있습니다.',
+        '모듈 {count}개의 데이터를 불러오지 못해 비용에서 빠졌습니다. 육성 계획에는 그대로 남아 있습니다.',
     'rd.plan.form.shared':
         '정예화, 레벨, 스킬 레벨은 {name}의 육성 계획에서 정합니다. 여기에서는 {class}의 마스터리와 모듈만 계획합니다.',
     'rd.plan.openOperator': '오퍼레이터 정보',
@@ -403,7 +403,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.ahead.module': '模组：{label}',
     'rd.plan.ahead.included': '合计中包含 {count} 个未实装模组的消耗。',
     'rd.plan.ahead.basis': '以 {source} 服务器的数据为准。',
-    'rd.plan.ahead.missing': '未能加载其他服务器先行上线的 {count} 个模组，消耗未计入。计划本身保持不变。',
+    'rd.plan.ahead.missing': '未能加载 {count} 个模组的数据，消耗未计入。计划本身保持不变。',
     'rd.plan.form.shared': '精英化、等级与技能等级在{name}的计划中设置，此处只规划{class}的专精与模组。',
     'rd.plan.openOperator': '查看干员详情',
     'rd.plan.form.openBase': '打开{name}的计划',
@@ -636,7 +636,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.ahead.included': '合計に未実装モジュール{count}件のコストが含まれています。',
     'rd.plan.ahead.basis': '{source}サーバーのデータに基づきます。',
     'rd.plan.ahead.missing':
-        '他サーバーで先に実装されたモジュール{count}件を読み込めなかったため、コストに含まれていません。育成計画には残っています。',
+        'モジュール{count}件のデータを読み込めなかったため、コストに含まれていません。育成計画には残っています。',
     'rd.plan.form.shared':
         '昇進、レベル、スキルレベルは{name}の育成計画で設定します。ここでは{class}の特化とモジュールのみを計画します。',
     'rd.plan.openOperator': 'オペレーター情報',
@@ -862,7 +862,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.ahead.module': '模組：{label}',
     'rd.plan.ahead.included': '合計中包含 {count} 個未實裝模組的消耗。',
     'rd.plan.ahead.basis': '以 {source} 伺服器的資料為準。',
-    'rd.plan.ahead.missing': '未能載入其他伺服器先行推出的 {count} 個模組，消耗未計入。計畫本身保持不變。',
+    'rd.plan.ahead.missing': '未能載入 {count} 個模組的資料，消耗未計入。計畫本身保持不變。',
     'rd.plan.form.shared': '精英化、等級與技能等級在{name}的計畫中設定，此處只規劃{class}的專精與模組。',
     'rd.plan.openOperator': '查看幹員詳情',
     'rd.plan.form.openBase': '開啟{name}的計畫',
@@ -1077,7 +1077,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
         'The totals include the cost of modules not released here yet: {count}.',
     'rd.plan.ahead.basis': 'Based on the data of the {source} server.',
     'rd.plan.ahead.missing':
-        'Modules other servers already have could not be loaded: {count}. Their cost is missing here, but they are still in your plan.',
+        'The data of {count} modules could not be loaded. Their cost is missing here, but they are still in your plan.',
     'rd.plan.form.shared':
         'Elite phase, level and skill level belong to the plan of {name}. Here you plan only the masteries and modules of the {class} class.',
     'rd.plan.openOperator': 'Operator page',

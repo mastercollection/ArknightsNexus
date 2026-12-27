@@ -28,7 +28,6 @@ class PlanOperatorDetail extends OperatorDetail {
   PlanOperatorDetail.of(
     OperatorDetail detail, {
     this.baseId,
-    this.formModuleIds = const {},
     this.extrasFailed = false,
   }) : super(
           id: detail.id,
@@ -73,12 +72,9 @@ class PlanOperatorDetail extends OperatorDetail {
   /// operator of its own.
   final String? baseId;
 
-  /// Modules the game lists under this operator although they belong to its
-  /// forms. A plan of the operator drops them; the forms have their own.
-  final Set<String> formModuleIds;
-
-  /// Whether the modules of a region ahead may be missing in [modules],
-  /// because their data could not be loaded.
+  /// Whether a pack could not be loaded: modules of a region ahead may be
+  /// missing in [modules], or those of a form still be in the plan of its base
+  /// operator.
   final bool extrasFailed;
 
   bool get isForm => baseId != null;
@@ -90,16 +86,14 @@ bool isPlanForm(OperatorDetail detail) =>
     detail is PlanOperatorDetail && detail.isForm;
 
 /// The modules of [state] that [detail] knows nothing of. The region may lack
-/// them, or the data of a region ahead may not be loaded: a plan keeps them
-/// as they are and never charges them.
+/// them, the data of a region ahead may not be loaded, or they are of a form
+/// and have not moved to its plan yet: a plan keeps them as they are and never
+/// charges them.
 List<UserPlanModule> unknownPlanModules(
   OperatorDetail detail,
   UserPlanOperatorState state,
 ) {
-  final known = {
-    for (final module in detail.modules) module.uniEquipId,
-    if (detail is PlanOperatorDetail) ...detail.formModuleIds,
-  };
+  final known = {for (final module in detail.modules) module.uniEquipId};
   return [
     for (final module in state.modules)
       if (known.add(module.moduleId)) module,

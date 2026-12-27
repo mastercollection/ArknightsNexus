@@ -124,10 +124,6 @@ class PlanFormsFixture {
     final own = ownModulesOf(operator);
     return PlanOperatorDetail.of(
       withAheadModules(operator.copyWith(modules: own), ahead),
-      formModuleIds: {
-        for (final module in operator.modules)
-          if (!own.contains(module)) module.uniEquipId,
-      },
       extrasFailed: failed,
     );
   }

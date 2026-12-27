@@ -3,6 +3,7 @@ import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
+import 'package:arknight_nexus/services/plan_form_modules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/plan/plan_fixture.dart';
@@ -749,41 +750,124 @@ void main() {
       );
     });
 
-    test('the modules of the forms leave the plan of the base operator', () {
-      for (final failed in [false, true]) {
-        final amiya = fixture.detail(PlanFormsFixture.amiya, failed: failed);
-        // What a plan saved before the forms had their own looks like.
-        final old = UserPlanOperator(
-          operatorId: PlanFormsFixture.amiya,
-          current: const UserPlanOperatorState(elite: 0, level: 1),
-          target: UserPlanOperatorState(
-            elite: 2,
-            level: 80,
-            modules: [
-              for (final id in [
-                'uniequip_002_amiya',
-                ...PlanFormsFixture.formModules,
-              ])
-                UserPlanModule(moduleId: id, currentStage: 0, targetStage: 3),
-            ],
+    group('the modules of the forms in an old plan', () {
+      /// Amiya as plans knew her before the forms had their own.
+      OperatorDetail before() => fixture.operators
+          .firstWhere((operator) => operator.id == PlanFormsFixture.amiya);
+
+      UserPlan stored(List<UserPlanOperator> plans) => UserPlan(
+            selectedOperatorIds: [for (final plan in plans) plan.operatorId],
+            operators: plans,
+          );
+
+      List<String> modulesOf(UserPlanOperator plan) =>
+          [for (final module in plan.target.modules) module.moduleId];
+
+      test('move to plans of the forms at the same cost', () {
+        final old = service.createDefaultPlanOperator(before());
+        final moved =
+            moveFormModules(service, stored([old]), fixture.forms.forms);
+        expect(
+          [for (final plan in moved) plan.operatorId],
+          [
+            PlanFormsFixture.amiya,
+            PlanFormsFixture.guard,
+            PlanFormsFixture.medic,
+          ],
+        );
+        expect(
+            modulesOf(moved[0]), ['uniequip_001_amiya', 'uniequip_002_amiya']);
+        expect(modulesOf(moved[1]), PlanFormsFixture.formModules.sublist(0, 2));
+        expect(modulesOf(moved[2]), PlanFormsFixture.formModules.sublist(2));
+
+        final cost = service.aggregatePlanCostsWithItems(
+          [
+            for (final plan in moved)
+              PlanCostEntry(
+                detail: fixture.detail(plan.operatorId),
+                plan: plan,
+              ),
+          ],
+          fixture.itemsById,
+        );
+        Map<String, double> amounts(List<PlanMaterialTotal> materials) => {
+              for (final material in materials) material.id: material.count,
+            };
+        final whole = service.calculatePlanCostsWithItems(
+          before(),
+          old,
+          fixture.itemsById,
+        );
+        expect(amounts(cost.materials), amounts(whole.materials));
+        expect(cost.exp, whole.exp);
+        // Nothing is left to move.
+        expect(
+          moveFormModules(service, stored(moved), fixture.forms.forms),
+          isEmpty,
+        );
+      });
+
+      test('keep their stages, and leave a plan the form has', () {
+        final start = service.createDefaultPlanOperator(before());
+        final old = start.copyWith(
+          current: start.current
+              .withModuleStage('uniequip_002_amiya2', currentStage: 1),
+          target: start.target
+              .withModuleStage('uniequip_002_amiya2', targetStage: 2),
+        );
+        final medic = service.maximizePlanTarget(
+          fixture.detail(PlanFormsFixture.medic),
+          service.createDefaultPlanOperator(
+            fixture.detail(PlanFormsFixture.medic),
           ),
         );
+        final moved = moveFormModules(
+          service,
+          stored([old, medic]),
+          fixture.forms.forms,
+        );
+        expect(
+          [for (final plan in moved) plan.operatorId],
+          [PlanFormsFixture.amiya, PlanFormsFixture.guard],
+        );
+        expect(modulesOf(moved[0]), isNot(contains('uniequip_002_amiya3')));
+        final guard = moved[1];
+        expect(guard.current.module('uniequip_002_amiya2')!.currentStage, 1);
+        expect(guard.target.module('uniequip_002_amiya2')!.targetStage, 2);
+      });
+
+      test('give no plan to a form when none is planned', () {
+        var old = service.createDefaultPlanOperator(before());
+        for (final id in PlanFormsFixture.formModules) {
+          old = old.copyWith(
+            target: old.target.withModuleStage(id, targetStage: 0),
+          );
+        }
+        final moved =
+            moveFormModules(service, stored([old]), fixture.forms.forms);
+        expect(moved.single.operatorId, PlanFormsFixture.amiya);
+        expect(modulesOf(moved.single), hasLength(2));
+      });
+
+      test('stay in it, not charged, until then', () {
+        final amiya = fixture.detail(PlanFormsFixture.amiya, failed: true);
+        final old = service.createDefaultPlanOperator(before());
         final resolved = service.resolvePlanOperator(amiya, old);
         expect(
-          [for (final module in resolved.target.modules) module.moduleId],
-          ['uniequip_001_amiya', 'uniequip_002_amiya'],
+          modulesOf(resolved),
+          containsAll(PlanFormsFixture.formModules),
         );
         final cost = service.calculatePlanCostsWithItems(
           amiya,
           old,
           fixture.itemsById,
         );
-        expect(cost.ahead.missing, 0);
-        final without = old.copyWith(
-          target: old.target.copyWith(modules: [old.target.modules.first]),
+        expect(cost.ahead.missing, 2);
+        expect(
+          costOf(amiya, old),
+          costOf(amiya, service.createDefaultPlanOperator(amiya)),
         );
-        expect(costOf(amiya, old), costOf(amiya, without));
-      }
+      });
     });
 
     test('a module of a region ahead costs nothing until the user plans it',

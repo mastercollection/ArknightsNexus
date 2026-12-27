@@ -203,7 +203,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
 
     try {
       final detailFuture = readPlanOperator(_container, region, _operatorId);
-      final planFuture = ref.read(userDataServiceProvider).getUserPlan();
+      final planFuture = loadUserPlan(_container.read, region);
       final referencesFuture =
           loadPlanReferenceData(ref.read(itemServiceProvider), region);
       // Together: a future that fails while an earlier one is still being
@@ -335,7 +335,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     final token = _loadToken;
     final UserPlan stored;
     try {
-      stored = await _userDataService.getUserPlan();
+      stored = await loadUserPlan(_container.read, ref.read(regionProvider));
     } catch (error, stackTrace) {
       if (mounted) {
         ref

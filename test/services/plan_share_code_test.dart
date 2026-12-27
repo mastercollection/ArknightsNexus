@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
+import 'package:arknight_nexus/services/plan_form_modules.dart';
 import 'package:arknight_nexus/services/plan_share_code.dart';
 import 'package:arknight_nexus/services/share_code.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,6 +121,62 @@ void main() {
     expect(skills.level, 7);
     expect(skills.masteries, [0]);
     expect(entry.unknownModulesOf(detail), 1);
+  });
+
+  test('an old code gives the modules of the forms to the forms', () {
+    final forms = PlanFormsFixture.load();
+    const code = PlanShareEntry(
+      operatorId: PlanFormsFixture.amiya,
+      elite: 2,
+      level: 80,
+      skillLevel: 7,
+      masteries: [3, 0],
+      modules: {
+        'uniequip_002_amiya': 3,
+        'uniequip_002_amiya2': 2,
+        'uniequip_002_amiya3': 3,
+      },
+    );
+    final entries = splitFormModules([code], forms.forms.forms);
+    expect(
+      {for (final entry in entries) entry.operatorId: entry.modules},
+      {
+        PlanFormsFixture.amiya: {'uniequip_002_amiya': 3},
+        PlanFormsFixture.guard: {'uniequip_002_amiya2': 2},
+        PlanFormsFixture.medic: {'uniequip_002_amiya3': 3},
+      },
+    );
+    expect(entries.first.elite, 2);
+    expect(entries.first.masteries, [3, 0]);
+    for (final entry in entries) {
+      final detail = forms.detail(entry.operatorId);
+      expect(entry.unknownModulesOf(detail), 0);
+      final target = entry.targetFor(_service, detail);
+      expect(target.module(entry.modules.keys.single)!.targetStage,
+          entry.modules.values.single);
+    }
+
+    // The code's own entry of a form counts.
+    const guard = PlanShareEntry(
+      operatorId: PlanFormsFixture.guard,
+      elite: 0,
+      level: 1,
+      modules: {'uniequip_002_amiya2': 1},
+    );
+    final both = splitFormModules([code, guard], forms.forms.forms);
+    expect(
+      [for (final entry in both) entry.operatorId],
+      [PlanFormsFixture.amiya, PlanFormsFixture.medic, PlanFormsFixture.guard],
+    );
+    expect(both.last.modules, {'uniequip_002_amiya2': 1});
+
+    // Without the pack that has the forms, a plan keeps them for later.
+    final failed = forms.detail(PlanFormsFixture.amiya, failed: true);
+    expect(code.unknownModulesOf(failed), 0);
+    expect(
+      code.targetFor(_service, failed).module('uniequip_002_amiya3'),
+      isNotNull,
+    );
   });
 
   test('a form and a module of a region ahead survive the round trip', () {
