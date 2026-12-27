@@ -3,6 +3,8 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/gallery.dart';
 import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
 import 'package:arknight_nexus/features/gallery/gallery_widgets.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart'
+    show unreleasedLabel;
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/gallery_pack.dart';
@@ -58,6 +60,11 @@ Future<void> _scrollTo(WidgetTester tester, String list, Finder finder) async {
   );
   await tester.pumpAndSettle();
 }
+
+const _joined = ValueKey('rd-joined-picture');
+
+FakePackService _ahead() => FakePackService()
+  ..put(RegionCode.kr, galleryPack, galleryAheadFixtureData());
 
 void main() {
   for (final (name, size) in [
@@ -232,6 +239,116 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('a picture of parts is one picture', (tester) async {
+        final images = GalleryTestImages();
+        await pumpGallery(
+          tester,
+          size: size,
+          images: images,
+          location: galleryGroupPath('setId_mainline_2_6'),
+        );
+        await _tap(tester, _spoilers);
+        final id = galleryFixtureData()
+            .group('setId_mainline_2_6')!
+            .illustrations
+            .last
+            .id;
+        await _scrollTo(tester, 'gallery-group-list', _card(id));
+        // The weight is that of both.
+        expect(
+          _in(
+            id,
+            _t('gallery.picture.sizeJoined', {'count': 2, 'size': '2.6'}),
+          ),
+          findsOneWidget,
+        );
+        expect(images.asked, isEmpty);
+
+        // Its images are decoded in real time.
+        await tester.runAsync(() async {
+          await tester.tap(_in(id, _t('gallery.picture.show')));
+          while (find.byKey(_joined).evaluate().isEmpty) {
+            await tester.pump();
+            await Future<void>.delayed(const Duration(milliseconds: 5));
+          }
+        });
+        await tester.pumpAndSettle();
+        expect(images.asked.toSet(), {'50_g21_1', '50_g21_2'});
+        // Two square images, one below the other.
+        final rect = tester.getRect(find.byKey(_joined));
+        expect(rect.height, moreOrLessEquals(rect.width * 2, epsilon: 0.1));
+
+        await tester.tapAt(rect.center);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.byKey(const ValueKey('rd-image-viewer-close')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('rd-image-viewer-position')),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('without one of its parts, the others stand alone',
+          (tester) async {
+        final images = GalleryTestImages(missing: {'50_g21_1'});
+        await pumpGallery(
+          tester,
+          size: size,
+          images: images,
+          location: galleryGroupPath('setId_mainline_2_6'),
+        );
+        await _tap(tester, _spoilers);
+        final id = galleryFixtureData()
+            .group('setId_mainline_2_6')!
+            .illustrations
+            .last
+            .id;
+        await _scrollTo(tester, 'gallery-group-list', _card(id));
+        await _tap(tester, _in(id, _t('gallery.picture.show')));
+        expect(
+          find.byKey(const ValueKey('gallery-picture-50_g21_2')),
+          findsOneWidget,
+        );
+        expect(find.byKey(_joined), findsNothing);
+      });
+
+      testWidgets('stories of a region ahead are marked and not counted',
+          (tester) async {
+        await pumpGallery(tester, size: size, packs: _ahead());
+        // The number of the region's own.
+        expect(_count(tester), _t('gallery.count', {'count': 22}));
+        const id = 'setId_ssLine_act53side';
+        await _scrollTo(tester, 'gallery-list', _card(id));
+        expect(_in(id, '直到大地变成一颗酸橙'), findsOneWidget);
+        expect(_in(id, unreleasedLabel(galleryI18n, 'cn')), findsOneWidget);
+
+        await _tap(tester, _card(id));
+        expect(toolTopLocation(tester), galleryGroupPath(id));
+        expect(
+          find.text(
+            galleryI18n.t('stories.unreleased.note', {'source': 'CN'}),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+
+        await pumpGallery(tester, size: size, packs: _ahead());
+        await tester.enterText(find.byType(TextField), '纷飞的心意');
+        await tester.pumpAndSettle();
+        expect(
+          _in(
+            'cgId_ssLine_act53side_1',
+            unreleasedLabel(galleryI18n, 'cn'),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('a picture that is not there leaves a line, not a frame',
           (tester) async {
         final images = GalleryTestImages(missing: {'075_mini01'});
@@ -341,6 +458,27 @@ void main() {
       });
     });
   }
+
+  testWidgets('nothing of a region ahead shows while the setting is off',
+      (tester) async {
+    await pumpGallery(tester, packs: _ahead(), includeUnreleased: false);
+    final own = galleryFixtureData().lines.expand((line) => line.groups).length;
+    expect(
+      find.byType(GalleryGroupTile, skipOffstage: false),
+      findsNWidgets(own),
+    );
+    await tester.enterText(find.byType(TextField), '纷飞的心意');
+    await tester.pumpAndSettle();
+    expect(find.text(_t('gallery.search.empty')), findsOneWidget);
+
+    await pumpGallery(
+      tester,
+      packs: _ahead(),
+      includeUnreleased: false,
+      location: galleryGroupPath('setId_ssLine_act53side'),
+    );
+    expect(find.text(_t('gallery.group.missing')), findsOneWidget);
+  });
 
   testWidgets('an empty result can be reset', (tester) async {
     await pumpGallery(tester);

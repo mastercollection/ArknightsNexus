@@ -65,8 +65,9 @@ class _ToolbarState extends ConsumerState<_Toolbar> {
     });
     final data = ref.watch(galleryDataProvider).valueOrNull;
     final matches = ref.watch(galleryMatchesProvider);
+    // What a region ahead has is no illustration of this one.
     final total = data?.lines
-        .expand((line) => line.groups)
+        .expand((line) => line.released)
         .fold(0, (sum, group) => sum + group.illustrations.length);
     final search = RdSearchField(
       controller: _search,
@@ -192,6 +193,7 @@ class _BodyState extends ConsumerState<_Body> {
                     ? i18n.t('gallery.line.other')
                     : line.name,
                 groups: line.groups,
+                count: line.released.length,
                 first: index == 0,
               ),
             )
@@ -208,6 +210,7 @@ class _BodyState extends ConsumerState<_Body> {
             child: _GroupSection(
               title: i18n.t('gallery.search.stories'),
               groups: matches.groups,
+              count: matches.groups.length,
               first: true,
             ),
           ),
@@ -251,6 +254,8 @@ class _SectionTitle extends StatelessWidget {
   });
 
   final String title;
+
+  /// Not shown when it is 0.
   final int count;
   final bool first;
 
@@ -261,8 +266,10 @@ class _SectionTitle extends StatelessWidget {
       child: Row(
         children: [
           Flexible(child: RdHeading(title, fontSize: 16)),
-          const SizedBox(width: 8),
-          Text('$count', style: RdText.muted),
+          if (count > 0) ...[
+            const SizedBox(width: 8),
+            Text('$count', style: RdText.muted),
+          ],
         ],
       ),
     );
@@ -274,11 +281,15 @@ class _GroupSection extends StatelessWidget {
   const _GroupSection({
     required this.title,
     required this.groups,
+    required this.count,
     required this.first,
   });
 
   final String title;
   final List<GalleryGroup> groups;
+
+  /// Those of [groups] that count: the ones the region has itself.
+  final int count;
   final bool first;
 
   @override
@@ -288,7 +299,7 @@ class _GroupSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _SectionTitle(title: title, count: groups.length, first: first),
+        _SectionTitle(title: title, count: count, first: first),
         RdAutoGrid(
           minTileWidth: compact ? 150 : 220,
           gap: compact ? 8 : 12,

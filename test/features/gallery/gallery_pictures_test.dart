@@ -24,7 +24,7 @@ void main() {
 
     expect(images.asked, ['avg_0_2']);
     expect(pictures.stateOf('avg_0_2'), GalleryPictureState.ready);
-    expect(pictures.leadOf(pair), 'avg_0_2');
+    expect(pictures.leadOf(pair)!.parts, ['avg_0_2']);
 
     await pictures.show(pair);
     expect(images.asked, ['avg_0_2']);
@@ -37,7 +37,7 @@ void main() {
     await pictures.show(pair);
 
     expect(images.asked, ['avg_0_2', 'avg_0_1']);
-    expect(pictures.leadOf(pair), 'avg_0_1');
+    expect(pictures.leadOf(pair)!.parts, ['avg_0_1']);
   });
 
   test('with all of them missing, another tap asks again', () async {
@@ -49,7 +49,7 @@ void main() {
     images.missing.clear();
     await pictures.show(pair);
 
-    expect(pictures.leadOf(pair), 'avg_0_2');
+    expect(pictures.leadOf(pair)!.parts, ['avg_0_2']);
     expect(pictures.stateOf('avg_0_2'), GalleryPictureState.ready);
   });
 
@@ -72,6 +72,82 @@ void main() {
     expect(pictures.stateOf('avg_0_2'), GalleryPictureState.ready);
     // The service may keep what could not be shown until it has better.
     expect(images.refreshed, ['avg_0_2', 'avg_0_2']);
+  });
+
+  final tall =
+      galleryFixtureData().group('setId_mainline_2_6')!.illustrations.last;
+  const upper = '50_g21_1';
+  const lower = '50_g21_2';
+
+  test('a picture of parts loads with one tap and stands for both', () async {
+    final images = GalleryTestImages(hold: true);
+    final pictures = picturesOf(images);
+    final done = pictures.show(tall);
+    expect(images.asked, [upper, lower]);
+    final lead = pictures.leadOf(tall)!;
+    expect(lead.parts, [upper, lower]);
+    expect(pictures.pageStateOf(lead), GalleryPictureState.loading);
+
+    images.release(upper);
+    await pumpEventQueue();
+    expect(pictures.pageStateOf(lead), GalleryPictureState.loading);
+    images.release(lower);
+    await done;
+    expect(pictures.pageStateOf(lead), GalleryPictureState.ready);
+    expect(pictures.pagesOf(tall), hasLength(1));
+  });
+
+  test('a picture of parts gives way to the part that is there', () async {
+    final images = GalleryTestImages(missing: {upper});
+    final pictures = picturesOf(images);
+    await pictures.show(tall);
+    expect(
+      [for (final page in pictures.pagesOf(tall)) page.parts],
+      [
+        [lower],
+      ],
+    );
+    expect(
+      pictures.pageStateOf(pictures.leadOf(tall)!),
+      GalleryPictureState.ready,
+    );
+  });
+
+  test('a picture of parts asks for the part that "load all" left', () async {
+    final images = GalleryTestImages(hold: true);
+    final pictures = picturesOf(images);
+    final story = GalleryGroup(
+      id: 'g',
+      name: '',
+      illustrations: [
+        for (final id in ['1', '2', '3'])
+          GalleryIllustration(id: id, title: '', caption: '', pictures: [id]),
+        tall,
+      ],
+    );
+    final all = pictures.loadAll(story);
+    pictures.stopLoading();
+    ['1', '2', '3', upper].forEach(images.release);
+    await all;
+    final lead = pictures.leadOf(tall)!;
+    expect(pictures.pageStateOf(lead), isNull);
+    images.asked.clear();
+    final done = pictures.show(tall);
+    images.release(lower);
+    await done;
+    expect(images.asked, [lower]);
+    expect(pictures.pageStateOf(lead), GalleryPictureState.ready);
+  });
+
+  test('a picture of parts is asked for again as a whole when it was missing',
+      () async {
+    final images = GalleryTestImages(missing: {upper, lower});
+    final pictures = picturesOf(images);
+    await pictures.show(tall);
+    expect(pictures.leadOf(tall), isNull);
+    images.missing.clear();
+    await pictures.show(tall);
+    expect(pictures.leadOf(tall)!.parts, [upper, lower]);
   });
 
   test('load all takes every picture once, a few at a time', () async {
