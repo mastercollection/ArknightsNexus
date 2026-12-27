@@ -1,0 +1,12 @@
+[HEADER(key="title_test", is_skippable=true, fit_mode="BLACK_MASK")]
+[charslot(slot = "m", name = "avg_248_mgllan_1#1$1", duration = 2, isblock=true)]
+[name="마젤란"]후우…… 드디어 도착했네.
+[name="기계장치"]삐빅, 암호를 말씀하십시오
+[name="마젤란"]흠흠…… 컬럼비아비럼컬,
+[multiline(name="기계장치")]암호 확인 중……
+[multiline(name="기계장치",end=true)]확인했습니다. Xорошо
+[name="???"]여기! % @!#$비아 기
+[name="???"]우리는 %$@&#*%#,
+[name="???"]좌표……
+[name='마젤란']어, 그게, 방금 초소에
+[name='산탈라']고목에 상처를 준 거야?

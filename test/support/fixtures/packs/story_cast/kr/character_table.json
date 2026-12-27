@@ -1,0 +1,38 @@
+{
+ "char_341_sntlla": {
+  "name": "산탈라",
+  "isNotObtainable": false,
+  "profession": "CASTER",
+  "rarity": "TIER_5"
+ },
+ "char_248_mgllan": {
+  "name": "마젤란",
+  "isNotObtainable": false,
+  "profession": "SUPPORT",
+  "rarity": "TIER_6"
+ },
+ "char_4179_monstr": {
+  "name": "Mon3tr",
+  "isNotObtainable": false,
+  "profession": "MEDIC",
+  "rarity": "TIER_6"
+ },
+ "char_610_acfend": {
+  "name": "메커니스트",
+  "isNotObtainable": true,
+  "profession": "TANK",
+  "rarity": "TIER_6"
+ },
+ "char_4230_mcnist": {
+  "name": "메커니스트",
+  "isNotObtainable": false,
+  "profession": "TANK",
+  "rarity": "TIER_6"
+ },
+ "token_10002_kalts_mon3tr": {
+  "name": "Mon3tr",
+  "isNotObtainable": false,
+  "profession": "TOKEN",
+  "rarity": "TIER_6"
+ }
+}

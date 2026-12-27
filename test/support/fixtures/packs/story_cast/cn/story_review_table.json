@@ -1,0 +1,11 @@
+{
+ "act15mini": {
+  "id": "act15mini",
+  "entryType": "MINI_ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyTxt": "activities/act15mini/level_act15mini_st01"
+   }
+  ]
+ }
+}

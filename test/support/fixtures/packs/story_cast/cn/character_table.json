@@ -1,0 +1,14 @@
+{
+ "char_341_sntlla": {
+  "name": "寒檀",
+  "isNotObtainable": false,
+  "profession": "CASTER",
+  "rarity": "TIER_5"
+ },
+ "char_248_mgllan": {
+  "name": "麦哲伦",
+  "isNotObtainable": false,
+  "profession": "SUPPORT",
+  "rarity": "TIER_6"
+ }
+}

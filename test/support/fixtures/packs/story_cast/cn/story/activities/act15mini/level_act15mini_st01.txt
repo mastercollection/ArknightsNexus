@@ -1,0 +1,12 @@
+[HEADER(key="title_test", is_skippable=true, fit_mode="BLACK_MASK")]
+[charslot(slot = "m", name = "avg_248_mgllan_1#1$1", duration = 2, isblock=true)]
+[name="麦哲伦"]呼——终于到了。
+[name="装置"]嘀嘀，请说出口令。
+[name="麦哲伦"]咳咳嗯——哥伦比亚比伦哥，乌
+[multiline(name="装置")]口令内容……
+[multiline(name="装置",end=true)]确认。Xорошо，哥伦比亚
+[name="？？？"]这里！@#￥比亚站……
+[name="？？？"]我们受￥！@%&，需要*……
+[name="？？？"]坐标——
+[name='麦哲伦']呃，之前，在哨所里的时候，我
+[name='寒檀']你伤害了老树？
