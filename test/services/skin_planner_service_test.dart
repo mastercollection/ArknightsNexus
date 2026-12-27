@@ -222,7 +222,8 @@ void main() {
         expect(
           past.map((e) => e.sale!.start),
           orderedEquals(
-              [...past.map((e) => e.sale!.start)]..sort((a, b) => b - a)),
+            [...past.map((e) => e.sale!.start)]..sort((a, b) => b - a),
+          ),
         );
       });
 
@@ -286,7 +287,7 @@ void main() {
       expect(
         [
           for (final step in result.steps)
-            (step.entry.id, step.income, step.left)
+            (step.entry.id, step.income, step.left),
         ],
         [
           (onSaleId, 0, 27),
@@ -302,6 +303,7 @@ void main() {
       expect(result.needed, 49);
       expect(result.income, 28);
       expect(result.left, 9);
+      expect(result.isEstimate, isTrue);
       expect(result.unpriced, 0);
       expect(result.firstShort, isNull);
     });
@@ -335,6 +337,7 @@ void main() {
     test('without outfits the prime stays', () {
       final result = budget(const [], owned: 12, income: 5);
       expect((result.needed, result.income, result.left), (0, 0, 12));
+      expect(result.isEstimate, isFalse);
     });
   });
 

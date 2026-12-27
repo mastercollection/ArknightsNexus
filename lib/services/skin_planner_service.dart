@@ -378,6 +378,17 @@ final class PlannerBudget {
   /// Income counted up to the last sale with a date.
   int get income => steps.lastOrNull?.income ?? 0;
 
+  /// Whether [income], and with it [left], rests on an estimated month.
+  bool get isEstimate {
+    PlannerStep? last;
+    for (final step in steps) {
+      if (step.income > (last?.income ?? 0)) {
+        last = step;
+      }
+    }
+    return last?.entry.timing == OutfitTiming.estimated;
+  }
+
   /// What the last purchase leaves.
   int get left => steps.lastOrNull?.left ?? owned;
 
