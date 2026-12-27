@@ -7,9 +7,12 @@ import '../../data_sources/region_code.dart';
 import '../../domain/penguin_matrix.dart';
 import '../../services/farming_service.dart';
 import '../../services/item_service.dart';
+import '../../services/plan_cost_service.dart';
+import '../events/events_providers.dart';
 import '../shared/app_prefs.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
+import 'farm_event_plan.dart';
 
 /// The clock behind "open today" and which drop periods run now. Read when
 /// [farmDataProvider] is built, which happens again whenever what it shows
@@ -65,6 +68,10 @@ DateTime _matrixDue(PenguinMatrix? matrix, DateTime now) {
 /// supply stages and recipes come from the region's own data, and
 /// [FarmData.matrixError] says why the stage ranks are missing.
 ///
+/// What the permanent copies of event stages cost comes from the `events`
+/// pack. The table does not wait for it: it is built again when the costs
+/// arrive, and does without them when the pack cannot be loaded.
+///
 /// Lives while a page watches it and builds itself again at
 /// [FarmData.validUntil], so "open today" follows the server's game day and
 /// the matrix is renewed while the page stays open. Every build asks the
@@ -82,6 +89,10 @@ final farmDataOfProvider = FutureProvider.autoDispose
   ref.watch(penguinServerProvider);
   final service = ref.watch(farmingServiceProvider);
   final clock = ref.watch(farmClockProvider);
+  final recordCosts = ref.watch(
+    eventsDataOfProvider(region)
+        .select((events) => events.valueOrNull?.recordCosts),
+  );
 
   // A page can close, or a watched value change, during a wait below: this
   // build then is over, and must neither ask for a matrix nor set a timer.
@@ -120,6 +131,7 @@ final farmDataOfProvider = FutureProvider.autoDispose
     formulas: snapshot.buildingFormulas,
     operators: snapshot.operators,
     reference: snapshot.reference,
+    recordCosts: recordCosts ?? const {},
     matrix: matrix,
     now: now,
   );
@@ -156,6 +168,73 @@ void refreshFarmDataIfStale(WidgetRef ref) {
   }
 }
 
+/// What players measured in the events the CN server had, the ones that are
+/// over included: the only numbers there are for an event that has not
+/// started here. Downloaded (1.6 MB, kept for [farmClosedMatrixMaxAge]) only
+/// while the event view is open.
+final farmAheadMatrixProvider =
+    FutureProvider.autoDispose<PenguinMatrix>((ref) {
+  return ref
+      .watch(farmingServiceProvider)
+      .matrix(PenguinServer.cn, closedZones: true);
+});
+
+/// The events of a region worth farming; null when it has no data. Fails
+/// when the `events` pack cannot be loaded.
+///
+/// Follows [farmDataOfProvider], so which events run is looked at again at
+/// least at every game day. The CN rates join when they are there: until
+/// then, and without them, an event shows the game's own words.
+final farmEventPlanOfProvider = FutureProvider.autoDispose
+    .family<FarmEventPlan?, RegionCode>((ref, region) async {
+  final ahead = ref.watch(
+    farmAheadMatrixProvider.select((matrix) => matrix.valueOrNull),
+  );
+  final eventsFuture = ref.watch(eventsDataOfProvider(region).future);
+  final farmFuture = ref.watch(farmDataOfProvider(region).future);
+  // Together: a failure of one while the other is awaited would go
+  // unhandled.
+  await Future.wait<void>([eventsFuture, farmFuture]);
+  final events = await eventsFuture;
+  final farm = await farmFuture;
+  if (farm == null) {
+    return null;
+  }
+  return FarmEventPlan(
+    events: events,
+    table: farm.table,
+    ahead: ahead,
+    now: farm.table.now,
+  );
+});
+
+/// [farmEventPlanOfProvider] of the selected region.
+final farmEventPlanProvider =
+    ofSelectedRegionAutoDispose(farmEventPlanOfProvider);
+
+/// How much of a material the plan lacks, 0 when it is not short of it. Of a
+/// battle record nothing can be said by the piece ([farmShortExp]).
+int farmShortOf(PlanShortage? shortage, String itemId) =>
+    shortage?.shortOf(itemId).ceil() ?? 0;
+
+/// The EXP the plan lacks when [material] is a battle record, else 0.
+int farmShortExp(PlanShortage? shortage, FarmMaterial material) =>
+    material.item.expValue > 0 ? (shortage?.exp.shortage ?? 0).ceil() : 0;
+
+/// Whether the plan lacks [material]: that very item, or for a battle
+/// record any EXP.
+bool farmIsNeeded(PlanShortage? shortage, FarmMaterial material) =>
+    farmShortOf(shortage, material.item.itemId) > 0 ||
+    farmShortExp(shortage, material) > 0;
+
+/// Whether the switch for needed materials has anything to say: the plan is
+/// short of something, or the switch is on and has to be turned off.
+bool farmNeededSwitchShown(PlanShortage? shortage, FarmFilters filters) =>
+    filters.neededOnly ||
+    (shortage != null &&
+        (shortage.exp.shortage > 0 ||
+            shortage.entries.values.any((entry) => entry.toObtain > 0)));
+
 /// Owned counts by item id (only items the user has), read again whenever a
 /// page starts watching: the item pages change them without a revision bump.
 final farmOwnedCountsOfProvider = FutureProvider.autoDispose
@@ -183,6 +262,7 @@ class FarmFilters {
     this.permanentOnly = false,
     this.minSamples = defaultMinSamples,
     this.sort = FarmSort.sanity,
+    this.neededOnly = false,
   });
 
   /// Fewer reported clears than this say little about a drop rate.
@@ -200,22 +280,40 @@ class FarmFilters {
   final int minSamples;
   final FarmSort sort;
 
-  /// Filters away from their defaults; the search and the order are not
-  /// filters.
+  /// Hides the materials the plan has enough of. A switch of the lists
+  /// themselves, not of the filter panel.
+  final bool neededOnly;
+
+  /// Filters of the panel away from their defaults; the search and the
+  /// order are not filters.
   int get activeCount =>
       (kinds.isEmpty ? 0 : 1) +
       (tiers.isEmpty ? 0 : 1) +
       (permanentOnly ? 1 : 0) +
       (minSamples == defaultMinSamples ? 0 : 1);
 
-  /// Whether [material] is listed: its kind, tier and name pass.
-  bool matches(FarmMaterial material) {
+  /// Whether [material] is listed: its kind, tier and name pass, and with
+  /// [neededOnly] the plan's [shortage] has it.
+  bool matches(FarmMaterial material, {PlanShortage? shortage}) {
+    if (!passesNeeded(material, shortage)) {
+      return false;
+    }
     if (kinds.isNotEmpty && !kinds.contains(material.kind)) {
       return false;
     }
     if (tiers.isNotEmpty && !tiers.contains(material.tier)) {
       return false;
     }
+    return matchesName(material);
+  }
+
+  /// Whether [neededOnly] lets [material] through; any passes until the
+  /// [shortage] is known.
+  bool passesNeeded(FarmMaterial material, PlanShortage? shortage) =>
+      !neededOnly || shortage == null || farmIsNeeded(shortage, material);
+
+  /// Whether [query] names [material]; any does while it is empty.
+  bool matchesName(FarmMaterial material) {
     final needle = query.trim().toLowerCase();
     return needle.isEmpty ||
         material.item.name.toLowerCase().contains(needle) ||
@@ -236,6 +334,7 @@ class FarmFilters {
     bool? permanentOnly,
     int? minSamples,
     FarmSort? sort,
+    bool? neededOnly,
   }) {
     return FarmFilters(
       query: query ?? this.query,
@@ -244,6 +343,7 @@ class FarmFilters {
       permanentOnly: permanentOnly ?? this.permanentOnly,
       minSamples: minSamples ?? this.minSamples,
       sort: sort ?? this.sort,
+      neededOnly: neededOnly ?? this.neededOnly,
     );
   }
 }
