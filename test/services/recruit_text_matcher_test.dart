@@ -146,8 +146,60 @@ void main() {
     expect(_one('离级资深干员', _cn), (11, false));
     expect(_one('Tcp Operator', _en), (11, false));
     expect(_one('Supporte', _en), (5, false));
-    // The short name read right, with something else beside it.
-    expect(_one('조건 특별 채용', _kr), (14, true));
+  });
+
+  test('a name beside an unknown word is not certain', () {
+    // Nearer to the long name as a whole.
+    expect(_one('고※ 특별 채용', _kr), (11, false));
+    expect(_one('조건 특별 채용', _kr), (11, false));
+    // Too far from it, or nearer to the short one.
+    expect(_one('공개모집 특별 채용', _kr), (14, false));
+    expect(_one('고 특별 채용', _kr), (14, false));
+    expect(_one('ㅣ 특별 채용', _kr), (14, false));
+    expect(_one('※※ 가드', _kr), (1, false));
+    expect(
+      matchRecognizedTags(
+        [
+          _line(['공개모집', '특별', '채용']),
+        ],
+        _kr,
+      ).single.text,
+      '공개모집 특별 채용',
+    );
+    // Windows made this of the heading 공개모집 in a small picture.
+    expect(_one('가드 진', _kr), (1, false));
+    // The word is on another button.
+    expect(
+      _match(
+        [
+          _line(['조건', '특별채용'], gap: 40),
+        ],
+        _kr,
+      ),
+      [(14, true)],
+    );
+    // The word beside it is a tag of its own, or only a sign.
+    expect(_one('- 특별 채용', _kr), (14, true));
+    expect(_match([_line('힐링 지원'.split(' '))], _kr), [
+      (15, true),
+      (16, true),
+    ]);
+  });
+
+  test('a word that only one reading of the place has still counts', () {
+    final lost = _line(['특별', '채용'], left: 50, top: 1);
+    expect(
+      _match([lost, _line('고※ 특별 채용'.split(' '))], _kr),
+      [(11, false)],
+    );
+    expect(
+      _match([lost, _line('공개모집 특별 채용'.split(' '), left: -40)], _kr),
+      [(14, false)],
+    );
+    expect(
+      _match([lost, _line('고급 특별 채용'.split(' '))], _kr),
+      [(11, true)],
+    );
   });
 
   test('a language read by the character gives whole names', () {

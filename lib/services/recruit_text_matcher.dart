@@ -72,6 +72,10 @@ const recruitTagMisreadShare = 1 / 3;
 /// and keeps apart what stands on two buttons.
 const _wordGap = 0.25;
 
+/// Up to this gap, measured alike, two words belong to one text; those of two
+/// buttons are further apart. Ours.
+const _textGap = 1.0;
+
 /// The most words a tag is put together from; "코스트+" can come as four.
 const _maxWords = 6;
 
@@ -82,6 +86,11 @@ const _maxWords = 6;
 /// more than once: the best reading of a place wins. A text that is not the
 /// name of a tag counts as the nearest one within [recruitTagMisreadShare],
 /// and as none when two tags of the same length are equally near.
+///
+/// A name read right is still uncertain with an unknown word beside it, for a
+/// button says nothing but the name: the word may be the misread rest of a
+/// longer one ("Top Operator" in Korean is "Senior Operator" with a word in
+/// front), or the whole may be some other text of the screen.
 List<RecruitTagReading> matchRecognizedTags(
   List<TextLine> lines,
   List<RecruitTag> tags,
@@ -96,26 +105,41 @@ List<RecruitTagReading> matchRecognizedTags(
       if (line.words.isNotEmpty) _tokens(line),
   ];
   final candidates = <_Candidate>[];
-  void add(List<TextWord> words) {
-    if (_nearest(words, names) case final candidate?) {
-      candidates.add(candidate);
-    }
-  }
-
+  final doubted = <_Candidate>[];
   for (final tokens in split) {
     for (var start = 0; start < tokens.length; start++) {
       final last = math.min(tokens.length, start + _maxWords);
       for (var end = start + 1; end <= last; end++) {
-        add(tokens.sublist(start, end));
+        final candidate = _nearest(tokens.sublist(start, end), names);
+        if (candidate == null) {
+          continue;
+        }
+        final doubt = _doubt(candidate, tokens, start, end, names);
+        if (doubt != null) {
+          doubted.add(doubt);
+        }
+        candidates.add(doubt ?? candidate);
       }
     }
     // A long name on two lines of its button.
     for (final below in split) {
       if (_continues(tokens, below)) {
-        add([...tokens, ...below]);
+        if (_nearest([...tokens, ...below], names) case final candidate?) {
+          candidates.add(candidate);
+        }
       }
     }
   }
+  // Another reading of the same place may have lost the unknown words.
+  candidates.removeWhere(
+    (candidate) =>
+        candidate.reading.isExact &&
+        doubted.any(
+          (doubt) =>
+              doubt.reading.tagId == candidate.reading.tagId &&
+              doubt.overlaps(candidate),
+        ),
+  );
 
   candidates.sort((a, b) => b.score.compareTo(a.score));
   final kept = <_Candidate>[];
@@ -149,6 +173,61 @@ class _Candidate {
         a.top < b.bottom &&
         b.top < a.bottom;
   }
+}
+
+/// [candidate], the words from [start] to [end] of [tokens], as an uncertain
+/// reading together with the unknown words beside it; null when it is no exact
+/// one or has none beside it.
+_Candidate? _doubt(
+  _Candidate candidate,
+  List<TextWord> tokens,
+  int start,
+  int end,
+  List<(int, List<int>)> names,
+) {
+  final reading = candidate.reading;
+  if (!reading.isExact) {
+    return null;
+  }
+  final reach = (reading.bottom - reading.top) * _textGap;
+  bool unknown(TextWord word) {
+    final letters = _letters(word.text);
+    return letters.isNotEmpty &&
+        !names.any((name) => _distance(letters, name.$2) == 0);
+  }
+
+  var (from, to) = (start, end);
+  if (start > 0 &&
+      reading.left - tokens[start - 1].right < reach &&
+      unknown(tokens[start - 1])) {
+    from--;
+  }
+  if (end < tokens.length &&
+      tokens[end].left - reading.right < reach &&
+      unknown(tokens[end])) {
+    to++;
+  }
+  if (from == start && to == end) {
+    return null;
+  }
+  final text = tokens.sublist(from, to).map((word) => word.text).join(' ');
+  final name = names.firstWhere((name) => name.$1 == reading.tagId).$2;
+  final distance = _distance(_letters(text), name);
+  final limit = (name.length * recruitTagMisreadShare).floor();
+  return _Candidate(
+    RecruitTagReading(
+      tagId: reading.tagId,
+      text: text,
+      distance: distance,
+      // The unknown word can as well belong to the tag beside this one.
+      left: reading.left,
+      top: reading.top,
+      right: reading.right,
+      bottom: reading.bottom,
+    ),
+    // Behind every longer name the whole text is near enough to.
+    name.length - 2 * math.min(distance, limit + 1),
+  );
 }
 
 /// Whether the line [below] is centred right under [above].

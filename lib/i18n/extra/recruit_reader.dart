@@ -20,7 +20,7 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
     'recruit_reader.unsure': '확실하지 않은 태그',
     'recruit_reader.readAs': '{tag}: 이미지에서는 "{text}"(으)로 읽었습니다.',
     'recruit_reader.rule':
-        '이름과 다른 글자가 3분의 1 이하이면 그 태그로 봅니다. 한글은 자음과 모음을 따로 셉니다. 앱에서 정한 추정 기준입니다.',
+        '이름과 다른 글자가 3분의 1 이하이면 그 태그로 봅니다. 한글은 자음과 모음을 따로 셉니다. 이름이 맞아도 바로 옆에 다른 글자가 있으면 확실하지 않은 것으로 표시합니다. 앱에서 정한 추정 기준입니다.',
     'recruit_reader.use': '태그 {count}개 사용',
     'recruit_reader.none.title': '태그를 찾지 못했습니다',
     'recruit_reader.none.message':
@@ -56,7 +56,8 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
     'recruit_reader.tooMany': '最多可选择 {limit} 个标签，请只保留招募中出现的标签。',
     'recruit_reader.unsure': '不确定的标签',
     'recruit_reader.readAs': '{tag}：图片中识别为“{text}”。',
-    'recruit_reader.rule': '与标签名称不同的字不超过三分之一时，视为该标签。这是本应用自定的推测标准。',
+    'recruit_reader.rule':
+        '与标签名称不同的字不超过三分之一时，视为该标签。名称一致但旁边紧跟其他文字时，也标为不确定。这是本应用自定的推测标准。',
     'recruit_reader.use': '使用 {count} 个标签',
     'recruit_reader.none.title': '没有找到标签',
     'recruit_reader.none.message': '请确认截图中有本服务器语言的标签。只截取标签部分并放大，识别效果更好。',
@@ -91,7 +92,8 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
     'recruit_reader.tooMany': 'タグは{limit}個まで選択できます。公開求人に出たタグだけを残してください。',
     'recruit_reader.unsure': '確実ではないタグ',
     'recruit_reader.readAs': '{tag}：画像では「{text}」と読み取りました。',
-    'recruit_reader.rule': '名前と違う文字が3分の1以下なら、そのタグとみなします。アプリ独自の推定基準です。',
+    'recruit_reader.rule':
+        '名前と違う文字が3分の1以下なら、そのタグとみなします。名前が合っていても、すぐ横に別の文字があれば確実ではないタグとして示します。アプリ独自の推定基準です。',
     'recruit_reader.use': 'タグ{count}個を使う',
     'recruit_reader.none.title': 'タグが見つかりませんでした',
     'recruit_reader.none.message':
@@ -126,7 +128,8 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
     'recruit_reader.tooMany': '最多可選擇 {limit} 個標籤，請只保留招募中出現的標籤。',
     'recruit_reader.unsure': '不確定的標籤',
     'recruit_reader.readAs': '{tag}：圖片中辨識為「{text}」。',
-    'recruit_reader.rule': '與標籤名稱不同的字不超過三分之一時，視為該標籤。這是本應用程式自訂的推測標準。',
+    'recruit_reader.rule':
+        '與標籤名稱不同的字不超過三分之一時，視為該標籤。名稱相符但旁邊緊接其他文字時，也標為不確定。這是本應用程式自訂的推測標準。',
     'recruit_reader.use': '使用 {count} 個標籤',
     'recruit_reader.none.title': '沒有找到標籤',
     'recruit_reader.none.message': '請確認截圖中有本伺服器語言的標籤。只擷取標籤部分並放大，辨識效果更好。',
@@ -163,7 +166,7 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
     'recruit_reader.unsure': 'Uncertain tags',
     'recruit_reader.readAs': '{tag}: read as “{text}” in the picture.',
     'recruit_reader.rule':
-        'Text counts as a tag when at most a third of the letters differ from its name. This limit is an estimate of ours.',
+        'Text counts as a tag when at most a third of the letters differ from its name. A name with other text right beside it is uncertain too. These limits are estimates of ours.',
     'recruit_reader.use': 'Use these tags ({count})',
     'recruit_reader.none.title': 'No tags found',
     'recruit_reader.none.message':
