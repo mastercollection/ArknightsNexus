@@ -53,7 +53,8 @@ final class GalleryIllustration {
 
   /// Image ids in the order to look at them; never empty. A picture the game
   /// puts together from parts stands here as its parts, in the game's order:
-  /// from top to bottom, or from left to right.
+  /// from top to bottom, or from left to right. When the picture itself is
+  /// none of its parts, it stands before them.
   final List<String> pictures;
 
   /// Null for the few the game names no episode for.

@@ -118,10 +118,12 @@ GalleryGroup? _group(
     }
     final pictures = <String>{
       for (final cgId in display.cgList)
-        if (stages.cgs[cgId]?.parts case final parts? when parts.isNotEmpty)
-          ...parts
-        else if (cgId.isNotEmpty)
-          cgId,
+        if (cgId.isNotEmpty) ...[
+          // Most pictures put together from parts are named after one of
+          // them; one that is not is a picture of its own.
+          if (stages.cgs[cgId]?.parts.contains(cgId) != true) cgId,
+          ...?stages.cgs[cgId]?.parts,
+        ],
     }.toList();
     if (pictures.isEmpty) {
       continue;

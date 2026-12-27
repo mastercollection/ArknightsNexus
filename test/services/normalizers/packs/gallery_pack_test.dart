@@ -114,10 +114,10 @@ void main() {
       data.group('setId_mainline_2_6')!.illustrations.last.pictures,
       ['50_g21_1', '50_g21_2'],
     );
-    // The picture's own id is not among the parts here.
+    // This one is none of its parts, so it comes before them.
     expect(
       data.group('setId_mainline_3_1')!.illustrations.last.pictures,
-      ['60_i11_1L', '60_i11_1R'],
+      ['60_i11_1M', '60_i11_1L', '60_i11_1R'],
     );
   });
 
