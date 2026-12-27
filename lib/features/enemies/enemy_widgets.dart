@@ -7,6 +7,8 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/enemy_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import '../shared/number_format.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'enemy_format.dart';
@@ -59,6 +61,47 @@ class EnemyPortrait extends StatelessWidget {
         placeholder: fallback,
       ),
     );
+  }
+}
+
+/// [EnemyPortrait] with the region an enemy comes from on its corner, for one
+/// the selected region does not have yet.
+///
+/// The region alone: the whole badge does not fit a card. What the portrait
+/// belongs to says it in full.
+class EnemyAheadPortrait extends StatelessWidget {
+  const EnemyAheadPortrait({
+    required this.portrait,
+    required this.source,
+    super.key,
+  });
+
+  final Widget portrait;
+
+  /// The region code; null shows the portrait alone.
+  final String? source;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = this.source;
+    return source == null
+        ? portrait
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              portrait,
+              PositionedDirectional(
+                start: -5,
+                top: -5,
+                child: ExcludeSemantics(
+                  child: UnreleasedBadge(
+                    label: source.toUpperCase(),
+                    small: true,
+                  ),
+                ),
+              ),
+            ],
+          );
   }
 }
 
@@ -146,6 +189,7 @@ class EnemyCard extends StatelessWidget {
     required this.enemy,
     required this.onTap,
     this.selected = false,
+    this.unreleasedSource,
     super.key,
   });
 
@@ -161,6 +205,9 @@ class EnemyCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool selected;
 
+  /// The region an enemy comes from that the selected one does not have yet.
+  final String? unreleasedSource;
+
   @override
   Widget build(BuildContext context) {
     final stats = enemyBaseStats(enemy);
@@ -175,7 +222,10 @@ class EnemyCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: [if (code != null) code, enemy.name].join(' '),
+      label: [
+        [if (code != null) code, enemy.name].join(' '),
+        if (unreleasedSource case final source?) unreleasedLabel(i18n, source),
+      ].join(', '),
       child: Material(
         color: selected ? RdColors.accentSoft : RdColors.surface2,
         shape: RoundedRectangleBorder(
@@ -197,10 +247,13 @@ class EnemyCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        EnemyPortrait(
-                          enemyId: enemy.enemyId,
-                          code: code,
-                          size: 52,
+                        EnemyAheadPortrait(
+                          source: unreleasedSource,
+                          portrait: EnemyPortrait(
+                            enemyId: enemy.enemyId,
+                            code: code,
+                            size: 52,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(

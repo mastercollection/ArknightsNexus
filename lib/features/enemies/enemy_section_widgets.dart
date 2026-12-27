@@ -399,6 +399,7 @@ class EnemyLinkedEnemies extends StatelessWidget {
     required this.i18n,
     required this.enemies,
     this.onOpen,
+    this.sourceOf,
     super.key,
   });
 
@@ -407,6 +408,9 @@ class EnemyLinkedEnemies extends StatelessWidget {
 
   /// Opens an enemy's page; without it the tiles only name the enemies.
   final ValueChanged<EnemyEntry>? onOpen;
+
+  /// The region an enemy comes from that the selected one does not have yet.
+  final String? Function(String enemyId)? sourceOf;
 
   @override
   Widget build(BuildContext context) {
@@ -418,9 +422,13 @@ class EnemyLinkedEnemies extends StatelessWidget {
         for (final enemy in enemies)
           Semantics(
             button: onOpen != null,
-            label: onOpen == null
-                ? enemy.name
-                : i18n.t('stages.openReward', {'name': enemy.name}),
+            label: [
+              onOpen == null
+                  ? enemy.name
+                  : i18n.t('stages.openReward', {'name': enemy.name}),
+              if (sourceOf?.call(enemy.enemyId) case final source?)
+                unreleasedLabel(i18n, source),
+            ].join(', '),
             excludeSemantics: true,
             child: Material(
               color: RdColors.surface3,
@@ -434,10 +442,13 @@ class EnemyLinkedEnemies extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      EnemyPortrait(
-                        enemyId: enemy.enemyId,
-                        code: enemy.enemyIndex,
-                        size: 36,
+                      EnemyAheadPortrait(
+                        source: sourceOf?.call(enemy.enemyId),
+                        portrait: EnemyPortrait(
+                          enemyId: enemy.enemyId,
+                          code: enemy.enemyIndex,
+                          size: 36,
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Flexible(

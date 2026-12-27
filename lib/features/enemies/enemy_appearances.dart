@@ -107,6 +107,16 @@ enum AppearanceSpawn {
   listed,
 }
 
+/// Where a level says otherwise than the enemy table about whether an enemy
+/// counts towards the number of enemies of the stage.
+enum AppearanceCounting {
+  /// The enemy counts, but not here.
+  notHere,
+
+  /// The enemy does not count, but here it does.
+  onlyHere,
+}
+
 /// One stage an enemy appears in: a difficulty of an [AppearanceRow].
 class AppearanceVariant {
   const AppearanceVariant({
@@ -116,6 +126,7 @@ class AppearanceVariant {
     this.more = false,
     this.level = 0,
     this.maySwap = false,
+    this.counting,
     this.difficulty,
     this.trial,
     this.map,
@@ -140,6 +151,9 @@ class AppearanceVariant {
   /// the stage table does not tell apart (co-op events): [count] then holds
   /// for the waves as written only.
   final bool maySwap;
+
+  /// Null where the enemy counts as the enemy table says.
+  final AppearanceCounting? counting;
 
   /// What tells the variant from the others of its row: its difficulty, or
   /// one of [trial], [map] and [label] where stages of one difficulty share
@@ -168,6 +182,7 @@ class AppearanceVariant {
         more: more,
         level: level,
         maySwap: maySwap,
+        counting: counting,
         difficulty: difficulty,
         trial: trial,
         map: map,
@@ -263,13 +278,16 @@ class EnemyAppearances {
 }
 
 /// The level index of a region joined with its stages: where each enemy
-/// appears.
+/// appears. [notCounted] are the enemies the enemy table leaves out of the
+/// number of enemies of a stage.
 class EnemyAppearanceIndex {
   EnemyAppearanceIndex({
     required List<StageSummary> stages,
     required LevelIndex index,
     this.events,
+    Set<String> notCounted = const {},
   })  : _index = index,
+        _notCounted = notCounted,
         _stages = [
           for (final stage in stages)
             // A story environment stage names a level file that does not
@@ -280,6 +298,25 @@ class EnemyAppearanceIndex {
   /// Names and dates of the event zones; null without the events pack.
   final EventsData? events;
   final LevelIndex _index;
+  final Set<String> _notCounted;
+
+  /// Whether the index says of any enemy that it does not count. One built
+  /// before it knew says it of none, and then its silence about an enemy the
+  /// table leaves out means nothing.
+  late final bool _knowsCounting = _index.levels.values
+      .any((level) => level.enemies.any((enemy) => enemy.notCounted));
+
+  AppearanceCounting? _countingOf(LevelIndexEnemy? enemy) {
+    if (enemy == null || !_knowsCounting) {
+      return null;
+    }
+    final usually = _notCounted.contains(enemy.enemyId);
+    return enemy.notCounted == usually
+        ? null
+        : usually
+            ? AppearanceCounting.onlyHere
+            : AppearanceCounting.notHere;
+  }
 
   /// The stages with a level, in the order of the stage table.
   final List<StageSummary> _stages;
@@ -376,7 +413,7 @@ class EnemyAppearanceIndex {
 
   /// The [stages] of [level] the enemy appears in; [enemy] is null when the
   /// level spawns it without naming it.
-  static List<AppearanceVariant> _levelVariants(
+  List<AppearanceVariant> _levelVariants(
     LevelIndexEntry level,
     LevelIndexEnemy? enemy,
     List<StageSummary> stages,
@@ -395,6 +432,7 @@ class EnemyAppearanceIndex {
           difficulty,
     };
     final sixStar = difficulties.contains('SIX_STAR');
+    final counting = _countingOf(enemy);
     final variants = <AppearanceVariant>[];
     final seen = <String>{};
     for (final stage in stages) {
@@ -413,6 +451,7 @@ class EnemyAppearanceIndex {
         difficulty: stageRuneDifficulty(stage),
         unclaimed: unclaimed,
         sixStarShares: sixStar,
+        counting: counting,
       );
       if (variant != null) {
         variants.add(variant);
@@ -446,6 +485,7 @@ class EnemyAppearanceIndex {
     required String difficulty,
     required Set<String> unclaimed,
     required bool sixStarShares,
+    required AppearanceCounting? counting,
   }) {
     if (enemy == null) {
       return AppearanceVariant(stage: stage, spawn: AppearanceSpawn.possible);
@@ -516,6 +556,7 @@ class EnemyAppearanceIndex {
       more: count > 0 && optional,
       level: enemy.level,
       maySwap: maySwap,
+      counting: counting,
     );
   }
 
@@ -718,12 +759,16 @@ final enemyAppearanceIndexOfProvider =
   final events = _orNull(ref.watch(eventsDataOfProvider(region).future));
   final snapshot = ref.watch(regionSnapshotOfProvider(region).future);
   return retriedOnReturn(ref, region, () async {
-    final stages = (await snapshot)?.stages;
+    final data = await snapshot;
     final index = await service.index(region);
     return EnemyAppearanceIndex(
-      stages: stages ?? const [],
+      stages: data?.stages ?? const [],
       index: index,
       events: await events,
+      notCounted: {
+        for (final enemy in data?.enemies ?? const <EnemyEntry>[])
+          if (enemy.notCounted) enemy.enemyId,
+      },
     );
   });
 });

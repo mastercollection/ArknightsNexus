@@ -7,6 +7,7 @@ import 'package:arknight_nexus/features/enemies/enemy_widgets.dart';
 import 'package:arknight_nexus/features/enemies/sections/enemy_sections.dart';
 import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/enemy_service.dart';
 import 'package:flutter/material.dart';
@@ -414,6 +415,23 @@ void main() {
         await open(tester, 'enemy_1324_wdsdw', size);
         expect(find.textContaining('게임 도감에 실리지 않은 적'), findsOneWidget);
         expect(section('status'), findsOneWidget);
+      });
+
+      testWidgets('says so when the enemy does not count', (tester) async {
+        final marked = regionSnapshotOfProvider.overrideWith(
+          (ref, _) async => fixture.snapshot(
+            // Not in the number of enemies in the game either.
+            notCounted: const {'enemy_1351_yhhshp'},
+          ),
+        );
+        await open(tester, 'enemy_1351_yhhshp', size, overrides: [marked]);
+        expect(find.byKey(const Key('enemy-not-counted')), findsOneWidget);
+        expect(find.textContaining('적 수에 넣지 않는 적입니다'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        await open(tester, 'enemy_1007_slime', size, overrides: [marked]);
+        expect(find.byKey(const Key('enemy-not-counted')), findsNothing);
+        expect(find.textContaining('적 수에 넣지 않는 적입니다'), findsNothing);
       });
 
       testWidgets('an unknown id says so and leads back to the list',

@@ -193,6 +193,57 @@ void main() {
       );
     });
 
+    group('of an enemy a level counts', () {
+      LevelIndexEntry level(String id, {required bool notCounted}) =>
+          LevelIndexEntry(
+            levelId: id,
+            enemies: [
+              LevelIndexEnemy(
+                enemyId: 'e',
+                fixedCount: 1,
+                notCounted: notCounted,
+              ),
+            ],
+          );
+
+      /// The marks on 0-1, whose level does not count the enemy, and on 7-18,
+      /// whose level does.
+      List<AppearanceCounting?> marks({
+        required bool byTable,
+        bool known = true,
+      }) {
+        final appearances = EnemyAppearanceIndex(
+          stages: [fixture.stage('main_00-01'), fixture.stage('main_07-16')],
+          index: LevelIndex([
+            LevelIndexShard(
+              levels: {
+                for (final (id, notCounted) in [
+                  ('obt/main/level_main_00-01', known),
+                  ('obt/main/level_main_07-16', false),
+                ])
+                  id: level(id, notCounted: notCounted),
+              },
+            ),
+          ]),
+          notCounted: {if (byTable) 'e'},
+        ).of('e');
+        return [for (final variant in appearances.variants) variant.counting];
+      }
+
+      test('marks a level that leaves it out', () {
+        expect(marks(byTable: false), [AppearanceCounting.notHere, null]);
+      });
+
+      test('marks a level that counts one the table leaves out', () {
+        expect(marks(byTable: true), [null, AppearanceCounting.onlyHere]);
+      });
+
+      test('marks nothing while the index does not know', () {
+        expect(marks(byTable: false, known: false), [null, null]);
+        expect(marks(byTable: true, known: false), [null, null]);
+      });
+    });
+
     test('applies what the rules of a harder stage swap', () {
       // The six-star stage of 15-5 puts the second in the place of the
       // first (`level_enemy_replace`), so the first is in the ordinary
@@ -485,8 +536,12 @@ void main() {
           'listed',
           'swap',
           'missing',
+          'notHere',
+          'onlyHere',
         ])
           'enemies.stages.note.$note',
+        for (final counting in AppearanceCounting.values)
+          'enemies.stages.counting.${counting.name}',
         'enemies.stages.map',
         'enemies.stages.closedTower',
       ]) {
@@ -685,6 +740,61 @@ void main() {
         expect(inSection(find.text('종료된 보안 파견 구역 1')), findsOneWidget);
         expect(inSection(find.textContaining('tower_n')), findsNothing);
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('says where the enemy does not count', (tester) async {
+        LevelIndexShard shard({required bool notCounted}) => LevelIndexShard(
+              levels: {
+                for (final (id, notCounted) in [
+                  ('obt/main/level_main_14-01', false),
+                  ('obt/main/level_tough_14-01', notCounted),
+                  ('obt/main/level_main_00-01', notCounted),
+                ])
+                  id: LevelIndexEntry(
+                    levelId: id,
+                    enemies: [
+                      LevelIndexEnemy(
+                        enemyId: 'enemy_1007_slime',
+                        fixedCount: 1,
+                        notCounted: notCounted,
+                      ),
+                    ],
+                  ),
+              },
+            );
+        FakePackService packs({required bool notCounted}) => FakePackService()
+          ..put(
+            RegionCode.kr,
+            levelIndexPack,
+            shard(notCounted: notCounted),
+            shard: 'obt_main',
+          );
+
+        await open(
+          tester,
+          'enemy_1007_slime',
+          size,
+          packs: packs(notCounted: true),
+        );
+        expect(
+          within('enemy-stage-variant-tough_14-01', find.text('적 수 미포함')),
+          findsOneWidget,
+        );
+        // And both difficulties of 0-1.
+        expect(inSection(find.text('적 수 미포함')), findsNWidgets(3));
+        expect(inSection(find.textContaining('적 수 미포함: ')), findsOneWidget);
+        // The page itself is about the enemy everywhere else.
+        expect(find.byKey(const Key('enemy-not-counted')), findsNothing);
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox());
+        await open(
+          tester,
+          'enemy_1007_slime',
+          size,
+          packs: packs(notCounted: false),
+        );
+        expect(inSection(find.textContaining('적 수 미포함')), findsNothing);
       });
 
       testWidgets('explains the marks the list has', (tester) async {

@@ -52,15 +52,24 @@ class EnemyFixture {
   EnemyEntry enemy(String id) =>
       enemies.firstWhere((enemy) => enemy.enemyId == id);
 
-  /// A snapshot with nothing but the fixture's blocks.
-  RegionSnapshot snapshot({RegionCode region = RegionCode.kr}) {
+  /// A snapshot with nothing but the fixture's blocks. The fixture is older
+  /// than the mark of an enemy that does not count: [notCounted] sets it.
+  RegionSnapshot snapshot({
+    RegionCode region = RegionCode.kr,
+    Set<String> notCounted = const {},
+  }) {
     return RegionSnapshot(
       schemaVersionValue: RegionSnapshot.schemaVersion,
       region: region,
       sourceRevision: 'test',
       sourceVersion: const DataVersion(versionControl: '1.0.0'),
       fetchedAt: DateTime.utc(2026),
-      enemies: enemies,
+      enemies: [
+        for (final enemy in enemies)
+          notCounted.contains(enemy.enemyId)
+              ? EnemyEntry.fromJson({...enemy.toJson(), 'notCounted': true})
+              : enemy,
+      ],
       reference: reference,
       terms: terms,
       termNames: termNames,
@@ -72,7 +81,7 @@ class EnemyFixture {
 /// pack of TW, the one region with two ahead of it. Four are from EN and
 /// seven from CN.
 ///
-/// The archives list seven of them. `enemy_2156_shsmok` and
+/// The archives list eight of them. `enemy_2156_shsmok` and
 /// `enemy_19001_akshep` have no place there and `enemy_2157_shadvr_1` is
 /// hidden. `enemy_2142_shsggd` and `enemy_10231_agpack` do not count towards
 /// the enemies of a stage, and `enemy_1602_blksnk` has a reinforced level and

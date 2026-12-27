@@ -48,6 +48,7 @@ Widget? _stats(BuildContext context, EnemySectionData data) => EnemyStatGrid(
       codex: data.codex,
       stats: data.stats,
       base: data.level == 0 ? null : data.base,
+      isAhead: data.ahead != null,
     );
 
 Widget? _range(BuildContext context, EnemySectionData data) =>
@@ -63,13 +64,17 @@ Widget? _status(BuildContext context, EnemySectionData data) =>
     );
 
 Widget? _linked(BuildContext context, EnemySectionData data) {
-  final linked = data.codex.linked(data.enemy);
+  final ahead = data.ahead;
+  final linked = ahead == null
+      ? data.codex.linked(data.enemy)
+      : ahead.linked(data.enemy, data.codex);
   return linked.isEmpty
       ? null
       : EnemyLinkedEnemies(
           i18n: data.i18n,
           enemies: linked,
           onOpen: data.onOpenEnemy,
+          sourceOf: ahead?.sourceOf,
         );
 }
 
