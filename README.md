@@ -401,8 +401,8 @@ tiles and devices (tap a tile to see what it is), and enemies link to the
 enemy codex. Where Record Restoration costs another amount of sanity than the
 event did, the page and the stage lists show the record's cost, and its EXP
 and LMD are worked out from it (10 per sanity) and marked as estimates. A
-stage with a story links to the episode. A six-star stage's selectable conditions are listed as the game's
-texts and are not applied to the numbers.
+stage with a story links to the episode. A six-star stage's selectable
+conditions are listed as the game's texts and are not applied to the numbers.
 
 Plan: skill levels 2-7 are charged once per operator and masteries per skill;
 the editor has one shared skill level (1-7) and a mastery picker per skill,
@@ -493,8 +493,8 @@ conditional spawns, and "Not in waves" an enemy the stage data only names. "*"
 marks Challenge Mode, six-star and co-op stages whose rules may swap one enemy
 for another, where the level data does not tell the two apart. Maps outside
 the stage list are counted per mode; those of Integrated Strategies,
-Reclamation Algorithm and the Holographic Combat Matrix link to the enemy
-there. The list needs the published `level_index` pack, and some old events
+Reclamation Algorithm and the Holographic Combat Matrix link to where it
+appears. The list needs the published `level_index` pack, and some old events
 have no level files upstream.
 
 Recruitment calculator (Tools > Recruitment, `/tools/recruit`): mark up to
@@ -529,9 +529,9 @@ lowered. Weekly stages show their weekdays and whether they are open on the
 server's current game day, craftable materials show their workshop or factory
 recipe with the base by-product chance, and materials nobody has reported yet
 fall back to the stages the game data lists. All efficiency figures are
-estimates from player reports and are labelled as such; for the permanent copy
-of a past event stage they rest on the event stage's sanity cost, which the
-page says too.
+estimates from player reports and are labelled as such; the permanent copy of
+a past event stage is rated with the sanity cost of Record Restoration, or
+where that is not known with the event's, which the page then says.
 
 The farming helper's events view (`farmEventsPath`) shows the running,
 announced and upcoming events whose stages drop tier 3 or higher materials,
