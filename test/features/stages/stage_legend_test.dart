@@ -188,6 +188,59 @@ void main() {
     });
   });
 
+  group('the text of a device', () {
+    // As the KR character table has it.
+    const text = '아군의 치료를 받을 수 <@ba.kw>없음</>';
+    final described = RegionReference(
+      tiles: _reference.tiles,
+      traps: _reference.traps,
+      trapDescriptions: const {'trap_001_crate': text},
+    );
+
+    test('stands on every entry of the device, the later one too', () {
+      expect(
+        [
+          for (final entry in stageLegend(_detail, described))
+            if (entry.isDevice) (entry.key, entry.description),
+        ],
+        [
+          ('trap_001_crate', text),
+          ('trap_001_crate#later', text),
+          ('trap_999_new', ''),
+        ],
+      );
+    });
+
+    testWidgets('is shown without its markup', (tester) async {
+      await _pumpPlayer(
+        tester,
+        const Size(1440, 900),
+        stageLegend(_detail, described),
+      );
+
+      expect(
+        find.text('아군의 치료를 받을 수 없음', findRichText: true),
+        findsNWidgets(2),
+      );
+      // One device still has none.
+      expect(find.text(_i18n.t('stages.legend.deviceNote')), findsOneWidget);
+    });
+
+    testWidgets('leaves no note when every device has one', (tester) async {
+      await _pumpPlayer(
+        tester,
+        const Size(1440, 900),
+        [
+          for (final entry in stageLegend(_detail, described))
+            if (entry.key != 'trap_999_new') entry,
+        ],
+      );
+
+      expect(find.text('장애물'), findsNWidgets(2));
+      expect(find.text(_i18n.t('stages.legend.deviceNote')), findsNothing);
+    });
+  });
+
   test('a game text is drawn with its styled and coloured stretches', () {
     const base = TextStyle(fontSize: 13);
     final span = stageTextSpan(
@@ -252,7 +305,7 @@ void main() {
         expect(find.text('장애물'), findsNWidgets(2));
         expect(find.text(_i18n.t('stages.legend.later')), findsOneWidget);
         expect(find.text(_i18n.t('stages.legend.hint')), findsOneWidget);
-        // The data has no device texts, and the page says so.
+        // The devices have no texts here, and the page says so.
         expect(find.text(_i18n.t('stages.legend.deviceNote')), findsOneWidget);
         // The plain tiles are not listed.
         expect(find.text('평지'), findsNothing);
