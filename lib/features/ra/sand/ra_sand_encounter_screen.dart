@@ -165,6 +165,9 @@ class _ChoiceBox extends StatelessWidget {
   final NexusI18n i18n;
   final ValueChanged<String> onOpen;
 
+  /// A dispatch has its cost apart from the choice, which is free then.
+  int get _cost => choice.cost + (choice.dispatch?.cost ?? 0);
+
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(12),
@@ -189,11 +192,11 @@ class _ChoiceBox extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (choice.cost > 0) ...[
+                if (_cost > 0) ...[
                   const SizedBox(width: 8),
                   RdPill(
                     label: i18n.t('ra_sand.encounter.cost', {
-                      'count': choice.cost,
+                      'count': _cost,
                     }),
                     color: RdColors.white8,
                   ),

@@ -141,6 +141,11 @@ void main() {
         findsWidgets,
       );
       expect(find.textContaining('PIONEER', findRichText: true), findsNothing);
+      // The choice is free; both dispatches cost one.
+      expect(
+        find.text(raSandT('ra_sand.encounter.cost', {'count': 1})),
+        findsNWidgets(2),
+      );
       expect(tester.takeException(), isNull);
     });
 

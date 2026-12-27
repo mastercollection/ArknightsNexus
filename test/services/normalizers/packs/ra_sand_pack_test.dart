@@ -410,6 +410,16 @@ void main() {
       expect(dispatch.elite, 2);
       expect(dispatch.days, 6);
       expect(dispatch.drinks, 1);
+      expect(dispatch.cost, 0);
+      // This one costs a decision, though choosing it is free.
+      final paid = events
+          .encounter('mission_wood_m1')!
+          .scenes
+          .first
+          .choices
+          .firstWhere((choice) => choice.dispatch != null);
+      expect(paid.cost, 0);
+      expect(paid.dispatch!.cost, 1);
       // All eight professions may go.
       expect(dispatch.professions, isEmpty);
     });
