@@ -6,13 +6,17 @@ import '../../../data_sources/region_code.dart';
 import '../../../domain/operator.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../services/operator_service.dart';
+import '../../operators/operator_list_extras.dart';
 import '../../shared/app_prefs.dart';
+import '../../shared/operator_lookup.dart';
 import '../../shared/operator_search.dart';
 import '../search_match.dart';
 import 'search_source.dart';
 
 /// Operators by name, code name, class, branch, recruitment tag, status
-/// term, faction, skill and talent.
+/// term, faction, skill and talent. The further classes of an operator
+/// (Amiya's) are results of their own; the operators nobody can obtain are
+/// not found at all.
 class OperatorsSearchSource extends SearchSource {
   const OperatorsSearchSource();
 
@@ -55,7 +59,8 @@ class OperatorsSearchSource extends SearchSource {
 }
 
 /// The operator list is there before the whole snapshot is decoded, so
-/// operators are found at once; their skills and talents join when it is.
+/// operators are found at once; their skills and talents join when it is,
+/// and the forms of an operator when their pack is there.
 final operatorsSearchIndexProvider =
     FutureProvider<SearchIndex<SearchHit>>((ref) async {
   final region = ref.watch(regionProvider);
@@ -63,8 +68,17 @@ final operatorsSearchIndexProvider =
   ref.watch(dataRevisionProvider);
   final service = ref.watch(operatorServiceProvider);
   final names = ref.watch(operatorSearchNamesProvider).valueOrNull ?? const {};
+  final forms = ref.watch(operatorFormsProvider).valueOrNull;
   final operators = await service.listOperators(OperatorQuery(region: region));
-  return operatorsSearchIndex(operators, i18n, names: names);
+  if (forms == null) {
+    return operatorsSearchIndex(operators, i18n, names: names);
+  }
+  final extras = OperatorListExtras.of(forms, operators);
+  return operatorsSearchIndex(
+    extras.withForms(operators),
+    i18n,
+    names: {...names, ...extras.names},
+  );
 });
 
 /// In the list's own order, newest first.

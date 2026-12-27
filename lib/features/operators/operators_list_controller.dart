@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/errors/app_failure.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/account_profile.dart';
 import '../../domain/operator.dart';
+import '../../domain/packs/operator_forms.dart';
 import '../../domain/region_reference.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
@@ -14,10 +16,13 @@ import '../../ui/redesign/rd_widgets.dart' show failureText;
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/operator_favorites.dart';
+import '../shared/operator_lookup.dart';
 import '../shared/operator_obtain.dart';
 import '../shared/operator_search.dart';
+import '../shared/region_async.dart';
 import '../shared/region_operator_counts.dart';
 import '../shared/region_snapshot_providers.dart';
+import 'operator_list_extras.dart';
 
 /// `useInfiniteSlice` options used by the Vue page.
 const operatorsInitialCount = 36;
@@ -261,6 +266,7 @@ class OperatorFilters {
     this.selected = const {},
     this.owned,
     this.favoritesOnly = false,
+    this.reserve = false,
   });
 
   final String query;
@@ -276,6 +282,10 @@ class OperatorFilters {
   /// Only the operators marked as favourites.
   final bool favoritesOnly;
 
+  /// Also list the operators nobody can obtain. Unlike the others this adds
+  /// to the list; what it adds has a place of its own and is not counted.
+  final bool reserve;
+
   Set<String> of(OperatorFilterDimension dimension) =>
       selected[dimension] ?? const {};
 
@@ -288,7 +298,8 @@ class OperatorFilters {
   bool get hasDimension => activeCount > 0;
 
   /// Number of filters in effect: dimensions with a pick, the ownership
-  /// filter and the favourites filter.
+  /// filter, the favourites filter and the switch for the operators nobody
+  /// can obtain.
   int get activeCount {
     var count = 0;
     for (final dimension in operatorFilterGroups) {
@@ -298,7 +309,10 @@ class OperatorFilters {
         count += 1;
       }
     }
-    return count + (owned == null ? 0 : 1) + (favoritesOnly ? 1 : 0);
+    return count +
+        (owned == null ? 0 : 1) +
+        (favoritesOnly ? 1 : 0) +
+        (reserve ? 1 : 0);
   }
 
   /// The profession and branch rule. A picked branch narrows its own
@@ -332,12 +346,14 @@ class OperatorFilters {
     Map<OperatorFilterDimension, Set<String>>? selected,
     bool? Function()? owned,
     bool? favoritesOnly,
+    bool? reserve,
   }) {
     return OperatorFilters(
       query: query ?? this.query,
       selected: selected ?? this.selected,
       owned: owned == null ? this.owned : owned(),
       favoritesOnly: favoritesOnly ?? this.favoritesOnly,
+      reserve: reserve ?? this.reserve,
     );
   }
 
@@ -392,7 +408,9 @@ class OperatorsListLink {
       _ => null,
     };
     final favoritesOnly = first(_favoritesParam) == '1';
-    final hasFilters = selected.isNotEmpty || owned != null || favoritesOnly;
+    final reserve = first(_reserveParam) == '1';
+    final hasFilters =
+        selected.isNotEmpty || owned != null || favoritesOnly || reserve;
     final sort = OperatorSort.values
         .where((sort) => sort.param == first(_sortParam))
         .firstOrNull;
@@ -410,6 +428,7 @@ class OperatorsListLink {
               selected: selected,
               owned: owned,
               favoritesOnly: favoritesOnly,
+              reserve: reserve,
             )
           : null,
       sort: sort,
@@ -434,6 +453,7 @@ class OperatorsListLink {
   static const _queryParam = 'q';
   static const _ownedParam = 'owned';
   static const _favoritesParam = 'fav';
+  static const _reserveParam = 'reserve';
   static const _sortParam = 'sort';
   static const _directionParam = 'dir';
 
@@ -462,6 +482,7 @@ class OperatorsListLink {
             dimension.param: filters.of(dimension).toList(),
         if (filters.owned case final owned?) _ownedParam: [owned ? '1' : '0'],
         if (filters.favoritesOnly) _favoritesParam: ['1'],
+        if (filters.reserve) _reserveParam: ['1'],
       },
       if (sort case final sort?) _sortParam: [sort.param],
       if (ascending case final ascending?)
@@ -511,8 +532,13 @@ class OperatorFilterOptions {
   /// preference hides them) the unreleased operators offer no option: a
   /// value only they have would be a chip that lists nothing. [obtain] adds
   /// what the list itself does not know about how operators are obtained.
+  ///
+  /// [extras] are operators the list can show without having them (see
+  /// [OperatorListExtras]): the filters read their values too, but they
+  /// offer no option and are in no number.
   factory OperatorFilterOptions.from(
     List<OperatorSummary> operators, {
+    List<OperatorSummary> extras = const [],
     RegionReference reference = const RegionReference(),
     OperatorObtainFlags obtain = const OperatorObtainFlags(),
     bool includeUnreleased = true,
@@ -527,9 +553,10 @@ class OperatorFilterOptions {
     final released = <OperatorFilterDimension, Set<String>>{};
     final sources = <OperatorFilterDimension, Map<String, Set<String>>>{};
 
-    for (final operator in operators) {
+    for (final (index, operator) in operators.followedBy(extras).indexed) {
       final facets = operator.facets;
-      final listed = includeUnreleased || !operator.isUnreleased;
+      final listed = index < operators.length &&
+          (includeUnreleased || !operator.isUnreleased);
       final branch = facets.subProfessionId.isEmpty
           ? operator.branch
           : facets.subProfessionId;
@@ -893,9 +920,19 @@ class OperatorsListController extends ChangeNotifier {
 
   List<OperatorSummary> _allOperators = const [];
 
+  /// The further classes of an operator and the operators nobody can
+  /// obtain, once their pack is there.
+  OperatorListExtras _extras = const OperatorListExtras();
+
   /// Released operators matching the filters: the grid, in the chosen
-  /// order.
+  /// order. With a class filter or a search the matching forms of an
+  /// operator (Amiya's other classes) are rows of it as well; [counts]
+  /// leaves them out.
   List<OperatorSummary> operatorList = const [];
+
+  /// The operators nobody can obtain that match the filters, shown apart
+  /// from the grid; empty unless [OperatorFilters.reserve] asks for them.
+  List<OperatorSummary> reserveList = const [];
 
   /// Unreleased operators matching the filters, shown in their own strip
   /// above the grid; empty while [hideUnreleased] is on.
@@ -917,6 +954,10 @@ class OperatorsListController extends ChangeNotifier {
   /// are visible). Cleared whenever the filters change.
   bool? _unreleasedExpanded;
 
+  /// Whether the group of the operators nobody can obtain is open. Whoever
+  /// switched it on wants to see it, so it starts open.
+  bool reserveExpanded = true;
+
   /// The switch's value when storing the preference failed, so the switch
   /// still works for the session.
   bool? _includeUnreleasedFallback;
@@ -928,6 +969,7 @@ class OperatorsListController extends ChangeNotifier {
   final _counts = <OperatorFilterDimension, Map<String, int>>{};
 
   OperatorSearchIndex? _searchIndex;
+  OperatorSearchIndex? _reserveIndex;
   Object? _searchIndexKey;
 
   int _loadToken = 0;
@@ -951,7 +993,7 @@ class OperatorsListController extends ChangeNotifier {
   /// Released and unreleased operators matching the filters, for the
   /// "415명 · 미실장 17명" count next to the search.
   RegionOperatorCounts get counts => RegionOperatorCounts(
-        native: operatorList.length,
+        native: operatorList.where((operator) => !isForm(operator.id)).length,
         unreleased: unreleasedList.length,
       );
 
@@ -993,6 +1035,42 @@ class OperatorsListController extends ChangeNotifier {
   Set<String> get _favorites =>
       _ref.read(operatorFavoritesProvider).valueOrNull ?? const {};
 
+  AsyncValue<OperatorFormsData> get _formsPack =>
+      _ref.read(operatorFormsProvider);
+
+  /// Whether [operatorId] is a further class of an operator of the list.
+  bool isForm(String operatorId) => _extras.isForm(operatorId);
+
+  /// The other classes of [operatorId], which its row names.
+  List<OperatorSummary> formsOf(String operatorId) =>
+      _extras.formsOf(operatorId);
+
+  /// The id a star on the row of [operatorId] marks: a form is no operator
+  /// of its own, so it is the one it belongs to.
+  String favoriteIdOf(String operatorId) =>
+      _extras.baseOf[operatorId] ?? operatorId;
+
+  /// Whether the panel offers the switch for the operators nobody can
+  /// obtain. Also after a failed load, and while the switch is on: it says
+  /// then what is missing.
+  bool get offersReserve =>
+      _filters.reserve || _extras.reserve.isNotEmpty || reserveFailed;
+
+  /// The operators nobody can obtain are asked for and on their way.
+  bool get reserveLoading => _filters.reserve && _formsPack.orLoading.isLoading;
+
+  /// Their pack could not be loaded; [retryReserve] asks again.
+  bool get reserveFailed {
+    final pack = _formsPack.orLoading;
+    return pack.hasError && !_notPublished(pack.error);
+  }
+
+  void retryReserve() => _ref.invalidate(operatorFormsOfProvider);
+
+  static bool _notPublished(Object? error) =>
+      error is PackUnavailableFailure &&
+      error.reason == PackUnavailableReason.notPublished;
+
   RegionReference get _reference =>
       _ref.read(regionReferenceProvider).valueOrNull ?? const RegionReference();
 
@@ -1026,6 +1104,11 @@ class OperatorsListController extends ChangeNotifier {
 
   void toggleUnreleasedExpanded() {
     _unreleasedExpanded = !unreleasedExpanded;
+    _notify();
+  }
+
+  void toggleReserveExpanded() {
+    reserveExpanded = !reserveExpanded;
     _notify();
   }
 
@@ -1068,6 +1151,7 @@ class OperatorsListController extends ChangeNotifier {
       _allOperators = const [];
       operatorList = const [];
       unreleasedList = const [];
+      reserveList = const [];
     }
     if (changed) {
       _notify();
@@ -1101,6 +1185,7 @@ class OperatorsListController extends ChangeNotifier {
       errorMessage = failureText(_ref.read(i18nProvider), error);
       operatorList = const [];
       unreleasedList = const [];
+      reserveList = const [];
     } finally {
       if (!_disposed && token == _loadToken) {
         isLoading = false;
@@ -1193,6 +1278,20 @@ class OperatorsListController extends ChangeNotifier {
     filters = _filters.copyWith(favoritesOnly: !_filters.favoritesOnly);
   }
 
+  void toggleReserve() {
+    reserveExpanded = true;
+    filters = _filters.copyWith(reserve: !_filters.reserve);
+  }
+
+  /// The address of the list as it is now: its search, every filter, the
+  /// order and the direction. What is as it starts is left out.
+  OperatorsListLink get link => OperatorsListLink.of(
+        filters: _filters,
+        sort: _sort == OperatorSort.release ? null : _sort,
+        ascending:
+            _sortAscending == _sort.ascendingByDefault ? null : _sortAscending,
+      );
+
   void setSort(OperatorSort sort) {
     if (sort == _sort) {
       return;
@@ -1284,6 +1383,18 @@ class OperatorsListController extends ChangeNotifier {
     } else {
       _revision += 1;
     }
+    _notify();
+  }
+
+  /// The pack with the forms and the operators nobody can obtain arrived,
+  /// changed or turned out to be missing.
+  void formsChanged() {
+    if (isLoading || _disposed) {
+      return;
+    }
+    _rebuildOptions();
+    _normalizeFilters();
+    _applyLocalFilters(keepPosition: true);
     _notify();
   }
 
@@ -1613,6 +1724,12 @@ class OperatorsListController extends ChangeNotifier {
             unreleasedSource: options.unreleasedSourceOf(dimension, value),
             onRemove: () => toggleFilterValue(dimension, value),
           ),
+      if (_filters.reserve)
+        OperatorActiveChip(
+          id: 'reserve',
+          label: i18n.t('rd.operators.list2.reserve'),
+          onRemove: toggleReserve,
+        ),
       if (_filters.owned case final owned?)
         OperatorActiveChip(
           id: 'owned',
@@ -1623,8 +1740,13 @@ class OperatorsListController extends ChangeNotifier {
   }
 
   void _rebuildOptions() {
+    final pack = _formsPack.valueOrNull;
+    _extras = pack == null
+        ? const OperatorListExtras()
+        : OperatorListExtras.of(pack, _allOperators);
     options = OperatorFilterOptions.from(
       _allOperators,
+      extras: [..._extras.forms, ..._extras.reserve],
       reference: _reference,
       obtain: _ref.read(operatorObtainFlagsProvider),
       includeUnreleased: !hideUnreleased,
@@ -1659,6 +1781,10 @@ class OperatorsListController extends ChangeNotifier {
         next = next.withSelection(dimension, known);
       }
     }
+    if (next.reserve && _notPublished(_formsPack.error)) {
+      // The region's data has no such operators, nor the switch for them.
+      next = next.copyWith(reserve: false);
+    }
     _filters = next;
   }
 
@@ -1673,16 +1799,29 @@ class OperatorsListController extends ChangeNotifier {
 
   OperatorSearchIndex _index(NexusI18n i18n) {
     final names = _searchNames;
-    final key = (_allOperators, names, i18n.region);
+    final key = (_allOperators, _extras, names, i18n.region);
     final cached = _searchIndex;
     if (cached != null && key == _searchIndexKey) {
       return cached;
     }
     _searchIndexKey = key;
+    _reserveIndex = null;
     return _searchIndex = OperatorSearchIndex(
-      _allOperators,
+      _extras.withForms(_allOperators),
       i18n,
-      names: names,
+      names: _extras.names.isEmpty ? names : {...names, ..._extras.names},
+      forms: _extras.baseOf.keys.toSet(),
+    );
+  }
+
+  /// The operators nobody can obtain have an index of their own, so that no
+  /// suggestion names one.
+  OperatorSearchIndex _reserveIndexOf(NexusI18n i18n) {
+    _index(i18n);
+    return _reserveIndex ??= OperatorSearchIndex(
+      _extras.reserve,
+      i18n,
+      names: _extras.names,
     );
   }
 
@@ -1695,7 +1834,8 @@ class OperatorsListController extends ChangeNotifier {
     required AccountProfile? account,
     required Set<String> favorites,
   }) {
-    if (filters.favoritesOnly && !favorites.contains(operator.id)) {
+    if (filters.favoritesOnly &&
+        !favorites.contains(favoriteIdOf(operator.id))) {
       return false;
     }
     final owned = filters.owned;
@@ -1807,49 +1947,69 @@ class OperatorsListController extends ChangeNotifier {
     final needle = operatorSearchNeedle(filters.query);
     final favorites = _favorites;
     final hide = hideUnreleased;
-    final index = needle.isEmpty ? null : _index(i18n);
+    final compare = _comparator(account);
 
-    final matching = <(OperatorSummary, int)>[];
-    for (final operator in _allOperators) {
-      if (hide && operator.isUnreleased) {
-        continue;
-      }
-      if (!_passes(
-        operator,
-        filters,
-        account: account,
-        favorites: favorites,
-      )) {
-        continue;
-      }
-      var nameRank = 0;
-      if (index != null) {
-        final hit = index.hit(operator.id, needle);
-        if (hit == null) {
+    List<OperatorSummary> matching(
+      List<OperatorSummary> operators,
+      OperatorSearchIndex? index,
+    ) {
+      final matching = <(OperatorSummary, int)>[];
+      for (final operator in operators) {
+        if (hide && operator.isUnreleased) {
           continue;
         }
-        nameRank = hit.isName ? hit.rank : 3;
+        if (!_passes(
+          operator,
+          filters,
+          account: account,
+          favorites: favorites,
+        )) {
+          continue;
+        }
+        var nameRank = 0;
+        if (index != null) {
+          final hit = index.hit(operator.id, needle);
+          if (hit == null) {
+            continue;
+          }
+          nameRank = hit.isName ? hit.rank : 3;
+        }
+        matching.add((operator, nameRank));
       }
-      matching.add((operator, nameRank));
+      // Stable, so equal operators keep the snapshot's order (newest
+      // first).
+      mergeSort(
+        matching,
+        compare: (a, b) {
+          final byName = a.$2.compareTo(b.$2);
+          return byName != 0 ? byName : compare(a.$1, b.$1);
+        },
+      );
+      return [for (final (operator, _) in matching) operator];
     }
-    final compare = _comparator(account);
-    // Stable, so equal operators keep the snapshot's order (newest first).
-    mergeSort(
-      matching,
-      compare: (a, b) {
-        final byName = a.$2.compareTo(b.$2);
-        return byName != 0 ? byName : compare(a.$1, b.$1);
-      },
-    );
 
+    // The other classes of an operator are only worth a row where the class
+    // is what is looked for, or the search names one.
+    final listed = matching(
+      needle.isNotEmpty || filters.hasClass
+          ? _extras.withForms(_allOperators)
+          : _allOperators,
+      needle.isEmpty ? null : _index(i18n),
+    );
     operatorList = [
-      for (final (operator, _) in matching)
+      for (final operator in listed)
         if (!operator.isUnreleased) operator,
     ];
     unreleasedList = [
-      for (final (operator, _) in matching)
+      for (final operator in listed)
         if (operator.isUnreleased) operator,
     ];
+    reserveList = filters.reserve
+        ? matching(
+            _extras.reserve,
+            needle.isEmpty ? null : _reserveIndexOf(i18n),
+          )
+        : const [];
     _revision += 1;
     if (keepPosition) {
       visibleCount = math.min(
@@ -2001,7 +2161,7 @@ final operatorsListControllerProvider =
       controller.accountRead();
     }
   });
-  // The list itself comes from the small summary file. These four read
+  // The list itself comes from the small summary file. These read
   // more (the whole snapshot, a pack, the user file) and may arrive after it; the
   // controller reads what they have when it filters.
   ref.listen(regionReferenceProvider, (previous, next) {
@@ -2017,6 +2177,15 @@ final operatorsListControllerProvider =
   ref.listen(operatorObtainPendingProvider, (previous, next) {
     if (previous != next) {
       controller.obtainChanged();
+    }
+  });
+  ref.listen(operatorFormsProvider, (previous, next) {
+    // The value stays while the pack loads again; a failure and a retry of
+    // it show in the group of the operators nobody can obtain.
+    if (previous?.valueOrNull != next.valueOrNull ||
+        previous?.hasError != next.hasError ||
+        previous?.isLoading != next.isLoading) {
+      controller.formsChanged();
     }
   });
   ref.listen(operatorSearchNamesProvider, (previous, next) {

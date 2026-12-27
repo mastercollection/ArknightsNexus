@@ -58,6 +58,13 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.suggest.title': '검색 제안',
     'rd.operators.list2.suggest.operator': '오퍼레이터',
     'rd.operators.list2.unreleased.global': '앱 전체 설정으로 저장됩니다.',
+    'rd.operators.list2.reserve': '획득 불가 오퍼레이터',
+    'rd.operators.list2.reserve.title': '획득 불가 {count}명',
+    'rd.operators.list2.reserve.note':
+        '게임에서 빌려 쓸 수만 있는 오퍼레이터입니다. 오퍼레이터 수에는 넣지 않습니다.',
+    'rd.operators.list2.reserve.failed': '획득 불가 오퍼레이터를 불러오지 못했습니다.',
+    'rd.operators.list2.forms.others': '다른 직군: {classes}',
+    'rd.operators.list2.forms.line': '{class} 외 {count}직군',
   },
   'cn': {
     'rd.operators.list2.search.placeholder': '搜索名称、代号、标签、技能',
@@ -108,6 +115,12 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.suggest.title': '搜索建议',
     'rd.operators.list2.suggest.operator': '干员',
     'rd.operators.list2.unreleased.global': '此项会保存为应用的全局设置。',
+    'rd.operators.list2.reserve': '无法获得的干员',
+    'rd.operators.list2.reserve.title': '无法获得的干员 {count}名',
+    'rd.operators.list2.reserve.note': '只能在游戏中借用的干员，不计入干员数量。',
+    'rd.operators.list2.reserve.failed': '无法加载这些无法获得的干员。',
+    'rd.operators.list2.forms.others': '其他职业：{classes}',
+    'rd.operators.list2.forms.line': '{class}等{total}个职业',
   },
   'jp': {
     'rd.operators.list2.search.placeholder': '名前・コードネーム・タグ・スキルで検索',
@@ -160,6 +173,13 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.suggest.title': '検索候補',
     'rd.operators.list2.suggest.operator': 'オペレーター',
     'rd.operators.list2.unreleased.global': 'アプリ全体の設定として保存されます。',
+    'rd.operators.list2.reserve': '入手できないオペレーター',
+    'rd.operators.list2.reserve.title': '入手不可 {count}名',
+    'rd.operators.list2.reserve.note':
+        'ゲーム内で借りて使うことしかできないオペレーターです。オペレーター数には含めません。',
+    'rd.operators.list2.reserve.failed': '入手できないオペレーターを読み込めませんでした。',
+    'rd.operators.list2.forms.others': 'ほかの職分：{classes}',
+    'rd.operators.list2.forms.line': '{class}ほか{count}職分',
   },
   'tw': {
     'rd.operators.list2.search.placeholder': '搜尋名稱、代號、標籤、技能',
@@ -210,6 +230,12 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.suggest.title': '搜尋建議',
     'rd.operators.list2.suggest.operator': '幹員',
     'rd.operators.list2.unreleased.global': '此項會儲存為應用程式的全域設定。',
+    'rd.operators.list2.reserve': '無法取得的幹員',
+    'rd.operators.list2.reserve.title': '無法取得的幹員 {count}名',
+    'rd.operators.list2.reserve.note': '只能在遊戲中借用的幹員，不計入幹員數量。',
+    'rd.operators.list2.reserve.failed': '無法載入這些無法取得的幹員。',
+    'rd.operators.list2.forms.others': '其他職業：{classes}',
+    'rd.operators.list2.forms.line': '{class}等{total}個職業',
   },
   'en': {
     'rd.operators.list2.search.placeholder': 'Name, code name, tag or skill',
@@ -264,5 +290,13 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.suggest.title': 'Suggestions',
     'rd.operators.list2.suggest.operator': 'Operator',
     'rd.operators.list2.unreleased.global': 'Saved as an app-wide setting.',
+    'rd.operators.list2.reserve': 'Unobtainable operators',
+    'rd.operators.list2.reserve.title': 'Unobtainable: {count}',
+    'rd.operators.list2.reserve.note':
+        'The game only lends these operators. They are in no count.',
+    'rd.operators.list2.reserve.failed':
+        'The unobtainable operators could not be loaded.',
+    'rd.operators.list2.forms.others': 'Other classes: {classes}',
+    'rd.operators.list2.forms.line': '{class} + {count} more',
   },
 };

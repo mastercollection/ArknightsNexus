@@ -1,9 +1,34 @@
+import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/packs/operator_forms.dart';
 import 'package:arknight_nexus/features/search/search_match.dart';
 import 'package:arknight_nexus/features/search/sources/search_source.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
+import 'package:arknight_nexus/services/normalizers/packs/operator_forms_pack.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/fake_pack_service.dart';
+import '../../operators/operator_forms_fixture.dart';
 import '../search_test_support.dart';
+
+/// The search with a further class for an operator of its data: Texas stands
+/// in for Amiya, whom the search fixture does not have.
+ProviderContainer _withForms() {
+  final guard = formsFixtureData.forms.first.operator;
+  final data = OperatorFormsData(
+    forms: [OperatorForm(operator: guard, baseId: 'char_102_texas')],
+    reserve: formsFixtureData.reserve,
+  );
+  return searchContainer(
+    overrides: [
+      packServiceProvider.overrideWithValue(
+        FakePackService()..put(RegionCode.kr, operatorFormsPack, data),
+      ),
+    ],
+  );
+}
 
 void main() {
   group('operators', () {
@@ -84,6 +109,48 @@ void main() {
         ),
         isEmpty,
       );
+    });
+
+    test('a further class of an operator, by name, class, branch and skill',
+        () async {
+      const guard = 'char_1001_amiya2';
+      final byName = await searchHits(_withForms(), 'operators', 'amiya');
+      expect(hitIds(byName), [guard]);
+      expect(byName.single.title, '아미야');
+      expect(byName.single.subtitle, '★5 · 가드 · 아츠 파이터');
+      expect(byName.single.unreleasedSource, isNull);
+
+      expect(
+        hitIds(await searchHits(_withForms(), 'operators', '가드')),
+        contains(guard),
+      );
+      expect(
+        hitIds(await searchHits(_withForms(), 'operators', '아츠 파이터')),
+        [guard],
+      );
+      expect(
+        hitIds(await searchHits(_withForms(), 'operators', '영소·분야')),
+        [guard],
+      );
+      // Without the pack the search still finds everyone else.
+      expect(
+        await searchHits(searchContainer(), 'operators', 'amiya'),
+        isEmpty,
+      );
+    });
+
+    test('never an operator nobody can obtain', () async {
+      final container = _withForms();
+      for (final OperatorDetail(:id, :name, :codename)
+          in formsFixtureData.reserve) {
+        for (final text in [name, codename, id]) {
+          expect(
+            hitIds(await searchHits(container, 'operators', text)),
+            isNot(contains(id)),
+            reason: text,
+          );
+        }
+      }
     });
   });
 }

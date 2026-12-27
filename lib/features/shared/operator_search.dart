@@ -157,16 +157,21 @@ class OperatorSuggestion {
 /// The searchable text of a list of operators, folded once so every
 /// keystroke only compares strings.
 class OperatorSearchIndex {
+  /// [forms] holds the ids among [operators] that are a further class of
+  /// another one (Amiya's). They are found like the others, but the counts
+  /// of the dropdown leave them out: nobody has one operator more by them.
   OperatorSearchIndex(
     Iterable<OperatorSummary> operators,
     NexusI18n i18n, {
     Map<String, OperatorSearchNames> names = const {},
+    this.forms = const {},
   }) : _entries = {
           for (final operator in operators)
             operator.id: _SearchEntry(operator, i18n, names[operator.id]),
         };
 
   final Map<String, _SearchEntry> _entries;
+  final Set<String> forms;
 
   /// How [needle] matches the operator, or null when it does not (or the
   /// operator is not in the index). An empty needle matches nothing here:
@@ -209,8 +214,11 @@ class OperatorSearchIndex {
         final group = grouped
             .putIfAbsent(kind, () => {})
             .putIfAbsent(value, () => _Group(text, needle));
-        group.count += 1;
-        group.operator ??= entry.operator;
+        if (forms.contains(entry.operator.id)) {
+          group.forms.add(entry.operator);
+        } else {
+          group.operators.add(entry.operator);
+        }
       }
     }
 
@@ -234,6 +242,12 @@ class OperatorSearchIndex {
           ),
         );
       }
+      collect(OperatorSuggestionKind.skill, entry, entry.skills);
+      collect(OperatorSuggestionKind.talent, entry, entry.talents);
+      if (forms.contains(entry.operator.id)) {
+        // The other lines are filters, which count and list operators.
+        continue;
+      }
       collect(
         OperatorSuggestionKind.profession,
         entry,
@@ -254,8 +268,6 @@ class OperatorSearchIndex {
         entry.affiliations,
         entry.affiliationValues,
       );
-      collect(OperatorSuggestionKind.skill, entry, entry.skills);
-      collect(OperatorSuggestionKind.talent, entry, entry.talents);
     }
 
     // The list's own order (newest first) breaks ties.
@@ -283,7 +295,7 @@ class OperatorSearchIndex {
           if (byPrefix != 0) {
             return byPrefix;
           }
-          final byCount = b.$1.count.compareTo(a.$1.count);
+          final byCount = b.$1.named.length.compareTo(a.$1.named.length);
           return byCount != 0
               ? byCount
               : a.$1.text.folded.compareTo(b.$1.text.folded);
@@ -294,8 +306,8 @@ class OperatorSearchIndex {
             kind: kind,
             label: group.text.raw,
             value: value,
-            operator: group.count == 1 ? group.operator : null,
-            operatorCount: group.count,
+            operator: group.named.length == 1 ? group.named.first : null,
+            operatorCount: group.named.length,
           ),
         );
       }
@@ -337,8 +349,11 @@ class _Group {
 
   final _Text text;
   final bool prefix;
-  int count = 0;
-  OperatorSummary? operator;
+  final operators = <OperatorSummary>[];
+  final forms = <OperatorSummary>[];
+
+  /// Who the line stands for: the forms only where no operator has it.
+  List<OperatorSummary> get named => operators.isEmpty ? forms : operators;
 }
 
 class _SearchEntry {

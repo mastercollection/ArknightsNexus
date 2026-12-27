@@ -1,9 +1,11 @@
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/features/operators/operator_list_extras.dart';
 import 'package:arknight_nexus/features/shared/operator_search.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../operators/operator_forms_fixture.dart';
 import '../operators/operators_list_fixture_test.dart';
 
 void main() {
@@ -268,6 +270,47 @@ void main() {
         index.suggestions(operatorSearchNeedle('阵地'), include: released),
         isEmpty,
       );
+    });
+  });
+
+  group('forms of an operator', () {
+    final extras = OperatorListExtras.of(formsFixtureData, operators);
+    final index = OperatorSearchIndex(
+      extras.withForms(operators),
+      i18n,
+      names: {...names, ...extras.names},
+      forms: extras.baseOf.keys.toSet(),
+    );
+    final withoutForms = OperatorSearchIndex(operators, i18n, names: names);
+
+    test('are lines of their own, right after their operator', () {
+      final lines = index.suggestions(operatorSearchNeedle('아미야'));
+      expect(
+        [
+          for (final line in lines)
+            if (line.kind == OperatorSuggestionKind.operator) line.value,
+        ],
+        ['char_002_amiya', 'char_1001_amiya2', 'char_1037_amiya3'],
+      );
+    });
+
+    test('change no count and offer no filter', () {
+      for (final text in ['가드', '아츠 파이터', '딜러', '로도스', '주술']) {
+        final needle = operatorSearchNeedle(text);
+        List<(String, String, int)> filters(OperatorSearchIndex index) => [
+              for (final line in index.suggestions(needle, limit: 50))
+                (line.kind.name, line.value, line.operatorCount),
+            ];
+        expect(filters(index), filters(withoutForms), reason: text);
+      }
+    });
+
+    test('are named with a skill only they have', () {
+      final line = index
+          .suggestions(operatorSearchNeedle('영소·분야'))
+          .singleWhere((line) => line.kind == OperatorSuggestionKind.skill);
+      expect(line.operator?.id, 'char_1001_amiya2');
+      expect(line.operatorCount, 1);
     });
   });
 
