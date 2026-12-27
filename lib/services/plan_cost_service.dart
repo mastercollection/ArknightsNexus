@@ -17,6 +17,95 @@ const _maxSkillLevel = 10;
 const _maxSharedSkillLevel = 7;
 const _maxMasteryRank = _maxSkillLevel - _maxSharedSkillLevel;
 
+/// An operator as a plan sees it: an [OperatorDetail] and what its plan has
+/// to know besides. The [PlanCostService] and everything built on it take
+/// this wherever they take a detail; a plain detail is an operator that needs
+/// none of it.
+class PlanOperatorDetail extends OperatorDetail {
+  /// [detail] with its own modules only. A form ([baseId]) is trained with
+  /// its base operator: it loses the tables of what the two share, so that
+  /// nothing can charge the level, the promotions or the skill level twice.
+  PlanOperatorDetail.of(
+    OperatorDetail detail, {
+    this.baseId,
+    this.formModuleIds = const {},
+    this.extrasFailed = false,
+  }) : super(
+          id: detail.id,
+          name: detail.name,
+          codename: detail.codename,
+          rarity: detail.rarity,
+          profession: detail.profession,
+          branch: detail.branch,
+          teams: detail.teams,
+          nations: detail.nations,
+          groups: detail.groups,
+          baTags: detail.baTags,
+          baApplied: detail.baApplied,
+          thumbnailHue: detail.thumbnailHue,
+          releaseOrder: detail.releaseOrder,
+          unreleasedSource: detail.unreleasedSource,
+          quote: detail.quote,
+          tags: detail.tags,
+          traits: detail.traits,
+          talents: detail.talents,
+          potentials: detail.potentials,
+          modules: detail.modules,
+          archetypeDescription: detail.archetypeDescription,
+          eliteCaps: baseId == null ? detail.eliteCaps : const [],
+          eliteExpCosts: baseId == null ? detail.eliteExpCosts : const [],
+          eliteUpgradeGoldCosts:
+              baseId == null ? detail.eliteUpgradeGoldCosts : const [],
+          eliteEvolveGoldCosts:
+              baseId == null ? detail.eliteEvolveGoldCosts : const [],
+          eliteEvolveCosts: baseId == null ? detail.eliteEvolveCosts : const [],
+          allSkillLevelUpCosts:
+              baseId == null ? detail.allSkillLevelUpCosts : const [],
+          stats: detail.stats,
+          skills: detail.skills,
+          tokens: detail.tokens,
+          facets: detail.facets,
+          baseSkills: detail.baseSkills,
+          trustBonus: detail.trustBonus,
+        );
+
+  /// The operator this one is another class of (Amiya's forms); null for an
+  /// operator of its own.
+  final String? baseId;
+
+  /// Modules the game lists under this operator although they belong to its
+  /// forms. A plan of the operator drops them; the forms have their own.
+  final Set<String> formModuleIds;
+
+  /// Whether the modules of a region ahead may be missing in [modules],
+  /// because their data could not be loaded.
+  final bool extrasFailed;
+
+  bool get isForm => baseId != null;
+}
+
+/// Whether [detail] is another class of an operator, whose plan has only
+/// masteries and modules.
+bool isPlanForm(OperatorDetail detail) =>
+    detail is PlanOperatorDetail && detail.isForm;
+
+/// The modules of [state] that [detail] knows nothing of. The region may lack
+/// them, or the data of a region ahead may not be loaded: a plan keeps them
+/// as they are and never charges them.
+List<UserPlanModule> unknownPlanModules(
+  OperatorDetail detail,
+  UserPlanOperatorState state,
+) {
+  final known = {
+    for (final module in detail.modules) module.uniEquipId,
+    if (detail is PlanOperatorDetail) ...detail.formModuleIds,
+  };
+  return [
+    for (final module in state.modules)
+      if (known.add(module.moduleId)) module,
+  ];
+}
+
 abstract interface class PlanCostService {
   int getEliteLevelCap(OperatorDetail detail, int elite);
 
@@ -61,7 +150,9 @@ abstract interface class PlanCostService {
 
   /// [plan] with everything in its target at the operator's maximum: last
   /// elite phase and level, skill level 7, every mastery and every module
-  /// stage. No part of the target ends below the current state.
+  /// stage. No part of the target ends below the current state. Modules the
+  /// region does not have yet ([OperatorModule.unreleasedSource]) stay at
+  /// their target: only the user puts one into a plan.
   UserPlanOperator maximizePlanTarget(
     OperatorDetail detail,
     UserPlanOperator plan,
@@ -176,7 +267,9 @@ class DartPlanCostService implements PlanCostService {
     OperatorDetail detail,
     UserPlanOperatorState state,
   ) {
-    var level = 1;
+    // A form's skills are at the level of its base operator, whose plan has
+    // it. Masteries are the form's own, and need level 7.
+    var level = isPlanForm(detail) ? getMaxSkillLevel(detail) : 1;
     final masteries = <int>[];
     for (var index = 0; index < detail.skills.length; index++) {
       final stored = _clamp(
@@ -202,6 +295,9 @@ class DartPlanCostService implements PlanCostService {
     UserPlanOperatorState state,
     int level,
   ) {
+    if (isPlanForm(detail)) {
+      return state;
+    }
     final next = _clamp(level, 1, getMaxSkillLevel(detail));
     final skills = readSkillState(detail, state);
     return state.copyWith(
@@ -247,12 +343,16 @@ class DartPlanCostService implements PlanCostService {
     final targetElite = detail.eliteCaps.length > 2
         ? 2
         : (detail.eliteCaps.length - 1).clamp(0, _maxElite);
+    final skillLevels = _buildDefaultSkillLevels(
+      detail.skills.length,
+      isPlanForm(detail) ? _maxSharedSkillLevel : 1,
+    );
     return UserPlanOperator(
       operatorId: detail.id,
       current: UserPlanOperatorState(
         elite: 0,
         level: 1,
-        skillLevels: _buildDefaultSkillLevels(detail.skills.length),
+        skillLevels: skillLevels,
         modules: [
           for (final module in detail.modules)
             UserPlanModule(
@@ -265,13 +365,13 @@ class DartPlanCostService implements PlanCostService {
       target: UserPlanOperatorState(
         elite: targetElite,
         level: getEliteLevelCap(detail, targetElite),
-        skillLevels: _buildDefaultSkillLevels(detail.skills.length),
+        skillLevels: skillLevels,
         modules: [
           for (final module in detail.modules)
             UserPlanModule(
               moduleId: module.uniEquipId,
               currentStage: 0,
-              targetStage: _getMaxModuleStage(module),
+              targetStage: _defaultModuleTarget(module),
             ),
         ],
       ),
@@ -326,10 +426,13 @@ class DartPlanCostService implements PlanCostService {
             currentStage:
                 resolved.target.module(module.uniEquipId)?.currentStage ?? 0,
             targetStage: math.max(
-              _getMaxModuleStage(module),
+              module.unreleasedSource == null
+                  ? _getMaxModuleStage(module)
+                  : resolved.target.module(module.uniEquipId)?.targetStage ?? 0,
               current.module(module.uniEquipId)?.currentStage ?? 0,
             ),
           ),
+        ...unknownPlanModules(detail, resolved.target),
       ],
     );
     return resolved.copyWith(target: target);
@@ -381,12 +484,19 @@ class DartPlanCostService implements PlanCostService {
     UserPlanOperatorState other,
   ) {
     final resolved = resolvePlanOperator(detail, plan);
+    final merged = _higherState(
+      detail,
+      resolved.target,
+      other,
+      moduleStage: (module) => module.targetStage,
+    );
     return resolved.copyWith(
-      target: _higherState(
-        detail,
-        resolved.target,
-        other,
-        moduleStage: (module) => module.targetStage,
+      target: merged.copyWith(
+        modules: [
+          ...merged.modules,
+          for (final module in unknownPlanModules(detail, other))
+            if (merged.module(module.moduleId) == null) module,
+        ],
       ),
     );
   }
@@ -454,6 +564,17 @@ class DartPlanCostService implements PlanCostService {
     final issues = _validatePlanRange(detail, resolved);
     final errors = [for (final issue in issues) issue.legacyMessage];
     final materialMap = <String, PlanMaterialTotal>{};
+    final aheadMap = <String, PlanMaterialTotal>{};
+    var aheadModules = 0;
+    final aheadMissing = detail is PlanOperatorDetail && detail.extrasFailed
+        ? unknownPlanModules(detail, resolved.target)
+            .where(
+              (module) =>
+                  module.targetStage >
+                  (resolved.current.module(module.moduleId)?.currentStage ?? 0),
+            )
+            .length
+        : 0;
     var exp = 0.0;
 
     if (issues.isNotEmpty) {
@@ -463,6 +584,7 @@ class DartPlanCostService implements PlanCostService {
         materials: const [],
         errors: errors,
         issues: issues,
+        ahead: PlanAheadCosts(missing: aheadMissing),
       );
     }
 
@@ -543,12 +665,19 @@ class DartPlanCostService implements PlanCostService {
         continue;
       }
 
+      final isAhead = detailModule.unreleasedSource != null;
+      if (isAhead && module.currentStage < module.targetStage) {
+        aheadModules++;
+      }
       for (var stage = module.currentStage + 1;
           stage <= module.targetStage;
           stage++) {
         for (final cost in detailModule.itemCost?[stage.toString()] ??
             const <OperatorCost>[]) {
           _appendCost(materialMap, cost);
+          if (isAhead) {
+            _appendCost(aheadMap, cost);
+          }
         }
       }
     }
@@ -558,6 +687,11 @@ class DartPlanCostService implements PlanCostService {
       exp: exp,
       materials: _sortedMaterials(materialMap),
       errors: errors,
+      ahead: PlanAheadCosts(
+        modules: aheadModules,
+        materials: _sortedMaterials(aheadMap),
+        missing: aheadMissing,
+      ),
     );
   }
 
@@ -569,6 +703,9 @@ class DartPlanCostService implements PlanCostService {
     final aggregateMap = <String, PlanMaterialTotal>{};
     final errors = <String>{};
     final issues = <PlanIssue>[];
+    final aheadMap = <String, PlanMaterialTotal>{};
+    var aheadModules = 0;
+    var aheadMissing = 0;
     var exp = 0.0;
     var operatorCount = 0;
 
@@ -580,6 +717,7 @@ class DartPlanCostService implements PlanCostService {
       );
       errors.addAll(result.errors);
       issues.addAll(result.issues);
+      aheadMissing += result.ahead.missing;
       if (!result.valid) {
         continue;
       }
@@ -590,6 +728,10 @@ class DartPlanCostService implements PlanCostService {
       for (final material in result.materials) {
         _appendMaterial(aggregateMap, material);
       }
+      aheadModules += result.ahead.modules;
+      for (final material in result.ahead.materials) {
+        _appendMaterial(aheadMap, material);
+      }
     }
 
     return PlanAggregateBreakdown(
@@ -599,6 +741,11 @@ class DartPlanCostService implements PlanCostService {
       errors: errors.toList(),
       issues: issues,
       operatorCount: operatorCount,
+      ahead: PlanAheadCosts(
+        modules: aheadModules,
+        materials: _sortedMaterials(aheadMap),
+        missing: aheadMissing,
+      ),
     );
   }
 
@@ -931,6 +1078,7 @@ class DartPlanCostService implements PlanCostService {
           currentStage: _clamp(module.currentStage, 0, _maxModuleStage),
           targetStage: _clamp(module.targetStage, 0, _maxModuleStage),
         ),
+      ...unknownPlanModules(detail, state),
     ];
 
     return UserPlanOperatorState(
@@ -1080,7 +1228,7 @@ class DartPlanCostService implements PlanCostService {
                   .where((entry) => entry.moduleId == module.uniEquipId)
                   .firstOrNull
                   ?.targetStage ??
-              _getMaxModuleStage(module),
+              _defaultModuleTarget(module),
         ),
     ];
   }
@@ -1107,7 +1255,7 @@ class DartPlanCostService implements PlanCostService {
                   .where((entry) => entry.moduleId == module.uniEquipId)
                   .firstOrNull
                   ?.targetStage ??
-              _getMaxModuleStage(module),
+              _defaultModuleTarget(module),
         ),
     ];
   }
@@ -1321,6 +1469,7 @@ class PlanCostBreakdown {
     required this.materials,
     required this.errors,
     this.issues = const [],
+    this.ahead = const PlanAheadCosts(),
   });
 
   final bool valid;
@@ -1333,6 +1482,28 @@ class PlanCostBreakdown {
   /// Why the plan (or, in an aggregate, some of its operators) could not be
   /// counted; empty when [valid].
   final List<PlanIssue> issues;
+
+  /// What of [materials] is for modules the region does not have yet.
+  final PlanAheadCosts ahead;
+}
+
+/// The part of a plan's cost that is for modules of a region ahead.
+class PlanAheadCosts {
+  const PlanAheadCosts({
+    this.modules = 0,
+    this.materials = const [],
+    this.missing = 0,
+  });
+
+  /// The modules the plan still raises.
+  final int modules;
+
+  /// Counted in the plan's materials too.
+  final List<PlanMaterialTotal> materials;
+
+  /// Modules of the plan whose data could not be loaded. Their cost is not
+  /// in the plan's.
+  final int missing;
 }
 
 class PlanAggregateBreakdown extends PlanCostBreakdown {
@@ -1342,6 +1513,7 @@ class PlanAggregateBreakdown extends PlanCostBreakdown {
     required super.materials,
     required super.errors,
     super.issues,
+    super.ahead,
     required this.operatorCount,
   });
 
@@ -1690,8 +1862,14 @@ int _compareState(UserPlanOperatorState left, UserPlanOperatorState right) {
 int _getMaxModuleStage(OperatorModule module) =>
     _clamp(module.maxStage, 0, _maxModuleStage);
 
-List<int> _buildDefaultSkillLevels(int skillCount) {
-  return List.filled(skillCount > 3 ? skillCount : 3, 1);
+/// The target of a module a plan does not name: its last stage, or none for
+/// one the region does not have yet, which would otherwise raise the cost of
+/// every plan of its operator.
+int _defaultModuleTarget(OperatorModule module) =>
+    module.unreleasedSource == null ? _getMaxModuleStage(module) : 0;
+
+List<int> _buildDefaultSkillLevels(int skillCount, int level) {
+  return List.filled(skillCount > 3 ? skillCount : 3, level);
 }
 
 int _clamp(int value, int min, int max) {

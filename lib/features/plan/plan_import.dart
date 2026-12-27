@@ -105,7 +105,18 @@ class PlanImport {
           ? costService.mergeTarget(detail, start, row.target)
           : costService.raiseTargetToCurrent(
               detail,
-              start.copyWith(target: row.target),
+              start.copyWith(
+                target: row.target.copyWith(
+                  // What the plan has and nothing here knows stays, as in
+                  // every other change of a plan.
+                  modules: [
+                    ...row.target.modules,
+                    for (final module
+                        in unknownPlanModules(detail, start.target))
+                      if (row.target.module(module.moduleId) == null) module,
+                  ],
+                ),
+              ),
             );
     }
     return UserPlan(

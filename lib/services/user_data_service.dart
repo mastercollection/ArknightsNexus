@@ -616,6 +616,9 @@ UserPlanOperator applyAccountOperator(
   final target = plan.target;
   final targetAhead = target.elite > current.elite ||
       (target.elite == current.elite && target.level >= current.level);
+  final currentModules = {
+    for (final module in current.modules) module.moduleId,
+  };
   final targetModules = {
     for (final module in target.modules) module.moduleId: module,
   };
@@ -641,6 +644,9 @@ UserPlanOperator applyAccountOperator(
               module.currentStage,
             ),
           ),
+        // A module only the target names stays planned.
+        for (final module in target.modules)
+          if (!currentModules.contains(module.moduleId)) module,
       ],
     ),
   );

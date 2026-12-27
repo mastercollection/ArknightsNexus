@@ -13,6 +13,89 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_app_directories.dart';
 
 void main() {
+  group('applyAccountOperator', () {
+    UserPlanModule module(String id, int current, int target) => UserPlanModule(
+          moduleId: id,
+          currentStage: current,
+          targetStage: target,
+        );
+
+    test('keeps a module only the target names', () {
+      final applied = applyAccountOperator(
+        UserPlanOperator(
+          operatorId: 'char_2025_shu',
+          current: UserPlanOperatorState(
+            elite: 0,
+            level: 1,
+            modules: [module('uniequip_002_shu', 0, 0)],
+          ),
+          target: UserPlanOperatorState(
+            elite: 2,
+            level: 90,
+            modules: [
+              module('uniequip_002_shu', 0, 2),
+              module('uniequip_003_shu', 0, 3),
+            ],
+          ),
+        ),
+        const AccountOperator(
+          operatorId: 'char_2025_shu',
+          elite: 2,
+          level: 60,
+          modules: {'uniequip_002_shu': 3},
+        ),
+      );
+      expect(
+        [
+          for (final module in applied.target.modules)
+            (module.moduleId, module.targetStage),
+        ],
+        [('uniequip_002_shu', 3), ('uniequip_003_shu', 3)],
+      );
+    });
+
+    test('a form is matched by its own id', () {
+      // An account lists every class of Amiya as an operator of its own.
+      final profile = AccountProfile(
+        region: 'kr',
+        uid: '1',
+        nickName: '',
+        nickNumber: '',
+        level: 1,
+        syncedAt: DateTime.utc(2026),
+        operators: const [
+          AccountOperator(
+            operatorId: 'char_002_amiya',
+            elite: 2,
+            level: 80,
+            skillLevels: [7, 7, 10],
+          ),
+          AccountOperator(
+            operatorId: 'char_1001_amiya2',
+            elite: 2,
+            level: 80,
+            skillLevels: [8, 9],
+            modules: {'uniequip_002_amiya2': 1},
+          ),
+        ],
+      );
+      final applied = applyAccountOperator(
+        UserPlanOperator(
+          operatorId: 'char_1001_amiya2',
+          current: UserPlanOperatorState(
+            elite: 0,
+            level: 1,
+            modules: [module('uniequip_002_amiya2', 0, 0)],
+          ),
+          target: const UserPlanOperatorState(elite: 0, level: 1),
+        ),
+        profile.operator('char_1001_amiya2')!,
+      );
+      expect(applied.current.skillLevels.take(2), [8, 9]);
+      expect(applied.current.modules.single.currentStage, 1);
+    });
+  });
+
   group('UserDataService', () {
     late Directory tempRoot;
     late JsonUserDataRepository repository;

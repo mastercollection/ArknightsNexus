@@ -6,6 +6,7 @@ import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/plan/plan_fixture.dart';
+import '../features/plan/plan_forms_fixture.dart';
 
 void main() {
   group('DartPlanCostService', () {
@@ -565,6 +566,395 @@ void main() {
       expect(
         {for (final m in result.materials) m.id: m.count}['mod_unlock_token'],
         12,
+      );
+    });
+  });
+
+  group('forms and modules of a region ahead (KR and CN tables)', () {
+    const service = DartPlanCostService();
+    final fixture = PlanFormsFixture.load();
+
+    Map<String, double> costOf(OperatorDetail detail, UserPlanOperator plan) =>
+        {
+          for (final material in service
+              .calculatePlanCostsWithItems(detail, plan, fixture.itemsById)
+              .materials)
+            material.id: material.count,
+        };
+
+    /// What the tables say the modules and masteries of [detail] cost.
+    Map<String, double> tableCost(
+      OperatorDetail detail, {
+      bool masteries = true,
+      Iterable<OperatorModule>? modules,
+    }) {
+      final sum = <String, double>{};
+      void add(Iterable<OperatorCost> costs) {
+        for (final cost in costs) {
+          sum[cost.id] = (sum[cost.id] ?? 0) + cost.count;
+        }
+      }
+
+      for (final module in modules ?? detail.modules) {
+        (module.itemCost ?? const {}).values.forEach(add);
+      }
+      if (masteries) {
+        for (final skill in detail.skills) {
+          for (final stage in skill.upgradeCosts) {
+            add(stage.costs);
+          }
+        }
+      }
+      return sum;
+    }
+
+    Map<String, double> plus(Iterable<Map<String, double>> parts) {
+      final sum = <String, double>{};
+      for (final part in parts) {
+        for (final MapEntry(:key, :value) in part.entries) {
+          sum[key] = (sum[key] ?? 0) + value;
+        }
+      }
+      return sum;
+    }
+
+    UserPlanOperator withModule(UserPlanOperator plan, String id, int target) =>
+        plan.copyWith(
+          target: plan.target.copyWith(
+            modules: [
+              for (final module in plan.target.modules)
+                if (module.moduleId != id) module,
+              UserPlanModule(
+                moduleId: id,
+                currentStage: 0,
+                targetStage: target,
+              ),
+            ],
+          ),
+        );
+
+    test('an operator of its own loses nothing as a plan operator', () {
+      for (final operator in [
+        ...fixture.operators,
+        ...fixture.base.operators,
+      ]) {
+        expect(PlanOperatorDetail.of(operator).toJson(), operator.toJson());
+      }
+    });
+
+    test('a form costs its masteries and modules, whatever the plan says', () {
+      for (final id in [PlanFormsFixture.guard, PlanFormsFixture.medic]) {
+        final form = fixture.detail(id);
+        expect(form.isForm, isTrue);
+        final start = service.createDefaultPlanOperator(form);
+        expect((start.target.elite, start.target.level), (0, 1));
+        expect(costOf(form, start), tableCost(form, masteries: false));
+
+        final max = service.maximizePlanTarget(form, start);
+        final cost = service.calculatePlanCostsWithItems(
+          form,
+          max,
+          fixture.itemsById,
+        );
+        expect(cost.exp, 0);
+        expect(costOf(form, max), tableCost(form));
+
+        // Also with a plan that has a level and a skill level, as one of the
+        // base operator or of another app version may.
+        final foreign = UserPlanOperator(
+          operatorId: id,
+          current: const UserPlanOperatorState(elite: 1, level: 30),
+          target: const UserPlanOperatorState(
+            elite: 2,
+            level: 80,
+            skillLevels: [4, 4],
+          ),
+        );
+        expect(costOf(form, foreign), tableCost(form, masteries: false));
+        expect(
+          service.setPlanTargetLevel(form, max, elite: 2, level: 60).target,
+          isA<UserPlanOperatorState>()
+              .having((state) => state.elite, 'elite', 0)
+              .having((state) => state.level, 'level', 1),
+        );
+      }
+    });
+
+    test('a form is ranged by its masteries and modules only', () {
+      final form = fixture.detail(PlanFormsFixture.guard);
+      final below = service.calculatePlanCostsWithItems(
+        form,
+        const UserPlanOperator(
+          operatorId: PlanFormsFixture.guard,
+          current: UserPlanOperatorState(
+            elite: 2,
+            level: 80,
+            skillLevels: [7, 7],
+          ),
+          target:
+              UserPlanOperatorState(elite: 0, level: 1, skillLevels: [1, 1]),
+        ),
+        fixture.itemsById,
+      );
+      expect(below.valid, isTrue);
+
+      final mastery = service.calculatePlanCostsWithItems(
+        form,
+        const UserPlanOperator(
+          operatorId: PlanFormsFixture.guard,
+          current:
+              UserPlanOperatorState(elite: 0, level: 1, skillLevels: [9, 7]),
+          target:
+              UserPlanOperatorState(elite: 0, level: 1, skillLevels: [8, 7]),
+        ),
+        fixture.itemsById,
+      );
+      expect(
+        [for (final issue in mastery.issues) issue.kind],
+        [PlanIssueKind.mastery],
+      );
+    });
+
+    test('base and forms together pay the shared levels once', () {
+      final details = [
+        fixture.detail(PlanFormsFixture.amiya),
+        fixture.detail(PlanFormsFixture.guard),
+        fixture.detail(PlanFormsFixture.medic),
+      ];
+      final entries = [
+        for (final detail in details)
+          PlanCostEntry(
+            detail: detail,
+            plan: service.maximizePlanTarget(
+              detail,
+              service.createDefaultPlanOperator(detail),
+            ),
+          ),
+      ];
+      final base = service.calculatePlanCostsWithItems(
+        entries.first.detail,
+        entries.first.plan,
+        fixture.itemsById,
+      );
+      final all =
+          service.aggregatePlanCostsWithItems(entries, fixture.itemsById);
+      expect(all.exp, base.exp);
+      expect(
+        {for (final material in all.materials) material.id: material.count},
+        plus([
+          for (final material in base.materials) {material.id: material.count},
+          tableCost(details[1]),
+          tableCost(details[2]),
+        ]),
+      );
+    });
+
+    test('the modules of the forms leave the plan of the base operator', () {
+      for (final failed in [false, true]) {
+        final amiya = fixture.detail(PlanFormsFixture.amiya, failed: failed);
+        // What a plan saved before the forms had their own looks like.
+        final old = UserPlanOperator(
+          operatorId: PlanFormsFixture.amiya,
+          current: const UserPlanOperatorState(elite: 0, level: 1),
+          target: UserPlanOperatorState(
+            elite: 2,
+            level: 80,
+            modules: [
+              for (final id in [
+                'uniequip_002_amiya',
+                ...PlanFormsFixture.formModules,
+              ])
+                UserPlanModule(moduleId: id, currentStage: 0, targetStage: 3),
+            ],
+          ),
+        );
+        final resolved = service.resolvePlanOperator(amiya, old);
+        expect(
+          [for (final module in resolved.target.modules) module.moduleId],
+          ['uniequip_001_amiya', 'uniequip_002_amiya'],
+        );
+        final cost = service.calculatePlanCostsWithItems(
+          amiya,
+          old,
+          fixture.itemsById,
+        );
+        expect(cost.ahead.missing, 0);
+        final without = old.copyWith(
+          target: old.target.copyWith(modules: [old.target.modules.first]),
+        );
+        expect(costOf(amiya, old), costOf(amiya, without));
+      }
+    });
+
+    test('a module of a region ahead costs nothing until the user plans it',
+        () {
+      final before = fixture.operators
+          .firstWhere((operator) => operator.id == PlanFormsFixture.shu);
+      final after = fixture.detail(PlanFormsFixture.shu);
+      expect(
+        after.modules.last,
+        isA<OperatorModule>()
+            .having((m) => m.uniEquipId, 'id', PlanFormsFixture.aheadModule)
+            .having((m) => m.unreleasedSource, 'source', 'cn'),
+      );
+      const saved = UserPlanOperator(
+        operatorId: PlanFormsFixture.shu,
+        current: UserPlanOperatorState(elite: 1, level: 20),
+        target: UserPlanOperatorState(elite: 2, level: 60),
+      );
+      for (final plan in [
+        saved,
+        service.createDefaultPlanOperator(before),
+        service.maximizePlanTarget(before, saved),
+      ]) {
+        expect(costOf(after, plan), costOf(before, plan));
+      }
+      expect(
+        costOf(after, service.maximizePlanTarget(after, saved)),
+        costOf(before, service.maximizePlanTarget(before, saved)),
+      );
+      expect(
+        service
+            .createDefaultPlanOperator(after)
+            .target
+            .module(PlanFormsFixture.aheadModule)!
+            .targetStage,
+        0,
+      );
+    });
+
+    test('one the user planned is counted, and said to be ahead', () {
+      final shu = fixture.detail(PlanFormsFixture.shu);
+      final start = service.createDefaultPlanOperator(shu);
+      final planned = withModule(start, PlanFormsFixture.aheadModule, 2);
+      final module = shu.modules.last;
+      final parts = tableCost(
+        shu,
+        masteries: false,
+        modules: [module],
+      );
+      final last = <String, double>{
+        for (final cost in module.itemCost!['3']!) cost.id: cost.count,
+      };
+      final expected = {
+        for (final MapEntry(:key, :value) in parts.entries)
+          if (value - (last[key] ?? 0) case final rest when rest > 0) key: rest,
+      };
+
+      final cost = service.calculatePlanCostsWithItems(
+        shu,
+        planned,
+        fixture.itemsById,
+      );
+      expect(cost.ahead.modules, 1);
+      expect(
+        {for (final m in cost.ahead.materials) m.id: m.count},
+        expected,
+      );
+      expect(costOf(shu, planned), plus([costOf(shu, start), expected]));
+
+      // "Everything to its maximum" leaves it where it is.
+      expect(
+        service
+            .maximizePlanTarget(shu, planned)
+            .target
+            .module(PlanFormsFixture.aheadModule)!
+            .targetStage,
+        2,
+      );
+      final all = service.aggregatePlanCostsWithItems(
+        [
+          PlanCostEntry(detail: shu, plan: planned),
+          PlanCostEntry(
+            detail: fixture.detail(PlanFormsFixture.amiya),
+            plan: service.createDefaultPlanOperator(
+              fixture.detail(PlanFormsFixture.amiya),
+            ),
+          ),
+        ],
+        fixture.itemsById,
+      );
+      expect(all.ahead.modules, 1);
+      expect({for (final m in all.ahead.materials) m.id: m.count}, expected);
+    });
+
+    test('a module nothing is known of stays in the plan, uncharged', () {
+      final loaded = fixture.detail(PlanFormsFixture.shu);
+      final failed = fixture.detail(PlanFormsFixture.shu, failed: true);
+      final planned = withModule(
+        service.createDefaultPlanOperator(loaded),
+        PlanFormsFixture.aheadModule,
+        3,
+      );
+      UserPlanModule kept(UserPlanOperator plan) =>
+          plan.target.module(PlanFormsFixture.aheadModule)!;
+
+      final changes = <UserPlanOperator Function(OperatorDetail)>[
+        (detail) => service.resolvePlanOperator(detail, planned),
+        (detail) => service.maximizePlanTarget(detail, planned),
+        (detail) =>
+            service.setPlanTargetLevel(detail, planned, elite: 2, level: 60),
+        (detail) => service.raiseTargetToCurrent(detail, planned),
+        (detail) => service.mergeTarget(
+              detail,
+              planned,
+              const UserPlanOperatorState(elite: 2, level: 90),
+            ),
+      ];
+      for (final change in changes) {
+        final plan = change(failed);
+        expect(kept(plan).targetStage, 3);
+        // Once, and after the modules that are known.
+        expect(plan.target.modules, hasLength(failed.modules.length + 1));
+        final cost = service.calculatePlanCostsWithItems(
+          failed,
+          plan,
+          fixture.itemsById,
+        );
+        expect(cost.valid, isTrue);
+        expect(cost.ahead.modules, 0);
+        expect(cost.ahead.missing, 1);
+        // The pack is back: so is the cost.
+        expect(costOf(loaded, plan), costOf(loaded, change(loaded)));
+        expect(
+          service
+              .calculatePlanCostsWithItems(loaded, plan, fixture.itemsById)
+              .ahead
+              .modules,
+          1,
+        );
+      }
+    });
+
+    test('a module that came out keeps its target and is ahead no more', () {
+      final ahead = fixture.detail(PlanFormsFixture.shu);
+      final planned = withModule(
+        service.createDefaultPlanOperator(ahead),
+        PlanFormsFixture.aheadModule,
+        3,
+      );
+      final released = PlanOperatorDetail.of(
+        ahead.copyWith(
+          modules: [
+            for (final module in ahead.modules)
+              OperatorModule.fromJson(
+                module.toJson()..remove('unreleasedSource'),
+              ),
+          ],
+        ),
+      );
+      final resolved = service.resolvePlanOperator(released, planned);
+      expect(
+        resolved.target.module(PlanFormsFixture.aheadModule)!.targetStage,
+        3,
+      );
+      expect(costOf(released, resolved), costOf(ahead, planned));
+      expect(
+        service
+            .calculatePlanCostsWithItems(released, resolved, fixture.itemsById)
+            .ahead
+            .modules,
+        0,
       );
     });
   });

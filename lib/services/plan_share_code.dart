@@ -52,6 +52,10 @@ class PlanShareEntry {
           if (_stageOf(module, target.module(module.uniEquipId)?.targetStage)
               case final stage when stage > 0)
             module.uniEquipId: stage,
+        // Kept by the plan although nothing is known of them here.
+        for (final module in unknownPlanModules(detail, target))
+          if (module.targetStage > 0)
+            module.moduleId: module.targetStage.clamp(0, 3),
       },
     );
   }
@@ -91,6 +95,14 @@ class PlanShareEntry {
             currentStage: 0,
             targetStage: _stageOf(module, modules[module.uniEquipId]),
           ),
+        // They may be modules of a region ahead, whose data is missing now.
+        if (_keepsUnknown(detail))
+          for (final id in _unknownIds(detail))
+            UserPlanModule(
+              moduleId: id,
+              currentStage: 0,
+              targetStage: modules[id]!,
+            ),
       ],
     );
     state = costService.withSkillLevel(detail, state, skillLevel);
@@ -102,10 +114,21 @@ class PlanShareEntry {
     return state;
   }
 
-  /// The modules named here that [detail] does not have.
-  int unknownModulesOf(OperatorDetail detail) {
-    final known = {for (final module in detail.modules) module.uniEquipId};
-    return modules.keys.where((id) => !known.contains(id)).length;
+  /// The modules named here that [detail] does not have and [targetFor]
+  /// leaves out.
+  int unknownModulesOf(OperatorDetail detail) =>
+      _keepsUnknown(detail) ? 0 : _unknownIds(detail).length;
+
+  static bool _keepsUnknown(OperatorDetail detail) =>
+      detail is PlanOperatorDetail && detail.extrasFailed;
+
+  /// Without those of the operator's forms, which have a plan of their own.
+  Iterable<String> _unknownIds(OperatorDetail detail) {
+    final known = {
+      for (final module in detail.modules) module.uniEquipId,
+      if (detail is PlanOperatorDetail) ...detail.formModuleIds,
+    };
+    return modules.keys.where((id) => !known.contains(id));
   }
 
   static int _stageOf(OperatorModule module, int? stage) =>
