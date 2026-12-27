@@ -32,36 +32,43 @@ class GachaHoldingsCard extends StatelessWidget {
   final NexusI18n i18n;
   final GachaPlanEdit onEdit;
 
-  void _set(GachaHoldings next) =>
-      onEdit((plan) => plan.copyWith(holdings: next.copyWith(day: today)));
+  /// What the account has a number for.
+  static const _accountCurrencies = {
+    GachaCurrency.orundum,
+    GachaCurrency.prime,
+  };
 
   @override
   Widget build(BuildContext context) {
     final account = this.account;
-    final fromAccount = plan.holdings == null && account != null;
     final pulls = GachaWallet(
       orundum: holdings.orundum,
       permits: holdings.permits,
       prime: holdings.prime,
     ).pulls(costs, convertPrime: plan.convertPrime);
-    Widget amount(
-      String id,
-      int value,
-      GachaHoldings Function(int value) apply, {
-      int step = 1,
-      String? note,
-    }) {
-      final label = i18n.t('gacha_planner.currency.$id');
+    Widget amount(GachaCurrency currency) {
+      final label = i18n.t('gacha_planner.currency.${currency.name}');
+      final entry = plan.entered[currency];
+      final notes = [
+        if (currency == GachaCurrency.kernel)
+          i18n.t('gacha_planner.holdings.kernel'),
+        if (entry != null)
+          i18n.t('gacha_planner.holdings.entered', {
+            'date': gachaPlannerDate(entry.day),
+          }),
+      ];
       return GachaPlannerField(
+        key: Key('gp-holding-${currency.name}'),
         label: label,
-        note: note,
+        note: notes.isEmpty ? null : notes.join(' · '),
         child: GachaPlannerStepper(
-          id: 'have-$id',
+          id: 'have-${currency.name}',
           label: label,
-          value: value,
-          step: step,
+          value: holdings.amountOf(currency),
+          step: currency == GachaCurrency.orundum ? costs.pullOrundum : 1,
           i18n: i18n,
-          onChanged: (value) => _set(apply(value)),
+          onChanged: (value) =>
+              onEdit((plan) => plan.withEntered(currency, value, today)),
         ),
       );
     }
@@ -91,35 +98,14 @@ class GachaHoldingsCard extends StatelessWidget {
           ),
           Text(
             i18n.t(
-              fromAccount
+              account != null
                   ? 'gacha_planner.holdings.account'
                   : 'gacha_planner.holdings.day',
               {'date': gachaPlannerDate(holdings.day)},
             ),
             style: gachaPlannerNote,
           ),
-          amount(
-            'orundum',
-            holdings.orundum,
-            (value) => holdings.copyWith(orundum: value),
-            step: costs.pullOrundum,
-          ),
-          amount(
-            'permits',
-            holdings.permits,
-            (value) => holdings.copyWith(permits: value),
-          ),
-          amount(
-            'kernel',
-            holdings.kernelPermits,
-            (value) => holdings.copyWith(kernelPermits: value),
-            note: i18n.t('gacha_planner.holdings.kernel'),
-          ),
-          amount(
-            'prime',
-            holdings.prime,
-            (value) => holdings.copyWith(prime: value),
-          ),
+          for (final currency in GachaCurrency.values) amount(currency),
           GachaPlannerSwitch(
             key: const Key('gp-convert'),
             label: i18n.t('gacha_planner.convert'),
@@ -131,7 +117,8 @@ class GachaHoldingsCard extends StatelessWidget {
             onChanged: (on) =>
                 onEdit((plan) => plan.copyWith(convertPrime: on)),
           ),
-          if (plan.holdings != null && account != null)
+          if (account != null &&
+              _accountCurrencies.any(plan.entered.containsKey))
             RdButton(
               key: const Key('gp-use-account'),
               label: i18n.t('gacha_planner.holdings.use', {
@@ -139,15 +126,9 @@ class GachaHoldingsCard extends StatelessWidget {
               }),
               icon: Icons.sync,
               maxLines: 2,
-              onPressed: () => onEdit(
-                (plan) => plan.copyWith(
-                  // The account has no permits: the user's stay.
-                  holdings: account.copyWith(
-                    permits: holdings.permits,
-                    kernelPermits: holdings.kernelPermits,
-                  ),
-                ),
-              ),
+              // The account has no permits: the user's stay.
+              onPressed: () =>
+                  onEdit((plan) => plan.withoutEntered(_accountCurrencies)),
             ),
         ],
       ),

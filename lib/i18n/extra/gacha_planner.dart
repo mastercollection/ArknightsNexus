@@ -14,9 +14,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.step.less': '{label} {count} 줄이기',
     'gacha_planner.holdings.title': '보유 자원',
     'gacha_planner.holdings.day':
-        '{date} 기준입니다. 그 뒤의 수입은 자동으로 더합니다. 값을 고치면 기준일이 오늘로 바뀝니다.',
+        '{date} 기준입니다. 그 뒤의 수입은 자동으로 더합니다. 값을 고치면 그 값의 기준일만 오늘로 바뀝니다.',
     'gacha_planner.holdings.account':
-        '계정에서 불러온 {date} 기준 값입니다. 허가증은 계정 데이터에 없으니 직접 입력해 주세요.',
+        '계정에서 불러온 {date} 기준 값입니다. 그 뒤의 수입은 자동으로 더하며, 값을 고치면 그 값의 기준일만 오늘로 바뀝니다. 허가증은 계정 데이터에 없으니 직접 입력해 주세요.',
+    'gacha_planner.holdings.entered': '{date}에 입력',
     'gacha_planner.holdings.kernel': '커널 배너에만 사용',
     'gacha_planner.holdings.use': '{date} 계정 값으로 되돌리기',
     'gacha_planner.convert': '순오리지늄도 사용',
@@ -33,7 +34,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.income.weekly.unit': '합성옥 / 주',
     'gacha_planner.income.annihilation': '섬멸 작전',
     'gacha_planner.income.annihilation.unit': '합성옥 / 주, 게임 테이블의 최대치',
-    'gacha_planner.income.monthlyCard': '먼슬리 카드',
+    'gacha_planner.income.monthlyCard': '먼슬리카드',
     'gacha_planner.income.monthlyCard.unit': '합성옥 / 일',
     'gacha_planner.income.monthlyPermits': '월간 출석 체크',
     'gacha_planner.income.monthlyPermits.unit': '헤드헌팅 허가증 / 월',
@@ -85,7 +86,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.line.daily': '일일 임무 {count}일',
     'gacha_planner.line.weekly': '주간 임무 {count}주',
     'gacha_planner.line.annihilation': '섬멸 작전 {count}주',
-    'gacha_planner.line.monthlyCard': '먼슬리 카드 {count}일',
+    'gacha_planner.line.monthlyCard': '먼슬리카드 {count}일',
     'gacha_planner.line.monthlyPermits': '월간 출석 체크 {count}회',
     'gacha_planner.line.other': '그 밖의 횟수 {count}개월 (내 추정치)',
     'gacha_planner.odds.title': '획득 확률',
@@ -114,6 +115,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.title': '이 배너에서만 쓰는 횟수',
     'gacha_planner.only.free': '무료 헤드헌팅',
     'gacha_planner.only.free.note': '추정: 하루 1회씩 기간 내내 받으면 {count}회',
+    'gacha_planner.only.free.note.open': '추정: 오늘부터 끝날 때까지 하루 1회씩 {count}회',
     'gacha_planner.only.tickets': '전용 허가증',
     'gacha_planner.only.tickets.note': '출석 이벤트로 받는 전용 허가증 {count}회분',
     'gacha_planner.only.kernel': '커널 헤드헌팅 허가증 {count}회분을 쓸 수 있습니다.',
@@ -134,17 +136,17 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.tables.costs':
         '헤드헌팅 1회는 합성옥 {pull}, 순오리지늄 1개는 합성옥 {prime}입니다.',
     'gacha_planner.help.tables.income':
-        '일일·주간 임무, 섬멸 작전, 먼슬리 카드, 월간 출석 체크의 기본값.',
+        '일일·주간 임무, 섬멸 작전, 먼슬리카드, 월간 출석 체크의 기본값.',
     'gacha_planner.help.tables.signIn':
         '출석 이벤트의 합성옥, 순오리지늄, 허가증. 보유 자원 기준일 뒤에 시작하는 이벤트만, 시작일에 전부 받는 것으로 더합니다.',
     'gacha_planner.help.tables.tickets': '한 배너 전용 허가증은 출석 이벤트가 주는 것만 셉니다.',
     'gacha_planner.help.assumed': '이 앱의 가정',
     'gacha_planner.help.assumed.days':
-        '기준일부터 배너가 열리는 날까지 꽉 찬 일수와 주수로 수입을 세고, 월간 수입은 그 사이의 매달 1일마다 한 번 더합니다. 이미 열린 배너는 오늘 뽑는 것으로 봅니다.',
+        '기준일부터 배너가 열리는 날까지 꽉 찬 일수와 주수로 수입을 세고, 월간 수입은 그 사이의 매달 1일마다 한 번 더합니다. 이미 열린 배너는 오늘 뽑는 것으로 봅니다. 기준일은 보유 자원의 종류마다 따로 둡니다.',
     'gacha_planner.help.assumed.own':
         '직접 적은 추정치는 헤드헌팅 허가증으로 받는 것으로 계산합니다. 이벤트 추정치는 이벤트가 시작하는 날에 더합니다.',
     'gacha_planner.help.assumed.free':
-        '무료 헤드헌팅은 배너 기간 동안 하루 1회로 봅니다. 테이블은 하루 1회인지 밝히지 않으니 다르면 고쳐 주세요.',
+        '무료 헤드헌팅은 배너 기간 동안 하루 1회로 봅니다. 테이블은 하루 1회인지 밝히지 않으니 다르면 고쳐 주세요. 이미 열린 배너는 오늘부터 남은 날만 셉니다.',
     'gacha_planner.help.assumed.selection':
         '픽업이 1명인 배너에서 {selection}회 뒤 다음 6★이 픽업으로 확정된다는 횟수는 이 앱이 정한 값입니다. 배너에서 끌 수 있습니다.',
     'gacha_planner.help.assumed.pity':
@@ -175,8 +177,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.step.more': '{label}增加 {count}',
     'gacha_planner.step.less': '{label}减少 {count}',
     'gacha_planner.holdings.title': '持有资源',
-    'gacha_planner.holdings.day': '以 {date} 为准，之后的收入会自动计入。修改数值后，基准日会变为今天。',
-    'gacha_planner.holdings.account': '来自账号数据，以 {date} 为准。账号数据不含寻访凭证，请自行填写。',
+    'gacha_planner.holdings.day': '以 {date} 为准，之后的收入会自动计入。修改数值后，仅该项的基准日变为今天。',
+    'gacha_planner.holdings.account':
+        '来自账号数据，以 {date} 为准，之后的收入会自动计入。修改数值后，仅该项的基准日变为今天。账号数据不含寻访凭证，请自行填写。',
+    'gacha_planner.holdings.entered': '{date} 填写',
     'gacha_planner.holdings.kernel': '仅用于中坚卡池',
     'gacha_planner.holdings.use': '恢复为 {date} 的账号数据',
     'gacha_planner.convert': '也使用至纯源石',
@@ -244,11 +248,11 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.odds.title': '获得概率',
     'gacha_planner.odds.line': '{name} · {count} 次内至少 1 名',
     'gacha_planner.odds.anyone': '某一名概率提升的 6★',
+    'gacha_planner.odds.oneOf': '{count} 名 6★ 中的某一名',
     'gacha_planner.odds.choose': '选择目标干员',
     'gacha_planner.odds.remove': '从目标中移除{name}',
     'gacha_planner.odds.rateUps': '概率提升的 6★ 人数',
     'gacha_planner.odds.unknownType': '本应用不了解该类型的卡池，因此不计算概率。',
-    'gacha_planner.odds.oneOf': '{count} 名 6★ 中的某一名',
     'gacha_planner.odds.rateUpsUnknown': '数据中没有概率提升的 6★ 人数。展开卡池并选择人数后即可显示概率。',
     'gacha_planner.odds.uncounted': '“{name}”规则的次数不在数据中，因此未计入。实际概率可能更高。',
     'gacha_planner.odds.guarantee': '已计入第 {count} 次必得：{name}。',
@@ -264,6 +268,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.title': '仅限此卡池的次数',
     'gacha_planner.only.free': '免费寻访',
     'gacha_planner.only.free.note': '估算：开放期间每天 1 次，共 {count} 次',
+    'gacha_planner.only.free.note.open': '估算：从今天到结束每天 1 次，共 {count} 次',
     'gacha_planner.only.tickets': '专属凭证',
     'gacha_planner.only.tickets.note': '签到活动赠送的专属凭证，共 {count} 次',
     'gacha_planner.only.kernel': '可使用中坚寻访凭证 {count} 次。',
@@ -289,10 +294,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.tables.tickets': '专属凭证只计入签到活动赠送的部分。',
     'gacha_planner.help.assumed': '本应用的假设',
     'gacha_planner.help.assumed.days':
-        '从基准日到卡池开放日，按完整的天数与周数计算收入；每月收入在其间每个 1 日计入一次。已开放的卡池视为今天寻访。',
+        '从基准日到卡池开放日，按完整的天数与周数计算收入；每月收入在其间每个 1 日计入一次。已开放的卡池视为今天寻访。每种持有资源各有自己的基准日。',
     'gacha_planner.help.assumed.own': '自行填写的估算按获得寻访凭证计算，活动估算在活动开始当天计入。',
     'gacha_planner.help.assumed.free':
-        '免费寻访按开放期间每天 1 次计算。数据表没有说明是否为每天 1 次，如有不同请修改。',
+        '免费寻访按开放期间每天 1 次计算。数据表没有说明是否为每天 1 次，如有不同请修改。已开放的卡池只计算从今天起剩余的天数。',
     'gacha_planner.help.assumed.selection':
         '单人概率提升卡池在 {selection} 次后下一名 6★ 必为概率提升干员，该次数由本应用设定，可在卡池中关闭。',
     'gacha_planner.help.assumed.pity':
@@ -323,9 +328,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.step.less': '{label}を{count}減らす',
     'gacha_planner.holdings.title': '所持リソース',
     'gacha_planner.holdings.day':
-        '{date}時点の数です。以降の収入は自動で加算されます。数値を変更すると基準日は今日になります。',
+        '{date}時点の数です。以降の収入は自動で加算されます。数値を変更すると、その項目の基準日だけが今日になります。',
     'gacha_planner.holdings.account':
-        'アカウントから読み込んだ{date}時点の数です。スカウト券はアカウントデータに含まれないため、手動で入力してください。',
+        'アカウントから読み込んだ{date}時点の数です。以降の収入は自動で加算されます。数値を変更すると、その項目の基準日だけが今日になります。スカウト券はアカウントデータに含まれないため、手動で入力してください。',
+    'gacha_planner.holdings.entered': '{date}に入力',
     'gacha_planner.holdings.kernel': '中堅スカウト専用',
     'gacha_planner.holdings.use': '{date}のアカウントの数に戻す',
     'gacha_planner.convert': '純正源石も使う',
@@ -420,6 +426,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.title': 'このスカウト専用の回数',
     'gacha_planner.only.free': '無料スカウト',
     'gacha_planner.only.free.note': '推定：期間中毎日1回で{count}回',
+    'gacha_planner.only.free.note.open': '推定：今日から終了まで毎日1回で{count}回',
     'gacha_planner.only.tickets': '専用スカウト券',
     'gacha_planner.only.tickets.note': 'ログインイベントの専用スカウト券 {count}回分',
     'gacha_planner.only.kernel': '中堅スカウト券を{count}回分使えます。',
@@ -444,11 +451,11 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.tables.tickets': '専用スカウト券は、ログインイベントでもらえる分だけを数えます。',
     'gacha_planner.help.assumed': 'このアプリの仮定',
     'gacha_planner.help.assumed.days':
-        '基準日からスカウト開始日までの満日数・満週数で収入を数え、毎月の収入はその間の1日ごとに1回加算します。開催中のスカウトは今日引くものとします。',
+        '基準日からスカウト開始日までの満日数・満週数で収入を数え、毎月の収入はその間の1日ごとに1回加算します。開催中のスカウトは今日引くものとします。基準日は所持リソースの種類ごとに分かれています。',
     'gacha_planner.help.assumed.own':
         '自分で入れた見込みは、スカウト券で受け取るものとして計算します。イベントの見込みは、イベントの開始日に加算します。',
     'gacha_planner.help.assumed.free':
-        '無料スカウトは期間中1日1回とします。ゲームデータには1日1回かどうかの記載がないため、違う場合は変更してください。',
+        '無料スカウトは期間中1日1回とします。ゲームデータには1日1回かどうかの記載がないため、違う場合は変更してください。開催中のスカウトは、今日から残りの日数だけを数えます。',
     'gacha_planner.help.assumed.selection':
         '1人ピックアップのスカウトで{selection}回以降の次の★6がピックアップ確定になるという回数は、このアプリが定めた値です。スカウトごとの詳細でオフにできます。',
     'gacha_planner.help.assumed.pity':
@@ -479,8 +486,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.step.more': '{label}增加 {count}',
     'gacha_planner.step.less': '{label}減少 {count}',
     'gacha_planner.holdings.title': '持有資源',
-    'gacha_planner.holdings.day': '以 {date} 為準，之後的收入會自動計入。修改數值後，基準日會變為今天。',
-    'gacha_planner.holdings.account': '來自帳號資料，以 {date} 為準。帳號資料不含尋訪憑證，請自行填寫。',
+    'gacha_planner.holdings.day': '以 {date} 為準，之後的收入會自動計入。修改數值後，僅該項的基準日變為今天。',
+    'gacha_planner.holdings.account':
+        '來自帳號資料，以 {date} 為準，之後的收入會自動計入。修改數值後，僅該項的基準日變為今天。帳號資料不含尋訪憑證，請自行填寫。',
+    'gacha_planner.holdings.entered': '{date} 填寫',
     'gacha_planner.holdings.kernel': '僅用於中堅卡池',
     'gacha_planner.holdings.use': '恢復為 {date} 的帳號資料',
     'gacha_planner.convert': '也使用至純源石',
@@ -548,6 +557,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.odds.title': '獲得機率',
     'gacha_planner.odds.line': '{name} · {count} 次內至少 1 名',
     'gacha_planner.odds.anyone': '某一名機率提升的 6★',
+    'gacha_planner.odds.oneOf': '{count} 名 6★ 中的某一名',
     'gacha_planner.odds.choose': '選擇目標幹員',
     'gacha_planner.odds.remove': '從目標中移除{name}',
     'gacha_planner.odds.rateUps': '機率提升的 6★ 人數',
@@ -557,7 +567,6 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.odds.guarantee': '已計入第 {count} 次必得：{name}。',
     'gacha_planner.odds.inferred': '此卡池的機率提升幹員是根據開放當日首次登場的幹員推測的。',
     'gacha_planner.pity': '距上次 6★ 的次數',
-    'gacha_planner.odds.oneOf': '{count} 名 6★ 中的某一名',
     'gacha_planner.pity.note.standard': '標準・定向尋訪共用',
     'gacha_planner.pity.note.kernel': '中堅尋訪共用',
     'gacha_planner.pity.note.own': '僅計算此卡池',
@@ -568,6 +577,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.title': '僅限此卡池的次數',
     'gacha_planner.only.free': '免費尋訪',
     'gacha_planner.only.free.note': '估算：開放期間每天 1 次，共 {count} 次',
+    'gacha_planner.only.free.note.open': '估算：從今天到結束每天 1 次，共 {count} 次',
     'gacha_planner.only.tickets': '專屬憑證',
     'gacha_planner.only.tickets.note': '簽到活動贈送的專屬憑證，共 {count} 次',
     'gacha_planner.only.kernel': '可使用中堅尋訪憑證 {count} 次。',
@@ -593,10 +603,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.tables.tickets': '專屬憑證只計入簽到活動贈送的部分。',
     'gacha_planner.help.assumed': '本應用程式的假設',
     'gacha_planner.help.assumed.days':
-        '從基準日到卡池開放日，按完整的天數與週數計算收入；每月收入在其間每個 1 日計入一次。已開放的卡池視為今天尋訪。',
+        '從基準日到卡池開放日，按完整的天數與週數計算收入；每月收入在其間每個 1 日計入一次。已開放的卡池視為今天尋訪。每種持有資源各有自己的基準日。',
     'gacha_planner.help.assumed.own': '自行填寫的估算按獲得尋訪憑證計算，活動估算在活動開始當天計入。',
     'gacha_planner.help.assumed.free':
-        '免費尋訪按開放期間每天 1 次計算。資料表沒有說明是否為每天 1 次，如有不同請修改。',
+        '免費尋訪按開放期間每天 1 次計算。資料表沒有說明是否為每天 1 次，如有不同請修改。已開放的卡池只計算從今天起剩餘的天數。',
     'gacha_planner.help.assumed.selection':
         '單人機率提升卡池在 {selection} 次後下一名 6★ 必為機率提升幹員，該次數由本應用程式設定，可在卡池中關閉。',
     'gacha_planner.help.assumed.pity':
@@ -628,9 +638,15 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.step.less': 'Decrease {label} by {count}',
     'gacha_planner.holdings.title': 'What you have',
     'gacha_planner.holdings.day':
-        'As of {date}. Income after that day is added for you. Changing a number moves the date to today.',
+        'As of {date}. Income after that day is added for you. Changing a '
+            'number moves the date of that number to today; the others keep '
+            'theirs.',
     'gacha_planner.holdings.account':
-        'From your account, as of {date}. It has no permits, so enter those yourself.',
+        'From your account, as of {date}. Income after that day is added '
+            'for you. Changing a number moves the date of that number to '
+            'today; the others keep theirs. The account has no permits, so '
+            'enter those yourself.',
+    'gacha_planner.holdings.entered': 'Entered on {date}',
     'gacha_planner.holdings.kernel': 'Kernel banners only',
     'gacha_planner.holdings.use': "Use the account's numbers of {date}",
     'gacha_planner.convert': 'Also spend Originite Prime',
@@ -734,6 +750,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.free': 'Free pulls',
     'gacha_planner.only.free.note':
         'Estimate: one a day for the whole banner is {count}',
+    'gacha_planner.only.free.note.open':
+        'Estimate: one a day from today to the end is {count}',
     'gacha_planner.only.tickets': 'Banner tickets',
     'gacha_planner.only.tickets.note':
         'Tickets from sign-in events: {count} pulls',
@@ -764,11 +782,16 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         'Tickets for one banner count only where a sign-in event gives them.',
     'gacha_planner.help.assumed': 'What this app assumes',
     'gacha_planner.help.assumed.days':
-        'Income is counted by full days and full weeks from the day of your numbers to the day a banner opens; monthly income once for every 1st in between. Open banners are taken to be pulled today.',
+        'Income is counted by full days and full weeks from the day of '
+            'your numbers to the day a banner opens; monthly income once for '
+            'every 1st in between. Open banners are taken to be pulled today. '
+            'Each thing you have keeps its own day.',
     'gacha_planner.help.assumed.own':
         'Your own estimates count as Headhunting Permits; those for events come in on the day the event starts.',
     'gacha_planner.help.assumed.free':
-        'Free pulls are taken as one a day while the banner is open. The tables do not say so; change the number if it is different.',
+        'Free pulls are taken as one a day while the banner is open. The '
+            'tables do not say so; change the number if it is different. On an '
+            'open banner only the days left from today count.',
     'gacha_planner.help.assumed.selection':
         "That the next 6★ is the rate-up after {selection} pulls on a banner with one rate-up is this app's number. You can turn it off on such a banner.",
     'gacha_planner.help.assumed.pity':

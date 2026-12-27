@@ -8,6 +8,8 @@ import 'package:arknight_nexus/features/gacha/gacha_providers.dart';
 import 'package:arknight_nexus/features/gacha/gacha_tool.dart';
 import 'package:arknight_nexus/features/gacha_planner/gacha_planner_tool.dart';
 import 'package:arknight_nexus/features/gacha_planner/gacha_planner_widgets.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart'
+    show UnreleasedBadge;
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
@@ -67,7 +69,9 @@ Map<String, Object?> _stored(
 
 /// Income off, 6,000 orundum as of today: ten pulls everywhere.
 Map<String, Object?> _tenPulls([Map<String, Object?> more = const {}]) => {
-      'holdings': {'day': _today, 'orundum': 6000},
+      'holdings': {
+        'orundum': {'count': 6000, 'day': _today},
+      },
       'income': {
         'on': {
           'daily': false,
@@ -229,18 +233,39 @@ void main() {
         // 12,000 and 40 × 180 are 32 pulls.
         expect(tester.widget<Text>(_key('gp-have-pulls')).data, '37회');
         final saved = (await _saved(tester, service))!;
+        // The rest stays the account's, as of its day.
         expect(saved['holdings'], {
-          'day': _today,
-          'orundum': 12000,
-          'permits': 5,
-          'prime': 40,
+          'permits': {'count': 5, 'day': _today},
         });
+        expect(
+          _within('gp-holding-permits', find.textContaining('에 입력')),
+          findsOneWidget,
+        );
+        expect(
+          _within('gp-holding-orundum', find.textContaining('에 입력')),
+          findsNothing,
+        );
+        expect(_key('gp-use-account'), findsNothing);
         expect(saved['prime'], true);
 
         await _enter(tester, 'gp-have-orundum', 0);
         await _tap(tester, 'gp-use-account');
         // The account knows nothing of permits: they stay.
         expect(tester.widget<Text>(_key('gp-have-pulls')).data, '37회');
+        expect((await _saved(tester, service))!['holdings'], saved['holdings']);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('entering permits keeps the income since the account synced',
+          (tester) async {
+        await _pump(tester, size, account: _account(daysAgo: 30));
+        // 12,000 + 30 × 100 + 4 × 2,300 orundum are 40, the sign-in is 1.
+        expect(_available(tester, _single), '가능한 횟수 41회');
+        await _enter(tester, 'gp-have-permits', 10);
+        // The sign-in of the month is in the number entered today.
+        expect(_available(tester, _single), '가능한 횟수 50회');
+        await _tap(tester, 'gp-have-kernel-more');
+        expect(_available(tester, _single), '가능한 횟수 50회');
         expectNoErrors(tester);
       });
 
@@ -459,7 +484,10 @@ void main() {
         pool: _limited,
         stored: _stored(
           {
-            'holdings': {'day': _today, 'orundum': 9999999, 'prime': 9999999},
+            'holdings': {
+              for (final id in ['orundum', 'permits', 'kernel', 'prime'])
+                id: {'count': 9999999, 'day': _today},
+            },
             'rows': {
               _limited: {'pulls': 3000},
             },
@@ -561,7 +589,9 @@ void main() {
       _phone,
       stored: _stored(
         _tenPulls({
-          'holdings': {'day': _today - 45},
+          'holdings': {
+            'orundum': {'count': 0, 'day': _today - 45},
+          },
         }),
       ),
     );
@@ -573,6 +603,30 @@ void main() {
     await _tap(tester, 'gp-signin-$id');
     expect(_available(tester, id), '가능한 횟수 0회');
     expect(find.text('사냥의 나날 (출석 보상)'), findsOneWidget);
+  });
+
+  testWidgets('an estimate for an unreleased event says that it is one',
+      (tester) async {
+    const id = 'DOUBLE_KR_43_0_4';
+    await _pump(
+      tester,
+      _phone,
+      pool: id,
+      stored: _stored(
+        _tenPulls({
+          'income': {
+            'events': {'story': 4, 'mini': 4, 'collaboration': 4},
+          },
+        }),
+      ),
+    );
+    final income = 'gp-income-$id';
+    final ahead = _within(income, find.byType(UnreleasedBadge));
+    expect(ahead, findsWidgets);
+    expect(
+      _within(income, find.textContaining('예상 (추정)')),
+      findsNWidgets(ahead.evaluate().length),
+    );
   });
 
   testWidgets('without a name the odds are those of one rate-up',

@@ -7,9 +7,12 @@ import '../../services/gacha_engine.dart';
 import '../../services/gacha_odds.dart';
 import '../../services/gacha_planner_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../events/events_format.dart';
 import '../gacha/gacha_providers.dart';
 import '../gacha/gacha_tool.dart';
 import '../gacha/gacha_widgets.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import '../shared/number_format.dart';
 import '../shared/operator_picker.dart';
 import 'gacha_planner_settings.dart';
@@ -327,12 +330,16 @@ class _KeyValue extends StatelessWidget {
   const _KeyValue({
     required this.label,
     required this.value,
+    this.tags = const [],
     this.muted = false,
     super.key,
   });
 
   final String label;
   final String value;
+
+  /// Under the label.
+  final List<Widget> tags;
 
   /// Struck through: it does not count.
   final bool muted;
@@ -343,13 +350,26 @@ class _KeyValue extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.4,
-              color: muted ? RdColors.text3 : RdColors.text2,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: muted ? RdColors.text3 : RdColors.text2,
+                ),
+              ),
+              if (tags.isNotEmpty)
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: tags,
+                ),
+            ],
           ),
         ),
         const SizedBox(width: 10),
@@ -664,9 +684,12 @@ class _RowDetail extends StatelessWidget {
           label: i18n.t('gacha_planner.only.free'),
           note: entry.freeDefault == 0
               ? null
-              : i18n.t('gacha_planner.only.free.note', {
-                  'count': entry.freeDefault,
-                }),
+              : i18n.t(
+                  entry.row.isOpen
+                      ? 'gacha_planner.only.free.note.open'
+                      : 'gacha_planner.only.free.note',
+                  {'count': entry.freeDefault},
+                ),
           noteColor: RdColors.warningText,
           child: GachaPlannerStepper(
             id: 'free-${entry.id}',
@@ -720,6 +743,20 @@ class _RowDetail extends StatelessWidget {
             _KeyValue(
               label: _lineLabel(line),
               value: '+${_lineValue(line)}',
+              tags: [
+                if (line.unreleasedSource case final source?)
+                  UnreleasedBadge(label: unreleasedLabel(i18n, source)),
+                if (line.estimatedTime case final time?)
+                  Text(
+                    i18n.t('gacha.estimate', {
+                      'month': formatEventMonth(i18n, time),
+                    }),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: RdColors.unreleased,
+                    ),
+                  ),
+              ],
               muted: !line.counted,
             ),
         ],

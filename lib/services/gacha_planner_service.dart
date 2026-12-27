@@ -99,6 +99,12 @@ int _amount(Object? value, {int max = gachaPlanMaxAmount}) =>
 int? _amountOrNull(Object? value, {int max = gachaPlanMaxAmount}) =>
     value is num ? _amount(value, max: max) : null;
 
+/// What the player holds and can enter.
+enum GachaCurrency { orundum, permits, kernel, prime }
+
+/// An amount the user entered, and on which day.
+typedef GachaEntry = ({int count, int day});
+
 /// What the player has on [day].
 final class GachaHoldings {
   const GachaHoldings({
@@ -107,9 +113,15 @@ final class GachaHoldings {
     this.permits = 0,
     this.prime = 0,
     this.kernelPermits = 0,
+    this.days = const {},
   });
 
   final int day;
+
+  /// The day of an amount that is of another day than [day]. What comes in
+  /// is counted from the day of its own currency, so that a number entered
+  /// today does not take the income of the others since theirs away.
+  final Map<GachaCurrency, int> days;
   final int orundum;
 
   /// Headhunting Permits, in pulls.
@@ -121,41 +133,31 @@ final class GachaHoldings {
   /// Permits for kernel banners, in pulls.
   final int kernelPermits;
 
-  GachaHoldings copyWith({
-    int? day,
-    int? orundum,
-    int? permits,
-    int? prime,
-    int? kernelPermits,
-  }) =>
-      GachaHoldings(
-        day: day ?? this.day,
-        orundum: orundum ?? this.orundum,
-        permits: permits ?? this.permits,
-        prime: prime ?? this.prime,
-        kernelPermits: kernelPermits ?? this.kernelPermits,
-      );
+  int dayOf(GachaCurrency currency) => days[currency] ?? day;
 
-  static GachaHoldings? tryParse(Object? json) {
-    if (json is! Map || json['day'] is! num) {
-      return null;
-    }
+  int amountOf(GachaCurrency currency) => switch (currency) {
+        GachaCurrency.orundum => orundum,
+        GachaCurrency.permits => permits,
+        GachaCurrency.kernel => kernelPermits,
+        GachaCurrency.prime => prime,
+      };
+
+  /// With the amounts of [entries] in the place of these.
+  GachaHoldings withEntries(Map<GachaCurrency, GachaEntry> entries) {
+    int amount(GachaCurrency currency) =>
+        entries[currency]?.count ?? amountOf(currency);
     return GachaHoldings(
-      day: _amount(json['day']),
-      orundum: _amount(json['orundum']),
-      permits: _amount(json['permits']),
-      prime: _amount(json['prime']),
-      kernelPermits: _amount(json['kernel']),
+      day: day,
+      orundum: amount(GachaCurrency.orundum),
+      permits: amount(GachaCurrency.permits),
+      prime: amount(GachaCurrency.prime),
+      kernelPermits: amount(GachaCurrency.kernel),
+      days: {
+        ...days,
+        for (final MapEntry(:key, :value) in entries.entries) key: value.day,
+      },
     );
   }
-
-  Map<String, Object?> toJson() => {
-        'day': day,
-        if (orundum != 0) 'orundum': orundum,
-        if (permits != 0) 'permits': permits,
-        if (prime != 0) 'prime': prime,
-        if (kernelPermits != 0) 'kernel': kernelPermits,
-      };
 }
 
 /// Which income counts, and the user's own numbers for it.
@@ -431,7 +433,7 @@ final class GachaCustomBanner {
 /// Everything the user set for one region.
 final class GachaPlan {
   const GachaPlan({
-    this.holdings,
+    this.entered = const {},
     this.convertPrime = false,
     this.selectionRule = true,
     this.income = const GachaIncomeSettings(),
@@ -440,8 +442,8 @@ final class GachaPlan {
     this.pity = const {},
   });
 
-  /// Null until the user changed one: the account's else.
-  final GachaHoldings? holdings;
+  /// What the user entered; the account's numbers else.
+  final Map<GachaCurrency, GachaEntry> entered;
 
   /// Whether Originite Prime pays for pulls once the orundum is used up.
   final bool convertPrime;
@@ -460,7 +462,7 @@ final class GachaPlan {
   GachaRowPlan row(String id) => rows[id] ?? const GachaRowPlan();
 
   GachaPlan copyWith({
-    GachaHoldings? holdings,
+    Map<GachaCurrency, GachaEntry>? entered,
     bool? convertPrime,
     bool? selectionRule,
     GachaIncomeSettings? income,
@@ -469,13 +471,23 @@ final class GachaPlan {
     Map<String, int>? pity,
   }) =>
       GachaPlan(
-        holdings: holdings ?? this.holdings,
+        entered: entered ?? this.entered,
         convertPrime: convertPrime ?? this.convertPrime,
         selectionRule: selectionRule ?? this.selectionRule,
         income: income ?? this.income,
         rows: rows ?? this.rows,
         custom: custom ?? this.custom,
         pity: pity ?? this.pity,
+      );
+
+  /// With [count] of [currency] as of [day]; the others keep theirs.
+  GachaPlan withEntered(GachaCurrency currency, int count, int day) =>
+      copyWith(entered: {...entered, currency: (count: count, day: day)});
+
+  /// Without what was entered for [currencies].
+  GachaPlan withoutEntered(Set<GachaCurrency> currencies) => copyWith(
+        entered: {...entered}
+          ..removeWhere((currency, _) => currencies.contains(currency)),
       );
 
   GachaPlan withRow(String id, GachaRowPlan row) => copyWith(
@@ -523,11 +535,18 @@ final class GachaPlan {
     if (json is! Map) {
       return const GachaPlan();
     }
+    final holdings = json['holdings'];
     final rows = json['rows'];
     final custom = json['custom'];
     final pity = json['pity'];
     return GachaPlan(
-      holdings: GachaHoldings.tryParse(json['holdings']),
+      entered: {
+        if (holdings is Map)
+          for (final currency in GachaCurrency.values)
+            if (holdings[currency.name]
+                case {'count': final num count, 'day': final num day})
+              currency: (count: _amount(count), day: _amount(day)),
+      },
       convertPrime: json['prime'] == true,
       selectionRule: json['selection'] != false,
       income: GachaIncomeSettings.fromJson(json['income']),
@@ -555,7 +574,11 @@ final class GachaPlan {
 
   /// Empty when nothing was set.
   Map<String, Object?> toJson() => {
-        if (holdings != null) 'holdings': holdings!.toJson(),
+        if (entered.isNotEmpty)
+          'holdings': {
+            for (final MapEntry(:key, :value) in entered.entries)
+              key.name: {'count': value.count, 'day': value.day},
+          },
         if (convertPrime) 'prime': true,
         if (!selectionRule) 'selection': false,
         if (income.toJson() case final settings when settings.isNotEmpty)
@@ -728,6 +751,8 @@ final class GachaIncomeLine {
     this.times = 1,
     this.eventName,
     this.group,
+    this.unreleasedSource,
+    this.estimatedTime,
     this.counted = true,
   });
 
@@ -741,6 +766,11 @@ final class GachaIncomeLine {
   /// [GachaIncomeKind.allowance].
   final String? eventName;
   final GachaEventGroup? group;
+
+  /// The region an event has its name from when it is not out in this one,
+  /// and when it is estimated to begin here, in epoch seconds.
+  final String? unreleasedSource;
+  final int? estimatedTime;
 
   /// False for a sign-in event the user left out.
   final bool counted;
@@ -884,12 +914,26 @@ final class GachaLedger {
 /// Our assumption: the table has 1 for a window of two weeks and does not
 /// say whether that is one pull or one a day. The planner calls the number
 /// an estimate and lets the user change it.
-int gachaFreePullsOf(GachaData data, String poolId) {
+///
+/// With [now] the days that have passed are left out: nobody gets their
+/// pulls any more. The window of an unreleased banner is that of its source
+/// region and always counts in full.
+int gachaFreePullsOf(GachaData data, String poolId, {DateTime? now}) {
+  final seconds = now == null
+      ? 0
+      : now.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
+  int days(int from, int to) =>
+      math.max(0, ((to - from) / Duration.secondsPerDay).ceil());
   var pulls = 0;
-  for (final entry in [...data.freePulls, ...data.aheadFreePulls]) {
-    if (entry.poolId == poolId && entry.endTime > entry.openTime) {
-      pulls += entry.count *
-          ((entry.endTime - entry.openTime) / Duration.secondsPerDay).ceil();
+  for (final entry in data.freePulls) {
+    if (entry.poolId == poolId) {
+      pulls +=
+          entry.count * days(math.max(entry.openTime, seconds), entry.endTime);
+    }
+  }
+  for (final entry in data.aheadFreePulls) {
+    if (entry.poolId == poolId) {
+      pulls += entry.count * days(entry.openTime, entry.endTime);
     }
   }
   return pulls;
@@ -921,7 +965,11 @@ const _primeId = '4002';
 const _permitPulls = {'7003': 1, '7004': 10};
 const _kernelPermitPulls = {'classic_gacha': 1, 'classic_gacha_10': 10};
 
-GachaWallet _signInGives(EventSignIn signIn) {
+/// What [signIn] gives of the currencies [counts] is true for.
+GachaWallet _signInGives(
+  EventSignIn signIn,
+  bool Function(GachaCurrency currency) counts,
+) {
   var orundum = 0;
   var prime = 0;
   var permits = 0;
@@ -933,10 +981,10 @@ GachaWallet _signInGives(EventSignIn signIn) {
     kernel += count * (_kernelPermitPulls[id] ?? 0);
   }
   return GachaWallet(
-    orundum: orundum,
-    prime: prime,
-    permits: permits,
-    kernelPermits: kernel,
+    orundum: counts(GachaCurrency.orundum) ? orundum : 0,
+    prime: counts(GachaCurrency.prime) ? prime : 0,
+    permits: counts(GachaCurrency.permits) ? permits : 0,
+    kernelPermits: counts(GachaCurrency.kernel) ? kernel : 0,
   );
 }
 
@@ -959,13 +1007,14 @@ GachaEventGroup? _groupOf(EventKind kind, int start, Set<int> collaborations) {
 }
 
 /// The income of events, by the day it counts from: an event that begins
-/// after the day of the holdings counts in full from its first day. One of
-/// another region counts from the first of its estimated month.
+/// after the day of the holdings counts in full from its first day, for
+/// every currency by its own day. One of another region counts from the
+/// first of its estimated month.
 List<({int day, GachaIncomeLine line})> _eventIncome({
   required GachaData data,
   required EventsData events,
   required GachaIncomeSettings settings,
-  required int since,
+  required int Function(GachaCurrency currency) since,
   required int today,
   required bool includeUnreleased,
 }) {
@@ -976,7 +1025,12 @@ List<({int day, GachaIncomeLine line})> _eventIncome({
       (pool.isUnreleased ? ahead : own).add(pool.openTime);
     }
   }
-  GachaIncomeLine? allowance(GachaEventGroup? group, String name) {
+  GachaIncomeLine? allowance(
+    GachaEventGroup? group,
+    String name, {
+    String? source,
+    int? time,
+  }) {
     final pulls = group == null ? 0 : settings.allowanceOf(group);
     return pulls == 0
         ? null
@@ -985,17 +1039,17 @@ List<({int day, GachaIncomeLine line})> _eventIncome({
             gives: GachaWallet(permits: pulls),
             eventName: name,
             group: group,
+            unreleasedSource: source,
+            estimatedTime: time,
           );
   }
 
   final lines = <({int day, GachaIncomeLine line})>[];
   for (final event in events.events) {
     final day = gachaDayOfSeconds(event.startTime);
-    if (day <= since) {
-      continue;
-    }
+    bool counts(GachaCurrency currency) => day > since(currency);
     if (event.signIn case final signIn?) {
-      final gives = _signInGives(signIn);
+      final gives = _signInGives(signIn, counts);
       if (!gives.isEmpty) {
         lines.add(
           (
@@ -1008,6 +1062,10 @@ List<({int day, GachaIncomeLine line})> _eventIncome({
           ),
         );
       }
+    }
+    // An estimate is in pulls, which come as permits.
+    if (!counts(GachaCurrency.permits)) {
+      continue;
     }
     if (allowance(_groupOf(event.kind, event.startTime, own), event.name)
         case final line?) {
@@ -1023,6 +1081,8 @@ List<({int day, GachaIncomeLine line})> _eventIncome({
       if (allowance(
         _groupOf(event.kind, event.sourceStartTime, ahead),
         event.name,
+        source: event.unreleasedSource,
+        time: time,
       )
           case final line?) {
         lines.add((day: math.max(today, _firstOfMonth(time)), line: line));
@@ -1038,22 +1098,23 @@ List<({int day, GachaIncomeLine line})> _eventIncome({
   return [for (final index in order) lines[index]];
 }
 
-/// The regular income after [since], up to and with [to]: full days, full
-/// weeks and first days of a month. The rule is ours; the help sheet says
-/// it. Lines are the difference to [from], so that no part of a week is lost
-/// between two banners.
+/// The regular income after the day [since] gives for what it is paid in, up
+/// to and with [to]: full days, full weeks and first days of a month. The
+/// rule is ours; the help sheet says it. Lines are the difference to [from],
+/// so that no part of a week is lost between two banners.
 List<GachaIncomeLine> _regularIncome({
   required GachaIncomeSettings settings,
   required GachaIncome? table,
-  required int since,
+  required int Function(GachaCurrency currency) since,
   required int from,
   required int to,
 }) {
-  int days(int day) => math.max(0, day - since);
+  final paidSince = since(GachaCurrency.orundum);
+  int days(int day) => math.max(0, day - paidSince);
   final dayCount = days(to) - days(from);
   final weekCount = days(to) ~/ 7 - days(from) ~/ 7;
-  final monthCount = gachaMonthStarts(since, to) -
-      gachaMonthStarts(since, math.max(since, from));
+  final monthCount =
+      gachaMonthStarts(math.max(from, since(GachaCurrency.permits)), to);
 
   GachaIncomeLine? line(GachaIncomeSource source) {
     if (!settings.isOn(source)) {
@@ -1131,7 +1192,8 @@ GachaLedger gachaLedger({
   final costs = data.income ?? gachaFallbackIncome;
   final today = gachaDayOf(now.toLocal());
   // A clock that went back must not make days disappear.
-  final since = math.min(holdings.day, today);
+  int since(GachaCurrency currency) =>
+      math.min(holdings.dayOf(currency), today);
   final schedule = gachaSchedule(
     data,
     now: now,
@@ -1155,7 +1217,7 @@ GachaLedger gachaLedger({
     prime: holdings.prime,
     kernelPermits: holdings.kernelPermits,
   );
-  var from = since;
+  var from = GachaCurrency.values.map(since).reduce(math.min);
   var nextEvent = 0;
   var total = const GachaSpending();
   final started = <String>{};
@@ -1190,7 +1252,8 @@ GachaLedger gachaLedger({
       }
     }
 
-    final freeDefault = row.isCustom ? 0 : gachaFreePullsOf(data, row.id);
+    final freeDefault =
+        row.isCustom ? 0 : gachaFreePullsOf(data, row.id, now: now);
     final ticketDefault =
         row.isCustom ? 0 : gachaTicketPullsOf(data, events, row.id);
     final free = rowPlan.freePulls ?? freeDefault;

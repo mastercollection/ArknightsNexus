@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,26 +96,29 @@ class GachaPlannerController extends Notifier<GachaPlannerState> {
   }
 }
 
-/// What the plan starts from: the user's own numbers, else those of the
-/// account when it is on [region]'s server, else nothing as of [today].
+/// What the plan starts from: the account's numbers when it is on [region]'s
+/// server, else nothing, with what the user entered in their place.
 ///
-/// The account has orundum and Originite Prime; permits are not in it.
+/// The account has orundum and Originite Prime; permits are not in it. What
+/// nobody entered counts as nothing since the first number was, or [today].
 GachaHoldings gachaEffectiveHoldings(
   GachaPlan plan, {
   required RegionCode region,
   required AccountProfile? account,
   required int today,
 }) =>
-    plan.holdings ??
-    gachaAccountHoldings(account, region) ??
-    GachaHoldings(day: today);
+    (gachaAccountHoldings(account, region) ??
+            GachaHoldings(
+              day: [for (final entry in plan.entered.values) entry.day]
+                  .fold(today, math.min),
+            ))
+        .withEntries(plan.entered);
 
 /// Null without an account on [region]'s server.
 GachaHoldings? gachaAccountHoldings(
   AccountProfile? account,
-  RegionCode region, {
-  GachaHoldings? permits,
-}) {
+  RegionCode region,
+) {
   if (account == null || account.region != region.value) {
     return null;
   }
@@ -122,7 +126,5 @@ GachaHoldings? gachaAccountHoldings(
     day: gachaDayOf(account.syncedAt.toLocal()),
     orundum: account.orundum,
     prime: account.originium,
-    permits: permits?.permits ?? 0,
-    kernelPermits: permits?.kernelPermits ?? 0,
   );
 }

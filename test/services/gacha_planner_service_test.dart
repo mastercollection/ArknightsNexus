@@ -36,7 +36,7 @@ void main() {
       gachaLedger(
         data: of ?? data,
         plan: plan,
-        holdings: holdings ?? plan.holdings ?? GachaHoldings(day: today),
+        holdings: holdings ?? GachaHoldings(day: today),
         now: at ?? now,
         events: withEvents,
         includeUnreleased: includeUnreleased,
@@ -242,6 +242,59 @@ void main() {
       );
     });
 
+    test('counts for every currency from its own day', () {
+      GachaLedger with_(Map<GachaCurrency, GachaEntry> entered) => ledger(
+            GachaPlan(
+              custom: plan().custom,
+              income: const GachaIncomeSettings(otherPulls: 2),
+            ),
+            holdings: GachaHoldings(
+              day: gachaDayOf(DateTime(2026, 11, 20)),
+              orundum: 600,
+            ).withEntries(entered),
+            includeUnreleased: false,
+            at: DateTime(2026, 12, 26, 12),
+          );
+      final day = gachaDayOf(DateTime(2026, 12, 26));
+      expect(
+        times(with_({}).rows.first.income),
+        {
+          GachaIncomeKind.daily: 36,
+          GachaIncomeKind.weekly: 5,
+          GachaIncomeKind.annihilation: 5,
+          GachaIncomeKind.monthlyPermits: 1,
+          GachaIncomeKind.other: 1,
+        },
+      );
+      // Entering the permits of today leaves the orundum its 36 days.
+      final permits = with_({GachaCurrency.permits: (count: 7, day: day)});
+      expect(
+        times(permits.rows.first.income),
+        {
+          GachaIncomeKind.daily: 36,
+          GachaIncomeKind.weekly: 5,
+          GachaIncomeKind.annihilation: 5,
+        },
+      );
+      expect(
+        permits.rows.first.available,
+        7 + (600 + 36 * 100 + 5 * 2300) ~/ 600,
+      );
+      // And the other way round.
+      expect(
+        times(
+          with_({GachaCurrency.orundum: (count: 0, day: day)})
+              .rows
+              .first
+              .income,
+        ),
+        {GachaIncomeKind.monthlyPermits: 1, GachaIncomeKind.other: 1},
+      );
+      // The months after it count once.
+      final late = sum(permits, 'custom:2');
+      expect(late.permits, 3 * (1 + 2));
+    });
+
     test('of a month is 30 days, four weeks and one sign-in', () {
       final wallet = gachaMonthlyIncome(
         const GachaIncomeSettings(otherPulls: 2),
@@ -281,6 +334,26 @@ void main() {
       // The tickets of act58sign are this banner's own.
       expect((first.id, first.available), ('LINKAGE_KR_42_0_5', 21));
       expect(result.rows[1].income, isEmpty, reason: 'counted once');
+    });
+
+    test('count for a currency only after its own day', () {
+      GachaLedgerRow first(Map<GachaCurrency, GachaEntry> entered) => ledger(
+            const GachaPlan(income: nothing),
+            holdings: GachaHoldings(day: since).withEntries(entered),
+            at: at,
+            withEvents: events,
+          ).rows.first;
+      final day = gachaDayOf(at);
+      expect(
+        first({GachaCurrency.permits: (count: 0, day: day)}).income,
+        hasLength(2),
+      );
+      expect(
+        first({GachaCurrency.orundum: (count: 0, day: day)})
+            .income
+            .where((line) => line.gives.orundum > 0),
+        isEmpty,
+      );
     });
 
     test('from before are in the holdings already', () {
@@ -399,6 +472,34 @@ void main() {
       expect(gachaFreePullsOf(data, 'LIMITED_KR_42_0_1'), 14);
       expect(gachaFreePullsOf(data, 'LIMITED_79_0_1'), 14);
       expect(gachaFreePullsOf(data, 'SINGLE_KR_43_0_1'), 0);
+    });
+
+    test('free pulls of days that have passed are gone', () {
+      final pool = data.pool('LIMITED_KR_42_0_1')!;
+      DateTime at(int seconds) =>
+          DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
+      int left(DateTime now) => gachaFreePullsOf(data, pool.id, now: now);
+      expect(left(at(pool.openTime - 5 * 86400)), 14);
+      expect(left(at(pool.openTime)), 14);
+      expect(left(at(pool.endTime - 3 * 86400)), 3);
+      expect(left(at(pool.endTime - 3600)), 1);
+      expect(left(at(pool.endTime + 1)), 0);
+      expect(
+        row(
+          ledger(const GachaPlan(), at: at(pool.endTime - 3600)),
+          pool.id,
+        ).freeDefault,
+        1,
+      );
+      // The dates of an unreleased banner are those of its source region.
+      expect(
+        gachaFreePullsOf(
+          data,
+          'LIMITED_79_0_1',
+          now: DateTime.utc(2027, 6),
+        ),
+        14,
+      );
     });
 
     test('are spent first and do not carry over', () {
@@ -545,13 +646,10 @@ void main() {
   group('a plan', () {
     test('survives its own encoding', () {
       final plan = GachaPlan(
-        holdings: const GachaHoldings(
-          day: 20800,
-          orundum: 12000,
-          permits: 14,
-          prime: 80,
-          kernelPermits: 3,
-        ),
+        entered: const {
+          GachaCurrency.orundum: (count: 12000, day: 20790),
+          GachaCurrency.permits: (count: 0, day: 20800),
+        },
         convertPrime: true,
         selectionRule: false,
         income: const GachaIncomeSettings(otherPulls: 4)
@@ -603,7 +701,12 @@ void main() {
 
     test('reads odd documents without failing', () {
       final plan = GachaPlan.fromJson({
-        'holdings': {'day': 'x'},
+        'holdings': {
+          'orundum': {'count': 5, 'day': 'x'},
+          'permits': 7,
+          'prime': {'count': 1e12, 'day': 20000},
+          'x': {'count': 1, 'day': 1},
+        },
         'income': {
           'on': {'daily': 1, 'weekly': false, 'x': true},
           'amounts': {'weekly': -5, 'daily': 'many'},
@@ -625,7 +728,9 @@ void main() {
         ],
         'pity': {'standard': 500, 'kernel': -1},
       });
-      expect(plan.holdings, isNull);
+      expect(plan.entered, {
+        GachaCurrency.prime: (count: gachaPlanMaxAmount, day: 20000),
+      });
       expect(plan.income.isOn(GachaIncomeSource.daily), isTrue);
       expect(plan.income.isOn(GachaIncomeSource.weekly), isFalse);
       expect(plan.income.amounts, {GachaIncomeSource.weekly: 0});
