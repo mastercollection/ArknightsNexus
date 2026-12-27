@@ -24,6 +24,7 @@ final class OperatorLookup {
     this.baseId,
     this.unlockStageIds = const [],
     this.versions = const [],
+    this.formModules = const [],
     this.extrasFailed = false,
   });
 
@@ -43,6 +44,11 @@ final class OperatorLookup {
   /// The other operators that are versions of this one, by id. The region
   /// may lack one of them.
   final List<String> versions;
+
+  /// The modules the region's data lists under this operator although they
+  /// belong to its forms ([OperatorModule.tmplId]): not in [detail]. An old
+  /// plan of the operator can have them.
+  final List<OperatorModule> formModules;
 
   /// Whether a pack could not be loaded, so that [versions] or the modules
   /// of a region ahead may be missing. Say so; the operator itself is right.
@@ -97,6 +103,10 @@ final operatorLookupOfProvider = FutureProvider.autoDispose
   if (released != null) {
     return OperatorLookup(
       detail: withModules(released),
+      formModules: [
+        for (final module in released.modules)
+          if (!_isOwnModule(released, module)) module,
+      ],
       versions: forms.value?.otherVersionsOf(operatorId) ?? const [],
       extrasFailed: extrasFailed,
     );
@@ -156,8 +166,11 @@ Future<({T? value, Object? error, StackTrace? stackTrace})> _settled<T>(
 /// her forms').
 List<OperatorModule> ownModulesOf(OperatorDetail detail) => [
       for (final module in detail.modules)
-        if (module.tmplId.isEmpty || module.tmplId == detail.id) module,
+        if (_isOwnModule(detail, module)) module,
     ];
+
+bool _isOwnModule(OperatorDetail detail, OperatorModule module) =>
+    module.tmplId.isEmpty || module.tmplId == detail.id;
 
 /// [detail] with the modules only a region ahead has after its own, each
 /// marked with where it comes from. [modules] is the shard

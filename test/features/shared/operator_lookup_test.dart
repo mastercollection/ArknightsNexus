@@ -138,6 +138,7 @@ void main() {
     expect(amiya.origin, OperatorOrigin.released);
     expect(amiya.baseId, isNull);
     expect(modules(amiya), [('own', null), ('old', null), ('own_new', 'cn')]);
+    expect([for (final m in amiya.formModules) m.uniEquipId], ['medic']);
     expect(amiya.versions, isEmpty);
     expect(amiya.extrasFailed, isFalse);
 
@@ -145,6 +146,7 @@ void main() {
     final chen = (await lookup(_chen))!;
     expect(modules(chen), [('chen', null), ('chen_new', 'cn')]);
     expect(chen.versions, [_chenAlter]);
+    expect(chen.formModules, isEmpty);
   });
 
   test('a form: its base operator, its stages and its own modules', () async {
@@ -153,6 +155,7 @@ void main() {
     expect(medic.baseId, _amiya);
     expect(medic.unlockStageIds, ['main_14-21']);
     expect(modules(medic), [('medic', null), ('medic_new', 'cn')]);
+    expect(medic.formModules, isEmpty);
   });
 
   test('an operator nobody can obtain, and one nobody knows', () async {
