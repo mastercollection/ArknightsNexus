@@ -359,6 +359,75 @@ void main() {
       expect(permanent('act6bossrush_01', now), isFalse);
     });
 
+    group('the open record of a stage', () {
+      final records = StageListsFixture.records();
+      StageRecord? of(
+        String stageId, {
+        StageListsFixture? from,
+        int? now,
+      }) =>
+          StageZoneNames(
+            _i18n,
+            events: (from ?? records).events,
+            nowSeconds: now ?? StageListsFixture.nowSeconds,
+          ).recordOf((from ?? records).stage(stageId));
+
+      test('has its own cost and rewards', () {
+        final record = of('act25side_06')!;
+
+        expect(record.costKnown && record.rewardsKnown, isTrue);
+        expect(record.ownCost && record.ownRewards, isTrue);
+        expect(record.stage.apCost, 12);
+        // They go with the cost, and the event's are not the record's.
+        expect((record.stage.expGain, record.stage.goldGain), (0, 0));
+        expect(record.stage.stageId, 'act25side_06');
+        expect(record.stage.levelId, records.stage('act25side_06').levelId);
+        expect(
+          record.stage.rewards.map((reward) => reward.type),
+          isNot(contains('ACTIVITY_ITEM')),
+        );
+      });
+
+      test('keeps the cost the maps do not list', () {
+        final record = of('act9d0_01')!;
+
+        expect(record.costKnown, isTrue);
+        expect(record.ownCost, isFalse);
+        expect(record.stage.apCost, 9);
+        expect(record.stage.expGain, 90);
+        final regular = record.stage.rewards
+            .where((reward) => reward.dropType == 'NORMAL')
+            .single;
+        expect((regular.id, regular.occPercent), ('30032', 'ALMOST'));
+        expect(
+          record.stage.rewards.where(
+            (reward) =>
+                reward.dropType == 'ADDITIONAL' &&
+                reward.occPercent == 'SOMETIMES',
+          ),
+          hasLength(7),
+        );
+      });
+
+      test('is the stage of the table while the pack says nothing', () {
+        final record = of('act16d5_08', from: fixture)!;
+
+        expect(record.costKnown || record.rewardsKnown, isFalse);
+        expect(record.ownCost || record.ownRewards, isFalse);
+        expect(record.stage, same(fixture.stage('act16d5_08')));
+      });
+
+      test('is none before it opens and outside events', () {
+        expect(of('act9d0_01', now: 1630000000), isNull);
+        expect(of('act43side_01', from: fixture), isNull);
+        expect(of('main_01-07', from: fixture), isNull);
+        expect(
+          const StageZoneNames(_i18n).recordOf(records.stage('act9d0_01')),
+          isNull,
+        );
+      });
+    });
+
     test('beside a stage only a zone that says something is named', () {
       String? of(String stageId) => names.headingOf(fixture.stage(stageId));
 

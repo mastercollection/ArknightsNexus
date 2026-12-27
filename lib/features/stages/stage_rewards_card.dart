@@ -14,6 +14,7 @@ import '../farm/farm_sources_sheet.dart';
 import '../farm/farm_widgets.dart';
 import '../plan/plan_shortage.dart';
 import 'stage_drops.dart';
+import 'stage_format.dart';
 import 'stage_section.dart';
 
 /// Everything a stage gives, grouped as the game does. A material shows
@@ -24,8 +25,8 @@ import 'stage_section.dart';
 /// game's own word for the chance stands in.
 ///
 /// The reward list of an event stage is the event run's. Where the permanent
-/// record can be played instead, the card says so: its drops and its sanity
-/// cost may be others.
+/// record is played instead, the card lists what [record] gives; while that
+/// is not known it says that its drops and its sanity cost may be others.
 class StageRewardsCard extends ConsumerStatefulWidget {
   const StageRewardsCard({
     required this.i18n,
@@ -33,6 +34,7 @@ class StageRewardsCard extends ConsumerStatefulWidget {
     required this.items,
     required this.operatorNames,
     this.hasRecord = false,
+    this.record,
     super.key,
   });
 
@@ -43,6 +45,9 @@ class StageRewardsCard extends ConsumerStatefulWidget {
 
   /// Whether the stage's event has an open permanent record.
   final bool hasRecord;
+
+  /// [stage] as that record has it; null while the event itself runs.
+  final StageRecord? record;
 
   @override
   ConsumerState<StageRewardsCard> createState() => _StageRewardsCardState();
@@ -60,8 +65,9 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
     final shortage = shortages.valueOrNull;
     int shortOf(String id) => shortage?.shortOf(id).ceil() ?? 0;
 
+    final record = widget.record;
     final groups = stageDrops(
-      widget.stage,
+      record?.stage ?? widget.stage,
       data?.table,
       minSamples: FarmFilters.defaultMinSamples,
     );
@@ -72,11 +78,15 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
     final measured = drops.where((drop) => drop.row != null);
     final copies = measured.where((drop) => drop.row!.permanentCopy);
     final matrix = data?.table.matrix;
-    final fromEvent = widget.hasRecord || copies.isNotEmpty;
+    final fromEvent = (widget.hasRecord || copies.isNotEmpty) &&
+        !(record?.rewardsKnown ?? false);
     final recordNotes = [
       if (fromEvent) i18n.t('stages.rewards.recordLists'),
+      if (record != null && record.ownRewards)
+        i18n.t('stages.rewards.recordOwn'),
       if (copies.isNotEmpty) i18n.t('stages.rewards.recordRates'),
-      if (copies.any((drop) => drop.row!.sanityPerItem != null))
+      if (!(record?.costKnown ?? false) &&
+          copies.any((drop) => drop.row!.sanityPerItem != null))
         i18n.t('stages.rewards.recordCost'),
     ];
     final notes = [

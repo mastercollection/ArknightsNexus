@@ -281,6 +281,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         final stage = _stage;
         final names = ref.watch(stageZoneNamesProvider);
         final event = stage == null ? null : names.eventOf(stage);
+        final record = stage == null ? null : names.recordOf(stage);
         header = _Header(
           i18n: i18n,
           code: stage?.code,
@@ -288,6 +289,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           stage: stage,
           zone: stage == null ? null : names.headingOf(stage),
           event: event,
+          record: record,
           onEvent: event == null || !available(eventsTool)
               ? null
               : () => context.push(eventPath(event.id)),
@@ -340,6 +342,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             code: stage.code,
             stage: stage,
             hasRecord: event?.hasRecord ?? false,
+            record: record,
             codex: available(enemiesTool),
           );
         }
@@ -382,14 +385,16 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
 
   /// The battle's cards. [stage] adds what the stage table knows (briefing,
   /// rewards); a level file alone has [code] and its own numbers. With
-  /// [hasRecord] the stage's event stays open as a permanent record. With
-  /// [codex] an enemy opens in the enemy codex.
+  /// [hasRecord] the stage's event stays open as a permanent record, and
+  /// [record] is the stage as that has it. With [codex] an enemy opens in
+  /// the enemy codex.
   Widget _body(
     NexusI18n i18n, {
     required String code,
     required StageSummary? stage,
     required bool codex,
     bool hasRecord = false,
+    StageRecord? record,
   }) {
     final detail = _detail;
     final immunity = ref.watch(stageImmunityInfoProvider).valueOrNull ??
@@ -465,7 +470,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     } else if (StageCategory.of(stage) == StageCategory.annihilation) {
       // It has no reward list: everything it gives is on its ladder.
       rewards = StageAnnihilationCard(i18n: i18n, stageId: stage.stageId);
-    } else if (stage.rewards.isEmpty) {
+    } else if ((record?.stage ?? stage).rewards.isEmpty) {
       rewards = null;
     } else {
       rewards = StageRewardsCard(
@@ -474,6 +479,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         items: _items,
         operatorNames: _operatorNames,
         hasRecord: hasRecord,
+        record: record,
       );
     }
     final enemies = detail == null || detail.enemies.isEmpty
@@ -588,6 +594,7 @@ class _Header extends StatelessWidget {
     required this.zone,
     required this.event,
     required this.backTooltip,
+    this.record,
     required this.variants,
     required this.onBack,
     required this.onVariant,
@@ -612,6 +619,9 @@ class _Header extends StatelessWidget {
   final String? zone;
   final StageEvent? event;
 
+  /// [stage] as the open permanent record of [event] has it.
+  final StageRecord? record;
+
   /// Opens the page of [event]; null shows the zone as plain text.
   final VoidCallback? onEvent;
 
@@ -634,15 +644,24 @@ class _Header extends StatelessWidget {
     final code = this.code;
     final name = this.name;
     final onVariant = this.onVariant;
+    final record = this.record;
+    final gains = record?.stage ?? stage;
     final chips = stage == null || stage.levelId == null
         ? const <Widget>[]
         : [
-            // The floors of the Stationary Security Service cost none.
-            if (stage.apCost > 0)
+            // The floors of the Stationary Security Service cost none; a
+            // record that is free where the event was not says so.
+            if (record != null && record.ownCost)
+              RdPill(
+                label: i18n.t('stages.apRecord', {'ap': record.stage.apCost}),
+              )
+            else if (stage.apCost > 0)
               RdPill(
                 label: i18n.t(
                   // The permanent record may cost another amount.
-                  event?.hasRecord ?? false ? 'farm.row.apEvent' : 'stages.ap',
+                  (event?.hasRecord ?? false) && !(record?.costKnown ?? false)
+                      ? 'farm.row.apEvent'
+                      : 'stages.ap',
                   {'ap': stage.apCost},
                 ),
               ),
@@ -651,18 +670,18 @@ class _Header extends StatelessWidget {
               RdPill(
                 label: i18n.t('stages.recommended', {'level': level}),
               ),
-            if (stage.expGain > 0)
+            if (gains!.expGain > 0)
               RdPill(
                 label: i18n.t('stages.exp', {
-                  'exp': formatWholeNumber(stage.expGain),
-                  'full': formatWholeNumber(_threeStarGain(stage.expGain)),
+                  'exp': formatWholeNumber(gains.expGain),
+                  'full': formatWholeNumber(_threeStarGain(gains.expGain)),
                 }),
               ),
-            if (stage.goldGain > 0)
+            if (gains.goldGain > 0)
               RdPill(
                 label: i18n.t('stages.lmd', {
-                  'lmd': formatWholeNumber(stage.goldGain),
-                  'full': formatWholeNumber(_threeStarGain(stage.goldGain)),
+                  'lmd': formatWholeNumber(gains.goldGain),
+                  'full': formatWholeNumber(_threeStarGain(gains.goldGain)),
                 }),
               ),
           ];

@@ -133,6 +133,75 @@ class StageEvent {
   int get hashCode => Object.hash(id, name, startTime, isPermanent, hasRecord);
 }
 
+/// A stage as the open permanent record (Record Restoration) of its event
+/// has it: see [StageZoneNames.recordOf].
+class StageRecord {
+  const StageRecord({
+    required this.stage,
+    required this.costKnown,
+    required this.rewardsKnown,
+    required this.ownCost,
+    required this.ownRewards,
+  });
+
+  /// With the sanity cost and the rewards of the record, as far as they are
+  /// known.
+  final StageSummary stage;
+
+  /// Whether the cost of [stage] is the record's, and not only the event's
+  /// because nothing says what the record's is.
+  final bool costKnown;
+
+  /// The same for its rewards.
+  final bool rewardsKnown;
+
+  /// Whether the record costs another amount than the event did.
+  final bool ownCost;
+
+  /// Whether the record gives other rewards than the event did.
+  final bool ownRewards;
+
+  /// [table] is the stage of the region's table, which is the event's own.
+  /// The pack lists only what differs from it; an empty list says that the
+  /// pack has none, not that nothing differs.
+  factory StageRecord.of(StageSummary table, EventsData events) {
+    final cost = events.recordCosts[table.stageId];
+    final rewards = events.recordRewards[table.stageId];
+    return StageRecord(
+      stage: cost == null && rewards == null
+          ? table
+          : StageSummary(
+              stageId: table.stageId,
+              code: table.code,
+              name: table.name,
+              zoneId: table.zoneId,
+              zoneName: table.zoneName,
+              zoneType: table.zoneType,
+              stageType: table.stageType,
+              difficulty: table.difficulty,
+              diffGroup: table.diffGroup,
+              levelId: table.levelId,
+              apCost: cost ?? table.apCost,
+              dangerLevel: table.dangerLevel,
+              bossMark: table.bossMark,
+              description: table.description,
+              rewards: rewards ?? table.rewards,
+              // They go with the cost, and the pack does not say what the
+              // record gives: better none than the event's.
+              expGain: cost == null ? table.expGain : 0,
+              goldGain: cost == null ? table.goldGain : 0,
+              hardStageId: table.hardStageId,
+              sixStarStageId: table.sixStarStageId,
+              sixStarRules: table.sixStarRules,
+            ),
+      costKnown: events.recordCosts.isNotEmpty,
+      rewardsKnown: events.recordRewards.isNotEmpty,
+      ownCost: cost != null && cost != table.apCost,
+      ownRewards: rewards != null,
+    );
+  }
+}
+
 /// What the stage pages call a zone. The stage table names most of them;
 /// the rest (events of one zone, Annihilation, the Stationary Security
 /// Service) have their names in the `events` pack.
@@ -203,6 +272,19 @@ class StageZoneNames {
       isPermanent: event.isPermanent || hasRecord,
       hasRecord: hasRecord,
     );
+  }
+
+  /// [stage] as it is played now that its event is over and the permanent
+  /// record is open. Null while the event runs, whose stages the table has,
+  /// and for every stage without an open record.
+  StageRecord? recordOf(StageSummary stage) {
+    final events = this.events;
+    if (events == null || !(eventOf(stage)?.hasRecord ?? false)) {
+      return null;
+    }
+    final event = events.eventOfZone(stage.zoneId)!;
+    final running = event.startTime <= nowSeconds && nowSeconds < event.endTime;
+    return running ? null : StageRecord.of(stage, events);
   }
 
   /// The zone where it stands alone (a search result, the stage's page):

@@ -22,6 +22,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.difficulty.tough': '고난',
     'stages.difficulty.challenge': '챌린지',
     'stages.ap': '이성 {ap}',
+    'stages.apRecord': '이성 {ap} (기록 복원)',
     'stages.boss': '보스',
     'stages.story': '스토리',
     'stages.empty': '일치하는 스테이지가 없습니다',
@@ -194,6 +195,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
         '부족 수량은 육성 계획에 직접 들어가는 양 기준이며, 상위 재료를 제작하는 데 드는 양은 포함하지 않습니다.',
     'stages.rewards.fewSamples': '표본 적음',
     'stages.rewards.recordLists': '보상 목록은 이벤트 당시의 것이며, 기록 복원에서는 다를 수 있습니다.',
+    'stages.rewards.recordOwn': '이벤트가 끝나 기록 복원에서 주는 보상을 보여줍니다.',
     'stages.rewards.recordRates': '드롭률은 기록 복원 스테이지에서 측정한 값입니다.',
     'stages.rewards.recordCost':
         '개당 이성과 순위는 이벤트 당시의 이성 소모량으로 계산한 추정치라, 기록 복원에서는 더 높거나 낮을 수 있습니다.',
@@ -225,6 +227,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.difficulty.tough': '磨难',
     'stages.difficulty.challenge': '突袭',
     'stages.ap': '理智 {ap}',
+    'stages.apRecord': '理智 {ap}（记录修复）',
     'stages.boss': '领袖',
     'stages.story': '剧情',
     'stages.empty': '没有符合条件的关卡',
@@ -391,6 +394,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.rewards.shortNote': '缺少数量为培养计划直接需要的份额，不包含合成上级材料所需的份额。',
     'stages.rewards.fewSamples': '样本较少',
     'stages.rewards.recordLists': '奖励列表为活动期间的内容，记录修复中可能有所不同。',
+    'stages.rewards.recordOwn': '活动已结束，此处为记录修复中的奖励。',
     'stages.rewards.recordRates': '掉落率为在记录修复关卡中统计的数值。',
     'stages.rewards.recordCost': '单件理智和排名按活动期间的理智消耗估算，在记录修复中可能偏高或偏低。',
     'stages.rewards.eventWord': '{word}（活动时）',
@@ -421,6 +425,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.difficulty.tough': '厄難',
     'stages.difficulty.challenge': '強襲',
     'stages.ap': '理性 {ap}',
+    'stages.apRecord': '理性 {ap}（記録復元）',
     'stages.boss': 'ボス',
     'stages.story': 'ストーリー',
     'stages.empty': '該当するステージがありません',
@@ -588,6 +593,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.rewards.shortNote': '不足数は育成計画で直接使う分のみで、上位素材の加工に使う分は含みません。',
     'stages.rewards.fewSamples': 'サンプル少',
     'stages.rewards.recordLists': '報酬一覧はイベント開催時のもので、記録復元では異なる場合があります。',
+    'stages.rewards.recordOwn': 'イベントは終了しているため、記録復元での報酬を表示しています。',
     'stages.rewards.recordRates': 'ドロップ率は記録復元のステージで測定した値です。',
     'stages.rewards.recordCost':
         '1個あたりの理性と順位はイベント時の消費理性による推定値で、記録復元では増減する場合があります。',
@@ -619,6 +625,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.difficulty.tough': '磨難',
     'stages.difficulty.challenge': '突襲',
     'stages.ap': '理智 {ap}',
+    'stages.apRecord': '理智 {ap}（記錄修復）',
     'stages.boss': '領袖',
     'stages.story': '劇情',
     'stages.empty': '沒有符合條件的關卡',
@@ -785,6 +792,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.rewards.shortNote': '缺少數量為培養計畫直接需要的份額，不包含合成上級材料所需的份額。',
     'stages.rewards.fewSamples': '樣本較少',
     'stages.rewards.recordLists': '獎勵列表為活動期間的內容，記錄修復中可能有所不同。',
+    'stages.rewards.recordOwn': '活動已結束，此處為記錄修復中的獎勵。',
     'stages.rewards.recordRates': '掉落率為在記錄修復關卡中統計的數值。',
     'stages.rewards.recordCost': '單件理智和排名依活動期間的理智消耗估算，在記錄修復中可能偏高或偏低。',
     'stages.rewards.eventWord': '{word}（活動時）',
@@ -815,6 +823,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.difficulty.tough': 'Adverse',
     'stages.difficulty.challenge': 'Challenge',
     'stages.ap': 'Sanity {ap}',
+    'stages.apRecord': 'Sanity {ap} (Record Restoration)',
     'stages.boss': 'Boss',
     'stages.story': 'Story',
     'stages.empty': 'No stages match',
@@ -999,6 +1008,8 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.rewards.fewSamples': 'Few samples',
     'stages.rewards.recordLists':
         "The reward lists are the event run's; Record Restoration may give other rewards.",
+    'stages.rewards.recordOwn':
+        'The event is over: these are the rewards of Record Restoration.',
     'stages.rewards.recordRates':
         'Drop rates were measured in the Record Restoration stage.',
     'stages.rewards.recordCost':
