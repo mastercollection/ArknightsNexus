@@ -346,6 +346,16 @@ class _SaleCalendar extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (linkedId != null && linkedEntry == null)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: RdNotice(
+                          text: i18n.t('skin_planner.unknown'),
+                          tone: RdNoticeTone.warn,
+                        ),
+                      ),
+                    ),
                   if (linkedEntry != null) ...[
                     SliverToBoxAdapter(
                       child: _LinkedHeader(i18n: i18n, onClose: onCloseLinked),

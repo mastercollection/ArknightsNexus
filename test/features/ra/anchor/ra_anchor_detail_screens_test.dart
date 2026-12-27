@@ -203,6 +203,7 @@ void main() {
     ]) {
       await pumpAnchor(tester, path);
       expect(find.text(t('ra_anchor.missing')), findsOneWidget, reason: path);
+      expect(find.text(t('kit.toList')), findsOneWidget, reason: path);
     }
   });
 
@@ -212,4 +213,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(toolLocation(tester), raAnchorTabPath(RaAnchorTab.stages));
   });
+
+  for (final (path, below) in [
+    (raAnchorStagePath('sandbox_2_05'), raAnchorTabPath(RaAnchorTab.stages)),
+    (raAnchorMapPath('nothing'), raAnchorTabPath(RaAnchorTab.stages)),
+  ]) {
+    testWidgets('the system back from $path leads to $below', (tester) async {
+      await pumpAnchor(tester, path);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(toolLocation(tester), below);
+    });
+  }
 }

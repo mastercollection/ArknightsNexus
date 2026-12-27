@@ -113,15 +113,10 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
       ref,
       i18n,
       stageId,
-      missing: RdStatePanel(
-        kind: RdStateKind.empty,
-        layout: RdStateLayout.left,
-        title: i18n.t('stages.empty'),
-        action: RdButton(
-          label: i18n.t('sim.pick'),
-          variant: RdButtonVariant.primary,
-          onPressed: () => context.go(simTool.path),
-        ),
+      missing: ToolMissingView(
+        title: i18n.t('stages.missing'),
+        label: i18n.t('sim.pick'),
+        path: simTool.path,
       ),
     );
     final stage = found.stage;

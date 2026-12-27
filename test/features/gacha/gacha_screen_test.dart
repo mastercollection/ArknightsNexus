@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/gacha.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/gacha/gacha_providers.dart';
@@ -488,6 +489,39 @@ void main() {
 
       await _tap(tester, _key('gacha-type-kernel'));
       expect(find.textContaining('링크의 배너를'), findsNothing);
+    });
+
+    testWidgets('is followed again after a look at another server',
+        (tester) async {
+      final packs = FakePackService()
+        ..put(RegionCode.kr, gachaPack, _data)
+        ..put(
+          RegionCode.en,
+          gachaPack,
+          GachaData(headhunting: _data.headhunting),
+        );
+      const linked = 'LIMITED_KR_4_3_1';
+      Future<void> visit(RegionCode region) async {
+        _container(tester).read(regionProvider.notifier).state = region;
+        await tester.pumpAndSettle();
+      }
+
+      await _pump(
+        tester,
+        _phone,
+        location: gachaPoolPath(linked),
+        overrides: [packServiceProvider.overrideWithValue(packs)],
+      );
+      await visit(RegionCode.en);
+      expect(find.textContaining('The linked banner'), findsOneWidget);
+      await visit(RegionCode.kr);
+      expect(_play(tester).setup.poolId, linked);
+
+      // Another choice ends it.
+      await _tap(tester, _key('gacha-type-kernel'));
+      await visit(RegionCode.en);
+      await visit(RegionCode.kr);
+      expect(_play(tester).setup.poolId, isNot(linked));
     });
 
     testWidgets('of an unknown type is simulated without rate-ups',

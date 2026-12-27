@@ -471,6 +471,12 @@ void main() {
     expect(_card(pastId), findsNothing);
   });
 
+  testWidgets('a link to an unknown outfit says so', (tester) async {
+    await _pump(tester, _phone, location: skinPlannerOutfitPath('nope'));
+    expect(find.text(_t('unknown')), findsOneWidget);
+    expect(find.text(_t('section.linked')), findsNothing);
+  });
+
   testWidgets('the bar under the calendar opens the list', (tester) async {
     await _pump(
       tester,

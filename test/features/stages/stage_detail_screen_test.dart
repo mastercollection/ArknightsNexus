@@ -253,7 +253,7 @@ void main() {
           stageId: 'no_such_stage',
         );
 
-        expect(find.text(_i18n.t('stages.empty')), findsOneWidget);
+        expect(find.text(_i18n.t('stages.missing')), findsOneWidget);
         await tester.tap(find.text(_i18n.t('stages.backToList')));
         await tester.pumpAndSettle();
         expect(_location(router), '/stages');

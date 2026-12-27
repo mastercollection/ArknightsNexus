@@ -45,9 +45,10 @@ class RaSandDetailPage<T> extends StatelessWidget {
         error: (error, _) =>
             ToolFailureView(i18n: i18n, error: error, onRetry: onRetry),
         data: (data) => title(data) == null
-            ? RdStatePanel(
-                kind: RdStateKind.empty,
+            ? ToolMissingView(
                 title: i18n.t('ra_sand.missing'),
+                label: i18n.t('kit.toList'),
+                path: raSandPath(tab),
               )
             : _Columns(children: builder(data)),
       ),

@@ -740,9 +740,10 @@ class RaAnchorPage extends ConsumerWidget {
       child: RaAnchorLoaded(
         builder: (index) =>
             builder(context, index) ??
-            RdStatePanel(
-              kind: RdStateKind.empty,
+            ToolMissingView(
               title: i18n.t('ra_anchor.missing'),
+              label: i18n.t('kit.toList'),
+              path: raAnchorTabPath(backTab),
             ),
       ),
     );

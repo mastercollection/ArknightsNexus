@@ -32,21 +32,22 @@ class RaAnchorMapScreen extends ConsumerWidget {
       );
     }
     final stage = index.stage(stageId ?? '') ?? index.stageOfMap(mapId);
-    return Scaffold(
-      backgroundColor: RdColors.bg,
-      body: StageDetailBody(
-        source: LevelSource(
-          LevelRef(
-            levelId: levelId,
-            code: stage?.code,
-            title: raAnchorMapName(i18n, index, mapId, stage?.id),
+    final fallback = stage == null
+        ? raAnchorTabPath(RaAnchorTab.stages)
+        : raAnchorStagePath(stage.id);
+    return ToolBackScope(
+      fallback: fallback,
+      child: Scaffold(
+        backgroundColor: RdColors.bg,
+        body: StageDetailBody(
+          source: LevelSource(
+            LevelRef(
+              levelId: levelId,
+              code: stage?.code,
+              title: raAnchorMapName(i18n, index, mapId, stage?.id),
+            ),
           ),
-        ),
-        onBack: () => toolBack(
-          context,
-          fallback: stage == null
-              ? raAnchorTabPath(RaAnchorTab.stages)
-              : raAnchorStagePath(stage.id),
+          onBack: () => toolBack(context, fallback: fallback),
         ),
       ),
     );

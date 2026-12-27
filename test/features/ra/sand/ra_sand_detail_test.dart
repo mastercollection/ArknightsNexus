@@ -7,6 +7,7 @@ import 'package:arknight_nexus/features/ra/sand/ra_sand_providers.dart';
 import 'package:arknight_nexus/features/ra/sand/ra_sand_routes.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_body.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fixtures/packs/ra_sand/ra_sand_fixture.dart';
@@ -233,6 +234,12 @@ void main() {
     testWidgets('$path says there is no such entry', (tester) async {
       await pumpRaSand(tester, path);
       expect(find.text(raSandT('ra_sand.missing')), findsOneWidget);
+      final list =
+          tester.widget<ToolMissingView>(find.byType(ToolMissingView)).path;
+      await tester.tap(find.text(raSandT('kit.toList')));
+      await tester.pumpAndSettle();
+      expect(toolLocation(tester), list);
+      expect(list, startsWith(raSandPath()));
     });
   }
 

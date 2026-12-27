@@ -16,15 +16,23 @@ class RogueRelicsTab extends ConsumerStatefulWidget {
   const RogueRelicsTab({
     required this.topicId,
     required this.guide,
-    this.openRelicId,
+    this.linkedRelicId,
+    this.isLinkOpened = false,
+    this.onLinkOpened,
     super.key,
   });
 
   final String topicId;
   final RogueGuide guide;
 
-  /// Opened once when the tab comes up, whether or not the list shows it.
-  final String? openRelicId;
+  /// The collectible of the address: opened over the tab, whether or not the
+  /// list shows it.
+  final String? linkedRelicId;
+
+  /// Whether that has been done; the page remembers it, as this tab is built
+  /// anew when another region's guide loads.
+  final bool isLinkOpened;
+  final VoidCallback? onLinkOpened;
 
   @override
   ConsumerState<RogueRelicsTab> createState() => _RogueRelicsTabState();
@@ -46,30 +54,42 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
   @override
   void didUpdateWidget(RogueRelicsTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.openRelicId != widget.openRelicId) {
+    if (oldWidget.linkedRelicId != widget.linkedRelicId) {
       _openLinked();
     }
   }
 
-  void _openLinked() {
-    final id = widget.openRelicId;
+  /// The linked collectible with the guide that has it, which is the whole
+  /// one when the lists hide it; null when there is none.
+  (RogueGuide, RogueRelic)? get _linked {
+    final id = widget.linkedRelicId;
     if (id == null) {
+      return null;
+    }
+    for (final guide in [
+      widget.guide,
+      ref.read(rogueGuideProvider(widget.topicId)).valueOrNull,
+    ]) {
+      if (guide?.relic(id) case final relic?) {
+        return (guide!, relic);
+      }
+    }
+    return null;
+  }
+
+  void _openLinked() {
+    final linked = _linked;
+    if (linked == null || widget.isLinkOpened) {
       return;
     }
-    final relic = widget.guide.relic(id);
-    final guide = relic == null
-        ? ref.read(rogueGuideProvider(widget.topicId)).valueOrNull
-        : widget.guide;
+    widget.onLinkOpened?.call();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || guide == null) {
-        return;
-      }
-      if (relic ?? guide.relic(id) case final relic?) {
+      if (mounted) {
         showRogueRelicSheet(
           context,
           topicId: widget.topicId,
-          guide: guide,
-          relic: relic,
+          guide: linked.$1,
+          relic: linked.$2,
         );
       }
     });
@@ -134,6 +154,16 @@ class _RogueRelicsTabState extends ConsumerState<RogueRelicsTab> {
     final grid = CustomScrollView(
       key: const PageStorageKey('rogue-relics'),
       slivers: [
+        if (widget.linkedRelicId != null && _linked == null)
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 12),
+            sliver: SliverToBoxAdapter(
+              child: RdNotice(
+                text: i18n.t('rogue.relic.unknown'),
+                tone: RdNoticeTone.warn,
+              ),
+            ),
+          ),
         SliverPadding(
           padding: const EdgeInsets.only(bottom: 12),
           sliver: SliverToBoxAdapter(

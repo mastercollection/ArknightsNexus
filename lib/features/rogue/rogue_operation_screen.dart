@@ -12,6 +12,7 @@ import '../stages/stage_detail_body.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
 import 'rogue_relic_sheet.dart';
+import 'rogue_theme_gate.dart';
 import 'rogue_tool.dart';
 import 'rogue_widgets.dart';
 
@@ -43,16 +44,19 @@ class RogueOperationScreen extends ConsumerWidget {
     final fallback = roguePath(topicId, tab: RogueTab.operations);
     final operation = guide.valueOrNull?.operation(stageId);
     if (operation != null) {
-      return Scaffold(
-        backgroundColor: RdColors.bg,
-        body: _OperationView(
-          key: ValueKey(stageId),
-          topicId: topicId,
-          stageId: stageId,
-          guide: guide.requireValue,
-          operation: operation,
-          i18n: i18n,
-          onBack: () => toolBack(context, fallback: fallback),
+      return ToolBackScope(
+        fallback: fallback,
+        child: Scaffold(
+          backgroundColor: RdColors.bg,
+          body: _OperationView(
+            key: ValueKey(stageId),
+            topicId: topicId,
+            stageId: stageId,
+            guide: guide.requireValue,
+            operation: operation,
+            i18n: i18n,
+            onBack: () => toolBack(context, fallback: fallback),
+          ),
         ),
       );
     }
@@ -60,17 +64,21 @@ class RogueOperationScreen extends ConsumerWidget {
       title: i18n.t('rogue.tab.operations'),
       backTooltip: i18n.t('kit.back'),
       backFallback: fallback,
-      child: guide.orLoading.when(
-        skipLoadingOnReload: true,
-        loading: () => RdToolLoading(i18n: i18n),
-        error: (error, _) => ToolFailureView(
-          i18n: i18n,
-          error: error,
-          onRetry: () => ref.invalidate(rogueGuideOfProvider),
-        ),
-        data: (_) => RdStatePanel(
-          kind: RdStateKind.empty,
-          title: i18n.t('rogue.op.missing'),
+      child: RogueThemeGate(
+        topicId: topicId,
+        child: guide.orLoading.when(
+          skipLoadingOnReload: true,
+          loading: () => RdToolLoading(i18n: i18n),
+          error: (error, _) => ToolFailureView(
+            i18n: i18n,
+            error: error,
+            onRetry: () => ref.invalidate(rogueGuideOfProvider),
+          ),
+          data: (_) => ToolMissingView(
+            title: i18n.t('rogue.op.missing'),
+            label: i18n.t('kit.toList'),
+            path: fallback,
+          ),
         ),
       ),
     );
@@ -135,33 +143,21 @@ class _OperationViewState extends State<_OperationView> {
     final layout = _layout;
     // A layout without an emergency operation shows the normal one.
     final emergency = _emergency && layout.emergencyId != null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _bar(context, emergency: emergency),
-        Expanded(
-          // The bar already keeps clear of the status bar.
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: StageDetailBody(
-              source: LevelSource(
-                LevelRef(
-                  levelId: layout.levelId,
-                  code: operation.code,
-                  title: operation.name,
-                  difficulty: emergency ? 'FOUR_STAR' : 'NORMAL',
-                  // Only that region has the file.
-                  source: RegionCode.values
-                      .where((region) => region.name == layout.unreleasedSource)
-                      .firstOrNull,
-                ),
-              ),
-              onBack: widget.onBack,
-            ),
-          ),
+    return StageDetailBody(
+      source: LevelSource(
+        LevelRef(
+          levelId: layout.levelId,
+          code: operation.code,
+          title: operation.name,
+          difficulty: emergency ? 'FOUR_STAR' : 'NORMAL',
+          // Only that region has the file.
+          source: RegionCode.values
+              .where((region) => region.name == layout.unreleasedSource)
+              .firstOrNull,
         ),
-      ],
+      ),
+      onBack: widget.onBack,
+      lead: _bar(context, emergency: emergency),
     );
   }
 
@@ -225,62 +221,53 @@ class _OperationViewState extends State<_OperationView> {
               ],
             ),
           );
-    return Container(
-      padding: compact
-          ? const EdgeInsets.fromLTRB(16, 10, 16, 8)
-          : const EdgeInsets.fromLTRB(24, 12, 32, 10),
-      color: RdColors.surface1,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                if (difficulty == null)
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: unreleased,
-                    ),
-                  )
-                else if (compact)
-                  Expanded(child: difficulty)
-                else ...[
-                  SizedBox(width: 280, child: difficulty),
-                  const SizedBox(width: 16),
-                  if (layouts == null) const Spacer(),
-                ],
-                if (!compact && layouts != null) Expanded(child: layouts),
-                const SizedBox(width: 10),
-                info,
-              ],
-            ),
-            if (compact && layouts != null) ...[
-              const SizedBox(height: 8),
-              layouts,
-            ],
-            if (difficulty != null && unreleased != null) ...[
-              const SizedBox(height: 8),
-              Align(alignment: Alignment.centerLeft, child: unreleased),
-            ],
-            if (emergency && operation.emergencyText.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                roguePlainText(operation.emergencyText),
-                maxLines: compact ? 2 : 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  height: 1.45,
-                  color: RdColors.dangerText,
+            if (difficulty == null)
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: unreleased,
                 ),
-              ),
+              )
+            else if (compact)
+              Expanded(child: difficulty)
+            else ...[
+              SizedBox(width: 280, child: difficulty),
+              const SizedBox(width: 16),
+              if (layouts == null) const Spacer(),
             ],
+            if (!compact && layouts != null) Expanded(child: layouts),
+            const SizedBox(width: 10),
+            info,
           ],
         ),
-      ),
+        if (compact && layouts != null) ...[
+          const SizedBox(height: 8),
+          layouts,
+        ],
+        if (difficulty != null && unreleased != null) ...[
+          const SizedBox(height: 8),
+          Align(alignment: Alignment.centerLeft, child: unreleased),
+        ],
+        if (emergency && operation.emergencyText.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            roguePlainText(operation.emergencyText),
+            maxLines: compact ? 2 : 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1.45,
+              color: RdColors.dangerText,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

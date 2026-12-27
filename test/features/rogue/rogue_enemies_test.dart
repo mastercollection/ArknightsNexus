@@ -340,6 +340,10 @@ void main() {
         await pump(tester, location: rogueEnemyPath('rogue_6', 'enemy_none'));
         expect(find.byTooltip('닫기'), findsNothing);
         expect(find.byType(RogueEnemiesTab), findsOneWidget);
+        expect(
+          find.text(rogueTestI18n.t('rogue.enemy.unknown')),
+          findsOneWidget,
+        );
       });
 
       testWidgets('shows no numbers of an enemy every operation changes',

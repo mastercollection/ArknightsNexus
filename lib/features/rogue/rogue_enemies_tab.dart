@@ -27,16 +27,23 @@ class RogueEnemiesTab extends ConsumerStatefulWidget {
   const RogueEnemiesTab({
     required this.topicId,
     required this.guide,
-    this.openEnemyId,
+    this.linkedEnemyId,
+    this.isLinkOpened = false,
+    this.onLinkOpened,
     super.key,
   });
 
   final String topicId;
   final RogueGuide guide;
 
-  /// Opened once when the enemies are there, whether or not the list shows
-  /// it.
-  final String? openEnemyId;
+  /// The enemy of the address: opened once the enemies are there, whether or
+  /// not the list shows it.
+  final String? linkedEnemyId;
+
+  /// Whether that has been done; the page remembers it, as this tab is built
+  /// anew when another region's guide loads.
+  final bool isLinkOpened;
+  final VoidCallback? onLinkOpened;
 
   @override
   ConsumerState<RogueEnemiesTab> createState() => _RogueEnemiesTabState();
@@ -45,7 +52,7 @@ class RogueEnemiesTab extends ConsumerStatefulWidget {
 class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
   late final TextEditingController _search;
 
-  /// The link that has been followed.
+  /// The link this state has followed.
   String? _opened;
 
   AutoDisposeStateProvider<RogueEnemyFilter> get _provider =>
@@ -63,16 +70,13 @@ class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
     super.dispose();
   }
 
-  void _openLinked(List<RogueEnemy> enemies) {
-    final id = widget.openEnemyId;
-    if (id == null || id == _opened) {
+  void _openLinked(RogueEnemy? enemy) {
+    if (enemy == null || enemy.enemyId == _opened || widget.isLinkOpened) {
       return;
     }
-    _opened = id;
-    final enemy = enemies.where((enemy) => enemy.enemyId == id).firstOrNull;
-    if (enemy == null) {
-      return;
-    }
+    // The page does not build this tab again for it.
+    _opened = enemy.enemyId;
+    widget.onLinkOpened?.call();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         showRogueEnemySheet(
@@ -113,7 +117,10 @@ class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
   }
 
   Widget _list(NexusI18n i18n, List<RogueEnemy> enemies) {
-    _openLinked(enemies);
+    final linkedId = widget.linkedEnemyId;
+    final linked =
+        enemies.where((enemy) => enemy.enemyId == linkedId).firstOrNull;
+    _openLinked(linked);
     final filter = ref.watch(_provider);
     final guide = widget.guide;
     final shown = applyRogueEnemyFilter(enemies, filter);
@@ -140,6 +147,13 @@ class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (linkedId != null && linked == null) ...[
+                RdNotice(
+                  text: i18n.t('rogue.enemy.unknown'),
+                  tone: RdNoticeTone.warn,
+                ),
+                const SizedBox(height: 12),
+              ],
               if (mode != null)
                 _RunCard(
                   mode: mode,

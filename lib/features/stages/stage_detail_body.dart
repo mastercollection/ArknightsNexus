@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../app/shell.dart' show NexusSection;
 import '../../core/errors/app_failure.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/item.dart';
@@ -72,6 +73,7 @@ class StageDetailBody extends ConsumerStatefulWidget {
     required this.source,
     required this.onBack,
     this.onVariant,
+    this.lead,
     super.key,
   });
 
@@ -84,6 +86,10 @@ class StageDetailBody extends ConsumerStatefulWidget {
 
   /// A variant chip was picked (the variant's stage id). Null hides the chips.
   final ValueChanged<String>? onVariant;
+
+  /// What the host has to say about the battle, above everything else under
+  /// the header.
+  final Widget? lead;
 
   @override
   ConsumerState<StageDetailBody> createState() => _StageDetailBodyState();
@@ -342,15 +348,10 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
                   padding: EdgeInsets.all(40),
                   child: Center(child: CircularProgressIndicator()),
                 )
-              : RdStatePanel(
-                  kind: RdStateKind.empty,
-                  layout: RdStateLayout.left,
-                  title: i18n.t('stages.empty'),
-                  action: RdButton(
-                    label: i18n.t('stages.backToList'),
-                    variant: RdButtonVariant.primary,
-                    onPressed: widget.onBack,
-                  ),
+              : ToolMissingView(
+                  title: i18n.t('stages.missing'),
+                  label: i18n.t('stages.backToList'),
+                  path: NexusSection.stages.path,
                 );
         } else {
           content = _body(
@@ -375,7 +376,13 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
               padding: compact
                   ? const EdgeInsets.fromLTRB(16, 16, 16, 24)
                   : const EdgeInsets.fromLTRB(32, 24, 32, 32),
-              children: [content],
+              children: [
+                if (widget.lead case final lead?) ...[
+                  lead,
+                  SizedBox(height: compact ? 12 : 16),
+                ],
+                content,
+              ],
             ),
           ),
         ],
@@ -1934,7 +1941,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
     ) =>
         Row(
           children: [
-            Text(i18n.t(key), style: RdText.small),
+            Flexible(child: Text(i18n.t(key), style: RdText.small)),
             const SizedBox(width: 4),
             // The number takes what the label leaves, and shrinks there.
             Expanded(
@@ -2000,7 +2007,10 @@ class _EnemiesCardState extends State<_EnemiesCard> {
                       ),
                       const SizedBox(height: 10),
                       RdAutoGrid(
-                        columns: 3,
+                        // Large text needs the width of two.
+                        columns: MediaQuery.textScalerOf(context).scale(10) > 13
+                            ? 2
+                            : 3,
                         gap: 6,
                         children: [
                           stat(

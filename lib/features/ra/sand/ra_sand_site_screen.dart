@@ -13,7 +13,7 @@ import 'ra_sand_routes.dart';
 import 'ra_sand_widgets.dart';
 
 /// `/tools/ra/sand/sites/:siteId`: the map and the enemies of a site in the
-/// shared stage view, below a bar with what the site gives.
+/// shared stage view, with what the site gives above the map.
 class RaSandSiteScreen extends ConsumerWidget {
   const RaSandSiteScreen({required this.siteId, super.key});
 
@@ -29,30 +29,21 @@ class RaSandSiteScreen extends ConsumerWidget {
     final site = regions.valueOrNull?.site(siteId);
     final fallback = raSandPath(RaSandTab.sites);
     if (site != null && catalogue.hasValue) {
-      return Scaffold(
-        backgroundColor: RdColors.bg,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Bar(
+      return ToolBackScope(
+        fallback: fallback,
+        child: Scaffold(
+          backgroundColor: RdColors.bg,
+          body: StageDetailBody(
+            source: LevelSource(
+              LevelRef(levelId: site.levelId, title: site.name),
+            ),
+            onBack: () => toolBack(context, fallback: fallback),
+            lead: _Bar(
               catalogue: catalogue.requireValue,
               site: site,
               i18n: i18n,
             ),
-            Expanded(
-              // The bar already keeps clear of the status bar.
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                child: StageDetailBody(
-                  source: LevelSource(
-                    LevelRef(levelId: site.levelId, title: site.name),
-                  ),
-                  onBack: () => toolBack(context, fallback: fallback),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       );
     }
@@ -72,9 +63,10 @@ class RaSandSiteScreen extends ConsumerWidget {
             ..invalidate(raSandRegionsOfProvider),
         ),
         data: (_) => regions.hasValue
-            ? RdStatePanel(
-                kind: RdStateKind.empty,
+            ? ToolMissingView(
                 title: i18n.t('ra_sand.missing'),
+                label: i18n.t('kit.toList'),
+                path: fallback,
               )
             : RdToolLoading(i18n: i18n),
       ),
@@ -101,42 +93,32 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = context.rdLayout == RdLayout.compact;
-    return Container(
-      padding: compact
-          ? const EdgeInsets.fromLTRB(16, 10, 16, 8)
-          : const EdgeInsets.fromLTRB(24, 12, 32, 10),
-      color: RdColors.surface1,
-      child: SafeArea(
-        bottom: false,
-        child: Row(
-          children: [
-            Expanded(
-              child: site.rewards.isEmpty
-                  ? const SizedBox.shrink()
-                  : RdScrollStrip(
-                      background: RdColors.surface1,
-                      child: Row(
-                        children: [
-                          for (final (index, id) in site.rewards.indexed) ...[
-                            if (index > 0) const SizedBox(width: 6),
-                            RaSandItemChip(catalogue: catalogue, itemId: id),
-                          ],
-                        ],
-                      ),
-                    ),
-            ),
-            const SizedBox(width: 10),
-            RdButton(
-              key: const ValueKey('ra-sand-site-info'),
-              label: i18n.t('ra_sand.site.info'),
-              icon: Icons.article_outlined,
-              height: 44,
-              onPressed: () => _openInfo(context),
-            ),
-          ],
+    return Row(
+      children: [
+        Expanded(
+          child: site.rewards.isEmpty
+              ? const SizedBox.shrink()
+              : RdScrollStrip(
+                  background: RdColors.bg,
+                  child: Row(
+                    children: [
+                      for (final (index, id) in site.rewards.indexed) ...[
+                        if (index > 0) const SizedBox(width: 6),
+                        RaSandItemChip(catalogue: catalogue, itemId: id),
+                      ],
+                    ],
+                  ),
+                ),
         ),
-      ),
+        const SizedBox(width: 10),
+        RdButton(
+          key: const ValueKey('ra-sand-site-info'),
+          label: i18n.t('ra_sand.site.info'),
+          icon: Icons.article_outlined,
+          height: 44,
+          onPressed: () => _openInfo(context),
+        ),
+      ],
     );
   }
 }

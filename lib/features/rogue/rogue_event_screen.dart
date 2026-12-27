@@ -11,6 +11,7 @@ import 'rogue_event_art.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
 import 'rogue_relic_sheet.dart';
+import 'rogue_theme_gate.dart';
 import 'rogue_tool.dart';
 import 'rogue_widgets.dart';
 
@@ -47,35 +48,39 @@ class RogueEventScreen extends ConsumerWidget {
       subtitle: kind == null ? null : '${i18n.t('rogue.event.kind')} · $kind',
       backTooltip: i18n.t('kit.back'),
       backFallback: roguePath(topicId, tab: RogueTab.events),
-      child: events.orLoading.when(
-        skipLoadingOnReload: true,
-        loading: () => RdToolLoading(i18n: i18n),
-        error: (error, _) => ToolFailureView(
-          i18n: i18n,
-          error: error,
-          onRetry: () => ref.invalidate(rogueEventsOfProvider),
-        ),
-        data: (events) => event == null
-            ? RdStatePanel(
-                kind: RdStateKind.empty,
-                title: i18n.t('rogue.event.missing'),
-              )
-            : Align(
-                alignment: Alignment.topLeft,
-                child: ConstrainedBox(
-                  // A line of prose stays readable on a wide window.
-                  constraints: const BoxConstraints(maxWidth: 1080),
-                  child: _EventBody(
-                    // Another version starts with its outcomes folded.
-                    key: ValueKey(event.id),
-                    topicId: topicId,
-                    event: event,
-                    versions: rogueEventGroupOf(events, event).events,
-                    guide: guide,
-                    i18n: i18n,
+      child: RogueThemeGate(
+        topicId: topicId,
+        child: events.orLoading.when(
+          skipLoadingOnReload: true,
+          loading: () => RdToolLoading(i18n: i18n),
+          error: (error, _) => ToolFailureView(
+            i18n: i18n,
+            error: error,
+            onRetry: () => ref.invalidate(rogueEventsOfProvider),
+          ),
+          data: (events) => event == null
+              ? ToolMissingView(
+                  title: i18n.t('rogue.event.missing'),
+                  label: i18n.t('kit.toList'),
+                  path: roguePath(topicId, tab: RogueTab.events),
+                )
+              : Align(
+                  alignment: Alignment.topLeft,
+                  child: ConstrainedBox(
+                    // A line of prose stays readable on a wide window.
+                    constraints: const BoxConstraints(maxWidth: 1080),
+                    child: _EventBody(
+                      // Another version starts with its outcomes folded.
+                      key: ValueKey(event.id),
+                      topicId: topicId,
+                      event: event,
+                      versions: rogueEventGroupOf(events, event).events,
+                      guide: guide,
+                      i18n: i18n,
+                    ),
                   ),
                 ),
-              ),
+        ),
       ),
     );
   }

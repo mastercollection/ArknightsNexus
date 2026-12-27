@@ -189,15 +189,11 @@ class _SimSharedScreenState extends ConsumerState<SimSharedScreen> {
       ref,
       i18n,
       layout.stageId,
-      missing: RdStatePanel(
-        kind: RdStateKind.empty,
-        layout: RdStateLayout.left,
-        title: i18n.t('sim.shared.noStage'),
+      missing: ToolMissingView(
+        title: i18n.t('stages.missing'),
         message: i18n.t('sim.shared.noStage.hint', {'stage': layout.stageId}),
-        action: RdButton(
-          label: i18n.t('sim.pick'),
-          onPressed: () => context.go(simTool.path),
-        ),
+        label: i18n.t('sim.pick'),
+        path: simTool.path,
       ),
     );
     final snapshot = ref.watch(regionSnapshotProvider).valueOrNull;
@@ -227,13 +223,15 @@ class _SimSharedScreenState extends ConsumerState<SimSharedScreen> {
         title: stage == null
             ? i18n.t('sim.shared.title')
             : '${stage.code} ${stage.name}',
-        subtitle: [
-          i18n.t('sim.shared.title'),
-          if (stage != null)
-            if (ref.watch(stageZoneNamesProvider).headingOf(stage)
-                case final zone?)
-              zone,
-        ].join(' · '),
+        // Without a stage the title says it already.
+        subtitle: stage == null
+            ? null
+            : [
+                i18n.t('sim.shared.title'),
+                if (ref.watch(stageZoneNamesProvider).headingOf(stage)
+                    case final zone?)
+                  zone,
+              ].join(' · '),
         backTooltip: i18n.t('kit.back'),
         backFallback: simTool.path,
         child: child,
