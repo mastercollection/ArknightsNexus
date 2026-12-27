@@ -38,9 +38,10 @@ final class EventsPackSpec extends PackSpec<EventsData> {
   int get formatVersion => 1;
 
   /// 2: [EventsData.modeWindows]. 3: [EventsData.recordCosts],
-  /// [EventsData.recordRewards] and [UpcomingEvent.farmStages].
+  /// [EventsData.recordRewards] and [UpcomingEvent.farmStages]. 4: H14-1 to
+  /// H14-4 in the zones of `act1mainss`.
   @override
-  int get buildRevision => 3;
+  int get buildRevision => 4;
 
   @override
   List<String> get tables => const [
@@ -493,10 +494,19 @@ final class _EventsNormalizer {
     };
   }
 
+  /// The stages a player picks from each zone's map. Four of chapter 14
+  /// (H14-1 to H14-4) exist in the Adverse Environment only: no other stage
+  /// of the zone has their code, so they are no copy.
   Map<String, List<RawEventsStage>> _byZone(Iterable<RawEventsStage> all) {
     final byZone = <String, List<RawEventsStage>>{};
+    final base = {
+      for (final stage in all)
+        if (stage.isBaseStage) (stage.zoneId, stage.code),
+    };
     for (final stage in all) {
-      if (stage.isBaseStage && stage.zoneId.isNotEmpty) {
+      final isPicked = stage.isBaseStage ||
+          stage.isAdverse && !base.contains((stage.zoneId, stage.code));
+      if (isPicked && stage.zoneId.isNotEmpty) {
         (byZone[stage.zoneId] ??= []).add(stage);
       }
     }
