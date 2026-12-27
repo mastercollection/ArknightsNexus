@@ -83,3 +83,14 @@ const dpsSummonRules = <String, DpsSummonRule>{
   'token_10069_mcnist_mcgraf': _physical,
   'token_10073_morphs_ghost': _arts,
 };
+
+/// `kalts` of `token_10002_kalts_mon3tr`: the last part of the operator's
+/// id.
+final _summonerNames = {
+  for (final id in dpsSummonRules.keys) id.split('_')[2],
+};
+
+/// Whether an operator may have a summon with an attack of its own, from
+/// what the list of operators has of it.
+bool dpsMaySummon(String operatorId) =>
+    _summonerNames.contains(operatorId.split('_').last);

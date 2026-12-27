@@ -6,6 +6,7 @@ import '../../services/dps/dps_curve.dart';
 import '../../services/dps/dps_engine.dart';
 import '../../services/dps/dps_loadout.dart';
 import '../../services/dps/dps_rules.dart';
+import '../../services/dps/talent_rules.dart';
 import 'dps_controller.dart';
 
 final _whole = NumberFormat('#,##0', 'en_US');
@@ -19,8 +20,20 @@ String formatDps(double value) =>
 /// `1.25`, `30`: at most two decimals.
 String formatDpsShort(num value) => _short.format(value);
 
-String dpsMetricLabel(NexusI18n i18n, DpsMetric metric) =>
-    i18n.t('dps.metric.${metric.name}');
+String dpsMetricLabel(
+  NexusI18n i18n,
+  DpsMetric metric, [
+  DpsMode mode = DpsMode.damage,
+]) =>
+    i18n.t('${_metricKey(mode)}.${metric.name}');
+
+String dpsMetricHint(NexusI18n i18n, DpsMetric metric, DpsMode mode) =>
+    i18n.t('${_metricKey(mode)}.${metric.name}.hint');
+
+String _metricKey(DpsMode mode) => switch (mode) {
+      DpsMode.damage => 'dps.metric',
+      DpsMode.healing => 'dps.heal.metric',
+    };
 
 /// The stat an axis stands for, named as the enemy pages do.
 String dpsAxisLabel(NexusI18n i18n, DpsAxis axis) => i18n.t(
@@ -86,6 +99,30 @@ String dpsSkillName(NexusI18n i18n, OperatorDetail detail, int? skill) =>
         ? i18n.t('dps.row.noSkill')
         : 'S${skill + 1} ${detail.skills[skill].name}';
 
+/// The skill of a row, or its summon with their number: `Mon3tr x1`.
+String dpsRowName(NexusI18n i18n, DpsRow row) => switch (row.token) {
+      null => dpsSkillName(i18n, row.detail, row.skill),
+      final token => i18n.t(
+          'dps.summon.row',
+          {'name': token.detail.name, 'count': row.count},
+        ),
+    };
+
+/// `Mastery · ATK +8%`: a counted talent or module effect.
+String dpsBonusText(NexusI18n i18n, DpsBonus bonus) {
+  final value = bonus.value;
+  String signed(double value) =>
+      '${value < 0 ? '-' : '+'}${formatDpsShort(value.abs())}';
+  final text = switch (bonus.kind) {
+    DpsBonusKind.atk => '${signed(value * 100)}%',
+    DpsBonusKind.speed || DpsBonusKind.interval => signed(value),
+    DpsBonusKind.ignoredShare => '${formatDpsShort(value * 100)}%',
+    _ => formatDpsShort(value),
+  };
+  return '${bonus.name ?? i18n.t('dps.module')} · '
+      '${i18n.t('dps.bonus.${bonus.kind.name}', {'value': text})}';
+}
+
 /// What a partly modelled row leaves out, in one line.
 String dpsGapsText(NexusI18n i18n, DpsProfile profile) => i18n.t(
       'dps.row.leftOut',
@@ -103,7 +140,8 @@ String dpsGapsText(NexusI18n i18n, DpsProfile profile) => i18n.t(
       },
     );
 
-/// The attack behind the numbers, without and with the skill.
+/// The attack behind the numbers, without and with the skill, and the
+/// talents and module effects in it.
 List<(String, String)> dpsWorkings(NexusI18n i18n, DpsProfile profile) {
   String attack(double attack, double interval, DpsDamage damage) => [
         i18n.t('dps.detail.attack', {'value': _whole.format(attack)}),
@@ -111,13 +149,31 @@ List<(String, String)> dpsWorkings(NexusI18n i18n, DpsProfile profile) {
         i18n.t('dps.damage.${damage.name}'),
       ].join(' · ');
 
+  String percent(double share) => '${formatDpsShort(share * 100)}%';
+  final aura = profile.auraShare;
+  final share = profile.healShare;
   final seconds = profile.seconds;
   final shots = profile.shots;
   return [
     if (profile.attacksNormally)
       (
         i18n.t('dps.detail.normal'),
-        attack(profile.attack, profile.interval, profile.normalDamage),
+        [
+          attack(profile.attack, profile.interval, profile.normalDamage),
+          if (share != null)
+            i18n.t('dps.detail.healShare', {'value': percent(share)}),
+        ].join(' · '),
+      )
+    else if (aura != null)
+      (
+        i18n.t('dps.detail.normal'),
+        [
+          i18n.t(
+            'dps.detail.attack',
+            {'value': _whole.format(profile.attack)},
+          ),
+          i18n.t('dps.detail.aura', {'value': percent(aura)}),
+        ].join(' · '),
       ),
     if (profile.form case final form?)
       (
@@ -143,6 +199,13 @@ List<(String, String)> dpsWorkings(NexusI18n i18n, DpsProfile profile) {
             {'value': profile.spCost},
           ),
         ].join(' · '),
+      ),
+    if (profile.bonuses.isNotEmpty)
+      (
+        i18n.t('dps.detail.bonuses'),
+        [
+          for (final bonus in profile.bonuses) dpsBonusText(i18n, bonus),
+        ].join(', '),
       ),
   ];
 }

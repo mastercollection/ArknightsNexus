@@ -144,6 +144,38 @@ class DpsEnemyPanel extends ConsumerWidget {
   }
 }
 
+/// How many wounded allies are in range of the healers.
+class DpsAllyPanel extends ConsumerWidget {
+  const DpsAllyPanel({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final i18n = ref.watch(i18nProvider);
+    final allies = ref.watch(dpsControllerProvider.select((c) => c.allies));
+    return RdCard.tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RdHeading(i18n.t('dps.allies.title')),
+          const SizedBox(height: 10),
+          _Stepper(
+            id: 'allies',
+            i18n: i18n,
+            label: i18n.t('dps.allies.count'),
+            value: allies,
+            min: 1,
+            max: dpsMaxAllies,
+            step: 1,
+            onChanged: ref.read(dpsControllerProvider).setAllies,
+          ),
+          const SizedBox(height: 8),
+          Text(i18n.t('dps.allies.note'), style: RdText.muted),
+        ],
+      ),
+    );
+  }
+}
+
 /// The archive entry the values came from, with its level variants.
 class _PickedEnemy extends StatelessWidget {
   const _PickedEnemy({

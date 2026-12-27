@@ -9,9 +9,12 @@ import '../../domain/account_profile.dart';
 import '../../domain/operator.dart';
 import '../../domain/user_data.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../../services/dps/branch_rules.dart';
 import '../../services/dps/dps_curve.dart';
 import '../../services/dps/dps_engine.dart';
 import '../../services/dps/dps_loadout.dart';
+import '../../services/dps/heal_rules.dart';
+import '../../services/dps/summon_rules.dart';
 import '../shared/region_async.dart';
 import '../shared/tool_state_persister.dart';
 import 'dps_tool.dart';
@@ -42,7 +45,7 @@ enum DpsPreset { account, plan, full }
 
 /// Why an operator was not added to the list.
 enum DpsRefusal {
-  /// The calculator has no numbers for it.
+  /// The calculator has neither damage nor healing for it.
   noDamage,
 
   /// The region does not have it.
@@ -58,7 +61,20 @@ enum DpsRefusal {
 /// An operator that was not added; the name is its id when nothing gave one.
 typedef DpsRefused = ({String name, DpsRefusal reason});
 
-/// The enemy and the loadouts of the page, saved in `toolState['dps']`, and
+/// The numbers the healing mode shows: there is nothing to kill.
+const dpsHealMetrics = [
+  DpsMetric.normal,
+  DpsMetric.skill,
+  DpsMetric.activation,
+  DpsMetric.average,
+];
+
+List<DpsMetric> dpsMetricsOf(DpsMode mode) => switch (mode) {
+      DpsMode.damage => DpsMetric.values,
+      DpsMode.healing => dpsHealMetrics,
+    };
+
+/// The mode, the enemy and the loadouts of the page, saved in `toolState['dps']`, and
 /// how the results are shown, which is not.
 ///
 /// Lives as long as the page: leaving it saves what is not saved yet.
@@ -67,7 +83,12 @@ class DpsController extends ChangeNotifier {
     _persister = ToolStatePersister(
       service: _ref.read(userDataServiceProvider),
       toolId: dpsTool.id,
-      snapshot: () => DpsPageState(enemy: _enemy, loadouts: _loadouts).toJson(),
+      snapshot: () => DpsPageState(
+        mode: _mode,
+        enemy: _enemy,
+        allies: _allies,
+        loadouts: _loadouts,
+      ).toJson(),
       onReplaced: () => unawaited(load()),
       onError: (error, stackTrace) => _ref
           .read(appLoggerProvider)
@@ -82,13 +103,19 @@ class DpsController extends ChangeNotifier {
   bool _disposed = false;
 
   bool _loaded = false;
+  DpsMode _mode = DpsMode.damage;
   DpsEnemy _enemy = const DpsEnemy();
+  int _allies = 1;
   List<DpsLoadout> _loadouts = const [];
   int _nextId = 1;
 
   /// False until the saved comparison was read; changes wait for it.
   bool get isLoaded => _loaded;
+  DpsMode get mode => _mode;
   DpsEnemy get enemy => _enemy;
+
+  /// How many wounded allies the healing mode counts.
+  int get allies => _allies;
   List<DpsLoadout> get loadouts => _loadouts;
   int get freeSlots => DpsPageState.maxLoadouts - _loadouts.length;
 
@@ -124,12 +151,37 @@ class DpsController extends ChangeNotifier {
     if (_disposed) {
       return;
     }
+    _setMode(state.mode);
     _enemy = state.enemy;
+    _allies = state.allies;
     _loadouts = state.loadouts;
     _nextId = _loadouts.length + 1;
     _open = null;
     _loaded = true;
     notifyListeners();
+  }
+
+  void setMode(DpsMode mode) {
+    if (mode != _mode) {
+      _setMode(mode);
+      _changed();
+    }
+  }
+
+  void _setMode(DpsMode mode) {
+    _mode = mode;
+    if (!dpsMetricsOf(mode).contains(_sort)) {
+      _sort = DpsMetric.average;
+      _reversed = false;
+    }
+  }
+
+  void setAllies(int allies) {
+    final next = allies.clamp(1, dpsMaxAllies).toInt();
+    if (next != _allies) {
+      _allies = next;
+      _changed();
+    }
   }
 
   void setEnemy(DpsEnemy enemy) {
@@ -141,7 +193,8 @@ class DpsController extends ChangeNotifier {
 
   /// Adds the operators, each as [presets] of it say, until the list is
   /// full. The first operator of an empty list gets a line for each skill,
-  /// any other one for its last skill.
+  /// any other one for its last skill. When none of them has numbers in the
+  /// mode of the page, it changes to the one that has them.
   ///
   /// Returns those that were not added, with the reason.
   Future<List<DpsRefused>> addOperators(
@@ -159,6 +212,7 @@ class DpsController extends ChangeNotifier {
           ),
     );
     final refused = <DpsRefused>[];
+    final modes = <DpsMode>{};
     for (final operatorId in operatorIds) {
       final (detail, failed) = await _read(
         service.getOperatorDetail(region, operatorId),
@@ -175,7 +229,8 @@ class DpsController extends ChangeNotifier {
         );
         continue;
       }
-      if (!dpsSupports(detail)) {
+      final has = dpsModesOf(detail);
+      if (has.isEmpty) {
         refused.add((name: detail.name, reason: DpsRefusal.noDamage));
         continue;
       }
@@ -194,6 +249,7 @@ class DpsController extends ChangeNotifier {
         owned: owned,
         plan: plan,
       );
+      modes.addAll(has);
       final skills = dpsLineSkills(detail, loadout);
       final first = _loadouts.isEmpty && operatorIds.length == 1;
       _loadouts = [
@@ -201,7 +257,7 @@ class DpsController extends ChangeNotifier {
         loadout.copyWith(
           lines: _withLines(
             const {},
-            first ? skills : [skills.last],
+            first ? skills : [if (_lastLine(skills) case final last?) last],
           ),
         ),
       ];
@@ -209,8 +265,31 @@ class DpsController extends ChangeNotifier {
         _open = loadout.id;
       }
     }
+    _showOneOf(modes);
     _changed();
     return refused;
+  }
+
+  /// Changes to a mode that has numbers of the operator when this one has
+  /// none.
+  Future<void> showModeOf(String operatorId) async {
+    final (detail, _) = await _read(
+      _ref
+          .read(operatorServiceProvider)
+          .getOperatorDetail(_ref.read(regionProvider), operatorId),
+    );
+    if (detail != null && !_disposed && _showOneOf(dpsModesOf(detail))) {
+      _changed();
+    }
+  }
+
+  /// Whether the mode had to change to be one of [modes].
+  bool _showOneOf(Set<DpsMode> modes) {
+    if (modes.isEmpty || modes.contains(_mode)) {
+      return false;
+    }
+    _setMode(modes.first);
+    return true;
   }
 
   /// What [value] gives and whether reading it failed.
@@ -250,10 +329,7 @@ class DpsController extends ChangeNotifier {
       return;
     }
     final copy = loadout.copyWith(id: _nextId++, lines: const {});
-    final last = loadout.lines.keys.fold<int?>(
-      null,
-      (last, skill) => last == null || skill > last ? skill : last,
-    );
+    final last = _lastLine(loadout.lines.keys.toList()..sort());
     _loadouts = [
       for (final entry in _loadouts) ...[
         entry,
@@ -264,6 +340,11 @@ class DpsController extends ChangeNotifier {
     _open = copy.id;
     _changed();
   }
+
+  /// The last skill among [lines], or the last summon when there is none.
+  static int? _lastLine(List<int> lines) =>
+      lines.where((line) => line < dpsSummonLine).lastOrNull ??
+      lines.lastOrNull;
 
   void remove(int id) {
     _loadouts = [
@@ -379,11 +460,32 @@ DpsLoadout dpsPresetLoadout(
       _ => DpsLoadout.full(detail, id: id),
     };
 
-/// The skills a loadout has rows for: the open ones, or 0 for the one row of
-/// an operator without any.
+/// The modes the calculator has numbers of [detail] in, whatever its build.
+Set<DpsMode> dpsModesOf(OperatorDetail detail) => {
+      if (dpsSupports(detail) || detail.tokens.any(dpsSummonAttacks))
+        DpsMode.damage,
+      if (dpsHeals(detail)) DpsMode.healing,
+    };
+
+/// The same from what the list of operators has: true for all that have
+/// numbers in [mode].
+bool dpsMayHave(DpsMode mode, OperatorSummary operator) => switch (mode) {
+      DpsMode.damage => (dpsBranchDealsDamage(operator.facets) &&
+              !dpsNonAttackers.contains(operator.id)) ||
+          dpsMaySummon(operator.id),
+      DpsMode.healing => dpsMayHeal(operator.id, operator.facets),
+    };
+
+/// What a loadout has lines of damage for: its open skills, or 0 for the
+/// one row of an operator without any, and its summons from
+/// [dpsSummonLine] on.
 List<int> dpsLineSkills(OperatorDetail detail, DpsLoadout loadout) {
   final open = dpsOpenSkills(detail, loadout);
-  return open.isEmpty ? const [0] : open;
+  return [
+    if (dpsSupports(detail)) ...(open.isEmpty ? const [0] : open),
+    for (final summon in dpsAttackingSummons(detail, loadout))
+      dpsSummonLine + summon,
+  ];
 }
 
 /// A loadout with its operator and results.
@@ -411,8 +513,9 @@ class DpsEntry {
   /// 1, 2, ... when the operator is in the list several times, else 0.
   final int copy;
 
-  /// One per open skill, or one for the attacks alone. Empty without
-  /// numbers.
+  /// In the damage mode one per open skill, or one for the attacks alone,
+  /// and one per summon with an attack; in the healing mode one per skill
+  /// that heals. Empty without numbers.
   final List<DpsRow> rows;
 }
 
@@ -425,18 +528,27 @@ class DpsRow {
     required this.skill,
     required this.profile,
     required this.numbers,
+    this.summon,
   });
 
   final DpsLoadout loadout;
   final OperatorDetail detail;
   final int copy;
 
-  /// Null for an operator without an open skill.
+  /// Null for an operator without an open skill, and for a summon.
   final int? skill;
+
+  /// The place in the operator's list of the summon whose attack this is.
+  final int? summon;
   final DpsProfile profile;
   final DpsNumbers numbers;
 
-  int get lineSkill => skill ?? 0;
+  OperatorToken? get token => summon == null ? null : detail.tokens[summon!];
+
+  /// How many of the summon there are; 1 for an operator.
+  int get count => token == null ? 1 : loadout.summonCount(token!.id);
+
+  int get lineSkill => summon == null ? skill ?? 0 : dpsSummonLine + summon!;
 
   /// The number of its colour in the chart; null when it has no line.
   int? get colour => loadout.lines[lineSkill];
@@ -456,7 +568,7 @@ final dpsEntriesProvider = Provider.autoDispose<List<DpsEntry>>((ref) {
       _entry(
         loadout,
         ref.watch(dpsOperatorProvider(loadout.operatorId)),
-        controller.enemy,
+        controller,
         copy: counts[loadout.operatorId] == 1
             ? 0
             : seen.update(
@@ -471,7 +583,7 @@ final dpsEntriesProvider = Provider.autoDispose<List<DpsEntry>>((ref) {
 DpsEntry _entry(
   DpsLoadout saved,
   AsyncValue<OperatorDetail?> value,
-  DpsEnemy enemy, {
+  DpsController controller, {
   required int copy,
 }) {
   final detail = value.valueOrNull;
@@ -486,6 +598,7 @@ DpsEntry _entry(
     );
   }
   final loadout = saved.fitted(detail);
+  final heals = controller.mode == DpsMode.healing;
   final open = dpsOpenSkills(detail, loadout);
   return DpsEntry(
     loadout: loadout,
@@ -495,15 +608,36 @@ DpsEntry _entry(
     copy: copy,
     rows: [
       for (final skill in open.isEmpty ? const [null] : open)
-        if (dpsProfile(detail, loadout, skillIndex: skill) case final profile?)
+        if ((heals ? dpsHealProfile : dpsProfile)(
+          detail,
+          loadout,
+          skillIndex: skill,
+        )
+            case final profile?)
           DpsRow(
             loadout: loadout,
             detail: detail,
             copy: copy,
             skill: skill,
             profile: profile,
-            numbers: profile.against(enemy),
+            numbers:
+                profile.against(controller.enemy, allies: controller.allies),
           ),
+      if (!heals)
+        for (final summon in dpsAttackingSummons(detail, loadout))
+          if (dpsSummonProfile(detail.tokens[summon], loadout)
+              case final profile?)
+            DpsRow(
+              loadout: loadout,
+              detail: detail,
+              copy: copy,
+              skill: null,
+              summon: summon,
+              profile: profile,
+              numbers: profile
+                  .against(controller.enemy)
+                  .times(loadout.summonCount(detail.tokens[summon].id)),
+            ),
     ],
   );
 }

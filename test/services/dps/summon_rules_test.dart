@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/services/dps/dps_curve.dart';
 import 'package:arknight_nexus/services/dps/dps_engine.dart';
 import 'package:arknight_nexus/services/dps/dps_loadout.dart';
 import 'package:arknight_nexus/services/dps/dps_rules.dart';
@@ -104,6 +105,30 @@ void main() {
       ['token_10005_mgllan_drone2'],
     );
     expect(attacking(magallan, full.copyWith(elite: 0)), isEmpty);
+  });
+
+  test('the chart draws the damage of all of them', () {
+    final profile = summon('char_003_kalts', 'token_10002_kalts_mon3tr');
+    List<double> curve(int count) => dpsCurve(
+          profile,
+          const DpsEnemy(),
+          axis: DpsAxis.defense,
+          metric: DpsMetric.normal,
+          count: count,
+        );
+    expect(curve(3).first, about(curve(1).first * 3));
+    expect(curve(3).last, about(curve(1).last * 3));
+  });
+
+  test('the list knows who may have such a summon', () {
+    for (final detail in dpsSummoners.values) {
+      expect(
+        dpsMaySummon(detail.id),
+        detail.tokens.any(dpsSummonAttacks),
+        reason: detail.id,
+      );
+    }
+    expect(dpsMaySummon('char_103_angel'), isFalse);
   });
 
   test('a summon without an attack has no line', () {

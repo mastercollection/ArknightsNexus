@@ -29,16 +29,18 @@ enum DpsAxis {
 }
 
 /// [metric] of [profile] against [enemy] along [axis], one value every
-/// [DpsAxis.step]; empty when the skill has no such number.
+/// [DpsAxis.step]; empty when the skill has no such number. [count]: how
+/// many of the attacker there are.
 List<double> dpsCurve(
   DpsProfile profile,
   DpsEnemy enemy, {
   required DpsAxis axis,
   required DpsMetric metric,
+  int count = 1,
 }) {
   final values = <double>[];
   for (var x = 0; x <= axis.max; x += axis.step) {
-    final value = profile.against(axis.set(enemy, x)).of(metric);
+    final value = profile.against(axis.set(enemy, x)).times(count).of(metric);
     if (value == null) {
       return const [];
     }

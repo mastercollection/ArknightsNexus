@@ -146,7 +146,13 @@ class _DpsChartState extends ConsumerState<DpsChart> {
     final curves = <_Curve>[];
     final without = <DpsRow>[];
     for (final row in rows) {
-      final values = dpsCurve(row.profile, enemy, axis: axis, metric: metric);
+      final values = dpsCurve(
+        row.profile,
+        enemy,
+        axis: axis,
+        metric: metric,
+        count: row.count,
+      );
       if (values.isEmpty) {
         without.add(row);
       } else {
@@ -300,7 +306,7 @@ class _DpsChartState extends ConsumerState<DpsChart> {
                   'skills': [
                     for (final row in without)
                       '${dpsOperatorName(row.detail, row.copy)} '
-                          '${dpsSkillName(i18n, row.detail, row.skill)}',
+                          '${dpsRowName(i18n, row)}',
                   ].join(', '),
                 },
               ),
@@ -338,7 +344,7 @@ class _LegendRow extends StatelessWidget {
           Expanded(
             child: Text(
               '${dpsOperatorName(row.detail, row.copy)} · '
-              '${dpsSkillName(i18n, row.detail, row.skill)}',
+              '${dpsRowName(i18n, row)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 13, color: RdColors.text2),
