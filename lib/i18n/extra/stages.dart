@@ -223,6 +223,8 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.notCounted.more': '미포함 {count}기 별도',
     'stages.notCounted.note':
         '‘적 수 미포함’ 적 {count}기는 게임의 적 수에 들어가지 않아 합계에서 뺐습니다.',
+    'stages.notCounted.lanes':
+        '길의 숫자는 출현하는 적 전체이며, 게임의 적 수에 들어가지 않는 적 {count}기도 포함합니다.',
   },
   'cn': {
     'shell.nav.stages': '关卡',
@@ -435,6 +437,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.notCounted': '不计入敌人数',
     'stages.notCounted.more': '另有 {count} 个不计入',
     'stages.notCounted.note': '标有“不计入敌人数”的 {count} 个敌人在游戏中不计入敌人总数，因此未算入合计。',
+    'stages.notCounted.lanes': '路线上的数字为出现的全部敌人，其中 {count} 个在游戏中不计入敌人总数。',
   },
   'jp': {
     'shell.nav.stages': 'ステージ',
@@ -651,6 +654,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.notCounted': '敵数に含まず',
     'stages.notCounted.more': '他に含まない敵 {count}体',
     'stages.notCounted.note': '「敵数に含まず」の敵{count}体は、ゲームの敵数に数えられないため合計から除いています。',
+    'stages.notCounted.lanes': 'ルートの数字は出現する敵の総数で、ゲームの敵数に数えられない敵{count}体を含みます。',
   },
   'tw': {
     'shell.nav.stages': '關卡',
@@ -863,6 +867,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.notCounted': '不計入敵人數',
     'stages.notCounted.more': '另有 {count} 個不計入',
     'stages.notCounted.note': '標有「不計入敵人數」的 {count} 個敵人在遊戲中不計入敵人總數，因此未算入合計。',
+    'stages.notCounted.lanes': '路線上的數字為出現的全部敵人，其中 {count} 個在遊戲中不計入敵人總數。',
   },
   'en': {
     'shell.nav.stages': 'Stages',
@@ -1102,6 +1107,8 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.notCounted': 'Not counted',
     'stages.notCounted.more': '{count} more not counted',
     'stages.notCounted.note':
-        'The game leaves the {count} enemies marked “Not counted” out of its number of enemies, so the total does too.',
+        'Enemies marked “Not counted” ({count}) are not in the game\'s number of enemies, so the total leaves them out too.',
+    'stages.notCounted.lanes':
+        'The route numbers are all enemies that appear, including {count} that the game does not count.',
   },
 };

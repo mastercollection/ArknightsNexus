@@ -394,6 +394,21 @@ void main() {
           tester,
           find.ancestor(of: pill, matching: find.byType(RdPill)),
         );
+        // The routes above the map show all that come, and say so.
+        final everyRoute = find.ancestor(
+          of: find.text(_i18n.t('stages.lane.all')),
+          matching: find.byType(RdChip),
+        );
+        expect(
+          find.descendant(of: everyRoute, matching: find.text('$all')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            _i18n.t('stages.notCounted.lanes', {'count': uncounted.count}),
+          ),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       });
 
@@ -403,6 +418,7 @@ void main() {
 
         expect(find.text(_i18n.t('stages.notCounted')), findsNothing);
         expect(find.textContaining('미포함'), findsNothing);
+        expect(find.textContaining('적 수에 들어가지'), findsNothing);
       });
 
       testWidgets('the story environment is a variant with a map',

@@ -767,6 +767,7 @@ void main() {
       'stages.notCounted',
       'stages.notCounted.more',
       'stages.notCounted.note',
+      'stages.notCounted.lanes',
     ];
     for (final region in RegionCode.values) {
       for (final key in keys) {
