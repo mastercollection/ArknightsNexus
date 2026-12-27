@@ -460,6 +460,7 @@ void main() {
           location: eventPath('act13side'),
           size: size,
           lookup: costs,
+          packs: eventsFakePacks(events: eventsFixtureWithCosts(const {})),
         );
         expect(
           find.descendant(

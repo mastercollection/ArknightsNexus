@@ -53,6 +53,7 @@ env:
   REQUIRED_PACKS: >-
     level_index events events_missions gacha skins skins_text archive voice
     rogue rogue_guide rogue_events tower item_extras
+    operator_forms stories gallery crisis ra_sand ra_anchor rogue_mechanics
   UPSTREAM: 'https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/refs/heads/master'
   # The same repository and branch as a clone: for the level files, which
   # are thousands per region.
