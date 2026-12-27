@@ -162,7 +162,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           kind: RdStateKind.error,
           layout: RdStateLayout.left,
           title: i18n.t('itemsDetail.states.error'),
-          message: '${codexState.error}',
+          message: failureText(i18n, codexState.error!),
           action: RdButton(
             label: i18n.t('kit.retry'),
             variant: RdButtonVariant.tonal,

@@ -162,6 +162,9 @@ class HomeFakeRegionSyncService implements RegionSyncService {
   /// ready, like a first visit downloading the region.
   Completer<void>? ensureGate;
   bool failSync = false;
+
+  /// What a sync fails with while [failSync] is on.
+  Object syncError = StateError('sync exploded');
   final statusRegions = <RegionCode>[];
 
   @override
@@ -207,7 +210,7 @@ class HomeFakeRegionSyncService implements RegionSyncService {
     syncCalls += 1;
     yield SyncStatus(region: region, phase: SyncPhase.checkingVersion);
     if (failSync) {
-      throw StateError('sync exploded');
+      throw syncError;
     }
     ready = true;
     yield SyncStatus(region: region, phase: SyncPhase.complete);

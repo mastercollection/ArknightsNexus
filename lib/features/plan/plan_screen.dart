@@ -252,7 +252,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         _itemsById = const {};
         _buildingFormulas = const BuildingFormulaBundle();
         _userPlan = const UserPlan();
-        _errorMessage = '$error';
+        _errorMessage = failureText(ref.read(i18nProvider), error);
       });
     } finally {
       if (mounted && token == _loadToken) {
@@ -337,7 +337,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       }
       setState(() {
         _summaryDetails = const [];
-        _summaryErrorMessage = '$error';
+        _summaryErrorMessage = failureText(ref.read(i18nProvider), error);
       });
     } finally {
       if (mounted && token == _summaryToken) {

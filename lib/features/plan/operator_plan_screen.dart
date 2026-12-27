@@ -236,7 +236,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
         _localPlan = null;
         _itemsById = const {};
         _buildingFormulas = const BuildingFormulaBundle();
-        _errorMessage = '$error';
+        _errorMessage = failureText(ref.read(i18nProvider), error);
       });
       _autoPersist.markPersisted('');
     } finally {

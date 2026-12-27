@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/operator.dart';
@@ -517,6 +518,26 @@ void main() {
   });
 
   group('home behaviour', () {
+    testWidgets('a sync without a connection says so in the user\'s language',
+        (tester) async {
+      final sync = HomeFakeRegionSyncService()
+        ..failSync = true
+        ..syncError = const NetworkFailure('GET https://x failed: offline');
+      await pumpHomeArea(tester, size: phoneSize, regionSync: sync);
+
+      await tester.fling(
+        find.text('육성 계획 요약'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(sync.syncCalls, 1);
+      expect(find.textContaining('인터넷에 연결되어 있지 않습니다.'), findsOneWidget);
+      expect(find.textContaining('https://x'), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('phone: pulling the page down syncs like the button',
         (tester) async {
       final sync = HomeFakeRegionSyncService()..failSync = true;

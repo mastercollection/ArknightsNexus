@@ -524,7 +524,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
           kind: RdStateKind.error,
           layout: RdStateLayout.left,
           title: i18n.t('itemsPage.states.error'),
-          message: '${list.error}',
+          message: failureText(i18n, list.error!),
           action: RdButton(
             label: i18n.t('kit.retry'),
             variant: RdButtonVariant.tonal,
