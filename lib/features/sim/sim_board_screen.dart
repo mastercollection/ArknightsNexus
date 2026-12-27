@@ -1267,30 +1267,18 @@ class _SimTableState extends ConsumerState<_SimTable> {
     List<SimPlacement> placed,
   ) {
     final limit = _board.limit;
-    return Row(
+    final controls = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Expanded(
-          child: limit == null
-              ? const SizedBox.shrink()
-              : Text(
-                  i18n.t('sim.limit', {
-                    'count': _board.deployed(placed, units),
-                    'limit': limit,
-                  }),
-                  key: const Key('sim-limit'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: RdText.sectionTitle,
-                ),
-        ),
-        const SizedBox(width: 8),
         RdChip(
           key: const Key('sim-all-ranges'),
           label: i18n.t('sim.allRanges'),
           selected: _allRanges,
           onPressed: () => setState(() => _allRanges = !_allRanges),
         ),
-        const SizedBox(width: 8),
         RdButton(
           key: const Key('sim-edit-squad'),
           label: i18n.t('sim.squad.edit'),
@@ -1299,6 +1287,28 @@ class _SimTableState extends ConsumerState<_SimTable> {
           variant: RdButtonVariant.tonal,
           onPressed: () => unawaited(_editSquad()),
         ),
+      ],
+    );
+    if (limit == null) {
+      return Align(alignment: Alignment.centerRight, child: controls);
+    }
+    // The count goes on a line of its own where the controls leave no room
+    // for all of it, in a long language or with larger text.
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          i18n.t('sim.limit', {
+            'count': _board.deployed(placed, units),
+            'limit': limit,
+          }),
+          key: const Key('sim-limit'),
+          style: RdText.sectionTitle,
+        ),
+        controls,
       ],
     );
   }
@@ -1700,7 +1710,7 @@ class _MapKey extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Text(i18n.t(key), style: RdText.small),
+            Flexible(child: Text(i18n.t(key), style: RdText.small)),
           ],
         );
     return Wrap(

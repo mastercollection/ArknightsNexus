@@ -5,6 +5,7 @@ import 'package:arknight_nexus/features/stages/stage_player.dart';
 import 'package:arknight_nexus/services/sim/sim_range.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../services/sim/sim_test_support.dart';
@@ -304,6 +305,45 @@ void main() {
     await tapSim(tester, find.byKey(const ValueKey('sim-menu-clear')));
     expect(simUnitsOnMap(tester), isEmpty);
   });
+
+  for (final size in simSizes.values) {
+    for (final scale in [1.5, 2.0]) {
+      testWidgets('names and count have room at text size $scale, $size',
+          (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpSim(
+          tester,
+          location: _path,
+          size: size,
+          state: simState([surtr, weedy]),
+        );
+        expect(tester.takeException(), isNull);
+
+        final tray = tester.getRect(find.byKey(const Key('sim-tray')));
+        final names = [
+          for (final id in [surtr, weedy])
+            find.descendant(of: simMember(id), matching: find.byType(Text)),
+          find.text(simI18n.t('sim.support')),
+        ];
+        for (final name in names) {
+          final text = tester.getRect(name.last);
+          expect(text.height, greaterThanOrEqualTo(11 * scale));
+          expect(text.bottom, lessThanOrEqualTo(tray.bottom));
+        }
+        // The count is never shortened: its number is at the end.
+        final count = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byKey(const Key('sim-limit')),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(count.didExceedMaxLines, isFalse);
+        expect(count.maxLines, isNull);
+        expect(count.overflow, isNot(TextOverflow.ellipsis));
+      });
+    }
+  }
 
   testWidgets('a skill that begins to need a slot takes its own unit off',
       (tester) async {

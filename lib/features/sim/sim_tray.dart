@@ -43,6 +43,23 @@ class SimTray extends StatelessWidget {
 
   static const _tile = 60.0;
   static const _gap = 6.0;
+  static const _nameGap = 3.0;
+
+  /// Lines as tall as the style says: a name in a fallback font would be
+  /// taller than the room left for it.
+  static const _nameStrut =
+      StrutStyle(fontSize: 11, height: 1.3, forceStrutHeight: true);
+
+  /// Of a slot: the portrait and one line of name at the user's text size.
+  static double _tileHeight(BuildContext context) =>
+      _tile +
+      _nameGap +
+      (MediaQuery.textScalerOf(context).scale(11) * 1.3).ceilToDouble();
+
+  /// Wider than the portrait with larger text, which would leave one letter
+  /// of a name.
+  static double _tileWidth(BuildContext context) =>
+      _tile * (MediaQuery.textScalerOf(context).scale(11) / 11).clamp(1, 1.5);
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +83,7 @@ class SimTray extends StatelessWidget {
 
     if (inRow) {
       return SizedBox(
-        height: _SquadTile.height,
+        height: _tileHeight(context),
         // Every tile is built: a dragged one must stay when it scrolls away.
         child: SingleChildScrollView(
           key: const Key('sim-tray'),
@@ -147,9 +164,6 @@ class _SquadTile extends StatefulWidget {
     required this.onTap,
   });
 
-  /// Portrait and one line of name.
-  static const height = SimTray._tile + 18;
-
   final NexusI18n i18n;
   final String operatorId;
 
@@ -199,8 +213,8 @@ class _SquadTileState extends State<_SquadTile> {
           onTap: onTap,
           onFocusChange: (focused) => setState(() => _focused = focused),
           child: SizedBox(
-            width: SimTray._tile,
-            height: _SquadTile.height,
+            width: SimTray._tileWidth(context),
+            height: SimTray._tileHeight(context),
             child: Column(
               children: [
                 SizedBox.square(
@@ -272,9 +286,10 @@ class _SquadTileState extends State<_SquadTile> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: SimTray._nameGap),
                 Text(
                   shown,
+                  strutStyle: SimTray._nameStrut,
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
@@ -339,8 +354,8 @@ class _EmptySlot extends StatelessWidget {
           borderRadius: BorderRadius.circular(RdRadii.control),
           onTap: onTap,
           child: SizedBox(
-            width: SimTray._tile,
-            height: _SquadTile.height,
+            width: SimTray._tileWidth(context),
+            height: SimTray._tileHeight(context),
             child: Column(
               children: [
                 Container(
@@ -358,9 +373,10 @@ class _EmptySlot extends StatelessWidget {
                   ),
                 ),
                 if (label != null) ...[
-                  const SizedBox(height: 3),
+                  const SizedBox(height: SimTray._nameGap),
                   Text(
                     label,
+                    strutStyle: SimTray._nameStrut,
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,

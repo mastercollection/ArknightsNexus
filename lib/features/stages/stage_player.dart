@@ -732,9 +732,11 @@ class _Legend extends StatelessWidget {
           children: [
             swatch,
             const SizedBox(width: 6),
-            Text(
-              i18n.t(key),
-              style: const TextStyle(fontSize: 12, color: RdColors.secondary),
+            Flexible(
+              child: Text(
+                i18n.t(key),
+                style: const TextStyle(fontSize: 12, color: RdColors.secondary),
+              ),
             ),
           ],
         );
