@@ -1,0 +1,152 @@
+{
+ "storylines": {
+  "ssLine_1": {
+   "storylineId": "ssLine_1",
+   "storylineType": "CONTINUE",
+   "sortId": 1,
+   "storylineName": "The Ark",
+   "locations": {
+    "ssLine_act9d0": {
+     "locationId": "ssLine_act9d0",
+     "locationType": "STORY_SET",
+     "sortId": 1010,
+     "relevantStorySetId": "setId_ssLine_act9d0"
+    }
+   }
+  },
+  "ssLine_12": {
+   "storylineId": "ssLine_12",
+   "storylineType": "DISCRETE",
+   "sortId": 13,
+   "storylineName": "Tales of Terra",
+   "locations": {
+    "ssLine_act5d0": {
+     "locationId": "ssLine_act5d0",
+     "locationType": "STORY_SET",
+     "sortId": 12050,
+     "relevantStorySetId": "setId_ssLine_act5d0"
+    },
+    "ssLine_act21mini": {
+     "locationId": "ssLine_act21mini",
+     "locationType": "STORY_SET",
+     "sortId": 12150,
+     "relevantStorySetId": "setId_ssLine_act21mini"
+    }
+   }
+  }
+ },
+ "storylineStorySets": {
+  "setId_ssLine_act9d0": {
+   "storySetId": "setId_ssLine_act9d0",
+   "storySetType": "SS",
+   "relevantActivityId": "act9d0",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "This is the story of a mercenary, venturing through life and death on the battlefield.\nThis is the story of a follower, trusted by others yet failing to protect.\nThis is the story of a dissident, fighting endlessly, scorning life and death all the while.\nThis is the story of W, and her companions.",
+    "backgroundId": "storybg_darknights_memoir",
+    "tags": [
+     "tag_01",
+     "tag_13"
+    ],
+    "reopenActivityId": "act17d5",
+    "retroActivityId": "permanent_sub_1_Darknights_Memoir",
+    "isRecommended": true,
+    "recommendHideStageId": "act9d0_08",
+    "overrideStageList": null
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act5d0": {
+   "storySetId": "setId_ssLine_act5d0",
+   "storySetType": "SS",
+   "relevantActivityId": "act5d0",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "Bison of MountainDash Logistics was ambushed and is hanging on for dear life?\nHis saviors are not his father's men, but Penguin Logistics?\nIt's Sauin, yet the darker undercurrents of Lungmen are out in force?\nWho is the actual underground mastermind of Lungmen?\nMountainDash Logistics? Penguin Logistics? The Siracusan Mafia? Or someone else?\nIn the dark of the night, an unmissable feast is about to begin!",
+    "backgroundId": "storybg_code_of_brawl",
+    "tags": [
+     "tag_01",
+     "tag_13"
+    ],
+    "reopenActivityId": "act14d7",
+    "retroActivityId": "permanent_sidestory_3_Code_Of_Brawl",
+    "isRecommended": true,
+    "recommendHideStageId": "act5d0_st03",
+    "overrideStageList": null
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act21mini": {
+   "storySetId": "setId_ssLine_act21mini",
+   "storySetType": "COLLECT",
+   "relevantActivityId": "act21mini",
+   "mainlineData": null,
+   "ssData": null,
+   "collectData": {
+    "desc": "Behind tragedy after tragedy ending in death lies a long plague.\nAll who grew upon this land are its patients.\nBefore the Blackflow swallows us, grasp the thread of memory,\nfollow it, and seek where we came from.",
+    "backgroundId": "storybg_bolivar_diagnosed"
+   }
+  }
+ },
+ "storylineTags": {
+  "tag_01": {
+   "tagId": "tag_01",
+   "sortId": 0,
+   "tagDesc": "Beginner"
+  },
+  "tag_02": {
+   "tagId": "tag_02",
+   "sortId": 1,
+   "tagDesc": "Regular Mechanic"
+  },
+  "tag_03": {
+   "tagId": "tag_03",
+   "sortId": 2,
+   "tagDesc": "Challenging"
+  },
+  "tag_11": {
+   "tagId": "tag_11",
+   "sortId": 3,
+   "tagDesc": "Special Environment"
+  },
+  "tag_12": {
+   "tagId": "tag_12",
+   "sortId": 4,
+   "tagDesc": "Special Terrain"
+  },
+  "tag_13": {
+   "tagId": "tag_13",
+   "sortId": 5,
+   "tagDesc": "Special Devices"
+  },
+  "tag_14": {
+   "tagId": "tag_14",
+   "sortId": 6,
+   "tagDesc": "Special Tools"
+  },
+  "tag_15": {
+   "tagId": "tag_15",
+   "sortId": 7,
+   "tagDesc": "Neutral Units"
+  },
+  "tag_16": {
+   "tagId": "tag_16",
+   "sortId": 8,
+   "tagDesc": "Elemental Injury"
+  }
+ },
+ "cgGalleryGroups": {
+  "setId_ssLine_act9d0": {
+   "storySetId": "setId_ssLine_act9d0",
+   "displays": []
+  },
+  "setId_ssLine_act5d0": {
+   "storySetId": "setId_ssLine_act5d0",
+   "displays": []
+  },
+  "setId_ssLine_act21mini": {
+   "storySetId": "setId_ssLine_act21mini",
+   "displays": []
+  }
+ }
+}

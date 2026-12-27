@@ -1,0 +1,22 @@
+{
+ "handbookDict": {
+  "char_236_rope": {
+   "charID": "char_236_rope",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_rope_set_1",
+     "storySetName": "鲜花香水"
+    }
+   ]
+  },
+  "char_141_nights": {
+   "charID": "char_141_nights",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_nights_set_2",
+     "storySetName": "女巫夜话"
+    }
+   ]
+  }
+ }
+}

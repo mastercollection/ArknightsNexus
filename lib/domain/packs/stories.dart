@@ -3,6 +3,9 @@
 /// storylines. The scripts and synopses themselves are files of their own,
 /// fetched one by one (`StoryService`).
 ///
+/// A set only a region ahead has stands here with that region's texts and
+/// says so ([StorySet.unreleasedSource]).
+///
 /// Times are epoch seconds.
 library;
 
@@ -99,6 +102,7 @@ final class StorySet {
     this.tags = const [],
     this.galleryId,
     this.episodes = const [],
+    this.unreleasedSource,
   });
 
   /// The id in the archive. Of a [StoryKind.event] or [StoryKind.mini] it is
@@ -107,7 +111,8 @@ final class StorySet {
   final StoryKind kind;
   final String name;
 
-  /// When the event ran first in this region; null for the other kinds.
+  /// When the event ran first in the region the set comes from: this one, or
+  /// [unreleasedSource]. Null for the other kinds.
   final int? startTime;
 
   /// Whose story a [StoryKind.record] is.
@@ -123,6 +128,10 @@ final class StorySet {
   /// Its group in the picture gallery.
   final String? galleryId;
   final List<StoryEpisode> episodes;
+
+  /// The region ahead whose texts and files these are ('cn'); null for a set
+  /// the region has itself.
+  final String? unreleasedSource;
 
   static final _chapter = RegExp(r'^main_(\d+)$');
 
@@ -151,6 +160,7 @@ final class StorySet {
         for (final episode in map['episodes'] as List? ?? const [])
           StoryEpisode._fromJson(episode as Map<String, Object?>, tags),
       ],
+      unreleasedSource: map['source'] as String?,
     );
   }
 
@@ -163,6 +173,7 @@ final class StorySet {
         if (description.isNotEmpty) 'desc': description,
         if (tags.isNotEmpty) 'tags': tags,
         if (galleryId != null) 'gallery': galleryId,
+        if (unreleasedSource != null) 'source': unreleasedSource,
         'episodes': [
           for (final episode in episodes) episode._toJson(episodeTags),
         ],
@@ -220,6 +231,17 @@ final class Storyline {
   final bool independent;
   final List<StorylineStep> steps;
 
+  /// This with the sets that pass [test] only.
+  Storyline _where(bool Function(String setId) test) => Storyline(
+        id: id,
+        name: name,
+        independent: independent,
+        steps: [
+          for (final step in steps)
+            if (test(step.setId)) step,
+        ],
+      );
+
   factory Storyline.fromJson(Object? json) {
     final map = json! as Map<String, Object?>;
     return Storyline(
@@ -248,7 +270,8 @@ final class StoriesData {
   StoriesData({this.sets = const [], this.storylines = const []});
 
   /// Chapters by number, events and collections newest first, operator
-  /// stories in the archive's order.
+  /// stories in the archive's order; then those of the regions ahead, see
+  /// [ahead].
   final List<StorySet> sets;
 
   /// In the game's order, the main story first.
@@ -283,8 +306,49 @@ final class StoriesData {
   List<(StorySet, StoryEpisode)> episodesAt(String stageId) =>
       _byStage[stageId] ?? const [];
 
+  /// The region's own sets of a kind.
   Iterable<StorySet> ofKind(StoryKind kind) =>
-      sets.where((set) => set.kind == kind);
+      sets.where((set) => set.kind == kind && set.unreleasedSource == null);
+
+  /// The sets only the regions ahead have, those of the nearest one first.
+  /// Within a region chapters go by number, events and collections by their
+  /// start, the next to come first, and operator stories by the archive's
+  /// order.
+  late final List<StorySet> ahead = [
+    for (final set in sets)
+      if (set.unreleasedSource != null) set,
+  ];
+
+  /// This without [ahead], for a page that hides unreleased content.
+  late final StoriesData released = ahead.isEmpty
+      ? this
+      : StoriesData(
+          sets: [
+            for (final set in sets)
+              if (set.unreleasedSource == null) set,
+          ],
+          storylines: [for (final line in storylines) line._where(isReleased)],
+        );
+
+  /// Whether the region has the set [id] itself; also true for an id the
+  /// archive does not know.
+  bool isReleased(String id) => _byId[id]?.unreleasedSource == null;
+
+  /// How many of the region's own sets are on [line].
+  int countOn(Storyline line) =>
+      line.steps.where((step) => isReleased(step.setId)).length;
+
+  /// The number of the set at [place] among the region's own on its line,
+  /// from 1; null for a set of a region ahead.
+  int? numberOf(StorylinePlace place) {
+    final (:line, :index) = place;
+    return isReleased(line.steps[index].setId)
+        ? line.steps
+            .take(index + 1)
+            .where((step) => isReleased(step.setId))
+            .length
+        : null;
+  }
 
   /// Null for a set that is on no storyline. None is on two.
   StorylinePlace? placeOf(String setId) => _places[setId];

@@ -1,4 +1,5 @@
 import '../../../core/errors/app_failure.dart';
+import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/pack_spec.dart';
 import '../../../domain/packs/stories.dart';
 import '../../../raw_models/stories_handbook_table.dart';
@@ -23,30 +24,33 @@ final class StoriesPackSpec extends PackSpec<StoriesData> {
   int get formatVersion => 1;
 
   /// 2: the stage of every episode is one of the stage table.
+  /// 3: the sets of the regions ahead.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
-  /// Only the region's own: a set it has not released yet would need the
-  /// region its files come from in every address.
   @override
   List<String> get tables => const [_reviewTable, _handbookTable, _stageTable];
 
   @override
+  List<RegionCode> sourceRegions(RegionCode region) => aheadRegionsOf(region);
+
+  @override
   Map<String, StoriesData> normalize(PackInput input) {
-    final groups = rawStoryGroups(input.tables[_reviewTable] ?? const {});
-    if (groups.values.every((group) => group.episodes.isEmpty)) {
+    final own = _StoriesNormalizer(input.tables);
+    if (own.groups.values.every((group) => group.episodes.isEmpty)) {
       throw const ParseFailure(
         'story_review_table.json has no episodes',
         source: _reviewTable,
       );
     }
-    return {
-      '': _StoriesNormalizer(
-        groups,
-        rawStoryOperators(input.tables[_handbookTable] ?? const {}),
-        RawStorylineTable.fromJson(input.tables[_stageTable] ?? const {}),
-      ).build(),
-    };
+    var data = own.build();
+    for (final MapEntry(key: region, value: source) in input.sources.entries) {
+      data = _withAhead(
+        data,
+        _StoriesNormalizer(source.tables, source: region.value).build(),
+      );
+    }
+    return {'': data};
   }
 
   @override
@@ -56,12 +60,70 @@ final class StoriesPackSpec extends PackSpec<StoriesData> {
   StoriesData decode(Map<String, Object?> json) => StoriesData.fromJson(json);
 }
 
+/// [data] with the sets [ahead] alone has, on the storylines both have. A
+/// storyline [data] lacks is left out: its sets stand in the list.
+StoriesData _withAhead(StoriesData data, StoriesData ahead) {
+  final added = {
+    for (final set in ahead.sets)
+      if (data.set(set.id) == null) set.id,
+  };
+  final lines = {for (final line in ahead.storylines) line.id: line};
+  return StoriesData(
+    sets: [
+      ...data.sets,
+      for (final set in ahead.sets)
+        if (added.contains(set.id)) set,
+    ],
+    storylines: [
+      for (final line in data.storylines)
+        Storyline(
+          id: line.id,
+          name: line.name,
+          independent: line.independent,
+          steps: insertAhead(
+            line.steps,
+            lines[line.id]?.steps ?? const [],
+            idOf: (step) => step.setId,
+            isAhead: (step) => added.contains(step.setId),
+          ),
+        ),
+    ],
+  );
+}
+
+/// [own] with the entries of [theirs] that are [isAhead], each behind the one
+/// it follows in [theirs]. The entries of [own] keep their order.
+List<T> insertAhead<T>(
+  List<T> own,
+  Iterable<T> theirs, {
+  required String Function(T entry) idOf,
+  required bool Function(T entry) isAhead,
+}) {
+  final merged = [...own];
+  var next = 0;
+  for (final entry in theirs) {
+    if (isAhead(entry)) {
+      merged.insert(next++, entry);
+    } else {
+      final index = merged.indexWhere((other) => idOf(other) == idOf(entry));
+      next = index < 0 ? next : index + 1;
+    }
+  }
+  return merged;
+}
+
 final class _StoriesNormalizer {
-  _StoriesNormalizer(this.groups, this.operators, this.table);
+  _StoriesNormalizer(Map<String, Map<String, Object?>> tables, {this.source})
+      : groups = rawStoryGroups(tables[_reviewTable] ?? const {}),
+        operators = rawStoryOperators(tables[_handbookTable] ?? const {}),
+        table = RawStorylineTable.fromJson(tables[_stageTable] ?? const {});
 
   final Map<String, RawStoryGroup> groups;
   final Map<String, String> operators;
   final RawStorylineTable table;
+
+  /// The region ahead the tables are of; null for the pack's own.
+  final String? source;
 
   /// The set of the archive each storyline set is, by the latter's id.
   late final Map<String, String> _setIds = _matchSets();
@@ -84,16 +146,19 @@ final class _StoriesNormalizer {
           for (final set in sets)
             if (set.kind == kind) set,
         ]..sort(compare);
-    int newestFirst(StorySet a, StorySet b) =>
-        (b.startTime ?? 0).compareTo(a.startTime ?? 0);
+    // What a region ahead has comes in the order it came there: the estimate
+    // of an event's start is its start there and one delay for all.
+    int byStart(StorySet a, StorySet b) => source == null
+        ? (b.startTime ?? 0).compareTo(a.startTime ?? 0)
+        : (a.startTime ?? 0).compareTo(b.startTime ?? 0);
     return StoriesData(
       sets: [
         ...ofKind(
           StoryKind.main,
           (a, b) => (a.chapter ?? 0).compareTo(b.chapter ?? 0),
         ),
-        ...ofKind(StoryKind.event, newestFirst),
-        ...ofKind(StoryKind.mini, newestFirst),
+        ...ofKind(StoryKind.event, byStart),
+        ...ofKind(StoryKind.mini, byStart),
         for (final set in sets)
           if (set.kind == StoryKind.record) set,
       ],
@@ -145,6 +210,7 @@ final class _StoriesNormalizer {
               stageId: episode.stageId,
             ),
       ],
+      unreleasedSource: source,
     );
   }
 
