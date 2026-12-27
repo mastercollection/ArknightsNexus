@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 import '../../domain/stage.dart';
 import 'sim_board.dart';
 
@@ -96,11 +98,19 @@ final _unprintable = RegExp(
 );
 final _spaces = RegExp(r'\s+');
 
-/// [text] on one line, cut to [length] characters.
+/// The most code points of one character. Our own limit, above what the
+/// longest emoji takes: a link could pile any number of marks on a letter.
+const _maxCharacterRunes = 16;
+
+/// [text] on one line, cut to [length] characters as a reader counts them,
+/// and as the text fields do: an emoji of several code points is one.
 String simOneLine(String text, int length) {
   final line =
       text.replaceAll(_unprintable, ' ').replaceAll(_spaces, ' ').trim();
-  return String.fromCharCodes(line.runes.take(length)).trim();
+  return [
+    for (final character in line.characters.take(length))
+      String.fromCharCodes(character.runes.take(_maxCharacterRunes)),
+  ].join().trim();
 }
 
 /// [drawings] with [drawing] on top. A label takes the place of the one its

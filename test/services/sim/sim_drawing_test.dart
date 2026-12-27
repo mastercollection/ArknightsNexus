@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 GridPosition _at(int row, int col) => GridPosition(row: row, col: col);
 
+/// One character of seven code points.
+const _family = '👨\u200D👩\u200D👧\u200D👦';
+
 void main() {
   test('a label is one short line', () {
     expect(
@@ -17,11 +20,21 @@ void main() {
     );
     // A mark that would turn the text around it.
     expect(SimLabel.tryCreate(_at(1, 2), 'a\u202Eb')!.text, 'a b');
-    // Characters are counted, not their halves.
-    expect(
-      SimLabel.tryCreate(_at(1, 2), '😀' * 30)!.text.runes,
-      hasLength(simMaxLabelLength),
-    );
+    // Characters are counted as the text field does, not their parts.
+    const characters = ['😀', _family, '🇰🇷', 'e\u0301'];
+    for (final character in characters) {
+      expect(
+        SimLabel.tryCreate(_at(1, 2), character * 30)!.text,
+        character * simMaxLabelLength,
+      );
+    }
+    // A letter under a pile of marks stays, most of the pile does not.
+    expect(simOneLine('a${'\u0301' * 500}b', 5).runes, hasLength(17));
+  });
+
+  test('a label of long characters survives its JSON', () {
+    final label = SimLabel.tryCreate(_at(1, 2), _family * 24)!;
+    expect(SimDrawing.tryParse(label.toJson()), label);
   });
 
   test('survives its JSON, and nothing else is a drawing', () {
