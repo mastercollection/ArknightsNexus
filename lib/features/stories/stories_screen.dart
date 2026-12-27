@@ -166,17 +166,14 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
           ),
         ),
         ..._byKind(
-            i18n,
-            data,
-            operators,
-            (kind) => [
-                  for (final set in data.ahead)
-                    if (set.kind == kind)
-                      (
-                        set: set,
-                        episodes: const [],
-                      ),
-                ]),
+          i18n,
+          data,
+          operators,
+          (kind) => [
+            for (final set in data.ahead)
+              if (set.kind == kind) (set: set, episodes: const []),
+          ],
+        ),
       ];
     }
     final kind = tab.kind;
