@@ -2,6 +2,7 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/domain/packs/skins.dart';
 import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
@@ -13,6 +14,7 @@ import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:arknight_nexus/widgets/cached_image.dart';
 import 'package:flutter/material.dart';
@@ -606,7 +608,8 @@ void main() {
       testWidgets('missions that cannot be loaded leave the rest of the page',
           (tester) async {
         final packs = FakePackService()
-          ..put(RegionCode.kr, eventsPack, eventsFixtureData());
+          ..put(RegionCode.kr, eventsPack, eventsFixtureData())
+          ..put(RegionCode.kr, skinsPack, SkinsData());
         await pumpEvents(
           tester,
           location: eventPath('act46side'),

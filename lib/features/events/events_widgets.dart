@@ -545,6 +545,7 @@ class EventStageTile extends StatelessWidget {
     required this.stage,
     required this.i18n,
     this.linked = false,
+    this.cost,
     this.note,
     super.key,
   });
@@ -553,11 +554,15 @@ class EventStageTile extends StatelessWidget {
   final NexusI18n i18n;
   final bool linked;
 
-  /// After the code: when the stage opened, when later than its zone.
+  /// The sanity one run costs, after the code; null shows none.
+  final int? cost;
+
+  /// At the end: when the stage opened, when later than its zone.
   final String? note;
 
   @override
   Widget build(BuildContext context) {
+    final cost = this.cost;
     final note = this.note;
     return EventLinkBox(
       target: linked ? StagesScreen.detailPath(stage.stageId) : null,
@@ -589,6 +594,10 @@ class EventStageTile extends StatelessWidget {
                   color: linked ? RdColors.link : RdColors.text2,
                 ),
               ),
+              if (cost != null) ...[
+                const SizedBox(width: 6),
+                Text(i18n.t('stages.ap', {'ap': cost}), style: RdText.small),
+              ],
               if (note != null) ...[
                 const SizedBox(width: 6),
                 Text(note, style: RdText.small),
