@@ -11,8 +11,10 @@ import 'package:arknight_nexus/features/shared/operator_obtain.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
+import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/item_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
+import 'package:arknight_nexus/services/pack_service.dart';
 import 'package:arknight_nexus/services/roster_share_code.dart';
 import 'package:arknight_nexus/services/share_code.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
@@ -22,6 +24,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_image_export_service.dart';
+import '../../support/fake_pack_service.dart';
+import '../../support/fake_penguin_stats_service.dart';
 import '../../support/tool_test_support.dart';
 import '../home/home_test_support.dart';
 import 'account_fixtures.dart';
@@ -570,6 +574,9 @@ void main() {
         overrides: [
           // Counted in another isolate, which a test's clock does not wait for.
           itemUsesProvider.overrideWith((ref) => ItemUses.of(const [])),
+          packServiceProvider.overrideWithValue(FakePackService()),
+          farmingServiceProvider
+              .overrideWithValue(FakeFarmingService(const {})),
         ],
       );
       const rocks = ValueKey('account-item-30012');
