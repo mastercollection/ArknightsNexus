@@ -127,6 +127,8 @@ class RawIndexEnemyRef {
     this.useDb = true,
     this.overridden = false,
     this.changesStats = false,
+    this.notCounted,
+    this.stats = const {},
   });
 
   final String id;
@@ -148,10 +150,32 @@ class RawIndexEnemyRef {
   /// false).
   final bool changesStats;
 
+  /// What the level itself says of whether the enemy is part of the number
+  /// of enemies (`notCountInTotal`); null when it
+  /// leaves that to the enemy table.
+  final bool? notCounted;
+
+  /// The numbers behind [changesStats], by upstream's names (`maxHp`, `atk`,
+  /// `def`, `magicResistance`): what `overwrittenData` defines, or all four
+  /// where it is the whole enemy.
+  final Map<String, num> stats;
+
   factory RawIndexEnemyRef.fromJson(Map<String, Object?> json) {
     final useDb = rawBool(json, 'useDb', defaultValue: true);
     final data = json['overwrittenData'];
     final attributes = data is Map ? data['attributes'] : null;
+    final stats = <String, num>{};
+    if (attributes is Map) {
+      for (final name in _stats) {
+        if (attributes[name]
+            case {
+              'm_defined': final Object? defined,
+              'm_value': final num value
+            } when defined == true || !useDb) {
+          stats[name] = value;
+        }
+      }
+    }
     return RawIndexEnemyRef(
       id: rawString(json, 'id'),
       level: rawInt(json, 'level'),
@@ -160,6 +184,12 @@ class RawIndexEnemyRef {
       changesStats: !useDb ||
           (attributes is Map &&
               _stats.any((stat) => _definesSomething(attributes[stat]))),
+      notCounted: switch (data) {
+        {'notCountInTotal': {'m_defined': true, 'm_value': final value}} =>
+          value == true,
+        _ => null,
+      },
+      stats: stats,
     );
   }
 

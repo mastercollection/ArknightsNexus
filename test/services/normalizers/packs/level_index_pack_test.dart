@@ -153,7 +153,7 @@ void main() {
       expect(levelIndexPack.tables, isEmpty);
       expect(levelIndexPack.sourceRegions(_kr), isEmpty);
       expect(levelIndexPack.formatVersion, 1);
-      expect(levelIndexPack.buildRevision, 3);
+      expect(levelIndexPack.buildRevision, 4);
     });
 
     test('puts every level in the shard of its folder group', () {
@@ -199,6 +199,7 @@ void main() {
       final shards = _normalize(
         FakeLevelDirectory({
           'Obt/Main/level_main_03-01': _levels().read(_main0301)!,
+          'enemydata/enemy_database': const {},
         }),
       );
 
@@ -225,10 +226,107 @@ void main() {
         () => _normalize(
           const FakeLevelDirectory({
             'levels_meta': {'type': 'e8919e'},
+            'enemydata/enemy_database': {},
           }),
         ),
         throwsStateError,
       );
+    });
+
+    test('fails without the enemy table rather than count every enemy', () {
+      expect(
+        () => _normalize(
+          FakeLevelDirectory({_main0301: _levels().read(_main0301)!}),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('keeps the numbers of the levels of Integrated Strategies', () {
+      final shards = _normalize();
+
+      final level = shards['obt_roguelike']!.levels[_packs]!;
+      expect(
+        {
+          for (final enemy in level.enemies)
+            if (enemy.changesStats) enemy.enemyId: enemy.stats?.toJson(),
+        },
+        {
+          'enemy_1144_merlgd_2': {'hp': 60000, 'atk': 1400, 'def': 500},
+          // What it does not define is the enemy table's.
+          'enemy_1146_defspd_2': {'hp': 8000, 'def': 80},
+        },
+      );
+      expect(level.enemy('enemy_1145_atkspd_2')!.stats, isNull);
+
+      // The Knuckler is there twice, with 4000 and with 3500 HP.
+      final knuckler =
+          shards['obt_roguelike']!.levels[_rogue]!.enemy('enemy_1056_ganwar')!;
+      expect(knuckler.changesStats, isTrue);
+      expect(knuckler.stats, isNull);
+      expect(knuckler.toJson().containsKey('values'), isFalse);
+
+      // Elsewhere the flag alone says it.
+      final others = [
+        for (final MapEntry(key: name, value: shard) in shards.entries)
+          if (name != 'obt_roguelike')
+            for (final level in shard.levels.values) ...level.enemies,
+      ];
+      expect(others.any((enemy) => enemy.changesStats), isTrue);
+      expect(others.where((enemy) => enemy.stats != null), isEmpty);
+    });
+
+    test('marks the enemies that do not count, the level before the table', () {
+      Map<String, Object?> row(Object? notCounted) => {
+            'level': 0,
+            'enemyData': {'notCountInTotal': notCounted},
+          };
+      const yes = {'m_defined': true, 'm_value': true};
+      const no = {'m_defined': true, 'm_value': false};
+      Map<String, Object?> says(Object? value) => {'notCountInTotal': value};
+      final shards = _normalize(
+        FakeLevelDirectory({
+          'enemydata/enemy_database': {
+            'enemy_plain': [row(null)],
+            'enemy_out': [row(yes)],
+            // Two enemies of the real table: true, and not defined.
+            'enemy_odd': [
+              row(const {'m_defined': false, 'm_value': true}),
+            ],
+          },
+          'obt/main/level_x': {
+            'waves': const <Object?>[],
+            'enemyDbRefs': [
+              _ref('enemy_plain'),
+              _ref('enemy_out', overwrittenData: says(null)),
+              _ref('enemy_odd'),
+            ],
+          },
+          'obt/main/level_y': {
+            'waves': const <Object?>[],
+            'enemyDbRefs': [
+              _ref('enemy_plain', overwrittenData: says(yes)),
+              _ref('enemy_out', overwrittenData: says(no)),
+              {
+                ..._ref('enemy_own', overwrittenData: says(yes)),
+                'useDb': false,
+              },
+            ],
+          },
+        }),
+      );
+
+      Set<String> uncounted(String levelId) => {
+            for (final enemy in shards['obt_main']!.levels[levelId]!.enemies)
+              if (LevelIndexEnemy.fromJson(enemy.toJson()).notCounted)
+                enemy.enemyId,
+          };
+      expect(uncounted('obt/main/level_x'), {'enemy_out'});
+      expect(uncounted('obt/main/level_y'), {'enemy_plain', 'enemy_own'});
+
+      // A real one: the level says it, the enemy table does not.
+      expect(_entry(_packs).enemy('enemy_2085_skzjxd')!.notCounted, isTrue);
+      expect(_entry(_packs).enemy('enemy_1513_dekght')!.notCounted, isFalse);
     });
 
     test('writes only what differs from the defaults and reads it back', () {
@@ -918,6 +1016,57 @@ void main() {
           {..._ref('enemy_a'), 'useDb': false},
         ]).changesStats,
         isTrue,
+      );
+    });
+
+    test('keeps the numbers an enemy has under every name', () {
+      Map<String, Object?>? stats(List<Map<String, Object?>> refs) =>
+          indexLevel('obt/roguelike/x', _level(refs: refs), withStats: true)
+              .enemies
+              .single
+              .stats
+              ?.toJson();
+      Map<String, Object?> data(Map<String, num> values,
+              {bool defined = true}) =>
+          {
+            'attributes': {
+              for (final MapEntry(:key, :value) in values.entries)
+                key: {'m_defined': defined, 'm_value': value},
+            },
+          };
+      final own = data({'maxHp': 100, 'magicResistance': 12.5, 'moveSpeed': 2});
+
+      expect(stats([_ref('enemy_a', overwrittenData: own)]), {
+        'hp': 100,
+        'res': 12.5,
+      });
+      expect(
+        stats([
+          _ref('enemy_a', overwrittenData: data({'maxHp': 0}, defined: false))
+        ]),
+        isNull,
+      );
+      // One the level defines whole has no table to fall back to.
+      expect(
+        stats([
+          {
+            ..._ref('enemy_a',
+                overwrittenData: data({'def': 0}, defined: false)),
+            'useDb': false,
+          },
+        ]),
+        {'def': 0},
+      );
+      expect(
+        stats([
+          _ref('enemy_a', overwrittenData: own),
+          _ref('enemy_a#1', overwrittenData: own),
+        ]),
+        {'hp': 100, 'res': 12.5},
+      );
+      expect(
+        stats([_ref('enemy_a', overwrittenData: own), _ref('enemy_a#1')]),
+        isNull,
       );
     });
 

@@ -1,5 +1,6 @@
 import '../../../domain/packs/level_index.dart';
 import '../../../domain/packs/pack_spec.dart';
+import '../../../raw_models/enemy_database.dart';
 import '../../../raw_models/level_index_level.dart';
 
 /// The level index: for every level file of a region, the enemies it names
@@ -21,9 +22,10 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
   @override
   int get formatVersion => 1;
 
-  /// 2: the replacement rules. 3: which enemies have other stats.
+  /// 2: the replacement rules. 3: which enemies have other stats. 4: which
+  /// do not count, and the numbers of Integrated Strategies.
   @override
-  int get buildRevision => 3;
+  int get buildRevision => 4;
 
   @override
   List<String> get tables => const [];
@@ -37,6 +39,14 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
     if (directory == null) {
       throw StateError('The level index needs the level files');
     }
+    final table = directory.read(_enemyTable);
+    if (table == null) {
+      // Without it every enemy would count: better no new index than that.
+      throw StateError(
+        'No $_enemyTable under the levels folder of ${input.region.value}',
+      );
+    }
+    final uncounted = _uncountedIn(RawEnemyDatabase.fromJson(table));
     final shards = <String, Map<String, LevelIndexEntry>>{};
     // Sorted ids, so every shard lists its levels in order.
     for (final levelId in directory.levelIds()) {
@@ -46,7 +56,15 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
         continue;
       }
       final key = levelIndexKey(levelId);
-      (shards[levelIndexShardOf(key)] ??= {})[key] = indexLevel(key, level);
+      final shard = levelIndexShardOf(key);
+      (shards[shard] ??= {})[key] = indexLevel(
+        key,
+        level,
+        uncounted: uncounted,
+        // The stage pages read the level file itself; only the enemy list of
+        // Integrated Strategies shows numbers from here.
+        withStats: shard == _statsShard,
+      );
     }
     if (shards.isEmpty) {
       // An empty result would take the published index off the site. No
@@ -60,6 +78,20 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
         shard: LevelIndexShard(levels: levels),
     };
   }
+
+  /// The file under the levels folder that is no level.
+  static const _enemyTable = 'enemydata/enemy_database';
+
+  static const _statsShard = 'obt_roguelike';
+
+  /// The enemies [table] itself leaves out of the number of enemies: what
+  /// the snapshot calls `EnemyEntry.notCounted`.
+  static Set<String> _uncountedIn(RawEnemyDatabase table) => {
+        for (final id in table.enemies.keys)
+          if (table.resolve(id, 0)?.notCountInTotal
+              case RawDefined(defined: true, value: true))
+            id,
+      };
 
   @override
   Map<String, Object?> encode(LevelIndexShard data) => data.toJson();
@@ -82,16 +114,26 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
 /// A spawn of a listed enemy is fixed unless it is in a branch, decided by
 /// a random draw or in a hidden group, in that order: a random spawn of a
 /// hidden group is counted as random.
-LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
+///
+/// [uncounted] are the enemies the enemy table leaves out of the number of
+/// enemies; a level that says something itself is right. [withStats] keeps
+/// the numbers a level gives its enemies.
+LevelIndexEntry indexLevel(
+  String levelId,
+  RawIndexLevel level, {
+  Set<String> uncounted = const {},
+  bool withStats = false,
+}) {
   final tallies = <String, _Tally>{};
   for (final ref in level.enemyRefs) {
     final id = _enemyId(ref.id);
     if (id.isEmpty) {
       continue;
     }
+    final notCounted = ref.notCounted ?? uncounted.contains(id);
     final tally = tallies[id];
     if (tally == null) {
-      tallies[id] = _Tally(ref);
+      tallies[id] = _Tally(ref, notCounted: notCounted);
     } else {
       // `enemy_1056_ganwar#1` beside `enemy_1056_ganwar`: the same enemy
       // a second time, with other changes. The id is missing from the
@@ -99,7 +141,9 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
       tally
         ..overridden |= ref.overridden
         ..changesStats |= ref.changesStats
-        ..ownData &= !ref.useDb;
+        ..ownData &= !ref.useDb
+        ..notCounted &= notCounted
+        ..addStats(ref.stats);
     }
   }
 
@@ -161,6 +205,8 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
           },
           randomCount: tally.random,
           branchCount: tally.branch,
+          notCounted: tally.notCounted,
+          stats: withStats ? tally.levelStats : null,
         ),
     ],
     hiddenGroups: hiddenGroups,
@@ -253,18 +299,46 @@ String _enemyId(String key) {
 }
 
 class _Tally {
-  _Tally(RawIndexEnemyRef ref)
+  _Tally(RawIndexEnemyRef ref, {required this.notCounted})
       : level = ref.level,
         overridden = ref.overridden,
         changesStats = ref.changesStats,
-        ownData = !ref.useDb;
+        ownData = !ref.useDb,
+        _stats = ref.stats;
 
   final int level;
   bool overridden;
   bool changesStats;
   bool ownData;
+  bool notCounted;
+
+  /// Null once two names of the enemy have different numbers.
+  Map<String, num>? _stats;
   int fixed = 0;
   final hidden = <String, int>{};
   int random = 0;
   int branch = 0;
+
+  /// The numbers of another name the level gives the enemy. The counts are
+  /// those of all its names, so no number may hold for some of them only.
+  void addStats(Map<String, num> stats) {
+    final known = _stats;
+    if (known == null ||
+        known.length != stats.length ||
+        known.entries.any((entry) => stats[entry.key] != entry.value)) {
+      _stats = null;
+    }
+  }
+
+  LevelEnemyStats? get levelStats {
+    final stats = _stats;
+    return stats == null || stats.isEmpty
+        ? null
+        : LevelEnemyStats(
+            hp: stats['maxHp'],
+            atk: stats['atk'],
+            def: stats['def'],
+            res: stats['magicResistance'],
+          );
+  }
 }
