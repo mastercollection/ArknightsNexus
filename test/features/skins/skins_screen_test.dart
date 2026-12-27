@@ -339,18 +339,18 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  for (final (name, ready, kind, id) in [
+  for (final (name, ready, key, kind) in [
     (
       'its card',
       {CachedImageKind.portraitCard},
+      'rd-image-viewer-preview',
       CachedImageKind.portraitCard,
-      'char_2015_dusk_nian#7',
     ),
     (
       'the avatar without a card',
       <CachedImageKind>{},
+      'rd-image-viewer-fallback-preview',
       CachedImageKind.portrait,
-      'char_2015_dusk_nian#7',
     ),
   ]) {
     testWidgets('until the full art is there the viewer shows $name',
@@ -367,9 +367,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       final preview = tester.widget<CachedImage>(
-        find.byKey(const ValueKey('rd-image-viewer-preview')),
+        find.byKey(ValueKey(key)),
       );
-      expect((preview.kind, preview.id), (kind, id));
+      expect((preview.kind, preview.id), (kind, 'char_2015_dusk_nian#7'));
     });
   }
 

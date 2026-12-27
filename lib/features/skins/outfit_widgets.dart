@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data_sources/image_source.dart';
 import '../../domain/packs/skins.dart';
@@ -13,10 +12,6 @@ import '../operators/operators_common.dart'
 import 'skins_filter.dart';
 import 'skins_format.dart';
 
-/// The `portraitId`s found to have no card this session. [SkinPortrait]
-/// notes them, so the viewer does not wait for a preview that is not there.
-final _missingCardsProvider = Provider<Set<String>>((ref) => {});
-
 /// Opens the viewer on [arts], all of one operator, at [index]. Only then,
 /// and only for the one on show, is a full illustration downloaded; until it
 /// is there, the picture [SkinPortrait] shows stands in for it.
@@ -27,8 +22,6 @@ void showSkinArts(
   required List<SkinArt> arts,
   int index = 0,
 }) {
-  final withoutCard = ProviderScope.containerOf(context, listen: false)
-      .read(_missingCardsProvider);
   showRdImageGallery(
     context,
     images: [
@@ -37,12 +30,10 @@ void showSkinArts(
           kind: CachedImageKind.fullArt,
           id: art.portraitId,
           title: '$operatorName · ${skinArtLabel(i18n, art)}',
-          previewKind: withoutCard.contains(art.portraitId)
-              ? CachedImageKind.portrait
-              : CachedImageKind.portraitCard,
-          previewId: withoutCard.contains(art.portraitId)
-              ? art.avatarId
-              : art.portraitId,
+          previewKind: CachedImageKind.portraitCard,
+          previewId: art.portraitId,
+          fallbackPreviewKind: CachedImageKind.portrait,
+          fallbackPreviewId: art.avatarId,
         ),
     ],
     initialIndex: index < 0 ? 0 : index,
@@ -105,48 +96,26 @@ class SkinPortrait extends StatelessWidget {
   }
 }
 
-/// Stands in for a card that is not there, which it notes for the viewer: it
-/// is only built once that is known.
-class _CardlessAvatar extends ConsumerStatefulWidget {
+/// Stands in for a card that is not there.
+class _CardlessAvatar extends StatelessWidget {
   const _CardlessAvatar({required this.art, required this.width});
 
   final SkinArt art;
   final double width;
 
   @override
-  ConsumerState<_CardlessAvatar> createState() => _CardlessAvatarState();
-}
-
-class _CardlessAvatarState extends ConsumerState<_CardlessAvatar> {
-  @override
-  void initState() {
-    super.initState();
-    _note();
-  }
-
-  @override
-  void didUpdateWidget(_CardlessAvatar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.art.portraitId != widget.art.portraitId) {
-      _note();
-    }
-  }
-
-  void _note() => ref.read(_missingCardsProvider).add(widget.art.portraitId);
-
-  @override
   Widget build(BuildContext context) {
     return CachedImage(
       kind: CachedImageKind.portrait,
-      id: widget.art.avatarId,
-      size: widget.width,
+      id: art.avatarId,
+      size: width,
       shape: BoxShape.rectangle,
       borderRadius: BorderRadius.zero,
       loading: const SizedBox.expand(),
       placeholder: Center(
         child: Icon(
           Icons.checkroom_outlined,
-          size: widget.width * 0.3,
+          size: width * 0.3,
           color: RdColors.text3,
         ),
       ),
