@@ -40,6 +40,7 @@ LevelIndexShard _levelsWith(
   String levelId,
   String enemyId, {
   bool overridden = false,
+  bool stats = false,
   bool ownData = false,
 }) {
   final json = jsonDecode(jsonEncode(rogueFixtureLevels.toJson())) as Map;
@@ -48,15 +49,20 @@ LevelIndexShard _levelsWith(
       .cast<Map<String, Object?>>()
       .singleWhere((enemy) => enemy['id'] == enemyId);
   enemy['overridden'] = overridden;
+  enemy['stats'] = stats;
   enemy['ownData'] = ownData;
   return LevelIndexShard.fromJson(json.cast());
 }
 
-/// An enemy of `ro6_n_1_1` and `ro6_n_3_1`, which both change it; here only
-/// the second does.
+/// An enemy of `ro6_n_1_1` and `ro6_n_3_1`, which both change its abilities
+/// and not its numbers; here the second changes those too.
 const _partly = 'enemy_2133_shdopl';
-final _partlyLevels =
-    _levelsWith('obt/roguelike/ro6/level_rogue6_1-1', _partly);
+final _partlyLevels = _levelsWith(
+  'obt/roguelike/ro6/level_rogue6_3-1',
+  _partly,
+  overridden: true,
+  stats: true,
+);
 
 void main() {
   group('the list', () {
@@ -127,7 +133,12 @@ void main() {
       final levels = rogueFixtureLevels;
       expect(of(levels, 'rogue_1', 'enemy_1007_slime'), RogueTableNumbers.all);
       expect(of(levels, 'rogue_1', 'enemy_1014_rogue'), RogueTableNumbers.none);
-      expect(of(levels, 'rogue_6', _partly), RogueTableNumbers.none);
+      // What changes no number leaves the table's in force.
+      final spots = _enemy('rogue_6', '$_partly|0')
+          .appearances
+          .expand((appearance) => appearance.spots);
+      expect(spots.map((spot) => spot.isChanged), [true, true]);
+      expect(of(levels, 'rogue_6', _partly), RogueTableNumbers.all);
       expect(of(_partlyLevels, 'rogue_6', _partly), RogueTableNumbers.some);
       // Only what the filter leaves counts.
       for (final (section, numbers) in [
@@ -143,6 +154,7 @@ void main() {
           _levelsWith(
             'obt/roguelike/ro1/level_rogue1_1-1',
             'enemy_1007_slime',
+            stats: true,
             ownData: true,
           ),
           'rogue_1',
@@ -261,7 +273,7 @@ void main() {
         expect(find.textContaining('1 + N% × (구역 − 1)'), findsOneWidget);
         expect(find.textContaining('(1 + N%)^(구역 − 1)'), findsOneWidget);
         expect(find.textContaining('이 앱의 가정입니다'), findsOneWidget);
-        expect(find.text('작전이 따로 조정하는 적'), findsOneWidget);
+        expect(find.text('작전이 수치를 따로 정하는 적'), findsOneWidget);
         await tester.tap(find.byTooltip('닫기'));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('rogue-enemy-rules')));
@@ -318,12 +330,13 @@ void main() {
               _levelsWith(
                 'obt/roguelike/ro1/level_rogue1_1-1',
                 'enemy_1007_slime',
+                stats: true,
                 ownData: true,
               ),
               shard: 'obt_roguelike',
             ),
         );
-        const text = '나오는 작전마다 따로 조정된 적입니다. 작전별 수치를 확인하세요.';
+        const text = '나오는 작전마다 수치가 따로 조정된 적입니다. 작전별 수치를 확인하세요.';
         for (final id in ['enemy_1007_slime', 'enemy_1014_rogue']) {
           final tile = find.byKey(ValueKey('rogue-enemy-$id|0'));
           await reveal(tester, tile);
@@ -350,10 +363,27 @@ void main() {
             find.descendant(of: sheet, matching: find.textContaining('체력')),
             findsNothing,
           );
-          expect(find.textContaining('이 작전에서 조정됨'), findsOneWidget);
+          expect(find.textContaining('이 작전에서 수치 조정됨'), findsOneWidget);
           await tester.tap(find.byTooltip('닫기'));
           await tester.pumpAndSettle();
         }
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('keeps the numbers where only abilities change',
+          (tester) async {
+        await pump(tester);
+        final tile = find.byKey(const ValueKey('rogue-enemy-$_partly|0'));
+        await reveal(tester, tile);
+        Finder within(Finder finder) =>
+            find.descendant(of: tile, matching: finder);
+        expect(within(find.text('일부 조정')), findsNothing);
+        expect(within(find.textContaining('5,000')), findsOneWidget);
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.text('기본 수치'), findsOneWidget);
+        expect(find.textContaining('이 작전에서 능력 등 조정됨'), findsNWidgets(2));
+        expect(find.textContaining('이 작전에서 수치 조정됨'), findsNothing);
         expect(tester.takeException(), isNull);
       });
 
@@ -378,7 +408,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('기본 수치'), findsOneWidget);
         expect(find.textContaining('조정하지 않는 작전의 것입니다'), findsOneWidget);
-        expect(find.textContaining('이 작전에서 조정됨'), findsOneWidget);
+        expect(find.textContaining('이 작전에서 수치 조정됨'), findsOneWidget);
+        expect(find.textContaining('이 작전에서 능력 등 조정됨'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

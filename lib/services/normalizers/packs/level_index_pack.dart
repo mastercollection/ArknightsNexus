@@ -21,9 +21,9 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
   @override
   int get formatVersion => 1;
 
-  /// 2: the replacement rules.
+  /// 2: the replacement rules. 3: which enemies have other stats.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   @override
   List<String> get tables => const [];
@@ -98,6 +98,7 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
       // enemy table only when none of its refs reads the table.
       tally
         ..overridden |= ref.overridden
+        ..changesStats |= ref.changesStats
         ..ownData &= !ref.useDb;
     }
   }
@@ -151,6 +152,7 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
           enemyId: id,
           level: tally.level,
           overridden: tally.overridden,
+          changesStats: tally.changesStats,
           ownData: tally.ownData,
           fixedCount: tally.fixed,
           hiddenCounts: {
@@ -254,10 +256,12 @@ class _Tally {
   _Tally(RawIndexEnemyRef ref)
       : level = ref.level,
         overridden = ref.overridden,
+        changesStats = ref.changesStats,
         ownData = !ref.useDb;
 
   final int level;
   bool overridden;
+  bool changesStats;
   bool ownData;
   int fixed = 0;
   final hidden = <String, int>{};
