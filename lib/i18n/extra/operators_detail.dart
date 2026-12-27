@@ -58,6 +58,16 @@ const Map<String, Map<String, String>> operatorsDetailExtraMessages = {
     'rd.operators.detail2.voice.empty': '이 오퍼레이터의 음성 대사가 아직 없습니다.',
     'rd.operators.detail2.story.open': '모듈 스토리',
     'rd.operators.detail2.story.empty': '이 모듈의 스토리가 아직 없습니다.',
+    'rd.operators.detail2.forms.title': '프로모션',
+    'rd.operators.detail2.forms.unlock': '{code} 클리어 시 해금',
+    'rd.operators.detail2.forms.shared': '이 오퍼레이터의 모든 직군 자료를 함께 보여 줍니다.',
+    'rd.operators.detail2.reserve.note':
+        '게임에서 빌려 쓸 수만 있어 획득할 수 없는 오퍼레이터입니다. 그래서 육성 계획, 즐겨찾기, DPS 계산기를 쓸 수 없습니다.',
+    'rd.operators.detail2.versions.title': '다른 버전',
+    'rd.operators.detail2.extras.failed':
+        '일부 정보를 불러오지 못했습니다. 다른 버전이나 모듈이 빠져 있을 수 있습니다.',
+    'rd.operators.detail2.module.unreleased':
+        '선택한 서버에 아직 실장되지 않은 모듈입니다. {source} 서버의 공식 데이터로 표시합니다.',
   },
   'cn': {
     'rd.operators.detail2.sections.base': '基建',
@@ -115,6 +125,15 @@ const Map<String, Map<String, String>> operatorsDetailExtraMessages = {
     'rd.operators.detail2.voice.empty': '暂无该干员的语音。',
     'rd.operators.detail2.story.open': '模组故事',
     'rd.operators.detail2.story.empty': '暂无该模组的故事。',
+    'rd.operators.detail2.forms.title': '升变',
+    'rd.operators.detail2.forms.unlock': '通关 {code} 后解锁',
+    'rd.operators.detail2.forms.shared': '包含该干员所有职业的资料。',
+    'rd.operators.detail2.reserve.note':
+        '只能在游戏中借用、无法获得的干员，因此没有培养计划、收藏和 DPS 计算器。',
+    'rd.operators.detail2.versions.title': '其他版本',
+    'rd.operators.detail2.extras.failed': '部分信息加载失败，可能缺少其他版本或模组。',
+    'rd.operators.detail2.module.unreleased':
+        '所选服务器尚未实装的模组，显示的是 {source} 服务器的官方数据。',
   },
   'jp': {
     'rd.operators.detail2.sections.base': '基地',
@@ -173,6 +192,16 @@ const Map<String, Map<String, String>> operatorsDetailExtraMessages = {
     'rd.operators.detail2.voice.empty': 'このオペレーターのボイスはまだありません。',
     'rd.operators.detail2.story.open': 'モジュールストーリー',
     'rd.operators.detail2.story.empty': 'このモジュールのストーリーはまだありません。',
+    'rd.operators.detail2.forms.title': '昇格',
+    'rd.operators.detail2.forms.unlock': '{code}クリアで解放',
+    'rd.operators.detail2.forms.shared': 'このオペレーターの全職分の資料をまとめて表示しています。',
+    'rd.operators.detail2.reserve.note':
+        'ゲーム内で借りて使うことしかできず、入手できないオペレーターです。そのため育成計画、お気に入り、DPS計算機は使えません。',
+    'rd.operators.detail2.versions.title': 'ほかのバージョン',
+    'rd.operators.detail2.extras.failed':
+        '一部の情報を読み込めませんでした。ほかのバージョンやモジュールが欠けている場合があります。',
+    'rd.operators.detail2.module.unreleased':
+        '選択したサーバーにはまだ実装されていないモジュールです。{source} サーバーの公式データで表示しています。',
   },
   'tw': {
     'rd.operators.detail2.sections.base': '基建',
@@ -230,6 +259,15 @@ const Map<String, Map<String, String>> operatorsDetailExtraMessages = {
     'rd.operators.detail2.voice.empty': '暫無該幹員的語音。',
     'rd.operators.detail2.story.open': '模組故事',
     'rd.operators.detail2.story.empty': '暫無該模組的故事。',
+    'rd.operators.detail2.forms.title': '升變',
+    'rd.operators.detail2.forms.unlock': '通關 {code} 後解鎖',
+    'rd.operators.detail2.forms.shared': '包含該幹員所有職業的資料。',
+    'rd.operators.detail2.reserve.note':
+        '只能在遊戲中借用、無法取得的幹員，因此沒有培養計畫、收藏和 DPS 計算機。',
+    'rd.operators.detail2.versions.title': '其他版本',
+    'rd.operators.detail2.extras.failed': '部分資訊載入失敗，可能缺少其他版本或模組。',
+    'rd.operators.detail2.module.unreleased':
+        '所選伺服器尚未實裝的模組，顯示的是 {source} 伺服器的官方資料。',
   },
   'en': {
     'rd.operators.detail2.sections.base': 'Base',
@@ -294,5 +332,15 @@ const Map<String, Map<String, String>> operatorsDetailExtraMessages = {
     'rd.operators.detail2.story.open': 'Module story',
     'rd.operators.detail2.story.empty':
         'There is no story for this module yet.',
+    'rd.operators.detail2.forms.title': 'Class conversion',
+    'rd.operators.detail2.forms.unlock': 'Unlocked by clearing {code}',
+    'rd.operators.detail2.forms.shared': 'Covers every class of this operator.',
+    'rd.operators.detail2.reserve.note':
+        'The game only lends this operator, so nobody can obtain it. That is why it has no plan, favorite or DPS calculator.',
+    'rd.operators.detail2.versions.title': 'Other versions',
+    'rd.operators.detail2.extras.failed':
+        'Some data could not be loaded. Other versions or modules may be missing.',
+    'rd.operators.detail2.module.unreleased':
+        'A module not yet released on the selected server; shown with the official {source} server data.',
   },
 };

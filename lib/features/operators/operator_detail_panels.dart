@@ -358,6 +358,13 @@ class _StatBonusControls extends StatelessWidget {
                   label: entry.typeIcon.toUpperCase(),
                   selected: entry.uniEquipId == module?.uniEquipId,
                   height: height,
+                  trailing: switch (entry.unreleasedSource) {
+                    null => null,
+                    final source => UnreleasedBadge(
+                        label: source.toUpperCase(),
+                        small: true,
+                      ),
+                  },
                   onPressed: () => onChanged(
                     bonus.withModule(
                       entry.uniEquipId,

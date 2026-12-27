@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/noop_app_logger.dart';
 
 const _i18n = NexusI18n(RegionCode.kr);
@@ -75,6 +76,7 @@ void main() {
           regionSyncServiceProvider.overrideWithValue(sync),
           userDataServiceProvider.overrideWithValue(UserDataService(userData)),
           imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
+          packServiceProvider.overrideWithValue(FakePackService()),
         ],
         child: MaterialApp.router(
           theme: NexusTheme.dark(),

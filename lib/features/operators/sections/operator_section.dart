@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../../domain/operator.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_rich_text.dart';
+import '../../../ui/redesign/rd_widgets.dart' show RdText;
 
 /// What a section of the operator page gets from the page.
 class OperatorSectionContext {
@@ -11,9 +12,17 @@ class OperatorSectionContext {
     required this.i18n,
     required this.compact,
     required this.onTermTap,
+    this.baseId,
   });
 
   final OperatorDetail operator;
+
+  /// For one of an operator's forms: the operator it belongs to. The game
+  /// keeps the files, the voice and the outfits of all forms under that one.
+  final String? baseId;
+
+  /// The id the game lists what all forms share under.
+  String get sharedId => baseId ?? operator.id;
   final NexusI18n i18n;
 
   /// Phone sizes (the full page); false in the PC detail pane.
@@ -21,6 +30,26 @@ class OperatorSectionContext {
 
   /// Opens the page's term sheet for a `<$...>` link in a rich text.
   final TermTapCallback onTermTap;
+}
+
+/// [child], on the page of a form under a line that says that every class of
+/// the operator shares it.
+Widget withSharedNote(OperatorSectionContext section, Widget child) {
+  if (section.baseId == null) {
+    return child;
+  }
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      Text(
+        section.i18n.t('rd.operators.detail2.forms.shared'),
+        key: const ValueKey('operator-form-shared'),
+        style: RdText.small,
+      ),
+      child,
+    ],
+  );
 }
 
 typedef OperatorSectionBuilder = Widget Function(

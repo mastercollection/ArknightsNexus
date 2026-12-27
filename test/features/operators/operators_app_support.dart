@@ -85,7 +85,11 @@ class FixtureSyncService implements RegionSyncService {
 
   @override
   Future<Map<String, String>> getRegionStageCodes(RegionCode region) async =>
-      const {'main_08-16': 'JT8-2', 'main_14-20': '14-22'};
+      const {
+        'main_08-16': 'JT8-2',
+        'main_14-20': '14-22',
+        'act44side_02': 'AT-2',
+      };
 
   @override
   Future<Map<String, String>> getRegionTerms(RegionCode region) async =>

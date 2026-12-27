@@ -82,7 +82,7 @@ class OperatorRelatedBlock extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final operator in operators)
-                _RelatedLink(
+                OperatorLinkCard(
                   operator: operator,
                   i18n: i18n,
                   onTap: () => onSelect(operator),
@@ -95,26 +95,34 @@ class OperatorRelatedBlock extends StatelessWidget {
   }
 }
 
-class _RelatedLink extends StatelessWidget {
-  const _RelatedLink({
+/// A link to the page of [operator]: portrait, name and rarity.
+class OperatorLinkCard extends StatelessWidget {
+  const OperatorLinkCard({
     required this.operator,
     required this.i18n,
     required this.onTap,
+    this.showClass = false,
+    super.key,
   });
 
   final OperatorSummary operator;
   final NexusI18n i18n;
   final VoidCallback onTap;
 
+  /// Adds the class, and the badge of one the region has not released.
+  final bool showClass;
+
   @override
   Widget build(BuildContext context) {
     final source = operator.unreleasedSource;
     final stars = '★${operator.rarity}';
+    final profession = i18n.profession(operator.profession);
     final link = Semantics(
       button: true,
       label: [
         operator.name,
         stars,
+        if (showClass) profession,
         if (source != null) unreleasedLabel(i18n, source),
       ].join(', '),
       excludeSemantics: true,
@@ -163,6 +171,13 @@ class _RelatedLink extends StatelessWidget {
                     color: RdColors.rarity,
                   ),
                 ),
+                if (showClass)
+                  Text(
+                    profession,
+                    style: const TextStyle(fontSize: 12, color: RdColors.text2),
+                  ),
+                if (showClass && source != null)
+                  UnreleasedBadge(label: source.toUpperCase(), small: true),
               ],
             ),
           ),

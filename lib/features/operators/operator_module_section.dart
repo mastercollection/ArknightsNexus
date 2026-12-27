@@ -7,6 +7,7 @@ import '../modules/modules_tool.dart';
 import 'operator_detail_view_model.dart';
 import 'operator_detail_widgets.dart';
 import 'operator_module_story_sheet.dart';
+import 'operators_common.dart';
 
 /// Modules panel of the operator detail: module picker pills, the selected
 /// module card (story button, equip icon, unlock / trust chips, the unlock
@@ -271,6 +272,8 @@ class _ModulePill extends StatelessWidget {
               style: const TextStyle(fontSize: 13, color: RdColors.text),
             ),
           ),
+          if (module.unreleasedSource case final source?)
+            UnreleasedBadge(label: source.toUpperCase(), small: true),
         ],
       ),
     );
@@ -320,12 +323,39 @@ class _ModuleCard extends StatelessWidget {
     const cautionLabel = TextStyle(color: RdColors.warningText);
     final rangeCell = compact ? 26.0 : 28.0;
     final typeLabel = module.typeIcon.toUpperCase();
+    // Set for a module of a region ahead of an operator the region has. The
+    // region's archive lacks its story, and its module missions do not list
+    // it.
+    final source = module.unreleasedSource;
 
     return RdInset.section(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
+          if (source != null)
+            Wrap(
+              key: const ValueKey('module-unreleased'),
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                UnreleasedBadge(
+                  label: unreleasedLabel(i18n, source),
+                  tooltip: i18n.t(
+                    'rd.operators.detail2.module.unreleased',
+                    {'source': source.toUpperCase()},
+                  ),
+                ),
+                Text(
+                  i18n.t(
+                    'rd.operators.detail2.text.source',
+                    {'source': source.toUpperCase()},
+                  ),
+                  style: RdText.small,
+                ),
+              ],
+            ),
           Row(
             spacing: 10,
             children: [
@@ -339,21 +369,22 @@ class _ModuleCard extends StatelessWidget {
                   ),
                 ),
               ),
-              RdChip(
-                key: const ValueKey('module-story-open'),
-                label: i18n.t('rd.operators.detail2.story.open'),
-                height: compact ? 40 : 34,
-                leading: const Icon(
-                  Icons.menu_book_outlined,
-                  size: 16,
-                  color: RdColors.text2,
+              if (source == null)
+                RdChip(
+                  key: const ValueKey('module-story-open'),
+                  label: i18n.t('rd.operators.detail2.story.open'),
+                  height: compact ? 40 : 34,
+                  leading: const Icon(
+                    Icons.menu_book_outlined,
+                    size: 16,
+                    color: RdColors.text2,
+                  ),
+                  onPressed: () => showOperatorModuleStory(
+                    context,
+                    module: module,
+                    i18n: i18n,
+                  ),
                 ),
-                onPressed: () => showOperatorModuleStory(
-                  context,
-                  module: module,
-                  i18n: i18n,
-                ),
-              ),
             ],
           ),
           Row(
@@ -444,9 +475,13 @@ class _ModuleCard extends StatelessWidget {
                     mission: mission,
                     stageCode: stageCodes[mission.jumpStageId],
                     i18n: i18n,
-                    onStageTap: onStageTap,
+                    // Its stage may be one the region does not have either.
+                    onStageTap: source == null ||
+                            stageCodes.containsKey(mission.jumpStageId)
+                        ? onStageTap
+                        : null,
                   ),
-                if (onMissionsTap != null)
+                if (onMissionsTap != null && source == null)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: RdButton(

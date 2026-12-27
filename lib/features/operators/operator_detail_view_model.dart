@@ -32,6 +32,24 @@ List<String> operatorPortraitCardIds(OperatorDetail operator) => [
       '${operator.id}_1',
     ];
 
+/// [operator] with the modules its page shows. Of those only a region ahead
+/// has ([OperatorModule.unreleasedSource]) none are left while
+/// [includeUnreleased] is off, and never the empty standard module that the
+/// game gives an operator along with the first real one.
+OperatorDetail withShownModules(
+  OperatorDetail operator, {
+  required bool includeUnreleased,
+}) {
+  bool shown(OperatorModule module) =>
+      module.unreleasedSource == null ||
+      (includeUnreleased &&
+          (module.battlePhases.isNotEmpty || module.missions.isNotEmpty));
+  final modules = operator.modules.where(shown).toList();
+  return modules.length == operator.modules.length
+      ? operator
+      : operator.copyWith(modules: modules);
+}
+
 int? elitePhaseFromCode(String? phase) {
   return switch (phase) {
     'PHASE_0' => 0,
