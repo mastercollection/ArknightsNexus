@@ -1,0 +1,110 @@
+{
+ "char_604_ccast": {
+  "name": "예비 오퍼레이터 - 캐스터",
+  "profession": "CASTER"
+ },
+ "char_290_vigna": {
+  "name": "비그나",
+  "profession": "PIONEER"
+ },
+ "char_605_cmedic": {
+  "name": "예비 오퍼레이터 - 메딕",
+  "profession": "MEDIC"
+ },
+ "char_199_yak": {
+  "name": "마터호른",
+  "profession": "TANK"
+ },
+ "char_616_pithst": {
+  "name": "맹약·서포터 오퍼레이터",
+  "profession": "SUPPORT"
+ },
+ "char_498_inside": {
+  "name": "인사이더",
+  "profession": "SNIPER"
+ },
+ "char_346_aosta": {
+  "name": "아오스타",
+  "profession": "SNIPER"
+ },
+ "char_002_amiya": {
+  "name": "아미야",
+  "profession": "CASTER"
+ },
+ "char_306_leizi": {
+  "name": "레이즈",
+  "profession": "CASTER"
+ },
+ "char_4196_reckpr": {
+  "name": "레코드키퍼",
+  "profession": "MEDIC"
+ },
+ "char_4222_taraxa": {
+  "name": "타락사쿰",
+  "profession": "MEDIC"
+ },
+ "char_4148_philae": {
+  "name": "필라에",
+  "profession": "TANK"
+ },
+ "char_4016_kazema": {
+  "name": "카제마루",
+  "profession": "SPECIAL"
+ },
+ "char_4191_tippi": {
+  "name": "티피",
+  "profession": "SPECIAL"
+ },
+ "char_608_acpion": {
+  "name": "튤립",
+  "profession": "PIONEER"
+ },
+ "char_249_mlyss": {
+  "name": "뮤엘시스",
+  "profession": "PIONEER"
+ },
+ "char_291_aglina": {
+  "name": "안젤리나",
+  "profession": "SUPPORT"
+ },
+ "char_614_acsupo": {
+  "name": "라이디언",
+  "profession": "SUPPORT"
+ },
+ "char_1047_halo2": {
+  "name": "아스트젠 더 라이트체이서",
+  "profession": "SUPPORT"
+ },
+ "char_4134_cetsyr": {
+  "name": "시빌라이트 에테르나",
+  "profession": "SUPPORT"
+ },
+ "char_1033_swire2": {
+  "name": "스와이어 디 엘리건트 위트",
+  "profession": "SPECIAL"
+ },
+ "char_610_acfend": {
+  "name": "메커니스트",
+  "profession": "TANK"
+ },
+ "char_2026_yu": {
+  "name": "위",
+  "profession": "TANK"
+ },
+ "trap_1040_acarm040": {
+  "name": "염국 단검",
+  "profession": "TRAP"
+ },
+ "trap_1073_acarm073": {
+  "name": "변형 구조체",
+  "profession": "TRAP"
+ },
+ "trap_1108_acdisney": {
+  "name": "'신비한 고객'",
+  "profession": "TRAP"
+ },
+ "trap_1110_accopy": {
+  "name": "두루마리",
+  "profession": "TRAP"
+ }
+}

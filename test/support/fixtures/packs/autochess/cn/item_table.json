@@ -1,0 +1,28 @@
+{
+ "items": {
+  "mod_unlock_token": {
+   "itemId": "mod_unlock_token",
+   "name": "模组数据块"
+  },
+  "31054": {
+   "itemId": "31054",
+   "name": "切削原液"
+  },
+  "31074": {
+   "itemId": "31074",
+   "name": "固化纤维板"
+  },
+  "30145": {
+   "itemId": "30145",
+   "name": "晶体电子单元"
+  },
+  "act3autochess_token_chess": {
+   "itemId": "act3autochess_token_chess",
+   "name": "卫戍认证"
+  },
+  "autochess_mission_point": {
+   "itemId": "autochess_mission_point",
+   "name": "任务点数"
+  }
+ }
+}
