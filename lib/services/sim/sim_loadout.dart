@@ -280,8 +280,13 @@ SimRanges simRanges(OperatorDetail operator, SimLoadout loadout) {
           ? rule.moduleReach
           : rule.reach;
 
-  final own = simModuleRanges[loadout.moduleId] ??
-      (base == null ? const SimReach({}) : SimReach.of(base));
+  // A module's own range. Data from before snapshot schema 11 does not name
+  // it.
+  final moduleRange = module?.attackRange;
+  final own = moduleRange != null
+      ? SimReach.of(moduleRange)
+      : simModuleRanges[loadout.moduleId] ??
+          (base == null ? const SimReach({}) : SimReach.of(base));
   final normal = rule != null && !rule.duringSkill ? ruleReach! : own;
   final attack = normal.extended(always);
 

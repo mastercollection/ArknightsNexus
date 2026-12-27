@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,11 +8,13 @@ import '../../domain/packs/level_index.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../events/events_format.dart';
 import '../stages/stage_category_chips.dart';
 import '../stages/stage_format.dart';
 import '../stages/stage_providers.dart';
 import 'sim_controller.dart';
 import 'sim_help.dart';
+import 'sim_layouts_sheet.dart';
 import 'sim_tool.dart';
 
 /// First page of the simulator: the stage whose map to open. Story stages
@@ -70,6 +74,14 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
 
   void _open(StageSummary stage) => context.push(simPath(stage.stageId));
 
+  /// When the event of [stage] was first held: several events share a name,
+  /// and only the month tells them apart.
+  String? _month(NexusI18n i18n, StageZoneNames names, StageSummary stage) =>
+      switch (names.eventOf(stage)) {
+        final event? => formatEventMonth(i18n, event.startTime),
+        null => null,
+      };
+
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
@@ -114,7 +126,15 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
       title: i18n.t('sim.tool.title'),
       subtitle: i18n.t('sim.pick.subtitle'),
       backTooltip: i18n.t('kit.back'),
-      actions: [SimHelpButton(i18n: i18n)],
+      actions: [
+        RdIconButton(
+          key: const Key('sim-layouts'),
+          icon: Icons.bookmarks_outlined,
+          tooltip: i18n.t('sim.layouts'),
+          onPressed: () => unawaited(openSimLayouts(context)),
+        ),
+        SimHelpButton(i18n: i18n),
+      ],
       headerBottom: RdSearchField(
         controller: _searchController,
         hintText: i18n.t('stages.search'),
@@ -231,7 +251,12 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
                 for (final option in zones)
                   RdSelectOption(
                     option.zoneId,
-                    names.labelOf(option.stages.first),
+                    [
+                      names.labelOf(option.stages.first),
+                      if (_month(i18n, names, option.stages.first)
+                          case final month?)
+                        month,
+                    ].join(' · '),
                   ),
               ],
               onChanged: selectZone,
@@ -265,6 +290,7 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
                     itemCount: zones.length,
                     itemBuilder: (context, i) => _ZoneRow(
                       name: names.labelOf(zones[i].stages.first),
+                      month: _month(i18n, names, zones[i].stages.first),
                       selected: zones[i].zoneId == zone?.zoneId,
                       onTap: () => selectZone(zones[i].zoneId),
                     ),
@@ -283,16 +309,10 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          names.labelOf(zone.stages.first),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: RdColors.text,
-                          ),
-                        ),
+                      child: RdHeading(
+                        names.labelOf(zone.stages.first),
+                        fontSize: 18,
+                        description: _month(i18n, names, zone.stages.first),
                       ),
                     ),
                     if (difficultySwitch != null) difficultySwitch,
@@ -323,7 +343,12 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
             key: ValueKey('sim-stage-${stage.stageId}'),
             i18n: i18n,
             stage: stage,
-            zoneName: zoneNames?.labelOf(stage),
+            zoneName: zoneNames == null
+                ? null
+                : [
+                    zoneNames.labelOf(stage),
+                    if (_month(i18n, zoneNames, stage) case final month?) month,
+                  ].join(' · '),
             hasMap: index == null || index.level(stage.levelId!) != null,
             onOpen: () => _open(stage),
           ),
@@ -335,11 +360,15 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
 class _ZoneRow extends StatelessWidget {
   const _ZoneRow({
     required this.name,
+    required this.month,
     required this.selected,
     required this.onTap,
   });
 
   final String name;
+
+  /// Of an event only.
+  final String? month;
   final bool selected;
   final VoidCallback onTap;
 
@@ -364,15 +393,24 @@ class _ZoneRow extends StatelessWidget {
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Text(
-                name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: RdColors.text,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: RdColors.text,
+                    ),
+                  ),
+                  if (month case final month?) ...[
+                    const SizedBox(height: 2),
+                    Text(month, style: RdText.small),
+                  ],
+                ],
               ),
             ),
           ),
@@ -502,7 +540,8 @@ class _StageTile extends StatelessWidget {
                       if (zoneName != null)
                         Text(
                           zoneName,
-                          maxLines: 1,
+                          // The month at its end must not be cut off.
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: RdText.small,
                         ),

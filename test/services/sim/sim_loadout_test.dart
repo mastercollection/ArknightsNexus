@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/services/sim/sim_loadout.dart';
@@ -161,6 +163,46 @@ void main() {
       expect(
         _draw(ranges(tecno, module: 'uniequip_002_tecno').attack),
         '##../###./O###/###./##..',
+      );
+    });
+
+    // Goes with the table of `sim_rules.dart` that stands in for the field.
+    test('a module range from data that does not name it', () {
+      final before = simOperators(moduleRanges: false);
+      for (final (id, module) in const [
+        ('char_179_cgbird', 'uniequip_002_cgbird'),
+        ('char_213_mostma', 'uniequip_003_mostma'),
+        ('char_4164_tecno', 'uniequip_002_tecno'),
+      ]) {
+        SimRanges of(OperatorDetail operator) => simRanges(
+              operator,
+              SimLoadout.max(operator).withModule(module, 1),
+            );
+        expect(before[id]!.modules.every((m) => m.attackRange == null), isTrue);
+        expect(
+          _draw(of(before[id]!).attack),
+          _draw(of(op(id)).attack),
+          reason: id,
+        );
+      }
+    });
+
+    test('the range the data gives a module goes before anything else', () {
+      const nightingale = 'char_179_cgbird';
+      final json = op(nightingale).toJson();
+      final module = (json['modules']! as List<Object?>)
+          .cast<Map<String, Object?>>()
+          .singleWhere((m) => m['uniEquipId'] == 'uniequip_002_cgbird');
+      module['attackRange'] = const OperatorRange(
+        id: 'other',
+        grids: [OperatorRangeGrid(row: 0, col: 0)],
+      ).toJson();
+      final changed = OperatorDetail.fromJson(
+        jsonDecode(jsonEncode(json)) as Map<String, Object?>,
+      );
+      expect(
+        _draw(simRanges(changed, SimLoadout.max(changed)).attack),
+        'O',
       );
     });
 

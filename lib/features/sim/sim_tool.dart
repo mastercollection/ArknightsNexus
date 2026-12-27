@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../services/sim/sim_layout.dart';
 import '../tools/nexus_tool.dart';
 import 'sim_board_screen.dart';
 import 'sim_picker_screen.dart';
+import 'sim_shared_screen.dart';
 
 const simTool = NexusTool(
   id: 'sim',
@@ -21,7 +23,15 @@ List<RouteBase> simRoutes(NexusPageBuilder page) => [
       GoRoute(
         path: '/tools/sim',
         name: SimPickerScreen.routeName,
-        pageBuilder: (context, state) => page(state, const SimPickerScreen()),
+        pageBuilder: (context, state) {
+          final shared = state.uri.queryParameters[simLayoutParameter];
+          return page(
+            state,
+            shared == null || shared.trim().isEmpty
+                ? const SimPickerScreen()
+                : SimSharedScreen(code: findSimLayoutCode(shared) ?? shared),
+          );
+        },
       ),
       GoRoute(
         path: '/tools/sim/:stageId',
@@ -35,3 +45,9 @@ List<RouteBase> simRoutes(NexusPageBuilder page) => [
 
 /// The simulator on the map of one stage.
 String simPath(String stageId) => '/tools/sim/${Uri.encodeComponent(stageId)}';
+
+/// The preview of the layout [code].
+String simLayoutPath(String code) => Uri(
+      path: simTool.path,
+      queryParameters: {simLayoutParameter: code},
+    ).toString();
