@@ -152,6 +152,13 @@ class _GachaPlannerScreenState extends ConsumerState<GachaPlannerScreen> {
         onEdit: (edit) => _controller.change(region, edit),
       );
     }
+    final full = planner.full
+        ? RdNotice(
+            key: const Key('gp-full'),
+            text: i18n.t('gacha_planner.full'),
+            tone: RdNoticeTone.warn,
+          )
+        : null;
 
     return RdToolPage(
       title: i18n.t(gachaPlannerTool.titleKey),
@@ -170,7 +177,14 @@ class _GachaPlannerScreenState extends ConsumerState<GachaPlannerScreen> {
             ),
           ),
       ],
-      child: body,
+      // Above what scrolls: the refused change can be anywhere.
+      child: full == null
+          ? body
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [full, Expanded(child: body)],
+            ),
     );
   }
 

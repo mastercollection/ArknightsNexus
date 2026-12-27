@@ -66,6 +66,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.unknown':
         '링크의 배너가 이 서버의 일정에 없습니다. 이미 끝났거나, 열리는 시기를 추정할 수 없거나, 미실장 콘텐츠가 숨겨져 있을 수 있습니다.',
     'gacha_planner.events.missing': '이벤트 데이터를 불러오지 못해 출석 보상과 이벤트 추정치가 빠져 있습니다.',
+    'gacha_planner.full':
+        '플래너의 저장 공간이 가득 차 방금 바꾼 내용을 적용하지 않았습니다. 끝난 배너나 필요 없는 기록을 지워 주세요. 저장 공간은 모든 서버가 함께 씁니다.',
     'gacha_planner.gone':
         '횟수를 계획했던 배너가 끝났습니다. 배너를 눌러 실제로 뽑은 횟수를 기록하거나, 쓴 자원을 보유 자원에 반영한 뒤 지워 주세요.',
     'gacha_planner.gone.clear': '끝난 배너 지우기',
@@ -270,6 +272,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.schedule.empty': '没有符合条件的卡池',
     'gacha_planner.unknown': '链接中的卡池不在该服务器的日程中。它可能已结束、无法估算开放时间，或未实装内容已被隐藏。',
     'gacha_planner.events.missing': '无法加载活动数据，签到奖励与活动估算未计入。',
+    'gacha_planner.full': '规划器的存储空间已满，刚才的更改未生效。请清除已结束的卡池或不需要的记录。所有服务器共用该存储空间。',
     'gacha_planner.gone': '已规划的卡池已结束。请点击卡池记录实际寻访次数，或在持有资源中更新已消耗的数量后清除。',
     'gacha_planner.gone.clear': '清除已结束的卡池',
     'gacha_planner.gone.title': '已结束的卡池',
@@ -470,6 +473,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         'リンクのスカウトはこのサーバーの日程にありません。終了済みか、時期を推定できないか、未実装コンテンツが非表示の可能性があります。',
     'gacha_planner.events.missing':
         'イベントデータを読み込めないため、ログインボーナスとイベントの見込みは含まれていません。',
+    'gacha_planner.full':
+        'プランナーの保存容量がいっぱいのため、今の変更は反映されていません。終了したスカウトや不要な記録を消してください。保存容量は全サーバー共通です。',
     'gacha_planner.gone':
         '回数を計画していたスカウトが終了しました。タップして実際に引いた回数を記録するか、使った分を所持リソースに反映してから消してください。',
     'gacha_planner.gone.clear': '終了したスカウトを消す',
@@ -670,6 +675,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.schedule.empty': '沒有符合條件的卡池',
     'gacha_planner.unknown': '連結中的卡池不在該伺服器的日程中。它可能已結束、無法估算開放時間，或未實裝內容已被隱藏。',
     'gacha_planner.events.missing': '無法載入活動資料，簽到獎勵與活動估算未計入。',
+    'gacha_planner.full': '規劃器的儲存空間已滿，剛才的變更未生效。請清除已結束的卡池或不需要的記錄。所有伺服器共用該儲存空間。',
     'gacha_planner.gone': '已規劃的卡池已結束。請點擊卡池記錄實際尋訪次數，或在持有資源中更新已消耗的數量後清除。',
     'gacha_planner.gone.clear': '清除已結束的卡池',
     'gacha_planner.gone.title': '已結束的卡池',
@@ -878,6 +884,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         "The linked banner is not in this server's schedule: it is over, has no estimated date, or unreleased content is hidden.",
     'gacha_planner.events.missing':
         'The event data could not be loaded: sign-in rewards and event estimates are left out.',
+    'gacha_planner.full':
+        'The planner has no room left, so your last change was not applied. Clear ended banners or records you no longer need. All servers share the same room.',
     'gacha_planner.gone':
         'Banners you planned pulls for are over. Tap one to record the pulls you made, or correct your numbers and clear it.',
     'gacha_planner.gone.clear': 'Clear ended banners',

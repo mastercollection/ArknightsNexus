@@ -6,6 +6,7 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/gacha/gacha_providers.dart';
 import 'package:arknight_nexus/features/gacha/gacha_tool.dart';
+import 'package:arknight_nexus/features/gacha_planner/gacha_planner_controller.dart';
 import 'package:arknight_nexus/features/gacha_planner/gacha_planner_tool.dart';
 import 'package:arknight_nexus/features/gacha_planner/gacha_planner_widgets.dart';
 import 'package:arknight_nexus/features/operators/operators_common.dart'
@@ -15,7 +16,7 @@ import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 import 'package:arknight_nexus/services/gacha_planner_service.dart'
-    show gachaDayOfSeconds;
+    show GachaRowPlan, gachaDayOfSeconds;
 import 'package:arknight_nexus/services/normalizers/packs/gacha_pack.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -864,6 +865,58 @@ void main() {
     await _tap(tester, 'gp-came-$_single-char_other');
     expect(_key('gp-came-$_single-char_other'), findsNothing);
     expect(_key('gp-pity-check-$_single'), findsNothing);
+  });
+
+  testWidgets('a change that does not fit the document is refused',
+      (tester) async {
+    Map<String, Object?> plan(int banners) => {
+          'rows': {
+            for (var index = 0; index < banners; index++)
+              'CLASSIC_DOUBLE_KR_${index}_0_1': {
+                'pulls': 100,
+                'made': '${_today - 200 + index}:100:1',
+                'came': ['char_1035_wisdel', 'char_1012_skadi2'],
+              },
+          },
+        };
+    final service = await _pump(
+      tester,
+      _phone,
+      stored: {
+        'regions': {
+          for (final region in RegionCode.values) region.value: plan(25),
+        },
+      },
+    );
+    final controller = ProviderScope.containerOf(
+      tester.element(_key('gp-summary')),
+    ).read(gachaPlannerProvider.notifier);
+    expect(_key('gp-full'), findsNothing);
+    var accepted = 0;
+    while (accepted < 500) {
+      controller.change(
+        RegionCode.kr,
+        (plan) => plan.withRow(
+          'LIMITED_KR_${accepted}_0_1',
+          const GachaRowPlan(pulls: 100, targets: ['char_1035_wisdel']),
+        ),
+      );
+      await tester.pump();
+      if (_key('gp-full').evaluate().isNotEmpty) {
+        break;
+      }
+      accepted++;
+    }
+    expect(accepted, inInclusiveRange(1, 499));
+    // What was accepted is stored, and less is always taken.
+    await tester.pump(const Duration(seconds: 1));
+    final rows = (await _saved(tester, service))!['rows']! as Map;
+    expect(rows, contains('LIMITED_KR_${accepted - 1}_0_1'));
+    expect(rows, isNot(contains('LIMITED_KR_${accepted}_0_1')));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'gp-gone-clear');
+    expect(_key('gp-full'), findsNothing);
+    expect((await _saved(tester, service))?['rows'], isNull);
   });
 
   testWidgets('the pulls of a banner that is over are recorded and kept',
