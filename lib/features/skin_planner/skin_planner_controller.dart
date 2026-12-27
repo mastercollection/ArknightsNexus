@@ -11,7 +11,6 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/account/account_sync_parser.dart' show originiumItemId;
 import '../../services/skin_planner_service.dart';
 import '../account/account_providers.dart' show storedItemCountsProvider;
-import '../shared/region_async.dart';
 import '../shared/tool_state_persister.dart';
 import '../skins/skins_providers.dart';
 import 'skin_planner_tool.dart';
