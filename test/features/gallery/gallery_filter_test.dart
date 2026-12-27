@@ -57,7 +57,7 @@ void main() {
       expect(
         [
           for (final number in const [0, 1, 8, 10, 14, 20, 21])
-            label(region, number)
+            label(region, number),
         ],
         ['序章', '第一章', '第八章', '第十章', '第十四章', '第二十章', '第二十一章'],
       );
