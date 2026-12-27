@@ -254,8 +254,9 @@ SimLoadout simStartLoadout(
 /// Where a member's training comes from.
 enum SimTraining { account, max, support, own }
 
-/// The squad's operators with the selected region's data, by id. A member
-/// the region does not have is missing.
+/// The squad's operators and the summons they bring, with the selected
+/// region's data, by [SimUnit.id]. A member the region does not have is
+/// missing.
 final simUnitsProvider = Provider<Map<String, SimUnit>>((ref) {
   final squad = ref.watch(simControllerProvider.select((s) => s.squad));
   final snapshot = ref.watch(regionSnapshotProvider).valueOrNull;
@@ -273,14 +274,18 @@ final simUnitsProvider = Provider<Map<String, SimUnit>>((ref) {
     if (operator == null) {
       continue;
     }
-    units[operator.id] = SimUnit(
-      operator: operator,
-      loadout: member.loadout?.fitted(operator) ??
-          simStartLoadout(
-            operator,
-            account,
-            support: identical(member, squad.support),
-          ),
+    units.addAll(
+      simUnitsOf(
+        SimUnit(
+          operator: operator,
+          loadout: member.loadout?.fitted(operator) ??
+              simStartLoadout(
+                operator,
+                account,
+                support: identical(member, squad.support),
+              ),
+        ),
+      ),
     );
   }
   return units;

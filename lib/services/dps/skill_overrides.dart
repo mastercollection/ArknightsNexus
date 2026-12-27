@@ -2260,7 +2260,7 @@ const dpsSkillRules = <String, DpsSkillRule>{
     damage: _arts,
     speed: _K('talent@attack_speed'),
     known: {'attack@interval', 'attack@prob', 'attack@max_target_heal'},
-    gaps: {DpsGap.modes, DpsGap.other},
+    gaps: {DpsGap.modes, DpsGap.damageType, DpsGap.other},
   ),
   // Three strikes at random enemies in range; "Arts damage".
   'skchr_mortis_2': _R(

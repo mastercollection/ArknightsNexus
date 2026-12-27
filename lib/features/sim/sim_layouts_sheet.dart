@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/share_code.dart';
+import '../../services/sim/sim_board.dart';
 import '../../services/sim/sim_drawing.dart';
 import '../../services/sim/sim_layout.dart';
 import '../../services/sim/sim_saved_layouts.dart';
@@ -63,6 +64,15 @@ String freeSimLayoutName(StageSummary stage, SimLayoutsState layouts) {
     free = '$name $i';
   }
   return free;
+}
+
+/// `2 operators deployed`, and the summons behind it when there are any.
+String simUnitCounts(NexusI18n i18n, List<SimPlacement> placements) {
+  final summons = placements.where((p) => p.tokenId != null).length;
+  return [
+    i18n.t('sim.layouts.units', {'count': placements.length - summons}),
+    if (summons > 0) i18n.t('sim.layouts.summons', {'count': summons}),
+  ].join(', ');
 }
 
 String simShareErrorText(NexusI18n i18n, ShareCodeError error) =>
@@ -474,7 +484,7 @@ class _LayoutRow extends StatelessWidget {
       return (
         [
           stage == null ? content.stageId : '${stage.code} ${stage.name}',
-          i18n.t('sim.layouts.units', {'count': content.placements.length}),
+          simUnitCounts(i18n, content.placements),
           if (content.drawings.isNotEmpty)
             i18n.t(
               'sim.layouts.drawings',

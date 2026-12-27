@@ -48,6 +48,7 @@ class _DpsResultsState extends ConsumerState<DpsResults> {
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final controller = ref.watch(dpsControllerProvider);
+    final heals = controller.mode == DpsMode.healing;
     final rows = sortDpsRows(
       [for (final entry in ref.watch(dpsEntriesProvider)) ...entry.rows],
       controller.sort,
@@ -58,7 +59,9 @@ class _DpsResultsState extends ConsumerState<DpsResults> {
         kind: RdStateKind.empty,
         layout: RdStateLayout.left,
         title: i18n.t('dps.results.empty.title'),
-        message: i18n.t('dps.results.empty.message'),
+        message: i18n.t(
+          heals ? 'dps.heal.empty.message' : 'dps.results.empty.message',
+        ),
       );
     }
     return LayoutBuilder(
@@ -67,7 +70,7 @@ class _DpsResultsState extends ConsumerState<DpsResults> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_linesFull) ...[
+            if (_linesFull && !heals) ...[
               RdNotice(
                 text: i18n.t('dps.row.line.full', {'max': dpsChartLines}),
                 tone: RdNoticeTone.warn,
@@ -92,6 +95,7 @@ class _DpsResultsState extends ConsumerState<DpsResults> {
                         i18n: i18n,
                         row: row,
                         sort: controller.sort,
+                        mode: controller.mode,
                         opened:
                             _opened.contains((row.loadout.id, row.lineSkill)),
                         onLine: () => _toggleLine(row),
@@ -110,6 +114,7 @@ class _DpsResultsState extends ConsumerState<DpsResults> {
                   i18n: i18n,
                   row: row,
                   sort: controller.sort,
+                  mode: controller.mode,
                   opened: _opened.contains((row.loadout.id, row.lineSkill)),
                   onLine: () => _toggleLine(row),
                   onToggle: () => _toggleRow(row),
@@ -142,7 +147,7 @@ class _TableHead extends StatelessWidget {
           Expanded(
             child: Text(i18n.t('dps.column.skill'), style: RdText.small),
           ),
-          for (final metric in DpsMetric.values)
+          for (final metric in dpsMetricsOf(controller.mode))
             _HeadCell(i18n: i18n, controller: controller, metric: metric),
         ],
       ),
@@ -169,7 +174,7 @@ class _HeadCell extends StatelessWidget {
     return SizedBox(
       width: _valueWidth,
       child: Tooltip(
-        message: i18n.t('dps.metric.${metric.name}.hint'),
+        message: dpsMetricHint(i18n, metric, controller.mode),
         child: Semantics(
           button: true,
           selected: sorted,
@@ -186,7 +191,9 @@ class _HeadCell extends StatelessWidget {
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: dpsMetricLabel(i18n, metric)),
+                        TextSpan(
+                          text: dpsMetricLabel(i18n, metric, controller.mode),
+                        ),
                         if (sorted)
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
@@ -240,8 +247,11 @@ class _SortBar extends StatelessWidget {
             height: 44,
             value: controller.sort,
             options: [
-              for (final metric in DpsMetric.values)
-                RdSelectOption(metric, dpsMetricLabel(i18n, metric)),
+              for (final metric in dpsMetricsOf(controller.mode))
+                RdSelectOption(
+                  metric,
+                  dpsMetricLabel(i18n, metric, controller.mode),
+                ),
             ],
             onChanged: controller.sortBy,
           ),
@@ -263,6 +273,7 @@ class _TableRow extends StatelessWidget {
     required this.i18n,
     required this.row,
     required this.sort,
+    required this.mode,
     required this.opened,
     required this.onLine,
     required this.onToggle,
@@ -272,6 +283,7 @@ class _TableRow extends StatelessWidget {
   final NexusI18n i18n;
   final DpsRow row;
   final DpsMetric sort;
+  final DpsMode mode;
   final bool opened;
   final VoidCallback onLine;
   final VoidCallback onToggle;
@@ -287,10 +299,14 @@ class _TableRow extends StatelessWidget {
           children: [
             Row(
               children: [
-                _LineBox(i18n: i18n, row: row, onPressed: onLine),
-                const SizedBox(width: 4),
+                // The chart is one of damage.
+                if (mode == DpsMode.damage) ...[
+                  _LineBox(i18n: i18n, row: row, onPressed: onLine),
+                  const SizedBox(width: 4),
+                ] else
+                  const SizedBox(width: 8),
                 Expanded(child: _Name(i18n: i18n, row: row, opened: opened)),
-                for (final metric in DpsMetric.values)
+                for (final metric in dpsMetricsOf(mode))
                   SizedBox(
                     width: _valueWidth,
                     child: _Value(
@@ -301,7 +317,7 @@ class _TableRow extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 48),
+              padding: EdgeInsets.only(left: mode == DpsMode.damage ? 48 : 8),
               child: _Notes(i18n: i18n, row: row, opened: opened),
             ),
           ],
@@ -355,6 +371,7 @@ class _ResultCard extends StatelessWidget {
     required this.i18n,
     required this.row,
     required this.sort,
+    required this.mode,
     required this.opened,
     required this.onLine,
     required this.onToggle,
@@ -364,6 +381,7 @@ class _ResultCard extends StatelessWidget {
   final NexusI18n i18n;
   final DpsRow row;
   final DpsMetric sort;
+  final DpsMode mode;
   final bool opened;
   final VoidCallback onLine;
   final VoidCallback onToggle;
@@ -386,8 +404,11 @@ class _ResultCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _LineBox(i18n: i18n, row: row, onPressed: onLine),
-                  const SizedBox(width: 2),
+                  if (mode == DpsMode.damage) ...[
+                    _LineBox(i18n: i18n, row: row, onPressed: onLine),
+                    const SizedBox(width: 2),
+                  ] else
+                    const SizedBox(width: 8),
                   Expanded(child: _Name(i18n: i18n, row: row, opened: opened)),
                 ],
               ),
@@ -401,12 +422,12 @@ class _ResultCard extends StatelessWidget {
                       columns: 3,
                       gap: 10,
                       children: [
-                        for (final metric in DpsMetric.values)
+                        for (final metric in dpsMetricsOf(mode))
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                dpsMetricLabel(i18n, metric),
+                                dpsMetricLabel(i18n, metric, mode),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -449,11 +470,12 @@ class _Name extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skill = row.skill;
+    final token = row.token;
     return Row(
       children: [
         RdPortrait(
-          charId: row.detail.id,
-          name: row.detail.name,
+          charId: token?.id ?? row.detail.id,
+          name: token?.detail.name ?? row.detail.name,
           size: 36,
           radius: RdRadii.chip,
         ),
@@ -464,7 +486,7 @@ class _Name extends StatelessWidget {
             children: [
               Text(
                 [
-                  dpsSkillName(i18n, row.detail, skill),
+                  dpsRowName(i18n, row),
                   if (skill != null)
                     dpsSkillRank(i18n, row.loadout.skillLevelOf(skill)),
                 ].join(' · '),
@@ -540,6 +562,18 @@ class _Notes extends StatelessWidget {
               ),
             ),
           ),
+        if (row.token != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              i18n.t('dps.summon.note'),
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.6,
+                color: RdColors.text2,
+              ),
+            ),
+          ),
         if (opened)
           for (final (label, text) in dpsWorkings(i18n, profile))
             Padding(
@@ -589,7 +623,7 @@ class _LineBox extends StatelessWidget {
       child: Semantics(
         button: true,
         checked: colour != null,
-        label: '$label: ${dpsSkillName(i18n, row.detail, row.skill)}',
+        label: '$label: ${dpsRowName(i18n, row)}',
         child: InkResponse(
           key: Key('dps-line-${row.loadout.id}-${row.lineSkill}'),
           radius: 22,

@@ -9,9 +9,11 @@ import 'package:arknight_nexus/raw_models/enemy_handbook.dart';
 import 'package:arknight_nexus/raw_models/level_data.dart';
 import 'package:arknight_nexus/services/normalizers/stage_normalizer.dart';
 
-/// Twenty-one operators of the KR tables, by id, with only what the
-/// simulator reads: position, branch, and the ranges and range changes of
-/// phases, skills, talents and modules (`fixtures/operators_kr.json`).
+/// Twenty-two operators of the KR tables, by id, with only what the
+/// simulator reads: position, branch, the ranges and range changes of
+/// phases, skills, talents and modules, and the summons with their trait
+/// and ranges (`fixtures/operators_kr.json`). Magallan has none of her
+/// modules here.
 Map<String, OperatorDetail> simOperators() {
   final json = jsonDecode(
     File('test/services/sim/fixtures/operators_kr.json').readAsStringSync(),
@@ -40,6 +42,16 @@ Map<String, OperatorDetail> simOperators() {
   Iterable<Map<String, Object?>> maps(Object? list) =>
       (list! as List<Object?>).cast<Map<String, Object?>>();
 
+  List<OperatorStatProgression> phases(Object? ids) => [
+        for (final (index, id) in (ids! as List<Object?>).indexed)
+          OperatorStatProgression(
+            level: index + 1,
+            min: _noStats,
+            max: _noStats,
+            range: range(id),
+          ),
+      ];
+
   OperatorDetail operator(Map<String, Object?> o) => OperatorDetail(
         id: o['id']! as String,
         name: o['name']! as String,
@@ -54,13 +66,23 @@ Map<String, OperatorDetail> simOperators() {
           position: o['position']! as String,
           subProfessionId: o['subProfessionId']! as String,
         ),
-        stats: [
-          for (final (index, id) in (o['ranges']! as List<Object?>).indexed)
-            OperatorStatProgression(
-              level: index + 1,
-              min: _noStats,
-              max: _noStats,
-              range: range(id),
+        stats: phases(o['ranges']),
+        tokens: [
+          for (final t in maps(o['tokens'] ?? const <Object?>[]))
+            OperatorToken(
+              skillIds: (t['skillIds']! as List<Object?>).cast<String>(),
+              detail: OperatorDetail(
+                id: t['id']! as String,
+                name: t['name']! as String,
+                codename: '',
+                rarity: 1,
+                profession: 'TOKEN',
+                branch: '',
+                thumbnailHue: 0,
+                quote: '',
+                archetypeDescription: t['trait']! as String,
+                stats: phases(t['ranges']),
+              ),
             ),
         ],
         talents: [

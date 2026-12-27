@@ -3,7 +3,14 @@ import 'dart:math' as math;
 /// The vocabulary the damage rules are written in: what a skill or a branch
 /// does, as data. `dps_engine.dart` reads it.
 
-enum DpsDamage { physical, arts, trueDamage }
+enum DpsDamage {
+  physical,
+  arts,
+  trueDamage,
+
+  /// Healing: DEF and RES do not count, and it goes to allies.
+  heal,
+}
 
 /// The effects of a skill the numbers leave out. A row with any of them is
 /// marked as partly modelled and names them.
@@ -44,6 +51,20 @@ enum DpsGap {
 
   /// Effects on other operators.
   allies,
+
+  /// Healing mode: a barrier.
+  barrier,
+
+  /// Healing mode: a fixed number of HP, or a share of the target's.
+  fixedHealing,
+
+  /// The text does not say whether something of it counts.
+  unclear,
+
+  /// "Weakness damage": the type of the damage goes by the enemy's DEF and
+  /// RES. The tables do not say how, so the branch's or skill's own type is
+  /// counted.
+  damageType,
 
   /// A key of the skill no rule knows.
   other,
@@ -158,7 +179,8 @@ enum DpsReachKind {
   others,
 
   /// Jumps from enemy to enemy, [DpsReach.count] in all, and loses
-  /// [dpsChainLoss] of the damage with each jump.
+  /// [dpsChainLoss] of the damage with each jump, unless [DpsReach.keep]
+  /// says otherwise.
   chain,
 
   /// The target, and only when it is the only enemy.
@@ -173,15 +195,16 @@ enum DpsReachKind {
 const dpsChainLoss = 0.15;
 
 class DpsReach {
-  const DpsReach._(this.kind, [this.count, this.starts]);
+  const DpsReach._(this.kind, [this.count, this.starts, this.keep]);
 
   const DpsReach.count(DpsNum count) : this._(DpsReachKind.count, count);
   const DpsReach.others([DpsNum? count]) : this._(DpsReachKind.others, count);
   const DpsReach.group(DpsNum count) : this._(DpsReachKind.group, count);
 
   /// [starts] is how many enemies the attack hits before it jumps.
-  const DpsReach.chain(DpsNum count, {DpsNum? starts})
-      : this._(DpsReachKind.chain, count, starts);
+  /// [keep] is the share that is left after a jump.
+  const DpsReach.chain(DpsNum count, {DpsNum? starts, DpsNum? keep})
+      : this._(DpsReachKind.chain, count, starts, keep);
 
   static const one = DpsReach._(DpsReachKind.count, DpsText(1));
   static const all = DpsReach._(DpsReachKind.all);
@@ -191,8 +214,10 @@ class DpsReach {
   final DpsReachKind kind;
   final DpsNum? count;
   final DpsNum? starts;
+  final DpsNum? keep;
 
-  Iterable<String> get keys => [...?count?.keys, ...?starts?.keys];
+  Iterable<String> get keys =>
+      [...?count?.keys, ...?starts?.keys, ...?keep?.keys];
 }
 
 /// One hit of an attack or a skill.
@@ -202,6 +227,8 @@ class DpsHit {
     this.hits = const DpsText(1),
     this.reach,
     this.damage,
+    this.share,
+    this.allies,
   });
 
   /// Share of the operator's ATK.
@@ -214,7 +241,18 @@ class DpsHit {
   /// Null keeps the skill's damage type.
   final DpsDamage? damage;
 
-  Iterable<String> get keys => [...scale.keys, ...hits.keys, ...?reach?.keys];
+  /// Healing mode: the share of the damage dealt that heals, and how many
+  /// allies get it (1 when it is null).
+  final DpsNum? share;
+  final DpsNum? allies;
+
+  Iterable<String> get keys => [
+        ...scale.keys,
+        ...hits.keys,
+        ...?reach?.keys,
+        ...?share?.keys,
+        ...?allies?.keys,
+      ];
 }
 
 /// A hit that comes every [every] seconds while the skill runs.
@@ -265,6 +303,7 @@ class DpsSkillRule {
     this.traitFactor,
     this.bestTrait = false,
     this.drones,
+    this.aura,
     this.idleAttacks = true,
     this.replacesAttack = true,
     this.once = false,
@@ -327,6 +366,10 @@ class DpsSkillRule {
   /// Drones of a mech-accord caster while the skill runs.
   final DpsNum? drones;
 
+  /// Healing mode: the share of ATK a bard's trait gives every second while
+  /// the skill runs, when it is not under the trait's own key.
+  final DpsNum? aura;
+
   /// False for the skills that forbid normal attacks while they are off.
   final bool idleAttacks;
 
@@ -359,6 +402,7 @@ class DpsSkillRule {
           intervalFactor,
           traitFactor,
           drones,
+          aura,
         ])
           ...?number?.keys,
         ...?reach?.keys,
@@ -394,7 +438,7 @@ double dpsDamageOf(
         math.max(0, defense * (1 - ignoredDefenseShare) - ignoredDefense),
     DpsDamage.arts =>
       attack * (1 - (resistance - ignoredResistance).clamp(0, 100) / 100),
-    DpsDamage.trueDamage => attack,
+    DpsDamage.trueDamage || DpsDamage.heal => attack,
   };
   return math.max(through, attack * dpsMinimumDamage);
 }

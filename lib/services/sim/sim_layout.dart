@@ -13,11 +13,16 @@ import 'sim_squad.dart';
 const simLayoutParameter = 'layout';
 
 const _kind = 's';
+
+/// Version 1 has no summons. A layout without any is still written as one,
+/// so that apps before version 2 open it.
 const _version = 1;
+const _versionWithSummons = 2;
 
 const _maxIdLength = 64;
 const _maxTile = 255;
 const _maxSkill = 9;
+const _maxSummons = 100;
 
 /// A whole board: the stage, the squad with its training, who stands where,
 /// and the drawings. The stage id also says the variant (a challenge stage
@@ -55,7 +60,7 @@ class SimLayout {
   final String stageId;
   final SimSquad squad;
 
-  /// Of members of [squad] only.
+  /// Of members of [squad] and their summons only.
   final List<SimPlacement> placements;
   final List<SimDrawing> drawings;
 
@@ -69,16 +74,24 @@ class SimLayout {
   ///   support unit's index comes after the last member's
   /// - `d`: the drawings ([SimDrawing.toJson])
   ///
-  /// `u`, `p` and `d` are left out when empty.
+  /// Version 2 adds the summons:
+  ///
+  /// - `t`: the summons on the map, `[index in m, summon id, row, column,
+  ///   quarter turns]`
+  ///
+  /// `u`, `p`, `d` and `t` are left out when empty.
   String encode() => encodeShareCode(
         kind: _kind,
-        version: _version,
+        version: placements.any((placement) => placement.tokenId != null)
+            ? _versionWithSummons
+            : _version,
         payload: utf8.encode(jsonEncode(_toJson())),
       );
 
   /// Throws [ShareCodeException] and nothing else, whatever [code] is.
   factory SimLayout.decode(String code) {
-    final share = decodeShareCode(code, kind: _kind, maxVersion: _version);
+    final share =
+        decodeShareCode(code, kind: _kind, maxVersion: _versionWithSummons);
     try {
       return SimLayout._fromJson(jsonDecode(utf8.decode(share.payload)));
     } on FormatException {
@@ -88,13 +101,15 @@ class SimLayout {
 
   Map<String, Object> _toJson() {
     final ids = [for (final member in squad.all) member.operatorId];
+    final operators = placements.where((p) => p.tokenId == null);
+    final summons = placements.where((p) => p.tokenId != null);
     return {
       's': stageId,
       'm': [for (final member in squad.members) _memberJson(member)],
       if (squad.support case final support?) 'u': _memberJson(support),
-      if (placements.isNotEmpty)
+      if (operators.isNotEmpty)
         'p': [
-          for (final placement in placements)
+          for (final placement in operators)
             if (ids.indexOf(placement.operatorId) case final index
                 when index >= 0)
               [
@@ -106,6 +121,19 @@ class SimLayout {
         ],
       if (drawings.isNotEmpty)
         'd': [for (final drawing in drawings) drawing.toJson()],
+      if (summons.isNotEmpty)
+        't': [
+          for (final placement in summons)
+            if (ids.indexOf(placement.operatorId) case final index
+                when index >= 0)
+              [
+                index,
+                placement.tokenId!,
+                placement.tile.row,
+                placement.tile.col,
+                placement.facing.turns,
+              ],
+        ],
     };
   }
 
@@ -124,21 +152,31 @@ class SimLayout {
       throw const FormatException('squad');
     }
     final placements = <String, SimPlacement>{};
-    for (final entry in _list(json['p'], ids.length)) {
-      if (entry is! List || entry.length != 4) {
+    void place(List<Object?> entry, {required bool summon}) {
+      if (entry.length != (summon ? 5 : 4) || ids.isEmpty) {
         throw const FormatException('placement');
       }
-      final id = ids[_number(entry[0], 0, ids.length - 1)];
+      final at = summon ? 2 : 1;
       final placement = SimPlacement(
-        operatorId: id,
+        operatorId: ids[_number(entry[0], 0, ids.length - 1)],
+        tokenId: summon ? _id(entry[1]) : null,
         tile: GridPosition(
-          row: _number(entry[1], 0, _maxTile),
-          col: _number(entry[2], 0, _maxTile),
+          row: _number(entry[at], 0, _maxTile),
+          col: _number(entry[at + 1], 0, _maxTile),
         ),
-        facing: SimFacing.values[_number(entry[3], 0, 3)],
+        facing: SimFacing.values[_number(entry[at + 2], 0, 3)],
       );
-      if (placements.putIfAbsent(id, () => placement) != placement) {
+      if (placements.putIfAbsent(placement.id, () => placement) != placement) {
         throw const FormatException('placement');
+      }
+    }
+
+    for (final (key, max) in [('p', ids.length), ('t', _maxSummons)]) {
+      for (final entry in _list(json[key], max)) {
+        if (entry is! List) {
+          throw const FormatException('placement');
+        }
+        place(entry, summon: key == 't');
       }
     }
     return SimLayout(
@@ -159,7 +197,8 @@ class SimLayout {
   /// This layout as far as it holds on [board] with the region's
   /// [operators], by id. Nothing in a link is trusted: an operator the
   /// region does not have, a unit where it may not stand (or over the
-  /// deployment limit) and a drawing outside the map are left out.
+  /// deployment limit), a summon its operator does not bring with that
+  /// skill and a drawing outside the map are left out.
   SimLayoutFit fittedTo(
     SimBoard board,
     Map<String, OperatorDetail> operators,
@@ -178,7 +217,9 @@ class SimLayout {
       if (member.loadout != null && loadout != member.loadout) {
         retrained++;
       }
-      units[operator.id] = SimUnit(operator: operator, loadout: loadout);
+      units.addAll(
+        simUnitsOf(SimUnit(operator: operator, loadout: loadout)),
+      );
     }
     final known = [
       for (final placement in placements)
@@ -230,7 +271,7 @@ class SimLayoutFit {
 
   final SimLayout layout;
 
-  /// The members of [layout], by id.
+  /// The members of [layout] and their summons, by [SimUnit.id].
   final Map<String, SimUnit> units;
 
   /// Operators, placements and drawings that could not be kept. The unit of

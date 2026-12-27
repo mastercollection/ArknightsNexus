@@ -111,6 +111,7 @@ class DpsLoadout {
     this.moduleId,
     this.moduleStage = 1,
     this.traitBonus = true,
+    this.summons = const {},
     this.lines = const {},
   });
 
@@ -135,10 +136,16 @@ class DpsLoadout {
   /// target is not blocked, a lord attacks in melee).
   final bool traitBonus;
 
+  /// How many of a summon stand on the field, by its id; 1 of one that is
+  /// not in the map.
+  final Map<String, int> summons;
+
   /// The skills with a line in the chart, each with the number of its colour
   /// ([dpsChartLines] of them). The colour stays with the skill when other
   /// lines come and go. An operator without a skill has its line at 0.
   final Map<int, int> lines;
+
+  int summonCount(String tokenId) => summons[tokenId] ?? 1;
 
   int skillLevelOf(int skill) =>
       skill < skillLevels.length ? skillLevels[skill] : 1;
@@ -237,6 +244,7 @@ class DpsLoadout {
     bool clearModule = false,
     int? moduleStage,
     bool? traitBonus,
+    Map<String, int>? summons,
     Map<int, int>? lines,
   }) =>
       DpsLoadout(
@@ -250,6 +258,7 @@ class DpsLoadout {
         moduleId: clearModule ? null : moduleId ?? this.moduleId,
         moduleStage: moduleStage ?? this.moduleStage,
         traitBonus: traitBonus ?? this.traitBonus,
+        summons: summons ?? this.summons,
         lines: lines ?? this.lines,
       );
 
@@ -286,6 +295,13 @@ class DpsLoadout {
       moduleId: module?.uniEquipId,
       moduleStage: moduleStage.clamp(1, math.max(1, module?.maxStage ?? 1)),
       traitBonus: traitBonus,
+      summons: {
+        // Only what differs from one of each is kept.
+        for (final token in detail.tokens)
+          if (summonCount(token.id).clamp(1, dpsMaxSummons).toInt()
+              case final count when count > 1)
+            token.id: count,
+      },
       lines: lines,
     );
   }
@@ -315,6 +331,13 @@ class DpsLoadout {
       moduleId: module is String && module.isNotEmpty ? module : null,
       moduleStage: _int(json['stage'], 1, 1, 3),
       traitBonus: json['trait'] != false,
+      summons: {
+        if (json['summons'] case final Map<Object?, Object?> summons)
+          for (final MapEntry(:key, :value) in summons.entries.take(8))
+            if ((key, value) case (final String id, final num count)
+                when id.isNotEmpty && count.isFinite)
+              id: _int(count, 1, 1, dpsMaxSummons),
+      },
       lines: {
         if (json['lines'] case final Map<Object?, Object?> lines)
           for (final MapEntry(:key, :value) in lines.entries.take(8))
@@ -336,12 +359,21 @@ class DpsLoadout {
         if (moduleId != null) 'module': moduleId,
         if (moduleId != null) 'stage': moduleStage,
         if (!traitBonus) 'trait': false,
+        if (summons.isNotEmpty) 'summons': summons,
         if (lines.isNotEmpty)
           'lines': {
             for (final MapEntry(:key, :value) in lines.entries) '$key': value,
           },
       };
 }
+
+/// The most of one summon the page counts. Our constant: the tables do not
+/// say how many can stand at once.
+const dpsMaxSummons = 10;
+
+/// The number of a summon's line in the chart: this and its place in the
+/// operator's list. The numbers below are the skills'.
+const dpsSummonLine = 100;
 
 /// The most lines the chart draws: one for each colour that can be told from
 /// the others.
@@ -359,17 +391,30 @@ int _levelCap(OperatorDetail detail, int elite) =>
         ? detail.eliteCaps[elite]
         : (detail.eliteCaps.lastOrNull ?? 1);
 
+/// What the page works out.
+enum DpsMode { damage, healing }
+
+/// The most allies in range the healing mode counts. Our constant, about
+/// what a stage lets deploy.
+const dpsMaxAllies = 12;
+
 /// What the page keeps in `toolState['dps']`.
 class DpsPageState {
   const DpsPageState({
+    this.mode = DpsMode.damage,
     this.enemy = const DpsEnemy(),
+    this.allies = 1,
     this.loadouts = const [],
   });
 
   /// How many loadouts the page takes.
   static const maxLoadouts = 24;
 
+  final DpsMode mode;
   final DpsEnemy enemy;
+
+  /// How many wounded allies are in range of the healers.
+  final int allies;
   final List<DpsLoadout> loadouts;
 
   factory DpsPageState.fromJson(Map<String, Object?>? json) {
@@ -392,13 +437,19 @@ class DpsPageState {
       }
     }
     return DpsPageState(
+      mode: json?['mode'] == DpsMode.healing.name
+          ? DpsMode.healing
+          : DpsMode.damage,
       enemy: DpsEnemy.fromJson(json?['enemy']),
+      allies: _int(json?['allies'], 1, 1, dpsMaxAllies),
       loadouts: loadouts,
     );
   }
 
   Map<String, Object?> toJson() => {
+        if (mode != DpsMode.damage) 'mode': mode.name,
         'enemy': enemy.toJson(),
+        if (allies != 1) 'allies': allies,
         'loadouts': [for (final loadout in loadouts) loadout.toJson()],
       };
 }

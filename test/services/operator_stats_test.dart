@@ -216,6 +216,26 @@ void main() {
       );
     });
 
+    test('goes by the form a module names, when it names one', () {
+      // Newer snapshots have `tmplId`; the id of the module then says
+      // nothing any more.
+      final module = amiya.modules
+          .firstWhere((module) => module.uniEquipId == 'uniequip_002_amiya');
+      OperatorDetail withForm(String form) => OperatorDetail.fromJson({
+            ...amiya.toJson(),
+            'modules': [
+              {
+                ...module.toJson(),
+                'uniEquipId': 'uniequip_009_x',
+                'tmplId': form
+              },
+            ],
+          });
+
+      expect(operatorStatModules(withForm(amiya.id)), hasLength(1));
+      expect(operatorStatModules(withForm('char_1001_amiya2')), isEmpty);
+    });
+
     test('a module opens at its promotion and level', () {
       final module = operatorStatModules(greyy).single;
       expect(module.unlockLevel, 40);

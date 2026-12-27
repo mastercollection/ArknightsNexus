@@ -4,6 +4,7 @@ import '../../domain/account_profile.dart';
 import '../../domain/operator.dart';
 import 'sim_range.dart';
 import 'sim_rules.dart';
+import 'sim_summons.dart';
 
 /// How a squad member is trained and equipped, as far as it changes where
 /// the operator stands and what it reaches.
@@ -168,11 +169,12 @@ int simMaxSkillLevel(OperatorDetail operator, int elite, int? skill) {
 }
 
 /// The modules [operator] can equip at [elite]: without the original one,
-/// which changes nothing, and the ones that work in Integrated Strategies
-/// only.
+/// which changes nothing, the ones that work in Integrated Strategies only,
+/// and those of its other forms (Amiya).
 List<OperatorModule> simModules(OperatorDetail operator, int elite) => [
       for (final module in operator.modules)
-        if (!module.isSpecialEquip &&
+        if ((module.tmplId.isEmpty || module.tmplId == operator.id) &&
+            !module.isSpecialEquip &&
             module.battlePhases.isNotEmpty &&
             elite >= _phase(module.unlockEvolvePhase))
           module,
@@ -198,6 +200,16 @@ int _phase(String phase) => switch (phase) {
     ranged: either || position == 'RANGED',
   );
 }
+
+/// Whether a summon may stand on melee tiles, ranged tiles, or both. One the
+/// app does not know may stand on either: better a tile too many than a
+/// summon that cannot be placed.
+({bool melee, bool ranged}) simSummonStandsOn(OperatorDetail token) =>
+    switch (simSummonPosition(token)) {
+      'MELEE' => (melee: true, ranged: false),
+      'RANGED' => (melee: false, ranged: true),
+      _ => (melee: true, ranged: true),
+    };
 
 /// Whether [operator] takes one of the stage's deployment slots.
 bool simCountsTowardsLimit(OperatorDetail operator, SimLoadout loadout) {
@@ -324,6 +336,17 @@ SimRanges simRanges(OperatorDetail operator, SimLoadout loadout) {
       )
       .firstOrNull;
   return SimRanges(attack: attack, skill: skillReach, talent: area);
+}
+
+/// The range of a summon at its operator's [elite] phase. What its own skills
+/// reach is not told apart: a summon uses them by itself.
+SimRanges simSummonRanges(OperatorDetail token, int elite) {
+  final phases = token.stats;
+  final range =
+      phases.isEmpty ? null : phases[elite.clamp(0, phases.length - 1)].range;
+  return SimRanges(
+    attack: range == null ? const SimReach({}) : SimReach.of(range),
+  );
 }
 
 /// Per talent the version [elite] unlocks. The versions a potential

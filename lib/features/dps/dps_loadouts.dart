@@ -7,6 +7,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/dps/branch_rules.dart';
 import '../../services/dps/dps_engine.dart';
 import '../../services/dps/dps_loadout.dart';
+import '../../services/dps/heal_rules.dart';
 import '../../services/operator_stats.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operator_detail_view_model.dart' show buildTraits;
@@ -41,9 +42,7 @@ class _DpsLoadoutListState extends ConsumerState<DpsLoadoutList> {
       context,
       title: i18n.t('dps.list.pick'),
       max: controller.freeSlots,
-      where: (operator) =>
-          dpsBranchDealsDamage(operator.facets) &&
-          !dpsNonAttackers.contains(operator.id),
+      where: (operator) => dpsMayHave(controller.mode, operator),
     );
     if (picked == null || picked.isEmpty || !mounted) {
       return;
@@ -194,6 +193,7 @@ class DpsLoadoutCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
     final controller = ref.read(dpsControllerProvider);
+    final mode = ref.watch(dpsControllerProvider.select((c) => c.mode));
     final loadout = entry.loadout;
     final detail = entry.detail;
     final name = detail == null
@@ -308,10 +308,17 @@ class DpsLoadoutCard extends ConsumerWidget {
               child: Padding(padding: const EdgeInsets.all(10), child: header),
             ),
           ),
-          if (detail != null && !dpsSupports(detail))
+          if (detail != null && entry.rows.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-              child: Text(i18n.t('dps.loadout.noDamage'), style: RdText.muted),
+              child: Text(
+                i18n.t(
+                  mode == DpsMode.healing
+                      ? 'dps.loadout.noHealing'
+                      : 'dps.loadout.noDamage',
+                ),
+                style: RdText.muted,
+              ),
             ),
           if (open && detail != null) ...[
             const Divider(height: 1, thickness: 1, color: RdColors.hairline),
@@ -367,7 +374,11 @@ class _Settings extends ConsumerWidget {
             id: loadout.id,
             owned: owned,
             plan: plan,
-          ).copyWith(lines: loadout.lines, traitBonus: loadout.traitBonus),
+          ).copyWith(
+            lines: loadout.lines,
+            traitBonus: loadout.traitBonus,
+            summons: loadout.summons,
+          ),
         );
 
     final elites = detail.stats.length;
@@ -394,7 +405,13 @@ class _Settings extends ConsumerWidget {
           module,
     ];
     final module = loadout.moduleIn(detail);
-    final trait = dpsBranchRules[detail.facets.subProfessionId]?.traitScale;
+    final heals = controller.mode == DpsMode.healing;
+    final trait = (heals
+            ? dpsHealBranches
+            : dpsBranchRules)[detail.facets.subProfessionId]
+        ?.traitScale;
+    final summons =
+        heals ? const <int>[] : dpsAttackingSummons(detail, loadout);
     final hasSkills = detail.skills.any((skill) => skill.levels.isNotEmpty);
 
     return Column(
@@ -624,6 +641,25 @@ class _Settings extends ConsumerWidget {
                   ],
                 ),
               ],
+            ),
+          ),
+        for (final index in summons)
+          _Range(
+            id: 'summon-$index',
+            i18n: i18n,
+            name: i18n.t(
+              'dps.summon.count',
+              {'name': detail.tokens[index].detail.name},
+            ),
+            value: loadout.summonCount(detail.tokens[index].id),
+            min: 1,
+            max: dpsMaxSummons,
+            readout:
+                '${loadout.summonCount(detail.tokens[index].id)}/$dpsMaxSummons',
+            onChanged: (count) => set(
+              loadout.copyWith(
+                summons: {...loadout.summons, detail.tokens[index].id: count},
+              ),
             ),
           ),
         Row(

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../i18n/nexus_i18n.dart';
-import '../../services/dps/dps_engine.dart';
+import '../../services/dps/dps_loadout.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/number_format.dart';
 import 'dps_chart.dart';
@@ -16,7 +16,8 @@ import 'dps_results.dart';
 import 'dps_tool.dart';
 
 /// The DPS calculator: the enemy and the operators on one side, what each of
-/// their skills does to it on the other.
+/// their skills does to it on the other. A second mode has what they heal
+/// instead.
 ///
 /// With [operatorId] (the link of an operator's page) that operator is
 /// added, unless it is there already, and its settings are open.
@@ -61,6 +62,7 @@ class _DpsScreenState extends ConsumerState<DpsScreen> {
         .firstOrNull;
     if (present != null) {
       controller.setOpen(present.id);
+      await controller.showModeOf(operatorId);
       return;
     }
     final refused = await controller.addOperators([operatorId], openLast: true);
@@ -77,13 +79,34 @@ class _DpsScreenState extends ConsumerState<DpsScreen> {
       _followLink();
     }
     final expanded = context.rdLayout == RdLayout.expanded;
+    final mode = ref.watch(dpsControllerProvider.select((c) => c.mode));
+    final heals = mode == DpsMode.healing;
 
     final setup = [
       if (_refused.isNotEmpty) ...[
         DpsRefusedNotice(i18n: i18n, refused: _refused),
         const SizedBox(height: 12),
       ],
-      const DpsEnemyPanel(),
+      RdSegmented<DpsMode>(
+        semanticLabel: i18n.t('dps.mode'),
+        selected: mode,
+        onChanged: ref.read(dpsControllerProvider).setMode,
+        segments: [
+          for (final mode in DpsMode.values)
+            RdSegment(
+              mode,
+              i18n.t('dps.mode.${mode.name}'),
+              key: Key('dps-mode-${mode.name}'),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      if (heals) ...[
+        const DpsAllyPanel(),
+        const SizedBox(height: 12),
+      ],
+      // Some heal for a share of the damage they deal.
+      if (!heals || ref.watch(_enemyCountsProvider)) const DpsEnemyPanel(),
       const SizedBox(height: 20),
       const DpsLoadoutList(),
     ];
@@ -174,6 +197,14 @@ class _DpsScreenState extends ConsumerState<DpsScreen> {
   }
 }
 
+/// Whether the enemy changes a number on the page.
+final _enemyCountsProvider = Provider.autoDispose<bool>(
+  (ref) => ref.watch(dpsEntriesProvider).any(
+        (entry) => entry.rows
+            .any((row) => !row.profile.heals || row.profile.healsByDamage),
+      ),
+);
+
 /// The estimate note, the rows, the chart and what the numbers count.
 class _Results extends ConsumerStatefulWidget {
   const _Results({this.showEnemy = true, this.onEditEnemy});
@@ -204,6 +235,10 @@ class _ResultsState extends ConsumerState<_Results> {
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final enemy = ref.watch(dpsControllerProvider.select((c) => c.enemy));
+    final allies = ref.watch(dpsControllerProvider.select((c) => c.allies));
+    final heals = ref.watch(
+      dpsControllerProvider.select((c) => c.mode == DpsMode.healing),
+    );
     final hasRows = ref.watch(
       dpsEntriesProvider
           .select((entries) => entries.any((entry) => entry.rows.isNotEmpty)),
@@ -244,18 +279,23 @@ class _ResultsState extends ConsumerState<_Results> {
             children: [
               Expanded(
                 child: Text(
-                  i18n.t(
-                    'dps.results.against',
-                    {
-                      'def': '${i18n.t('stages.col.def')} '
-                          '${formatWholeNumber(enemy.defense)}',
-                      'res': '${i18n.t('stages.col.res')} '
-                          '${enemy.resistance}',
-                      'hp': '${i18n.t('stages.col.hp')} '
-                          '${formatWholeNumber(enemy.hp)}',
-                      'count': '${i18n.t('dps.enemy.count')} ${enemy.count}',
-                    },
-                  ),
+                  [
+                    if (heals) '${i18n.t('dps.allies.count')} $allies',
+                    if (!heals || ref.watch(_enemyCountsProvider))
+                      i18n.t(
+                        'dps.results.against',
+                        {
+                          'def': '${i18n.t('stages.col.def')} '
+                              '${formatWholeNumber(enemy.defense)}',
+                          'res': '${i18n.t('stages.col.res')} '
+                              '${enemy.resistance}',
+                          'hp': '${i18n.t('stages.col.hp')} '
+                              '${formatWholeNumber(enemy.hp)}',
+                          'count':
+                              '${i18n.t('dps.enemy.count')} ${enemy.count}',
+                        },
+                      ),
+                  ].join(' · '),
                   style: RdText.muted,
                 ),
               ),
@@ -263,7 +303,9 @@ class _ResultsState extends ConsumerState<_Results> {
               RdIconButton(
                 key: const Key('dps-edit-enemy'),
                 icon: Icons.tune,
-                tooltip: i18n.t('dps.results.editEnemy'),
+                tooltip: i18n.t(
+                  heals ? 'dps.heal.edit' : 'dps.results.editEnemy',
+                ),
                 onPressed: widget.onEditEnemy,
               ),
             ],
@@ -271,12 +313,18 @@ class _ResultsState extends ConsumerState<_Results> {
         ],
         const SizedBox(height: 16),
         const DpsResults(),
-        if (hasRows) ...[
+        if (hasRows && !heals) ...[
           const SizedBox(height: 16),
           const DpsChart(),
         ],
         const SizedBox(height: 16),
-        KeyedSubtree(key: _scope, child: DpsScopeNote(i18n: i18n)),
+        KeyedSubtree(
+          key: _scope,
+          child: DpsScopeNote(
+            i18n: i18n,
+            mode: heals ? DpsMode.healing : DpsMode.damage,
+          ),
+        ),
       ],
     );
   }
@@ -284,18 +332,34 @@ class _ResultsState extends ConsumerState<_Results> {
 
 /// What each number is, what it counts and what it leaves out.
 class DpsScopeNote extends StatelessWidget {
-  const DpsScopeNote({required this.i18n, super.key});
+  const DpsScopeNote({
+    required this.i18n,
+    this.mode = DpsMode.damage,
+    super.key,
+  });
 
   final NexusI18n i18n;
+  final DpsMode mode;
 
   static const _points = [
     'counted',
     'leftOut',
     'partial',
+    'summons',
     'enemies',
     'timing',
     'damage',
     'buildUp',
+    'trust',
+  ];
+
+  static const _healPoints = [
+    'heal.counted',
+    'heal.leftOut',
+    'partial',
+    'heal.allies',
+    'heal.byDamage',
+    'timing',
     'trust',
   ];
 
@@ -307,10 +371,14 @@ class DpsScopeNote extends StatelessWidget {
         children: [
           RdHeading(i18n.t('dps.scope.title')),
           for (final text in [
-            for (final metric in DpsMetric.values)
-              '${dpsMetricLabel(i18n, metric)}: '
-                  '${i18n.t('dps.metric.${metric.name}.hint')}',
-            for (final point in _points) i18n.t('dps.scope.$point'),
+            for (final metric in dpsMetricsOf(mode))
+              '${dpsMetricLabel(i18n, metric, mode)}: '
+                  '${dpsMetricHint(i18n, metric, mode)}',
+            for (final point in mode == DpsMode.healing ? _healPoints : _points)
+              i18n.t(
+                'dps.scope.$point',
+                {'summons': dpsMaxSummons, 'allies': dpsMaxAllies},
+              ),
           ])
             Padding(
               padding: const EdgeInsets.only(top: 8),

@@ -5,14 +5,18 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/dps/dps_chart.dart';
 import 'package:arknight_nexus/features/dps/dps_controller.dart';
+import 'package:arknight_nexus/features/dps/dps_format.dart';
 import 'package:arknight_nexus/features/dps/dps_screen.dart';
 import 'package:arknight_nexus/features/dps/dps_tool.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/dps/dps_curve.dart';
 import 'package:arknight_nexus/services/dps/dps_engine.dart';
 import 'package:arknight_nexus/services/dps/dps_loadout.dart';
+import 'package:arknight_nexus/services/dps/dps_rules.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,11 +36,26 @@ const _eyjafjalla = 'char_180_amgoat';
 const _chen = 'char_010_chen';
 const _kroos = 'char_124_kroos';
 const _ansel = 'char_212_ansel';
+const _shining = 'char_147_shining';
+const _nearl = 'char_148_nearl';
+const _reed = 'char_1020_reed2';
+const _kaltsit = 'char_003_kalts';
+const _magallan = 'char_248_mgllan';
+const _dawnstreak = 'char_1050_chen3';
+
+/// Every fixture operator by id.
+final _all = {
+  ...dpsTalentOperators,
+  ...dpsHealers,
+  ...dpsSummoners,
+  ...dpsOperators,
+};
 
 /// Lists the fixture's operators with their branches, which the picker
 /// needs.
 class _Operators extends HomeFakeOperatorService {
-  _Operators() : super(details: dpsOperators.values.toList());
+  _Operators({List<OperatorDetail>? details})
+      : super(details: details ?? _all.values.toList());
 
   /// Whether reading an operator fails.
   bool broken = false;
@@ -97,15 +116,19 @@ Future<void> _pump(
 /// line for every operator the chart has a colour for.
 UserData _saved(
   List<String> operatorIds, {
+  DpsMode mode = DpsMode.damage,
   DpsEnemy enemy = const DpsEnemy(),
+  int allies = 1,
 }) =>
     UserData(
       toolState: {
         'dps': DpsPageState(
+          mode: mode,
           enemy: enemy,
+          allies: allies,
           loadouts: [
             for (final (index, id) in operatorIds.indexed)
-              DpsLoadout.full(dpsOperators[id]!, id: index + 1).copyWith(
+              DpsLoadout.full(_all[id]!, id: index + 1).copyWith(
                 lines: {if (index < dpsChartLines) 0: index},
               ),
           ],
@@ -154,6 +177,31 @@ List<int> _order(WidgetTester tester) {
 }
 
 void main() {
+  test('adding decides by the operator what it can be compared in', () {
+    expect(dpsModesOf(_all[_exusiai]!), {DpsMode.damage});
+    expect(dpsModesOf(_all[_shining]!), {DpsMode.healing});
+    expect(dpsModesOf(_all[_nearl]!), {DpsMode.damage, DpsMode.healing});
+    // Mon3tr's damage and her own healing.
+    expect(dpsModesOf(_all[_kaltsit]!), {DpsMode.damage, DpsMode.healing});
+    expect(
+      dpsLineSkills(
+        _all[_magallan]!,
+        DpsLoadout.full(_all[_magallan]!, id: 1),
+      ).where((line) => line >= dpsSummonLine),
+      isNotEmpty,
+    );
+  });
+
+  test('everything the numbers can leave out has a name', () {
+    for (final region in RegionCode.values) {
+      final i18n = NexusI18n(region);
+      for (final gap in DpsGap.values) {
+        final key = 'dps.gap.${gap.name}';
+        expect(i18n.t(key), isNot(key), reason: '$key in ${region.value}');
+      }
+    }
+  });
+
   for (final MapEntry(key: name, value: size) in _sizes.entries) {
     group('on a $name', () {
       testWidgets('starts empty, labelled as an estimate', (tester) async {
@@ -162,7 +210,7 @@ void main() {
         expect(find.text('비교할 오퍼레이터가 없습니다'), findsOneWidget);
         await _openTab(tester, 'results');
         expect(find.text('아직 결과가 없습니다'), findsOneWidget);
-        expect(find.textContaining('제외: 재능'), findsOneWidget);
+        expect(find.textContaining('제외: 조건이나 확률이 붙은 재능'), findsOneWidget);
         expect(find.byType(DpsChart), findsNothing);
       });
 
@@ -180,7 +228,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        // A healer has nothing to compare.
+        // A healer has no damage to compare.
         await tester.enterText(
           _in(picker, find.byType(EditableText)),
           dpsOperators[_ansel]!.name,
@@ -413,6 +461,181 @@ void main() {
         );
       });
 
+      testWidgets('healing is a mode of its own', (tester) async {
+        await _pump(
+          tester,
+          size,
+          userData: _saved([_shining, _nearl, _exusiai]),
+        );
+        // Shining deals no damage.
+        expect(find.textContaining('공격으로 피해를 주지 않아'), findsOneWidget);
+        await _tap(tester, _key('mode-healing'));
+        expect(find.textContaining('아군을 치료하지 않아'), findsOneWidget);
+        expect(_key('enemy-def'), findsNothing);
+        await _tap(tester, _key('enemy-allies-up'));
+        await _tap(tester, _key('enemy-allies-up'));
+        expect(_controller(tester).allies, 3);
+
+        await _openTab(tester, 'results');
+        expect(_row(1, 0), findsOneWidget);
+        expect(_row(1, 1), findsOneWidget);
+        expect(_row(2, 0), findsOneWidget);
+        expect(_row(3, 0), findsNothing);
+        expect(find.byType(DpsChart), findsNothing);
+        expect(_key('line-1-0'), findsNothing);
+        expect(find.text('평균 DPS', findRichText: true), findsNothing);
+        expect(
+          find.textContaining('평균 HPS', findRichText: true),
+          findsWidgets,
+        );
+        final detail = dpsHealers[_shining]!;
+        final numbers = dpsHealProfile(
+          detail,
+          DpsLoadout.full(detail, id: 1),
+          skillIndex: 0,
+        )!
+            .against(const DpsEnemy(), allies: 3);
+        expect(
+          _in(_row(1), find.text(numbers.average!.round().toString())),
+          findsOneWidget,
+        );
+        // Auto-Protect's barrier is no healing.
+        expect(
+          _in(
+            _row(1, 1),
+            find.textContaining('제외: 배리어', findRichText: true),
+          ),
+          findsOneWidget,
+        );
+        // Her talent is among the values behind the numbers.
+        await _tap(tester, _in(_row(1), find.byIcon(Icons.expand_more)));
+        expect(
+          _in(
+            _row(1),
+            find.textContaining('법전 · 공격 속도 +10', findRichText: true),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('최대 12명까지'), findsOneWidget);
+      });
+
+      testWidgets('the enemy counts for those who heal by damage',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          userData: _saved([_reed], mode: DpsMode.healing),
+        );
+        expect(_key('enemy-def'), findsOneWidget);
+        await _openTab(tester, 'results');
+        await _tap(tester, _in(_row(1), find.byIcon(Icons.expand_more)));
+        expect(
+          _in(
+            _row(1),
+            find.textContaining('대미지의 50% 치유', findRichText: true),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('the healing mode adds healers', (tester) async {
+        await _pump(tester, size);
+        await _tap(tester, _key('mode-healing'));
+        await _tap(tester, _key('add'));
+        final picker = find.byKey(const ValueKey('operator-picker-search'));
+        Finder option(String id) => find.byKey(ValueKey('operator-picker-$id'));
+        await tester.enterText(
+          _in(picker, find.byType(EditableText)),
+          _all[_exusiai]!.name,
+        );
+        await tester.pumpAndSettle();
+        expect(option(_exusiai), findsNothing);
+        await tester.enterText(
+          _in(picker, find.byType(EditableText)),
+          _all[_nearl]!.name,
+        );
+        await tester.pumpAndSettle();
+        expect(option(_nearl), findsOneWidget);
+      });
+
+      testWidgets('a summon has a line of its own', (tester) async {
+        await _pump(tester, size, userData: _saved([_kaltsit]));
+        final detail = _all[_kaltsit]!;
+        final index = detail.tokens.indexWhere(dpsSummonAttacks);
+        final name = detail.tokens[index].detail.name;
+        await _tap(tester, _key('open-1'));
+        await _tap(
+          tester,
+          _in(
+            _key('summon-$index'),
+            find.byWidgetPredicate(
+              (widget) => widget is RdStepButton && widget.increase,
+            ),
+          ),
+        );
+        expect(
+          _controller(tester).loadouts.single.summonCount(
+                detail.tokens[index].id,
+              ),
+          2,
+        );
+        await _openTab(tester, 'results');
+        final row = _row(1, dpsSummonLine + index);
+        expect(_in(row, find.text('$name ×2')), findsOneWidget);
+        expect(
+          _in(row, find.textContaining('소환물의 평타만')),
+          findsOneWidget,
+        );
+        final one = dpsSummonProfile(
+          detail.tokens[index],
+          DpsLoadout.full(detail, id: 1),
+        )!
+            .against(const DpsEnemy());
+        // Without a skill to charge the average is the attack.
+        expect(
+          _in(row, find.text(formatDps(one.normalDps! * 2))),
+          findsNWidgets(2),
+        );
+        expect(
+          _in(row, find.text('${one.normalHitsToKill}타')),
+          findsOneWidget,
+        );
+        // Its line goes to the chart, and a changed build keeps it.
+        await _tap(tester, _key('line-1-${dpsSummonLine + index}'));
+        await _openTab(tester, 'setup');
+        await _tap(tester, _key('potential-1'));
+        expect(
+          _controller(tester).loadouts.single.lines,
+          contains(dpsSummonLine + index),
+        );
+        // The medic herself is in the other mode.
+        await _tap(tester, _key('mode-healing'));
+        await _openTab(tester, 'results');
+        expect(row, findsNothing);
+      });
+
+      testWidgets('a talent that is only half counted is named',
+          (tester) async {
+        await _pump(tester, size, userData: _saved([_dawnstreak]));
+        await _openTab(tester, 'results');
+        expect(_in(_row(1), find.text('일부만 반영')), findsOneWidget);
+        expect(
+          _in(
+            _row(1),
+            find.textContaining('(약점 대미지)', findRichText: true),
+          ),
+          findsOneWidget,
+        );
+        await _tap(tester, _in(_row(1), find.byIcon(Icons.expand_more)));
+        expect(
+          _in(
+            _row(1),
+            find.textContaining('형의통찰 · 공격력 +', findRichText: true),
+          ),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('24 operators fit', (tester) async {
         final ids = [
           for (final id in dpsOperators.keys)
@@ -522,9 +745,39 @@ void main() {
     });
 
     testWidgets('says when there is nothing to calculate', (tester) async {
-      await _pump(tester, _phone, location: dpsOperatorPath(_ansel));
+      final ansel = dpsOperators[_ansel]!;
+      final bare = OperatorDetail.fromJson(
+        {...ansel.toJson(), 'stats': const <Object?>[]},
+      );
+      await _pump(
+        tester,
+        _phone,
+        location: dpsOperatorPath(_ansel),
+        operators: _Operators(details: [bare]),
+      );
       expect(_controller(tester).loadouts, isEmpty);
-      expect(find.textContaining('안셀: 공격으로'), findsOneWidget);
+      expect(find.textContaining('안셀: 피해를 주지도'), findsOneWidget);
+    });
+
+    testWidgets('of a healer in the list opens the healing mode',
+        (tester) async {
+      await _pump(
+        tester,
+        _phone,
+        userData: _saved([_exusiai, _ansel]),
+        location: dpsOperatorPath(_ansel),
+      );
+      expect(_controller(tester).loadouts, hasLength(2));
+      expect(_controller(tester).open, 2);
+      expect(_controller(tester).mode, DpsMode.healing);
+    });
+
+    testWidgets('of a healer opens the healing mode', (tester) async {
+      await _pump(tester, _phone, location: dpsOperatorPath(_ansel));
+      expect(_controller(tester).loadouts, hasLength(1));
+      expect(_controller(tester).mode, DpsMode.healing);
+      // It has no damage to draw.
+      expect(_controller(tester).loadouts.single.lines, isEmpty);
     });
 
     testWidgets('says when the list is full', (tester) async {
@@ -585,7 +838,7 @@ void main() {
     });
 
     testWidgets('is named after an addition from the list', (tester) async {
-      final operators = _Operators();
+      final operators = _Operators(details: dpsOperators.values.toList());
       await _pump(tester, _phone, operators: operators);
       await _tap(tester, _key('add'));
       await tester.tap(
@@ -609,6 +862,32 @@ void main() {
       final state = DpsPageState.fromJson(_repository.data.toolState['dps']);
       expect(state.enemy.defense, 50);
       expect(state.loadouts.single.operatorId, _exusiai);
+    });
+
+    testWidgets('is not sorted by hits to kill when it heals', (tester) async {
+      await _pump(tester, _pc, userData: _saved([_nearl]));
+      _controller(tester)
+        ..sortBy(DpsMetric.normalKill)
+        ..setMode(DpsMode.healing);
+      expect(_controller(tester).sort, DpsMetric.average);
+      _controller(tester)
+        ..sortBy(DpsMetric.activation)
+        ..setMode(DpsMode.damage);
+      expect(_controller(tester).sort, DpsMetric.activation);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('keeps the mode and the allies', (tester) async {
+      await _pump(tester, _phone);
+      _controller(tester)
+        ..setMode(DpsMode.healing)
+        ..setAllies(4);
+      await tester.pump(const Duration(seconds: 2));
+      final saved = DpsPageState.fromJson(
+        _repository.data.toolState['dps'],
+      );
+      expect(saved.mode, DpsMode.healing);
+      expect(saved.allies, 4);
     });
 
     testWidgets('is saved when the page is left at once', (tester) async {

@@ -287,7 +287,7 @@ class _SimSharedScreenState extends ConsumerState<SimSharedScreen> {
       image: true,
       label: [
         '${stage.code} ${stage.name}',
-        i18n.t('sim.layouts.units', {'count': layout.placements.length}),
+        simUnitCounts(i18n, layout.placements),
         i18n.t('sim.layouts.drawings', {'count': layout.drawings.length}),
       ].join(', '),
       child: SimLayoutPicture(detail: detail, fit: fit),
@@ -381,7 +381,8 @@ class SimLayoutPicture extends StatelessWidget {
                       for (final placement in fit.layout.placements)
                         SimMapUnit(
                           operatorId: placement.operatorId,
-                          name: fit.units[placement.operatorId]!.operator.name,
+                          tokenId: placement.tokenId,
+                          name: fit.units[placement.id]!.name,
                           tile: placement.tile,
                           facing: placement.facing,
                         ),

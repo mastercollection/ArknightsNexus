@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../../services/rich_description.dart';
 import '../../services/sim/sim_board.dart';
 import '../../services/sim/sim_loadout.dart';
 import '../../services/sim/sim_range.dart';
@@ -106,8 +107,9 @@ class SimViewSwitch extends StatelessWidget {
   }
 }
 
-/// A squad member's name, training and range. Elite phase, skill and module
-/// can be changed here; the change belongs to the squad and is saved with it.
+/// A squad member's name, training, range and summons. Elite phase, skill and
+/// module can be changed here; the change belongs to the squad and is saved
+/// with it. A summon shows what it is and its range.
 class SimUnitDetails extends ConsumerWidget {
   const SimUnitDetails({
     required this.operatorId,
@@ -115,9 +117,12 @@ class SimUnitDetails extends ConsumerWidget {
     required this.onView,
     required this.onLoadout,
     this.notice,
+    this.placed = const {},
+    this.onSummon,
     super.key,
   });
 
+  /// The [SimUnit.id] of a member or of a summon.
   final String operatorId;
   final SimRangeView view;
   final ValueChanged<SimRangeView> onView;
@@ -129,14 +134,29 @@ class SimUnitDetails extends ConsumerWidget {
   /// What the last change did besides, such as taking the unit off the map.
   final String? notice;
 
+  /// The [SimUnit.id] of everything on the map.
+  final Set<String> placed;
+
+  /// Takes the summon of that [SimUnit.id] in hand; without it the summons
+  /// are listed only.
+  final ValueChanged<String>? onSummon;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final unit = ref.watch(simUnitsProvider)[operatorId];
+    final units = ref.watch(simUnitsProvider);
+    final unit = units[operatorId];
     if (unit == null) {
       return RdNotice(text: i18n.t('sim.member.unknown'));
     }
+    if (unit.summon != null) {
+      return _summon(i18n, unit);
+    }
     final operator = unit.operator;
+    final summons = [
+      for (final other in units.values)
+        if (other.summon != null && other.operator.id == operatorId) other,
+    ];
     final loadout = unit.loadout;
     final training = ref.watch(simTrainingProvider(operatorId));
     void change(SimLoadout next) => onLoadout(next.fitted(operator));
@@ -147,18 +167,6 @@ class SimUnitDetails extends ConsumerWidget {
     final module = modules
         .where((module) => module.uniEquipId == loadout.moduleId)
         .firstOrNull;
-    final reach = unit.ranges.of(view);
-    final matrix = !reach.isGrid
-        ? null
-        : buildRangeMatrix(
-            OperatorRange(
-              id: operatorId,
-              grids: [
-                for (final cell in reach.cells)
-                  OperatorRangeGrid(row: cell.row, col: cell.col),
-              ],
-            ),
-          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -174,6 +182,15 @@ class SimUnitDetails extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 14),
+        if (summons.isNotEmpty) ...[
+          _Summons(
+            i18n: i18n,
+            summons: summons,
+            placed: placed,
+            onSummon: onSummon,
+          ),
+          const SizedBox(height: 16),
+        ],
         Text(i18n.t('sim.range'), style: RdText.sectionTitle),
         const SizedBox(height: 10),
         if (unit.ranges.views.length > 1) ...[
@@ -185,18 +202,8 @@ class SimUnitDetails extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
         ],
-        if (matrix == null)
-          Text(
-            reach.wholeMap
-                ? i18n.t('sim.range.wholeMap')
-                : reach.toEdge
-                    ? i18n.t('sim.range.toEdge')
-                    : i18n.t('sim.range.ground', {'count': reach.groundSteps}),
-            style: RdText.secondary,
-          )
-        else
-          RangeGrid(matrix, cell: 20),
-        if (reach.groundSteps > 0) ...[
+        _range(i18n, unit.ranges.of(view)),
+        if (unit.ranges.of(view).groundSteps > 0) ...[
           const SizedBox(height: 4),
           Text(i18n.t('sim.range.ground.note'), style: RdText.small),
         ],
@@ -341,11 +348,67 @@ class SimUnitDetails extends ConsumerWidget {
     );
   }
 
-  String _standsOnKey(SimUnit unit) => switch (unit.standsOn) {
-        (melee: true, ranged: true) => 'sim.position.both',
-        (melee: _, ranged: true) => 'sim.position.ranged',
-        _ => 'sim.position.melee',
-      };
+  Widget _range(NexusI18n i18n, SimReach reach) {
+    final matrix = !reach.isGrid
+        ? null
+        : buildRangeMatrix(
+            OperatorRange(
+              id: operatorId,
+              grids: [
+                for (final cell in reach.cells)
+                  OperatorRangeGrid(row: cell.row, col: cell.col),
+              ],
+            ),
+          );
+    return matrix != null
+        ? RangeGrid(matrix, cell: 20)
+        : Text(
+            reach.wholeMap
+                ? i18n.t('sim.range.wholeMap')
+                : reach.toEdge
+                    ? i18n.t('sim.range.toEdge')
+                    : reach.groundSteps > 0
+                        ? i18n.t(
+                            'sim.range.ground',
+                            {'count': reach.groundSteps},
+                          )
+                        : i18n.t('sim.range.none'),
+            style: RdText.secondary,
+          );
+  }
+
+  Widget _summon(NexusI18n i18n, SimUnit unit) {
+    final summon = unit.summon!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            RdPill(
+              label: i18n.t('sim.summon.of', {'name': unit.operator.name}),
+            ),
+            RdPill(label: i18n.t(_standsOnKey(unit))),
+          ],
+        ),
+        if (summon.archetypeDescription.trim() case final trait
+            when trait.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          RichTextContent(
+            segments: parseRichDescription(trait),
+            style: RdText.secondary.copyWith(height: 1.5),
+          ),
+        ],
+        const SizedBox(height: 14),
+        Text(i18n.t('sim.range'), style: RdText.sectionTitle),
+        const SizedBox(height: 10),
+        _range(i18n, unit.ranges.attack),
+        const SizedBox(height: 12),
+        Text(i18n.t('sim.summon.note'), style: RdText.small),
+      ],
+    );
+  }
 
   /// 8 to 10 are the masteries.
   String _skillLevel(NexusI18n i18n, int level) =>
@@ -356,6 +419,91 @@ class SimUnitDetails extends ConsumerWidget {
     return type.isEmpty
         ? module.uniEquipName
         : '$type · ${module.uniEquipName}';
+  }
+}
+
+String _standsOnKey(SimUnit unit) => switch (unit.standsOn) {
+      (melee: true, ranged: true) => 'sim.position.both',
+      (melee: _, ranged: true) => 'sim.position.ranged',
+      _ => 'sim.position.melee',
+    };
+
+/// The summons a member brings with its skill, each with a button that takes
+/// it in hand once the member is on the map.
+class _Summons extends StatelessWidget {
+  const _Summons({
+    required this.i18n,
+    required this.summons,
+    required this.placed,
+    required this.onSummon,
+  });
+
+  final NexusI18n i18n;
+  final List<SimUnit> summons;
+  final Set<String> placed;
+  final ValueChanged<String>? onSummon;
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = placed.contains(summons.first.operator.id);
+    return Column(
+      key: const Key('sim-summons'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(i18n.t('sim.summon'), style: RdText.sectionTitle),
+        if (!ready) ...[
+          const SizedBox(height: 2),
+          Text(i18n.t('sim.summon.wait'), style: RdText.small),
+        ],
+        for (final summon in summons) ...[
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              RdPortrait(
+                charId: summon.portraitId,
+                name: summon.name,
+                size: 40,
+                radius: RdRadii.chip,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      summon.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: RdText.body.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      [
+                        i18n.t(_standsOnKey(summon)),
+                        if (placed.contains(summon.id)) i18n.t('sim.onMap'),
+                      ].join(' · '),
+                      style: RdText.small,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              RdButton(
+                key: ValueKey('sim-summon-${summon.portraitId}'),
+                label: i18n.t(
+                  placed.contains(summon.id) ? 'sim.move' : 'sim.summon.place',
+                ),
+                height: 36,
+                variant: RdButtonVariant.tonal,
+                onPressed: ready && onSummon != null
+                    ? () => onSummon!(summon.id)
+                    : null,
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
   }
 }
 

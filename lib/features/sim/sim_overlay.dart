@@ -7,6 +7,7 @@ import 'package:flutter/painting.dart';
 import '../../domain/stage.dart';
 import '../../services/sim/sim_drawing.dart';
 import '../../services/sim/sim_range.dart';
+import '../../services/sim/sim_summons.dart';
 import '../../ui/redesign/rd_tokens.dart';
 import '../stages/stage_map_geometry.dart';
 
@@ -21,9 +22,14 @@ class SimMapUnit {
     this.portrait,
     this.selected = false,
     this.ghost = false,
+    this.tokenId,
   });
 
   final String operatorId;
+
+  /// The summon of [operatorId] this is; null for the operator. The map
+  /// draws a summon as a square, an operator as a circle.
+  final String? tokenId;
   final String name;
   final GridPosition tile;
   final SimFacing facing;
@@ -33,10 +39,17 @@ class SimMapUnit {
   /// Under the pointer, not placed yet.
   final bool ghost;
 
+  /// `SimUnit.id` of what is drawn.
+  String get unitId => switch (tokenId) {
+        final tokenId? => simSummonId(operatorId, tokenId),
+        null => operatorId,
+      };
+
   @override
   bool operator ==(Object other) =>
       other is SimMapUnit &&
       other.operatorId == operatorId &&
+      other.tokenId == tokenId &&
       other.name == name &&
       other.tile == tile &&
       other.facing == facing &&
@@ -45,8 +58,16 @@ class SimMapUnit {
       other.ghost == ghost;
 
   @override
-  int get hashCode =>
-      Object.hash(operatorId, name, tile, facing, portrait, selected, ghost);
+  int get hashCode => Object.hash(
+        operatorId,
+        tokenId,
+        name,
+        tile,
+        facing,
+        portrait,
+        selected,
+        ghost,
+      );
 }
 
 /// The simulator's layer of the stage map: ranges, the tiles open to the
@@ -304,6 +325,14 @@ class SimOverlay extends StageMapOverlay {
       canvas.saveLayer(null, Paint()..color = const Color(0xB3FFFFFF));
     }
 
+    final frame = Rect.fromCircle(center: centre, radius: radius);
+    final shape = unit.tokenId == null
+        ? (Path()..addOval(frame))
+        : (Path()
+          ..addRRect(
+            RRect.fromRectAndRadius(frame, Radius.circular(cell * 0.1)),
+          ));
+
     // Which way it looks: a wedge between the ring and the tile's edge.
     final ahead = _direction(unit.facing);
     final side = Offset(-ahead.dy, ahead.dx);
@@ -321,15 +350,13 @@ class SimOverlay extends StageMapOverlay {
           ),
         Paint()..color = ring,
       )
-      ..drawCircle(centre, radius, Paint()..color = RdColors.surface3);
+      ..drawPath(shape, Paint()..color = RdColors.surface3);
 
     final portrait = unit.portrait;
     if (portrait != null) {
       canvas
         ..save()
-        ..clipPath(
-          Path()..addOval(Rect.fromCircle(center: centre, radius: radius)),
-        );
+        ..clipPath(shape);
       final width = portrait.width.toDouble();
       final height = portrait.height.toDouble();
       final edge = math.min(width, height);
@@ -337,7 +364,7 @@ class SimOverlay extends StageMapOverlay {
         ..drawImageRect(
           portrait,
           Rect.fromLTWH((width - edge) / 2, 0, edge, edge),
-          Rect.fromCircle(center: centre, radius: radius),
+          frame,
           Paint()..filterQuality = FilterQuality.medium,
         )
         ..restore();
@@ -363,9 +390,8 @@ class SimOverlay extends StageMapOverlay {
         ..paint(canvas, centre - Offset(text.width / 2, text.height / 2))
         ..dispose();
     }
-    canvas.drawCircle(
-      centre,
-      radius,
+    canvas.drawPath(
+      shape,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(1.5, cell * (unit.selected ? 0.08 : 0.05))
