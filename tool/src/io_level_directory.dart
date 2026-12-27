@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:arknight_nexus/data_sources/arknights_data_source.dart';
-import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
-import 'package:path/path.dart' as p;
 
+import 'checkout_regions.dart';
 import 'pack_builder.dart';
 
 /// A region's `gamedata/levels` folder on disk: what a pack with
@@ -30,55 +28,15 @@ class IoLevelDirectory implements VersionedLevelDirectory {
   /// version of the `data_version.txt` checked out beside it. Null when the
   /// checkout has no such folder.
   static IoLevelDirectory? ofCheckout(Directory checkout, RegionCode region) {
-    final gamedata = p.join(checkout.path, region.value, 'gamedata');
-    final root = Directory(p.join(gamedata, 'levels'));
-    if (!root.existsSync()) {
-      return null;
-    }
-    final versionFile = File(
-      p.joinAll([
-        gamedata,
-        ...ArknightsDataSource.tablePath(ArknightsDataSource.dataVersionFile)
-            .split('/'),
-      ]),
-    );
-    String? versionControl;
-    if (versionFile.existsSync()) {
-      try {
-        versionControl =
-            DataVersion.parse(versionFile.readAsStringSync()).versionControl;
-      } catch (_) {
-        // A version file nobody can read says nothing.
-      }
-    }
-    return IoLevelDirectory(root, versionControl: versionControl);
+    return switch (gamedataFolderIn(checkout, region, 'levels')) {
+      (:final root, :final versionControl) =>
+        IoLevelDirectory(root, versionControl: versionControl),
+      null => null,
+    };
   }
 
   /// Level id to file, in the order of the ids.
-  late final Map<String, File> _files = _list();
-
-  Map<String, File> _list() {
-    final files = <String, File>{};
-    if (!root.existsSync()) {
-      return files;
-    }
-    for (final entity in root.listSync(recursive: true, followLinks: false)) {
-      if (entity is! File) {
-        continue;
-      }
-      final relative = p
-          .split(p.relative(entity.path, from: root.path))
-          .join('/')
-          .toLowerCase();
-      if (relative.endsWith(_extension)) {
-        files[relative.substring(0, relative.length - _extension.length)] =
-            entity;
-      }
-    }
-    return {for (final id in files.keys.toList()..sort()) id: files[id]!};
-  }
-
-  static const _extension = '.json';
+  late final Map<String, File> _files = filesBelow(root, '.json');
 
   @override
   Iterable<String> levelIds([String folder = '']) {

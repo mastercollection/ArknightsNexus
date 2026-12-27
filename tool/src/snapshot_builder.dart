@@ -118,6 +118,7 @@ class SnapshotBuilder {
     DateTime Function()? clock,
     List<PackSpec<Object?>> packs = nexusPackSpecs,
     LevelDirectory? Function(RegionCode region)? levels,
+    ScriptDirectory? Function(RegionCode region)? scripts,
   })  : _httpClient = httpClient,
         _source = RegionSource(httpClient: httpClient),
         _outDir = outDir,
@@ -133,6 +134,7 @@ class SnapshotBuilder {
           specs: packs,
           log: log,
           levels: levels,
+          scripts: scripts,
         );
 
   final NexusHttpClient _httpClient;
