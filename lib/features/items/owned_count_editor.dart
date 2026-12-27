@@ -527,8 +527,6 @@ class _OwnedCountStepperState extends ConsumerState<OwnedCountStepper>
                 listenable: Listenable.merge([draft, draftFocusNode]),
                 builder: (context, _) => Container(
                   height: height,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
                     color: RdColors.surface3,
                     borderRadius: BorderRadius.circular(RdRadii.control),
@@ -538,9 +536,8 @@ class _OwnedCountStepperState extends ConsumerState<OwnedCountStepper>
                           : RdColors.border,
                     ),
                   ),
-                  child: Semantics(
+                  child: RdFieldSemantics(
                     label: i18n.t('rd.items.countInput'),
-                    textField: true,
                     child: TextField(
                       controller: draft,
                       focusNode: draftFocusNode,
@@ -557,10 +554,9 @@ class _OwnedCountStepperState extends ConsumerState<OwnedCountStepper>
                             ? RdColors.text
                             : RdColors.text3,
                       ),
-                      decoration: const InputDecoration(
-                        isCollapsed: true,
-                        border: InputBorder.none,
-                      ),
+                      textAlignVertical: TextAlignVertical.center,
+                      decoration:
+                          rdBoxedInput(height: height, left: 6, right: 6),
                     ),
                   ),
                 ),

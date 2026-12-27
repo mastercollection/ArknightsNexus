@@ -50,7 +50,7 @@ class PlannerAmountField extends StatefulWidget {
     required this.semanticLabel,
     required this.onChanged,
     this.width = 92,
-    this.height = 38,
+    this.height = 40,
     this.fallbackCounts = false,
     super.key,
   });
@@ -116,6 +116,7 @@ class _PlannerAmountFieldState extends State<PlannerAmountField> {
             height: widget.height,
             fontSize: 14,
             semanticLabel: widget.semanticLabel,
+            semanticHint: _text.isEmpty ? widget.fallback : null,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(
@@ -129,22 +130,24 @@ class _PlannerAmountFieldState extends State<PlannerAmountField> {
             builder: (context, _) =>
                 _controller.text.isNotEmpty || _focus.hasFocus
                     ? const SizedBox.shrink()
-                    : IgnorePointer(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Text(
-                            widget.fallback,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: widget.fallbackCounts
-                                ? RdText.mono(
-                                    fontSize: 14,
-                                    color: RdColors.text2,
-                                  )
-                                : const TextStyle(
-                                    fontSize: 13,
-                                    color: RdColors.text3,
-                                  ),
+                    : ExcludeSemantics(
+                        child: IgnorePointer(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Text(
+                              widget.fallback,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: widget.fallbackCounts
+                                  ? RdText.mono(
+                                      fontSize: 14,
+                                      color: RdColors.text2,
+                                    )
+                                  : const TextStyle(
+                                      fontSize: 13,
+                                      color: RdColors.text3,
+                                    ),
+                            ),
                           ),
                         ),
                       ),
@@ -385,7 +388,6 @@ class PlannerCard extends StatelessWidget {
                             key: ValueKey('planner-price-${outfit.id}'),
                             value: price,
                             width: 72,
-                            height: 34,
                             fallback: defaultPrice == null
                                 ? i18n.t('skin_planner.price')
                                 : '$defaultPrice',

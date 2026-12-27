@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'rd_feedback.dart';
+import 'rd_inputs.dart';
 import 'rd_tokens.dart';
 
 export 'rd_feedback.dart';
@@ -441,7 +442,7 @@ class _RdSearchFieldState extends State<RdSearchField> {
     final hasText = widget.controller.text.isNotEmpty;
     return Container(
       height: widget.height,
-      padding: const EdgeInsets.only(left: 14, right: 4),
+      padding: const EdgeInsets.only(right: 4),
       decoration: BoxDecoration(
         color: RdColors.surface3,
         borderRadius: BorderRadius.circular(RdRadii.control),
@@ -451,25 +452,31 @@ class _RdSearchFieldState extends State<RdSearchField> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, size: 18, color: RdColors.text3),
-          const SizedBox(width: 10),
           Expanded(
-            child: TextField(
-              controller: widget.controller,
-              focusNode: _focusNode,
-              autofocus: widget.autofocus,
-              onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
-              textInputAction: TextInputAction.search,
-              style: const TextStyle(fontSize: 15, color: RdColors.text),
-              cursorColor: RdColors.accent,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                hintText: widget.hintText,
-                hintStyle: const TextStyle(
-                  fontSize: 15,
-                  color: RdColors.text3,
+            child: RdFieldSemantics(
+              child: TextField(
+                controller: widget.controller,
+                focusNode: _focusNode,
+                autofocus: widget.autofocus,
+                onChanged: widget.onChanged,
+                onSubmitted: widget.onSubmitted,
+                textInputAction: TextInputAction.search,
+                style: const TextStyle(fontSize: 15, color: RdColors.text),
+                cursorColor: RdColors.accent,
+                textAlignVertical: TextAlignVertical.center,
+                decoration: rdBoxedInput(
+                  height: widget.height,
+                  left: 42,
+                  right: 0,
+                  icon: const Padding(
+                    padding: EdgeInsets.only(left: 14),
+                    child: Icon(Icons.search, size: 18, color: RdColors.text3),
+                  ),
+                  hintText: widget.hintText,
+                  hintStyle: const TextStyle(
+                    fontSize: 15,
+                    color: RdColors.text3,
+                  ),
                 ),
               ),
             ),

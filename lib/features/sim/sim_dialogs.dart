@@ -207,8 +207,6 @@ class SimTextField extends StatelessWidget {
     final maxLength = this.maxLength;
     return Container(
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         color: RdColors.field,
         borderRadius: BorderRadius.circular(RdRadii.control),
@@ -217,7 +215,7 @@ class SimTextField extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
+            child: RdFieldSemantics(
               label: label,
               child: TextField(
                 controller: controller,
@@ -231,29 +229,31 @@ class SimTextField extends StatelessWidget {
                 onSubmitted: onSubmitted,
                 style: const TextStyle(fontSize: 15, color: RdColors.text),
                 cursorColor: RdColors.accent,
-                decoration: InputDecoration(
-                  isCollapsed: true,
-                  border: InputBorder.none,
+                textAlignVertical: TextAlignVertical.center,
+                decoration: rdBoxedInput(
+                  height: height,
+                  left: 14,
+                  right: maxLength == null ? 14 : 10,
                   hintText: hint,
-                  hintMaxLines: 1,
                   hintStyle:
                       const TextStyle(fontSize: 15, color: RdColors.text3),
                 ),
               ),
             ),
           ),
-          if (maxLength != null) ...[
-            const SizedBox(width: 10),
+          if (maxLength != null)
             ValueListenableBuilder(
               valueListenable: controller,
               builder: (_, value, __) => ExcludeSemantics(
-                child: Text(
-                  '${value.text.characters.length}/$maxLength',
-                  style: RdText.mono(fontSize: 12, color: RdColors.muted),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: Text(
+                    '${value.text.characters.length}/$maxLength',
+                    style: RdText.mono(fontSize: 12, color: RdColors.muted),
+                  ),
                 ),
               ),
             ),
-          ],
         ],
       ),
     );

@@ -98,28 +98,31 @@ class _CustomSheetState extends ConsumerState<_CustomSheet> {
           const SizedBox(height: 6),
           Container(
             height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.centerLeft,
             decoration: BoxDecoration(
               color: RdColors.field,
               borderRadius: BorderRadius.circular(RdRadii.control),
               border: Border.all(color: RdColors.border),
             ),
-            child: TextField(
-              key: const Key('gp-custom-name'),
-              controller: _name,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(gachaPlanMaxName),
-              ],
-              textInputAction: TextInputAction.done,
-              style: const TextStyle(fontSize: 15, color: RdColors.text),
-              cursorColor: RdColors.accent,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                hintText: i18n.t('gacha_planner.custom.name.hint'),
-                hintMaxLines: 1,
-                hintStyle: const TextStyle(fontSize: 15, color: RdColors.text3),
+            child: RdFieldSemantics(
+              label: i18n.t('gacha_planner.custom.name'),
+              child: TextField(
+                key: const Key('gp-custom-name'),
+                controller: _name,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(gachaPlanMaxName),
+                ],
+                textInputAction: TextInputAction.done,
+                style: const TextStyle(fontSize: 15, color: RdColors.text),
+                cursorColor: RdColors.accent,
+                textAlignVertical: TextAlignVertical.center,
+                decoration: rdBoxedInput(
+                  height: 44,
+                  left: 14,
+                  right: 14,
+                  hintText: i18n.t('gacha_planner.custom.name.hint'),
+                  hintStyle:
+                      const TextStyle(fontSize: 15, color: RdColors.text3),
+                ),
               ),
             ),
           ),

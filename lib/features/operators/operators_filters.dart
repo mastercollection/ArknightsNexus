@@ -52,34 +52,33 @@ class _MiniSearch extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(RdRadii.small),
         border: Border.all(color: RdColors.line3),
       ),
-      child: Row(
-        children: [
-          const Icon(Icons.search, size: 14, color: RdColors.muted),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              style: const TextStyle(fontSize: 13, color: RdColors.text),
-              cursorColor: RdColors.accent,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                hintText: hint,
-                hintStyle: const TextStyle(
-                  fontSize: 13,
-                  color: RdColors.placeholder,
-                ),
-              ),
+      child: RdFieldSemantics(
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          style: const TextStyle(fontSize: 13, color: RdColors.text),
+          cursorColor: RdColors.accent,
+          textAlignVertical: TextAlignVertical.center,
+          decoration: rdBoxedInput(
+            height: height,
+            left: 32,
+            right: 10,
+            icon: const Padding(
+              padding: EdgeInsets.only(left: 10),
+              child: Icon(Icons.search, size: 14, color: RdColors.muted),
+            ),
+            hintText: hint,
+            hintStyle: const TextStyle(
+              fontSize: 13,
+              color: RdColors.placeholder,
             ),
           ),
-        ],
+        ),
       ),
     );
   }

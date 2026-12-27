@@ -56,7 +56,7 @@ class _ItemCountImportFormState extends ConsumerState<ItemCountImportForm> {
           SizedBox(height: compact ? 12 : 16),
           Stack(
             children: [
-              Semantics(
+              RdFieldSemantics(
                 label: i18n.t('rd.items.importLabel'),
                 child: TextField(
                   controller: _payload,
