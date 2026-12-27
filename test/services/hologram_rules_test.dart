@@ -212,6 +212,61 @@ void main() {
     expect(locks.stats.maxHp, 12000 * (1 + base + 1));
   });
 
+  test('an enemy of a branch comes with the contract that opens it', () {
+    // Both come from branches only, and the level file has the devices of
+    // two groups without spawns start them.
+    const eater = 'enemy_1266_nhapos';
+    const sentinel = 'enemy_1073_dscout_2';
+    Set<String> branches(List<String> chosen, {bool withIndex = true}) {
+      final list = enemies('02-04', chosen, withIndex: withIndex);
+      expect(list['enemy_1272_nhtank'], isNotNull);
+      for (final id in const [eater, sentinel]) {
+        expect(list[id]?.count, isNull);
+        expect(list[id]?.isConditional, list[id] == null ? null : withIndex);
+      }
+      return list.keys.toSet().intersection(const {eater, sentinel});
+    }
+
+    expect(branches(const []), isEmpty);
+    // Names no enemy; another contract tells what its group brings.
+    expect(branches(const ['enemy_skyland_2']), {eater});
+    expect(branches(const ['enemy_skyland_3_a']), {sentinel});
+    expect(branches(const ['enemy_skyland_3_b']), {eater});
+    expect(branches(const [], withIndex: false), {eater, sentinel});
+  });
+
+  test('an enemy of a branch no contract tells of may always come', () {
+    const id = 'enemy_1077_sotihd';
+    final list = hologramEnemies(
+      const HologramStage(
+        id: 'x',
+        levelId: 'x',
+        code: 'x',
+        title: 'x',
+        contracts: [
+          HologramContract(
+            id: 'device',
+            score: 1,
+            effects: [
+              HologramEffect(
+                kind: HologramEffectKind.groupsOn,
+                groups: ['device'],
+              ),
+            ],
+          ),
+        ],
+      ),
+      const [],
+      crisisFixtureDetail('level_recalrune_01-01'),
+      entry: const LevelIndexEntry(
+        levelId: 'x',
+        enemies: [LevelIndexEnemy(enemyId: id, branchCount: 1)],
+      ),
+    );
+    expect(list.single.enemy.enemyId, id);
+    expect(list.single.isConditional, isTrue);
+  });
+
   group('a change', () {
     test('multiplies the factors and adds up the parts', () {
       final change = HologramEnemyChange()
@@ -342,6 +397,7 @@ void main() {
       ids(const LevelIndexEntry(levelId: 'x')),
       contains('enemy_sotiab_3'),
     );
-    expect(ids(null), isNot(contains('enemy_sotiab_3')));
+    // Without the index the enemies are the same whatever group is on.
+    expect(ids(null), contains('enemy_sotiab_3'));
   });
 }

@@ -229,20 +229,18 @@ List<HologramNumber> hologramNumbers(Iterable<HologramContract> active) {
 /// The contracts of [active] with an effect that no number of the page
 /// shows, so that their text has to be read. A group switch belongs here
 /// when no spawn of the level [entry] is in the group: it places a device
-/// or opens a branch then.
+/// or opens a branch then. Without [entry] every group switch does, since
+/// the enemies are then listed whatever the groups.
 List<HologramContract> textOnlyContracts(
   Iterable<HologramContract> active, {
   LevelIndexEntry? entry,
 }) {
-  final spawnGroups = {
-    for (final enemy in entry?.enemies ?? const <LevelIndexEnemy>[])
-      ...enemy.hiddenCounts.keys,
-  };
+  final spawnGroups = _spawnGroups(entry);
   bool isText(HologramEffect effect) => switch (effect.kind) {
         HologramEffectKind.other => true,
         HologramEffectKind.groupsOn ||
         HologramEffectKind.groupsOff =>
-          entry != null && !effect.groups.every(spawnGroups.contains),
+          !effect.groups.every(spawnGroups.contains),
         _ => false,
       };
   return [
@@ -250,6 +248,12 @@ List<HologramContract> textOnlyContracts(
       if (contract.effects.isEmpty || contract.effects.any(isText)) contract,
   ];
 }
+
+/// The hidden groups that spawns of the level [entry] are in.
+Set<String> _spawnGroups(LevelIndexEntry? entry) => {
+      for (final enemy in entry?.enemies ?? const <LevelIndexEnemy>[])
+        ...enemy.hiddenCounts.keys,
+    };
 
 /// An enemy as the active contracts leave it.
 final class HologramEnemy {
@@ -457,18 +461,56 @@ Map<String, int> _spawns(
         if (effect.to case final to?) to,
   };
 
+  final openers = _branchOpeners(entry, stage);
+
   final spawns = <String, int>{};
   for (final enemy in entry.enemies) {
     final id = replaced[enemy.enemyId] ?? enemy.enemyId;
     final count = enemy.countWith(on);
     final mayAppear = enemy.randomCount > 0 ||
-        enemy.branchCount > 0 ||
+        (enemy.branchCount > 0 &&
+            (openers[enemy.enemyId]?.any(on.contains) ?? true)) ||
         (enemy.isOnlyNamed && !targets.contains(enemy.enemyId));
     if (count > 0 || mayAppear) {
       spawns[id] = (spawns[id] ?? 0) + count;
     }
   }
   return spawns;
+}
+
+/// By enemy, the hidden groups that open the branches it comes from, for the
+/// enemies the contracts tell this of. One that is missing may come whatever
+/// is on.
+///
+/// The level index does not say what starts a branch, so this is read from
+/// the contracts of [stage], and is our own inference: a contract that turns
+/// on a group without spawns and also names an enemy brings that enemy by
+/// the group, and so does every other contract that turns the group on. It
+/// holds for `02-04`, the only level so far whose branches spawn enemies:
+/// `enemy_skyland_3_b` turns on `route` and raises the HP of
+/// `enemy_1266_nhapos`, and in the level file the devices of `route` start
+/// the branches with that enemy.
+Map<String, Set<String>> _branchOpeners(
+  LevelIndexEntry entry,
+  HologramStage stage,
+) {
+  final spawnGroups = _spawnGroups(entry);
+  final openers = <String, Set<String>>{};
+  for (final HologramContract(:effects) in stage.contracts) {
+    final groups = {
+      for (final effect in effects)
+        if (effect.kind == HologramEffectKind.groupsOn) ...effect.groups,
+    }.difference(spawnGroups);
+    if (groups.isEmpty) {
+      continue;
+    }
+    for (final effect in effects) {
+      for (final enemy in effect.enemies) {
+        (openers[enemy] ??= {}).addAll(groups);
+      }
+    }
+  }
+  return openers;
 }
 
 bool _hasTalent(List<EnemyValue> talents, List<String> keys) {

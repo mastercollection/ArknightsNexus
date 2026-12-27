@@ -16,6 +16,10 @@
    "enemyId": "enemy_1034_laxe",
    "name": "屠夫"
   },
+  "enemy_1073_dscout_2": {
+   "enemyId": "enemy_1073_dscout_2",
+   "name": "萨卡兹哨兵组长"
+  },
   "enemy_1080_sotidp_2": {
    "enemyId": "enemy_1080_sotidp_2",
    "name": "游击队传令兵组长"
@@ -55,6 +59,10 @@
   "enemy_1175_dushdo_2": {
    "enemyId": "enemy_1175_dushdo_2",
    "name": "深池伙友影刃精英"
+  },
+  "enemy_1266_nhapos": {
+   "enemyId": "enemy_1266_nhapos",
+   "name": "食腐使徒"
   },
   "enemy_1268_nhnrs": {
    "enemyId": "enemy_1268_nhnrs",

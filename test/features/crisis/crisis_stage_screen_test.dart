@@ -12,6 +12,7 @@ import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fixtures/packs/crisis/crisis_fixture.dart';
 import '../../support/text_fit.dart';
 import '../../support/tool_test_support.dart';
 import '../home/home_test_support.dart';
@@ -129,10 +130,26 @@ void main() {
         location: path,
         packs: crisisPacks(RegionCode.kr, withIndex: false),
       );
+      // No enemy shows that this one is on, so its text has to.
+      await _tap(tester, 'crisis-contract-enemy_sotiab_3');
       await _openResults(tester);
       expect(find.text(_t('crisis.enemies.noIndex')), findsOneWidget);
       expect(crisisKey('crisis-enemy-enemy_1109_uabone_2'), findsOneWidget);
       expect(find.textContaining('×'), findsNothing);
+      final contract = crisisFixtureData(RegionCode.kr)
+          .find(crisisFirstStage)!
+          .$2
+          .contract('enemy_sotiab_3')!;
+      expect(
+        find.descendant(
+          of: crisisKey('crisis-texts'),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is CrisisText && widget.text == contract.description,
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   }

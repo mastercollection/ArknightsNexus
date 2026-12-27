@@ -2231,21 +2231,158 @@
         "score": 2,
         "sortId": 16,
         "essential": false,
-        "exclusiveGroupId": "enemy_skyland"
+        "exclusiveGroupId": "enemy_skyland",
+        "packedRune": {
+         "description": "场上初始出现<汲营枯枝>",
+         "runes": [
+          {
+           "key": "level_hidden_group_enable",
+           "blackboard": [
+            {
+             "key": "key",
+             "value": 0.0,
+             "valueStr": "route"
+            }
+           ]
+          }
+         ]
+        }
        },
        "enemy_skyland_3_a": {
         "runeId": "enemy_skyland_3_a",
         "score": 3,
         "sortId": 17,
         "essential": false,
-        "exclusiveGroupId": "enemy_skyland"
+        "exclusiveGroupId": "enemy_skyland",
+        "packedRune": {
+         "description": "场上初始出现<汲营枯枝>，<汲营枯枝>更易受到伤害，被摧毁时改为生成<萨卡兹哨兵组长>，<萨卡兹哨兵组长>移动速度<@recalrune.nag>+100％</>，<萨卡兹哨兵组长>受伤后使全体敌方攻击额外提升<@recalrune.nag>100％</>",
+         "runes": [
+          {
+           "key": "enemy_attribute_add",
+           "blackboard": [
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "trap_086_larva"
+            },
+            {
+             "key": "taunt_level",
+             "value": 1.0
+            }
+           ]
+          },
+          {
+           "key": "level_hidden_group_enable",
+           "blackboard": [
+            {
+             "key": "key",
+             "value": 0.0,
+             "valueStr": "la_dscout"
+            }
+           ]
+          },
+          {
+           "key": "enemy_attribute_mul",
+           "blackboard": [
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "enemy_1073_dscout_2"
+            },
+            {
+             "key": "move_speed",
+             "value": 2.0
+            }
+           ]
+          },
+          {
+           "key": "enemy_skill_blackb_mul",
+           "blackboard": [
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "enemy_1073_dscout_2"
+            },
+            {
+             "key": "skill",
+             "value": 0.0,
+             "valueStr": "Awake"
+            },
+            {
+             "key": "atk",
+             "value": 3.0
+            }
+           ]
+          },
+          {
+           "key": "level_hidden_group_disable",
+           "blackboard": [
+            {
+             "key": "key",
+             "value": 0.0,
+             "valueStr": "route"
+            }
+           ]
+          }
+         ]
+        }
        },
        "enemy_skyland_3_b": {
         "runeId": "enemy_skyland_3_b",
         "score": 3,
         "sortId": 18,
         "essential": false,
-        "exclusiveGroupId": "enemy_skyland"
+        "exclusiveGroupId": "enemy_skyland",
+        "packedRune": {
+         "description": "场上初始出现<汲营枯枝>，<汲营枯枝>生命值<@recalrune.nag>+200％</>，<食腐使徒>生命值<@recalrune.nag>+100％</>，攻击力<@recalrune.nag>+100％</>",
+         "runes": [
+          {
+           "key": "char_attribute_mul",
+           "selector": {
+            "professionMask": 1023
+           },
+           "blackboard": [
+            {
+             "key": "char",
+             "value": 0.0,
+             "valueStr": "trap_086_larva"
+            },
+            {
+             "key": "max_hp",
+             "value": 3.0
+            }
+           ]
+          },
+          {
+           "key": "enemy_attribute_additive_mul",
+           "blackboard": [
+            {
+             "key": "enemy",
+             "value": 0.0,
+             "valueStr": "enemy_1266_nhapos"
+            },
+            {
+             "key": "max_hp",
+             "value": 1.0
+            },
+            {
+             "key": "atk",
+             "value": 1.0
+            }
+           ]
+          },
+          {
+           "key": "level_hidden_group_enable",
+           "blackboard": [
+            {
+             "key": "key",
+             "value": 0.0,
+             "valueStr": "route"
+            }
+           ]
+          }
+         ]
+        }
        },
        "map_forbid_a": {
         "runeId": "map_forbid_a",

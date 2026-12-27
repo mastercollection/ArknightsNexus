@@ -25,8 +25,8 @@ Map<String, Object?> _read(String region, String name) =>
 /// from those of 2026-12 to the fields the pack reads.
 ///
 /// CN has both seasons with the score and the group of every contract; the
-/// contracts of `level_recalrune_01-01` and some of `01-02`, `01-04` and
-/// `02-02` also have their texts and effects. TW has season 1 only. KR and EN
+/// contracts of `level_recalrune_01-01` and some of `01-02`, `01-04`, `02-02`
+/// and `02-04` also have their texts and effects. TW has season 1 only. KR and EN
 /// have neither, only the medals of both.
 Map<String, Map<String, Object?>> crisisFixtureTables(RegionCode region) => {
       for (final name in _tables) name: _read(region.value, name),
@@ -67,7 +67,7 @@ CrisisData crisisFixtureData(RegionCode region) {
   );
 }
 
-/// The levels of `kr/levels.json` (`01-01`, `01-02` and `02-02`): the KR
+/// The levels of `kr/levels.json` (`01-01`, `01-02`, `02-02` and `02-04`): the KR
 /// values of their enemies and their entry in the level index.
 final _levels = _read('kr', 'levels.json');
 

@@ -16,6 +16,10 @@
    "enemyId": "enemy_1034_laxe",
    "name": "Butcher"
   },
+  "enemy_1073_dscout_2": {
+   "enemyId": "enemy_1073_dscout_2",
+   "name": "Sarkaz Sentinel Leader"
+  },
   "enemy_1080_sotidp_2": {
    "enemyId": "enemy_1080_sotidp_2",
    "name": "Guerrilla Herald Leader"
@@ -55,6 +59,10 @@
   "enemy_1175_dushdo_2": {
    "enemyId": "enemy_1175_dushdo_2",
    "name": "Dublinn Elite Companion Shadowblade"
+  },
+  "enemy_1266_nhapos": {
+   "enemyId": "enemy_1266_nhapos",
+   "name": "Rot Eater"
   },
   "enemy_1268_nhnrs": {
    "enemyId": "enemy_1268_nhnrs",

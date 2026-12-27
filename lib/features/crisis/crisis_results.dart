@@ -156,7 +156,10 @@ class CrisisResults extends ConsumerWidget {
     final i18n = ref.watch(i18nProvider);
     final battle = ref.watch(crisisBattleProvider(stage.id)).orLoading;
     final numbers = hologramNumbers(active);
-    final texts = textOnlyContracts(active, entry: battle.valueOrNull?.entry);
+    // Which ones they are depends on the level index.
+    final texts = battle.isLoading && !battle.hasValue
+        ? const <HologramContract>[]
+        : textOnlyContracts(active, entry: battle.valueOrNull?.entry);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

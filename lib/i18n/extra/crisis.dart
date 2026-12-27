@@ -29,7 +29,7 @@ const Map<String, Map<String, String>> crisisExtraMessages = {
         '게임 데이터에는 각 협약의 수치만 있고 합치는 순서는 없습니다. 이 앱은 (기본 수치 + 고정 증가의 합) × 배율의 곱 × (1 + 비율 증가의 합)으로 계산한다고 가정합니다. 실제 게임 수치와 다를 수 있습니다.',
     'crisis.help.enemies.title': '적과 수',
     'crisis.help.enemies':
-        "협약에 따라 등장하거나 다른 적으로 바뀌는 것을 반영합니다. 분기나 무작위, 다른 적에 의해 나오는 적은 수를 알 수 없어 '조건부 등장'으로 표시합니다.",
+        "협약에 따라 등장하거나 다른 적으로 바뀌는 것을 반영합니다. 분기나 무작위, 다른 적에 의해 나오는 적은 수를 알 수 없어 '조건부 등장'으로 표시합니다. 분기로 나오는 적 가운데 협약이 불러오는 것으로 보이는 적은 그 협약이 켜져 있을 때만 표시하며, 이 연결은 협약 내용에서 추정한 것입니다.",
     'crisis.help.text.title': '계산에 넣지 않는 효과',
     'crisis.help.text':
         "적의 스킬이나 재능, 장치, 아군 능력치에 대한 효과는 계산하지 않고 협약의 설명으로만 보여 줍니다. 그런 효과를 받는 적에는 '다른 효과 있음'이 붙습니다.",
@@ -101,7 +101,8 @@ const Map<String, Map<String, String>> crisisExtraMessages = {
     'crisis.help.estimate':
         '游戏数据只记录每个合约的数值，没有说明如何叠加。本应用假设：（基础值 + 固定加值之和）× 各倍率之积 ×（1 + 百分比加成之和）。结果可能与游戏内实际数值不同。',
     'crisis.help.enemies.title': '敌人与数量',
-    'crisis.help.enemies': '已计入合约导致的出现与替换。由分支、随机或其他敌人带来的敌人数量无法确定，标为“有条件出现”。',
+    'crisis.help.enemies':
+        '已计入合约导致的出现与替换。由分支、随机或其他敌人带来的敌人数量无法确定，标为“有条件出现”。由分支带来的敌人中，看来由合约引入的，仅在该合约启用时列出；这一关联是根据合约内容推断的。',
     'crisis.help.text.title': '未计算的效果',
     'crisis.help.text': '对敌人技能、天赋、装置以及我方属性的效果不参与计算，仅显示合约原文。受到此类影响的敌人标有“另有效果”。',
     'crisis.map': '查看地图',
@@ -173,7 +174,7 @@ const Map<String, Map<String, String>> crisisExtraMessages = {
         'ゲームデータには契約ごとの数値しかなく、重なり方は記されていません。このアプリでは（基本値＋固定加算の合計）×倍率の積×（1＋割合加算の合計）と仮定しています。実際のゲーム内の数値と異なる場合があります。',
     'crisis.help.enemies.title': '敵と数',
     'crisis.help.enemies':
-        '契約による出現や入れ替わりを反映しています。分岐やランダム、ほかの敵によって現れる敵は数が分からないため、「条件付きで出現」と表示します。',
+        '契約による出現や入れ替わりを反映しています。分岐やランダム、ほかの敵によって現れる敵は数が分からないため、「条件付きで出現」と表示します。分岐で現れる敵のうち、契約によって呼び出されるとみられるものは、その契約が有効なときだけ表示します。この対応は契約の内容からの推定です。',
     'crisis.help.text.title': '計算に含まない効果',
     'crisis.help.text':
         '敵のスキルや素質、装置、味方のステータスへの効果は計算せず、契約の説明だけを表示します。そうした効果を受ける敵には「ほかの効果あり」と表示します。',
@@ -245,7 +246,8 @@ const Map<String, Map<String, String>> crisisExtraMessages = {
     'crisis.help.estimate':
         '遊戲資料只記錄每個合約的數值，沒有說明如何疊加。本應用程式假設：（基礎值 + 固定加值之和）× 各倍率之積 ×（1 + 百分比加成之和）。結果可能與遊戲內實際數值不同。',
     'crisis.help.enemies.title': '敵人與數量',
-    'crisis.help.enemies': '已計入合約導致的出現與替換。由分支、隨機或其他敵人帶來的敵人數量無法確定，標為「有條件出現」。',
+    'crisis.help.enemies':
+        '已計入合約導致的出現與替換。由分支、隨機或其他敵人帶來的敵人數量無法確定，標為「有條件出現」。由分支帶來的敵人中，看來由合約引入的，僅在該合約啟用時列出；這項關聯是根據合約內容推斷的。',
     'crisis.help.text.title': '未計算的效果',
     'crisis.help.text': '對敵人技能、天賦、裝置以及我方屬性的效果不參與計算，僅顯示合約原文。受到此類影響的敵人標有「另有效果」。',
     'crisis.map': '查看地圖',
@@ -321,7 +323,7 @@ const Map<String, Map<String, String>> crisisExtraMessages = {
         'The game data gives the numbers of each contract but not how they combine. This app assumes (base + sum of flat bonuses) × product of multipliers × (1 + sum of percentage bonuses). The values in the game may differ.',
     'crisis.help.enemies.title': 'Enemies and counts',
     'crisis.help.enemies':
-        'Contracts that bring or replace enemies are taken into account. Enemies that come from a branch, a random draw or another enemy have no known number and are marked "May appear".',
+        'Contracts that bring or replace enemies are taken into account. Enemies that come from a branch, a random draw or another enemy have no known number and are marked "May appear". A branch enemy that a contract seems to bring is listed only while that contract is on; we infer this link from what the contracts say.',
     'crisis.help.text.title': 'What is left out',
     'crisis.help.text':
         'Effects on enemy skills and talents, on devices and on your own units\' stats are not calculated; only the text of the contract is shown. Enemies they touch are marked "More effects".',
