@@ -409,6 +409,10 @@ class _EndingCard extends StatelessWidget {
                   child: RogueLink(
                     key: ValueKey('rogue-ending-op-${ending.id}-$id'),
                     label: operation.name,
+                    badge: RogueUnreleasedBadge.inLine(
+                      i18n,
+                      operation.unreleasedSource,
+                    ),
                     note: rogueBriefingRule(operation.text),
                     onTap: () => context.push(rogueOperationPath(topicId, id)),
                   ),

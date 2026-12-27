@@ -259,6 +259,10 @@ class _ChoiceCardState extends State<_ChoiceCard> {
                     child: RogueLink(
                       leading: RogueRelicIcon(relic: relic, size: 36),
                       label: relic.name,
+                      badge: RogueUnreleasedBadge.inLine(
+                        i18n,
+                        relic.unreleasedSource,
+                      ),
                       onTap: () => showRogueRelicSheet(
                         context,
                         topicId: widget.topicId,

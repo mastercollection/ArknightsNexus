@@ -402,6 +402,10 @@ class _InfoSheet extends StatelessWidget {
             color: RdColors.text2,
           ),
           label: guide.operation(id)?.name ?? id,
+          badge: RogueUnreleasedBadge.inLine(
+            i18n,
+            guide.operation(id)?.unreleasedSource,
+          ),
           note: [
             rogueBriefingRule(guide.operation(id)?.text ?? ''),
             if (causes.isEmpty) i18n.t('rogue.swap.hidden'),
@@ -416,6 +420,10 @@ class _InfoSheet extends StatelessWidget {
               key: ValueKey('rogue-swap-relic-${relic.id}'),
               leading: RogueRelicIcon(relic: relic, size: 32),
               label: relic.name,
+              badge: RogueUnreleasedBadge.inLine(
+                i18n,
+                relic.unreleasedSource,
+              ),
               note: i18n.t('rogue.swap.cause'),
               onTap: () => Navigator.of(context).pop(_RelicTarget(relic)),
             ),

@@ -124,6 +124,10 @@ class RogueRunCard extends ConsumerWidget {
                       color: RdColors.text2,
                     ),
                     label: guide.operation(change.to)?.name ?? change.to,
+                    badge: RogueUnreleasedBadge.inLine(
+                      i18n,
+                      guide.operation(change.to)?.unreleasedSource,
+                    ),
                     note: '${i18n.t('rogue.swap.from', {
                           'name':
                               guide.operation(change.from)?.name ?? change.from,

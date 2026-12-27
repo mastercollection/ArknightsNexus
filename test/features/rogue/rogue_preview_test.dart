@@ -142,7 +142,8 @@ void main() {
       includeUnreleased: true,
       location: location,
     );
-    expect(badges, findsNWidgets(2));
+    // The choice, the collectible it gives and its scene.
+    expect(badges, findsNWidgets(3));
     expect(choice(ownChoices), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
 

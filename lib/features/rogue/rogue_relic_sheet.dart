@@ -185,6 +185,10 @@ class _RelicSheet extends ConsumerWidget {
                   ),
                   label: events?.event(id)?.title ??
                       i18n.t('rogue.relic.openEvent'),
+                  badge: RogueUnreleasedBadge.inLine(
+                    i18n,
+                    events?.event(id)?.unreleasedSource,
+                  ),
                   note: _versionOf(events, id, i18n),
                   onTap: () => open(rogueEventPath(topicId, id)),
                 ),
@@ -205,6 +209,10 @@ class _RelicSheet extends ConsumerWidget {
                     color: RdColors.text2,
                   ),
                   label: guide.operation(to)?.name ?? to,
+                  badge: RogueUnreleasedBadge.inLine(
+                    i18n,
+                    guide.operation(to)?.unreleasedSource,
+                  ),
                   note: i18n.t('rogue.swap.from', {
                     'name': guide.operation(from)?.name ?? from,
                   }),

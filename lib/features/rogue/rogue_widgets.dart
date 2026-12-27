@@ -196,6 +196,12 @@ class RogueUnreleasedBadge extends StatelessWidget {
   /// In a line of a list card.
   final bool small;
 
+  /// The badge for a line that names something from [source]; null for what
+  /// the region has.
+  static Widget? inLine(NexusI18n i18n, String? source) => source == null
+      ? null
+      : RogueUnreleasedBadge(source: source, i18n: i18n, small: true);
+
   @override
   Widget build(BuildContext context) => UnreleasedBadge(
         label: unreleasedLabel(i18n, source),
@@ -253,6 +259,7 @@ class RogueLink extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.leading,
+    this.badge,
     this.note,
     super.key,
   });
@@ -262,6 +269,9 @@ class RogueLink extends StatelessWidget {
   /// A quiet line below the name.
   final String? note;
   final Widget? leading;
+
+  /// After the name.
+  final Widget? badge;
   final VoidCallback onTap;
 
   @override
@@ -287,13 +297,21 @@ class RogueLink extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          label,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: RdColors.link,
-                          ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              label,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: RdColors.link,
+                              ),
+                            ),
+                            if (badge != null) badge!,
+                          ],
                         ),
                         if (note != null && note.isNotEmpty)
                           Text(note, style: RdText.small),
