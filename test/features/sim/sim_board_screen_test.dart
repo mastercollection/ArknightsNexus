@@ -3,6 +3,7 @@ import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/sim/sim_controller.dart';
 import 'package:arknight_nexus/features/sim/sim_overlay.dart';
+import 'package:arknight_nexus/features/sim/sim_unit_panel.dart';
 import 'package:arknight_nexus/features/stages/stage_player.dart';
 import 'package:arknight_nexus/services/sim/sim_range.dart';
 import 'package:flutter/gestures.dart';
@@ -630,6 +631,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(harness.stages.brokenLoads, 2);
     });
+  });
+
+  testWidgets('the training sheet outlives its page', (tester) async {
+    await pumpSim(
+      tester,
+      location: _path,
+      state: simState([surtr, goldenglow]),
+    );
+    await tapSim(tester, simMember(surtr));
+    await tapSim(tester, find.byKey(const Key('sim-details')));
+    expect(find.byType(SimUnitDetails), findsOneWidget);
+
+    toolRouter(tester).go('/tools');
+    await tester.pumpAndSettle();
+    expect(toolLocation(tester), '/tools');
+    // Builds the sheet again.
+    tester.view.physicalSize = const Size(400, 700);
+    await tester.pumpAndSettle();
+    expect(find.byType(SimUnitDetails), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    Navigator.of(tester.element(find.byType(SimUnitDetails))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(SimUnitDetails), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   test('the overlay repaints when a placement changes', () {

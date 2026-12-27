@@ -22,6 +22,7 @@ import '../services/image_cache_service.dart';
 import '../services/image_export_service.dart';
 import '../services/region_sync_service.dart';
 import '../services/user_data_file_service.dart';
+import 'browser_history.dart';
 
 // Native (Windows, Android) implementations behind the providers in
 // `providers.dart`: files under the app directories, a file log, the file
@@ -47,6 +48,8 @@ UserDataRepository createUserDataRepository(Ref ref) {
     legacyUserDataFiles: legacyTauriUserDataFiles,
   );
 }
+
+BrowserHistory createBrowserHistory() => const NoBrowserHistory();
 
 BlobStore createBlobStore(Ref ref) {
   return FileBlobStore(ref.watch(appDirectoriesProvider));

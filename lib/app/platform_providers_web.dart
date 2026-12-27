@@ -19,12 +19,16 @@ import '../services/image_export_service.dart';
 import '../services/network_image_service.dart';
 import '../services/region_sync_service.dart';
 import '../services/user_data_file_service.dart';
+import 'browser_history.dart';
+import 'browser_history_web.dart';
 
 // Web implementations behind the providers in `providers.dart`: the console
 // log, user data in localStorage, region data in memory from the published
 // snapshot of the same site, and images straight from their URLs.
 
 AppLogger createAppLogger(Ref ref) => const ConsoleAppLogger();
+
+BrowserHistory createBrowserHistory() => const WebBrowserHistory();
 
 RegionCacheRepository createRegionCacheRepository(Ref ref) {
   return MemoryRegionCacheRepository();
