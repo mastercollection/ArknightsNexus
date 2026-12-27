@@ -124,6 +124,7 @@ class RawRogueDetail {
     'capsuleDict',
     'challenges',
     'charBuffData',
+    'detailConst',
     'exploreTools',
     'fusionData',
     'legacyItems',

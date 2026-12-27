@@ -100,6 +100,7 @@ final class RogueMechanic {
     this.facts = const {},
     this.relicIds = const [],
     this.operatorIds = const [],
+    this.rewards = const [],
     this.unreleasedSource,
   });
 
@@ -127,6 +128,9 @@ final class RogueMechanic {
   /// Operators it belongs to.
   final List<String> operatorIds;
 
+  /// What the player gets for completing it, outside the run.
+  final List<RogueReward> rewards;
+
   /// The region its text is from while the pack's own region has not released
   /// it; null for everything else.
   final String? unreleasedSource;
@@ -143,6 +147,7 @@ final class RogueMechanic {
         facts: facts,
         relicIds: relicIds,
         operatorIds: operatorIds,
+        rewards: rewards,
         unreleasedSource: source,
       );
 
@@ -156,6 +161,7 @@ final class RogueMechanic {
         facts: _facts(json['facts']),
         relicIds: _strings(json['relics']),
         operatorIds: _strings(json['operators']),
+        rewards: _listOf(json['rewards'], RogueReward.fromJson),
         unreleasedSource: json['source'] as String?,
       );
 
@@ -170,7 +176,39 @@ final class RogueMechanic {
         if (facts.isNotEmpty) 'facts': facts,
         if (relicIds.isNotEmpty) 'relics': relicIds,
         if (operatorIds.isNotEmpty) 'operators': operatorIds,
+        if (rewards.isNotEmpty)
+          'rewards': [for (final reward in rewards) reward.toJson()],
         if (unreleasedSource != null) 'source': unreleasedSource,
+      };
+}
+
+/// An item the player keeps, not one of the run.
+final class RogueReward {
+  const RogueReward({
+    required this.id,
+    required this.count,
+    this.type = defaultType,
+  });
+
+  /// Of the item table.
+  final String id;
+  final int count;
+
+  /// The game's reward type: `MATERIAL`, `CARD_EXP`, `GOLD`.
+  final String type;
+
+  static const defaultType = 'MATERIAL';
+
+  factory RogueReward.fromJson(Map<String, Object?> json) => RogueReward(
+        id: json['id']! as String,
+        count: (json['count']! as num).toInt(),
+        type: json['type'] as String? ?? defaultType,
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'count': count,
+        if (type != defaultType) 'type': type,
       };
 }
 
