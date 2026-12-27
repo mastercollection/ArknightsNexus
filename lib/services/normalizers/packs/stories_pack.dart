@@ -115,12 +115,6 @@ final class _StoriesNormalizer {
         if (table.tags[id] case final tag?) tag,
     ]..sort((a, b) => a.sortId.compareTo(b.sortId));
     final dated = kind == StoryKind.event || kind == StoryKind.mini;
-    // The table lists most sets, but not all, in the order they are read.
-    final episodes = group.episodes.indexed.toList()
-      ..sort((a, b) {
-        final bySort = a.$2.sort.compareTo(b.$2.sort);
-        return bySort != 0 ? bySort : a.$1.compareTo(b.$1);
-      });
     return StorySet(
       id: group.id,
       kind: kind,
@@ -132,8 +126,11 @@ final class _StoriesNormalizer {
       galleryId: onLine != null && table.galleryGroups.contains(onLine.id)
           ? onLine.id
           : null,
+      // The table's own order, in which the stages unlock one another. Its
+      // `storySort` puts 6-14 before 6-13 and a story between two stages
+      // after the second.
       episodes: [
-        for (final (_, episode) in episodes)
+        for (final episode in group.episodes)
           if (episode.script.isNotEmpty)
             StoryEpisode(
               script: episode.script,

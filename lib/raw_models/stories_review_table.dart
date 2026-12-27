@@ -22,6 +22,8 @@ class RawStoryGroup {
 
   /// Epoch seconds; 0 or -1 for what has no date.
   final int startTime;
+
+  /// In reading order; `storySort` is not.
   final List<RawStoryEpisode> episodes;
 
   factory RawStoryGroup.fromJson(Map<String, Object?> json) {
@@ -37,7 +39,6 @@ class RawStoryGroup {
 
 class RawStoryEpisode {
   const RawStoryEpisode({
-    this.sort = 0,
     this.code = '',
     this.name = '',
     this.tag = '',
@@ -45,8 +46,6 @@ class RawStoryEpisode {
     this.info = '',
     this.stageId,
   });
-
-  final int sort;
 
   /// `1-7`, `GT-1`; empty for a third of them.
   final String code;
@@ -70,7 +69,6 @@ class RawStoryEpisode {
       (stage) => rawString(stage, 'stageId'),
     );
     return RawStoryEpisode(
-      sort: rawInt(json, 'storySort'),
       code: rawString(json, 'storyCode'),
       name: rawString(json, 'storyName'),
       tag: rawString(json, 'avgTag'),

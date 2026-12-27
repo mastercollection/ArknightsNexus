@@ -106,16 +106,21 @@ void main() {
   });
 
   group('the episodes', () {
-    test('are in reading order where the table is not', () {
+    test('are in the order their stages unlock, whatever `storySort` says', () {
+      // CB-ST2 opens after CB-8 and leads to CB-9.
       expect(
         [for (final e in data.set('act5d0')!.episodes) e.id],
         [
           'level_act5d0_08_end',
+          'level_act5d0_st02',
           'level_act5d0_09_beg',
           'level_act5d0_09_end',
-          'level_act5d0_st02',
           'level_act5d0_10_beg',
         ],
+      );
+      expect(
+        [for (final e in data.set('main_6')!.episodes) e.code],
+        ['6-11', '6-12', '6-13', '6-14'],
       );
     });
 
