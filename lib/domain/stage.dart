@@ -750,7 +750,7 @@ class StageSquadMember {
   /// Which skill it uses, counted from 0; null for an operator without one.
   final int? skillIndex;
 
-  /// 1 to 7, then 8 to 10 for the masteries.
+  /// 1 to 7, then 8 to 10 for the masteries; 1 without a skill.
   final int skillLevel;
 
   /// The modules it wears: module id to its stage. Empty for most.

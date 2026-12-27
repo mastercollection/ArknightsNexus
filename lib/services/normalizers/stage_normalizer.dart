@@ -328,7 +328,8 @@ class StageNormalizer {
       elite: int.tryParse(character.phase.split('_').last) ?? 0,
       level: character.level,
       skillIndex: character.skillIndex < 0 ? null : character.skillIndex,
-      skillLevel: character.skillLevel,
+      // Some files have 0 or -1 for an operator without a skill.
+      skillLevel: math.max(1, character.skillLevel),
       modules: character.modules,
       placedAt: position == null ? null : _position(position),
       hidden: character.hidden,

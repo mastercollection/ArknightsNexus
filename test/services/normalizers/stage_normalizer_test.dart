@@ -379,7 +379,15 @@ void main() {
             elite: 0,
             level: 30,
             skillIndex: -1,
-            skillLevel: 1,
+            // As `level_memory_aroma_1` has it.
+            skillLevel: -1,
+          ),
+          character(
+            'char_501_durin',
+            elite: 0,
+            level: 30,
+            skillIndex: -1,
+            skillLevel: 0,
           ),
         ],
       };
@@ -388,7 +396,7 @@ void main() {
         RawLevelData.fromJson(json),
         const {},
       );
-      final [amiya, medic, chen, kaltsit] = detail.squad;
+      final [amiya, medic, durin, chen, kaltsit] = detail.squad;
 
       expect(amiya.operatorId, 'char_002_amiya');
       expect((amiya.elite, amiya.level), (2, 80));
@@ -396,7 +404,8 @@ void main() {
       expect(amiya.modules, {'uniequip_002_amiya': 3});
       expect(amiya.placedAt, isNull);
       expect(medic.elite, 0);
-      expect(medic.skillIndex, isNull);
+      expect((medic.skillIndex, medic.skillLevel), (null, 1));
+      expect((durin.skillIndex, durin.skillLevel), (null, 1));
       expect(medic.modules, isEmpty);
       expect(chen.placedAt, const GridPosition(row: 2, col: 5));
       expect(chen.hidden, isFalse);

@@ -435,7 +435,8 @@ class RawLevelCharacter {
   /// -1 for an operator without a skill.
   final int skillIndex;
 
-  /// `mainSkillLvl`: 1 to 10, the masteries included.
+  /// `mainSkillLvl`: 1 to 10, the masteries included; 0 or -1 in some files
+  /// for an operator without a skill.
   final int skillLevel;
 
   /// Module id to its stage.
