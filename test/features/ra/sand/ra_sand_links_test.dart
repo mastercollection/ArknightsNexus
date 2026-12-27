@@ -1,7 +1,6 @@
 import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/packs/ra_sand.dart';
 import 'package:arknight_nexus/features/ra/sand/ra_sand_links.dart';
-import 'package:arknight_nexus/services/level_index_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fixtures/packs/ra_sand/ra_sand_fixture.dart';
@@ -22,7 +21,7 @@ void main() {
       expect(
         [
           for (final (craft, count) in iron.crafts)
-            (_short(craft.itemId), count)
+            (_short(craft.itemId), count),
         ],
         [('building_3', 5), ('building_4', 50), ('tactical_2', 2)],
       );
@@ -153,7 +152,9 @@ void main() {
       raSandFixtureRegions,
       {
         levelIndexKey(site.levelId): const LevelIndexEntry(
-            levelId: 'level_sandbox1_11', enemies: [crab]),
+          levelId: 'level_sandbox1_11',
+          enemies: [crab],
+        ),
       },
     );
     expect(found, [(site, crab)]);

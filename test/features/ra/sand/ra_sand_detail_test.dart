@@ -6,7 +6,6 @@ import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/ra/sand/ra_sand_providers.dart';
 import 'package:arknight_nexus/features/ra/sand/ra_sand_routes.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_body.dart';
-import 'package:arknight_nexus/services/level_index_service.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
