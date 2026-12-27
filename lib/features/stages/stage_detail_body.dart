@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/errors/app_failure.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/item.dart';
 import '../../domain/level_ref.dart';
 import '../../domain/region_reference.dart';
@@ -20,6 +21,7 @@ import '../enemies/enemies_tool.dart';
 import '../events/events_tool.dart';
 import '../modules/modules_providers.dart';
 import '../modules/modules_tool.dart';
+import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_snapshot_providers.dart';
@@ -275,6 +277,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           i18n,
           code: title,
           stage: null,
+          ahead:
+              level.source == ref.watch(regionProvider) ? null : level.source,
           codex: available(enemiesTool),
         );
       case StageSource():
@@ -387,7 +391,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   /// rewards); a level file alone has [code] and its own numbers. With
   /// [hasRecord] the stage's event stays open as a permanent record, and
   /// [record] is the stage as that has it. With [codex] an enemy opens in
-  /// the enemy codex.
+  /// the enemy codex. [ahead] is the region a level comes from that the
+  /// reader's region does not have yet.
   Widget _body(
     NexusI18n i18n, {
     required String code,
@@ -395,6 +400,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     required bool codex,
     bool hasRecord = false,
     StageRecord? record,
+    RegionCode? ahead,
   }) {
     final detail = _detail;
     final immunity = ref.watch(stageImmunityInfoProvider).valueOrNull ??
@@ -489,6 +495,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             detail: detail,
             immunity: immunity,
             codex: codex,
+            ahead: ahead,
           );
 
     return LayoutBuilder(
@@ -1432,6 +1439,7 @@ class _EnemiesCard extends StatefulWidget {
     required this.detail,
     required this.immunity,
     required this.codex,
+    this.ahead,
   });
 
   final NexusI18n i18n;
@@ -1440,6 +1448,10 @@ class _EnemiesCard extends StatefulWidget {
 
   /// Whether the enemy codex is there to open an enemy in.
   final bool codex;
+
+  /// The region that has the level already, when the reader's does not: an
+  /// enemy only that one knows has its name and texts.
+  final RegionCode? ahead;
 
   @override
   State<_EnemiesCard> createState() => _EnemiesCardState();
@@ -1472,9 +1484,12 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       enemy.overridden.isNotEmpty ||
       enemy.ruleBase.keys.any((field) => !_shownStats.contains(field));
 
-  /// The pills after an enemy's name: the level it comes at when that is
-  /// not its first, and that its stats are this stage's.
+  /// The pills after an enemy's name: that the region does not have it yet,
+  /// the level it comes at when that is not its first, and that its stats
+  /// are this stage's.
   List<Widget> _marks(StageEnemy enemy) => [
+        if (widget.ahead case final ahead? when !enemy.inRegionData)
+          UnreleasedBadge(label: unreleasedLabel(i18n, ahead.value)),
         if (enemy.level > 0)
           RdPill(
             label: i18n.t('stages.enemyLevel', {'level': enemy.level}),

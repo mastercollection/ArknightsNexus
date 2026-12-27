@@ -13,9 +13,11 @@ import 'package:arknight_nexus/domain/building_formula.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_body.dart';
 import 'package:arknight_nexus/features/stages/stage_format.dart';
@@ -28,6 +30,7 @@ import 'package:arknight_nexus/raw_models/stage_table.dart';
 import 'package:arknight_nexus/raw_models/zone_table.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/item_service.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/services/normalizers/stage_normalizer.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
@@ -39,6 +42,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../support/fake_http_client.dart';
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/noop_app_logger.dart';
 import 'stage_page_fakes.dart';
 
@@ -390,6 +394,45 @@ void main() {
     expect(service.levelCalls, hasLength(3));
   });
 
+  for (final MapEntry(key: label, value: size) in _sizes.entries) {
+    testWidgets('$label: a level of a region ahead marks what is new there',
+        (tester) async {
+      const rioter = 'enemy_1027_mob';
+      final preview =
+          snapshot.enemies.where((enemy) => enemy.enemyId == rioter).toList();
+      await cache.writeSnapshot(
+        (await tester.runAsync(() => _snapshot(without: rioter)))!,
+      );
+      final packs = FakePackService()
+        ..put(
+          RegionCode.kr,
+          previewPack,
+          PreviewData(bySource: {'cn': PreviewContent(enemies: preview)}),
+          shard: PreviewShard.enemies,
+        );
+      final ahead = CachedStageService(cache, http, packs: packs);
+      http.registerText(
+        RegionCode.cn.descriptor.levelUri(_levelId),
+        levelText,
+      );
+      const ref =
+          LevelRef(levelId: _levelId, code: 'GT-1', source: RegionCode.cn);
+      final detail = await tester.runAsync(
+        () => ahead.levelDetail(RegionCode.kr, ref),
+      );
+      expect(
+        detail!.enemies.where((enemy) => !enemy.inRegionData).single.enemyId,
+        rioter,
+      );
+
+      await _pumpBody(tester, ahead, const LevelSource(ref), size: size);
+      final badge = find.byType(UnreleasedBadge, skipOffstage: false);
+      expect(badge, findsOneWidget);
+      expect(tester.widget<UnreleasedBadge>(badge).label, '미실장 · CN');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('another code or title of the same level keeps the playback',
       (tester) async {
     final detail = await warmUp(tester, _levelId);
@@ -688,8 +731,9 @@ Future<void> _pumpBody(
   StageViewSource source, {
   ValueChanged<String>? onVariant,
   bool settle = true,
+  Size size = _desktop,
 }) async {
-  tester.view.physicalSize = _desktop;
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -867,7 +911,7 @@ class _FailingHttpClient implements NexusHttpClient {
   Future<Uint8List> getBytes(Uri uri) => throw UnimplementedError();
 }
 
-Future<RegionSnapshot> _snapshot() async {
+Future<RegionSnapshot> _snapshot({String? without}) async {
   const normalizer = StageNormalizer();
   return RegionSnapshot(
     schemaVersionValue: RegionSnapshot.schemaVersion,
@@ -879,12 +923,15 @@ Future<RegionSnapshot> _snapshot() async {
       RawStageTable.fromJson(await _fixture('stage_table.json')),
       RawZoneTable.fromJson(await _fixture('zone_table.json')),
     ),
-    enemies: normalizer.enemies(
-      RawEnemyDatabase.fromJson(await _fixture('enemy_database.json')),
-      RawEnemyHandbookTable.fromJson(
-        await _fixture('enemy_handbook_table.json'),
-      ),
-    ),
+    enemies: normalizer
+        .enemies(
+          RawEnemyDatabase.fromJson(await _fixture('enemy_database.json')),
+          RawEnemyHandbookTable.fromJson(
+            await _fixture('enemy_handbook_table.json'),
+          ),
+        )
+        .where((enemy) => enemy.enemyId != without)
+        .toList(),
   );
 }
 
