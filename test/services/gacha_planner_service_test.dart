@@ -799,6 +799,9 @@ void main() {
       expect(first.available, 30);
       expect((first.spending.orundum, first.remaining), (6000, 20));
       expect(row(result, 'DOUBLE_KR_43_0_4').available, 20);
+      // They are made, so a banner that opened before it lacks them too.
+      expect(result.rows.first.id, isNot(id));
+      expect(result.rows.first.available, 30);
       // The plan's sum is what is still to be spent.
       expect((result.plannedPulls, result.total.orundum), (10, 6000));
     });

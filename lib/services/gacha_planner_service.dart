@@ -1531,9 +1531,10 @@ GachaWallet gachaMonthlyIncome(
 /// Permits of the banner itself and free pulls go first, kernel permits
 /// next, then permits, orundum and last Originite Prime.
 ///
-/// Recorded pulls come off first, as far as the holdings still have what they
-/// cost; those of banners that are over on the first banner. The planned
-/// pulls of a banner change what the next one of its count starts from.
+/// Recorded pulls come off before any planned one, as far as the holdings
+/// still have what they cost: they are made, wherever their banner stands in
+/// the schedule. The planned pulls of a banner change what the next one of
+/// its count starts from.
 GachaLedger gachaLedger({
   required GachaData data,
   required GachaPlan plan,
@@ -1586,6 +1587,26 @@ GachaLedger gachaLedger({
         // One that is only hidden with the unreleased content stays.
         if (!(data.pool(id)?.isUnreleased ?? false)) id,
   };
+  ({int free, int tickets}) ownDefaults(GachaScheduleRow row) => row.isCustom
+      ? (free: 0, tickets: 0)
+      : (
+          free: gachaFreePullsOf(data, row.id, now: now),
+          tickets: gachaTicketPullsOf(data, events, row.id),
+        );
+  final made = {
+    for (final row in schedule)
+      if (plan.row(row.id) case final rowPlan when rowPlan.records.isNotEmpty)
+        row.id: _recorded(
+          rowPlan,
+          holdings,
+          // The free pulls of the days that have passed.
+          free: row.isOpen
+              ? gachaFreePullsOf(data, row.id) - ownDefaults(row).free
+              : 0,
+          tickets: rowPlan.ticketPulls ?? ownDefaults(row).tickets,
+        ),
+  };
+  final madePaid = <String, GachaSpending>{};
   // What `_recorded` leaves to pay for the banners that are over.
   final goneUnpaid = {
     for (final id in gone)
@@ -1628,40 +1649,33 @@ GachaLedger gachaLedger({
     }
 
     if (rows.isEmpty) {
-      for (final MapEntry(key: id, value: pulls) in goneUnpaid.entries) {
-        wallet = _pay(
+      GachaSpending pay(int pulls, {required bool kernel}) {
+        final paid = _pay(
           wallet,
           costs,
           pulls: pulls,
-          kernel:
-              data.pool(id)?.kind.isKernel ?? false ? wallet.kernelPermits : 0,
+          kernel: kernel ? wallet.kernelPermits : 0,
           convertPrime: plan.convertPrime,
-        ).after;
+        );
+        wallet = paid.after;
+        return paid.spending.withoutMissing();
+      }
+
+      for (final MapEntry(key: id, value: pulls) in goneUnpaid.entries) {
+        pay(pulls, kernel: data.pool(id)?.kind.isKernel ?? false);
+      }
+      for (final row in schedule) {
+        if (made[row.id] case final made?) {
+          madePaid[row.id] = pay(made.unpaid, kernel: row.pool.kind.isKernel);
+        }
       }
     }
 
-    final freeDefault =
-        row.isCustom ? 0 : gachaFreePullsOf(data, row.id, now: now);
-    final ticketDefault =
-        row.isCustom ? 0 : gachaTicketPullsOf(data, events, row.id);
+    final (free: freeDefault, tickets: ticketDefault) = ownDefaults(row);
     final free = rowPlan.freePulls ?? freeDefault;
     final tickets = rowPlan.ticketPulls ?? ticketDefault;
-    final made = _recorded(
-      rowPlan,
-      holdings,
-      // The free pulls of the days that have passed.
-      free: row.isOpen ? gachaFreePullsOf(data, row.id) - freeDefault : 0,
-      tickets: tickets,
-    );
-    final madePaid = _pay(
-      wallet,
-      costs,
-      pulls: made.unpaid,
-      kernel: row.pool.kind.isKernel ? wallet.kernelPermits : 0,
-      convertPrime: plan.convertPrime,
-    );
-    wallet = madePaid.after;
-    final ticketsLeft = tickets - made.tickets;
+    final rowMade = made[row.id];
+    final ticketsLeft = tickets - (rowMade?.tickets ?? 0);
     final kernel = row.pool.kind.isKernel ? wallet.kernelPermits : 0;
     final available = free +
         ticketsLeft +
@@ -1698,10 +1712,10 @@ GachaLedger gachaLedger({
         kernelPulls: kernel,
         available: available,
         recorded: GachaSpending(
-              freePulls: made.free,
-              ticketPulls: made.tickets,
+              freePulls: rowMade?.free ?? 0,
+              ticketPulls: rowMade?.tickets ?? 0,
             ) +
-            madePaid.spending.withoutMissing(),
+            (madePaid[row.id] ?? const GachaSpending()),
         spending: paid.spending,
         after: wallet,
         remaining: wallet.pulls(costs, convertPrime: plan.convertPrime),
