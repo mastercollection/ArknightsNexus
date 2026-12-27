@@ -11,7 +11,8 @@ class ItemRef {
 
   final String itemId;
 
-  /// Under the name; the tier and category without it.
+  /// Under the name; the tier and category without it. Not the region of an
+  /// item that is not out here: the row has a badge for it.
   final String? note;
 
   /// At the end of the row ("×8").
@@ -181,10 +182,11 @@ String _noteOf(
 ) =>
     [
       for (final place in places)
-        [
-          for (final part in facts[place])
-            if (!all.every((other) => other[place].contains(part))) part,
-        ].join(' '),
+        if (place != _regionPlace)
+          [
+            for (final part in facts[place])
+              if (!all.every((other) => other[place].contains(part))) part,
+          ].join(' '),
     ].where((part) => part.isNotEmpty).join(' · ');
 
 String? _origin(_Variant row) {
@@ -221,6 +223,9 @@ int _sharedStart(List<String> notes) {
 
 /// A shared start shorter than this stays: it fits a line.
 const _longStart = 24;
+
+/// Where [itemFactsOf] has the region an unreleased item comes from.
+const _regionPlace = 0;
 
 /// Where [itemFactsOf] has the names of the events.
 const _eventsPlace = 1;

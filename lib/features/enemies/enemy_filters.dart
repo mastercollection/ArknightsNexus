@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/enemy_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import 'ahead_widgets.dart';
 import 'enemy_immunity.dart';
 import 'enemy_providers.dart';
 
@@ -52,6 +53,7 @@ class EnemyFilterPanel extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final filters = list.filters;
+    final ahead = ref.watch(enemyAheadProvider).valueOrNull ?? EnemyAhead.none;
     return RdFilterPanel(
       resetLabel: i18n.t('kit.filter.reset'),
       activeCount: filters.activeCount,
@@ -67,7 +69,7 @@ class EnemyFilterPanel extends ConsumerWidget {
               onChanged: (values) => list.setFacet(facet, values),
               options: [
                 for (final MapEntry(key: value, value: count)
-                    in _counted(codex, filters, facet).entries)
+                    in _counted(codex, ahead, filters, facet).entries)
                   if (facet != EnemyFacet.immunity ||
                       immunity.names(i18n, value))
                     RdFacetOption(
@@ -106,18 +108,30 @@ class EnemyFilterPanel extends ConsumerWidget {
             ),
           ],
         ),
+        if (ahead.entries.isNotEmpty || filters.aheadOnly)
+          AheadFilterChip(
+            key: const Key('enemy-ahead-only'),
+            i18n: i18n,
+            label: i18n.t('enemies.ahead.only'),
+            selected: filters.aheadOnly,
+            onPressed: () => list.setAheadOnly(!filters.aheadOnly),
+          ),
       ],
     );
   }
 
   /// Every value the archive has for [facet], with the number of enemies
-  /// picking it would show.
+  /// picking it would show: the region's own, or those of [ahead] while the
+  /// list has only them.
   Map<String, int> _counted(
     EnemyCodex codex,
+    EnemyAhead ahead,
     EnemyFilters filters,
     EnemyFacet facet,
   ) {
-    final counts = codex.counts(filters, facet);
+    final counts = filters.aheadOnly
+        ? ahead.counts(filters, facet)
+        : codex.counts(filters, facet);
     return {
       for (final value in codex.options(facet)) value: counts[value] ?? 0,
     };

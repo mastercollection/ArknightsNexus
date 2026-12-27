@@ -17,6 +17,7 @@ class EnemySectionData {
     this.terms = const {},
     this.immunity = const StageImmunityInfo(),
     this.onOpenEnemy,
+    this.ahead,
   });
 
   final NexusI18n i18n;
@@ -38,6 +39,10 @@ class EnemySectionData {
 
   /// Opens another enemy's page.
   final ValueChanged<EnemyEntry>? onOpenEnemy;
+
+  /// The enemies of the regions ahead, when [enemy] is one of them; null for
+  /// one of the region's own.
+  final EnemyAhead? ahead;
 }
 
 /// One block of the enemy page.

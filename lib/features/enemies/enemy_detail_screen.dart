@@ -6,6 +6,8 @@ import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/enemy_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'enemies_screen.dart';
@@ -30,7 +32,10 @@ class EnemyDetailScreen extends ConsumerWidget {
       return EnemiesWorkspace(selectedId: enemyId);
     }
     final i18n = ref.watch(i18nProvider);
-    final enemy = ref.watch(enemyCodexProvider).valueOrNull?[enemyId];
+    final codex = ref.watch(enemyCodexProvider).valueOrNull;
+    final enemy = codex == null
+        ? null
+        : codex[enemyId] ?? ref.watch(enemyAheadProvider).valueOrNull?[enemyId];
     return RdToolPage(
       title: enemy?.name ?? i18n.t('enemies.tool.title'),
       backTooltip: i18n.t('kit.back'),
@@ -45,7 +50,7 @@ class EnemyDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Everything the archive has on one enemy: its facts and description, the
+/// Everything the archive has on one enemy, of the region or of one ahead: its facts and description, the
 /// level picker, and the blocks of [enemySections]. It does not scroll; the
 /// page or the pane around it does.
 class EnemyDetailView extends ConsumerStatefulWidget {
@@ -98,7 +103,21 @@ class _EnemyDetailViewState extends ConsumerState<EnemyDetailView> {
     if (codex == null) {
       return EnemyNoData(i18n: i18n);
     }
-    final enemy = codex[widget.enemyId];
+    final own = codex[widget.enemyId];
+    // Asked only for an id the region does not know.
+    final aheadState =
+        own == null ? ref.watch(enemyAheadProvider).orLoading : null;
+    if (aheadState != null && !aheadState.hasValue) {
+      return aheadState.hasError
+          ? ToolFailureView(
+              i18n: i18n,
+              error: aheadState.error!,
+              onRetry: () => retryEnemiesAhead(ref),
+            )
+          : RdToolLoading(i18n: i18n);
+    }
+    final ahead = aheadState?.value;
+    final enemy = own ?? ahead?[widget.enemyId];
     if (enemy == null) {
       final onBackToList = widget.onBackToList;
       return RdStatePanel(
@@ -125,10 +144,13 @@ class _EnemyDetailViewState extends ConsumerState<EnemyDetailView> {
       level: level,
       stats: enemy.levels[level] ?? base,
       base: base,
-      terms: ref.watch(enemyTermsProvider).valueOrNull ?? const {},
+      terms: ahead == null
+          ? ref.watch(enemyTermsProvider).valueOrNull ?? const {}
+          : ref.watch(enemyAheadTermsProvider),
       immunity: ref.watch(enemyImmunityInfoProvider).valueOrNull ??
           const StageImmunityInfo(),
       onOpenEnemy: widget.onOpenEnemy,
+      ahead: ahead,
     );
     final blocks = <Widget>[];
     for (final section in enemySections) {
@@ -146,7 +168,13 @@ class _EnemyDetailViewState extends ConsumerState<EnemyDetailView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Header(i18n: i18n, codex: codex, enemy: enemy, stats: data.stats),
+        _Header(
+          i18n: i18n,
+          codex: codex,
+          enemy: enemy,
+          stats: data.stats,
+          unreleasedSource: ahead?.sourceOf(enemy.enemyId),
+        ),
         if (levels.length > 1) ...[
           const SizedBox(height: 12),
           RdSegmented<int>(
@@ -185,12 +213,16 @@ class _Header extends StatelessWidget {
     required this.codex,
     required this.enemy,
     required this.stats,
+    required this.unreleasedSource,
   });
 
   final NexusI18n i18n;
   final EnemyCodex codex;
   final EnemyEntry enemy;
   final EnemyStats stats;
+
+  /// The region [enemy] comes from when the selected one does not have it.
+  final String? unreleasedSource;
 
   @override
   Widget build(BuildContext context) {
@@ -244,6 +276,13 @@ class _Header extends StatelessWidget {
                       children: [
                         if (code != null) RdPill(label: code),
                         EnemyRankPill(i18n: i18n, levelType: enemy.levelType),
+                        if (enemy.notCounted)
+                          RdPill(
+                            key: const Key('enemy-not-counted'),
+                            label: i18n.t('enemies.notCounted'),
+                          ),
+                        if (unreleasedSource case final source?)
+                          UnreleasedBadge(label: unreleasedLabel(i18n, source)),
                       ],
                     ),
                   ],
@@ -265,6 +304,10 @@ class _Header extends StatelessWidget {
               plainEnemyText(description),
               style: RdText.secondary.copyWith(fontSize: 13, height: 1.55),
             ),
+          ],
+          if (enemy.notCounted) ...[
+            const SizedBox(height: 12),
+            RdNotice(text: i18n.t('enemies.notCounted.note')),
           ],
           if (enemy.invisibleDetail || !isArchiveEnemy(enemy)) ...[
             const SizedBox(height: 12),

@@ -20,13 +20,22 @@ const enemyAppearancesSection = EnemySection(
   build: _build,
 );
 
+/// The level index has the region's own levels: for an enemy of a region
+/// ahead a line says why there are none. No level file names some of these
+/// enemies, so it does not say that they are in one.
 Widget? _build(BuildContext context, EnemySectionData data) =>
-    EnemyAppearancesPanel(
-      // Another enemy starts with its groups folded again.
-      key: ValueKey('enemy-appearances-${data.enemy.enemyId}'),
-      i18n: data.i18n,
-      enemyId: data.enemy.enemyId,
-    );
+    data.ahead != null
+        ? Text(
+            data.i18n.t('enemies.ahead.stages'),
+            key: const Key('enemy-stages-ahead'),
+            style: RdText.secondary.copyWith(fontSize: 13),
+          )
+        : EnemyAppearancesPanel(
+            // Another enemy starts with its groups folded again.
+            key: ValueKey('enemy-appearances-${data.enemy.enemyId}'),
+            i18n: data.i18n,
+            enemyId: data.enemy.enemyId,
+          );
 
 /// A group with more rows than [_foldedRows] and a few shows only that many
 /// until it is opened: common enemies are in over fifty stages.
@@ -173,6 +182,8 @@ class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
     final variants = all.variants;
     bool has(AppearanceSpawn spawn) =>
         variants.any((variant) => variant.spawn == spawn);
+    bool counts(AppearanceCounting counting) =>
+        variants.any((variant) => variant.counting == counting);
     final fixed = [
       if (has(AppearanceSpawn.fixed)) i18n.t('enemies.stages.note.fixed'),
       if (variants.any((variant) => variant.more))
@@ -184,6 +195,10 @@ class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
       if (has(AppearanceSpawn.listed)) i18n.t('enemies.stages.note.listed'),
       if (variants.any((variant) => variant.maySwap))
         i18n.t('enemies.stages.note.swap'),
+      if (counts(AppearanceCounting.notHere))
+        i18n.t('enemies.stages.note.notHere'),
+      if (counts(AppearanceCounting.onlyHere))
+        i18n.t('enemies.stages.note.onlyHere'),
       if (index.missingLevels > 0)
         i18n.t('enemies.stages.note.missing', {'count': index.missingLevels}),
     ];
@@ -343,7 +358,11 @@ class _StageRow extends StatelessWidget {
                     }),
                     if (sameLevel && first.level > 0) _levelLabel(i18n, first),
                     if (label != null) label,
-                    if (single != null) _spawnLabel(i18n, single),
+                    if (single != null) ...[
+                      _spawnLabel(i18n, single),
+                      if (_countingLabel(i18n, single) case final counting?)
+                        counting,
+                    ],
                   ].join(', '),
                   excludeSemantics: true,
                   child: title,
@@ -365,6 +384,8 @@ class _StageRow extends StatelessWidget {
                           const SizedBox(width: 6),
                         ],
                         _SpawnText(i18n: i18n, variant: single),
+                        if (_countingLabel(i18n, single) case final counting?)
+                          _CountingPill(counting),
                       ],
                     ),
                   )
@@ -418,6 +439,7 @@ class _VariantChip extends StatelessWidget {
         label,
         if (level != null) level,
         _spawnLabel(i18n, variant),
+        if (_countingLabel(i18n, variant) case final counting?) counting,
       ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
@@ -450,6 +472,8 @@ class _VariantChip extends StatelessWidget {
                   ],
                   const SizedBox(width: 6),
                   _SpawnText(i18n: i18n, variant: variant),
+                  if (_countingLabel(i18n, variant) case final counting?)
+                    _CountingPill(counting),
                 ],
               ),
             ),
@@ -506,6 +530,27 @@ String? _variantLabel(NexusI18n i18n, AppearanceVariant variant) =>
 
 String _levelLabel(NexusI18n i18n, AppearanceVariant variant) =>
     i18n.t('enemies.level.reinforced', {'level': variant.level});
+
+/// [_countingLabel] after the number it is about, darker than the row.
+class _CountingPill extends StatelessWidget {
+  const _CountingPill(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: RdPill(label: label, color: RdColors.bg, fontSize: 11),
+      );
+}
+
+/// "Not counted" or "Counted", where the level says otherwise than the enemy's
+/// own page.
+String? _countingLabel(NexusI18n i18n, AppearanceVariant variant) =>
+    switch (variant.counting) {
+      final counting? => i18n.t('enemies.stages.counting.${counting.name}'),
+      null => null,
+    };
 
 String _spawnLabel(NexusI18n i18n, AppearanceVariant variant) =>
     switch (variant.spawn) {

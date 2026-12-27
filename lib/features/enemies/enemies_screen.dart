@@ -12,6 +12,7 @@ import '../shared/number_format.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../shared/workspace_navigation.dart';
+import 'ahead_widgets.dart';
 import 'enemies_tool.dart';
 import 'enemy_detail_screen.dart';
 import 'enemy_filters.dart';
@@ -439,17 +440,29 @@ class _ListToolbarState extends ConsumerState<_ListToolbar> {
     );
     final total = codex?.entries.length ?? 0;
     final shown = codex == null ? 0 : list.results(codex).length;
+    // Those of the regions ahead are counted apart from the region's own.
+    final aheadState = ref.watch(enemyAheadProvider);
+    final ahead = aheadState.valueOrNull;
+    final aheadShown = ahead == null ? 0 : list.aheadResults(ahead).length;
+    final aheadPending = aheadState.isLoading && ahead == null;
     final count = Text(
       codex == null
           ? ''
-          : list.filters.isEmpty
-              ? i18n.t('enemies.count', {'count': formatWholeNumber(total)})
-              : i18n.t('enemies.countOf', {
+          : [
+              if (list.filters.isEmpty)
+                i18n.t('enemies.count', {'count': formatWholeNumber(total)})
+              else if (!list.filters.aheadOnly)
+                i18n.t('enemies.countOf', {
                   'count': formatWholeNumber(shown),
                   'total': formatWholeNumber(total),
                 }),
+              if (aheadShown > 0 || (list.filters.aheadOnly && !aheadPending))
+                i18n.t('enemies.ahead.count', {
+                  'count': formatWholeNumber(aheadShown),
+                }),
+            ].join(widget.wide ? ' · ' : '\n'),
       key: const Key('enemy-count'),
-      maxLines: 1,
+      maxLines: widget.wide ? 1 : 2,
       overflow: TextOverflow.ellipsis,
       style: const TextStyle(fontSize: 13, color: RdColors.text2),
     );
@@ -563,21 +576,41 @@ class _EnemyGridState extends ConsumerState<_EnemyGrid> {
       );
     }
     final results = list.results(codex);
-    if (results.isEmpty) {
+    final aheadState = ref.watch(enemyAheadProvider);
+    final ahead = aheadState.valueOrNull ?? EnemyAhead.none;
+    final aheadResults = list.aheadResults(ahead);
+    // Without them the region's own archive is still complete.
+    final failed = aheadState.hasError && !aheadState.isLoading;
+    final failure = AheadFailure(
+      i18n: i18n,
+      onRetry: () => retryEnemiesAhead(ref),
+    );
+    if (results.isEmpty && aheadResults.isEmpty) {
+      if (aheadState.isLoading && !aheadState.hasValue) {
+        return _state(
+          AheadLoading(key: const Key('enemy-ahead-loading'), i18n: i18n),
+        );
+      }
       return _state(
-        RdStatePanel(
-          kind: RdStateKind.empty,
-          title: i18n.t('enemies.empty'),
-          message: i18n.t('enemies.empty.hint'),
-          action: RdButton(
-            label: i18n.t('enemies.empty.reset'),
-            variant: RdButtonVariant.tonal,
-            onPressed: () {
-              list
-                ..resetFilters()
-                ..setQuery('');
-            },
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RdStatePanel(
+              kind: RdStateKind.empty,
+              title: i18n.t('enemies.empty'),
+              message: i18n.t('enemies.empty.hint'),
+              action: RdButton(
+                label: i18n.t('enemies.empty.reset'),
+                variant: RdButtonVariant.tonal,
+                onPressed: () {
+                  list
+                    ..resetFilters()
+                    ..setQuery('');
+                },
+              ),
+            ),
+            if (failed) ...[const SizedBox(height: 16), failure],
+          ],
         ),
       );
     }
@@ -594,28 +627,60 @@ class _EnemyGridState extends ConsumerState<_EnemyGrid> {
         const gap = 10.0;
         final columns = rdAutoColumns(constraints.maxWidth, 230, gap: gap);
         final tile = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return GridView.builder(
+        final grid = SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          mainAxisSpacing: gap,
+          crossAxisSpacing: gap,
+          mainAxisExtent: EnemyCard.heightFor(tile),
+        );
+        Widget cards(List<EnemyEntry> enemies) => SliverGrid.builder(
+              gridDelegate: grid,
+              itemCount: enemies.length,
+              itemBuilder: (context, index) {
+                final enemy = enemies[index];
+                return EnemyCard(
+                  key: ValueKey(enemy.enemyId),
+                  i18n: i18n,
+                  codex: codex,
+                  enemy: enemy,
+                  unreleasedSource: ahead.sourceOf(enemy.enemyId),
+                  selected: enemy.enemyId == widget.selectedId,
+                  onTap: () => widget.onOpen(enemy),
+                );
+              },
+            );
+        return CustomScrollView(
           key: const Key('enemy-grid'),
           controller: _scroll,
-          padding: const EdgeInsets.only(bottom: 24),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            mainAxisSpacing: gap,
-            crossAxisSpacing: gap,
-            mainAxisExtent: EnemyCard.heightFor(tile),
-          ),
-          itemCount: results.length,
-          itemBuilder: (context, index) {
-            final enemy = results[index];
-            return EnemyCard(
-              key: ValueKey(enemy.enemyId),
-              i18n: i18n,
-              codex: codex,
-              enemy: enemy,
-              selected: enemy.enemyId == widget.selectedId,
-              onTap: () => widget.onOpen(enemy),
-            );
-          },
+          slivers: [
+            cards(results),
+            if (aheadResults.isNotEmpty) ...[
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  top: results.isEmpty ? 0 : 28,
+                  bottom: 12,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: AheadHeading(
+                    key: const Key('enemy-ahead'),
+                    i18n: i18n,
+                    title: i18n.t('enemies.ahead.title'),
+                    count: aheadResults.length,
+                    sources: {
+                      for (final enemy in aheadResults)
+                        ahead.sourceOf(enemy.enemyId)!,
+                    },
+                  ),
+                ),
+              ),
+              cards(aheadResults),
+            ] else if (failed)
+              SliverPadding(
+                padding: const EdgeInsets.only(top: 20),
+                sliver: SliverToBoxAdapter(child: failure),
+              ),
+            const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+          ],
         );
       },
     );

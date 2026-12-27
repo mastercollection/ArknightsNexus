@@ -112,6 +112,23 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
         '*는 협동 경기의 두 난이도 중 한쪽에서 이 적이 다른 적으로, 또는 다른 적이 이 적으로 바뀌는 곳입니다. 어느 쪽인지는 데이터에 없어 바뀌기 전의 수를 표시합니다.',
     'enemies.stages.note.missing':
         '일부 오래된 스테이지는 원본 데이터에 맵 파일이 없어 이 목록에 넣을 수 없습니다(이 서버 기준 {count}곳).',
+    'enemies.notCounted': '적 수에 미포함',
+    'enemies.notCounted.note':
+        '게임이 스테이지의 적 수에 넣지 않는 적입니다. 적을 처치하는 임무의 수에도 들어가지 않을 수 있습니다.',
+    'enemies.ahead.title': '미실장 적',
+    'enemies.ahead.count': '미실장 {count}종',
+    'enemies.ahead.only': '미실장 적만',
+    'enemies.ahead.note': '먼저 공개된 서버의 데이터를 그 서버의 언어로 표시합니다. 이 서버의 수에는 넣지 않습니다.',
+    'enemies.ahead.loading': '미실장 콘텐츠를 불러오는 중…',
+    'enemies.ahead.failed': '미실장 콘텐츠를 불러오지 못했습니다.',
+    'enemies.ahead.stats':
+        '이 서버에 아직 없는 적입니다. 등급과 상위 %는 이 서버 도감의 적 {count}종과 비교한 것이며, 이 적은 그 안에 들어 있지 않습니다.',
+    'enemies.ahead.stages':
+        '스테이지는 이 서버에 실장된 뒤에 표시합니다. 먼저 공개된 서버의 스테이지는 여기에 표시하지 않습니다.',
+    'enemies.stages.counting.notHere': '적 수 미포함',
+    'enemies.stages.counting.onlyHere': '적 수 포함',
+    'enemies.stages.note.notHere': '적 수 미포함: 보통은 적 수에 넣지만 이 스테이지에서는 넣지 않습니다.',
+    'enemies.stages.note.onlyHere': '적 수 포함: 보통은 적 수에 넣지 않지만 이 스테이지에서는 넣습니다.',
   },
   'cn': {
     'enemies.tool.title': '敌人',
@@ -218,6 +235,21 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
         '“*”表示在促融共竞的两种难度之一中，该敌人会被替换为其他敌人，或由其他敌人替换而来。数据中没有说明是哪一种难度，因此显示的是替换前的数量。',
     'enemies.stages.note.missing':
         '部分较早的关卡在源数据中缺少地图文件，无法列入此处（本服务器共 {count} 个）。',
+    'enemies.notCounted': '不计入敌人数',
+    'enemies.notCounted.note': '游戏不会把该敌人计入关卡的敌人数量，击倒敌人的任务也可能不会计入。',
+    'enemies.ahead.title': '未实装敌人',
+    'enemies.ahead.count': '未实装 {count} 种',
+    'enemies.ahead.only': '仅显示未实装敌人',
+    'enemies.ahead.note': '以下为进度领先的服务器的数据，按该服务器的语言显示，不计入本服务器的数量。',
+    'enemies.ahead.loading': '正在加载未实装内容…',
+    'enemies.ahead.failed': '未能加载未实装内容。',
+    'enemies.ahead.stats':
+        '该敌人尚未在本服务器实装。评级与前 % 是与本服务器图鉴中的 {count} 种敌人比较得出的，该敌人不在其中。',
+    'enemies.ahead.stages': '该敌人在本服务器实装后才会列出关卡。此处不列出进度领先的服务器的关卡。',
+    'enemies.stages.counting.notHere': '不计入',
+    'enemies.stages.counting.onlyHere': '计入',
+    'enemies.stages.note.notHere': '不计入：此敌人通常计入敌人数量，但在该关卡中不计入。',
+    'enemies.stages.note.onlyHere': '计入：此敌人通常不计入敌人数量，但在该关卡中计入。',
   },
   'jp': {
     'enemies.tool.title': '敵',
@@ -329,6 +361,22 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
         '「*」は、協心競技の 2 つの難易度のどちらかで、この敵が別の敵に、または別の敵がこの敵に置き換わる箇所です。どちらの難易度かはデータにないため、置き換え前の数を表示しています。',
     'enemies.stages.note.missing':
         '一部の古いステージは元データにマップファイルがなく、この一覧に含められません（このサーバーでは {count} か所）。',
+    'enemies.notCounted': '敵数に含まれない',
+    'enemies.notCounted.note': 'ゲームがステージの敵数に数えない敵です。敵を倒す任務の数にも入らないことがあります。',
+    'enemies.ahead.title': '未実装の敵',
+    'enemies.ahead.count': '未実装 {count}種',
+    'enemies.ahead.only': '未実装の敵のみ',
+    'enemies.ahead.note': '先行するサーバーのデータを、そのサーバーの言語で表示しています。このサーバーの数には含めません。',
+    'enemies.ahead.loading': '未実装コンテンツを読み込み中…',
+    'enemies.ahead.failed': '未実装コンテンツを読み込めませんでした。',
+    'enemies.ahead.stats':
+        'このサーバーでは未実装の敵です。評価と上位 % は、このサーバーの図鑑の敵 {count}種と比べたもので、この敵はその中に含まれません。',
+    'enemies.ahead.stages':
+        'ステージは、この敵がこのサーバーに実装されてから表示します。先行するサーバーのステージはここには表示しません。',
+    'enemies.stages.counting.notHere': '敵数外',
+    'enemies.stages.counting.onlyHere': '敵数に含む',
+    'enemies.stages.note.notHere': '敵数外：通常は敵数に数えられる敵ですが、このステージでは数えられません。',
+    'enemies.stages.note.onlyHere': '敵数に含む：通常は敵数に数えられない敵ですが、このステージでは数えられます。',
   },
   'tw': {
     'enemies.tool.title': '敵人',
@@ -435,6 +483,21 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
         '「*」表示在促融共競的兩種難度之一中，該敵人會被替換為其他敵人，或由其他敵人替換而來。資料中沒有說明是哪一種難度，因此顯示的是替換前的數量。',
     'enemies.stages.note.missing':
         '部分較早的關卡在原始資料中缺少地圖檔案，無法列入此處（本伺服器共 {count} 個）。',
+    'enemies.notCounted': '不計入敵人數',
+    'enemies.notCounted.note': '遊戲不會把該敵人計入關卡的敵人數量，擊倒敵人的任務也可能不會計入。',
+    'enemies.ahead.title': '未實裝敵人',
+    'enemies.ahead.count': '未實裝 {count} 種',
+    'enemies.ahead.only': '僅顯示未實裝敵人',
+    'enemies.ahead.note': '以下為進度領先的伺服器的資料，依該伺服器的語言顯示，不計入本伺服器的數量。',
+    'enemies.ahead.loading': '正在載入未實裝內容…',
+    'enemies.ahead.failed': '未能載入未實裝內容。',
+    'enemies.ahead.stats':
+        '該敵人尚未在本伺服器實裝。評級與前 % 是與本伺服器圖鑑中的 {count} 種敵人比較得出的，該敵人不在其中。',
+    'enemies.ahead.stages': '該敵人在本伺服器實裝後才會列出關卡。此處不列出進度領先的伺服器的關卡。',
+    'enemies.stages.counting.notHere': '不計入',
+    'enemies.stages.counting.onlyHere': '計入',
+    'enemies.stages.note.notHere': '不計入：此敵人通常計入敵人數量，但在該關卡中不計入。',
+    'enemies.stages.note.onlyHere': '計入：此敵人通常不計入敵人數量，但在該關卡中計入。',
   },
   'en': {
     'enemies.tool.title': 'Enemies',
@@ -553,5 +616,25 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
         '"*" marks Icebreaker Games stages where, on one of the two difficulties, this enemy is swapped for another or another for this one. The data does not say which difficulty, so the number is the one before the swap.',
     'enemies.stages.note.missing':
         'Some older stages have no map file in the source data and cannot be listed here ({count} on this server).',
+    'enemies.notCounted': 'Not counted',
+    'enemies.notCounted.note':
+        'The game leaves this enemy out of the number of enemies of a stage. Missions to defeat enemies may not count it either.',
+    'enemies.ahead.title': 'Unreleased enemies',
+    'enemies.ahead.count': '{count} unreleased',
+    'enemies.ahead.only': 'Unreleased enemies only',
+    'enemies.ahead.note':
+        'Data of a server that is ahead, in its own language. Not part of this server\'s numbers.',
+    'enemies.ahead.loading': 'Loading unreleased content…',
+    'enemies.ahead.failed': 'Unreleased content could not be loaded.',
+    'enemies.ahead.stats':
+        'This enemy is not on this server yet. The grades and "top %" compare it with the {count} archive enemies of this server, which it is not one of.',
+    'enemies.ahead.stages':
+        'Stages are listed once this enemy is on this server. Those of the server that is ahead are not listed here.',
+    'enemies.stages.counting.notHere': 'Not counted',
+    'enemies.stages.counting.onlyHere': 'Counted',
+    'enemies.stages.note.notHere':
+        'Not counted: the enemy usually counts towards the number of enemies, but not in this stage.',
+    'enemies.stages.note.onlyHere':
+        'Counted: the enemy is usually left out of the number of enemies, but not in this stage.',
   },
 };

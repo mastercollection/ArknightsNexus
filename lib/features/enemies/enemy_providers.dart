@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
+import '../../domain/packs/preview.dart';
 import '../../domain/stage.dart';
+import '../../i18n/nexus_i18n.dart';
 import '../../services/enemy_service.dart';
 import '../../services/operator_service.dart';
 import '../shared/app_prefs.dart';
+import '../shared/preview_content.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'enemy_immunity.dart';
@@ -26,6 +29,32 @@ final enemyCodexOfProvider =
 /// [enemyCodexOfProvider] of the selected region.
 final enemyCodexProvider = ofSelectedRegion(enemyCodexOfProvider);
 
+/// The enemies only the regions ahead have, next to the archive; empty while
+/// unreleased content is off, and then nothing is loaded for it.
+///
+/// The region's own list and pages never wait for it. It fails when the pack
+/// is there and cannot be loaded.
+final enemyAheadOfProvider = FutureProvider.autoDispose
+    .family<EnemyAhead, RegionCode>((ref, region) async {
+  if (!ref.watch(includeUnreleasedProvider)) {
+    return EnemyAhead.none;
+  }
+  final preview = ref.watch(previewEnemiesOfProvider(region).future);
+  final codex = await ref.watch(enemyCodexOfProvider(region).future);
+  return codex == null
+      ? EnemyAhead.none
+      : EnemyAhead.build(
+          codex,
+          previewEntries(await preview, (content) => content.enemies),
+        );
+});
+
+/// [enemyAheadOfProvider] of the selected region.
+final enemyAheadProvider = ofSelectedRegionAutoDispose(enemyAheadOfProvider);
+
+/// Loads the enemies of the regions ahead again after a failure.
+void retryEnemiesAhead(WidgetRef ref) => ref.invalidate(previewShardOfProvider);
+
 /// The descriptions of the battle terms an ability text links, by term key.
 final enemyTermsOfProvider =
     FutureProvider.family<Map<String, String>, RegionCode>((ref, region) async {
@@ -35,6 +64,20 @@ final enemyTermsOfProvider =
 
 /// [enemyTermsOfProvider] of the selected region.
 final enemyTermsProvider = ofSelectedRegion(enemyTermsOfProvider);
+
+/// [enemyTermsProvider] and the terms only the regions ahead describe, for
+/// the texts of their enemies. While those load, or without them, the
+/// region's own.
+final enemyAheadTermsProvider =
+    Provider.autoDispose<Map<String, String>>((ref) {
+  final own = ref.watch(enemyTermsProvider).valueOrNull ?? const {};
+  final ahead = ref.watch(previewShardProvider(PreviewShard.terms)).valueOrNull;
+  return {
+    for (final content in ahead?.bySource.values ?? const <PreviewContent>[])
+      ...content.terms,
+    ...own,
+  };
+});
 
 /// The game's names of the statuses and the operators that apply each.
 /// Without the operator list the names alone. Operators the region has not
@@ -109,6 +152,14 @@ class EnemiesListController extends ChangeNotifier {
     _changed(true);
   }
 
+  void setAheadOnly(bool value) {
+    if (value == _filters.aheadOnly) {
+      return;
+    }
+    _filters = _filters.withAheadOnly(value);
+    _changed(true);
+  }
+
   /// Picks an order, starting in its usual direction.
   void setSort(EnemySort sort) {
     if (sort == _sort) {
@@ -124,7 +175,7 @@ class EnemiesListController extends ChangeNotifier {
     _changed(true);
   }
 
-  /// Clears the facets and the switch; the search text stays.
+  /// Clears the facets and the switches; the search text stays.
   void resetFilters() {
     if (_filters.activeCount == 0) {
       return;
@@ -133,28 +184,22 @@ class EnemiesListController extends ChangeNotifier {
     _changed(true);
   }
 
-  // The last search, kept while nothing it depends on changes: the count
-  // line and the grid ask for the same list on every build.
-  EnemyCodex? _resultsCodex;
-  EnemyFilters? _resultsFilters;
-  EnemySort? _resultsSort;
-  bool? _resultsDescending;
-  List<EnemyEntry> _results = const [];
+  final _own = _LastSearch<EnemyCodex>();
+  final _ahead = _LastSearch<EnemyAhead>();
 
   /// The archive entries of [codex] the list shows now, in its order.
-  List<EnemyEntry> results(EnemyCodex codex) {
-    if (!identical(codex, _resultsCodex) ||
-        _filters != _resultsFilters ||
-        _sort != _resultsSort ||
-        _descending != _resultsDescending) {
-      _resultsCodex = codex;
-      _resultsFilters = _filters;
-      _resultsSort = _sort;
-      _resultsDescending = _descending;
-      _results = codex.search(_filters, sort: _sort, descending: _descending);
-    }
-    return _results;
-  }
+  List<EnemyEntry> results(EnemyCodex codex) => _own.of(
+        codex,
+        (_filters, _sort, _descending),
+        () => codex.search(_filters, sort: _sort, descending: _descending),
+      );
+
+  /// The enemies of [ahead] the list shows after them, in the same order.
+  List<EnemyEntry> aheadResults(EnemyAhead ahead) => _ahead.of(
+        ahead,
+        (_filters, _sort, _descending),
+        () => ahead.search(_filters, sort: _sort, descending: _descending),
+      );
 
   void _changed(bool notify) {
     scrollOffset = 0;
@@ -164,7 +209,37 @@ class EnemiesListController extends ChangeNotifier {
   }
 }
 
+/// The last search, kept while nothing it depends on changes: the count line
+/// and the grid ask for the same list on every build.
+class _LastSearch<T extends Object> {
+  T? _source;
+  (EnemyFilters, EnemySort, bool)? _query;
+  List<EnemyEntry> _found = const [];
+
+  List<EnemyEntry> of(
+    T source,
+    (EnemyFilters, EnemySort, bool) query,
+    List<EnemyEntry> Function() search,
+  ) {
+    if (!identical(source, _source) || query != _query) {
+      _source = source;
+      _query = query;
+      _found = search();
+    }
+    return _found;
+  }
+}
+
 final enemiesListControllerProvider =
-    ChangeNotifierProvider<EnemiesListController>(
-  (ref) => EnemiesListController(),
-);
+    ChangeNotifierProvider<EnemiesListController>((ref) {
+  final list = EnemiesListController();
+  // Without its enemies the switch has no place in the filters, and would
+  // leave an empty list behind.
+  ref.listen(includeUnreleasedProvider, (_, on) {
+    if (!on) {
+      list.setAheadOnly(false);
+    }
+  });
+  ref.listen(regionProvider, (_, __) => list.setAheadOnly(false));
+  return list;
+});

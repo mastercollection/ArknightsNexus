@@ -36,6 +36,7 @@ class EnemyStatGrid extends StatelessWidget {
     required this.codex,
     required this.stats,
     this.base,
+    this.isAhead = false,
     super.key,
   });
 
@@ -43,6 +44,10 @@ class EnemyStatGrid extends StatelessWidget {
   final EnemyCodex codex;
   final EnemyStats stats;
   final EnemyStats? base;
+
+  /// Whether the enemy is not in the region yet: it is then compared with an
+  /// archive it is no part of, which the note says.
+  final bool isAhead;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +123,15 @@ class EnemyStatGrid extends StatelessWidget {
           Text(i18n.t('enemies.hint.note'), style: RdText.caption),
         ],
         const SizedBox(height: 8),
+        if (isAhead) ...[
+          Text(
+            i18n.t('enemies.ahead.stats', {
+              'count': formatWholeNumber(codex.entries.length),
+            }),
+            style: RdText.caption.copyWith(color: RdColors.text),
+          ),
+          const SizedBox(height: 4),
+        ],
         Text(
           i18n.t('enemies.stat.note', {
             'count': formatWholeNumber(codex.entries.length),
