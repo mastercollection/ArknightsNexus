@@ -24,6 +24,8 @@ const Map<String, Map<String, String>> operatorExtrasExtraMessages = {
     'rd.operators.detail2.paradox.squad.placed':
         '처음부터 배치됨 · 아래에서 {row}번째 줄, 왼쪽에서 {column}번째 칸',
     'rd.operators.detail2.paradox.squad.hidden': '전투 중에 등장',
+    'rd.operators.detail2.paradox.squad.placedCount': '처음부터 배치됨 {count}명',
+    'rd.operators.detail2.paradox.squad.hiddenCount': '전투 중에 등장 {count}명',
     'rd.operators.detail2.paradox.squad.showAll': '{count}명 모두 보기',
     'rd.operators.detail2.paradox.squad.showLess': '접기',
     'rd.operators.detail2.appearances.empty': '이 오퍼레이터의 이름으로 나온 대사가 없습니다.',
@@ -56,6 +58,8 @@ const Map<String, Map<String, String>> operatorExtrasExtraMessages = {
     'rd.operators.detail2.paradox.squad.placed':
         '开局已部署 · 从下往上第{row}行、从左往右第{column}列',
     'rd.operators.detail2.paradox.squad.hidden': '战斗中途登场',
+    'rd.operators.detail2.paradox.squad.placedCount': '开局已部署{count}人',
+    'rd.operators.detail2.paradox.squad.hiddenCount': '战斗中途登场{count}人',
     'rd.operators.detail2.paradox.squad.showAll': '查看全部{count}人',
     'rd.operators.detail2.paradox.squad.showLess': '收起',
     'rd.operators.detail2.appearances.empty': '没有以该干员名字说出的台词。',
@@ -89,6 +93,8 @@ const Map<String, Map<String, String>> operatorExtrasExtraMessages = {
     'rd.operators.detail2.paradox.squad.placed':
         '最初から配置済み · 下から{row}行目、左から{column}列目',
     'rd.operators.detail2.paradox.squad.hidden': '戦闘の途中で登場',
+    'rd.operators.detail2.paradox.squad.placedCount': '最初から配置済み{count}名',
+    'rd.operators.detail2.paradox.squad.hiddenCount': '戦闘の途中で登場{count}名',
     'rd.operators.detail2.paradox.squad.showAll': '{count}名をすべて表示',
     'rd.operators.detail2.paradox.squad.showLess': '閉じる',
     'rd.operators.detail2.appearances.empty': 'このオペレーターの名前で話しているセリフはありません。',
@@ -121,6 +127,8 @@ const Map<String, Map<String, String>> operatorExtrasExtraMessages = {
     'rd.operators.detail2.paradox.squad.placed':
         '開局已部署 · 由下往上第{row}行、由左往右第{column}列',
     'rd.operators.detail2.paradox.squad.hidden': '戰鬥中途登場',
+    'rd.operators.detail2.paradox.squad.placedCount': '開局已部署{count}人',
+    'rd.operators.detail2.paradox.squad.hiddenCount': '戰鬥中途登場{count}人',
     'rd.operators.detail2.paradox.squad.showAll': '查看全部{count}人',
     'rd.operators.detail2.paradox.squad.showLess': '收起',
     'rd.operators.detail2.appearances.empty': '沒有以該幹員名字說出的台詞。',
@@ -158,6 +166,10 @@ const Map<String, Map<String, String>> operatorExtrasExtraMessages = {
     'rd.operators.detail2.paradox.squad.placed':
         'Already deployed · row {row} from the bottom, column {column} from the left',
     'rd.operators.detail2.paradox.squad.hidden': 'Joins during the battle',
+    'rd.operators.detail2.paradox.squad.placedCount':
+        'Already deployed: {count}',
+    'rd.operators.detail2.paradox.squad.hiddenCount':
+        'Joining during the battle: {count}',
     'rd.operators.detail2.paradox.squad.showAll': 'Show all {count}',
     'rd.operators.detail2.paradox.squad.showLess': 'Show less',
     'rd.operators.detail2.appearances.empty':

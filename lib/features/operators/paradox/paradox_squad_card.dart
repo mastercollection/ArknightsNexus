@@ -50,6 +50,11 @@ class _ParadoxSquadCardState extends ConsumerState<ParadoxSquadCard> {
     final operators = ref.watch(storyOperatorsProvider).valueOrNull?.byId ??
         const <String, OperatorDetail>{};
     final more = compact && squad.length > _shownOnPhone;
+    // The squad lists these last, so a cut list would hardly mention them.
+    final hidden = squad.where((member) => member.hidden).length;
+    final placed = squad
+        .where((member) => !member.hidden && member.placedAt != null)
+        .length;
     return RdCard(
       padding: EdgeInsets.all(compact ? 14 : 20),
       child: Column(
@@ -77,6 +82,22 @@ class _ParadoxSquadCardState extends ConsumerState<ParadoxSquadCard> {
                 ),
             ],
           ),
+          if (more && !_all && placed + hidden > 0)
+            Text(
+              [
+                if (placed > 0)
+                  i18n.t(
+                    'rd.operators.detail2.paradox.squad.placedCount',
+                    {'count': placed},
+                  ),
+                if (hidden > 0)
+                  i18n.t(
+                    'rd.operators.detail2.paradox.squad.hiddenCount',
+                    {'count': hidden},
+                  ),
+              ].join(' · '),
+              style: RdText.small,
+            ),
           if (more)
             RdButton(
               key: const ValueKey('paradox-squad-all'),

@@ -148,13 +148,17 @@ void main() {
       expect(tester.takeException(), isNull);
 
       const all = ValueKey('paradox-squad-all');
+      final counts = find.text('처음부터 배치됨 1명 · 전투 중에 등장 1명');
       if (label == 'phone') {
         expect(_member('char_230_savage'), findsNothing);
+        expect(counts, findsOneWidget);
         await tapExtras(tester, find.byKey(all));
       } else {
         expect(find.byKey(all), findsNothing);
       }
       expect(_member('char_230_savage'), findsOneWidget);
+      // Every member is there to say it.
+      expect(counts, findsNothing);
 
       await tapExtras(tester, _member('char_009_12fce'));
       expect(toolTopLocation(tester), '/operators/char_009_12fce');
@@ -174,6 +178,33 @@ void main() {
       expect(toolLocation(tester), '/operators/$_lin');
     });
   }
+
+  testWidgets('a cut squad says who joins although they are cut off',
+      (tester) async {
+    await pumpExtras(
+      tester,
+      operatorId: _lin,
+      location: paradoxMapPath(_lin),
+      size: extrasSizes.first.$2,
+      stages: FakeParadoxStageService(
+        squad: const [
+          StageSquadMember(operatorId: _lin, level: 1),
+          StageSquadMember(operatorId: 'char_230_savage', level: 1),
+          StageSquadMember(operatorId: 'char_009_12fce', level: 1),
+          StageSquadMember(
+            operatorId: 'char_124_kroos',
+            level: 1,
+            hidden: true,
+          ),
+        ],
+      ),
+    );
+    expect(_member('char_124_kroos'), findsNothing);
+    expect(
+      find.text(extrasText('paradox.squad.hiddenCount', {'count': 1})),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a level of a region ahead is read from there', (tester) async {
     await pumpExtras(
