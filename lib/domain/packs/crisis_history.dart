@@ -150,6 +150,10 @@ final class ContractMap {
   String get fileName =>
       returns ? id.substring(0, id.length - _returnSuffix.length) : id;
 
+  /// Which kind of seasons it was made for.
+  ContractSeriesKind get kind =>
+      _isLater ? ContractSeriesKind.scored : ContractSeriesKind.risk;
+
   bool get _isLater => id.startsWith(_laterPrefix);
 
   /// Upstream level id, as the tables write such ids.

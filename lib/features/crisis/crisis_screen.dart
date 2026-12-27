@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,25 +12,62 @@ import '../events/events_widgets.dart';
 import '../shared/region_async.dart';
 import 'crisis_controller.dart';
 import 'crisis_providers.dart';
+import 'crisis_tabs.dart';
 import 'crisis_tool.dart';
 import 'crisis_widgets.dart';
 
 /// `/tools/crisis`: the seasons of the Holographic Combat Matrix with their
 /// stages and medals, newest first.
-class CrisisScreen extends ConsumerWidget {
-  const CrisisScreen({super.key});
+class CrisisScreen extends ConsumerStatefulWidget {
+  const CrisisScreen({this.seasonId, super.key});
 
   static const routeName = 'crisis';
 
+  /// The season the list opens at; one it does not show changes nothing.
+  final String? seasonId;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CrisisScreen> createState() => _CrisisScreenState();
+}
+
+class _CrisisScreenState extends ConsumerState<CrisisScreen> {
+  final _target = GlobalKey();
+
+  /// The season that was scrolled to: the reader scrolls on from there.
+  String? _shown;
+
+  @override
+  void didUpdateWidget(CrisisScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.seasonId != widget.seasonId) {
+      _shown = null;
+    }
+  }
+
+  void _showSeason() {
+    final id = widget.seasonId;
+    if (id == null || _shown == id) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _target.currentContext;
+      if (context != null && _shown != id) {
+        _shown = id;
+        unawaited(Scrollable.ensureVisible(context));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final data = ref.watch(crisisDataProvider).orLoading;
     final seasons = ref.watch(crisisSeasonsProvider);
+    _showSeason();
     return RdToolPage(
       title: i18n.t(crisisTool.titleKey),
-      subtitle: i18n.t(crisisTool.summaryKey),
       backTooltip: i18n.t('kit.back'),
+      headerBottom: const CrisisTabs(current: CrisisTab.matrix),
       actions: [CrisisHelpButton(i18n: i18n)],
       child: !data.hasValue
           ? CrisisDataState(data: data)
@@ -37,7 +76,10 @@ class CrisisScreen extends ConsumerWidget {
               children: [
                 for (final (index, season) in seasons.indexed) ...[
                   if (index > 0) const SizedBox(height: 14),
-                  _Season(season: season),
+                  _Season(
+                    key: season.id == widget.seasonId ? _target : null,
+                    season: season,
+                  ),
                 ],
               ],
             ),
@@ -46,7 +88,7 @@ class CrisisScreen extends ConsumerWidget {
 }
 
 class _Season extends ConsumerWidget {
-  const _Season({required this.season});
+  const _Season({required this.season, super.key});
 
   final HologramSeason season;
 
