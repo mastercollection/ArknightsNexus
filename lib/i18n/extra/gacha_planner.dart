@@ -407,7 +407,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.odds.guarantee': '{count}回目の確定（{name}）を含みます。',
     'gacha_planner.odds.inferred': 'このスカウトのピックアップは、開始日に初登場したオペレーターからの推定です。',
     'gacha_planner.pity': '前回の★6からの回数',
-    'gacha_planner.pity.note.standard': '通常系スカウトで共通',
+    'gacha_planner.pity.note.standard': 'スタンダードスカウトで共通',
     'gacha_planner.pity.note.kernel': '中堅スカウトで共通',
     'gacha_planner.pity.note.own': 'このスカウトのみ',
     'gacha_planner.pity.carried': '回数を共有する前のスカウトに計画があるため、前回の★6から0回として計算します。',
@@ -430,8 +430,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.custom.type': '種類',
     'gacha_planner.custom.note': '同じ種類の直近のスカウトのルールで確率を計算します。',
     'gacha_planner.custom.save': '保存',
-    'gacha_planner.type.SINGLE': '通常スカウト（ピックアップ1人）',
-    'gacha_planner.type.DOUBLE': '通常スカウト（ピックアップ2人）',
+    'gacha_planner.type.SINGLE': 'スタンダードスカウト（ピックアップ1人）',
+    'gacha_planner.type.DOUBLE': 'スタンダードスカウト（ピックアップ2人）',
     'gacha_planner.help.title': '計算の基準',
     'gacha_planner.help.tables': 'ゲームデータの値',
     'gacha_planner.help.tables.costs': 'スカウト1回は合成玉{pull}、純正源石1個は合成玉{prime}です。',
@@ -449,7 +449,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.assumed.selection':
         '1人ピックアップのスカウトで{selection}回以降の次の★6がピックアップ確定になるという回数は、このアプリが定めた値です。スカウトごとの詳細でオフにできます。',
     'gacha_planner.help.assumed.pity':
-        '前回の★6からの回数は、通常系どうし・中堅系どうしで引き継がれ、限定やコラボなどはスカウトごとに別に数えるものとします。',
+        '前回の★6からの回数は、スタンダードどうし・中堅どうしで引き継がれ、限定やコラボなどはスカウトごとに別に数えるものとします。',
     'gacha_planner.help.assumed.estimate':
         '未実装のスカウトは、他サーバーの日程から推定した月の1日に始まるものとして計算します。実際の日付とは異なる場合があります。',
     'gacha_planner.help.odds': '確率',
@@ -633,7 +633,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.convert.note':
         'Once Orundum runs out, each becomes {prime} Orundum. A pull costs {pull}.',
     'gacha_planner.income.title': 'Income',
-    'gacha_planner.income.month': 'About {amount} in 30 days',
+    'gacha_planner.income.month': '30 days: about {amount}',
     'gacha_planner.income.missing':
         "The stored data has no income numbers. Update the data to fill in those of the game's tables.",
     'gacha_planner.income.changed': "{unit} · {count} in the game's tables",
