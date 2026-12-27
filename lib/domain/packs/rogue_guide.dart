@@ -56,6 +56,99 @@ final class RogueGuide {
     return null;
   }
 
+  /// Whether any entry is from a region that is ahead.
+  bool get hasUnreleased =>
+      floors.any((floor) => floor.unreleasedSource != null) ||
+      relics.any((relic) => relic.unreleasedSource != null) ||
+      squads.any((squad) => squad.unreleasedSource != null) ||
+      endings.any((ending) => ending.unreleasedSource != null) ||
+      modes.any(
+        (mode) => mode.grades.any((grade) => grade.unreleasedSource != null),
+      ) ||
+      operations.any(
+        (operation) =>
+            operation.layouts.any((layout) => layout.unreleasedSource != null),
+      );
+
+  /// The guide without what the region has not released, nor any mention of
+  /// it in what it has.
+  RogueGuide released() {
+    if (!hasUnreleased) {
+      return this;
+    }
+    final hiddenOperations = {
+      for (final operation in operations)
+        if (operation.unreleasedSource != null) operation.id,
+    };
+    final hiddenRelics = {
+      for (final relic in relics)
+        if (relic.unreleasedSource != null) relic.id,
+    };
+    final hiddenEndings = {
+      for (final ending in endings)
+        if (ending.unreleasedSource != null) ending.id,
+    };
+    return RogueGuide(
+      floors: [
+        for (final floor in floors)
+          if (floor.unreleasedSource == null) floor,
+      ],
+      nodeTypes: nodeTypes,
+      operations: [
+        for (final operation in operations)
+          if (operation.unreleasedSource == null)
+            operation.copyWith(
+              layouts: [
+                for (final layout in operation.layouts)
+                  if (layout.unreleasedSource == null) layout,
+              ],
+              swaps: [
+                for (final swap in operation.swaps)
+                  if (!hiddenOperations.contains(swap.operationId) &&
+                      !hiddenRelics.contains(swap.relicId))
+                    swap,
+              ],
+              endings: [
+                for (final id in operation.endings)
+                  if (!hiddenEndings.contains(id)) id,
+              ],
+            ),
+      ],
+      relics: [
+        for (final relic in relics)
+          if (relic.unreleasedSource == null)
+            relic.copyWith(
+              swaps: [
+                for (final (from, to) in relic.swaps)
+                  if (!hiddenOperations.contains(from) &&
+                      !hiddenOperations.contains(to))
+                    (from, to),
+              ],
+            ),
+      ],
+      squads: [
+        for (final squad in squads)
+          if (squad.unreleasedSource == null) squad,
+      ],
+      modes: [
+        for (final mode in modes)
+          mode.withGrades([
+            for (final grade in mode.grades)
+              if (grade.unreleasedSource == null) grade,
+          ]),
+      ],
+      endings: [
+        for (final ending in endings)
+          if (ending.unreleasedSource == null)
+            ending.withOperations([
+              for (final id in ending.operations)
+                if (!hiddenOperations.contains(id)) id,
+            ]),
+      ],
+      resources: resources,
+    );
+  }
+
   factory RogueGuide.fromJson(Map<String, Object?> json) => RogueGuide(
         floors: _listOf(json['floors'], RogueFloor.fromJson),
         nodeTypes: _listOf(json['nodes'], RogueNodeType.fromJson),
@@ -88,6 +181,7 @@ final class RogueFloor {
     this.number,
     this.isHidden = false,
     this.nodeTypes = const [],
+    this.unreleasedSource,
   });
 
   final String name;
@@ -103,12 +197,26 @@ final class RogueFloor {
   /// theme does not say.
   final List<String> nodeTypes;
 
+  /// The region its text is from while the pack's own region has not released
+  /// it; null for everything else.
+  final String? unreleasedSource;
+
+  RogueFloor from(String source) => RogueFloor(
+        name: name,
+        texts: texts,
+        number: number,
+        isHidden: isHidden,
+        nodeTypes: nodeTypes,
+        unreleasedSource: source,
+      );
+
   factory RogueFloor.fromJson(Map<String, Object?> json) => RogueFloor(
         name: json['name']! as String,
         texts: _strings(json['texts']),
         number: (json['number'] as num?)?.toInt(),
         isHidden: json['hidden'] == true,
         nodeTypes: _strings(json['nodes']),
+        unreleasedSource: json['from'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -117,6 +225,7 @@ final class RogueFloor {
         if (number != null) 'number': number,
         if (isHidden) 'hidden': true,
         if (nodeTypes.isNotEmpty) 'nodes': nodeTypes,
+        if (unreleasedSource != null) 'from': unreleasedSource,
       };
 }
 
@@ -177,6 +286,7 @@ final class RogueOperation {
     this.emergencyText = '',
     this.swaps = const [],
     this.endings = const [],
+    this.unreleasedSource,
   });
 
   /// The id of the normal operation of the first layout.
@@ -204,6 +314,10 @@ final class RogueOperation {
   /// The [RogueEnding.id]s of the runs that end here.
   final List<String> endings;
 
+  /// The region its text is from while the pack's own region has not released
+  /// it; null for everything else.
+  final String? unreleasedSource;
+
   bool get hasEmergency => layouts.any((layout) => layout.emergencyId != null);
 
   /// The layout whose normal or emergency operation is [stageId].
@@ -216,6 +330,26 @@ final class RogueOperation {
     return null;
   }
 
+  RogueOperation copyWith({
+    List<RogueLayout>? layouts,
+    List<RogueSwap>? swaps,
+    List<String>? endings,
+    String? unreleasedSource,
+  }) =>
+      RogueOperation(
+        id: id,
+        code: code,
+        name: name,
+        text: text,
+        group: group,
+        floor: floor,
+        emergencyText: emergencyText,
+        layouts: layouts ?? this.layouts,
+        swaps: swaps ?? this.swaps,
+        endings: endings ?? this.endings,
+        unreleasedSource: unreleasedSource ?? this.unreleasedSource,
+      );
+
   factory RogueOperation.fromJson(Map<String, Object?> json) => RogueOperation(
         id: json['id']! as String,
         code: json['code'] as String? ?? '',
@@ -227,6 +361,7 @@ final class RogueOperation {
         layouts: _listOf(json['layouts'], RogueLayout.fromJson),
         swaps: _listOf(json['swaps'], RogueSwap.fromJson),
         endings: _strings(json['endings']),
+        unreleasedSource: json['from'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -240,6 +375,7 @@ final class RogueOperation {
         'layouts': [for (final layout in layouts) layout.toJson()],
         if (swaps.isNotEmpty) 'swaps': [for (final s in swaps) s.toJson()],
         if (endings.isNotEmpty) 'endings': endings,
+        if (unreleasedSource != null) 'from': unreleasedSource,
       };
 }
 
@@ -249,6 +385,7 @@ final class RogueLayout {
     required this.id,
     required this.levelId,
     this.emergencyId,
+    this.unreleasedSource,
   });
 
   /// The stage id, which also names the map picture.
@@ -258,16 +395,29 @@ final class RogueLayout {
   /// The emergency operation on the same level file; null when there is none.
   final String? emergencyId;
 
+  /// The region its text is from while the pack's own region has not released
+  /// it; null for everything else.
+  final String? unreleasedSource;
+
+  RogueLayout from(String source) => RogueLayout(
+        id: id,
+        levelId: levelId,
+        emergencyId: emergencyId,
+        unreleasedSource: source,
+      );
+
   factory RogueLayout.fromJson(Map<String, Object?> json) => RogueLayout(
         id: json['id']! as String,
         levelId: json['level']! as String,
         emergencyId: json['emergency'] as String?,
+        unreleasedSource: json['from'] as String?,
       );
 
   Map<String, Object?> toJson() => {
         'id': id,
         'level': levelId,
         if (emergencyId != null) 'emergency': emergencyId,
+        if (unreleasedSource != null) 'from': unreleasedSource,
       };
 }
 
@@ -330,6 +480,7 @@ final class RogueRelic {
     this.grades = const [],
     this.events = const [],
     this.swaps = const [],
+    this.unreleasedSource,
   });
 
   /// Also names its picture.
@@ -358,6 +509,30 @@ final class RogueRelic {
   /// The operations it changes: from, to.
   final List<(String, String)> swaps;
 
+  /// The region its text is from while the pack's own region has not released
+  /// it; null for everything else.
+  final String? unreleasedSource;
+
+  RogueRelic copyWith({
+    List<String>? events,
+    List<(String, String)>? swaps,
+    String? unreleasedSource,
+  }) =>
+      RogueRelic(
+        id: id,
+        number: number,
+        name: name,
+        effect: effect,
+        text: text,
+        rarity: rarity,
+        isCursed: isCursed,
+        unlock: unlock,
+        grades: grades,
+        events: events ?? this.events,
+        swaps: swaps ?? this.swaps,
+        unreleasedSource: unreleasedSource ?? this.unreleasedSource,
+      );
+
   factory RogueRelic.fromJson(Map<String, Object?> json) => RogueRelic(
         id: json['id']! as String,
         number: json['number'] as String? ?? '',
@@ -373,6 +548,7 @@ final class RogueRelic {
           for (final pair in json['swaps'] as List? ?? const [])
             ((pair as List)[0] as String, pair[1] as String),
         ],
+        unreleasedSource: json['from'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -390,6 +566,7 @@ final class RogueRelic {
           'swaps': [
             for (final (from, to) in swaps) [from, to],
           ],
+        if (unreleasedSource != null) 'from': unreleasedSource,
       };
 }
 
@@ -422,6 +599,7 @@ final class RogueSquad {
     required this.name,
     required this.levels,
     this.outcomes = const [],
+    this.unreleasedSource,
   });
 
   final String id;
@@ -433,11 +611,24 @@ final class RogueSquad {
   /// The effects a squad with a random effect can get.
   final List<String> outcomes;
 
+  /// The region its text is from while the pack's own region has not released
+  /// it; null for everything else.
+  final String? unreleasedSource;
+
+  RogueSquad from(String source) => RogueSquad(
+        id: id,
+        name: name,
+        levels: levels,
+        outcomes: outcomes,
+        unreleasedSource: source,
+      );
+
   factory RogueSquad.fromJson(Map<String, Object?> json) => RogueSquad(
         id: json['id']! as String,
         name: json['name']! as String,
         levels: _listOf(json['levels'], RogueSquadLevel.fromJson),
         outcomes: _strings(json['outcomes']),
+        unreleasedSource: json['from'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -445,6 +636,7 @@ final class RogueSquad {
         'name': name,
         'levels': [for (final level in levels) level.toJson()],
         if (outcomes.isNotEmpty) 'outcomes': outcomes,
+        if (unreleasedSource != null) 'from': unreleasedSource,
       };
 }
 
@@ -495,6 +687,9 @@ final class RogueMode {
   /// Never empty; a mode without a choice of difficulty has one.
   final List<RogueGrade> grades;
 
+  RogueMode withGrades(List<RogueGrade> grades) =>
+      RogueMode(id: id, name: name, text: text, grades: grades);
+
   factory RogueMode.fromJson(Map<String, Object?> json) => RogueMode(
         id: json['id']! as String,
         name: json['name']! as String,
@@ -518,6 +713,8 @@ final class RogueGrade {
     this.scorePercent = 0,
     this.unlock = '',
     this.start = const {},
+    this.growth,
+    this.unreleasedSource,
   });
 
   final int grade;
@@ -536,6 +733,25 @@ final class RogueGrade {
   /// Empty when the start depends on the chosen squad or challenge.
   final Map<RogueResource, int> start;
 
+  /// How much stronger enemies get with every floor; null when the game says
+  /// nothing about it.
+  final RogueGrowth? growth;
+
+  /// The region its text is from while the pack's own region has not released
+  /// it; null for everything else.
+  final String? unreleasedSource;
+
+  RogueGrade from(String source) => RogueGrade(
+        grade: grade,
+        rule: rule,
+        summary: summary,
+        scorePercent: scorePercent,
+        unlock: unlock,
+        start: start,
+        growth: growth,
+        unreleasedSource: source,
+      );
+
   factory RogueGrade.fromJson(Map<String, Object?> json) => RogueGrade(
         grade: (json['grade']! as num).toInt(),
         rule: json['rule'] as String? ?? '',
@@ -543,6 +759,12 @@ final class RogueGrade {
         scorePercent: (json['score'] as num?)?.toInt() ?? 0,
         unlock: json['unlock'] as String? ?? '',
         start: _resourcesOf(json['start'], (value) => (value! as num).toInt()),
+        growth: switch (json['growth']) {
+          [final num atk, final num hp] =>
+            RogueGrowth(atkPercent: atk.toInt(), hpPercent: hp.toInt()),
+          _ => null,
+        },
+        unreleasedSource: json['from'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -552,7 +774,18 @@ final class RogueGrade {
         if (scorePercent != 0) 'score': scorePercent,
         if (unlock.isNotEmpty) 'unlock': unlock,
         if (start.isNotEmpty) 'start': _resourcesJson(start),
+        if (growth case final growth?)
+          'growth': [growth.atkPercent, growth.hpPercent],
+        if (unreleasedSource != null) 'from': unreleasedSource,
       };
+}
+
+/// The percentages of a grade's text: enemies gain them with every floor.
+final class RogueGrowth {
+  const RogueGrowth({required this.atkPercent, required this.hpPercent});
+
+  final int atkPercent;
+  final int hpPercent;
 }
 
 /// An ending of a theme.
@@ -564,6 +797,7 @@ final class RogueEnding {
     this.change = '',
     this.operations = const [],
     this.stories = const [],
+    this.unreleasedSource,
   });
 
   final String id;
@@ -580,6 +814,24 @@ final class RogueEnding {
   /// The stories it unlocks in the archive, each with the game's hint.
   final List<RogueEndingStory> stories;
 
+  /// The region its text is from while the pack's own region has not released
+  /// it; null for everything else.
+  final String? unreleasedSource;
+
+  RogueEnding withOperations(
+    List<String> operations, {
+    String? unreleasedSource,
+  }) =>
+      RogueEnding(
+        id: id,
+        name: name,
+        text: text,
+        change: change,
+        operations: operations,
+        stories: stories,
+        unreleasedSource: unreleasedSource ?? this.unreleasedSource,
+      );
+
   factory RogueEnding.fromJson(Map<String, Object?> json) => RogueEnding(
         id: json['id']! as String,
         name: json['name']! as String,
@@ -587,6 +839,7 @@ final class RogueEnding {
         change: json['change'] as String? ?? '',
         operations: _strings(json['operations']),
         stories: _listOf(json['stories'], RogueEndingStory.fromJson),
+        unreleasedSource: json['from'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -597,6 +850,7 @@ final class RogueEnding {
         if (operations.isNotEmpty) 'operations': operations,
         if (stories.isNotEmpty)
           'stories': [for (final s in stories) s.toJson()],
+        if (unreleasedSource != null) 'from': unreleasedSource,
       };
 }
 

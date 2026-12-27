@@ -11,44 +11,79 @@ import 'rogue_theme.dart';
 /// whose id starts with the same stem. What it repeats is listed once:
 /// encounters that are the same word for word, and scenes and choices an
 /// encounter has several copies of.
-RogueEvents normalizeRogueEvents(RogueTheme theme) {
-  final raw = theme.raw;
-  final openings = <String, RawRogueScene>{
-    for (final scene in raw.scenes)
-      if (_openingPattern.firstMatch(scene.id) case final match?)
-        match[1]!: scene,
-  };
-  final scenes = <String, List<RawRogueScene>>{};
-  for (final scene in raw.scenes) {
-    final stem = _stemOf(scene.id, 'scene_', openings);
-    if (stem != null && scene.id != openings[stem]!.id) {
-      (scenes[stem] ??= []).add(scene);
+///
+/// [ahead] are the same theme in the regions that released more of it. What
+/// only they have is added with its source: whole encounters after the
+/// region's own, and new scenes and choices at the end of an encounter.
+RogueEvents normalizeRogueEvents(
+  RogueTheme theme, {
+  List<RogueAheadTheme> ahead = const [],
+}) {
+  final own = _EventParts(theme);
+  final sources = [
+    for (final (:source, :theme) in ahead) (source, _EventParts(theme)),
+  ];
+  final seen = <String>{};
+  final events = <RogueEvent>[];
+  for (final stem in own.openings.keys) {
+    final builder = _EventBuilder(own, stem);
+    final isBlank = builder.title.trim().isEmpty && builder.text.trim().isEmpty;
+    if (isBlank || !seen.add(builder.content)) {
+      continue;
     }
+    final known = [own];
+    for (final (source, parts) in sources) {
+      builder.addAhead(source, parts, known: known);
+      known.add(parts);
+    }
+    events.add(builder.build());
   }
-  final choices = <String, List<RawRogueChoice>>{};
-  for (final choice in raw.choices) {
-    final stem = _stemOf(choice.id, 'choice_', openings);
-    if (stem != null) {
-      (choices[stem] ??= []).add(choice);
+
+  final known = {...own.openings.keys};
+  for (final (index, (source, parts)) in sources.indexed) {
+    for (final event in normalizeRogueEvents(ahead[index].theme).events) {
+      if (!known.contains(event.id)) {
+        events.add(event.from(source));
+      }
+    }
+    known.addAll(parts.openings.keys);
+  }
+  return RogueEvents(events: events);
+}
+
+/// The scenes and choices of a theme by encounter.
+final class _EventParts {
+  _EventParts(this.theme)
+      : openings = {
+          for (final scene in theme.raw.scenes)
+            if (_openingPattern.firstMatch(scene.id) case final match?)
+              match[1]!: scene,
+        } {
+    for (final scene in theme.raw.scenes) {
+      final stem = _stemOf(scene.id, 'scene_', openings);
+      if (stem != null && scene.id != openings[stem]!.id) {
+        (scenes[stem] ??= []).add(scene);
+        ids.add(scene.id);
+      }
+    }
+    for (final choice in theme.raw.choices) {
+      final stem = _stemOf(choice.id, 'choice_', openings);
+      if (stem != null) {
+        (choices[stem] ??= []).add(choice);
+        ids.add(choice.id);
+      }
     }
   }
 
-  final seen = <String>{};
-  final events = <RogueEvent>[];
-  for (final MapEntry(key: stem, value: opening) in openings.entries) {
-    final event = _event(
-      theme,
-      stem,
-      opening,
-      scenes[stem] ?? const [],
-      choices[stem] ?? const [],
-    );
-    final isBlank = event.title.trim().isEmpty && event.text.trim().isEmpty;
-    if (!isBlank && seen.add(jsonEncode(event.toJson()..remove('id')))) {
-      events.add(event);
-    }
-  }
-  return RogueEvents(events: events);
+  final RogueTheme theme;
+
+  /// By stem, as the next two.
+  final Map<String, RawRogueScene> openings;
+  final scenes = <String, List<RawRogueScene>>{};
+  final choices = <String, List<RawRogueChoice>>{};
+
+  /// Of every scene and choice above.
+  final ids = <String>{};
 }
 
 final _openingPattern = RegExp(r'^scene_(.+)_enter$');
@@ -69,50 +104,135 @@ String? _stemOf(String id, String prefix, Map<String, Object?> stems) {
   return null;
 }
 
-RogueEvent _event(
-  RogueTheme theme,
-  String stem,
-  RawRogueScene opening,
-  List<RawRogueScene> rawScenes,
-  List<RawRogueChoice> rawChoices,
-) {
-  final scenes = <RogueScene>[];
-  final byContent = <(String, String), int>{};
-  final indexes = <String, int>{};
-  for (final raw in rawScenes) {
-    if (raw.description.trim().isEmpty) {
-      continue;
+typedef _ChoiceContent = (String, String, String, String?);
+
+/// Puts one encounter together.
+final class _EventBuilder {
+  _EventBuilder(this._own, this._stem) : _opening = _own.openings[_stem]! {
+    final byContent = <(String, String), int>{};
+    for (final raw in _own.scenes[_stem] ?? const <RawRogueScene>[]) {
+      _addScene(raw, _opening, byContent);
     }
-    final title = raw.title == opening.title ? '' : raw.title;
-    indexes[raw.id] = byContent.putIfAbsent((title, raw.description), () {
-      scenes.add(RogueScene(text: raw.description, title: title));
-      return scenes.length - 1;
+    _choices.addAll(
+      _choicesOf(_own, _own.choices[_stem] ?? const [], source: null),
+    );
+  }
+
+  final _EventParts _own;
+  final String _stem;
+  final RawRogueScene _opening;
+  final _scenes = <RogueScene>[];
+  final _choices = <RogueChoice>[];
+
+  /// The place of a scene in [_scenes] by its id in the table.
+  final _indexes = <String, int>{};
+
+  String get title => _opening.title;
+  String get text => _opening.description;
+
+  /// Equal for encounters that are the same word for word.
+  String get content => jsonEncode(build().toJson()..remove('id'));
+
+  RogueEvent build() => RogueEvent(
+        id: _stem,
+        title: title,
+        text: text,
+        kind: _kindOf(_own.theme, _stem, _opening.id),
+        image: rogueSceneImage(_opening.background),
+        choices: [..._choices],
+        scenes: [..._scenes],
+      );
+
+  /// Adds the scenes and choices of [parts] that none of [known] has.
+  void addAhead(
+    String source,
+    _EventParts parts, {
+    required List<_EventParts> known,
+  }) {
+    final opening = parts.openings[_stem];
+    if (opening == null) {
+      return;
+    }
+    bool isKnown(String id) => known.any((parts) => parts.ids.contains(id));
+
+    // Compared in the text of [source]: a new copy of a scene or choice the
+    // region has is nothing new.
+    final scenes = parts.scenes[_stem] ?? const <RawRogueScene>[];
+    final byContent = <(String, String), int>{
+      for (final raw in scenes)
+        if (_indexes[raw.id] case final index?)
+          _sceneContent(raw, opening): index,
+    };
+    for (final raw in scenes) {
+      if (!isKnown(raw.id)) {
+        _addScene(raw, opening, byContent, source: source);
+      }
+    }
+
+    final choices = parts.choices[_stem] ?? const <RawRogueChoice>[];
+    final knownContents = {
+      for (final raw in choices)
+        if (isKnown(raw.id)) _choiceContent(parts.theme, raw),
+    };
+    _choices.addAll(
+      _choicesOf(
+        parts,
+        [
+          for (final raw in choices)
+            if (!isKnown(raw.id) &&
+                !knownContents.contains(_choiceContent(parts.theme, raw)))
+              raw,
+        ],
+        source: source,
+      ),
+    );
+  }
+
+  static (String, String) _sceneContent(
+    RawRogueScene raw,
+    RawRogueScene opening,
+  ) =>
+      (raw.title == opening.title ? '' : raw.title, raw.description);
+
+  void _addScene(
+    RawRogueScene raw,
+    RawRogueScene opening,
+    Map<(String, String), int> byContent, {
+    String? source,
+  }) {
+    if (raw.description.trim().isEmpty) {
+      return;
+    }
+    final content = _sceneContent(raw, opening);
+    _indexes[raw.id] = byContent.putIfAbsent(content, () {
+      final (title, text) = content;
+      _scenes.add(
+        RogueScene(text: text, title: title, unreleasedSource: source),
+      );
+      return _scenes.length - 1;
     });
   }
 
-  final next = <(String, String, String, String?), List<int>>{};
-  for (final raw in rawChoices) {
-    if (raw.title.trim().isEmpty) {
-      continue;
-    }
-    final targets = next[(
-      raw.title,
-      raw.description,
-      raw.lock,
-      theme.relicOf(raw.itemId),
-    )] ??= [];
-    final target = indexes[raw.nextSceneId];
-    if (target != null && !targets.contains(target)) {
-      targets.add(target);
-    }
-  }
+  static _ChoiceContent _choiceContent(RogueTheme theme, RawRogueChoice raw) =>
+      (raw.title, raw.description, raw.lock, theme.relicOf(raw.itemId));
 
-  return RogueEvent(
-    id: stem,
-    title: opening.title,
-    text: opening.description,
-    kind: _kindOf(theme, stem, opening.id),
-    choices: [
+  List<RogueChoice> _choicesOf(
+    _EventParts parts,
+    List<RawRogueChoice> rawChoices, {
+    required String? source,
+  }) {
+    final next = <_ChoiceContent, List<int>>{};
+    for (final raw in rawChoices) {
+      if (raw.title.trim().isEmpty) {
+        continue;
+      }
+      final targets = next[_choiceContent(parts.theme, raw)] ??= [];
+      final target = _indexes[raw.nextSceneId];
+      if (target != null && !targets.contains(target)) {
+        targets.add(target);
+      }
+    }
+    return [
       for (final MapEntry(key: (title, effect, lock, itemRelic), value: targets)
           in next.entries)
         RogueChoice(
@@ -124,13 +244,19 @@ RogueEvent _event(
           // has a place for one only.
           relicIds: {
             if (itemRelic != null) itemRelic,
-            ...theme.relicsNamedIn(effect),
+            ...parts.theme.relicsNamedIn(effect),
           }.toList(),
+          unreleasedSource: source,
         ),
-    ],
-    scenes: scenes,
-  );
+    ];
+  }
 }
+
+/// A scene's `background` as the story art names it: one id of theme 4 keeps
+/// its file extension.
+String rogueSceneImage(String background) => background.endsWith('.png')
+    ? background.substring(0, background.length - '.png'.length)
+    : background;
 
 /// The node type of an encounter. The table names it only for the scenes its
 /// run summary mentions; the rest is read from the id.

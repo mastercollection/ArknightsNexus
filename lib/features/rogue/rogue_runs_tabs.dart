@@ -47,7 +47,11 @@ class _SquadCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(squad.name, style: RdText.sectionTitle),
+          _Title(
+            Text(squad.name, style: RdText.sectionTitle),
+            source: squad.unreleasedSource,
+            i18n: i18n,
+          ),
           for (final (index, level) in levels.indexed) ...[
             SizedBox(height: index == 0 ? 6 : 12),
             if (levels.length > 1) ...[
@@ -79,6 +83,31 @@ class _SquadCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// A card's title with the badge of an entry only a region ahead has.
+class _Title extends StatelessWidget {
+  const _Title(this.title, {required this.source, required this.i18n});
+
+  final Widget title;
+  final String? source;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = this.source;
+    return source == null
+        ? title
+        : Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              title,
+              RogueUnreleasedBadge(source: source, i18n: i18n),
+            ],
+          );
   }
 }
 
@@ -229,6 +258,13 @@ class _GradeRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (grade.unreleasedSource case final source?) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: RogueUnreleasedBadge(source: source, i18n: i18n),
+                  ),
+                  const SizedBox(height: 6),
+                ],
                 RogueText(
                   grade.rule,
                   style: const TextStyle(
@@ -349,7 +385,11 @@ class _EndingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RdHeading(ending.name, fontSize: 16),
+          _Title(
+            RdHeading(ending.name, fontSize: 16),
+            source: ending.unreleasedSource,
+            i18n: i18n,
+          ),
           const SizedBox(height: 8),
           RogueText(ending.text),
           if (ending.change.isNotEmpty) ...[
@@ -369,6 +409,10 @@ class _EndingCard extends StatelessWidget {
                   child: RogueLink(
                     key: ValueKey('rogue-ending-op-${ending.id}-$id'),
                     label: operation.name,
+                    badge: RogueUnreleasedBadge.inLine(
+                      i18n,
+                      operation.unreleasedSource,
+                    ),
                     note: rogueBriefingRule(operation.text),
                     onTap: () => context.push(rogueOperationPath(topicId, id)),
                   ),

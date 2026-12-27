@@ -8,6 +8,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
+import 'rogue_run.dart';
 import 'rogue_tool.dart';
 import 'rogue_widgets.dart';
 
@@ -48,6 +49,8 @@ class _RelicSheet extends ConsumerWidget {
         ? null
         : ref.watch(rogueEventsProvider(topicId)).valueOrNull;
     void open(String location) => Navigator.of(context).pop(location);
+    final run = ref.watch(rogueRunProvider);
+    final isHeld = run.isHeld(topicId, relic.id);
 
     return RdSheetFrame(
       semanticLabel: relic.name,
@@ -71,6 +74,8 @@ class _RelicSheet extends ConsumerWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    if (relic.unreleasedSource case final source?)
+                      RogueUnreleasedBadge(source: source, i18n: i18n),
                     if (relic.number.isNotEmpty)
                       Text(
                         'No.${relic.number}',
@@ -97,6 +102,23 @@ class _RelicSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: RdChip(
+              key: const ValueKey('rogue-relic-held'),
+              label: i18n.t('rogue.run.held'),
+              leading: Icon(
+                isHeld ? Icons.check_circle : Icons.add_circle_outline,
+                size: 18,
+                color: isHeld ? RdColors.accentText : RdColors.text2,
+              ),
+              selected: isHeld,
+              height: 40,
+              onPressed:
+                  run.isLoaded ? () => run.toggle(topicId, relic.id) : null,
+            ),
+          ),
+          const SizedBox(height: 14),
           if (relic.grades.isEmpty)
             RogueText(relic.effect, style: _effectStyle)
           else ...[
@@ -163,6 +185,10 @@ class _RelicSheet extends ConsumerWidget {
                   ),
                   label: events?.event(id)?.title ??
                       i18n.t('rogue.relic.openEvent'),
+                  badge: RogueUnreleasedBadge.inLine(
+                    i18n,
+                    events?.event(id)?.unreleasedSource,
+                  ),
                   note: _versionOf(events, id, i18n),
                   onTap: () => open(rogueEventPath(topicId, id)),
                 ),
@@ -183,6 +209,10 @@ class _RelicSheet extends ConsumerWidget {
                     color: RdColors.text2,
                   ),
                   label: guide.operation(to)?.name ?? to,
+                  badge: RogueUnreleasedBadge.inLine(
+                    i18n,
+                    guide.operation(to)?.unreleasedSource,
+                  ),
                   note: i18n.t('rogue.swap.from', {
                     'name': guide.operation(from)?.name ?? from,
                   }),

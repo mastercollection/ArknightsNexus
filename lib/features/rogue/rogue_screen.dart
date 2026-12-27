@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../domain/packs/rogue.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart';
+import '../shared/app_prefs.dart';
 import '../shared/region_async.dart';
 import 'rogue_providers.dart';
 import 'rogue_tool.dart';
@@ -40,6 +42,7 @@ class RogueScreen extends ConsumerWidget {
                   _TopicCard(
                     key: ValueKey('rogue-topic-${topic.id}'),
                     topic: topic,
+                    showsAhead: ref.watch(includeUnreleasedProvider),
                     i18n: i18n,
                   ),
               ],
@@ -50,10 +53,26 @@ class RogueScreen extends ConsumerWidget {
 }
 
 class _TopicCard extends StatelessWidget {
-  const _TopicCard({required this.topic, required this.i18n, super.key});
+  const _TopicCard({
+    required this.topic,
+    required this.showsAhead,
+    required this.i18n,
+    super.key,
+  });
 
   final RogueTopic topic;
+
+  /// Whether the lists of the theme show what only a region ahead has.
+  final bool showsAhead;
   final NexusI18n i18n;
+
+  static final _counted = <(RogueTab, int Function(RogueCounts))>[
+    (RogueTab.operations, (counts) => counts.operations),
+    (RogueTab.relics, (counts) => counts.relics),
+    (RogueTab.events, (counts) => counts.events),
+    (RogueTab.squads, (counts) => counts.squads),
+    (RogueTab.endings, (counts) => counts.endings),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -92,14 +111,30 @@ class _TopicCard extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final (tab, count) in [
-                (RogueTab.operations, counts.operations),
-                (RogueTab.relics, counts.relics),
-                (RogueTab.events, counts.events),
-                (RogueTab.squads, counts.squads),
-                (RogueTab.endings, counts.endings),
-              ])
-                RdPill(label: '${i18n.t('rogue.tab.${tab.name}')} $count'),
+              for (final (tab, of) in _counted)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RdPill(
+                      label: '${i18n.t('rogue.tab.${tab.name}')} ${of(counts)}',
+                    ),
+                    if (showsAhead)
+                      for (final MapEntry(key: source, value: added)
+                          in topic.ahead.entries)
+                        if (of(added) > 0) ...[
+                          const SizedBox(width: 4),
+                          UnreleasedBadge(
+                            key:
+                                ValueKey('rogue-ahead-${topic.id}-${tab.name}'),
+                            label: '+${of(added)} ${source.toUpperCase()}',
+                            tooltip: i18n.t(
+                              'rogue.unreleased.note',
+                              {'source': source.toUpperCase()},
+                            ),
+                          ),
+                        ],
+                  ],
+                ),
             ],
           ),
         ],

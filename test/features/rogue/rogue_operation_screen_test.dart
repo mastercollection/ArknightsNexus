@@ -1,10 +1,7 @@
-import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
-import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_body.dart';
-import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,31 +14,9 @@ String _t(String key, [Map<String, Object?> params = const {}]) =>
 
 Finder _key(String key) => find.byKey(ValueKey(key));
 
-/// Records what the shared stage view asks for; the view itself is tested
-/// with the stages.
-class _RecordingStageService implements StageService {
-  final refs = <LevelRef>[];
-
-  @override
-  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref) async {
-    refs.add(ref);
-    throw MissingLevelFailure(ref.levelId);
-  }
-
-  @override
-  Future<List<StageSummary>> listStages(RegionCode region) async => const [];
-
-  @override
-  Future<StageDetail> stageDetail(RegionCode region, String stageId) =>
-      throw UnimplementedError();
-
-  @override
-  Future<Map<String, String>> termNames(RegionCode region) async => const {};
-}
-
 void main() {
-  late _RecordingStageService stages;
-  setUp(() => stages = _RecordingStageService());
+  late RecordingStageService stages;
+  setUp(() => stages = RecordingStageService());
 
   LevelRef shown(WidgetTester tester) =>
       (tester.widget<StageDetailBody>(find.byType(StageDetailBody)).source
@@ -137,5 +112,43 @@ void main() {
       toolLocation(tester),
       roguePath('rogue_1', tab: RogueTab.operations),
     );
+  });
+
+  testWidgets('a level file only CN has is asked for there and may be missing',
+      (tester) async {
+    await pumpRogue(
+      tester,
+      location: rogueOperationPath('rogue_6', 'ro6_n_3_1'),
+      packs: rogueAheadFixture.packs(),
+      stages: stages,
+    );
+    expect(shown(tester).source, isNull);
+    expect(find.text('배치 2 · CN'), findsOneWidget);
+
+    await tester.tap(_key('rogue-layout-1'));
+    await tester.pumpAndSettle();
+    expect(shown(tester).source, RegionCode.cn);
+    expect(shown(tester).levelId, contains('DLC1'));
+    expect(find.text('미실장 · CN'), findsOneWidget);
+    expect(stages.refs.last.source, RegionCode.cn);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a link opens what the lists hide', (tester) async {
+    Future<void> open(String stageId) => pumpRogue(
+          tester,
+          location: rogueOperationPath('rogue_6', stageId),
+          packs: rogueAheadFixture.packs(),
+          stages: stages,
+          includeUnreleased: false,
+        );
+    await open('ro6_b_7');
+    expect(shown(tester).title, '熄日');
+    expect(shown(tester).source, RegionCode.cn);
+    await tester.pumpWidget(const SizedBox());
+
+    // What the lists do show does not mention the rest.
+    await open('ro6_n_3_1');
+    expect(_key('rogue-layout-1'), findsNothing);
   });
 }

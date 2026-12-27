@@ -90,6 +90,8 @@ class _FloorCard extends StatelessWidget {
                   textColor: RdColors.accentText,
                 ),
               Text(floor.name, style: RdText.sectionTitle),
+              if (floor.unreleasedSource case final source?)
+                RogueUnreleasedBadge(source: source, i18n: i18n),
               if (floor.isHidden)
                 RdPill(
                   label: i18n.t('rogue.floor.hidden'),

@@ -34,6 +34,7 @@ final class RogueTopic {
     required this.line,
     required this.startAt,
     required this.counts,
+    this.ahead = const {},
   });
 
   /// `rogue_1`; also the shard of its guide and its events.
@@ -47,12 +48,21 @@ final class RogueTopic {
   final int startAt;
   final RogueCounts counts;
 
+  /// What a region that is ahead adds to [counts], by region code. Counted
+  /// like [counts], and only there for what the region itself lacks.
+  final Map<String, RogueCounts> ahead;
+
   factory RogueTopic.fromJson(Map<String, Object?> json) => RogueTopic(
         id: json['id']! as String,
         name: json['name']! as String,
         line: json['line'] as String? ?? '',
         startAt: (json['start']! as num).toInt(),
         counts: RogueCounts.fromJson(json['counts']),
+        ahead: {
+          for (final MapEntry(key: source, value: counts)
+              in (json['ahead'] as Map? ?? const {}).entries)
+            source as String: RogueCounts.fromJson(counts),
+        },
       );
 
   Map<String, Object?> toJson() => {
@@ -61,6 +71,11 @@ final class RogueTopic {
         'line': line,
         'start': startAt,
         'counts': counts.toJson(),
+        if (ahead.isNotEmpty)
+          'ahead': {
+            for (final MapEntry(key: source, value: counts) in ahead.entries)
+              source: counts.toJson(),
+          },
       };
 }
 
@@ -81,6 +96,16 @@ final class RogueCounts {
   final int events;
   final int squads;
   final int endings;
+
+  bool get isEmpty => operations + relics + events + squads + endings == 0;
+
+  RogueCounts operator -(RogueCounts other) => RogueCounts(
+        operations: operations - other.operations,
+        relics: relics - other.relics,
+        events: events - other.events,
+        squads: squads - other.squads,
+        endings: endings - other.endings,
+      );
 
   factory RogueCounts.fromJson(Object? json) {
     final list = [for (final n in json! as List) (n as num).toInt()];

@@ -385,10 +385,33 @@ List<RogueMode> _modes(RawRogueDetail raw) {
               scorePercent: (row.scoreFactor * 100).round(),
               unlock: row.unlock,
               start: _startOf(starts[(mode, row.grade)]),
+              growth: _growthOf(row),
             ),
         ],
       ),
   ];
+}
+
+final _percentPattern = RegExp(r'(\d+)\s*[%％]');
+
+/// The percentages in the first line of a grade's summary: enemies gain them
+/// with every floor. Two numbers are ATK, then HP; with one both are the
+/// same. The table's own `growth` number only says whether there is a line to
+/// read, since the line tells ATK and HP apart and the number does not. The
+/// first theme has numbers and no line.
+RogueGrowth? _growthOf(RawRogueDifficulty row) {
+  if (row.growth <= 0) {
+    return null;
+  }
+  final percents = [
+    for (final match in _percentPattern.allMatches(
+      row.summary.split('\n').first,
+    ))
+      int.parse(match[1]!),
+  ];
+  return percents.isEmpty
+      ? null
+      : RogueGrowth(atkPercent: percents.first, hpPercent: percents.last);
 }
 
 Map<RogueResource, int> _startOf(RawRogueStart? start) {

@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/packs/rogue_mechanics.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/region_async.dart';
+import 'rogue_enemies.dart';
+import 'rogue_enemies_tab.dart';
 import 'rogue_events_tab.dart';
+import 'rogue_mechanics_tab.dart';
 import 'rogue_operations_tab.dart';
 import 'rogue_overview_tab.dart';
 import 'rogue_providers.dart';
@@ -18,6 +22,7 @@ class RogueTopicScreen extends ConsumerWidget {
   const RogueTopicScreen({
     required this.topicId,
     this.tab = RogueTab.overview,
+    this.relicId,
     super.key,
   });
 
@@ -29,15 +34,20 @@ class RogueTopicScreen extends ConsumerWidget {
   /// back from an entry both lead there.
   final RogueTab tab;
 
+  /// The collectible a link opens over [RogueTab.relics].
+  final String? relicId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final guide = ref.watch(rogueGuideProvider(topicId));
+    final guide = ref.watch(visibleRogueGuideProvider(topicId));
     final topic = ref.watch(rogueIndexProvider).valueOrNull?.topic(topicId);
     // Held here so that a tab keeps its search while another one is open.
     ref
+      ..watch(rogueEnemyFilterProvider(topicId).select((_) => null))
       ..watch(rogueRelicFilterProvider(topicId).select((_) => null))
-      ..watch(rogueEventFilterProvider(topicId).select((_) => null));
+      ..watch(rogueEventFilterProvider(topicId).select((_) => null))
+      ..watch(rogueMechanicFilterProvider(topicId).select((_) => null));
 
     return RdToolPage(
       title: topic?.name ?? i18n.t(rogueTool.titleKey),
@@ -63,8 +73,15 @@ class RogueTopicScreen extends ConsumerWidget {
           RogueTab.overview => RogueOverviewTab(guide: guide, i18n: i18n),
           RogueTab.operations =>
             RogueOperationsTab(topicId: topicId, guide: guide, i18n: i18n),
-          RogueTab.relics => RogueRelicsTab(topicId: topicId, guide: guide),
+          RogueTab.enemies => RogueEnemiesTab(topicId: topicId, guide: guide),
+          RogueTab.relics => RogueRelicsTab(
+              topicId: topicId,
+              guide: guide,
+              openRelicId: relicId,
+            ),
           RogueTab.events => RogueEventsTab(topicId: topicId, guide: guide),
+          RogueTab.mechanics =>
+            RogueMechanicsTab(topicId: topicId, guide: guide),
           RogueTab.squads => RogueSquadsTab(guide: guide, i18n: i18n),
           RogueTab.difficulty => RogueDifficultyTab(guide: guide, i18n: i18n),
           RogueTab.endings =>
@@ -120,12 +137,18 @@ class _TabBarState extends State<_TabBar> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    final tabs = [
+      for (final tab in RogueTab.values)
+        if (tab != RogueTab.mechanics ||
+            rogueThemesWithMechanics.contains(widget.topicId))
+          tab,
+    ];
+    return RdScrollStrip(
+      background: RdColors.bg,
       child: Row(
         children: [
-          for (final tab in RogueTab.values) ...[
-            if (tab != RogueTab.values.first) const SizedBox(width: 6),
+          for (final tab in tabs) ...[
+            if (tab != tabs.first) const SizedBox(width: 6),
             KeyedSubtree(
               key: tab == widget.selected ? _selected : null,
               child: RdChip(
