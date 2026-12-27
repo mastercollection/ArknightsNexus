@@ -1,0 +1,251 @@
+import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/features/ra/anchor/ra_anchor_paths.dart';
+import 'package:arknight_nexus/features/ra/anchor/ra_anchor_screen.dart';
+import 'package:arknight_nexus/features/ra/ra_tool.dart';
+import 'package:arknight_nexus/services/normalizers/packs/ra_anchor_pack.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/fake_pack_service.dart';
+import '../../../support/fixtures/packs/ra_anchor/ra_anchor_fixture.dart';
+import '../../../support/text_fit.dart';
+import '../../../support/tool_test_support.dart';
+import 'ra_anchor_test_support.dart';
+
+/// The parts of the tabs, and whether KR shows Chinese texts there.
+const _sections = {
+  RaAnchorTab.recipes: {
+    'processing': false,
+    'blueprints': false,
+    'cooking': true,
+  },
+  RaAnchorTab.buildings: {'base': false, 'field': false, 'levels': true},
+  RaAnchorTab.stages: {'stages': true, 'rules': true},
+  RaAnchorTab.plans: {'tree': true, 'merits': true},
+  RaAnchorTab.events: {'tasks': true, 'scenes': true, 'story': true},
+};
+
+final _notice = byKey('ra-anchor-source');
+
+Future<void> _search(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(EditableText), text);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  for (final (label, size) in raAnchorSizes) {
+    testWidgets('$label opens every part of every tab', (tester) async {
+      await pumpAnchor(tester, raAnchorPath, size: size);
+      expect(find.text('목재'), findsOneWidget);
+      expect(_notice, findsNothing);
+
+      for (final MapEntry(key: tab, value: sections) in _sections.entries) {
+        final chip = byKey('ra-anchor-tab-${tab.name}');
+        await tester.ensureVisible(chip);
+        await tester.pumpAndSettle();
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+        expect(toolLocation(tester), raAnchorTabPath(tab));
+
+        for (final MapEntry(key: id, value: chinese) in sections.entries) {
+          await tester.tap(byKey('ra-anchor-section-$id'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: id);
+          expect(
+            _notice,
+            chinese ? findsOneWidget : findsNothing,
+            reason: id,
+          );
+          // Every key of the interface has its string.
+          expect(find.textContaining('ra_anchor.'), findsNothing, reason: id);
+        }
+      }
+    });
+
+    testWidgets('$label scrolls every list to its end', (tester) async {
+      for (final MapEntry(key: tab, value: sections) in _sections.entries) {
+        await pumpAnchor(tester, raAnchorTabPath(tab), size: size);
+        for (final id in sections.keys) {
+          await tester.tap(byKey('ra-anchor-section-$id'));
+          await tester.pumpAndSettle();
+          final list = find.descendant(
+            of: find.byType(RaAnchorScreen),
+            matching: find.byType(ListView),
+          );
+          await tester.fling(list, const Offset(0, -9000), 9000);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: id);
+        }
+      }
+    });
+
+    testWidgets('$label searches every tab with the one box', (tester) async {
+      await pumpAnchor(tester, raAnchorPath, size: size);
+      await _search(tester, 'RA-5');
+      expect(find.text(t('ra_anchor.empty')), findsOneWidget);
+      expect(
+        find.text('${t('ra_anchor.tab.stages')} 1'),
+        findsOneWidget,
+      );
+
+      await tester.ensureVisible(byKey('ra-anchor-tab-stages'));
+      await tester.pumpAndSettle();
+      await tester.tap(byKey('ra-anchor-tab-stages'));
+      await tester.pumpAndSettle();
+      expect(byKey('ra-anchor-stage-sandbox_2_05'), findsOneWidget);
+      expect(byKey('ra-anchor-stage-sandbox_2_01'), findsNothing);
+      expect(find.text('RA-5'), findsWidgets);
+
+      await tester.tap(byKey('ra-anchor-stage-sandbox_2_05'));
+      await tester.pumpAndSettle();
+      expect(toolTopLocation(tester), raAnchorStagePath('sandbox_2_05'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(byKey('ra-anchor-stage-sandbox_2_01'), findsNothing);
+
+      await _search(tester, '');
+      expect(byKey('ra-anchor-stage-sandbox_2_01'), findsOneWidget);
+      expect(find.text(t('ra_anchor.tab.stages')), findsWidgets);
+    });
+
+    testWidgets('$label keeps a filter while another tab is open', (
+      tester,
+    ) async {
+      await pumpAnchor(tester, raAnchorPath, size: size);
+      final chip = byKey('ra-anchor-type-food');
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(byKey('ra-anchor-item-sandbox_2_wood'), findsNothing);
+      expect(byKey('ra-anchor-item-sandbox_2_wheat'), findsOneWidget);
+
+      await tester.tap(byKey('ra-anchor-tab-recipes'));
+      await tester.pumpAndSettle();
+      await tester.tap(byKey('ra-anchor-tab-items'));
+      await tester.pumpAndSettle();
+      expect(byKey('ra-anchor-item-sandbox_2_wood'), findsNothing);
+      expect(byKey('ra-anchor-item-sandbox_2_wheat'), findsOneWidget);
+    });
+
+    testWidgets('$label narrows the tasks by kind and difficulty', (
+      tester,
+    ) async {
+      await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.events), size: size);
+      expect(find.text('交付5份木材'), findsOneWidget);
+      await tester.ensureVisible(byKey('ra-anchor-task-kind-explore'));
+      await tester.pumpAndSettle();
+      await tester.tap(byKey('ra-anchor-task-kind-explore'));
+      await tester.tap(byKey('ra-anchor-task-difficulty-HARD'));
+      await tester.pumpAndSettle();
+      expect(find.text('交付5份木材'), findsNothing);
+      expect(find.text('累计击败1个领袖敌人'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$label shows a node of the plans in a sheet', (tester) async {
+      await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.plans), size: size);
+      await tester.tap(byKey('ra-anchor-plan-sandbox_2_tech_explore_1'));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(RdSheetFrame);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text(t('ra_anchor.plans.cost')),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip(t('kit.viewer.close')));
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+    });
+  }
+
+  testWidgets('a search lists the plans it finds and drops the tree', (
+    tester,
+  ) async {
+    await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.plans));
+    await _search(tester, '阳光聚能');
+    expect(byKey('ra-anchor-plan-sandbox_2_tech_explore_4'), findsOneWidget);
+    expect(byKey('ra-anchor-plan-sandbox_2_tech_explore_1'), findsNothing);
+    expect(
+      find.text('${t('ra_anchor.plans.tree')} 1'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the numbers of a processing line are whole on a phone', (
+    tester,
+  ) async {
+    await pumpAnchor(
+      tester,
+      raAnchorTabPath(RaAnchorTab.recipes),
+      size: const Size(390, 844),
+    );
+    expectTextsWhole(tester, byKey('ra-anchor-process-sandbox_2_p_plank_wood'));
+  });
+
+  for (final region in [RegionCode.cn, RegionCode.tw]) {
+    testWidgets('${region.value} has its own texts and no notice', (
+      tester,
+    ) async {
+      await pumpAnchor(
+        tester,
+        raAnchorTabPath(RaAnchorTab.stages),
+        region: region,
+      );
+      expect(byKey('ra-anchor-stage-sandbox_2_01'), findsOneWidget);
+      expect(_notice, findsNothing);
+    });
+  }
+
+  testWidgets('en names the areas in English', (tester) async {
+    await pumpAnchor(
+      tester,
+      raAnchorTabPath(RaAnchorTab.stages),
+      region: RegionCode.en,
+    );
+    expect(find.text('Green Valley'), findsOneWidget);
+    expect(_notice, findsOneWidget);
+  });
+
+  testWidgets('a guide that does not load says so and loads on a retry', (
+    tester,
+  ) async {
+    final packs = FakePackService()
+      ..fail(
+        RegionCode.kr,
+        raAnchorPack.id,
+        PackUnavailableReason.network,
+      );
+    await pumpAnchor(tester, raAnchorPath, packs: packs);
+    expect(find.text('목재'), findsNothing);
+    final loads = packs.loads.length;
+
+    await tester.tap(find.byType(RdButton).first);
+    await tester.pumpAndSettle();
+    expect(packs.loads.length, greaterThan(loads));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an unpublished guide is not an error', (tester) async {
+    await pumpAnchor(tester, raAnchorPath, packs: FakePackService());
+    expect(find.byType(RdStatePanel), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('back leads to the tool', (tester) async {
+    await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.stages));
+    await tester.tap(find.byTooltip(t('kit.back')));
+    await tester.pumpAndSettle();
+    expect(toolLocation(tester), raTool.path);
+  });
+
+  test('the fixture is what the tests above count on', () {
+    expect(raAnchorFixtureGuide(RegionCode.kr).textRegion, 'cn');
+    expect(raAnchorFixtureGuide(RegionCode.tw).textRegion, 'tw');
+  });
+}
