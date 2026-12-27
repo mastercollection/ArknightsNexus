@@ -38,6 +38,10 @@ class RecruitTagReading {
     required this.tagId,
     required this.text,
     required this.distance,
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
   });
 
   final int tagId;
@@ -47,6 +51,12 @@ class RecruitTagReading {
 
   /// The letters in which [text] differs from the tag's name.
   final int distance;
+
+  /// Where [text] stands, in the picture's pixels.
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
 
   /// Whether [text] is the tag's name, apart from spaces and signs.
   bool get isExact => distance == 0;
@@ -118,16 +128,12 @@ List<RecruitTagReading> matchRecognizedTags(
       kept.add(candidate);
     }
   }
-  return _inReadingOrder(kept);
+  return _inReadingOrder([for (final candidate in kept) candidate.reading]);
 }
 
 /// Consecutive words of a line that were taken for a tag.
 class _Candidate {
-  _Candidate(this.reading, this.score, List<TextWord> words)
-      : left = words.map((word) => word.left).reduce(math.min),
-        top = words.map((word) => word.top).reduce(math.min),
-        right = words.map((word) => word.right).reduce(math.max),
-        bottom = words.map((word) => word.bottom).reduce(math.max);
+  const _Candidate(this.reading, this.score);
 
   final RecruitTagReading reading;
 
@@ -136,18 +142,13 @@ class _Candidate {
   /// right beats a long one that needs the word beside it.
   final int score;
 
-  final double left;
-  final double top;
-  final double right;
-  final double bottom;
-
-  double get middle => (top + bottom) / 2;
-
-  bool overlaps(_Candidate other) =>
-      left < other.right &&
-      other.left < right &&
-      top < other.bottom &&
-      other.top < bottom;
+  bool overlaps(_Candidate other) {
+    final (a, b) = (reading, other.reading);
+    return a.left < b.right &&
+        b.left < a.right &&
+        a.top < b.bottom &&
+        b.top < a.bottom;
+  }
 }
 
 /// Whether the line [below] is centred right under [above].
@@ -206,9 +207,16 @@ _Candidate? _nearest(List<TextWord> words, List<(int, List<int>)> names) {
     }
   }
   return _Candidate(
-    RecruitTagReading(tagId: tagId, text: text, distance: best),
+    RecruitTagReading(
+      tagId: tagId,
+      text: text,
+      distance: best,
+      left: words.map((word) => word.left).reduce(math.min),
+      top: words.map((word) => word.top).reduce(math.min),
+      right: words.map((word) => word.right).reduce(math.max),
+      bottom: words.map((word) => word.bottom).reduce(math.max),
+    ),
     length - 2 * best,
-    words,
   );
 }
 
@@ -235,17 +243,19 @@ List<TextWord> _tokens(TextLine line) {
   return tokens;
 }
 
-List<RecruitTagReading> _inReadingOrder(List<_Candidate> candidates) {
-  final rest = [...candidates]..sort((a, b) => a.middle.compareTo(b.middle));
+List<RecruitTagReading> _inReadingOrder(List<RecruitTagReading> readings) {
+  double middle(RecruitTagReading reading) =>
+      (reading.top + reading.bottom) / 2;
+  final rest = [...readings]..sort((a, b) => middle(a).compareTo(middle(b)));
   final ordered = <RecruitTagReading>[];
   while (rest.isNotEmpty) {
-    final first = rest.first;
+    final bottom = rest.first.bottom;
     final row = [
-      for (final candidate in rest)
-        if (candidate.middle < first.bottom) candidate,
+      for (final reading in rest)
+        if (middle(reading) < bottom) reading,
     ]..sort((a, b) => a.left.compareTo(b.left));
-    ordered.addAll(row.map((candidate) => candidate.reading));
-    rest.removeWhere(row.contains);
+    ordered.addAll(row);
+    rest.removeRange(0, row.length);
   }
   return ordered;
 }

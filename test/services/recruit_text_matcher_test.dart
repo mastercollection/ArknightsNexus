@@ -175,29 +175,38 @@ void main() {
     expect(_match([senior.last], _en), isEmpty);
     // The buttons of the next row are further away.
     expect(
-      _match([
-        _line(['Support']),
-        _line(['DPS'], top: 70, left: 40),
-      ], _en),
+      _match(
+        [
+          _line(['Support']),
+          _line(['DPS'], top: 70, left: 40),
+        ],
+        _en,
+      ),
       [(16, true), (19, true)],
     );
   });
 
   test('several names in one line are told apart', () {
     expect(
-      _match([
-        _line(['가드', '근거리', '메딕'], gap: 60),
-      ], _kr),
+      _match(
+        [
+          _line(['가드', '근거리', '메딕'], gap: 60),
+        ],
+        _kr,
+      ),
       [(1, true), (9, true), (4, true)],
     );
   });
 
   test('a place read twice counts once, with the better reading', () {
     expect(
-      _match([
-        _line(['디비프'], left: 5, top: 5),
-        _line(['디버프'], left: 4, top: 6),
-      ], _kr),
+      _match(
+        [
+          _line(['디비프'], left: 5, top: 5),
+          _line(['디버프'], left: 4, top: 6),
+        ],
+        _kr,
+      ),
       [(24, true)],
     );
     // A wrong tag from one of the readings goes.
@@ -207,7 +216,7 @@ void main() {
         _line(['쾌속부활']),
       ], [
         ..._kr,
-        const RecruitTag(id: 25, name: '쾌속부활')
+        const RecruitTag(id: 25, name: '쾌속부활'),
       ]),
       [(25, true)],
     );
@@ -215,13 +224,16 @@ void main() {
 
   test('tags come in reading order', () {
     // The recogniser goes column by column.
-    final readings = _match([
-      _line(['가드'], top: 101),
-      _line(['근거리'], top: 1),
-      _line(['메딕'], left: 200, top: 100),
-      _line(['지원'], left: 200, top: 3),
-      _line(['힐링'], left: 400),
-    ], _kr);
+    final readings = _match(
+      [
+        _line(['가드'], top: 101),
+        _line(['근거리'], top: 1),
+        _line(['메딕'], left: 200, top: 100),
+        _line(['지원'], left: 200, top: 3),
+        _line(['힐링'], left: 400),
+      ],
+      _kr,
+    );
     expect(readings.map((entry) => entry.$1), [9, 16, 15, 1, 4]);
   });
 
@@ -229,9 +241,13 @@ void main() {
     expect(matchRecognizedTags(const [], _kr), isEmpty);
     expect(matchRecognizedTags(const [TextLine([])], _kr), isEmpty);
     expect(
-        matchRecognizedTags([
-          _line(['가드'])
-        ], const []),
-        isEmpty);
+      matchRecognizedTags(
+        [
+          _line(['가드']),
+        ],
+        const [],
+      ),
+      isEmpty,
+    );
   });
 }

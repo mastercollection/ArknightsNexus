@@ -17,9 +17,9 @@ namespace ocr = winrt::Windows::Media::Ocr;
 namespace streams = winrt::Windows::Storage::Streams;
 
 // The recognizer misses short words, and which ones depends on their size. So a
-// picture is read in these sizes, and what it finds in each counts. With drawn
-// screens of all Korean recruitment tags one size gave 88 of 100 tags, the
-// three together 96.
+// picture is read in these sizes, and what it finds in each counts. Of the
+// Korean recruitment tags in drawn screens one size gave 87 of 100, the three
+// together 94.
 constexpr double kSizes[] = {1, 0.75, 1.5};
 
 RecognizedText Failure(const char* error, const std::string& message) {
