@@ -1,0 +1,123 @@
+{
+ "_comment": "Hand-trimmed: Shu and the stage HS-8 of the KR snapshot, and under preview the module of the CN tables (uniequip_table) that KR does not have yet, as the preview pack has it.",
+ "operator": {
+  "id": "char_2025_shu",
+  "name": "슈",
+  "codename": "Shu",
+  "rarity": 6,
+  "profession": "Defender",
+  "branch": "가디언",
+  "thumbnailHue": 61,
+  "releaseOrder": 323,
+  "facets": {
+   "position": "MELEE",
+   "subProfessionId": "guardian"
+  },
+  "quote": "",
+  "archetypeDescription": "",
+  "modules": [
+   {
+    "uniEquipId": "uniequip_002_shu",
+    "uniEquipName": "'시간 제정에 관해'",
+    "uniEquipIcon": "uniequip_002_shu",
+    "typeIcon": "gua-x",
+    "unlockEvolvePhase": "PHASE_2",
+    "charId": "char_2025_shu",
+    "unlockLevel": 60,
+    "isSpecialEquip": false,
+    "typeName2": "X",
+    "missionList": [
+     "uniequip_002_shu_1",
+     "uniequip_002_shu_2"
+    ],
+    "missions": [
+     {
+      "id": "uniequip_002_shu_1",
+      "description": "전투 5회 완료, 비지원 슈 편성 및 출전 필수, 전투당 '우거진 성쇠' 스킬 최소 1회 사용",
+      "template": "EquipmentSkillCastBattle",
+      "params": [
+       "5",
+       "skchr_shu_3",
+       "1",
+       "char_2025_shu"
+      ]
+     },
+     {
+      "id": "uniequip_002_shu_2",
+      "description": "메인 스토리 11-11 스테이지의 표준 실전 환경을 3★ 평가로 클리어, 비지원 슈 편성 및 출전 필수, 모든 오퍼레이터 생존 필수",
+      "template": "EquipmentSquadNoAnyDead",
+      "params": [
+       "3",
+       "main_11-09",
+       "char_2025_shu"
+      ],
+      "jumpStageId": "main_11-09"
+     }
+    ]
+   }
+  ]
+ },
+ "stage": {
+  "stageId": "act31side_08",
+  "code": "HS-8",
+  "name": "씨앗 파종",
+  "zoneId": "act31sre_zone1",
+  "zoneName": "경작지",
+  "zoneType": "ACTIVITY",
+  "stageType": "ACTIVITY",
+  "difficulty": "NORMAL",
+  "diffGroup": "NONE",
+  "levelId": "Activities/act31side/level_act31side_08",
+  "apCost": 21
+ },
+ "preview": {
+  "sources": {
+   "cn": {
+    "modules": {
+     "char_2025_shu": [
+      {
+       "uniEquipId": "uniequip_003_shu",
+       "uniEquipName": "好时节",
+       "uniEquipIcon": "uniequip_003_shu",
+       "typeIcon": "gua-y",
+       "unlockEvolvePhase": "PHASE_2",
+       "charId": "char_2025_shu",
+       "unlockLevel": 60,
+       "isSpecialEquip": false,
+       "typeName2": "Y",
+       "missionList": [
+        "uniequip_003_shu_1",
+        "uniequip_003_shu_2"
+       ],
+       "missions": [
+        {
+         "id": "uniequip_003_shu_1",
+         "description": "战斗中非助战黍累计使用5次“离离枯荣”",
+         "template": "EquipmentSkillCast",
+         "params": [
+          "char_2025_shu",
+          "skchr_shu_3",
+          "5",
+          "char_2025_shu"
+         ]
+        },
+        {
+         "id": "uniequip_003_shu_2",
+         "description": "3星通关插曲怀黍离HS-8；必须编入非助战黍并上场，且不可编入医疗与辅助干员",
+         "template": "EquipmentSquadProEx",
+         "params": [
+          "3",
+          "act31side_08",
+          "char_2025_shu",
+          "MEDIC;SUPPORT"
+         ],
+         "jumpStageId": "act31side_08"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ }
+}

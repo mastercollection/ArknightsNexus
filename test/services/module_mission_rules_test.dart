@@ -519,6 +519,7 @@ void main() {
     LevelIndexEntry level(
       Map<String, int> counts, {
       Map<String, int> hidden = const {},
+      Set<String> notCounted = const {},
     }) =>
         LevelIndexEntry(
           levelId: 'x',
@@ -533,6 +534,7 @@ void main() {
                 hiddenCounts: {
                   if (hidden[key] case final count?) 'hard': count,
                 },
+                notCounted: notCounted.contains(key),
               ),
           ],
         );
@@ -609,6 +611,33 @@ void main() {
       expect(
         check([kills('a', 3)], entry, difficulty: 'FOUR_STAR').total!.fixed,
         15,
+      );
+    });
+
+    test('enemies the game does not count are left out, and counted', () {
+      final missions = [kills('a', 10), kills('b', 8)];
+      // Data of before the flag: every enemy counts.
+      final before = check(missions, level({'enemy_1': 20, 'enemy_2': 6}));
+      expect((before.total!.fixed, before.uncounted), (26, 0));
+
+      final entry = level(
+        {'enemy_1': 20, 'enemy_2': 6},
+        hidden: {'enemy_2': 2},
+        notCounted: {'enemy_2'},
+      );
+      final after = check(missions, entry);
+      expect((after.total!.fixed, after.uncounted), (20, 6));
+      expect(before.total!.level, ModuleKillLevel.fine);
+      expect(after.total!.level, ModuleKillLevel.tight);
+      final hard = check(missions, entry, difficulty: 'FOUR_STAR');
+      expect((hard.total!.fixed, hard.uncounted), (20, 8));
+
+      // A mission that names one of them has its own count.
+      expect(check([named('a', 'enemy_2', 5)], entry).named.single.fixed, 6);
+      // With nothing else in the waves there is no total to compare with.
+      expect(
+        check(missions, level({'enemy_2': 6}, notCounted: {'enemy_2'})).total,
+        isNull,
       );
     });
 

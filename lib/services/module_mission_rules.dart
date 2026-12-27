@@ -771,7 +771,11 @@ final class ModuleKillCount {
 
 /// The kill missions of a run against the waves of its stage.
 final class ModuleKillCheck {
-  const ModuleKillCheck({this.total, this.named = const []});
+  const ModuleKillCheck({
+    this.total,
+    this.named = const [],
+    this.uncounted = 0,
+  });
 
   factory ModuleKillCheck._of(
     List<ModuleStageMission> missions,
@@ -832,10 +836,18 @@ final class ModuleKillCheck {
     for (final (id, target) in targets) {
       totals[id] = max(totals[id] ?? 0, target.total);
     }
-    final spawns = level.spawnsOn(difficulty);
+    // The game leaves some out of the number of enemies of a stage (drones a
+    // boss sends, parts of a machine). A mission that names one of them still
+    // counts it, so [named] has them.
+    final uncounted = level.enemies.fold(
+      0,
+      (sum, enemy) => enemy.notCounted ? sum + enemy.countWith(hidden) : sum,
+    );
+    final spawns = level.spawnsOn(difficulty) - uncounted;
     return ModuleKillCheck(
       total: spawns > 0 ? _count(totals.values, spawns) : null,
       named: named,
+      uncounted: uncounted,
     );
   }
 
@@ -883,6 +895,10 @@ final class ModuleKillCheck {
   /// Per enemy (or enemies counted together) some mission names, without
   /// those the fixed waves do not have.
   final List<ModuleKillCount> named;
+
+  /// The enemies of the fixed waves [total] leaves out, because the game does
+  /// not count them ([LevelIndexEnemy.notCounted]).
+  final int uncounted;
 
   /// How often the run has to be repeated, by the count that needs most.
   int get clears => [

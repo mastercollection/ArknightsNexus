@@ -4,7 +4,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/module_mission_rules.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
-    show UnreleasedBadge, unreleasedLabel;
+    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
 import 'module_widgets.dart';
 import 'modules_data.dart';
 
@@ -19,6 +19,7 @@ class ModuleOperatorCard extends StatelessWidget {
     required this.onOpenOperator,
     required this.onOpenStage,
     required this.onShowRuns,
+    required this.onOpenPlan,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class ModuleOperatorCard extends StatelessWidget {
 
   /// Opens the runs of a stage in the planner.
   final ValueChanged<String> onShowRuns;
+
+  /// Opens the training plan of an operator or a form.
+  final ValueChanged<String> onOpenPlan;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +128,7 @@ class ModuleOperatorCard extends StatelessWidget {
 
   Widget _module(ModuleEntry entry) {
     final module = entry.module;
+    final isForm = entry.planId != group.operator.id;
     return RdInset(
       key: ValueKey('module-entry-${module.uniEquipId}'),
       child: Column(
@@ -151,7 +156,21 @@ class ModuleOperatorCard extends StatelessWidget {
                 }),
                 style: RdText.small,
               ),
+              // The game files the modules of all her classes under Amiya.
+              if (isForm)
+                Text(
+                  i18n.profession(entry.missions.first.profession),
+                  style: RdText.small,
+                ),
               ModuleAccessPill(i18n: i18n, access: accessOf(entry)),
+              // The operator's own badge is in the header.
+              if (module.unreleasedSource case final source?
+                  when !group.operator.isUnreleased)
+                UnreleasedBadge(
+                  key: ValueKey('module-unreleased-${module.uniEquipId}'),
+                  label: unreleasedLabel(i18n, source),
+                  tooltip: unreleasedDescription(i18n, source),
+                ),
             ],
           ),
           for (final (index, mission) in entry.missions.indexed)
@@ -159,6 +178,20 @@ class ModuleOperatorCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 10),
               child: _mission(index + 1, mission),
             ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: RdChip(
+              key: ValueKey('module-open-plan-${module.uniEquipId}'),
+              label: i18n.t('modules.openPlan'),
+              leading: const Icon(
+                Icons.trending_up,
+                size: 14,
+                color: RdColors.text2,
+              ),
+              onPressed: () => onOpenPlan(entry.planId),
+            ),
+          ),
         ],
       ),
     );

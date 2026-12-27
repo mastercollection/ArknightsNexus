@@ -6,6 +6,8 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/features/modules/modules_filter_panel.dart';
 import 'package:arknight_nexus/features/modules/modules_providers.dart';
@@ -16,6 +18,7 @@ import 'package:arknight_nexus/i18n/extra/modules.dart';
 import 'package:arknight_nexus/repositories/blob_store.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,9 +56,36 @@ AccountProfile _account(List<AccountOperator> operators) => AccountProfile(
       operators: operators,
     );
 
+/// Packs of which one can be out of reach for a while.
+class _Packs extends FakePackService {
+  String? _down;
+
+  /// Every load of [packId] fails until the function this gives is called.
+  VoidCallback takeDown(String packId) {
+    _down = packId;
+    return () => _down = null;
+  }
+
+  @override
+  Future<T> load<T>(
+    RegionCode region,
+    PackSpec<T> spec, {
+    String shard = '',
+  }) async {
+    if (spec.id == _down) {
+      throw PackUnavailableFailure(
+        'down',
+        packId: spec.id,
+        reason: PackUnavailableReason.network,
+      );
+    }
+    return super.load(region, spec, shard: shard);
+  }
+}
+
 void main() {
   late RegionSnapshot snapshot;
-  late FakePackService packs;
+  late _Packs packs;
 
   setUpAll(() {
     snapshot = RegionSnapshot.fromJson(_fixture('kr_snapshot.json'));
@@ -63,7 +93,7 @@ void main() {
 
   setUp(() {
     final index = LevelIndexShard.fromJson(_fixture('kr_level_index.json'));
-    packs = FakePackService();
+    packs = _Packs();
     for (final shard in {
       for (final key in index.levels.keys) levelIndexShardOf(key),
     }) {
@@ -494,6 +524,142 @@ void main() {
       expect(find.text('해금 가능'), findsOneWidget);
       expect(find.text('육성 필요'), findsWidgets);
     });
+  });
+
+  group('modules of a region ahead', () {
+    const shu = 'char_2025_shu';
+    const ahead = 'uniequip_003_shu';
+    late RegionSnapshot before;
+
+    setUp(() {
+      final fixture = _fixture('kr_module_ahead.json');
+      before = snapshot;
+      final region = _fixture('kr_snapshot.json');
+      snapshot = RegionSnapshot.fromJson({
+        ...region,
+        'operators': [fixture['operator'], ...region['operators']! as List],
+        'stages': [...region['stages']! as List, fixture['stage']],
+      });
+      packs.put(
+        RegionCode.kr,
+        previewPack,
+        PreviewData.fromJson(fixture['preview']! as Map<String, Object?>),
+        shard: PreviewShard.modules,
+      );
+    });
+    tearDown(() => snapshot = before);
+
+    for (final size in const [_phone, _desktop]) {
+      testWidgets('have a badge and no run ($size)', (tester) async {
+        await open(
+          tester,
+          size: size,
+          location: modulesOperatorPath(shu),
+          account: _account([_owned(shu)]),
+        );
+        expect(tester.takeException(), isNull);
+        expect(key('module-entry-$ahead'), findsOneWidget);
+        expect(key('module-unreleased-$ahead'), findsOneWidget);
+        // Nobody has it here, so the account says nothing of it.
+        expect(
+          find.descendant(
+            of: key('module-entry-$ahead'),
+            matching: find.text('해금 가능'),
+          ),
+          findsNothing,
+        );
+
+        await tap(tester, key('module-show-runs-${ahead}_2'));
+        expect(stage('act31side_08'), findsOneWidget);
+        expect(find.text('미실장 1개', findRichText: true), findsNothing);
+        expect(find.textContaining('미실장 1개'), findsOneWidget);
+        expect(find.textContaining('남은 자리'), findsNothing);
+        expect(find.textContaining('편성에 넣지 않음'), findsOneWidget);
+      });
+    }
+
+    testWidgets('are not among those the account can unlock', (tester) async {
+      await open(tester, account: _account([_owned(shu)]));
+      await tap(tester, key('modules-view-operator'));
+      await search(tester, '슈');
+      expect(key('module-entry-$ahead'), findsNothing);
+      await tap(tester, key('modules-ready-only'));
+      expect(key('module-entry-$ahead'), findsOneWidget);
+    });
+
+    testWidgets('are nowhere while unreleased content is off', (tester) async {
+      await open(
+        tester,
+        location: modulesOperatorPath(shu),
+        unreleased: false,
+      );
+      expect(operator(shu), findsOneWidget);
+      expect(key('module-entry-$ahead'), findsNothing);
+      toolRouter(tester).go(modulesStagePath('act31side_08'));
+      await tester.pumpAndSettle();
+      expect(stage('act31side_08'), findsNothing);
+    });
+
+    testWidgets('a failed pack is said, and can be tried again',
+        (tester) async {
+      final restore = packs.takeDown(previewPack.id);
+      await open(tester, location: modulesOperatorPath(shu));
+      expect(find.byKey(const Key('modules-ahead-failed')), findsOneWidget);
+      expect(operator(shu), findsOneWidget);
+
+      restore();
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('modules-ahead-failed')),
+          matching: find.byType(RdButton),
+        ),
+      );
+      expect(find.byKey(const Key('modules-ahead-failed')), findsNothing);
+      expect(key('module-entry-$ahead'), findsOneWidget);
+    });
+  });
+
+  testWidgets('the plan of a module of a form is the plan of the form',
+      (tester) async {
+    await open(tester, location: modulesOperatorPath('char_002_amiya'));
+    await tap(tester, key('module-open-plan-uniequip_002_amiya2'));
+    expect(toolTopLocation(tester), '/plan/char_1001_amiya2');
+    toolRouter(tester).pop();
+    await tester.pumpAndSettle();
+    await tap(tester, key('module-open-plan-uniequip_002_amiya'));
+    expect(toolTopLocation(tester), '/plan/char_002_amiya');
+  });
+
+  testWidgets('the kill line says how many enemies the game does not count',
+      (tester) async {
+    final json = _fixture('kr_level_index.json');
+    final level = (json['levels']! as Map).entries.firstWhere(
+          (entry) => '${entry.key}'.endsWith('level_main_03-01'),
+        );
+    final first = (level.value as Map)['enemies'][0] as Map;
+    first['uncounted'] = true;
+    final count = first['count'] as int;
+    final index = LevelIndexShard.fromJson(json);
+    for (final shard in {
+      for (final key in index.levels.keys) levelIndexShardOf(key),
+    }) {
+      packs.put(RegionCode.kr, levelIndexPack, index, shard: shard);
+    }
+    await open(tester, location: modulesStagePath('main_03-01'));
+    final line = find.text(
+      '필요 섬멸 수 80 · 고정 웨이브 ${83 - count}명 · '
+      '적 수에 포함되지 않는 $count명 제외',
+    );
+    await tester.scrollUntilVisible(
+      line,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('modules-list')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(line, findsOneWidget);
   });
 
   group('links', () {

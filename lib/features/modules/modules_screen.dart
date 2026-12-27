@@ -10,6 +10,7 @@ import '../../services/module_mission_rules.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../events/events_providers.dart';
 import '../shared/operator_search.dart';
+import '../shared/preview_content.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../stages/stage_providers.dart';
@@ -138,6 +139,9 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
 
   void _openOperator(String operatorId) =>
       context.push('/operators/${Uri.encodeComponent(operatorId)}');
+
+  void _openPlan(String operatorId) =>
+      context.push('/plan/${Uri.encodeComponent(operatorId)}');
 
   @override
   Widget build(BuildContext context) {
@@ -382,6 +386,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
                 readyOnly: focus == null && readyOnly,
               ),
             ),
+            onOpenPlan: _openPlan,
           ),
       ];
       count = i18n.t('modules.count.operators', {
@@ -436,6 +441,24 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
             if (view == ModulesView.stage) i18n.t('modules.note'),
           ].join(' · '),
           style: RdText.small,
+        ),
+      if (ref.watch(modulesAheadProvider) case AsyncValue(hasError: true))
+        Row(
+          key: const Key('modules-ahead-failed'),
+          spacing: 8,
+          children: [
+            Expanded(
+              child: RdNotice(
+                tone: RdNoticeTone.warn,
+                text: i18n.t('modules.aheadMissing'),
+              ),
+            ),
+            RdButton(
+              label: i18n.t('kit.retry'),
+              variant: RdButtonVariant.tonal,
+              onPressed: () => ref.invalidate(previewShardOfProvider),
+            ),
+          ],
         ),
       if (view == ModulesView.stage && unknown == null)
         if (ref.watch(moduleLevelsProvider).orLoading
