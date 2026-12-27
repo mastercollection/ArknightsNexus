@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui show Image;
 import 'dart:ui' show lerpDouble;
 
+import 'package:collection/collection.dart' show ListExtensions;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +46,8 @@ final class RdViewerImage {
     this.fallbackPreviewId,
     this.furtherParts = const [],
     this.partsAxis = Axis.vertical,
-  });
+    this.partsAcross = 1,
+  }) : assert(partsAcross > 0);
 
   final CachedImageKind kind;
   final String id;
@@ -55,6 +57,10 @@ final class RdViewerImage {
   /// picture; when one of them is not there, the others one by one.
   final List<String> furtherParts;
   final Axis partsAxis;
+
+  /// How many parts a line across [partsAxis] has before the next one
+  /// begins: with 2 and a vertical axis, two columns read line by line.
+  final int partsAcross;
 
   List<String> get _ids => [id, ...furtherParts];
 
@@ -1016,7 +1022,11 @@ class _ViewerJoinedState extends State<_ViewerJoined> {
     widget.providers,
     onReady: () {
       if (mounted) {
-        widget.view.image = _joinedSize(_parts.images, widget.image.partsAxis);
+        widget.view.image = _join(
+          _parts.images,
+          widget.image.partsAxis,
+          widget.image.partsAcross,
+        ).size;
       }
     },
     onLost: (index) {
@@ -1050,6 +1060,7 @@ class _ViewerJoinedState extends State<_ViewerJoined> {
                     child: _JoinedPicture(
                       images: _parts.images,
                       axis: widget.image.partsAxis,
+                      across: widget.image.partsAcross,
                       semanticLabel: widget.image.title,
                     ),
                   ),
@@ -1152,7 +1163,7 @@ class _RdJoinedImageState extends ConsumerState<RdJoinedImage> {
     if (images.isEmpty) {
       return widget.loading;
     }
-    final size = _joinedSize(images, widget.axis);
+    final size = _join(images, widget.axis, 1).size;
     return Center(
       child: AspectRatio(
         aspectRatio: size.aspectRatio,
@@ -1255,33 +1266,73 @@ class _DecodedParts {
   }
 }
 
-/// The size of [images] one after another along [axis], in pixels: all of
-/// them as wide (or high) as the largest.
-Size _joinedSize(List<ui.Image> images, Axis axis) {
-  final across = images.map((image) => _across(image, axis)).reduce(math.max);
-  final along = images.fold(
-    0.0,
-    (sum, image) => sum + _along(image, axis) * across / _across(image, axis),
+/// A picture and where its parts lie in it, in pixels.
+typedef _Joined = ({Size size, List<Rect> parts});
+
+/// [images] one after another along [axis], or in lines of [across] that
+/// follow one another along it.
+_Joined _join(List<ui.Image> images, Axis axis, int across) {
+  final single = [
+    for (final image in images)
+      _whole(Size(image.width.toDouble(), image.height.toDouble())),
+  ];
+  return _oneAfterAnother(
+    [
+      for (final line in single.slices(across))
+        _oneAfterAnother(line, flipAxis(axis)),
+    ],
+    axis,
   );
-  return axis == Axis.vertical ? Size(across, along) : Size(along, across);
 }
 
-double _across(ui.Image image, Axis axis) =>
-    (axis == Axis.vertical ? image.width : image.height).toDouble();
+_Joined _whole(Size size) => (size: size, parts: [Offset.zero & size]);
 
-double _along(ui.Image image, Axis axis) =>
-    (axis == Axis.vertical ? image.height : image.width).toDouble();
+/// All of [pictures] as wide (or high) as the largest.
+_Joined _oneAfterAnother(List<_Joined> pictures, Axis axis) {
+  if (pictures.length == 1) {
+    return pictures.single;
+  }
+  final upright = axis == Axis.vertical;
+  double breadth(Size size) => upright ? size.width : size.height;
+  final whole =
+      pictures.map((picture) => breadth(picture.size)).reduce(math.max);
+  final parts = <Rect>[];
+  var start = 0.0;
+  for (final (:size, parts: inner) in pictures) {
+    // Multiplied first, so that an edge two parts share comes out the same
+    // from both sides.
+    double scaled(double length) => length * whole / breadth(size);
+    final dx = upright ? 0.0 : start;
+    final dy = upright ? start : 0.0;
+    parts.addAll([
+      for (final part in inner)
+        Rect.fromLTRB(
+          dx + scaled(part.left),
+          dy + scaled(part.top),
+          dx + scaled(part.right),
+          dy + scaled(part.bottom),
+        ),
+    ]);
+    start += scaled(upright ? size.height : size.width);
+  }
+  return (
+    size: upright ? Size(whole, start) : Size(start, whole),
+    parts: parts,
+  );
+}
 
-/// Fills its box, which has the proportions of [_joinedSize].
+/// Fills its box, which has the proportions of the size [_join] gives.
 class _JoinedPicture extends StatelessWidget {
   const _JoinedPicture({
     required this.images,
     required this.axis,
+    this.across = 1,
     this.semanticLabel,
   });
 
   final List<ui.Image> images;
   final Axis axis;
+  final int across;
   final String? semanticLabel;
 
   @override
@@ -1289,7 +1340,7 @@ class _JoinedPicture extends StatelessWidget {
     final picture = CustomPaint(
       key: const ValueKey('rd-joined-picture'),
       size: Size.infinite,
-      painter: _JoinedPainter(images, axis),
+      painter: _JoinedPainter(images, axis, across),
     );
     return semanticLabel == null
         ? picture
@@ -1298,42 +1349,40 @@ class _JoinedPicture extends StatelessWidget {
 }
 
 class _JoinedPainter extends CustomPainter {
-  const _JoinedPainter(this.images, this.axis);
+  const _JoinedPainter(this.images, this.axis, this.across);
 
   final List<ui.Image> images;
   final Axis axis;
+  final int across;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final upright = axis == Axis.vertical;
-    final whole = _joinedSize(images, axis);
+    final (size: whole, :parts) = _join(images, axis, across);
     final paint = Paint()
       ..filterQuality = FilterQuality.medium
       // Two parts share an edge that lies between two pixels of the screen
       // more often than not. Smoothed, both would let what is behind them
       // shine through there.
       ..isAntiAlias = false;
-    var start = 0.0;
-    for (final image in images) {
-      final end = start +
-          _along(image, axis) /
-              _across(image, axis) *
-              (upright
-                  ? size.height * whole.width / whole.height
-                  : size.width * whole.height / whole.width);
+    for (final (index, image) in images.indexed) {
+      final part = parts[index];
       canvas.drawImageRect(
         image,
         Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-        upright
-            ? Rect.fromLTRB(0, start, size.width, end)
-            : Rect.fromLTRB(start, 0, end, size.height),
+        Rect.fromLTRB(
+          part.left * size.width / whole.width,
+          part.top * size.height / whole.height,
+          part.right * size.width / whole.width,
+          part.bottom * size.height / whole.height,
+        ),
         paint,
       );
-      start = end;
     }
   }
 
   @override
   bool shouldRepaint(_JoinedPainter oldDelegate) =>
-      oldDelegate.axis != axis || !listEquals(oldDelegate.images, images);
+      oldDelegate.axis != axis ||
+      oldDelegate.across != across ||
+      !listEquals(oldDelegate.images, images);
 }

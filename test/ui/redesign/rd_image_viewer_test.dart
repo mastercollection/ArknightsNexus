@@ -1001,11 +1001,13 @@ void main() {
       return service;
     }
 
-    /// The colors of the picture along its middle, every [step] pixels.
+    /// The colors of the picture along its middle, or the line [at] that
+    /// share of its breadth, every [step] pixels.
     Future<List<Color>> colors(
       WidgetTester tester,
       Axis axis, {
       required double step,
+      double at = 0.5,
     }) async {
       final box = tester.renderObject<RenderBox>(find.byKey(joined));
       final painter = tester.widget<CustomPaint>(find.byKey(joined)).painter!;
@@ -1019,7 +1021,7 @@ void main() {
             .endRecording()
             .toImage(size.width.floor(), size.height.floor());
         final data = (await image.toByteData())!;
-        Color at(int x, int y) {
+        Color pixel(int x, int y) {
           final offset = (y * image.width + x) * 4;
           return Color.fromARGB(
             data.getUint8(offset + 3),
@@ -1032,11 +1034,11 @@ void main() {
         return axis == Axis.vertical
             ? [
                 for (var y = 0.0; y < image.height; y += step)
-                  at(image.width ~/ 2, y.floor()),
+                  pixel((image.width * at).round(), y.floor()),
               ]
             : [
                 for (var x = 0.0; x < image.width; x += step)
-                  at(x.floor(), image.height ~/ 2),
+                  pixel(x.floor(), (image.height * at).round()),
               ];
       }))!;
     }
@@ -1111,6 +1113,46 @@ void main() {
         green,
         blue,
       ]);
+    });
+
+    testWidgets('shows them in lines of two', (tester) async {
+      await open(
+        tester,
+        image: const RdViewerImage(
+          kind: CachedImageKind.fullArt,
+          id: 'a',
+          furtherParts: ['b', 'c', 'd'],
+          partsAcross: 2,
+        ),
+        parts: {
+          'a': (160, 90, red),
+          'b': (160, 90, green),
+          // Smaller by half: scaled to the width of the first line.
+          'c': (80, 45, blue),
+          'd': (80, 45, red),
+        },
+      );
+      // 320 by 180 in a window of 1440 by 900.
+      expect(
+        tester.getRect(find.byKey(joined)),
+        const Rect.fromLTWH(0, 45, 1440, 810),
+      );
+      Future<List<Color>> line(double at) => colors(
+            tester,
+            Axis.horizontal,
+            step: 1,
+            at: at,
+          );
+      for (final y in [0.0, 404 / 810]) {
+        expect(await line(y), [
+          for (var x = 0; x < 1440; x++) x < 720 ? red : green,
+        ]);
+      }
+      for (final y in [405 / 810, 809 / 810]) {
+        expect(await line(y), [
+          for (var x = 0; x < 1440; x++) x < 720 ? blue : red,
+        ]);
+      }
     });
 
     testWidgets('zooms and moves as one', (tester) async {
