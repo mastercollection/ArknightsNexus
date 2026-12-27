@@ -4,9 +4,8 @@ import 'operator_section.dart';
 
 /// The operator records (story sets) of an operator.
 ///
-/// A stub: W4-OPX replaces this file, keeps the name
-/// `operatorRecordsSection`, gives [OperatorSection.titleKey] a string and
-/// sets `available: true`.
+/// A stub: its owner replaces this file, keeps the name
+/// `operatorRecordsSection` and sets `available: true`.
 const operatorRecordsSection = OperatorSection(
   id: 'records',
   titleKey: 'rd.operators.detail2.sections.records',
