@@ -543,7 +543,9 @@ class FarmListedBlock extends ConsumerWidget {
 
   Widget _row(WidgetRef ref, FarmListedStage entry) {
     final stage = entry.stage;
-    final zone = ref.watch(stageZoneNamesProvider).headingOf(stage);
+    final names = ref.watch(stageZoneNamesProvider);
+    final zone = names.headingOf(stage);
+    final cost = names.costOf(stage);
     return Semantics(
       button: true,
       label: i18n.t('farm.openStage', {'code': stage.code}),
@@ -566,7 +568,7 @@ class FarmListedBlock extends ConsumerWidget {
                 ),
               Text(
                 [
-                  i18n.t('farm.row.ap', {'ap': stage.apCost}),
+                  if (cost != null) i18n.t('farm.row.ap', {'ap': cost}),
                   if (zone != null) zone,
                 ].join(' · '),
                 maxLines: 1,

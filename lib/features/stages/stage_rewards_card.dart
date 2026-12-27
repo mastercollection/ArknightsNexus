@@ -85,8 +85,9 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
       if (record != null && record.ownRewards)
         i18n.t('stages.rewards.recordOwn'),
       if (copies.isNotEmpty) i18n.t('stages.rewards.recordRates'),
-      if (!(record?.costKnown ?? false) &&
-          copies.any((drop) => drop.row!.sanityPerItem != null))
+      if (copies.any(
+        (drop) => drop.row!.eventCost && drop.row!.sanityPerItem != null,
+      ))
         i18n.t('stages.rewards.recordCost'),
     ];
     final notes = [

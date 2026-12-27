@@ -12,6 +12,7 @@ import '../events/events_providers.dart';
 import '../shared/operator_search.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
+import '../stages/stage_providers.dart';
 import '../stages/stages_screen.dart';
 import 'module_operator_card.dart';
 import 'module_stage_card.dart';
@@ -493,10 +494,14 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
     required bool focused,
   }) {
     final account = ref.watch(accountProfileProvider).valueOrNull;
+    final stage = plan.stage;
     return ModuleStageCard(
       i18n: i18n,
       plan: plan,
       zoneTitle: zoneTitle,
+      sanityCost: stage == null
+          ? null
+          : ref.watch(stageZoneNamesProvider).costOf(stage),
       level: level,
       enemyNames: data.enemyNames,
       accessOf: (mission) => moduleAccess(mission, account),

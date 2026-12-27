@@ -255,6 +255,35 @@ void main() {
           expect(tester.takeException(), isNull);
         });
 
+        testWidgets('notes the event\'s cost only where a rate rests on it',
+            (tester) async {
+          // The matrix has clears of the record, whose cost is known.
+          final note = _i18n.t('stages.rewards.recordCost');
+          for (final (events, matcher) in [
+            (records.events, findsNothing),
+            (
+              EventsData(
+                events: records.events.events,
+                retros: records.events.retros,
+                recordRewards: records.events.recordRewards,
+              ),
+              findsOneWidget,
+            ),
+          ]) {
+            await pump(
+              tester,
+              'act9d0_01',
+              from: records,
+              farm: FarmData(
+                table: records.table(events: events),
+                validUntil: farm.validUntil,
+              ),
+              packs: FakePackService()..put(RegionCode.kr, eventsPack, events),
+            );
+            expect(find.textContaining(note), matcher);
+          }
+        });
+
         testWidgets('measures the drops of the record', (tester) async {
           await pump(tester, 'act9d0_01', from: records, farm: recordFarm);
 
