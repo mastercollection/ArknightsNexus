@@ -28,6 +28,7 @@ const _ids = {
   'branch': {'EXPLORE', 'RESOURCE', 'INITIAL'},
   'merit': {'STORY', 'BUILD', 'EXPLORE'},
   'rank': {'ELITE', 'BOSS'},
+  'shopKind': {'BATTLE', 'REST'},
 };
 
 void main() {
@@ -41,6 +42,10 @@ void main() {
         for (final id in ['EASY', 'NORMAL', 'HARD']) 'task.$id',
         for (final group in raAnchorItemGroups.keys) 'group.$group',
         for (final tab in RaAnchorTab.values) 'tab.${tab.name}',
+        for (final role in RaAnchorEnergyRole.values) ...[
+          'energy.${role.name}',
+          'energy.${role.name}Note',
+        ],
       ]) {
         expect(i18n.has('ra_anchor.$key'), isTrue, reason: '$region $key');
       }

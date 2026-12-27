@@ -62,6 +62,47 @@ void main() {
       }
     });
 
+    testWidgets('$label shows every shop of the fixture', (tester) async {
+      for (final shop in raAnchorFixtureGuide(RegionCode.kr).shops) {
+        await pumpAnchor(tester, raAnchorShopPath(shop.id), size: size);
+        expect(tester.takeException(), isNull, reason: shop.id);
+        expect(_notice, findsNothing);
+        expect(
+          find.text(
+            t('ra_anchor.shops.shown', {
+              'shown': shop.slots.length - 2,
+              'total': shop.slots.length,
+            }),
+          ),
+          findsOneWidget,
+          reason: shop.id,
+        );
+        expect(
+          find.textContaining('ra_anchor.'),
+          findsNothing,
+          reason: shop.id,
+        );
+      }
+    });
+
+    testWidgets('$label goes from a stage to its shop and to a good', (
+      tester,
+    ) async {
+      await pumpAnchor(
+        tester,
+        raAnchorStagePath('sandbox_2_05'),
+        size: size,
+      );
+      await scrollAndTap(tester, byKey('ra-anchor-shop-shop_battle_05_1'));
+      expect(toolTopLocation(tester), raAnchorShopPath('shop_battle_05_1'));
+      await scrollAndTap(
+        tester,
+        byKey('ra-anchor-good-sandbox_2_good_tactical_4_10'),
+      );
+      expect(toolTopLocation(tester), raAnchorItemPath('sandbox_2_tactical_4'));
+      expect(find.text('${t('ra_anchor.shopKind.BATTLE')} · RA-5'), findsOne);
+    });
+
     testWidgets('$label goes from an item to what it makes', (tester) async {
       await pumpAnchor(tester, raAnchorItemPath('sandbox_2_wood'), size: size);
       expect(_notice, findsNothing);
@@ -109,6 +150,50 @@ void main() {
       toolLocation(tester),
       raAnchorItemPath('sandbox_2_building_base_pdline_2'),
     );
+  });
+
+  testWidgets('a list with a guaranteed good has no chances', (tester) async {
+    await pumpAnchor(tester, raAnchorShopPath('shop_battle_05_1'));
+    expect(find.text(t('ra_anchor.shops.guaranteed')), findsOneWidget);
+    expect(find.text(t('ra_anchor.shops.guaranteedNote')), findsOneWidget);
+    // Three building materials share the other two slots.
+    expect(find.text('33.3%'), findsNWidgets(3));
+    expect(find.textContaining('%'), findsNWidgets(4));
+    expect(find.text(t('ra_anchor.shops.shareNote')), findsOneWidget);
+  });
+
+  testWidgets('a slot says its price modifier', (tester) async {
+    await pumpAnchor(tester, raAnchorShopPath('shop_battle_03_1'));
+    expect(
+      find.text(t('ra_anchor.shops.priceFactor', {'factor': '0.5'})),
+      findsOneWidget,
+    );
+    expect(find.text(t('ra_anchor.shops.noRefresh')), findsOneWidget);
+    expect(find.text('100 순금 원석 · 재고 1'), findsOneWidget);
+  });
+
+  testWidgets('an item says where it is sold and what it is sold for', (
+    tester,
+  ) async {
+    await pumpAnchor(tester, raAnchorItemPath('sandbox_2_wheat'));
+    expect(find.text('5 순금 원석 · 재고 9'), findsOneWidget);
+    expect(find.text('×20 · 100 순금 원석 · 재고 1'), findsOneWidget);
+    expect(find.text(t('ra_anchor.shops.sellField')), findsOneWidget);
+    await pumpAnchor(tester, raAnchorItemPath('sandbox_2_animal_base_1'));
+    expect(
+      find.text('200 건설 부품 · 재고 무제한 · RA-5 클리어'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a refiner names what it needs in range', (tester) async {
+    await pumpAnchor(
+      tester,
+      raAnchorItemPath('sandbox_2_building_base_pdline_9'),
+    );
+    expect(find.text('+15'), findsOneWidget);
+    expect(find.text(t('ra_anchor.energy.needs')), findsOneWidget);
+    expect(find.text('목재 처리 센터'), findsOneWidget);
   });
 
   testWidgets('a stage says what a refresh of the blueprints offers', (
@@ -199,6 +284,7 @@ void main() {
     for (final path in [
       raAnchorItemPath('nothing'),
       raAnchorStagePath('nothing'),
+      raAnchorShopPath('nothing'),
       raAnchorMapPath('nothing'),
     ]) {
       await pumpAnchor(tester, path);

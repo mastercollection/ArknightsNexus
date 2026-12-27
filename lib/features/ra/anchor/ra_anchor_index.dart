@@ -14,6 +14,18 @@ typedef RaAnchorDraw = ({int times, List<RaAnchorDrawOption> options});
 /// An item of a draw with the numbers it can come in, the smallest first.
 typedef RaAnchorDrawOption = ({String itemId, List<int> counts});
 
+/// The slots of a shop that draw from the same pool at the same price
+/// factor: [count] of them.
+typedef RaAnchorSlotGroup = ({
+  String poolId,
+  double priceFactor,
+  int count,
+  RaAnchorShopPool pool,
+});
+
+/// A good with the shops of the stages that can have it.
+typedef RaAnchorOffer = ({RaAnchorGood good, List<RaAnchorShop> shops});
+
 /// The guide with its cross-references: what an item is made from, used for
 /// and dropped by, which tasks take it, and what a search finds.
 class RaAnchorIndex {
@@ -49,6 +61,112 @@ class RaAnchorIndex {
       guide.stages.where((stage) => stage.code == code).firstOrNull;
 
   RaAnchorTask? task(String id) => _tasks[id];
+
+  RaAnchorShop? shop(String id) =>
+      guide.shops.where((shop) => shop.id == id).firstOrNull;
+
+  late final Map<String, RaAnchorGood> _goods = {
+    for (final good in guide.shopGoods) good.id: good,
+  };
+
+  RaAnchorGood? good(String id) => _goods[id];
+
+  /// The shops of a stage with what it shows of each.
+  List<(RaAnchorShop, RaAnchorShopStage)> shopsOf(String stageId) => [
+        for (final shop in guide.shops)
+          for (final stage in shop.stages)
+            if (stage.stageId == stageId) (shop, stage),
+      ];
+
+  /// The slots of [shop], those that offer the same put together where the
+  /// first of them stands.
+  List<RaAnchorSlotGroup> slotsOf(RaAnchorShop shop) {
+    final counts = <(String, double), int>{};
+    for (final slot in shop.slots) {
+      final key = (slot.poolId, slot.priceFactor);
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return [
+      for (final MapEntry(key: (poolId, priceFactor), value: count)
+          in counts.entries)
+        if (guide.shopPools[poolId] case final pool?)
+          (
+            poolId: poolId,
+            priceFactor: priceFactor,
+            count: count,
+            pool: pool,
+          ),
+    ];
+  }
+
+  /// The goods of the stages' shops that are the item [itemId].
+  List<RaAnchorOffer> offersOf(String itemId) => [
+        for (final good in guide.shopGoods)
+          if (good.itemId == itemId)
+            (
+              good: good,
+              shops: [
+                for (final shop in guide.shops)
+                  if (_goodsOf(shop).contains(good.id)) shop,
+              ],
+            ),
+      ];
+
+  Set<String> _goodsOf(RaAnchorShop shop) => _shopGoods[shop.id] ??= {
+        for (final slot in shop.slots)
+          if (guide.shopPools[slot.poolId] case final pool?) ...[
+            ...pool.weights.keys,
+            ...pool.guaranteed,
+          ],
+      };
+
+  final _shopGoods = <String, Set<String>>{};
+
+  /// How many different items [shop] can offer.
+  int itemCountOf(RaAnchorShop shop) => {
+        for (final id in _goodsOf(shop))
+          if (good(id) case final good?) good.itemId,
+      }.length;
+
+  /// What the shop of the base sells the item [itemId] for.
+  RaAnchorGood? baseGoodOf(String itemId) =>
+      guide.baseGoods.where((good) => good.itemId == itemId).firstOrNull;
+
+  RaAnchorSellPrice? sellPriceOf(String itemId) =>
+      guide.sellPrices.where((e) => e.itemId == itemId).firstOrNull;
+
+  RaAnchorSellPrice? baseSellPriceOf(String itemId) =>
+      guide.baseSellPrices.where((e) => e.itemId == itemId).firstOrNull;
+
+  /// The wild animal the item [itemId] is, plain or shiny.
+  RaAnchorAnimal? animalOf(String itemId) => guide.animals
+      .where((e) => e.itemId == itemId || e.shinyItemId == itemId)
+      .firstOrNull;
+
+  late final Map<String, RaAnchorEnergy> _energy = {
+    for (final entry in guide.energy) entry.itemId: entry,
+  };
+
+  /// What the base building [itemId] does with energy.
+  RaAnchorEnergy? energyOf(String itemId) => _energy[itemId];
+
+  /// The buildings that supply the raw material [material].
+  List<String> suppliersOf(String material) => [
+        for (final entry in guide.energy)
+          if (entry.role == RaAnchorEnergyRole.supply &&
+              entry.materials.contains(material))
+            entry.itemId,
+      ];
+
+  /// The buildings of the production line, each with its levels.
+  late final List<List<RaAnchorEnergy>> energyChains = [
+    for (final chain in chains)
+      if (energyOf(chain.first.itemId) != null)
+        [
+          for (final level in chain)
+            if (energyOf(level.itemId) case final entry?) entry,
+        ],
+  ];
 
   RaAnchorFieldBuilding? fieldBuilding(String itemId) =>
       guide.fieldBuildings.where((e) => e.itemId == itemId).firstOrNull;
@@ -300,6 +418,14 @@ class RaAnchorIndex {
                   guide.fieldBuildings,
                   guide.baseLevels,
                 ],
+              RaAnchorTab.shops => [
+                  guide.shops,
+                  guide.baseGoods,
+                  guide.sellPrices,
+                  guide.baseSellPrices,
+                ],
+              RaAnchorTab.animals => [guide.animals, guide.baseAnimals],
+              RaAnchorTab.energy => [energyChains],
               RaAnchorTab.stages => [
                   guide.stages,
                   guide.difficulties,
@@ -380,6 +506,26 @@ class RaAnchorIndex {
         RaAnchorWeather() => '${entry.name} ${entry.effect}',
         RaAnchorSquad() =>
           '${entry.name} ${entry.levels.map((e) => e.effect).join(' ')}',
+        RaAnchorShop() => [
+            for (final stage in entry.stages)
+              if (this.stage(stage.stageId) case final stage?)
+                '${stage.code} ${stage.name}',
+            for (final id in _goodsOf(entry))
+              if (good(id) case final good?) nameOf(good.itemId),
+          ].join(' '),
+        RaAnchorGood() => '${nameOf(entry.itemId)} '
+            '${_items[entry.itemId]?.usage ?? ''} '
+            '${entry.unlock?.text ?? ''}',
+        RaAnchorSellPrice() => nameOf(entry.itemId),
+        RaAnchorAnimal() => '${nameOf(entry.itemId)} '
+            '${nameOf(entry.shinyItemId)} '
+            '${_items[entry.itemId]?.usage ?? ''}',
+        RaAnchorBaseAnimal() => '${nameOf(entry.itemId)} '
+            '${_items[entry.itemId]?.usage ?? ''}',
+        List<RaAnchorEnergy>() => [
+            for (final level in entry)
+              '${nameOf(level.itemId)} ${_items[level.itemId]?.usage ?? ''}',
+          ].join(' '),
         // A base building with its levels.
         List<RaAnchorBaseBuilding>() => [
             for (final building in entry)

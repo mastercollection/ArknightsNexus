@@ -16,6 +16,7 @@ import 'ra_anchor_index.dart';
 import 'ra_anchor_map_screen.dart';
 import 'ra_anchor_paths.dart';
 import 'ra_anchor_providers.dart';
+import 'ra_anchor_shops_tab.dart';
 import 'ra_anchor_widgets.dart';
 
 /// `/tools/ra/anchor/stage/:stageId`: a scenario or a frontier stage.
@@ -75,6 +76,8 @@ class _StageView extends StatelessWidget {
                 title: i18n.t('ra_anchor.stage.start'),
                 child: RaAnchorAmounts(index: index, amounts: stage.startItems),
               ),
+            if (index.shopsOf(stage.id) case final shops when shops.isNotEmpty)
+              _shops(context, shops),
             if (stage.taskSlots.isNotEmpty) _tasks(),
           ],
         ),
@@ -283,6 +286,52 @@ class _StageView extends StatelessWidget {
       ),
     );
   }
+
+  Widget _shops(
+    BuildContext context,
+    List<(RaAnchorShop, RaAnchorShopStage)> shops,
+  ) =>
+      RaAnchorSection(
+        title: i18n.t('ra_anchor.tab.shops'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (place, (shop, shown)) in shops.indexed) ...[
+              if (place > 0) const SizedBox(height: 8),
+              RaAnchorTapCard(
+                key: ValueKey('ra-anchor-shop-${shop.id}'),
+                onTap: () => context.push(raAnchorShopPath(shop.id)),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            raAnchorLabel(i18n, 'shopKind', shop.kind),
+                            style: RdText.body
+                                .copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            raAnchorShopShown(i18n, shop, shown),
+                            style: RdText.small,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 20,
+                      color: RdColors.text3,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
 
   Widget _tasks() {
     final open = stage.taskSlots.where((slot) => slot.tasks.isEmpty).length;

@@ -6,6 +6,7 @@ import 'ra_anchor_item_screen.dart';
 import 'ra_anchor_map_screen.dart';
 import 'ra_anchor_paths.dart';
 import 'ra_anchor_screen.dart';
+import 'ra_anchor_shop_screen.dart';
 import 'ra_anchor_stage_screen.dart';
 
 /// Whether the pages of this season can be shown.
@@ -45,6 +46,14 @@ List<RouteBase> raAnchorRoutes(NexusPageBuilder page) => [
         pageBuilder: (context, state) => page(
           state,
           RaAnchorStageScreen(stageId: state.pathParameters['stageId']!),
+        ),
+      ),
+      GoRoute(
+        path: '$raAnchorPath/shop/:shopId',
+        name: RaAnchorShopScreen.routeName,
+        pageBuilder: (context, state) => page(
+          state,
+          RaAnchorShopScreen(shopId: state.pathParameters['shopId']!),
         ),
       ),
       GoRoute(

@@ -1,5 +1,6 @@
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/features/operators/operator_detail_widgets.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_paths.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_screen.dart';
 import 'package:arknight_nexus/features/ra/ra_tool.dart';
@@ -22,6 +23,8 @@ const _sections = {
     'cooking': true,
   },
   RaAnchorTab.buildings: {'base': false, 'field': false, 'levels': true},
+  RaAnchorTab.shops: {'field': false, 'base': false, 'sell': false},
+  RaAnchorTab.animals: {'wild': false, 'base': false},
   RaAnchorTab.stages: {'stages': true, 'rules': true},
   RaAnchorTab.plans: {'tree': true, 'merits': true},
   RaAnchorTab.events: {'tasks': true, 'scenes': true, 'story': true},
@@ -34,6 +37,12 @@ Future<void> _search(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// Brings a tab to the middle of its strip, clear of the strip's arrows.
+Future<void> _showTab(WidgetTester tester, Finder chip) async {
+  await Scrollable.ensureVisible(tester.element(chip), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   for (final (label, size) in raAnchorSizes) {
     testWidgets('$label opens every part of every tab', (tester) async {
@@ -43,8 +52,7 @@ void main() {
 
       for (final MapEntry(key: tab, value: sections) in _sections.entries) {
         final chip = byKey('ra-anchor-tab-${tab.name}');
-        await tester.ensureVisible(chip);
-        await tester.pumpAndSettle();
+        await _showTab(tester, chip);
         await tester.tap(chip);
         await tester.pumpAndSettle();
         expect(toolLocation(tester), raAnchorTabPath(tab));
@@ -124,6 +132,7 @@ void main() {
 
       await tester.tap(byKey('ra-anchor-tab-recipes'));
       await tester.pumpAndSettle();
+      await _showTab(tester, byKey('ra-anchor-tab-items'));
       await tester.tap(byKey('ra-anchor-tab-items'));
       await tester.pumpAndSettle();
       expect(byKey('ra-anchor-item-sandbox_2_wood'), findsNothing);
@@ -163,6 +172,47 @@ void main() {
       expect(sheet, findsNothing);
     });
   }
+
+  for (final (label, size) in raAnchorSizes) {
+    testWidgets('$label shows the production line and leads to a building', (
+      tester,
+    ) async {
+      await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.energy), size: size);
+      expect(_notice, findsNothing);
+      expect(find.text('Lv.1  건설 부품 ×0.1'), findsOneWidget);
+      await scrollTo(tester, find.text('Lv.1  ×1.2'));
+      expect(find.byType(RangeGrid), findsWidgets);
+      expect(tester.takeException(), isNull);
+      await scrollAndTap(
+        tester,
+        byKey('ra-anchor-energy-sandbox_2_building_base_pdline_39'),
+      );
+      expect(
+        toolTopLocation(tester),
+        raAnchorItemPath('sandbox_2_building_base_pdline_39'),
+      );
+    });
+  }
+
+  testWidgets('the shop of the base says price, stock and what opens a good', (
+    tester,
+  ) async {
+    await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.shops));
+    await tester.tap(byKey('ra-anchor-section-base'));
+    await tester.pumpAndSettle();
+    await _search(tester, 'RA-EX-3');
+    expect(find.text('RA-EX-3 클리어'), findsOneWidget);
+    expect(find.text(t('ra_anchor.shops.stock', {'count': 1})), findsOneWidget);
+    await _search(tester, '基地等级5');
+    expect(find.text('신기지 레벨 5'), findsOneWidget);
+    expect(find.text(t('ra_anchor.shops.unlimited')), findsOneWidget);
+  });
+
+  testWidgets('a wild animal says how likely a shiny one is', (tester) async {
+    await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.animals));
+    expect(find.text('10%'), findsNWidgets(3));
+    expect(byKey('ra-anchor-enemy-enemy_7004_xbdeer'), findsOneWidget);
+  });
 
   testWidgets('a task tells certain rewards from drawn ones', (tester) async {
     await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.events));
