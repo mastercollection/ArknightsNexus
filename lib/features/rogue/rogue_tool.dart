@@ -68,6 +68,7 @@ enum RogueTab {
   enemies,
   relics,
   events,
+  mechanics,
   squads,
   difficulty,
   endings;

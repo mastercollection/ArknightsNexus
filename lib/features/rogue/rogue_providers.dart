@@ -5,6 +5,7 @@ import '../../data_sources/region_code.dart';
 import '../../domain/packs/rogue.dart';
 import '../../domain/packs/rogue_events.dart';
 import '../../domain/packs/rogue_guide.dart';
+import '../../domain/packs/rogue_mechanics.dart';
 import '../../services/rogue_service.dart';
 import '../shared/app_prefs.dart';
 import '../shared/region_async.dart';
@@ -66,6 +67,31 @@ final visibleRogueEventsProvider =
       : events.whenData((events) => events.released());
 });
 
+/// The mechanics of a theme, by theme id; read by their tab alone.
+final rogueMechanicsOfProvider =
+    FutureProvider.family<RogueMechanics, (RegionCode, String)>((ref, key) {
+  final (region, topicId) = key;
+  ref.watch(dataRevisionProvider);
+  final service = ref.watch(rogueServiceProvider);
+  return retriedOnReturn(
+    ref,
+    region,
+    () => service.mechanics(region, topicId),
+  );
+});
+
+/// [rogueMechanicsOfProvider] of the selected region, with everything.
+final rogueMechanicsProvider = ofSelectedRegionFamily(rogueMechanicsOfProvider);
+
+/// [visibleRogueGuideProvider] for the mechanics.
+final visibleRogueMechanicsProvider =
+    Provider.family<AsyncValue<RogueMechanics>, String>((ref, topicId) {
+  final mechanics = ref.watch(rogueMechanicsProvider(topicId));
+  return ref.watch(includeUnreleasedProvider)
+      ? mechanics
+      : mechanics.whenData((mechanics) => mechanics.released());
+});
+
 /// The filters of a theme's page, by theme id. The page watches them, so
 /// they last across its tabs and go with the page.
 final rogueRelicFilterProvider =
@@ -76,4 +102,9 @@ final rogueRelicFilterProvider =
 final rogueEventFilterProvider =
     StateProvider.autoDispose.family<RogueEventFilter, String>(
   (ref, topicId) => const RogueEventFilter(),
+);
+
+final rogueMechanicFilterProvider =
+    StateProvider.autoDispose.family<RogueMechanicFilter, String>(
+  (ref, topicId) => const RogueMechanicFilter(),
 );

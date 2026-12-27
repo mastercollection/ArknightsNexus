@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/packs/rogue_events.dart';
 import '../../domain/packs/rogue_guide.dart';
+import '../../domain/packs/rogue_mechanics.dart';
 
 /// What the collectibles tab can narrow the list to besides the rarity.
 enum RogueRelicTrait {
@@ -232,3 +233,87 @@ String rogueBriefingRule(String briefing) => [
     ],
   );
 }
+
+/// The search text and the section the mechanics tab is narrowed to.
+@immutable
+class RogueMechanicFilter {
+  const RogueMechanicFilter({this.query = '', this.section});
+
+  final String query;
+
+  /// The id of a section; null for all of them.
+  final String? section;
+}
+
+/// The matches of a search in the mechanics, and how many each section has.
+final class RogueMechanicView {
+  const RogueMechanicView({
+    required this.sections,
+    required this.counts,
+    required this.shown,
+    required this.total,
+  });
+
+  /// The chosen section, or every one with a match.
+  final List<RogueMechanicSection> sections;
+
+  /// Matches of the search by section id, whatever section is chosen.
+  final Map<String, int> counts;
+
+  /// Entries in [sections], and in all of the theme.
+  final int shown;
+  final int total;
+}
+
+/// [textOf] turns the codes among the texts into what the page shows, so
+/// that a search for `희귀` finds what is labelled with it.
+RogueMechanicView applyRogueMechanicFilter(
+  RogueMechanics mechanics,
+  RogueMechanicFilter filter, {
+  String Function(String text) textOf = _asIs,
+}) {
+  final query = filter.query.trim().toLowerCase();
+  bool matches(RogueMechanic entry) =>
+      query.isEmpty ||
+      [
+        entry.name,
+        entry.group,
+        entry.effect,
+        ...entry.facts.values,
+        for (final level in entry.levels) ...[
+          level.label,
+          level.effect,
+          ...level.facts.values,
+        ],
+      ].any((text) => rogueSearchText(textOf(text)).contains(query));
+
+  final matching = [
+    for (final section in mechanics.sections)
+      RogueMechanicSection(
+        id: section.id,
+        text: section.text,
+        entries: [
+          for (final entry in section.entries)
+            if (matches(entry)) entry,
+        ],
+      ),
+  ];
+  final sections = [
+    for (final section in matching)
+      if (section.entries.isNotEmpty &&
+          (filter.section == null || filter.section == section.id))
+        section,
+  ];
+  int entriesIn(List<RogueMechanicSection> sections) =>
+      sections.fold(0, (sum, section) => sum + section.entries.length);
+  return RogueMechanicView(
+    sections: sections,
+    counts: {
+      for (final section in matching) section.id: section.entries.length,
+    },
+    shown: entriesIn(sections),
+    total: entriesIn(mechanics.sections),
+  );
+}
+
+String _asIs(String text) => text;

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/packs/rogue_mechanics.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/region_async.dart';
 import 'rogue_enemies.dart';
 import 'rogue_enemies_tab.dart';
 import 'rogue_events_tab.dart';
+import 'rogue_mechanics_tab.dart';
 import 'rogue_operations_tab.dart';
 import 'rogue_overview_tab.dart';
 import 'rogue_providers.dart';
@@ -44,7 +46,8 @@ class RogueTopicScreen extends ConsumerWidget {
     ref
       ..watch(rogueEnemyFilterProvider(topicId).select((_) => null))
       ..watch(rogueRelicFilterProvider(topicId).select((_) => null))
-      ..watch(rogueEventFilterProvider(topicId).select((_) => null));
+      ..watch(rogueEventFilterProvider(topicId).select((_) => null))
+      ..watch(rogueMechanicFilterProvider(topicId).select((_) => null));
 
     return RdToolPage(
       title: topic?.name ?? i18n.t(rogueTool.titleKey),
@@ -77,6 +80,8 @@ class RogueTopicScreen extends ConsumerWidget {
               openRelicId: relicId,
             ),
           RogueTab.events => RogueEventsTab(topicId: topicId, guide: guide),
+          RogueTab.mechanics =>
+            RogueMechanicsTab(topicId: topicId, guide: guide),
           RogueTab.squads => RogueSquadsTab(guide: guide, i18n: i18n),
           RogueTab.difficulty => RogueDifficultyTab(guide: guide, i18n: i18n),
           RogueTab.endings =>
@@ -132,12 +137,18 @@ class _TabBarState extends State<_TabBar> {
 
   @override
   Widget build(BuildContext context) {
+    final tabs = [
+      for (final tab in RogueTab.values)
+        if (tab != RogueTab.mechanics ||
+            rogueThemesWithMechanics.contains(widget.topicId))
+          tab,
+    ];
     return RdScrollStrip(
       background: RdColors.bg,
       child: Row(
         children: [
-          for (final tab in RogueTab.values) ...[
-            if (tab != RogueTab.values.first) const SizedBox(width: 6),
+          for (final tab in tabs) ...[
+            if (tab != tabs.first) const SizedBox(width: 6),
             KeyedSubtree(
               key: tab == widget.selected ? _selected : null,
               child: RdChip(
