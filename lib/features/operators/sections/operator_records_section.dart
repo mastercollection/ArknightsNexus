@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/packs/operator_extras.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../../shared/region_async.dart';
 import '../../stories/stories_providers.dart';
 import '../../stories/stories_tool.dart';
 import '../../tools/tool_registry.dart';
@@ -59,10 +60,14 @@ class _RecordCard extends ConsumerWidget {
         .watch(nexusToolsProvider)
         .any((tool) => tool.id == storiesTool.id && tool.available);
     // The region's own records are in its archive. One of a region ahead
-    // has a page only when the archive lists it as well.
-    final readable = hasReader &&
-        (source == null ||
-            ref.watch(storiesDataProvider).valueOrNull?.set(record.id) != null);
+    // has a page only when the archive lists it as well; until the archive
+    // is loaded nothing can be said about it.
+    final archive = hasReader && source != null
+        ? ref.watch(storiesDataProvider).orLoading
+        : null;
+    final stories = archive?.valueOrNull;
+    final readable =
+        hasReader && (source == null || stories?.set(record.id) != null);
     return RdInset.section(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,10 +100,17 @@ class _RecordCard extends ConsumerWidget {
                       )
                   : null,
             ),
-          if (hasReader && !readable)
+          if (stories != null && !readable)
             Text(
               i18n.t('rd.operators.detail2.records.later'),
               style: RdText.small,
+            ),
+          if (archive case AsyncError(:final error) when stories == null)
+            ToolFailureView(
+              i18n: i18n,
+              error: error,
+              layout: RdStateLayout.inline,
+              onRetry: () => ref.invalidate(storiesDataOfProvider),
             ),
         ],
       ),

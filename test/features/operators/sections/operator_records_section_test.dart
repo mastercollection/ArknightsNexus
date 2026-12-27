@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/stories.dart';
 import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/operators/sections/operator_records_section.dart';
+import 'package:arknight_nexus/features/stories/stories_providers.dart';
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/operator_extras_pack.dart';
@@ -115,6 +118,63 @@ void main() {
       toolTopLocation(tester),
       storyEpisodePath('story_talr_set_1', 'story_talr_1_1'),
     );
+  });
+
+  testWidgets('a record of a region ahead claims nothing while loading',
+      (tester) async {
+    final archive = Completer<StoriesData>();
+    await pumpExtras(
+      tester,
+      operatorId: 'char_4155_talr',
+      tab: 'records',
+      size: extrasSizes.first.$2,
+      overrides: [
+        storiesDataOfProvider.overrideWith((ref, region) => archive.future),
+      ],
+    );
+    expect(find.byType(UnreleasedBadge), findsWidgets);
+    expect(find.text(extrasText('records.later')), findsNothing);
+    expect(find.byType(ToolFailureView), findsNothing);
+    expect(_read, findsNothing);
+
+    archive.complete(StoriesData());
+    await tester.pumpAndSettle();
+    expect(find.text(extrasText('records.later')), findsOneWidget);
+  });
+
+  testWidgets('a failed archive can be loaded again for a record ahead',
+      (tester) async {
+    var loads = 0;
+    await pumpExtras(
+      tester,
+      operatorId: 'char_4155_talr',
+      tab: 'records',
+      size: extrasSizes.first.$2,
+      overrides: [
+        storiesDataOfProvider.overrideWith((ref, region) async {
+          if (++loads == 1) {
+            throw const NetworkFailure('offline');
+          }
+          return StoriesData(
+            sets: const [
+              StorySet(id: 'story_talr_set_1', kind: StoryKind.record),
+            ],
+          );
+        }),
+      ],
+    );
+    expect(find.text(extrasText('records.later')), findsNothing);
+    expect(find.byType(ToolFailureView), findsOneWidget);
+    expect(_read, findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tapExtras(
+      tester,
+      find.text(NexusI18n(RegionCode.kr).t('kit.retry')),
+    );
+    expect(loads, 2);
+    expect(find.byType(ToolFailureView), findsNothing);
+    expect(_read, findsOneWidget);
   });
 
   testWidgets('without unreleased content only the own records are there',
