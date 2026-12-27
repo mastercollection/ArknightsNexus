@@ -45,6 +45,18 @@ void main() {
     expect(rerun.unreleasedSource, 'cn');
   });
 
+  test('the event page links to the plan for the events it lists', () {
+    final data = farmEvents();
+    final shown = {for (final event in plan().events) event.id};
+    for (final event in data.events) {
+      expect(
+        farmListsEvent(event, farmFixtureNow),
+        shown.contains(event.id),
+        reason: event.id,
+      );
+    }
+  });
+
   test('a rerun carries the name the region gave the first run', () {
     final shown = plan();
     expect(event(shown, 'act44sre').name, '墟·复刻');

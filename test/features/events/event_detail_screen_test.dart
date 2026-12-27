@@ -3,18 +3,22 @@ import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/domain/packs/skins.dart';
+import 'package:arknight_nexus/domain/packs/stories.dart';
 import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/events/events_widgets.dart';
+import 'package:arknight_nexus/features/farm/farm_tool.dart';
 import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/skins/skins_tool.dart';
 import 'package:arknight_nexus/features/stages/stages_screen.dart';
+import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/stories_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:arknight_nexus/widgets/cached_image.dart';
 import 'package:flutter/material.dart';
@@ -752,6 +756,109 @@ void main() {
       });
     });
   }
+
+  group('Links to other tools', () {
+    final story = find.byKey(const Key('event-story'));
+    final farm = find.byKey(const Key('event-farm'));
+    FakePackService packs() => eventsFakePacks()
+      ..put(
+        RegionCode.kr,
+        storiesPack,
+        StoriesData(
+          sets: const [
+            StorySet(
+              id: 'main_14',
+              kind: StoryKind.main,
+              episodes: [
+                StoryEpisode(
+                  script: 'obt/main/level_main_14-01_beg',
+                  stageId: 'main_14-01',
+                ),
+              ],
+            ),
+            StorySet(id: 'act46side', kind: StoryKind.event),
+          ],
+        ),
+      );
+    const tools = [storiesTool, farmTool];
+
+    for (final (id, set) in [
+      ('act46side', 'act46side'),
+      // A chapter has another id in the archive: its stages tell.
+      ('act1mainss', 'main_14'),
+    ]) {
+      testWidgets('leads from $id to its story', (tester) async {
+        await pumpEvents(
+          tester,
+          location: eventPath(id),
+          packs: packs(),
+          otherTools: tools,
+        );
+        await _tap(tester, story);
+        await pumpToolFrames(tester);
+        expect(eventsTopLocation(tester), storySetPath(set));
+      });
+    }
+
+    testWidgets('an event without a story has no link', (tester) async {
+      await pumpEvents(
+        tester,
+        location: eventPath('act4signvs'),
+        packs: packs(),
+        otherTools: tools,
+      );
+      expect(story, findsNothing);
+      expect(farm, findsNothing);
+    });
+
+    testWidgets('leads to the farming planner while the event runs',
+        (tester) async {
+      final event = fixture.event('act46side')!;
+      await pumpEvents(
+        tester,
+        location: eventPath(event.id),
+        nowSeconds: event.startTime,
+        otherTools: tools,
+      );
+      await _tap(tester, farm);
+      await pumpToolFrames(tester);
+      expect(eventsTopLocation(tester), Uri.parse(farmEventsPath).path);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpEvents(
+        tester,
+        location: eventPath(event.id),
+        nowSeconds: event.endTime + 1,
+        otherTools: tools,
+      );
+      expect(farm, findsNothing);
+    });
+
+    testWidgets('leads there from an upcoming event with drops',
+        (tester) async {
+      final upcoming =
+          fixture.upcoming.firstWhere((event) => event.farmStages.isNotEmpty);
+      await pumpEvents(
+        tester,
+        location: eventPath(upcoming.id),
+        otherTools: tools,
+      );
+      await _tap(tester, farm);
+      await pumpToolFrames(tester);
+      expect(eventsTopLocation(tester), Uri.parse(farmEventsPath).path);
+    });
+
+    testWidgets('are not there without the tools', (tester) async {
+      await pumpEvents(
+        tester,
+        location: eventPath('act46side'),
+        nowSeconds: fixture.event('act46side')!.startTime,
+        packs: packs(),
+      );
+      expect(story, findsNothing);
+      expect(farm, findsNothing);
+    });
+  });
 
   testWidgets('A pack this version cannot read is explained on the page',
       (tester) async {

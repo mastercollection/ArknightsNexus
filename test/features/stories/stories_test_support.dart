@@ -2,6 +2,7 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
@@ -80,6 +81,9 @@ class StoriesHarness {
   /// What the events pack has.
   List<EventEntry> events = const [];
 
+  /// What the region's snapshot has.
+  Map<String, StageSummary> stages = const {};
+
   PackService packs = FakePackService()
     ..put(RegionCode.kr, storiesPack, storiesFixtureData());
 
@@ -108,6 +112,7 @@ class StoriesHarness {
           eventsDataOfProvider.overrideWith(
             (ref, region) async => EventsData(events: events),
           ),
+          storyStagesOfProvider.overrideWith((ref, region) async => stages),
           storyOperatorsOfProvider
               .overrideWith((ref, region) async => storyTestOperators),
           storyServiceProvider.overrideWithValue(

@@ -8,6 +8,7 @@ import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/domain/packs/stories.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
@@ -23,6 +24,8 @@ import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/sim/sim_tool.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_screen.dart';
 import 'package:arknight_nexus/features/stages/stage_rewards_card.dart';
+import 'package:arknight_nexus/features/stories/stories_providers.dart';
+import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/extra/stages.dart';
@@ -625,6 +628,41 @@ void main() {
         expect(find.text('MODULES main_01-07'), findsOneWidget);
       });
 
+      testWidgets('leads to the first episode told at it', (tester) async {
+        final button = find.byKey(const Key('stage-story'));
+        const set = StorySet(
+          id: 'main_1',
+          kind: StoryKind.main,
+          episodes: [
+            StoryEpisode(
+              script: 'obt/main/level_main_01-07_beg',
+              stageId: 'main_01-07',
+            ),
+            StoryEpisode(
+              script: 'obt/main/level_main_01-07_end',
+              stageId: 'main_01-07',
+            ),
+          ],
+        );
+        Future<void> open(String stageId, List<NexusTool> tools) => pump(
+              tester,
+              stageId,
+              tools: tools,
+              overrides: [
+                storiesDataOfProvider
+                    .overrideWith((ref, _) async => StoriesData(sets: [set])),
+              ],
+            );
+        await open('main_01-07', const []);
+        expect(button, findsNothing);
+        await open('act16d5_08', const [storiesTool]);
+        expect(button, findsNothing);
+        await open('main_01-07', const [storiesTool]);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(find.text('STORY main_1 level_main_01-07_beg'), findsOneWidget);
+      });
+
       testWidgets('asks for the map picture of the normal stage',
           (tester) async {
         final images = FakeImageCacheService();
@@ -775,6 +813,13 @@ Future<GoRouter> _pump(
         path: '/tools/modules',
         builder: (_, state) =>
             page('MODULES ${state.uri.queryParameters['stage']}'),
+      ),
+      GoRoute(
+        path: '/tools/stories/:set/:episode',
+        builder: (_, state) => page(
+          'STORY ${state.pathParameters['set']} '
+          '${state.pathParameters['episode']}',
+        ),
       ),
       GoRoute(
         path: '/tools/sim/:id',

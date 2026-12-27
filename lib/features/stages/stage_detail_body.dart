@@ -26,6 +26,8 @@ import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../sim/sim_tool.dart';
+import '../stories/stories_providers.dart';
+import '../stories/stories_tool.dart';
 import '../tools/nexus_tool.dart';
 import '../tools/tool_registry.dart';
 import 'stage_annihilation_card.dart';
@@ -288,6 +290,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         // A main story episode has a record without having an [event].
         final hasRecord = stage != null && names.hasRecord(stage);
         final record = stage == null ? null : names.recordOf(stage);
+        final story =
+            stage == null || !available(storiesTool) ? null : _storyPath(stage);
         header = _Header(
           i18n: i18n,
           code: stage?.code,
@@ -310,6 +314,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
                   !_hasModuleMission(stage.stageId)
               ? null
               : () => context.push(modulesStagePath(stage.stageId)),
+          onStory: story == null ? null : () => context.push(story),
           backTooltip: i18n.t('stages.backToList'),
           variants: stage == null ? const [] : stageVariants(stage, _stages),
           onBack: widget.onBack,
@@ -372,6 +377,25 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         ],
       ),
     );
+  }
+
+  /// The first of the episodes that play at [stage] or at another
+  /// difficulty of it: the archive files them under one of the two. The
+  /// reader leads on to the others.
+  String? _storyPath(StageSummary stage) {
+    final stories = ref.watch(storiesDataProvider).valueOrNull;
+    if (stories == null) {
+      return null;
+    }
+    for (final id in {
+      stage.stageId,
+      for (final variant in stageVariants(stage, _stages)) variant.stageId,
+    }) {
+      if (stories.episodesAt(id).firstOrNull case (final set, final episode)) {
+        return storyEpisodePath(set.id, episode.id);
+      }
+    }
+    return null;
   }
 
   /// Whether a module of an operator the user wants to see is unlocked by
@@ -617,6 +641,7 @@ class _Header extends StatelessWidget {
     this.onEvent,
     this.onSimulate,
     this.onModules,
+    this.onStory,
   });
 
   final NexusI18n i18n;
@@ -649,6 +674,9 @@ class _Header extends StatelessWidget {
 
   /// Opens the module missions of the stage; null hides the button.
   final VoidCallback? onModules;
+
+  /// Opens the story told at the stage; null hides the button.
+  final VoidCallback? onStory;
   final String backTooltip;
   final List<StageSummary> variants;
   final VoidCallback onBack;
@@ -769,6 +797,16 @@ class _Header extends StatelessWidget {
             variant: RdButtonVariant.tonal,
             onPressed: onModules,
           );
+    final story = onStory == null
+        ? null
+        : RdButton(
+            key: const Key('stage-story'),
+            label: i18n.t('stories.tool.title'),
+            icon: storiesTool.icon,
+            height: compact ? 40 : 36,
+            variant: RdButtonVariant.tonal,
+            onPressed: onStory,
+          );
     Widget? codeText;
     if (code != null) {
       codeText = Text(
@@ -848,7 +886,8 @@ class _Header extends StatelessWidget {
                       permanent != null ||
                       variantSwitch != null ||
                       simulate != null ||
-                      modules != null) ...[
+                      modules != null ||
+                      story != null) ...[
                     const SizedBox(height: 10),
                     Padding(
                       padding: const EdgeInsets.only(left: 12),
@@ -862,6 +901,7 @@ class _Header extends StatelessWidget {
                           if (variantSwitch != null) variantSwitch,
                           if (simulate != null) simulate,
                           if (modules != null) modules,
+                          if (story != null) story,
                         ],
                       ),
                     ),
@@ -902,17 +942,31 @@ class _Header extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (simulate != null) ...[
+                  // The title keeps more than half of a narrow window: the
+                  // buttons go on two lines there.
+                  if (simulate != null ||
+                      modules != null ||
+                      story != null ||
+                      variantSwitch != null) ...[
                     const SizedBox(width: 16),
-                    simulate,
-                  ],
-                  if (modules != null) ...[
-                    const SizedBox(width: 8),
-                    modules,
-                  ],
-                  if (variantSwitch != null) ...[
-                    const SizedBox(width: 16),
-                    variantSwitch,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.sizeOf(context).width *
+                            (context.rdLayout == RdLayout.medium ? 0.42 : 0.6),
+                      ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (simulate != null) simulate,
+                          if (modules != null) modules,
+                          if (story != null) story,
+                          if (variantSwitch != null) variantSwitch,
+                        ],
+                      ),
+                    ),
                   ],
                 ],
               ),

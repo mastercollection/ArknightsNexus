@@ -81,6 +81,33 @@ void main() {
     });
   }
 
+  testWidgets('leads from a chapter to the event it opened as', (tester) async {
+    EventEntry event(String id, int start) => EventEntry(
+          id: id,
+          name: id,
+          kind: EventKind.mainStory,
+          type: 'MAINLINE',
+          startTime: start,
+          endTime: start + 1,
+          zones: const [
+            EventZone(
+              zoneId: 'main_14',
+              stages: [EventStage(stageId: 'main_14-20', code: '14-21')],
+            ),
+          ],
+        );
+    final harness = StoriesHarness()
+      ..events = [event('act9again', 5), event('act1mainss', 3)];
+    await harness.pump(tester, location: storySetPath('main_14'));
+    await tap(tester, 'stories-set-event');
+    expect(toolTopLocation(tester), eventPath('act1mainss'));
+    await harness.close(tester);
+
+    // The early chapters were never events.
+    await harness.pump(tester, location: storySetPath('main_1'));
+    expect(find.byKey(const Key('stories-set-event')), findsNothing);
+  });
+
   testWidgets('links to no page that is not there', (tester) async {
     final harness = StoriesHarness();
     await harness.pump(
