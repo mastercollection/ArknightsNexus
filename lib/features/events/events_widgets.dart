@@ -207,6 +207,7 @@ class EventLinkBox extends StatelessWidget {
     required this.child,
     this.target,
     this.semanticLabel,
+    this.onOpen,
     super.key,
   });
 
@@ -216,9 +217,14 @@ class EventLinkBox extends StatelessWidget {
   final String? target;
   final String? semanticLabel;
 
+  /// Opens the target instead of a push. A box in a sheet needs it: a page
+  /// pushed from there would open below the sheet.
+  final ValueChanged<String>? onOpen;
+
   @override
   Widget build(BuildContext context) {
     final target = this.target;
+    final onOpen = this.onOpen;
     final radius = BorderRadius.circular(RdRadii.control);
     return Semantics(
       button: target != null,
@@ -229,7 +235,9 @@ class EventLinkBox extends StatelessWidget {
           borderRadius: radius,
           child: InkWell(
             borderRadius: radius,
-            onTap: target == null ? null : () => context.push(target),
+            onTap: target == null
+                ? null
+                : () => onOpen == null ? context.push(target) : onOpen(target),
             child: child,
           ),
         ),
@@ -358,6 +366,7 @@ class EventRewardChip extends StatelessWidget {
     this.names = const {},
     this.caption,
     this.dense = false,
+    this.onOpen,
     super.key,
   });
 
@@ -373,6 +382,9 @@ class EventRewardChip extends StatelessWidget {
 
   /// The size used in long lists (missions).
   final bool dense;
+
+  /// See [EventLinkBox.onOpen].
+  final ValueChanged<String>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -431,6 +443,7 @@ class EventRewardChip extends StatelessWidget {
     return EventLinkBox(
       target: target,
       semanticLabel: i18n.t('events.open', {'name': name}),
+      onOpen: onOpen,
       child: Padding(
         padding: dense
             ? const EdgeInsets.fromLTRB(5, 5, 10, 5)

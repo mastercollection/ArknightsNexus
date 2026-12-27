@@ -58,12 +58,13 @@ StageSummary _stage(int number) {
   );
 }
 
-/// What a snapshot knows of the fixture: two items, the stages of
+/// What a snapshot knows of the fixture: three items, the stages of
 /// `tower_n_09` and of the retired `tower_n_01`, and the boss of the first.
 SssLookup sssTestLookup() {
   return SssLookup(
     items: {
       '30054': _item('30054', '아케톤 팩'),
+      '4001': _item('4001', '용문폐'),
       'mod_update_token_1': _item('mod_update_token_1', '데이터 메모리'),
     },
     stageIds: const {'lt_01_01', 'lt_01_02', 'lt_09_01', 'lt_09_01_ex'},

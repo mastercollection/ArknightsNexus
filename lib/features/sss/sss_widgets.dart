@@ -109,9 +109,12 @@ class SssGroupTitle extends StatelessWidget {
 
 /// A rewarded item with its name, opening the item's page.
 class SssRewardChip extends ConsumerWidget {
-  const SssRewardChip({required this.reward, super.key});
+  const SssRewardChip({required this.reward, this.onOpen, super.key});
 
   final TowerReward reward;
+
+  /// See [EventLinkBox.onOpen].
+  final ValueChanged<String>? onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -124,6 +127,7 @@ class SssRewardChip extends ConsumerWidget {
       lookup: EventsLookup(items: ref.watch(sssLookupProvider).items),
       i18n: ref.watch(i18nProvider),
       dense: true,
+      onOpen: onOpen,
     );
   }
 }
