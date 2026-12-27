@@ -198,6 +198,11 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
             layout: RdStateLayout.left,
             title: i18n.t('stages.loadFailed'),
             message: _errorMessage,
+            action: RdButton(
+              label: i18n.t('kit.retry'),
+              variant: RdButtonVariant.tonal,
+              onPressed: () => unawaited(_load()),
+            ),
           ),
         ],
       );

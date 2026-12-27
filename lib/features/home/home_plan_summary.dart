@@ -117,7 +117,7 @@ class HomePlanSummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(homePlanSummaryProvider);
+    final async = ref.watch(homePlanSummaryProvider).orLoading;
 
     final header = Row(
       children: [
@@ -162,6 +162,12 @@ class HomePlanSummaryCard extends ConsumerWidget {
           layout: RdStateLayout.inline,
           title: i18n.t('rd.home.plan.errorTitle'),
           message: '$error',
+          action: RdButton(
+            label: i18n.t('kit.retry'),
+            variant: RdButtonVariant.tonal,
+            height: compact ? 44 : 36,
+            onPressed: () => ref.invalidate(homePlanSummaryOfProvider),
+          ),
         ),
       ],
       data: (summary) {

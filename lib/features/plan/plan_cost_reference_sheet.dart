@@ -68,7 +68,7 @@ class _PlanCostReferenceSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(planCostReferenceProvider);
+    final async = ref.watch(planCostReferenceProvider).orLoading;
 
     final List<Widget> body = async.when(
       // A static glyph, not a spinner: see the home plan card.
@@ -90,6 +90,11 @@ class _PlanCostReferenceSheet extends ConsumerWidget {
           layout: RdStateLayout.inline,
           title: i18n.t('rd.plan.reference.errorTitle'),
           message: '$error',
+          action: RdButton(
+            label: i18n.t('kit.retry'),
+            variant: RdButtonVariant.tonal,
+            onPressed: () => ref.invalidate(planCostReferenceOfProvider),
+          ),
         ),
       ],
       data: (references) => [
