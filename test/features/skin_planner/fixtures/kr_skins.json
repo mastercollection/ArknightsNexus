@@ -1,0 +1,580 @@
+{
+ "brands": [
+  {
+   "id": "sale",
+   "name": "테스트 컬렉션",
+   "latin": "TEST COLLECTION"
+  },
+  {
+   "id": "epoque",
+   "name": "에포크",
+   "latin": "EPOQUE"
+  },
+  {
+   "id": "nian",
+   "name": "0011 디자인",
+   "latin": "0011 CRAFT"
+  },
+  {
+   "id": "yun",
+   "name": "0011/'운' 시리즈",
+   "latin": "0011 YUN-SERIES"
+  },
+  {
+   "id": "summer",
+   "name": "코랄코스트",
+   "latin": "CORAL COAST"
+  },
+  {
+   "id": "marthe",
+   "name": "마르트",
+   "latin": "MARTHE"
+  },
+  {
+   "id": "xmas",
+   "name": "아이스필드 메신저",
+   "latin": "ICEFIELD MESSENGER"
+  },
+  {
+   "id": "ambienceSynesthesia",
+   "name": "앰비언스 시네스티시아",
+   "latin": "AMBIENCE SYNESTHESIA"
+  },
+  {
+   "id": "game",
+   "name": "어치브먼트 스타",
+   "latin": "ACHIEVEMENT STAR"
+  },
+  {
+   "id": "sightseer",
+   "name": "미스얼라인드 사이트시어",
+   "latin": "Misaligned Sightseer"
+  },
+  {
+   "id": "crossover",
+   "name": "크로스오버",
+   "latin": "CROSSOVER"
+  }
+ ],
+ "outfits": [
+  {
+   "id": "char_4198_christ@epoque#56",
+   "op": "char_4198_christ",
+   "artist": "YUJI",
+   "name": "솜털 무도회",
+   "brand": "epoque",
+   "series": "에포크/LVI",
+   "obtain": "구매센터",
+   "at": 1798225200,
+   "sales": [
+    [
+     1798225200,
+     1799434799
+    ]
+   ]
+  },
+  {
+   "id": "char_002_amiya@sale#21",
+   "op": "char_002_amiya",
+   "artist": "温泉瓜",
+   "dyn": true,
+   "name": "일렁이는 달빛",
+   "brand": "sale",
+   "series": "테스트 컬렉션/XXIII",
+   "obtain": "구매센터",
+   "at": 1798029000,
+   "sales": [
+    [
+     1798029000,
+     1800385199
+    ]
+   ]
+  },
+  {
+   "id": "char_1046_sbell2@ambienceSynesthesia#8",
+   "op": "char_1046_sbell2",
+   "artist": "竜崎いち",
+   "dyn": true,
+   "name": "여명의 찬가",
+   "brand": "ambienceSynesthesia",
+   "series": "앰비언스 시네스티시아/IX",
+   "obtain": "구매센터",
+   "at": 1797472800,
+   "sales": [
+    [
+     1797472800,
+     1798657199
+    ]
+   ]
+  },
+  {
+   "id": "char_219_meteo@summer#22",
+   "op": "char_219_meteo",
+   "artist": "臼",
+   "name": "서머 그라스 FA240",
+   "brand": "summer",
+   "series": "코랄코스트/XXII",
+   "obtain": "구매센터",
+   "at": 1797472800,
+   "sales": [
+    [
+     1797472800,
+     1798657199
+    ]
+   ]
+  },
+  {
+   "id": "char_4080_lin@littlePony#1",
+   "op": "char_4080_lin",
+   "artist": "三目YYB",
+   "name": "지식과 마법",
+   "brand": "crossover",
+   "series": "마이 리틀 포니",
+   "obtain": "구매센터",
+   "at": 1797472800,
+   "sales": [
+    [
+     1797472800,
+     1799261999
+    ]
+   ]
+  },
+  {
+   "id": "char_498_inside@summer#22",
+   "op": "char_498_inside",
+   "artist": "umo_yszx",
+   "name": "한가로운 휴일 HDm25",
+   "brand": "summer",
+   "series": "코랄코스트/XXII",
+   "obtain": "이벤트",
+   "at": 1797472800
+  },
+  {
+   "id": "char_4213_skybx@epoque#62",
+   "op": "char_4213_skybx",
+   "artist": "臼",
+   "src": "cn",
+   "name": "探天",
+   "brand": "epoque",
+   "series": "时代/LXII",
+   "obtain": "采购中心",
+   "obtainAs": "구매센터",
+   "at": 1797364800,
+   "sales": [
+    [
+     1797364800,
+     1798574399
+    ]
+   ]
+  },
+  {
+   "id": "char_188_helage@snow#9",
+   "op": "char_188_helage",
+   "artist": "大明",
+   "src": "cn",
+   "name": "严霜之下",
+   "brand": "xmas",
+   "series": "冰原信使/IX",
+   "obtain": "采购中心",
+   "obtainAs": "구매센터",
+   "at": 1796166000,
+   "sales": [
+    [
+     1796166000,
+     1797364799
+    ]
+   ]
+  },
+  {
+   "id": "char_4171_wulfen@marthe#14",
+   "op": "char_4171_wulfen",
+   "artist": "臼",
+   "name": "경쾌한 리듬",
+   "brand": "marthe",
+   "series": "마르트/XIV",
+   "obtain": "이벤트",
+   "at": 1796022000
+  },
+  {
+   "id": "char_4207_branch@yun#10",
+   "op": "char_4207_branch",
+   "artist": "斑雀",
+   "name": "향기를 머금은 안개",
+   "brand": "yun",
+   "series": "0011/'운' 시리즈/X",
+   "obtain": "구매센터",
+   "at": 1795417200,
+   "sales": [
+    [
+     1795417200,
+     1796583599
+    ]
+   ]
+  },
+  {
+   "id": "char_281_popka@sale#18",
+   "op": "char_281_popka",
+   "artist": "3MO",
+   "name": "대나무 영매사",
+   "brand": "sale",
+   "series": "테스트 컬렉션/XX",
+   "obtain": "구매센터",
+   "at": 1794812400,
+   "sales": [
+    [
+     1794812400,
+     1797188399
+    ]
+   ]
+  },
+  {
+   "id": "char_1045_svash2@sale#20",
+   "op": "char_1045_svash2",
+   "artist": "竜崎いち",
+   "dyn": true,
+   "src": "cn",
+   "name": "雪覆伦城",
+   "brand": "sale",
+   "series": "忒斯特收藏/XXII",
+   "obtain": "采购中心",
+   "obtainAs": "구매센터",
+   "at": 1793487600,
+   "voice": true,
+   "sales": [
+    [
+     1793487600,
+     1795895999
+    ]
+   ]
+  },
+  {
+   "id": "char_264_f12yin@marthe#13",
+   "op": "char_264_f12yin",
+   "artist": "WincalBlanke",
+   "name": "하드코어 라이더",
+   "brand": "marthe",
+   "series": "마르트/XIII",
+   "obtain": "생존 연산",
+   "at": 1793170800
+  },
+  {
+   "id": "char_230_savage@sale#17",
+   "op": "char_230_savage",
+   "artist": "臼",
+   "name": "또 한 번의 가을",
+   "brand": "sale",
+   "series": "테스트 컬렉션/XIX",
+   "obtain": "이벤트",
+   "at": 1791961200
+  },
+  {
+   "id": "char_202_demkni@ambienceSynesthesia#7",
+   "op": "char_202_demkni",
+   "artist": "九日九号",
+   "dyn": true,
+   "name": "흔들림 없는 흑백",
+   "brand": "ambienceSynesthesia",
+   "series": "앰비언스 시네스티시아/VIII",
+   "obtain": "구매센터",
+   "at": 1790146800,
+   "sales": [
+    [
+     1790146800,
+     1792522799
+    ]
+   ]
+  },
+  {
+   "id": "char_350_surtr@ambienceSynesthesia#6",
+   "op": "char_350_surtr",
+   "artist": "Ask",
+   "dyn": true,
+   "name": "초연한 전주곡",
+   "brand": "ambienceSynesthesia",
+   "series": "앰비언스 시네스티시아/VII",
+   "obtain": "구매센터",
+   "at": 1789542000,
+   "sales": [
+    [
+     1789542000,
+     1791313199
+    ]
+   ]
+  },
+  {
+   "id": "char_4217_makoto@p3r#1",
+   "op": "char_4217_makoto",
+   "artist": "Studio Montagne",
+   "src": "cn",
+   "name": "见证荣光",
+   "brand": "crossover",
+   "series": "女神异闻录３ Reload",
+   "obtain": "采购中心",
+   "obtainAs": "구매센터",
+   "at": 1788476400,
+   "sales": [
+    [
+     1788476400,
+     1790279999
+    ]
+   ]
+  },
+  {
+   "id": "char_4177_brigid@epoque#53",
+   "op": "char_4177_brigid",
+   "artist": "Yukuso",
+   "name": "잠자리 동화",
+   "brand": "epoque",
+   "series": "에포크/LIII",
+   "obtain": "구매센터",
+   "at": 1787770800,
+   "sales": [
+    [
+     1787770800,
+     1788980399
+    ]
+   ]
+  },
+  {
+   "id": "char_185_frncat@marthe#12",
+   "op": "char_185_frncat",
+   "artist": "Iritoa",
+   "name": "하이드레이션 타임",
+   "brand": "marthe",
+   "series": "마르트/XII",
+   "obtain": "이벤트",
+   "at": 1787209200
+  },
+  {
+   "id": "char_1043_leizi2@game#8",
+   "op": "char_1043_leizi2",
+   "artist": "竜崎いち",
+   "name": "핏빛 날개의 장미",
+   "brand": "game",
+   "series": "어치브먼트 스타/VIII",
+   "obtain": "구매센터",
+   "at": 1786586400,
+   "sales": [
+    [
+     1786586400,
+     1787770799
+    ]
+   ]
+  },
+  {
+   "id": "char_478_kirara@epoque#57",
+   "op": "char_478_kirara",
+   "artist": "我妻洛酱",
+   "src": "cn",
+   "name": "轻闲快照",
+   "brand": "epoque",
+   "series": "时代/LVII",
+   "obtain": "采购中心",
+   "obtainAs": "구매센터",
+   "at": 1785538800,
+   "sales": [
+    [
+     1785538800,
+     1787947199
+    ]
+   ]
+  },
+  {
+   "id": "char_253_greyy@epoque#515",
+   "op": "char_253_greyy",
+   "artist": "我妻洛酱",
+   "name": "도시의 신문 배달부",
+   "brand": "epoque",
+   "series": "에포크/LI",
+   "obtain": "이벤트",
+   "at": 1785394800
+  },
+  {
+   "id": "char_134_ifrit@rilakkuma#1",
+   "op": "char_134_ifrit",
+   "artist": "折射镜",
+   "name": "여행은 느긋하게",
+   "brand": "crossover",
+   "series": "리락쿠마",
+   "obtain": "구매센터",
+   "at": 1783321200,
+   "sales": [
+    [
+     1783321200,
+     1785092399
+    ]
+   ]
+  },
+  {
+   "id": "char_1035_wisdel@game#9",
+   "op": "char_1035_wisdel",
+   "artist": "大川ぶくぶ",
+   "src": "cn",
+   "name": "绝对主角",
+   "brand": "game",
+   "series": "成就之星/IX",
+   "obtain": "特典获得",
+   "obtainAs": "특전",
+   "at": 1775016000
+  },
+  {
+   "id": "char_1035_wisdel@sale#14",
+   "op": "char_1035_wisdel",
+   "artist": "板板",
+   "dyn": true,
+   "name": "초신성",
+   "brand": "sale",
+   "series": "테스트 컬렉션/XV",
+   "obtain": "구매센터",
+   "at": 1760407200,
+   "voice": true,
+   "sales": [
+    [
+     1760407200,
+     1762801199
+    ]
+   ]
+  },
+  {
+   "id": "char_179_cgbird@sightseer#1",
+   "op": "char_179_cgbird",
+   "artist": "Skade",
+   "dyn": true,
+   "name": "흐름의 빛",
+   "brand": "sightseer",
+   "series": "미스얼라인드 사이트시어/I",
+   "obtain": "구매센터",
+   "at": 1737010800,
+   "sales": [
+    [
+     1737010800,
+     1739386799
+    ]
+   ]
+  },
+  {
+   "id": "char_1037_amiya3@sale#13",
+   "op": "char_002_amiya",
+   "form": "Medic",
+   "artist": "min",
+   "dyn": true,
+   "name": "우주에 울리는 독주",
+   "brand": "sale",
+   "series": "테스트 컬렉션/XIV",
+   "obtain": "구매센터",
+   "at": 1734957000,
+   "sales": [
+    [
+     1734957000,
+     1737313199
+    ],
+    [
+     1798029000,
+     1800385199
+    ]
+   ]
+  },
+  {
+   "id": "char_1001_amiya2@casc#1",
+   "op": "char_002_amiya",
+   "form": "Guard",
+   "artist": "Mag42",
+   "src": "cn",
+   "name": "触及星辰",
+   "brand": "crossover",
+   "series": "CASC",
+   "obtain": "采购中心",
+   "obtainAs": "구매센터",
+   "at": 1688025600,
+   "sales": [
+    [
+     1688025600,
+     1689191999
+    ]
+   ]
+  },
+  {
+   "id": "char_350_surtr@summer#9",
+   "op": "char_350_surtr",
+   "artist": "Ask",
+   "dyn": true,
+   "name": "컬러풀 원더랜드 CW03",
+   "brand": "summer",
+   "series": "코랄코스트/IX",
+   "obtain": "구매센터",
+   "at": 1673575200,
+   "sales": [
+    [
+     1673575200,
+     1675364399
+    ],
+    [
+     1707202800,
+     1708369199
+    ],
+    [
+     1737010800,
+     1739386799
+    ]
+   ]
+  },
+  {
+   "id": "char_2015_dusk@nian#7",
+   "op": "char_2015_dusk",
+   "artist": "幻象黑兔",
+   "dyn": true,
+   "name": "속세의 연기",
+   "brand": "nian",
+   "series": "0011 디자인/VI",
+   "obtain": "구매센터",
+   "at": 1659069000,
+   "sales": [
+    [
+     1659069000,
+     1660849199
+    ],
+    [
+     1690527600,
+     1692298799
+    ],
+    [
+     1721286000,
+     1723057199
+    ]
+   ]
+  }
+ ],
+ "arts": [
+  {
+   "id": "char_002_amiya#1",
+   "op": "char_002_amiya",
+   "artist": "唯@W"
+  },
+  {
+   "id": "char_002_amiya#1+",
+   "op": "char_002_amiya",
+   "artist": "唯@W",
+   "elite": 1
+  },
+  {
+   "id": "char_002_amiya#2",
+   "op": "char_002_amiya",
+   "artist": "唯@W",
+   "elite": 2
+  },
+  {
+   "id": "char_1001_amiya2#2",
+   "op": "char_002_amiya",
+   "form": "Guard",
+   "artist": "唯@W",
+   "elite": 2
+  },
+  {
+   "id": "char_1037_amiya3#2",
+   "op": "char_002_amiya",
+   "form": "Medic",
+   "artist": "Mag42",
+   "elite": 2
+  }
+ ]
+}
