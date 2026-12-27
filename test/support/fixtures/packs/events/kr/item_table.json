@@ -487,6 +487,14 @@
    "iconId": "act1mainss_token_medi",
    "classifyType": "NONE",
    "itemType": "ACTIVITY_ITEM"
+  },
+  "30034": {
+   "itemId": "30034",
+   "name": "폴리에스테르 팩",
+   "rarity": "TIER_4",
+   "iconId": "MTL_SL_RUSH4",
+   "classifyType": "MATERIAL",
+   "itemType": "MATERIAL"
   }
  }
 }

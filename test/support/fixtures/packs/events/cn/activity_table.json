@@ -188,6 +188,12 @@
    "isReplicate": false
   }
  },
+ "zoneToActivity": {
+  "act53side_zone1": "act53side",
+  "act53side_zone2": "act53side",
+  "act53side_zone3": "act53side",
+  "act53side_zone4": "act53side"
+ },
  "missionData": [
   {
    "id": "53sideActivity_14",

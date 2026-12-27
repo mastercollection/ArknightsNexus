@@ -2,6 +2,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/events.dart';
 import '../../../domain/packs/pack_spec.dart';
+import '../../../domain/stage.dart';
 import '../../../raw_models/events_activity_table.dart';
 import '../../../raw_models/events_campaign_table.dart';
 import '../../../raw_models/events_item_table.dart';
@@ -36,9 +37,10 @@ final class EventsPackSpec extends PackSpec<EventsData> {
   @override
   int get formatVersion => 1;
 
-  /// 2: [EventsData.modeWindows].
+  /// 2: [EventsData.modeWindows]. 3: [EventsData.recordCosts],
+  /// [EventsData.recordRewards] and [UpcomingEvent.farmStages].
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   @override
   List<String> get tables => const [
@@ -53,12 +55,13 @@ final class EventsPackSpec extends PackSpec<EventsData> {
         _campaignTable,
       ];
 
-  /// The regions ahead of [region] name the events it has not had yet.
+  /// The regions ahead of [region] name the events it has not had yet, and
+  /// what their stages drop.
   @override
   List<RegionCode> sourceRegions(RegionCode region) => aheadRegionsOf(region);
 
   @override
-  List<String> get sourceTables => const [_activityTable];
+  List<String> get sourceTables => const [_activityTable, _stageTable];
 
   @override
   Map<String, EventsData> normalize(PackInput input) {
@@ -448,7 +451,46 @@ final class _EventsNormalizer {
       },
       annihilations: _annihilations(),
       modeWindows: _modeWindows(),
+      recordCosts: _recordCosts(),
+      recordRewards: _recordRewards(),
     );
+  }
+
+  /// What a record copy costs where the stage table, which has the event's
+  /// own stage, says something else: an event paid with tickets costs
+  /// sanity in its record, and a few stages were given another price.
+  Map<String, int> _recordCosts() {
+    return {
+      for (final MapEntry(key: id, value: copy) in retro.stages.entries)
+        if (stages.stages[id] case final stage?
+            when stage.apCost != copy.apCost)
+          id: copy.apCost,
+    };
+  }
+
+  /// The reward list of a record copy where it is not the event's.
+  Map<String, List<StageReward>> _recordRewards() {
+    // The two tables do not always list the same rewards in one order.
+    String keyOf(RawEventsStage stage) => ([
+          for (final drop in stage.drops)
+            '${drop.type}|${drop.id}|${drop.dropType}|${drop.occPercent}',
+        ]..sort())
+            .join('\n');
+
+    return {
+      for (final MapEntry(key: id, value: copy) in retro.stages.entries)
+        if (stages.stages[id] case final stage?
+            when keyOf(stage) != keyOf(copy))
+          id: [
+            for (final drop in copy.drops)
+              StageReward(
+                type: drop.type,
+                id: drop.id,
+                dropType: drop.dropType,
+                occPercent: drop.occPercent,
+              ),
+          ],
+    };
   }
 
   Map<String, List<RawEventsStage>> _byZone(Iterable<RawEventsStage> all) {
@@ -705,10 +747,21 @@ final class _EventsNormalizer {
     ];
   }
 
-  /// Upgrade materials of tier 3 and higher the stages drop as their own
-  /// drop. The side drops every stage shares (`ADDITIONAL`) and the rewards
-  /// of a first clear (`ONCE`, `COMPLETE`) are not what a stage is farmed
-  /// for.
+  /// Whether [drop] is what its stage is farmed for: an upgrade material of
+  /// tier 3 or higher that is the stage's own drop. The side drops every
+  /// stage shares (`ADDITIONAL`) and the rewards of a first clear (`ONCE`,
+  /// `COMPLETE`) are not. An item this region does not have yet is not
+  /// either: its tier is unknown here.
+  bool _isFarmed(RawEventsDrop drop) {
+    final item = names.items[drop.id];
+    return item != null &&
+        item.classifyType == 'MATERIAL' &&
+        item.itemType == 'MATERIAL' &&
+        item.rarity >= 3 &&
+        (drop.dropType == 'NORMAL' || drop.dropType == 'SPECIAL');
+  }
+
+  /// The materials the stages are farmed for ([_isFarmed]).
   List<EventDrop> _dropsOf(
     List<EventZone> eventZones,
     EventStageSource source,
@@ -721,21 +774,10 @@ final class _EventsNormalizer {
       for (final stage in zone.stages) {
         final drops = table[stage.stageId]?.drops ?? const <RawEventsDrop>[];
         for (final drop in drops) {
-          final item = names.items[drop.id];
-          if (item == null ||
-              item.classifyType != 'MATERIAL' ||
-              item.itemType != 'MATERIAL' ||
-              item.rarity < 3) {
+          if (!_isFarmed(drop)) {
             continue;
           }
-          final target = switch (drop.dropType) {
-            'NORMAL' => regular,
-            'SPECIAL' => rare,
-            _ => null,
-          };
-          if (target == null) {
-            continue;
-          }
+          final target = drop.dropType == 'SPECIAL' ? rare : regular;
           final list = target[drop.id] ??= [];
           if (!list.contains(stage.stageId)) {
             list.add(stage.stageId);
@@ -948,6 +990,10 @@ final class _EventsNormalizer {
         for (final pair in shared)
           if (pair.source.hasStage) pair.own.startTime - pair.source.startTime,
       ]);
+      final farmStagesOf = _farmStagesByEvent(
+        table,
+        source.tables[_stageTable] ?? const {},
+      );
       final operatorsOf = <String, List<String>>{};
       for (final mission in table.missions) {
         for (final reward in mission.rewards) {
@@ -977,6 +1023,7 @@ final class _EventsNormalizer {
             isRerun: info.isReplicate,
             hasStages: info.hasStage,
             operatorIds: operatorsOf[info.id] ?? const [],
+            farmStages: farmStagesOf[info.id] ?? const [],
             unreleasedSource: region.value,
           ),
         );
@@ -989,6 +1036,45 @@ final class _EventsNormalizer {
       return byStart != 0 ? byStart : a.id.compareTo(b.id);
     });
     return upcoming;
+  }
+
+  /// The stages of a region ahead that are farmed for materials, by the
+  /// event of [activity] that owns their zone.
+  Map<String, List<UpcomingFarmStage>> _farmStagesByEvent(
+    RawEventsActivityTable activity,
+    Map<String, Object?> stageTable,
+  ) {
+    final byEvent = <String, List<UpcomingFarmStage>>{};
+    for (final stage
+        in RawEventsStageTable.fromJson(stageTable).stages.values) {
+      final eventId = activity.zoneToActivity[stage.zoneId];
+      if (eventId == null ||
+          infos.containsKey(eventId) ||
+          !stage.isBaseStage ||
+          stage.apCost <= 0) {
+        continue;
+      }
+      final drops = [
+        for (final drop in stage.drops)
+          if (_isFarmed(drop))
+            UpcomingFarmDrop(
+              itemId: drop.id,
+              occPercent: drop.occPercent,
+              isRare: drop.dropType == 'SPECIAL',
+            ),
+      ];
+      if (drops.isNotEmpty) {
+        (byEvent[eventId] ??= []).add(
+          UpcomingFarmStage(
+            stageId: stage.stageId,
+            code: stage.code,
+            sanity: stage.apCost,
+            drops: drops,
+          ),
+        );
+      }
+    }
+    return byEvent;
   }
 
   /// The median delay of the newest stage events both regions had; null

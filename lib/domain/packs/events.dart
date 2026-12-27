@@ -545,6 +545,7 @@ final class UpcomingEvent {
     this.isRerun = false,
     this.hasStages = false,
     this.operatorIds = const [],
+    this.farmStages = const [],
     required this.unreleasedSource,
   });
 
@@ -573,6 +574,12 @@ final class UpcomingEvent {
   /// The operators its missions give, by id.
   final List<String> operatorIds;
 
+  /// Its stages that cost sanity and drop upgrade materials of tier 3 or
+  /// higher, as the source region has them, in the table's order. Empty
+  /// for an event without such drops, and in a pack written before the
+  /// field was added.
+  final List<UpcomingFarmStage> farmStages;
+
   /// Region code (`en` or `cn`) the entry comes from.
   final String unreleasedSource;
 
@@ -589,6 +596,7 @@ final class UpcomingEvent {
       isRerun: map['rerun'] == true,
       hasStages: map['stages'] == true,
       operatorIds: _strings(map['operators']),
+      farmStages: _list(map['farm'], UpcomingFarmStage.fromJson),
       unreleasedSource: map['unreleasedSource'] as String,
     );
   }
@@ -604,8 +612,73 @@ final class UpcomingEvent {
         if (isRerun) 'rerun': true,
         if (hasStages) 'stages': true,
         if (operatorIds.isNotEmpty) 'operators': operatorIds,
+        if (farmStages.isNotEmpty)
+          'farm': [for (final stage in farmStages) stage.toJson()],
         'unreleasedSource': unreleasedSource,
       };
+}
+
+/// A stage of an [UpcomingEvent] worth its sanity for materials.
+final class UpcomingFarmStage {
+  const UpcomingFarmStage({
+    required this.stageId,
+    required this.code,
+    required this.sanity,
+    required this.drops,
+  });
+
+  /// The stage's id in the source region. A rerun has the ids of the first
+  /// run, which this region may know.
+  final String stageId;
+  final String code;
+  final int sanity;
+  final List<UpcomingFarmDrop> drops;
+
+  factory UpcomingFarmStage.fromJson(Object? json) {
+    final list = json! as List;
+    return UpcomingFarmStage(
+      stageId: list[0] as String,
+      code: list[1] as String,
+      sanity: (list[2] as num).toInt(),
+      drops: _list(list[3], UpcomingFarmDrop.fromJson),
+    );
+  }
+
+  List<Object?> toJson() => [
+        stageId,
+        code,
+        sanity,
+        [for (final drop in drops) drop.toJson()],
+      ];
+}
+
+/// A material an [UpcomingFarmStage] drops as its own drop.
+final class UpcomingFarmDrop {
+  const UpcomingFarmDrop({
+    required this.itemId,
+    required this.occPercent,
+    this.isRare = false,
+  });
+
+  final String itemId;
+
+  /// The game's word for how often it drops: `ALWAYS`, `ALMOST`, `USUAL`,
+  /// `OFTEN` or `SOMETIMES`. No number stands behind it.
+  final String occPercent;
+
+  /// The stage's rare extra (`SPECIAL`), not its regular drop.
+  final bool isRare;
+
+  factory UpcomingFarmDrop.fromJson(Object? json) {
+    final list = json! as List;
+    return UpcomingFarmDrop(
+      itemId: list[0] as String,
+      occPercent: list[1] as String,
+      isRare: list.length > 2 && list[2] == 1,
+    );
+  }
+
+  List<Object?> toJson() => [itemId, occPercent, if (isRare) 1];
 }
 
 /// The reward of an Annihilation kill count reached for the first time.

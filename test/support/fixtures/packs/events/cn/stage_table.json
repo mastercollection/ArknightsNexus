@@ -1,0 +1,252 @@
+{
+ "stages": {
+  "act53side_st01": {
+   "stageId": "act53side_st01",
+   "zoneId": "act53side_zone1",
+   "code": "TO-ST-1",
+   "difficulty": "NORMAL",
+   "diffGroup": "NONE",
+   "levelId": null,
+   "apCost": 0,
+   "isStoryOnly": true,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  },
+  "act53side_01": {
+   "stageId": "act53side_01",
+   "zoneId": "act53side_zone1",
+   "code": "TO-1",
+   "difficulty": "NORMAL",
+   "diffGroup": "NONE",
+   "levelId": "Activities/act53side/level_act53side_01",
+   "apCost": 9,
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "NORMAL",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30031",
+      "dropType": "NORMAL",
+      "occPercent": "OFTEN"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30061",
+      "dropType": "NORMAL",
+      "occPercent": "OFTEN"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30041",
+      "dropType": "NORMAL",
+      "occPercent": "OFTEN"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30051",
+      "dropType": "NORMAL",
+      "occPercent": "OFTEN"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30021",
+      "dropType": "NORMAL",
+      "occPercent": "OFTEN"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30011",
+      "dropType": "NORMAL",
+      "occPercent": "USUAL"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  },
+  "act53side_07": {
+   "stageId": "act53side_07",
+   "zoneId": "act53side_zone1",
+   "code": "TO-7",
+   "difficulty": "NORMAL",
+   "diffGroup": "NONE",
+   "levelId": "Activities/act53side/level_act53side_07",
+   "apCost": 21,
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "NORMAL",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30023",
+      "dropType": "NORMAL",
+      "occPercent": "ALMOST"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  },
+  "act53side_08": {
+   "stageId": "act53side_08",
+   "zoneId": "act53side_zone1",
+   "code": "TO-8",
+   "difficulty": "NORMAL",
+   "diffGroup": "NONE",
+   "levelId": "Activities/act53side/level_act53side_08",
+   "apCost": 21,
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "NORMAL",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "31013",
+      "dropType": "NORMAL",
+      "occPercent": "USUAL"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  },
+  "act53side_09": {
+   "stageId": "act53side_09",
+   "zoneId": "act53side_zone1",
+   "code": "TO-9",
+   "difficulty": "NORMAL",
+   "diffGroup": "NONE",
+   "levelId": "Activities/act53side/level_act53side_09",
+   "apCost": 21,
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "NORMAL",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "31033",
+      "dropType": "NORMAL",
+      "occPercent": "ALMOST"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  },
+  "act53side_ex01": {
+   "stageId": "act53side_ex01",
+   "zoneId": "act53side_zone2",
+   "code": "TO-EX-1",
+   "difficulty": "NORMAL",
+   "diffGroup": "NONE",
+   "levelId": "Activities/act53side/level_act53side_ex01",
+   "apCost": 10,
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "ACTIVITY_ITEM",
+      "id": "act53side_token_photo",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  },
+  "act53side_ex01#f#": {
+   "stageId": "act53side_ex01#f#",
+   "zoneId": "act53side_zone2",
+   "code": "TO-EX-1",
+   "difficulty": "FOUR_STAR",
+   "diffGroup": "NONE",
+   "levelId": "Activities/act53side/level_act53side_ex01",
+   "apCost": 10,
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  }
+ }
+}

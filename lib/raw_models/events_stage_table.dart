@@ -38,6 +38,7 @@ class RawEventsStage {
     this.difficulty = '',
     this.diffGroup = '',
     this.levelId,
+    this.apCost = 0,
     this.isStoryOnly = false,
     this.drops = const [],
   });
@@ -53,6 +54,9 @@ class RawEventsStage {
   /// main story stage; `NORMAL`, `ALL` or `NONE` for the stage itself.
   final String diffGroup;
   final String? levelId;
+
+  /// The sanity a clear costs; -1 for a stage paid with tickets.
+  final int apCost;
 
   /// A stage a player picks from the zone's map: not the Challenge Mode of
   /// a stage and not its copy in another environment.
@@ -71,6 +75,7 @@ class RawEventsStage {
       difficulty: rawString(json, 'difficulty'),
       diffGroup: rawString(json, 'diffGroup'),
       levelId: rawOptString(json, 'levelId'),
+      apCost: rawInt(json, 'apCost'),
       isStoryOnly: json['isStoryOnly'] == true,
       drops: rawListOf(
         rawMap(json['stageDropInfo'])['displayDetailRewards'],
@@ -85,6 +90,7 @@ class RawEventsDrop {
     required this.type,
     required this.id,
     this.dropType = '',
+    this.occPercent = '',
   });
 
   final String type;
@@ -95,11 +101,16 @@ class RawEventsDrop {
   /// clear with three stars) or `ONCE` (the first clear).
   final String dropType;
 
+  /// How often it drops: `ALWAYS`, `ALMOST`, `USUAL`, `OFTEN` or
+  /// `SOMETIMES`.
+  final String occPercent;
+
   factory RawEventsDrop.fromJson(Map<String, Object?> json) {
     return RawEventsDrop(
       type: rawString(json, 'type'),
       id: rawString(json, 'id'),
       dropType: rawString(json, 'dropType'),
+      occPercent: rawString(json, 'occPercent'),
     );
   }
 }
