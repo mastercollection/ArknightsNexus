@@ -79,6 +79,8 @@
   "favorFrames": [{"level": 25570, "data": {"favorPoint": 25570, "percent": 200, "battlePhase": 100}}]
  },
  "character_table.json": {
+  "trap_001_crate": {"name": "障碍物", "description": null, "profession": "TRAP"},
+  "trap_296_iznsbr": {"name": "落魄士兵", "description": "战场上存活下来的士兵，是重整旗鼓的时候了。", "profession": "TRAP"},
   "char_1020_reed2": {"name": "焰影苇草", "description": "攻击造成法术伤害，攻击敌人时为攻击范围内一名友方干员治疗相当于50%伤害的生命值", "itemDesc": "她承认了自己是塔拉的红龙，她被那些小小的理想照亮。", "appellation": "Reed The Flame Shadow", "profession": "MEDIC", "subProfessionId": "incantationmedic", "rarity": "TIER_6", "position": "RANGED", "isNotObtainable": false, "tagList": ["治疗", "输出", "削弱"], "nationId": "victoria", "itemObtainApproach": "招募寻访"},
   "char_300_phenxi": {"name": "菲亚梅塔", "description": "攻击造成<@ba.kw>群体物理伤害</>", "itemDesc": "别问她的代号，否则她会抽空把你也干掉。", "appellation": "Fiammetta", "profession": "SNIPER", "subProfessionId": "aoesniper", "rarity": "TIER_6", "position": "RANGED", "isNotObtainable": false, "tagList": ["输出"], "nationId": "laterano", "itemObtainApproach": "招募寻访"},
   "char_421_crow": {"name": "羽毛笔", "description": "无法被友方角色治疗，攻击造成<@ba.kw>群体伤害</>，每攻击到一个敌人回复自身<@ba.kw>50</>生命，最大生效数等于阻挡数", "itemDesc": "当心，有的时候这未必是一件好事。", "appellation": "La Pluma", "profession": "WARRIOR", "subProfessionId": "reaper", "rarity": "TIER_5", "position": "MELEE", "isNotObtainable": false, "tagList": ["输出"], "nationId": "bolivar", "itemObtainApproach": "招募寻访"},

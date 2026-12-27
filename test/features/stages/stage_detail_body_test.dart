@@ -471,6 +471,42 @@ void main() {
     });
   }
 
+  testWidgets('a level of a region ahead names the devices new there',
+      (tester) async {
+    http.registerText(RegionCode.cn.descriptor.levelUri(_levelId), levelText);
+    http.registerText(uriOf(_levelId), levelText);
+    const ahead = LevelRef(levelId: _levelId, source: RegionCode.cn);
+    // The snapshot of these tests names no device.
+    for (final (ref, name) in [
+      (ahead, '震撼装置'),
+      (const LevelRef(levelId: _levelId), 'trap_002_emp'),
+    ]) {
+      await tester.runAsync(() => service.levelDetail(RegionCode.kr, ref));
+      await _pumpBody(
+        tester,
+        service,
+        LevelSource(ref),
+        packs: FakePackService()
+          ..put(
+            RegionCode.kr,
+            previewPack,
+            const PreviewData(
+              bySource: {
+                'cn': PreviewContent(
+                  devices: {'trap_002_emp': (name: '震撼装置', description: '')},
+                ),
+              },
+            ),
+            shard: PreviewShard.devices,
+          ),
+      );
+      final devices =
+          _player(tester).legend.where((entry) => entry.isDevice).toList();
+      expect(devices, isNotEmpty);
+      expect({for (final entry in devices) entry.name}, {name});
+    }
+  });
+
   testWidgets('another code or title of the same level keeps the playback',
       (tester) async {
     final detail = await warmUp(tester, _levelId);

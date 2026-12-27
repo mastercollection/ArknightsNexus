@@ -40,6 +40,7 @@ void main() {
       PreviewShard.modules: 'modules',
       PreviewShard.recruit: 'recruitAdded',
       PreviewShard.terms: 'terms',
+      PreviewShard.devices: 'devices',
     };
     for (final MapEntry(key: shard, value: data) in shards.entries) {
       expect(data.bySource.keys, ['en', 'cn'], reason: shard);
@@ -285,6 +286,18 @@ void main() {
     });
   });
 
+  test('a device comes from the first region that names it', () {
+    final data = previewFixtureShard(PreviewShard.devices);
+
+    expect(data.bySource['cn']!.devices.keys, ['trap_296_iznsbr']);
+    expect(data.device('trap_001_crate')!.$1, 'en');
+    final (source, device) = data.device('trap_296_iznsbr')!;
+    expect(source, 'cn');
+    expect(device.name, '落魄士兵');
+    expect(device.description, isNotEmpty);
+    expect(data.device('char_421_crow'), isNull);
+  });
+
   test('a missing table fails the pack', () {
     for (final region in [RegionCode.tw, RegionCode.cn]) {
       expect(
@@ -307,6 +320,7 @@ void main() {
           'enemies': 3,
           'modules': <Object?>[],
           'terms': {'a': 1},
+          'devices': {'a': 1, 'b': <String, Object?>{}},
         },
         'en': null,
       },

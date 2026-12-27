@@ -437,6 +437,14 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     // data is read, and the legend then simply has nothing to list.
     final reference = ref.watch(regionReferenceProvider).valueOrNull ??
         const RegionReference();
+    // Only a level of a region ahead can have a device this one lacks.
+    final devicesAhead = ahead != null &&
+            detail != null &&
+            detail.devices.any(
+              (device) => !reference.traps.containsKey(device.characterKey),
+            )
+        ? ref.watch(previewDevicesProvider).valueOrNull
+        : null;
     final Widget mapCard;
     if (detail != null) {
       mapCard = StageSection(
@@ -446,7 +454,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           code: code,
           i18n: i18n,
           immunity: immunity,
-          legend: stageLegend(detail, reference),
+          legend: stageLegend(detail, reference, ahead: devicesAhead),
         ),
       );
     } else if (_missingLevel || storyOnly) {
