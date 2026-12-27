@@ -1,0 +1,203 @@
+{
+ "sources": {
+  "en": {
+   "items": [
+    {
+     "itemId": "ap_supply_lt_100_2026_4",
+     "name": "Black-White Taro Cake",
+     "description": "Heaven and earth encapsulated with Wang's sentiments, all contained in this tiny taro-flavored universe.",
+     "rarity": "TIER_5",
+     "iconId": "ap_supply_lt_100_2026_4",
+     "sortId": 30001,
+     "usage": "A pastry made with glutinous rice and taro paste. Can be used to restore Sanity.",
+     "obtainApproach": "Gift",
+     "classifyType": "CONSUME",
+     "itemType": "AP_SUPPLY",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    },
+    {
+     "itemId": "emoticon_building_basic",
+     "name": "Emote Set",
+     "description": "",
+     "rarity": "TIER_5",
+     "iconId": "emoticon_basic",
+     "sortId": 2000006,
+     "usage": "",
+     "obtainApproach": "Gift",
+     "classifyType": "NONE",
+     "itemType": "EMOTICON_SET",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    }
+   ]
+  },
+  "cn": {
+   "items": [
+    {
+     "itemId": "act3break_milestone_point",
+     "name": "“小心地滑”",
+     "description": "普通的标识牌。 在圆凳滑行赛中被作为加速指示牌使用之后，受到了关注这项赛事的干员们的喜爱，逐渐成为一种收藏品。",
+     "rarity": "TIER_5",
+     "iconId": "act1break_milestone_point",
+     "sortId": -10000,
+     "usage": "可在突破里程碑中兑换奖励。",
+     "obtainApproach": "活动获得",
+     "classifyType": "NONE",
+     "itemType": "ACTIVITY_ITEM",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    },
+    {
+     "itemId": "act52side_token_scope",
+     "name": "“未来瞻望镜”",
+     "description": "几十年后，从遗迹中拾起这些潜望镜的打捞工人，更熟悉它们的另一个用途：拿去配给所，换一份额外的口粮。",
+     "rarity": "TIER_5",
+     "iconId": "act52side_token_scope",
+     "sortId": -10000,
+     "usage": "手持式的潜望镜。每当有探险船队归航，围观的人群规模总是如此庞大，以至于后排的人不得不借助潜望镜，才能一窥那些来自大海的奇珍。",
+     "obtainApproach": "活动关卡掉落、活动任务获得",
+     "classifyType": "NONE",
+     "itemType": "ACTIVITY_ITEM",
+     "ownedCount": 0,
+     "stageDropList": [
+      {
+       "stageId": "act52side_01",
+       "stageCode": "YW-1",
+       "occPer": "ALWAYS"
+      },
+      {
+       "stageId": "act52side_02",
+       "stageCode": "YW-2",
+       "occPer": "ALWAYS"
+      },
+      {
+       "stageId": "act52side_03",
+       "stageCode": "YW-3",
+       "occPer": "ALWAYS"
+      },
+      {
+       "stageId": "act52side_04",
+       "stageCode": "YW-4",
+       "occPer": "ALWAYS"
+      },
+      {
+       "stageId": "act52side_05",
+       "stageCode": "YW-5",
+       "occPer": "ALWAYS"
+      },
+      {
+       "stageId": "act52side_06",
+       "stageCode": "YW-6",
+       "occPer": "ALWAYS"
+      },
+      {
+       "stageId": "act52side_07",
+       "stageCode": "YW-7",
+       "occPer": "ALWAYS"
+      },
+      {
+       "stageId": "act52side_08",
+       "stageCode": "YW-8",
+       "occPer": "ALWAYS"
+      }
+     ],
+     "buildingProductList": []
+    },
+    {
+     "itemId": "autochess_mission_point",
+     "name": "任务点数",
+     "description": "任务点数",
+     "rarity": "TIER_5",
+     "iconId": "act1vautochess_token_chess",
+     "sortId": -10000,
+     "usage": "任务点数",
+     "obtainApproach": "",
+     "classifyType": "NONE",
+     "itemType": "AUTOCHESS_MISSION_POINT",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    },
+    {
+     "itemId": "itempack_material_t1",
+     "name": "罗德岛基础物资补给I",
+     "description": "为了能帮助博士尽快完成基础工作事务，后勤部将可用材料进行了收纳整理供博士使用。",
+     "rarity": "TIER_1",
+     "iconId": "itempack_material_t1",
+     "sortId": -10000,
+     "usage": "由罗德岛后勤部打包整理的材料箱，打开后可获得各类材料。",
+     "obtainApproach": "活动获得",
+     "classifyType": "NONE",
+     "itemType": "ITEM_PACK",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    },
+    {
+     "itemId": "LMTGS_COIN_7601",
+     "name": "寻访数据契约",
+     "description": "与猎头公司长久且稳定的合作关系带来的回报，可有效控制支出。不过，但愿不是每次都需要用到这个手段。",
+     "rarity": "TIER_5",
+     "iconId": "LMTGS_COIN_7601",
+     "sortId": 10326,
+     "usage": "新型招聘合约所约定的一种时限货币，累积一定数量后可在指定时期内招聘指定干员。",
+     "obtainApproach": "干员入职的馈赠",
+     "classifyType": "NORMAL",
+     "itemType": "LMTGS_COIN",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    },
+    {
+     "itemId": "LMTGS_COIN_7901",
+     "name": "寻访数据契约",
+     "description": "与猎头公司长久且稳定的合作关系带来的回报，可有效控制支出。不过，但愿不是每次都需要用到这个手段。",
+     "rarity": "TIER_5",
+     "iconId": "LMTGS_COIN_7901",
+     "sortId": 10327,
+     "usage": "新型招聘合约所约定的一种时限货币，累积一定数量后可在指定时期内招聘指定干员。",
+     "obtainApproach": "干员入职的馈赠",
+     "classifyType": "NORMAL",
+     "itemType": "LMTGS_COIN",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    },
+    {
+     "itemId": "p_char_4244_tocka",
+     "name": "冻河的信物",
+     "description": "一颗苹果树的种子。据说只要将它洗净后埋入冻土之下，来年发出新芽，长满果实……三十年后，冻土就会变成一片葱郁的林地。",
+     "rarity": "TIER_6",
+     "iconId": "p_char_4244_tocka",
+     "sortId": 600139,
+     "usage": "用于提升冻河的潜能。",
+     "obtainApproach": "干员入职的馈赠",
+     "classifyType": "MATERIAL",
+     "itemType": "MATERIAL",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    },
+    {
+     "itemId": "emoticon_foolsday_amiya",
+     "name": "表情套组：米米子",
+     "description": "“可能乍一看不相信，但也是代表希望的人。”",
+     "rarity": "TIER_5",
+     "iconId": "emoticon_foolsday_amiya",
+     "sortId": 2000004,
+     "usage": "用于协作者之间的沟通交流。",
+     "obtainApproach": "采购中心",
+     "classifyType": "NONE",
+     "itemType": "EMOTICON_SET",
+     "ownedCount": 0,
+     "stageDropList": [],
+     "buildingProductList": []
+    }
+   ]
+  }
+ }
+}

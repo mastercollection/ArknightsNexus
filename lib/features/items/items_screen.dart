@@ -9,6 +9,7 @@ import '../../domain/item.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
 import '../../ui/redesign/rd_widgets.dart';
+import '../enemies/ahead_widgets.dart';
 import '../plan/plan_shortage.dart';
 import '../shared/app_prefs.dart';
 import '../shared/region_snapshot_providers.dart';
@@ -45,10 +46,13 @@ class ItemsScreen extends ConsumerStatefulWidget {
 /// One titled block of tiles. [title] is null for the single untitled
 /// section of a kind without sub-sections.
 class _ItemSection {
-  const _ItemSection(this.title, this.groups);
+  const _ItemSection(this.title, this.groups, {this.ahead = false});
 
   final String? title;
   final List<ItemGroup> groups;
+
+  /// The items of the regions ahead, at the end of the list.
+  final bool ahead;
 }
 
 /// A row of the list sliver: a section header or up to `columns` tiles.
@@ -131,6 +135,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
       };
       return filters.copyWith(
         scope: scope,
+        aheadOnly: false,
         kinds: filters.kinds.intersection(present),
         sources: filters.sources.difference(const {ItemSource.event}),
       );
@@ -155,7 +160,17 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     return count == null ? item : item.copyWith(ownedCount: count);
   }
 
-  List<_ItemSection> _sectionsOf(NexusI18n i18n, ItemListResult result) {
+  List<_ItemSection> _sectionsOf(NexusI18n i18n, ItemListResult result) => [
+        ..._ownSections(i18n, result),
+        if (result.ahead.isNotEmpty)
+          _ItemSection(
+            i18n.t('rd.items.ahead.title'),
+            result.ahead,
+            ahead: true,
+          ),
+      ];
+
+  List<_ItemSection> _ownSections(NexusI18n i18n, ItemListResult result) {
     final filters = ref.read(itemFiltersProvider);
     final byKind = <ItemKind, List<ItemGroup>>{};
     for (final group in result.groups) {
@@ -431,6 +446,12 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     final sideFilters = layout == RdLayout.expanded;
     final filters = ref.watch(itemFiltersProvider);
     final result = ref.watch(itemListProvider);
+    // The list of the region stands without them.
+    final ahead = ref.watch(itemsAheadProvider);
+    final aheadFailed = filters.scope == ItemScope.all &&
+        ahead.hasError &&
+        !ahead.isLoading &&
+        result.hasValue;
 
     final list = CustomScrollView(
       controller: _scrollController,
@@ -446,13 +467,23 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                   i18n: i18n,
                   compact: compact,
                   filters: filters,
-                  count: result.valueOrNull?.groups.length,
+                  result: result.valueOrNull,
                   onScope: _setScope,
                   // The side column has its own.
                   onReset: sideFilters ? null : _resetFilters,
                 ),
               ),
               _buildContent(i18n, compact, result),
+              if (aheadFailed && !_slice.hasMore(_shownOf(result.value!)))
+                SliverPadding(
+                  padding: const EdgeInsets.only(top: 20),
+                  sliver: SliverToBoxAdapter(
+                    child: AheadFailure(
+                      i18n: i18n,
+                      onRetry: () => retryItemsAhead(ref),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -513,6 +544,9 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     );
   }
 
+  static int _shownOf(ItemListResult result) =>
+      result.groups.length + result.ahead.length;
+
   Widget _buildContent(
     NexusI18n i18n,
     bool compact,
@@ -545,7 +579,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         ),
       );
     }
-    if (result.groups.isEmpty) {
+    if (_shownOf(result) == 0) {
       return SliverToBoxAdapter(child: _buildEmpty(i18n));
     }
     final sections = _sectionsOf(i18n, result);
@@ -554,7 +588,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         i18n,
         compact,
         sections,
-        result.groups.length,
+        _shownOf(result),
         _columnsFor(constraints.crossAxisExtent, compact),
       ),
     );
@@ -567,16 +601,15 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     if (filters.scope == ItemScope.depot && filters.query.trim().isNotEmpty) {
       final events = ref.watch(itemEventIndexProvider);
       final needle = filters.query.trim().toLowerCase();
-      final groups = ref.watch(itemCodexProvider).valueOrNull?.groups;
+      final codex = ref.watch(itemCodexProvider).valueOrNull;
       final includeUnreleased = ref.watch(includeUnreleasedProvider);
-      elsewhere = groups
-              ?.where(
-                (group) =>
-                    (includeUnreleased || group.unreleasedSource == null) &&
-                    group.matches(needle, events),
-              )
-              .length ??
-          0;
+      elsewhere = [...?codex?.groups, ...?codex?.aheadGroups]
+          .where(
+            (group) =>
+                (includeUnreleased || group.unreleasedSource == null) &&
+                group.matches(needle, events),
+          )
+          .length;
     }
     final Widget? action;
     if (elsewhere > 0) {
@@ -679,10 +712,21 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         if (section != null) {
           return Padding(
             padding: EdgeInsets.only(top: index == 0 ? 0 : sectionGap),
-            child: _SectionHeader(
-              title: section.title!,
-              count: section.groups.length,
-            ),
+            child: section.ahead
+                ? AheadHeading(
+                    key: const Key('items-ahead'),
+                    i18n: i18n,
+                    title: section.title!,
+                    count: section.groups.length,
+                    sources: {
+                      for (final group in section.groups)
+                        if (group.unreleasedSource case final source?) source,
+                    },
+                  )
+                : _SectionHeader(
+                    title: section.title!,
+                    count: section.groups.length,
+                  ),
           );
         }
         final cells = <Widget>[];
@@ -749,7 +793,7 @@ class _ListTop extends StatelessWidget {
     required this.i18n,
     required this.compact,
     required this.filters,
-    required this.count,
+    required this.result,
     required this.onScope,
     required this.onReset,
   });
@@ -759,7 +803,7 @@ class _ListTop extends StatelessWidget {
   final ItemFilters filters;
 
   /// Null until the list is there.
-  final int? count;
+  final ItemListResult? result;
   final ValueChanged<ItemScope> onScope;
 
   /// Null where the filters already stand next to the list.
@@ -767,7 +811,9 @@ class _ListTop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = this.count;
+    final result = this.result;
+    final count = result?.groups.length ?? 0;
+    final ahead = result?.ahead.length ?? 0;
     final scope = ItemScopeSwitch(
       i18n: i18n,
       scope: filters.scope,
@@ -780,14 +826,24 @@ class _ListTop extends StatelessWidget {
           child: Semantics(
             liveRegion: true,
             child: Text(
-              count == null
+              result == null
                   ? ''
-                  : i18n.t(
-                      count == 1
-                          ? 'rd.items.resultCountOne'
-                          : 'rd.items.resultCount',
-                      {'count': formatOwnedCount(count)},
-                    ),
+                  : [
+                      if (!filters.aheadOnly)
+                        i18n.t(
+                          count == 1
+                              ? 'rd.items.resultCountOne'
+                              : 'rd.items.resultCount',
+                          {'count': formatOwnedCount(count)},
+                        ),
+                      // Apart from the region's own.
+                      if (ahead > 0 || filters.aheadOnly)
+                        i18n.t(
+                          'rd.items.ahead.count',
+                          {'count': formatOwnedCount(ahead)},
+                        ),
+                    ].join(' · '),
+              key: const Key('items-count'),
               style: const TextStyle(fontSize: 13, color: RdColors.text3),
             ),
           ),

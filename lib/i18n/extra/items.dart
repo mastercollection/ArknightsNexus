@@ -119,6 +119,11 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.sort.sanity': '이성 효율',
     'rd.items.showMore': '더 보기 ({shown}/{count})',
     'rd.items.fewSamples': '표본 {count}개 미만: 참고용',
+    'rd.items.ahead.title': '미실장 아이템',
+    'rd.items.ahead.count': '미실장 {count}개',
+    'rd.items.ahead.only': '미실장 아이템만',
+    'rd.items.ahead.page':
+        '이 서버에 아직 없는 아이템입니다. 먼저 공개된 서버의 설명을 그대로 보여 주며, 획득처와 사용처는 이 서버에 추가된 뒤 표시됩니다.',
   },
   'cn': {
     'rd.items.backToList': '返回道具列表',
@@ -235,6 +240,10 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.sort.sanity': '理智效率',
     'rd.items.showMore': '显示更多（{shown}/{count}）',
     'rd.items.fewSamples': '样本不足 {count}：仅供参考',
+    'rd.items.ahead.title': '未实装道具',
+    'rd.items.ahead.count': '未实装 {count} 个',
+    'rd.items.ahead.only': '仅显示未实装道具',
+    'rd.items.ahead.page': '该道具尚未在本服务器实装。此处显示进度领先的服务器的原文说明，获取途径与用途会在本服务器实装后显示。',
   },
   'jp': {
     'rd.items.backToList': 'アイテム一覧へ',
@@ -352,6 +361,11 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.sort.sanity': '理性効率',
     'rd.items.showMore': 'さらに表示（{shown}/{count}）',
     'rd.items.fewSamples': 'サンプル {count} 未満：参考値',
+    'rd.items.ahead.title': '未実装のアイテム',
+    'rd.items.ahead.count': '未実装 {count}個',
+    'rd.items.ahead.only': '未実装のアイテムのみ',
+    'rd.items.ahead.page':
+        'このサーバーでは未実装のアイテムです。先行するサーバーの説明をそのまま表示しています。入手先と用途は、このサーバーに実装されてから表示します。',
   },
   'tw': {
     'rd.items.backToList': '返回道具列表',
@@ -468,6 +482,10 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.sort.sanity': '理智效率',
     'rd.items.showMore': '顯示更多（{shown}/{count}）',
     'rd.items.fewSamples': '樣本不足 {count}：僅供參考',
+    'rd.items.ahead.title': '未實裝道具',
+    'rd.items.ahead.count': '未實裝 {count} 個',
+    'rd.items.ahead.only': '僅顯示未實裝道具',
+    'rd.items.ahead.page': '該道具尚未在本伺服器實裝。此處顯示進度領先的伺服器的原文說明，取得途徑與用途會在本伺服器實裝後顯示。',
   },
   'en': {
     'rd.items.backToList': 'Back to items',
@@ -591,5 +609,10 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.sort.sanity': 'Sanity',
     'rd.items.showMore': 'Show more ({shown}/{count})',
     'rd.items.fewSamples': 'Fewer than {count} samples: rough figures only',
+    'rd.items.ahead.title': 'Unreleased items',
+    'rd.items.ahead.count': '{count} unreleased',
+    'rd.items.ahead.only': 'Unreleased items only',
+    'rd.items.ahead.page':
+        'This item is not on this server yet. Its text is that of the server that is ahead; where it comes from and what it is for are shown once it is here.',
   },
 };

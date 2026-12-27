@@ -22,15 +22,27 @@ class ItemCodex {
     this.formulas = const BuildingFormulaBundle(),
     this.operators = const {},
     this.roomNames = const {},
-  })  : byId = {for (final item in items) item.itemId: item},
+    Iterable<(String source, ItemEntry item)> ahead = const [],
+  })  : byId = {
+          // What the region has by now is its own.
+          for (final (source, item) in ahead.toList().reversed)
+            item.itemId: item.asUnreleased(source),
+          for (final item in items) item.itemId: item,
+        },
+        _aheadIds = {for (final (_, item) in ahead) item.itemId}
+            .difference({for (final item in items) item.itemId}),
         stages = {for (final stage in stages) stage.stageId: stage},
         _stageOrder = {
           for (final (index, stage) in stages.indexed) stage.stageId: index,
         };
 
-  factory ItemCodex.ofSnapshot(RegionSnapshot snapshot) {
+  factory ItemCodex.ofSnapshot(
+    RegionSnapshot snapshot, {
+    Iterable<(String source, ItemEntry item)> ahead = const [],
+  }) {
     return ItemCodex(
       items: snapshot.items,
+      ahead: ahead,
       stages: snapshot.stages,
       formulas: snapshot.buildingFormulas,
       operators: {
@@ -48,8 +60,16 @@ class ItemCodex {
     );
   }
 
+  /// The items of the region, without those of [ahead].
   final List<ItemEntry> items;
+
+  /// [items] and the items only the regions ahead have, each of these with
+  /// the region it comes from as its `unreleasedSource` and without drops and
+  /// recipes.
   final Map<String, ItemEntry> byId;
+
+  /// The items only the regions ahead have, in the order of those regions.
+  final Set<String> _aheadIds;
   final Map<String, StageSummary> stages;
   final Map<String, int> _stageOrder;
   final BuildingFormulaBundle formulas;
@@ -58,11 +78,42 @@ class ItemCodex {
   /// The game's names of the base rooms, by id in capitals.
   final Map<String, String> roomNames;
 
+  /// Whether only a region ahead has the item: the drops, shops, recipes and
+  /// needs of this region say nothing about it.
+  bool isAhead(String itemId) => _aheadIds.contains(itemId);
+
   /// [items] with the versions of one item together; see [ItemGroup].
   late final List<ItemGroup> groups = groupItemVersions(items);
 
+  /// The items of the regions ahead, grouped by themselves: region by
+  /// region, in the order of the categories.
+  late final List<ItemGroup> aheadGroups = () {
+    final bySource = <String?, List<ItemEntry>>{};
+    for (final itemId in _aheadIds) {
+      final item = byId[itemId]!;
+      (bySource[item.unreleasedSource] ??= []).add(item);
+    }
+    return [
+      for (final items in bySource.values)
+        ...(groupItemVersions(items).indexed.toList()
+              ..sort((left, right) {
+                final byKind =
+                    left.$2.kind.index.compareTo(right.$2.kind.index);
+                return byKind != 0 ? byKind : left.$1.compareTo(right.$1);
+              }))
+            .map((entry) => entry.$2),
+    ];
+  }();
+
+  /// The groups an item has its other versions from: one of a region ahead
+  /// may be a version of one the region has.
   late final Map<String, ItemGroup> _groupOf = {
-    for (final group in groups)
+    for (final group in _aheadIds.isEmpty
+        ? groups
+        : groupItemVersions([
+            ...items,
+            for (final itemId in _aheadIds) byId[itemId]!,
+          ]))
       for (final item in group.versions) item.itemId: group,
   };
 
@@ -74,8 +125,12 @@ class ItemCodex {
 
   /// The stages the game lists as sources of [item] (`stageDropList`). For
   /// an item without that list, the stages whose own reward list has it:
-  /// the tokens of a few events are only named there.
+  /// the tokens of a few events are only named there. None for an item of a
+  /// region ahead.
   List<ItemStageSource> stageSourcesOf(ItemEntry item) {
+    if (isAhead(item.itemId)) {
+      return const [];
+    }
     if (item.stageDropList.isNotEmpty) {
       return [
         for (final drop in item.stageDropList)
@@ -253,6 +308,7 @@ class ItemFilters {
     this.kinds = const {},
     this.tiers = const {},
     this.sources = const {},
+    this.aheadOnly = false,
     this.query = '',
   });
 
@@ -260,19 +316,24 @@ class ItemFilters {
   final Set<ItemKind> kinds;
   final Set<int> tiers;
   final Set<ItemSource> sources;
+
+  /// Only the items the region does not have yet. The depot has none.
+  final bool aheadOnly;
   final String query;
 
   /// Filter groups in use; the scope and the search are none.
   int get activeCount =>
       (kinds.isEmpty ? 0 : 1) +
       (tiers.isEmpty ? 0 : 1) +
-      (sources.isEmpty ? 0 : 1);
+      (sources.isEmpty ? 0 : 1) +
+      (aheadOnly ? 1 : 0);
 
   ItemFilters copyWith({
     ItemScope? scope,
     Set<ItemKind>? kinds,
     Set<int>? tiers,
     Set<ItemSource>? sources,
+    bool? aheadOnly,
     String? query,
   }) {
     return ItemFilters(
@@ -280,11 +341,12 @@ class ItemFilters {
       kinds: kinds ?? this.kinds,
       tiers: tiers ?? this.tiers,
       sources: sources ?? this.sources,
+      aheadOnly: aheadOnly ?? this.aheadOnly,
       query: query ?? this.query,
     );
   }
 
-  /// Without the category, tier and source choices.
+  /// Without the choices, in the same scope and search.
   ItemFilters cleared() => ItemFilters(scope: scope, query: query);
 }
 
@@ -297,9 +359,18 @@ class ItemListResult {
     required this.tierCounts,
     required this.sourceCounts,
     required this.total,
+    this.ahead = const [],
+    this.aheadTotal = 0,
   });
 
   final List<ItemGroup> groups;
+
+  /// The groups of the regions ahead that pass. They are in none of the
+  /// numbers here, unless the list has only them.
+  final List<ItemGroup> ahead;
+
+  /// Groups of the regions ahead before the filters.
+  final int aheadTotal;
 
   /// Every kind, tier and source of the scope is a key, also with a count
   /// of 0.
@@ -311,50 +382,66 @@ class ItemListResult {
   final int total;
 }
 
+/// Filters [groups], and by the same rules [ahead], the items of the regions
+/// ahead. With [ItemFilters.aheadOnly] nothing but these.
 ItemListResult filterItemGroups(
   List<ItemGroup> groups,
   ItemFilters filters, {
   required Set<ItemSource> Function(ItemGroup group) sourcesOf,
   ItemEventIndex events = ItemEventIndex.empty,
+  List<ItemGroup> ahead = const [],
 }) {
   final needle = filters.query.trim().toLowerCase();
-  final passed = <ItemGroup>[];
   final kinds = <ItemKind, int>{};
   final tiers = <int, int>{};
   final sources = <ItemSource, int>{};
-  for (final group in groups) {
-    final own = sourcesOf(group);
-    kinds[group.kind] ??= 0;
-    if (group.tier > 0) {
-      tiers[group.tier] ??= 0;
-    }
-    for (final source in own) {
-      sources[source] ??= 0;
-    }
-    if (!group.matches(needle, events)) {
-      continue;
-    }
-    final byKind = filters.kinds.isEmpty || filters.kinds.contains(group.kind);
-    final byTier = filters.tiers.isEmpty || filters.tiers.contains(group.tier);
-    final bySource =
-        filters.sources.isEmpty || filters.sources.any(own.contains);
-    if (byTier && bySource) {
-      kinds[group.kind] = kinds[group.kind]! + 1;
-    }
-    if (byKind && bySource && group.tier > 0) {
-      tiers[group.tier] = tiers[group.tier]! + 1;
-    }
-    if (byKind && byTier) {
+
+  /// The groups of [pool] that pass; [counted] adds them to the numbers of
+  /// the filters.
+  List<ItemGroup> pass(List<ItemGroup> pool, {required bool counted}) {
+    final one = counted ? 1 : 0;
+    final passed = <ItemGroup>[];
+    for (final group in pool) {
+      final own = sourcesOf(group);
+      kinds[group.kind] ??= 0;
+      if (group.tier > 0) {
+        tiers[group.tier] ??= 0;
+      }
       for (final source in own) {
-        sources[source] = sources[source]! + 1;
+        sources[source] ??= 0;
+      }
+      if (!group.matches(needle, events)) {
+        continue;
+      }
+      final byKind =
+          filters.kinds.isEmpty || filters.kinds.contains(group.kind);
+      final byTier =
+          filters.tiers.isEmpty || filters.tiers.contains(group.tier);
+      final bySource =
+          filters.sources.isEmpty || filters.sources.any(own.contains);
+      if (byTier && bySource) {
+        kinds[group.kind] = kinds[group.kind]! + one;
+      }
+      if (byKind && bySource && group.tier > 0) {
+        tiers[group.tier] = tiers[group.tier]! + one;
+      }
+      if (byKind && byTier) {
+        for (final source in own) {
+          sources[source] = sources[source]! + one;
+        }
+      }
+      if (byKind && byTier && bySource) {
+        passed.add(group);
       }
     }
-    if (byKind && byTier && bySource) {
-      passed.add(group);
-    }
+    return passed;
   }
+
+  final passed = pass(groups, counted: !filters.aheadOnly);
   return ItemListResult(
-    groups: passed,
+    groups: filters.aheadOnly ? const [] : passed,
+    ahead: pass(ahead, counted: filters.aheadOnly),
+    aheadTotal: ahead.length,
     kindCounts: {
       for (final kind in ItemKind.values)
         if (kinds[kind] case final count?) kind: count,

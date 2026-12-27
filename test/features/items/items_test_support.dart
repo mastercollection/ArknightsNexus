@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 
@@ -26,6 +27,13 @@ RegionSnapshot loadItemsSnapshot() =>
 /// The KR `events` pack cut down to the five events the fixture's items
 /// and stages belong to.
 EventsData loadItemsEvents() => EventsData.fromJson(_read('kr_events.json'));
+
+/// `fixtures/items_ahead_tw.json`: 10 real items cut from the `preview` pack
+/// of TW, the one region with two ahead of it. Two are from EN and eight from
+/// CN, two of these versions of one item. `act52side_token_scope` has the
+/// drops of its region.
+PreviewData loadItemsAhead() =>
+    PreviewData.fromJson(_read('items_ahead_tw.json'));
 
 /// The body of `result/matrix?server=KR` cut down to the fixture's stages
 /// and items.

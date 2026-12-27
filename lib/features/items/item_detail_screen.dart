@@ -145,11 +145,14 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
     final codexState = ref.watch(itemCodexProvider);
     final codex = codexState.valueOrNull;
     final item = codex?.byId[_itemId];
+    // An id the region does not know may be one of a region ahead.
+    final ahead =
+        codex != null && item == null ? ref.watch(itemsAheadProvider) : null;
 
     final List<Widget> body;
     if (codex != null && item != null) {
       body = _buildDetail(i18n, codex, item, compact);
-    } else if (codexState.isLoading) {
+    } else if (codexState.isLoading || (ahead?.isLoading ?? false)) {
       body = [
         Semantics(
           label: i18n.t('itemsPage.states.loading'),
@@ -168,6 +171,15 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
             variant: RdButtonVariant.tonal,
             onPressed: () => ref.invalidate(regionSnapshotOfProvider),
           ),
+        ),
+      ];
+    } else if (ahead != null && ahead.hasError) {
+      body = [
+        ToolFailureView(
+          i18n: i18n,
+          error: ahead.error!,
+          layout: RdStateLayout.left,
+          onRetry: () => retryItemsAhead(ref),
         ),
       ];
     } else {
@@ -386,6 +398,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
   ) {
     final itemId = item.itemId;
     final kind = itemKindOf(item);
+    final ahead = codex.isAhead(itemId);
     final includeUnreleased = ref.watch(includeUnreleasedProvider);
     bool shown(ItemEntry? other) =>
         includeUnreleased || other?.unreleasedSource == null;
@@ -406,6 +419,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
         if (shown(version)) version.itemId,
     ];
     return [
+      if (ahead)
+        RdNotice(
+          key: const Key('item-ahead'),
+          text: i18n.t('rd.items.ahead.page'),
+        ),
       if (!ItemDescriptionSection.isEmptyFor(item, extras))
         ItemDescriptionSection(codex: codex, item: item),
       if (contents != null &&
@@ -434,7 +452,8 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
         ),
       if (furniture != null && furniture.isNotEmpty)
         ItemFurnitureSection(pieces: furniture),
-      if (extrasState.hasError &&
+      if (!ahead &&
+          extrasState.hasError &&
           !extrasState.isLoading &&
           _kindsWithContents.contains(kind))
         _extrasFailure(
@@ -442,8 +461,9 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           i18n.t('rd.items.section.contents'),
           extrasState.error!,
         ),
-      if (making.isNotEmpty) ItemRecipeSection(codex: codex, recipes: making),
-      if (_hasUses(codex, item, using))
+      if (!ahead && making.isNotEmpty)
+        ItemRecipeSection(codex: codex, recipes: making),
+      if (!ahead && _hasUses(codex, item, using))
         ItemUsesSection(codex: codex, item: item, recipes: using),
       if (versions.isNotEmpty)
         ItemRefsSection(
@@ -498,6 +518,10 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
     ItemEntry item,
   ) {
     final itemId = item.itemId;
+    if (codex.isAhead(itemId)) {
+      // The stages, shops and drop rates here are the region's own.
+      return const [];
+    }
     final kind = itemKindOf(item);
     final extrasState = ref.watch(itemExtrasProvider);
     final extras = extrasState.valueOrNull;

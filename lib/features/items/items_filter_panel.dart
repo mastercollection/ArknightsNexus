@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../enemies/ahead_widgets.dart';
 import 'item_codex.dart';
 import 'item_format.dart';
 import 'items_providers.dart';
@@ -121,6 +122,16 @@ class ItemsFilterPanel extends ConsumerWidget {
                 update((filters) => filters.copyWith(sources: sources)),
           ),
         ),
+        if ((result?.aheadTotal ?? 0) > 0 || filters.aheadOnly)
+          AheadFilterChip(
+            key: const Key('items-ahead-only'),
+            i18n: i18n,
+            label: i18n.t('rd.items.ahead.only'),
+            selected: filters.aheadOnly,
+            onPressed: () => update(
+              (filters) => filters.copyWith(aheadOnly: !filters.aheadOnly),
+            ),
+          ),
         // Says why the shops are missing from the sources.
         if (ref.watch(itemExtrasProvider).hasError)
           Text(

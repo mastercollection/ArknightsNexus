@@ -6,22 +6,48 @@ import '../../data_sources/region_code.dart';
 import '../../domain/item.dart';
 import '../../domain/operator.dart';
 import '../../domain/packs/item_extras.dart';
+import '../../domain/packs/preview.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/item_service.dart';
 import '../../services/normalizers/packs/item_extras_pack.dart';
 import '../events/events_providers.dart';
 import '../shared/app_prefs.dart';
+import '../shared/preview_content.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'item_codex.dart';
 import 'item_usage.dart';
 
+/// The items of the regions ahead with the region each is from; empty while
+/// unreleased content is off, and then nothing is loaded for it. Fails when
+/// the pack is there and cannot be loaded.
+final itemsAheadOfProvider = FutureProvider.autoDispose
+    .family<List<(String, ItemEntry)>, RegionCode>((ref, region) async {
+  if (!ref.watch(includeUnreleasedProvider)) {
+    return const [];
+  }
+  final preview = await ref.watch(
+    previewShardOfProvider((region, PreviewShard.items)).future,
+  );
+  return previewEntries(preview, (content) => content.items).toList();
+});
+
+/// [itemsAheadOfProvider] of the selected region.
+final itemsAheadProvider = ofSelectedRegionAutoDispose(itemsAheadOfProvider);
+
+/// Loads the items of the regions ahead again after a failure.
+void retryItemsAhead(WidgetRef ref) => ref.invalidate(previewShardOfProvider);
+
 /// Every item of the selected region; null while the region has no data.
-/// Built once per snapshot.
+/// Built once per snapshot, and again when the items of the regions ahead
+/// are there: it does not wait for them.
 final itemCodexOfProvider =
     FutureProvider.family<ItemCodex?, RegionCode>((ref, region) async {
+  final ahead = ref.watch(itemsAheadOfProvider(region)).valueOrNull;
   final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
-  return snapshot == null ? null : ItemCodex.ofSnapshot(snapshot);
+  return snapshot == null
+      ? null
+      : ItemCodex.ofSnapshot(snapshot, ahead: ahead ?? const []);
 });
 
 /// [itemCodexOfProvider] of the selected region.
@@ -78,8 +104,24 @@ Future<ItemUses> _countUses(List<OperatorDetail> operators) =>
     runInBackground(() => ItemUses.of(operators));
 
 /// The filters of the item list, kept for the session.
-final itemFiltersProvider =
-    StateProvider<ItemFilters>((ref) => const ItemFilters());
+final itemFiltersProvider = StateProvider<ItemFilters>((ref) {
+  // Without its items the switch has no place in the filters, and would
+  // leave an empty list behind.
+  void drop() {
+    final filters = ref.controller;
+    if (filters.state.aheadOnly) {
+      filters.state = filters.state.copyWith(aheadOnly: false);
+    }
+  }
+
+  ref.listen(includeUnreleasedProvider, (_, on) {
+    if (!on) {
+      drop();
+    }
+  });
+  ref.listen(regionProvider, (_, __) => drop());
+  return const ItemFilters();
+});
 
 /// The items of the depot with their owned counts: what the item list has
 /// always shown, and the only items whose count is edited there. Read again
@@ -114,15 +156,18 @@ final itemListOfProvider = FutureProvider.autoDispose
   final includeUnreleased = ref.watch(includeUnreleasedProvider);
   final codex = ref.watch(itemCodexOfProvider(region));
   final List<ItemGroup> groups;
+  final List<ItemGroup> ahead;
   if (filters.scope == ItemScope.depot) {
     // Each on its own: every one has its own count.
     groups = [
       for (final item in await ref.watch(itemDepotOfProvider(region).future))
         ItemGroup([item]),
     ];
+    ahead = const [];
   } else {
-    groups = (await ref.watch(itemCodexOfProvider(region).future))?.groups ??
-        const [];
+    final all = await ref.watch(itemCodexOfProvider(region).future);
+    groups = all?.groups ?? const [];
+    ahead = all?.aheadGroups ?? const [];
   }
   return filterItemGroups(
     includeUnreleased
@@ -145,6 +190,7 @@ final itemListOfProvider = FutureProvider.autoDispose
       extras: extras,
     ),
     events: events,
+    ahead: ahead,
   );
 });
 
