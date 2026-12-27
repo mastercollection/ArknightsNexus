@@ -177,6 +177,33 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      for (final scale in [1.4, 2.0]) {
+        testWidgets('the tiles grow with the text size $scale', (tester) async {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          // Other tiles of the list have one size for every text size.
+          final onError = FlutterError.onError;
+          FlutterError.onError = (_) {};
+          await pumpOperatorsApp(
+            tester,
+            size: size,
+            location: '/operators?reserve=1',
+          );
+          FlutterError.onError = onError;
+          final tile = operatorTile(_shalem);
+          final column = tester.renderObject<RenderBox>(
+            find.descendant(of: tile, matching: find.byType(Column)),
+          );
+          final detail =
+              find.descendant(of: tile, matching: find.textContaining('★'));
+          final bottom =
+              tester.getBottomLeft(detail).dy - tester.getTopLeft(tile).dy;
+          expect(bottom, lessThanOrEqualTo(column.size.height));
+          expect(column.toStringShallow(), isNot(contains('OVERFLOWING')));
+          expect(tester.getSize(detail).height, greaterThan(16));
+        });
+      }
+
       testWidgets('a pack on its way or missing is said in the group',
           (tester) async {
         final packs = _SlowPacks();

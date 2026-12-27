@@ -839,14 +839,14 @@ class ReserveStrip extends ConsumerWidget {
     } else if (loading) {
       content = Padding(
         padding: side,
-        child: const RdPulse(
-          child: RdSkeleton(height: _ReserveTile.height),
+        child: RdPulse(
+          child: RdSkeleton(height: _ReserveTile.heightOf(context)),
         ),
       );
     } else {
       content = _SidewaysList(
         key: const Key('operators-reserve-strip'),
-        height: _ReserveTile.height,
+        height: _ReserveTile.heightOf(context),
         compact: compact,
         itemCount: operators.length,
         itemBuilder: (context, index) {
@@ -1086,7 +1086,23 @@ class _ReserveTile extends StatefulWidget {
 
   static const _width = 104.0;
   static const _portrait = 56.0;
-  static const height = _portrait + 6 + 2 * 16 + 2 + 16;
+
+  /// Font size and line height of the name and of the line under it.
+  static const _name = (size: 12.0, height: 16 / 12);
+  static const _detail = (size: 11.0, height: 16 / 11);
+
+  /// One line of [font] at the system's text size, in whole pixels.
+  static double _line(
+    BuildContext context,
+    ({double size, double height}) font,
+  ) =>
+      (MediaQuery.textScalerOf(context).scale(font.size) * font.height)
+          .ceilToDouble();
+
+  /// Grows with the system's text size: the last line is what tells
+  /// operators of one name apart.
+  static double heightOf(BuildContext context) =>
+      _portrait + 6 + 2 * _line(context, _name) + 2 + _line(context, _detail);
 
   @override
   State<_ReserveTile> createState() => _ReserveTileState();
@@ -1134,15 +1150,15 @@ class _ReserveTileState extends State<_ReserveTile> {
                 ),
                 const SizedBox(height: 6),
                 SizedBox(
-                  height: 32,
+                  height: 2 * _ReserveTile._line(context, _ReserveTile._name),
                   child: Text(
                     operator.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 12,
-                      height: 16 / 12,
+                      fontSize: _ReserveTile._name.size,
+                      height: _ReserveTile._name.height,
                       color:
                           widget.selected ? RdColors.accentText : RdColors.text,
                     ),
@@ -1153,9 +1169,9 @@ class _ReserveTileState extends State<_ReserveTile> {
                   widget.detail,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    height: 16 / 11,
+                  style: TextStyle(
+                    fontSize: _ReserveTile._detail.size,
+                    height: _ReserveTile._detail.height,
                     color: RdColors.text3,
                   ),
                 ),
