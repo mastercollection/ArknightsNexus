@@ -266,7 +266,43 @@ const recruitFixture = RecruitData(
   },
 );
 
-/// The operators of [recruitFixture] as the operator service lists them.
+/// The operators the CN server's recruitment returns and the KR one does not
+/// yet, with their real rarities and tags.
+const recruitComingFixture = [
+  // 로베르타
+  RecruitPoolEntry(
+    operatorId: 'char_484_robrta',
+    rarity: 4,
+    tagIds: [5, 9, 16, 22],
+  ),
+  // 라 플루마
+  RecruitPoolEntry(
+    operatorId: 'char_421_crow',
+    rarity: 5,
+    tagIds: [1, 9, 14, 19],
+  ),
+  // 멀베리
+  RecruitPoolEntry(
+    operatorId: 'char_473_mberry',
+    rarity: 5,
+    tagIds: [4, 10, 14, 15],
+  ),
+  // 사일라흐
+  RecruitPoolEntry(
+    operatorId: 'char_479_sleach',
+    rarity: 6,
+    tagIds: [8, 9, 11, 16, 18],
+  ),
+  // 미즈키
+  RecruitPoolEntry(
+    operatorId: 'char_437_mizuki',
+    rarity: 6,
+    tagIds: [7, 9, 11, 12, 19],
+  ),
+];
+
+/// The operators of [recruitFixture] and [recruitComingFixture] as the
+/// operator service lists them.
 final recruitFixtureOperators = [
   for (final (id, name, rarity, profession) in _operators)
     OperatorSummary(
@@ -316,4 +352,9 @@ const _operators = [
   ('char_112_siege', '시즈', 6, 'Vanguard'),
   ('char_147_shining', '샤이닝', 6, 'Medic'),
   ('char_202_demkni', '사리아', 6, 'Defender'),
+  ('char_484_robrta', '로베르타', 4, 'Supporter'),
+  ('char_421_crow', '라 플루마', 5, 'Guard'),
+  ('char_473_mberry', '멀베리', 5, 'Medic'),
+  ('char_479_sleach', '사일라흐', 6, 'Vanguard'),
+  ('char_437_mizuki', '미즈키', 6, 'Specialist'),
 ];

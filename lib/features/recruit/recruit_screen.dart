@@ -632,7 +632,8 @@ class _Results {
           });
   }
 
-  /// The heading of the results with the switch that hides low ones.
+  /// The heading of the results with the switches that hide low ones and
+  /// count the coming operators.
   Widget header(NexusI18n i18n) {
     final engine = view.engine;
     return Column(
@@ -677,6 +678,11 @@ class _Results {
             ),
           ],
         ),
+        RecruitComingSwitch(
+          view: view,
+          i18n: i18n,
+          padding: const EdgeInsets.only(top: 8),
+        ),
         if (all.isNotEmpty && engine.hasTimes) ...[
           const SizedBox(height: 6),
           Text(
@@ -720,6 +726,7 @@ class _Results {
         RecruitCombinationCard(
           key: ValueKey('recruit-result-${result.tagIds.join('-')}'),
           combination: result,
+          change: view.changeOf(result, atMost: band),
           view: view,
           i18n: i18n,
           account: account,
