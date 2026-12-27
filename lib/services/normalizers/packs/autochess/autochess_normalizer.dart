@@ -110,6 +110,7 @@ class _SeasonNormalizer {
       bosses: _bosses(),
       enemies: _enemies(),
       enemyTypes: _enemyTypes(),
+      standIns: _standIns(),
       stages: _stages(),
       rewards: rewards.track,
       rewardsRenew: rewards.renew,
@@ -147,6 +148,21 @@ class _SeasonNormalizer {
                 tier: row.integer('purchasePrice'),
         },
       );
+
+  /// Shared by all seasons, unlike the other numbers of `constData`.
+  List<AutochessStandIn> _standIns() {
+    final constants = shared.row('constData');
+    return [
+      for (final (suffix, air) in const [('', false), ('Fly', true)])
+        for (final (name, kind) in const [
+          ('Normal', AutochessStandInKind.normal),
+          ('Elite', AutochessStandInKind.elite),
+          ('Special', AutochessStandInKind.special),
+        ])
+          if (constants.id('templateEnemy$name$suffix') case final id?)
+            AutochessStandIn(enemyId: id, kind: kind, air: air),
+    ];
+  }
 
   // Modes.
 
@@ -499,12 +515,29 @@ class _SeasonNormalizer {
       tier: row.integer('itemLevel'),
       price: data.optInteger('purchasePrice'),
       inShop: !row.flag('hideInShop'),
+      usedUp: row.string('itemType') == 'EQUIP' &&
+          (_buffs[effectId] ?? []).any((buff) => _usesUp(buff.string('key'))),
       givesBond: givesBond,
       damaztiBondId: givesBond ? null : data.id('giveBondId'),
       fuseWithId: data.id('fuseWith'),
       fuseResultId: data.id('fuseResult'),
     );
   }
+
+  /// Whether the buff [key] belongs to equipment that is destroyed. No table
+  /// has a flag for it; these are the keys of the items whose texts say so,
+  /// in every season there was so far.
+  static bool _usesUp(String key) =>
+      // The table's own spelling.
+      key.startsWith('equip_destory_') ||
+      key.startsWith('use_equip_') ||
+      key.startsWith('equip_use_') ||
+      const {
+        'gain_coin_when_round_start',
+        'equip_tier_recr_gift',
+        // Destroyed with the next round, when it promotes its wearer.
+        'equip_round_start_upgrade_char',
+      }.contains(key);
 
   String _effectText(String effectId) => autochessText(
         _effects[effectId]?.string('effectDesc') ?? '',

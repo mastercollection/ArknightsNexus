@@ -23,6 +23,10 @@ final class AutochessPackSpec extends PackSpec<AutochessData> {
   @override
   int get formatVersion => 1;
 
+  /// 2: the enemies that stand in for others, and which equipment is used up.
+  @override
+  int get buildRevision => 2;
+
   @override
   List<String> get tables => const [
         _activityTable,

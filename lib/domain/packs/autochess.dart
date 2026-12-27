@@ -108,6 +108,7 @@ final class AutochessSeason {
     this.bosses = const [],
     this.enemies = const {},
     this.enemyTypes = const [],
+    this.standIns = const [],
     this.stages = const [],
     this.rewards = const [],
     this.rewardsRenew = false,
@@ -138,6 +139,9 @@ final class AutochessSeason {
   /// The special enemies by [AutochessEnemyType.id].
   final Map<String, List<AutochessEnemy>> enemies;
   final List<AutochessEnemyType> enemyTypes;
+
+  /// The enemies the level files put where others may come.
+  final List<AutochessStandIn> standIns;
   final List<AutochessStage> stages;
 
   /// In the order they are reached.
@@ -184,6 +188,7 @@ final class AutochessSeason {
             '$key': _list(value, AutochessEnemy.fromJson),
       },
       enemyTypes: _list(json['enemyTypes'], AutochessEnemyType.fromJson),
+      standIns: _list(json['standIns'], AutochessStandIn.fromJson),
       stages: _list(json['stages'], AutochessStage.fromJson),
       rewards: _list(json['rewards'], AutochessReward.fromJson),
       rewardsRenew: json['rewardsRenew'] == true,
@@ -214,6 +219,8 @@ final class AutochessSeason {
           },
         if (enemyTypes.isNotEmpty)
           'enemyTypes': [for (final e in enemyTypes) e.toJson()],
+        if (standIns.isNotEmpty)
+          'standIns': [for (final e in standIns) e.toJson()],
         if (stages.isNotEmpty) 'stages': [for (final e in stages) e.toJson()],
         if (rewards.isNotEmpty)
           'rewards': [for (final e in rewards) e.toJson()],
@@ -240,7 +247,8 @@ final class AutochessRules {
     this.piecePrices = const {},
   });
 
-  /// Pieces in the whole deck (`maxDeckChessCnt`).
+  /// The places on the bench beside the board (`maxDeckChessCnt`). The table
+  /// calls the bench the deck: the pieces on the board do not count here.
   final int maxDeck;
 
   /// Pieces on the board at once (`maxBattleChessCnt`).
@@ -252,10 +260,11 @@ final class AutochessRules {
   /// What new goods in the shop cost (`shopRefreshPrice`).
   final int refreshPrice;
 
-  /// Equipment in the deck; null where the season sets no limit.
+  /// The places for equipment that no piece wears (`maxDeckEquipmentChessCnt`);
+  /// null where the season sets no limit.
   final int? maxEquipment;
 
-  /// Tier to how many own-choice pieces of it a deck can have; empty where
+  /// Tier to how many own-choice pieces of it a run can have; empty where
   /// the season sets no limit.
   final Map<int, int> diyLimits;
 
@@ -855,6 +864,7 @@ final class AutochessItem {
     required this.tier,
     this.price,
     this.inShop = true,
+    this.usedUp = false,
     this.givesBond = false,
     this.damaztiBondId,
     this.fuseWithId,
@@ -874,6 +884,10 @@ final class AutochessItem {
 
   /// False for one the shop never offers.
   final bool inShop;
+
+  /// Whether this equipment is destroyed when it is put on, or with the next
+  /// round, so that nobody keeps wearing it.
+  final bool usedUp;
 
   /// The table's `canGiveBond`, true for one item: Damazti Isomorph, which
   /// gives its wearer the [damaztiBondId] of the other equipment.
@@ -901,6 +915,7 @@ final class AutochessItem {
         tier: _int(json['tier']),
         price: _optInt(json['price']),
         inShop: json['inShop'] != false,
+        usedUp: json['usedUp'] == true,
         givesBond: json['givesBond'] == true,
         damaztiBondId: _optString(json['damaztiBond']),
         fuseWithId: _optString(json['fuseWith']),
@@ -916,10 +931,47 @@ final class AutochessItem {
         'tier': tier,
         if (price != null) 'price': price,
         if (!inShop) 'inShop': false,
+        if (usedUp) 'usedUp': true,
         if (givesBond) 'givesBond': true,
         if (damaztiBondId != null) 'damaztiBond': damaztiBondId,
         if (fuseWithId != null) 'fuseWith': fuseWithId,
         if (fuseResultId != null) 'fuseResult': fuseResultId,
+      };
+}
+
+/// What an enemy of a level file stands for ([AutochessStandIn]).
+enum AutochessStandInKind { normal, elite, special }
+
+/// An enemy the level files of the rounds put where one of the special
+/// enemies or its escorts may come (`templateEnemy...`).
+final class AutochessStandIn {
+  const AutochessStandIn({
+    required this.enemyId,
+    required this.kind,
+    this.air = false,
+  });
+
+  final String enemyId;
+  final AutochessStandInKind kind;
+
+  /// Whether the enemies that come there fly.
+  final bool air;
+
+  factory AutochessStandIn.fromJson(Map<String, Object?> json) =>
+      AutochessStandIn(
+        enemyId: _string(json['id']),
+        kind: _enum(
+          AutochessStandInKind.values,
+          json['kind'],
+          AutochessStandInKind.normal,
+        ),
+        air: json['air'] == true,
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': enemyId,
+        'kind': kind.name,
+        if (air) 'air': true,
       };
 }
 

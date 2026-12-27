@@ -634,7 +634,7 @@ class _ItemPickerState extends ConsumerState<_ItemPicker> {
     final needle = _search.text.trim().toLowerCase();
     final items = [
       for (final item in rules.items.values)
-        if (item.name.toLowerCase().contains(needle)) item,
+        if (!item.usedUp && item.name.toLowerCase().contains(needle)) item,
     ]..sort((a, b) => a.tier.compareTo(b.tier));
     return RdSheetFrame(
       title: i18n.t('autochess_deck.equipment.add'),

@@ -342,6 +342,16 @@ const autochessSampleSeason = AutochessSeason(
       givesBond: true,
     ),
     AutochessItem(
+      id: sampleUsedUp,
+      name: '긴급 지원금',
+      text: '장착 즉시 파기, 자금 <@ba.vup>1</> 획득',
+      goldenText: '장착 즉시 파기, 자금 <@ba.vup>3</> 획득',
+      kind: AutochessItemKind.equipment,
+      tier: 1,
+      price: 1,
+      usedUp: true,
+    ),
+    AutochessItem(
       id: sampleMagic,
       name: '교편',
       text: '사용 시 다음 전투에서 별도의 적 등장',
@@ -407,6 +417,21 @@ const autochessSampleSeason = AutochessSeason(
     AutochessEnemyType(id: 'FLY', name: '비행', description: '공중으로 이동'),
     AutochessEnemyType(id: 'INVISIBLE', name: '은신'),
   ],
+  standIns: [
+    AutochessStandIn(
+      enemyId: 'enemy_1422_lrsldr',
+      kind: AutochessStandInKind.normal,
+    ),
+    AutochessStandIn(
+      enemyId: 'enemy_1427_lrnazg',
+      kind: AutochessStandInKind.elite,
+    ),
+    AutochessStandIn(
+      enemyId: 'enemy_1042_frostd',
+      kind: AutochessStandInKind.elite,
+      air: true,
+    ),
+  ],
   stages: [
     AutochessStage(
       id: 'act2autochess_m01',
@@ -466,6 +491,9 @@ const sampleHammer = 'sample_hammer';
 const samplePlainItem = 'sample_food';
 const sampleDamazti = 'sample_damazti';
 const sampleMagic = 'sample_magic';
+
+/// Destroyed when it is put on.
+const sampleUsedUp = 'sample_used_up';
 
 const sampleBoss = 'boss_1';
 

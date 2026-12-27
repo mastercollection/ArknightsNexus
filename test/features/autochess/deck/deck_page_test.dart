@@ -354,6 +354,8 @@ void main() {
     await tap(tester, 'autochess-equip');
     // Magic is not worn.
     expect(key('autochess-item-$sampleMagic'), findsNothing);
+    // Nor is what is destroyed at once.
+    expect(key('autochess-item-$sampleUsedUp'), findsNothing);
     await tap(tester, 'autochess-item-$sampleHammer');
     await tap(tester, 'autochess-equip');
     await tap(tester, 'autochess-item-$sampleDamazti');

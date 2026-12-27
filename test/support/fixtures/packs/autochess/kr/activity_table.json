@@ -17,6 +17,17 @@
   }
  },
  "autoChessData": {
+  "constData": {
+   "maxReplacedEnemyCount": 5,
+   "templateEnemyNormal": "enemy_1422_lrsldr",
+   "templateEnemyElite": "enemy_1427_lrnazg",
+   "templateEnemySpecial": "enemy_1425_lrcmra",
+   "templateEnemyNormalFly": "enemy_1005_yokai",
+   "templateEnemyEliteFly": "enemy_1042_frostd",
+   "templateEnemySpecialFly": "enemy_1040_bombd",
+   "templateEnemyToken": "enemy_1000_gopro_2",
+   "templateEnemyTokenFly": "enemy_1041_lazerd"
+  },
   "versionInfoDict": {
    "V1_1": {
     "activityId": "act1autochess",
@@ -3354,6 +3365,15 @@
       "shopLevelSortId": 9,
       "itemType": "EQUIP",
       "trapId": "trap_1073_acarm073"
+     },
+     "chess_item_6_08_e_a": {
+      "itemId": "chess_item_6_08_e_a",
+      "goldenItemId": "chess_item_6_08_e_b",
+      "hideInShop": false,
+      "itemLevel": 6,
+      "shopLevelSortId": 8,
+      "itemType": "EQUIP",
+      "trapId": "trap_1070_acarm070"
      }
     },
     "trapChessDataDict": {
@@ -3400,6 +3420,15 @@
       "giveBondId": null,
       "canGiveBond": true,
       "upgradeNum": 0,
+      "itemType": "EQUIP"
+     },
+     "chess_item_6_08_e_a": {
+      "chessId": "chess_item_6_08_e_a",
+      "purchasePrice": 4,
+      "effectId": "eff_acarm070",
+      "giveBondId": null,
+      "canGiveBond": false,
+      "upgradeNum": 100,
       "itemType": "EQUIP"
      }
     },
@@ -3488,6 +3517,10 @@
      "eff_accopy": {
       "effectName": "두루마리",
       "effectDesc": "전장에 드래그해 사용 시 범위 내 오퍼레이터 획득 (정예화 상태 및 장비 포함!)"
+     },
+     "eff_acarm070": {
+      "effectName": "인사부 파일",
+      "effectDesc": "장착 즉시 파기, 최대 배치 가능 인원수가 9로 변경"
      }
     },
     "effectBuffInfoDataDict": {
@@ -3608,7 +3641,19 @@
       }
      ],
      "eff_acarm073": [],
-     "eff_acgarm073": []
+     "eff_acgarm073": [],
+     "eff_acarm070": [
+      {
+       "key": "equip_destory_deployment_cnt_change",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 9.0,
+         "valueStr": null
+        }
+       ]
+      }
+     ]
     },
     "effectChoiceInfoDict": {
      "equip_free_1_tr": {

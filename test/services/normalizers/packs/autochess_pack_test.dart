@@ -432,6 +432,15 @@ void main() {
       expect(item.goldenText, isEmpty);
     });
 
+    test('equipment that is destroyed when it is put on says so', () {
+      final item = _item(_second, '6_08_e_a');
+      expect(item.kind, AutochessItemKind.equipment);
+      expect(item.usedUp, isTrue);
+      expect(AutochessItem.fromJson(item.toJson()).usedUp, isTrue);
+      expect(_item(_second, '3_04_e_a').usedUp, isFalse);
+      expect(_item(_second, '6_02_m').usedUp, isFalse);
+    });
+
     test('one item gives a bond', () {
       for (final season in [_first, _second, _third]) {
         final giving = season.items.where((item) => item.givesBond).single;
@@ -492,6 +501,23 @@ void main() {
       expect(linked.enemyId, 'enemy_9032_aclionk');
       expect(linked.handbookId, 'enemy_1559_vtlionk');
       expect(_second.bosses.last.hidden, isTrue);
+    });
+
+    test('the enemies the levels put where others may come', () {
+      expect(
+        [
+          for (final enemy in _second.standIns)
+            (enemy.enemyId, enemy.kind, enemy.air),
+        ],
+        const [
+          ('enemy_1422_lrsldr', AutochessStandInKind.normal, false),
+          ('enemy_1427_lrnazg', AutochessStandInKind.elite, false),
+          ('enemy_1425_lrcmra', AutochessStandInKind.special, false),
+          ('enemy_1005_yokai', AutochessStandInKind.normal, true),
+          ('enemy_1042_frostd', AutochessStandInKind.elite, true),
+          ('enemy_1040_bombd', AutochessStandInKind.special, true),
+        ],
+      );
     });
 
     test('the special enemies by type', () {

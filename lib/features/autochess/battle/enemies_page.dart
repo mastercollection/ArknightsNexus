@@ -17,23 +17,6 @@ import 'battle_providers.dart';
 
 enum _Section { special, rounds, bosses }
 
-/// What stands in for whom in the level files of the rounds.
-enum _SlotKind { normal, elite, special }
-
-/// The enemies the level files put where others may come, the same six in
-/// every season: `templateEnemyNormal`, `templateEnemyNormalFly` and so on in
-/// `autoChessData.constData`, with how many of them are replaced beside them.
-/// The pack does not carry them. That the escorts of a training enemy take
-/// the normal and elite places and it takes the special ones is our reading.
-const _slots = <String, ({_SlotKind kind, bool air})>{
-  'enemy_1422_lrsldr': (kind: _SlotKind.normal, air: false),
-  'enemy_1427_lrnazg': (kind: _SlotKind.elite, air: false),
-  'enemy_1425_lrcmra': (kind: _SlotKind.special, air: false),
-  'enemy_1005_yokai': (kind: _SlotKind.normal, air: true),
-  'enemy_1042_frostd': (kind: _SlotKind.elite, air: true),
-  'enemy_1040_bombd': (kind: _SlotKind.special, air: true),
-};
-
 /// Whether the boss HP of [mode] is our own reading of the table: act1 and
 /// act2 have four numbers by difficulty, of which the one for the easiest
 /// modes has no name. A season with a number for each mode tells the modes
@@ -630,6 +613,7 @@ class _RoundCard extends ConsumerWidget {
                     boss: _boss(round.battles[battle!]),
                     modeId: mode.id,
                     hpInferred: _hpInferred(season, mode),
+                    standIns: season.standIns,
                   ),
                 ],
               ),
@@ -647,10 +631,14 @@ class _BattleEnemies extends ConsumerWidget {
     required this.boss,
     required this.modeId,
     required this.hpInferred,
+    required this.standIns,
   });
 
   final NexusI18n i18n;
   final AutochessLevelKey levelKey;
+
+  /// [AutochessSeason.standIns].
+  final List<AutochessStandIn> standIns;
   final AutochessBoss? boss;
   final String modeId;
   final bool hpInferred;
@@ -680,12 +668,13 @@ class _BattleEnemies extends ConsumerWidget {
             }
             final fixed = [
               for (final enemy in enemies)
-                if (!_slots.containsKey(enemy.enemyId)) _tile(enemy),
+                if (standIns.every((slot) => slot.enemyId != enemy.enemyId))
+                  _tile(enemy),
             ];
             final slots = [
-              for (final MapEntry(key: id, value: slot) in _slots.entries)
+              for (final slot in standIns)
                 for (final enemy in enemies)
-                  if (enemy.enemyId == id)
+                  if (enemy.enemyId == slot.enemyId)
                     _SlotTile(i18n: i18n, enemy: enemy, slot: slot),
             ];
             return Column(
@@ -743,7 +732,9 @@ class _BattleEnemies extends ConsumerWidget {
   }
 }
 
-/// The places of a round one of [_slots] stands for.
+/// The places of a round that [slot] stands for. That the escorts of a
+/// training enemy take the normal and elite places and it takes the special
+/// ones is our reading.
 class _SlotTile extends ConsumerWidget {
   const _SlotTile({
     required this.i18n,
@@ -755,7 +746,7 @@ class _SlotTile extends ConsumerWidget {
 
   /// As the level file has it.
   final StageEnemy enemy;
-  final ({_SlotKind kind, bool air}) slot;
+  final AutochessStandIn slot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
