@@ -34,14 +34,23 @@ const raTool = NexusTool(
   order: 40,
 );
 
-/// `/tools/ra` and the routes of every season, available or not.
-List<RouteBase> raRoutes(NexusPageBuilder page) => [
+/// `/tools/ra` and the routes of the seasons that can be shown.
+List<RouteBase> raRoutes(NexusPageBuilder page) => raRoutesOf(raSeasons, page);
+
+/// [raRoutes] for [seasons]. Like a tool, a season that is not available has
+/// no address: its page is a placeholder that never finishes loading.
+List<RouteBase> raRoutesOf(
+  Iterable<RaSeason> seasons,
+  NexusPageBuilder page,
+) =>
+    [
       GoRoute(
         path: '/tools/ra',
         name: RaScreen.routeName,
         pageBuilder: (context, state) => page(state, const RaScreen()),
       ),
-      for (final season in raSeasons) ...season.routes(page),
+      for (final season in seasons)
+        if (season.available) ...season.routes(page),
     ];
 
 /// The first page of a season.

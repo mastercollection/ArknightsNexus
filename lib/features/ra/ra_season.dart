@@ -13,7 +13,8 @@ final class RaSeason {
   final String id;
   final String titleKey;
 
-  /// False hides the season from the tool's first page and from the switch.
+  /// False hides the season from the tool's first page and from the switch,
+  /// and its [routes] are not mounted.
   final bool available;
 
   /// Written with absolute paths; the first one is `/tools/ra/<id>`.

@@ -1,5 +1,5 @@
+import 'package:arknight_nexus/app/page_transitions.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
-import 'package:arknight_nexus/features/ra/ra_screen.dart';
 import 'package:arknight_nexus/features/ra/ra_season.dart';
 import 'package:arknight_nexus/features/ra/ra_season_switch.dart';
 import 'package:arknight_nexus/features/ra/ra_tool.dart';
@@ -65,13 +65,7 @@ Future<void> _pump(
       group: raTool.group,
       icon: raTool.icon,
       available: true,
-      routes: (page) => [
-        GoRoute(
-          path: raTool.path,
-          pageBuilder: (context, state) => page(state, const RaScreen()),
-        ),
-        for (final season in seasons) ...season.routes(page),
-      ],
+      routes: (page) => raRoutesOf(seasons, page),
     ),
     location: location,
     size: size,
@@ -79,18 +73,30 @@ Future<void> _pump(
   );
 }
 
-void main() {
-  test('the tool has the pages of every season, available or not', () {
-    final paths = [
-      for (final route in raTool.routes(
-        (state, child, {transition}) => MaterialPage<void>(child: child),
-      ))
+Page<void> _page(
+  GoRouterState state,
+  Widget child, {
+  NexusPageTransition? transition,
+}) =>
+    MaterialPage<void>(child: child);
+
+List<String> _paths(List<RouteBase> routes) => [
+      for (final route in routes)
         if (route is GoRoute) route.path,
     ];
 
+void main() {
+  test('the tool has the pages of the seasons that can be shown', () {
+    final paths = _paths(raTool.routes(_page));
+
     expect(paths.first, raTool.path);
     for (final season in raSeasons) {
-      expect(paths, contains(raSeasonPath(season.id)));
+      expect(_paths(season.routes(_page)).first, raSeasonPath(season.id));
+      expect(
+        paths.contains(raSeasonPath(season.id)),
+        season.available,
+        reason: season.id,
+      );
       for (final region in RegionCode.values) {
         expect(
           NexusI18n(region).t(season.titleKey),
@@ -100,6 +106,16 @@ void main() {
       }
     }
     expect(raTool.available, raSeasons.any((season) => season.available));
+  });
+
+  test('a season that is not available has no address', () {
+    for (final (available, paths) in [
+      (<String>{}, [raTool.path]),
+      ({'sand'}, [raTool.path, raSeasonPath('sand')]),
+      ({'anchor'}, [raTool.path, raSeasonPath('anchor')]),
+    ]) {
+      expect(_paths(raRoutesOf(_seasons(available), _page)), paths);
+    }
   });
 
   testWidgets('with one season there is only its card and no switch', (
