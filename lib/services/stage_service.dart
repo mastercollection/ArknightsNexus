@@ -97,7 +97,7 @@ class CachedStageService implements StageService {
       source = RegionCode.parse(ahead.$1);
       stage = ahead.$2;
     }
-    final levelId = _playedLevelId(stage);
+    final levelId = playedLevelId(stage);
     if (levelId == null || levelId.isEmpty) {
       throw MissingLevelFailure('$stageId has no level');
     }
@@ -118,12 +118,12 @@ class CachedStageService implements StageService {
 
   static final _easyLevel = RegExp(r'level_easy_(sub_)?(?=[^/]*$)');
 
-  /// The level file [stage] is played on.
+  /// The id of the level file [stage] is played on; null without a battle.
   ///
   /// The level a story environment stage names (`level_easy_10-08`) is in no
   /// region's files: the game plays the standard stage's (`level_main_10-08`,
   /// for S9-1 `level_sub_09-1-1`), which has the rules for it (`EASY`).
-  static String? _playedLevelId(StageSummary stage) => stage.diffGroup == 'EASY'
+  static String? playedLevelId(StageSummary stage) => stage.diffGroup == 'EASY'
       ? stage.levelId?.replaceFirstMapped(
           _easyLevel,
           (match) => 'level_${match.group(1) ?? 'main_'}',

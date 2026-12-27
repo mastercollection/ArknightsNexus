@@ -17,14 +17,15 @@ import 'package:arknight_nexus/raw_models/stage_table.dart';
 import 'package:arknight_nexus/raw_models/zone_table.dart';
 import 'package:arknight_nexus/services/normalizers/stage_normalizer.dart';
 import 'package:arknight_nexus/services/normalizers/stage_rune_applier.dart';
+import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _root = 'build/gamedata';
 
 /// Issues of the upstream data rather than of the models: reported but not
-/// failing. The repository lacks the level files of some older events and
-/// of the Story Mode (`easy_*`) stages, and a few walking routes have a
-/// checkpoint on a tile no walking way reaches (special event tiles).
+/// failing. The repository lacks the level files of some older events, and a
+/// few walking routes have a checkpoint on a tile no walking way reaches
+/// (special event tiles).
 const _upstreamGaps = {'missing level file', 'walking path without a way'};
 
 void main() {
@@ -68,7 +69,7 @@ Future<void> _checkRegion(String region, String dir) async {
 
   var checked = 0;
   for (final stage in summaries) {
-    final levelId = stage.levelId;
+    final levelId = CachedStageService.playedLevelId(stage);
     if (levelId == null || levelId.isEmpty) {
       continue;
     }
@@ -77,7 +78,13 @@ Future<void> _checkRegion(String region, String dir) async {
     }
     final file = File('$dir/levels/${levelFilePath(levelId)}');
     if (!file.existsSync()) {
-      issue('missing level file', '${stage.stageId} ($levelId)');
+      issue(
+        // The standard stage of a story environment is always there.
+        stage.diffGroup == 'EASY'
+            ? 'story environment without its level'
+            : 'missing level file',
+        '${stage.stageId} ($levelId)',
+      );
       continue;
     }
 
@@ -96,6 +103,9 @@ Future<void> _checkRegion(String region, String dir) async {
     } catch (error) {
       issue('failed to normalize', '${stage.stageId}: $error');
       continue;
+    }
+    if (stage.diffGroup == 'EASY' && detail.rules.isEmpty) {
+      issue('story environment without rules', stage.stageId);
     }
     checked++;
     _checkDetail(stage.stageId, level, detail, database, issue);
