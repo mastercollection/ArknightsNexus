@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/packs/stories.dart';
+import '../../../i18n/nexus_i18n.dart';
+import '../../stories/stories_format.dart';
+import '../../stories/stories_providers.dart';
+import '../../stories/stories_tool.dart';
+import '../../tools/tool_registry.dart';
+import '../search_match.dart';
 import 'search_source.dart';
 
-/// Stories by title. W3-STORIES builds this source.
-class StoriesSearchSource extends UnavailableSearchSource {
+/// The sets of the story archive by name, and their episodes by code and
+/// name. The first search loads the archive's index.
+class StoriesSearchSource extends SearchSource {
   const StoriesSearchSource();
 
   @override
@@ -13,5 +22,90 @@ class StoriesSearchSource extends UnavailableSearchSource {
   String get titleKey => 'search.group.stories';
 
   @override
-  IconData get icon => Icons.menu_book_outlined;
+  IconData get icon => storiesTool.icon;
+
+  @override
+  bool available(Ref ref) => ref
+      .watch(nexusToolsProvider)
+      .any((tool) => tool.id == storiesTool.id && tool.available);
+
+  @override
+  Future<List<SearchHit>> search(Ref ref, String needle) async {
+    if (needle.isEmpty) {
+      return const [];
+    }
+    return searchHitsOf(
+      await ref.watch(storiesSearchIndexProvider.future),
+      needle,
+    );
+  }
+
+  @override
+  Future<SearchHit?> find(Ref ref, String hitId) async =>
+      (await ref.watch(storiesSearchIndexProvider.future))[hitId]?.value;
+
+  /// The id of a hit is the set's, or the set's and the episode's.
+  @override
+  String locationOf(String hitId) => switch (hitId.split('/')) {
+        [final setId, final episodeId] => storyEpisodePath(setId, episodeId),
+        _ => storySetPath(hitId),
+      };
+}
+
+final storiesSearchIndexProvider =
+    FutureProvider<SearchIndex<SearchHit>>((ref) async {
+  final i18n = ref.watch(i18nProvider);
+  final region = ref.watch(regionProvider);
+  final (data, operators) = await (
+    ref.watch(storiesDataOfProvider(region).future),
+    ref.watch(storyOperatorsOfProvider(region).future),
+  ).wait;
+  return storiesSearchIndex(data, operators, i18n);
+});
+
+/// All sets, then all episodes, both in the archive's order.
+SearchIndex<SearchHit> storiesSearchIndex(
+  StoriesData data,
+  StoryOperators operators,
+  NexusI18n i18n,
+) {
+  String kind(StorySet set) => i18n.t('stories.tab.${set.kind.name}');
+  return SearchIndex([
+    for (final set in data.sets)
+      SearchEntry(
+        SearchHit(
+          sourceId: 'stories',
+          id: set.id,
+          title: set.name,
+          subtitle: searchSubtitle([
+            kind(set),
+            storyChapterLabel(i18n, set) ??
+                operators.byId[set.operatorId]?.name,
+          ]),
+        ),
+        id: set.id,
+        names: [set.name],
+        details: [
+          if (storyChapterLabel(i18n, set) case final chapter?) chapter,
+          if (operators.byId[set.operatorId] case final operator?)
+            operator.name,
+        ],
+      ),
+    for (final set in data.sets)
+      for (final episode in set.episodes)
+        SearchEntry(
+          SearchHit(
+            sourceId: 'stories',
+            id: '${set.id}/${episode.id}',
+            code: episode.code,
+            title: episode.name.isEmpty
+                ? storyEpisodeTitle(episode)
+                : episode.name,
+            subtitle: searchSubtitle([set.name, episode.tag]),
+          ),
+          id: '${set.id}/${episode.id}',
+          names: [episode.name],
+          codes: [episode.code],
+        ),
+  ]);
 }
