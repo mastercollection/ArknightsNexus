@@ -73,15 +73,17 @@ class SimSquad {
       );
 
   /// Null [loadout] goes back to the default.
-  SimSquad withLoadout(String operatorId, SimLoadout? loadout) {
-    SimMember change(SimMember member) => member.operatorId == operatorId
-        ? SimMember(operatorId, loadout: loadout)
-        : member;
-    return SimSquad(
-      members: [for (final member in members) change(member)],
-      support: support == null ? null : change(support!),
-    );
-  }
+  SimSquad withLoadout(String operatorId, SimLoadout? loadout) => mapped(
+        (member) => member.operatorId == operatorId
+            ? SimMember(operatorId, loadout: loadout)
+            : member,
+      );
+
+  /// Every member as [change] makes it.
+  SimSquad mapped(SimMember Function(SimMember member) change) => SimSquad(
+        members: [for (final member in members) change(member)],
+        support: support == null ? null : change(support!),
+      );
 
   /// What cannot be read is left out, like members past the twelfth and an
   /// operator that comes twice.

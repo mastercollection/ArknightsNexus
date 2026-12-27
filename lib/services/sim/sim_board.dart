@@ -95,6 +95,9 @@ class SimBoard {
   final Set<GridPosition> airRoute = {};
   final Map<int, Set<GridPosition>> _laneTiles = {};
 
+  /// Whether [tile] is on the map.
+  bool holds(GridPosition tile) => _inside(map, tile);
+
   /// Whether the tile itself takes [unit], whatever stands on it. The
   /// tile's `buildableType` decides alone: ranged tiles are not always
   /// high ground, nor melee tiles always low.
@@ -220,7 +223,7 @@ Set<GridPosition> _pathTiles(StagePath path, StageMap map) {
     final to = step.position;
     final from = last;
     if (from != null && !step.jump) {
-      tiles.addAll(_between(from, to));
+      tiles.addAll(simTilesBetween(from, to));
     }
     tiles.add(to);
     last = to;
@@ -231,7 +234,10 @@ Set<GridPosition> _pathTiles(StagePath path, StageMap map) {
 /// The tiles the straight line between two tiles' middles runs through. A
 /// line that passes exactly through a corner takes the two tiles it leaves
 /// and enters, not the two beside.
-Iterable<GridPosition> _between(GridPosition from, GridPosition to) sync* {
+Iterable<GridPosition> simTilesBetween(
+  GridPosition from,
+  GridPosition to,
+) sync* {
   final rows = to.row - from.row;
   final cols = to.col - from.col;
   // In sixteenths of a tile, so that corners are met exactly.
