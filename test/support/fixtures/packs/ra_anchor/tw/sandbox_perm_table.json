@@ -90,13 +90,17 @@
         "milestoneId": "milestone_lvl1_1",
         "targetPowerValue": 3,
         "choiceSlotCnt": 1,
-        "defaultPool": "recipePool_stage01_1"
+        "defaultPool": "recipePool_stage01_1",
+        "allowRefresh": false,
+        "refreshPool": "recipePool_stage01_2"
        },
        "milestone_lvl1_2": {
         "milestoneId": "milestone_lvl1_2",
         "targetPowerValue": 6,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipePool_stage01_2"
+        "defaultPool": "recipePool_stage01_2",
+        "allowRefresh": true,
+        "refreshPool": "recipePool_stage01_2"
        }
       },
       "taskSlots": [

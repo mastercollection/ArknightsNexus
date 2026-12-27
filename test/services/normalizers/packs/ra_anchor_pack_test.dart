@@ -231,6 +231,22 @@ void main() {
     });
   });
 
+  test('a base level says what it opens, in the game\'s order', () {
+    final levels = {for (final level in _kr.baseLevels) level.level: level};
+    expect(levels[1]!.unlocks, isEmpty);
+    expect(levels[3]!.unlocks.single.text, '驻扎功能解锁');
+    final fourth = levels[4]!.unlocks;
+    expect(fourth, hasLength(7));
+    expect(fourth[1].text, '基地面积扩大');
+    expect(fourth[1].level, 0);
+    // The highest level of a building, against a number of nodes.
+    expect(fourth[2].text, '核心能源基站等级上限提升');
+    expect((fourth[2].level, fourth[2].count), (2, 0));
+    final seventh = levels[7]!.unlocks.last;
+    expect(seventh.text, '统筹系统解锁新节点');
+    expect((seventh.level, seventh.count), (0, 17));
+  });
+
   group('stages', () {
     test('a scenario has targets, milestones, rewards and a grid', () {
       final stage = _stage('RA-5');
@@ -259,6 +275,29 @@ void main() {
         isNotEmpty,
       );
       expect(_stage('RA-2').previousId, first.id);
+    });
+
+    test('a milestone has a refresh pool only where a refresh is allowed', () {
+      final first = _stage('RA-1').milestones;
+      // The table names another pool for it, but allows no refresh.
+      final row =
+          (((raAnchorBlockOf(raAnchorFixtureTable(RegionCode.cn))['stageData']!
+                  as Map)['sandbox_2_01']! as Map)['milestones']!
+              as Map)['milestone_lvl1_1']! as Map;
+      expect(row['refreshPool'], isNot(row['defaultPool']));
+      expect(first.first.refreshPoolId, isNull);
+      expect(first.last.refreshPoolId, first.last.poolId);
+
+      final wider = _stage('RA-EX-1').milestones.last;
+      expect(wider.refreshPoolId, 'recipe_pool_all_20');
+      expect(
+        _kr.blueprintPools[wider.refreshPoolId],
+        containsAll(_kr.blueprintPools[wider.poolId]!),
+      );
+      expect(
+        _kr.blueprintPools[wider.refreshPoolId]!.length,
+        greaterThan(_kr.blueprintPools[wider.poolId]!.length),
+      );
     });
 
     test('a frontier stage has a pool, a difficulty and enemies', () {

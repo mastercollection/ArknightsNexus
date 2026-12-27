@@ -139,7 +139,10 @@ RaAnchorGuide normalizeRaAnchor(
     blueprintPools: {
       for (final MapEntry(:key, :value)
           in block.idsById('milestoneRewardPools').entries)
-        if (stages.any((stage) => stage.milestones.any((e) => e.poolId == key)))
+        if (stages.any(
+          (stage) => stage.milestones
+              .any((e) => e.poolId == key || e.refreshPoolId == key),
+        ))
           key: value,
     },
     rewardPools: {
@@ -343,6 +346,7 @@ List<RaAnchorBaseLevel> _baseLevels(
 ) {
   final wonders = block.table('wonderDatas');
   final scores = block.table('buildScoreData');
+  final previews = block.table('basementPreviewDatas');
   final nodes = block.row('mainMapData').table('nodes');
   return [
     for (final row in block.rows('basementUpdateDatas'))
@@ -354,6 +358,7 @@ List<RaAnchorBaseLevel> _baseLevels(
           null => '',
         },
         wonderScore: scores[row.string('wonderId')]?.integer('buildScore') ?? 0,
+        unlocks: _unlocks(row, previews),
         conditions: [
           for (final condition in row.rows('conditions'))
             _condition(condition, nodes, stageCodes),
@@ -364,6 +369,30 @@ List<RaAnchorBaseLevel> _baseLevels(
             RaAnchorAmount(reward.string('id'), reward.integer('count')),
         ],
       ),
+  ];
+}
+
+/// What a base level brings, in the game's order.
+List<RaAnchorUnlock> _unlocks(
+  RawRaAnchorRow level,
+  Map<String, RawRaAnchorRow> previews,
+) {
+  final known = _sortedBy(
+    [
+      for (final row in level.rows('previewDatas'))
+        if (previews[row.string('previewId')] case final preview?)
+          (preview, row.integer('previewValue')),
+    ],
+    (entry) => entry.$1.integer('sortId'),
+  );
+  return [
+    for (final (preview, value) in known)
+      // The value of a `NUMBER` is how many (nodes of the tech tree); the
+      // only other one with a value is the new highest level of a building.
+      if (preview.string('displayType') == 'NUMBER')
+        RaAnchorUnlock(text: _text(preview, 'desc'), count: value)
+      else
+        RaAnchorUnlock(text: _text(preview, 'desc'), level: value),
   ];
 }
 
@@ -469,6 +498,10 @@ List<RaAnchorStage> _stages(RawRaAnchorBlock block) {
               target: milestone.integer('targetPowerValue'),
               choices: milestone.integer('choiceSlotCnt'),
               poolId: milestone.string('defaultPool'),
+              // The table names a pool also where no refresh is allowed.
+              refreshPoolId: milestone.flag('allowRefresh')
+                  ? milestone.id('refreshPool')
+                  : null,
             ),
         ],
         firstRewards: [

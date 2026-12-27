@@ -76,11 +76,12 @@ final class RaAnchorGuide {
   final List<RaAnchorTask> tasks;
   final List<RaAnchorQuestLine> quests;
 
-  /// The blueprints a milestone offers from, by [RaAnchorMilestone.poolId].
+  /// The blueprints a milestone offers from, by [RaAnchorMilestone.poolId]
+  /// and [RaAnchorMilestone.refreshPoolId].
   final Map<String, List<String>> blueprintPools;
 
   /// What a task gives, by the ids in [RaAnchorTask.rewards]. A pool gives
-  /// one of its rows.
+  /// one of its rows each time a task names it.
   final Map<String, List<RaAnchorDropRow>> rewardPools;
 
   factory RaAnchorGuide.fromJson(Map<String, Object?> json) => RaAnchorGuide(
@@ -492,6 +493,7 @@ final class RaAnchorBaseLevel {
     this.text = '',
     this.wonder = '',
     this.wonderScore = 0,
+    this.unlocks = const [],
     this.conditions = const [],
     this.cost = const [],
     this.rewards = const [],
@@ -503,6 +505,7 @@ final class RaAnchorBaseLevel {
   /// The landmark that comes with the level.
   final String wonder;
   final int wonderScore;
+  final List<RaAnchorUnlock> unlocks;
   final List<RaAnchorCondition> conditions;
   final List<RaAnchorAmount> cost;
 
@@ -515,6 +518,7 @@ final class RaAnchorBaseLevel {
         text: _s(json['text']),
         wonder: _s(json['wonder']),
         wonderScore: _i(json['wonderScore']),
+        unlocks: _list(json['unlocks'], RaAnchorUnlock.fromJson),
         conditions: _list(json['conditions'], RaAnchorCondition.fromJson),
         cost: _amounts(json['cost']),
         rewards: _amounts(json['rewards']),
@@ -525,10 +529,37 @@ final class RaAnchorBaseLevel {
         if (text.isNotEmpty) 'text': text,
         if (wonder.isNotEmpty) 'wonder': wonder,
         if (wonderScore != 0) 'wonderScore': wonderScore,
+        if (unlocks.isNotEmpty)
+          'unlocks': [for (final e in unlocks) e.toJson()],
         if (conditions.isNotEmpty)
           'conditions': [for (final e in conditions) e.toJson()],
         if (cost.isNotEmpty) 'cost': _amountsJson(cost),
         if (rewards.isNotEmpty) 'rewards': _amountsJson(rewards),
+      };
+}
+
+/// Something that a base level opens or raises.
+final class RaAnchorUnlock {
+  const RaAnchorUnlock({required this.text, this.level = 0, this.count = 0});
+
+  final String text;
+
+  /// The level something can now be raised to; 0 when it is not about that.
+  final int level;
+
+  /// How many are unlocked; 0 when the game names no number.
+  final int count;
+
+  factory RaAnchorUnlock.fromJson(Map<String, Object?> json) => RaAnchorUnlock(
+        text: _s(json['text']),
+        level: _i(json['level']),
+        count: _i(json['count']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'text': text,
+        if (level != 0) 'level': level,
+        if (count != 0) 'count': count,
       };
 }
 
@@ -821,6 +852,7 @@ final class RaAnchorMilestone {
     required this.target,
     required this.choices,
     required this.poolId,
+    this.refreshPoolId,
   });
 
   final int target;
@@ -831,17 +863,23 @@ final class RaAnchorMilestone {
   /// What the offers are drawn from; see [RaAnchorGuide.blueprintPools].
   final String poolId;
 
+  /// What the offers are drawn from after the player has them drawn anew,
+  /// often a much larger pool; null where that is not possible.
+  final String? refreshPoolId;
+
   factory RaAnchorMilestone.fromJson(Map<String, Object?> json) =>
       RaAnchorMilestone(
         target: _i(json['target']),
         choices: _i(json['choices']),
         poolId: _s(json['pool']),
+        refreshPoolId: json['refresh'] as String?,
       );
 
   Map<String, Object?> toJson() => {
         'target': target,
         'choices': choices,
         'pool': poolId,
+        if (refreshPoolId != null) 'refresh': refreshPoolId,
       };
 }
 
@@ -1202,7 +1240,8 @@ final class RaAnchorTask {
   /// The items it takes.
   final List<RaAnchorAmount> deliveries;
 
-  /// The pools it draws from; see [RaAnchorGuide.rewardPools].
+  /// The pools it gives a row of, all of them; one that is named twice gives
+  /// twice. See [RaAnchorGuide.rewardPools].
   final List<String> rewards;
 
   factory RaAnchorTask.fromJson(Map<String, Object?> json) => RaAnchorTask(

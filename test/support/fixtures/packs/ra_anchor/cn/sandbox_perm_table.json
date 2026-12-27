@@ -426,13 +426,17 @@
         "milestoneId": "milestone_lvl1_1",
         "targetPowerValue": 3,
         "choiceSlotCnt": 1,
-        "defaultPool": "recipePool_stage01_1"
+        "defaultPool": "recipePool_stage01_1",
+        "allowRefresh": false,
+        "refreshPool": "recipePool_stage01_2"
        },
        "milestone_lvl1_2": {
         "milestoneId": "milestone_lvl1_2",
         "targetPowerValue": 6,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipePool_stage01_2"
+        "defaultPool": "recipePool_stage01_2",
+        "allowRefresh": true,
+        "refreshPool": "recipePool_stage01_2"
        }
       },
       "taskSlots": [
@@ -470,13 +474,17 @@
         "milestoneId": "milestone_lvl2_1",
         "targetPowerValue": 5,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipePool_stage02_1"
+        "defaultPool": "recipePool_stage02_1",
+        "allowRefresh": false,
+        "refreshPool": "recipePool_stage02_1"
        },
        "milestone_lvl2_2": {
         "milestoneId": "milestone_lvl2_2",
         "targetPowerValue": 10,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipePool_stage02_1"
+        "defaultPool": "recipePool_stage02_1",
+        "allowRefresh": false,
+        "refreshPool": "recipePool_stage02_1"
        }
       },
       "taskSlots": [
@@ -563,19 +571,25 @@
         "milestoneId": "milestone_lvl20_1",
         "targetPowerValue": 0,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipe_pool_produce_matonly_20"
+        "defaultPool": "recipe_pool_produce_matonly_20",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_produce_matonly_20"
        },
        "milestone_lvl20_2": {
         "milestoneId": "milestone_lvl20_2",
         "targetPowerValue": 0,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipe_pool_early_20"
+        "defaultPool": "recipe_pool_early_20",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_early_20"
        },
        "milestone_lvl20_3": {
         "milestoneId": "milestone_lvl20_3",
         "targetPowerValue": 5,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipe_pool_process_20"
+        "defaultPool": "recipe_pool_process_20",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_all_20"
        }
       },
       "taskSlots": [
@@ -629,19 +643,25 @@
         "milestoneId": "milestone_lvl23_1",
         "targetPowerValue": 0,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipe_pool_produce_matonly"
+        "defaultPool": "recipe_pool_produce_matonly",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_produce_matonly"
        },
        "milestone_lvl23_2": {
         "milestoneId": "milestone_lvl23_2",
         "targetPowerValue": 0,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipe_pool_early"
+        "defaultPool": "recipe_pool_early",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_early"
        },
        "milestone_lvl23_3": {
         "milestoneId": "milestone_lvl23_3",
         "targetPowerValue": 10,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipe_pool_tech"
+        "defaultPool": "recipe_pool_tech",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_tech"
        }
       },
       "taskSlots": [
@@ -688,7 +708,9 @@
         "milestoneId": "milestone_lvl24_1",
         "targetPowerValue": 5,
         "choiceSlotCnt": 3,
-        "defaultPool": "recipe_pool_all"
+        "defaultPool": "recipe_pool_all",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_all"
        }
       },
       "taskSlots": [
@@ -1879,6 +1901,13 @@
       "sandbox_2_recipe_process_1",
       "sandbox_2_recipe_process_2",
       "sandbox_2_recipe_process_3"
+     ],
+     "recipe_pool_all_20": [
+      "sandbox_2_recipe_process_1",
+      "sandbox_2_recipe_process_2",
+      "sandbox_2_recipe_process_3",
+      "sandbox_2_recipe_tactical_2",
+      "sandbox_2_recipe_tactical_6"
      ]
     },
     "randomMapPool": {
@@ -2758,7 +2787,8 @@
         "count": 20,
         "type": "CARD_EXP"
        }
-      ]
+      ],
+      "previewDatas": {}
      },
      {
       "baseLevel": 3,
@@ -2792,6 +2822,12 @@
         "id": "2003",
         "count": 20,
         "type": "CARD_EXP"
+       }
+      ],
+      "previewDatas": [
+       {
+        "previewId": "upgradepreview_9",
+        "previewValue": 0
        }
       ]
      },
@@ -2835,6 +2871,36 @@
         "count": 20,
         "type": "CARD_EXP"
        }
+      ],
+      "previewDatas": [
+       {
+        "previewId": "upgradepreview_2",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_3",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_5",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_4",
+        "previewValue": 2
+       },
+       {
+        "previewId": "upgradepreview_10",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_8",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_6",
+        "previewValue": 0
+       }
       ]
      },
      {
@@ -2876,6 +2942,16 @@
         "id": "2003",
         "count": 20,
         "type": "CARD_EXP"
+       }
+      ],
+      "previewDatas": [
+       {
+        "previewId": "upgradepreview_7",
+        "previewValue": 17
+       },
+       {
+        "previewId": "upgradepreview_6",
+        "previewValue": 0
        }
       ]
      }
@@ -4132,6 +4208,53 @@
       "itemRarity": 0,
       "itemSortId1": 950,
       "itemSortId2": 996
+     }
+    },
+    "basementPreviewDatas": {
+     "upgradepreview_2": {
+      "desc": "基地完成节点建筑建造",
+      "sortId": 2,
+      "displayType": "NEW"
+     },
+     "upgradepreview_3": {
+      "desc": "基地面积扩大",
+      "sortId": 3,
+      "displayType": "UPDATE"
+     },
+     "upgradepreview_4": {
+      "desc": "核心能源基站等级上限提升",
+      "sortId": 4,
+      "displayType": "UPDATE"
+     },
+     "upgradepreview_5": {
+      "desc": "建筑部署数量上限提升",
+      "sortId": 5,
+      "displayType": "UPDATE"
+     },
+     "upgradepreview_6": {
+      "desc": "罗德岛后勤部商店内容更新",
+      "sortId": 6,
+      "displayType": "NEW"
+     },
+     "upgradepreview_7": {
+      "desc": "统筹系统解锁新节点",
+      "sortId": 20,
+      "displayType": "NUMBER"
+     },
+     "upgradepreview_8": {
+      "desc": "新区块解锁",
+      "sortId": 30,
+      "displayType": "NEW"
+     },
+     "upgradepreview_9": {
+      "desc": "驻扎功能解锁",
+      "sortId": 31,
+      "displayType": "NEW"
+     },
+     "upgradepreview_10": {
+      "desc": "驻扎点解锁新栏位",
+      "sortId": 32,
+      "displayType": "NEW"
      }
     }
    }
