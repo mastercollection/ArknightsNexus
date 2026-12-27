@@ -268,7 +268,11 @@ void main() {
         // No stage of the region, and no search for one.
         await tester.ensureVisible(section('appearances'));
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('enemy-stages-ahead')), findsOneWidget);
+        // Some are in no level of their region, so it names none.
+        expect(
+          tester.widget<Text>(find.byKey(const Key('enemy-stages-ahead'))).data,
+          startsWith('스테이지는 이 서버에 실장된 뒤에 표시합니다.'),
+        );
         expect(
           packs.loads.where((load) => load.contains('level_index')),
           isEmpty,

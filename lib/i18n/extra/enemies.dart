@@ -122,7 +122,8 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.failed': '미실장 콘텐츠를 불러오지 못했습니다.',
     'enemies.ahead.stats':
         '이 서버에 아직 없는 적입니다. 등급과 상위 %는 이 서버 도감의 적 {count}종과 비교한 것이며, 이 적은 그 안에 들어 있지 않습니다.',
-    'enemies.ahead.stages': '먼저 공개된 서버의 스테이지에 나오는 적입니다. 이 서버의 스테이지에는 아직 없습니다.',
+    'enemies.ahead.stages':
+        '스테이지는 이 서버에 실장된 뒤에 표시합니다. 먼저 공개된 서버의 스테이지는 여기에 표시하지 않습니다.',
     'enemies.stages.counting.notHere': '적 수 미포함',
     'enemies.stages.counting.onlyHere': '적 수 포함',
     'enemies.stages.note.notHere': '적 수 미포함: 보통은 적 수에 넣지만 이 스테이지에서는 넣지 않습니다.',
@@ -242,7 +243,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.failed': '未能加载未实装内容。',
     'enemies.ahead.stats':
         '该敌人尚未在本服务器实装。评级与前 % 是与本服务器图鉴中的 {count} 种敌人比较得出的，该敌人不在其中。',
-    'enemies.ahead.stages': '该敌人出现在进度领先的服务器的关卡中，本服务器的关卡里还没有。',
+    'enemies.ahead.stages': '该敌人在本服务器实装后才会列出关卡。此处不列出进度领先的服务器的关卡。',
     'enemies.stages.counting.notHere': '不计入',
     'enemies.stages.counting.onlyHere': '计入',
     'enemies.stages.note.notHere': '不计入：此敌人通常计入敌人数量，但在该关卡中不计入。',
@@ -367,7 +368,8 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.failed': '未実装コンテンツを読み込めませんでした。',
     'enemies.ahead.stats':
         'このサーバーでは未実装の敵です。評価と上位 % は、このサーバーの図鑑の敵 {count}種と比べたもので、この敵はその中に含まれません。',
-    'enemies.ahead.stages': '先行するサーバーのステージに登場する敵です。このサーバーのステージにはまだ登場しません。',
+    'enemies.ahead.stages':
+        'ステージは、この敵がこのサーバーに実装されてから表示します。先行するサーバーのステージはここには表示しません。',
     'enemies.stages.counting.notHere': '敵数外',
     'enemies.stages.counting.onlyHere': '敵数に含む',
     'enemies.stages.note.notHere': '敵数外：通常は敵数に数えられる敵ですが、このステージでは数えられません。',
@@ -487,7 +489,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.failed': '未能載入未實裝內容。',
     'enemies.ahead.stats':
         '該敵人尚未在本伺服器實裝。評級與前 % 是與本伺服器圖鑑中的 {count} 種敵人比較得出的，該敵人不在其中。',
-    'enemies.ahead.stages': '該敵人出現在進度領先的伺服器的關卡中，本伺服器的關卡裡還沒有。',
+    'enemies.ahead.stages': '該敵人在本伺服器實裝後才會列出關卡。此處不列出進度領先的伺服器的關卡。',
     'enemies.stages.counting.notHere': '不計入',
     'enemies.stages.counting.onlyHere': '計入',
     'enemies.stages.note.notHere': '不計入：此敵人通常計入敵人數量，但在該關卡中不計入。',
@@ -622,7 +624,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.ahead.stats':
         'This enemy is not on this server yet. The grades and "top %" compare it with the {count} archive enemies of this server, which it is not one of.',
     'enemies.ahead.stages':
-        'This enemy appears in stages of a server that is ahead. No stage of this server has it yet.',
+        'Stages are listed once this enemy is on this server. Those of the server that is ahead are not listed here.',
     'enemies.stages.counting.notHere': 'Not counted',
     'enemies.stages.counting.onlyHere': 'Counted',
     'enemies.stages.note.notHere':

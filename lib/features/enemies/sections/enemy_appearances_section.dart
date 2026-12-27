@@ -20,8 +20,9 @@ const enemyAppearancesSection = EnemySection(
   build: _build,
 );
 
-/// The level index has the region's own levels: of an enemy of a region
-/// ahead it only says where that one is.
+/// The level index has the region's own levels: for an enemy of a region
+/// ahead a line says why there are none. No level file names some of these
+/// enemies, so it does not say that they are in one.
 Widget? _build(BuildContext context, EnemySectionData data) =>
     data.ahead != null
         ? Text(
