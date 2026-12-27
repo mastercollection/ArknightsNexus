@@ -45,6 +45,9 @@ target_compile_features(text_recognizer PRIVATE cxx_std_20)
 target_compile_options(text_recognizer PRIVATE /W4 /WX /EHsc)
 target_compile_definitions(text_recognizer PRIVATE "NOMINMAX")
 target_link_libraries(text_recognizer PUBLIC "windowsapp.lib")
+# Not beside the executable: that folder is what a release packs.
+set_target_properties(text_recognizer PROPERTIES
+  ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/text_recognizer")
 target_link_libraries(${BINARY_NAME} PRIVATE text_recognizer)
 
 # Run the Flutter tool portions of the build. This must not be removed.
