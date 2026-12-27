@@ -18,6 +18,19 @@ const _phone = Size(390, 844);
 const _tablet = Size(800, 1000);
 const _pc = Size(1440, 900);
 
+/// Counts how often the plan is written.
+class _CountingRepository extends PlanMemoryUserDataRepository {
+  _CountingRepository(super.data);
+
+  int writes = 0;
+
+  @override
+  Future<void> write(UserData data) {
+    writes++;
+    return super.write(data);
+  }
+}
+
 void main() {
   group('plan screen', () {
     late PlanFakeOperatorService operatorService;
@@ -374,6 +387,30 @@ void main() {
         find.text('바꿀 목표가 없습니다. 모두 이미 그렇게 설정되어 있습니다.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a bulk action saves all operators with one write', (
+      tester,
+    ) async {
+      final repository = _CountingRepository(
+        const UserData(
+          selectedOperatorIds: ['char_002_amiya', 'char_003_kalts'],
+        ),
+      );
+      userDataRepository = repository;
+      await pump(tester);
+
+      await tester.tap(find.byKey(const Key('plan-bulk-max')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('plan-confirm-apply')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2명의 목표를 바꿨습니다.'), findsOneWidget);
+      expect(
+        [for (final plan in repository.data.operatorPlans) plan.target.level],
+        [90, 90],
+      );
+      expect(repository.writes, 1);
     });
 
     testWidgets('a bulk action counts only the operators it changes', (

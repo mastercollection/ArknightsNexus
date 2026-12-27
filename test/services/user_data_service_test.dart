@@ -862,6 +862,77 @@ void main() {
     });
   });
 
+  group('saveUserPlanOperators', () {
+    late _SlowMemoryRepository repository;
+    late UserDataService service;
+
+    setUp(() async {
+      repository = _SlowMemoryRepository();
+      service = UserDataService(repository);
+      await service.saveUserPlanOperator(_plan('char_017_huang'));
+      await service.saveUserPlanOperator(_plan('char_003_kalts'));
+      repository.writes = 0;
+    });
+
+    test('stores the whole list with one write', () async {
+      const target = UserPlanOperatorState(elite: 2, level: 60);
+      final saved = await service.saveUserPlanOperators([
+        _plan(' char_017_huang ', target: target),
+        _plan('char_002_amiya', target: target),
+      ]);
+
+      expect(
+        [for (final plan in saved) plan.operatorId],
+        ['char_017_huang', 'char_002_amiya'],
+      );
+      expect(repository.writes, 1);
+      expect(
+        repository.data.selectedOperatorIds,
+        ['char_002_amiya', 'char_003_kalts', 'char_017_huang'],
+      );
+      expect(
+        {
+          for (final plan in repository.data.operatorPlans)
+            plan.operatorId: plan.target.level,
+        },
+        {'char_002_amiya': 60, 'char_003_kalts': 50, 'char_017_huang': 60},
+      );
+    });
+
+    test('of two plans for one operator the last one counts', () async {
+      await service.saveUserPlanOperators([
+        _plan('char_002_amiya'),
+        _plan(
+          'char_002_amiya',
+          target: const UserPlanOperatorState(elite: 2, level: 10),
+        ),
+      ]);
+      final plan = (await service.getUserPlan())
+          .operators
+          .singleWhere((plan) => plan.operatorId == 'char_002_amiya');
+      expect((plan.target.elite, plan.target.level), (2, 10));
+    });
+
+    test('one bad plan keeps all of them out', () async {
+      await expectLater(
+        service.saveUserPlanOperators([
+          _plan('char_002_amiya'),
+          _plan(
+            'char_010_chen',
+            target: const UserPlanOperatorState(elite: 3, level: 1),
+          ),
+        ]),
+        throwsA(isA<InvalidInputFailure>()),
+      );
+      expect(repository.writes, 0);
+    });
+
+    test('an empty list writes nothing', () async {
+      expect(await service.saveUserPlanOperators(const []), isEmpty);
+      expect(repository.writes, 0);
+    });
+  });
+
   group('UserDataService concurrency', () {
     test('overlapping saves keep every update', () async {
       final repository = _SlowMemoryRepository();
@@ -950,6 +1021,9 @@ class _SlowMemoryRepository implements UserDataRepository {
   int _activeWrites = 0;
   int maxConcurrentWrites = 0;
 
+  /// Writes that succeeded.
+  int writes = 0;
+
   @override
   Future<UserData> read() async {
     await Future<void>.delayed(const Duration(milliseconds: 2));
@@ -969,6 +1043,7 @@ class _SlowMemoryRepository implements UserDataRepository {
         throw const CacheFailure('disk full');
       }
       data = value;
+      writes++;
     } finally {
       _activeWrites--;
     }
