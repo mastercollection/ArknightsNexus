@@ -1,5 +1,6 @@
 import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/packs/ra_sand.dart';
+import 'package:arknight_nexus/features/ra/sand/ra_sand_enemy_screen.dart';
 import 'package:arknight_nexus/features/ra/sand/ra_sand_links.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,9 +62,9 @@ void main() {
       expect(gold.offers, isEmpty);
     });
 
-    test('a caught animal leads to the enemy, also the rare one', () {
+    test('a caught animal leads to the wild enemy, also the rare one', () {
       for (final id in ['animal_1', 'animal_11']) {
-        expect(_links(id).caught.single.enemyId, 'enemy_7036_xbdeerb');
+        expect(_links(id).caught.single.enemyId, 'enemy_7004_xbdeer');
       }
     });
 
@@ -142,6 +143,30 @@ void main() {
     final both =
         foes.singleWhere((foe) => foe.enemyId == 'enemy_1270_nhstlk_2');
     expect([for (final type in both.raidTypes) type.name], ['아미르군', '병졸']);
+  });
+
+  test('what can be caught is the enemy with the drops', () {
+    final foes = raSandFoesOf(raSandFixtureCatalogue, raSandFixtureRegions);
+    final prey = foes.singleWhere((foe) => foe.livestock != null);
+    expect(prey.enemyId, 'enemy_7004_xbdeer');
+    expect(prey.drops, isNotEmpty);
+    // The tame form is in no level and no raid.
+    expect(
+      [for (final foe in foes) foe.enemyId],
+      isNot(contains('enemy_7036_xbdeerb')),
+    );
+  });
+
+  test('the count of a site has every spawn its level lists', () {
+    // As at the crab nest: two draws, of which one run takes 3 and 30.
+    const crab = LevelIndexEnemy(
+      enemyId: 'enemy_7006_xbcrab',
+      fixedCount: 2,
+      hiddenCounts: {'night': 5},
+      randomCount: 4 * 3 + 2 * 30,
+      branchCount: 1,
+    );
+    expect(raSandListedOf(crab), 80);
   });
 
   test('the sites of an enemy come from the level index', () {

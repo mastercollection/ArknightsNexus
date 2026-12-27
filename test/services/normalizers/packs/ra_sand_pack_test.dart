@@ -199,9 +199,26 @@ void main() {
       expect(catalogue.drinkPoints['sandbox_1_crab'], 15);
       expect(catalogue.drinkItemId, 'sandbox_1_stamina');
       final animal = catalogue.livestock.single;
-      expect(animal.enemyId, 'enemy_7036_xbdeerb');
+      // The table has the tame form, enemy_7036_xbdeerb.
+      expect(animal.enemyId, 'enemy_7004_xbdeer');
       expect(animal.itemId, 'sandbox_1_animal_1');
       expect(animal.rareItemId, 'sandbox_1_animal_11');
+    });
+
+    test('a tame animal is matched to one wild enemy or left out', () {
+      List<String> wildOf(String tameId) {
+        final table = raSandFixtureTable();
+        final rows = raSandSeasonOf(table)['livestockProduceData']! as Map;
+        (rows.values.single as Map)['livestockEnemyId'] = tameId;
+        final items =
+            raSandParts(raSandFixtureInput(table))['items']! as RaSandCatalogue;
+        return [for (final animal in items.livestock) animal.enemyId];
+      }
+
+      expect(wildOf('enemy_7036_xbdeerb_2'), ['enemy_7004_xbdeer_2']);
+      expect(wildOf('enemy_7038_xbcrabb'), ['enemy_7006_xbcrab']);
+      expect(wildOf('enemy_7099_xbnoneb'), isEmpty);
+      expect(wildOf('enemy_7004_xbdeer'), isEmpty);
     });
   });
 

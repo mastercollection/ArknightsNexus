@@ -29,7 +29,6 @@ const raSandTestNames = RaSandNames(
     'enemy_7004_xbdeer': '레포리비스트 숏혼',
     'enemy_7006_xbcrab': '크랙핀서',
     'enemy_7009_mtmoun': "'이모탈'",
-    'enemy_7036_xbdeerb': '레포리비스트 숏혼 (가축)',
     'enemy_1270_nhstlk_2': '광기의 롯체이서',
   },
   traps: {'trap_409_xbwood': '잡목림', 'trap_412_redtower': '붉은 탑'},

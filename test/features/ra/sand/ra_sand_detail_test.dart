@@ -178,6 +178,35 @@ void main() {
     });
   }
 
+  testWidgets('a caught animal leads to where it is caught', (tester) async {
+    final site = raSandFixtureRegions.site('sandbox_1_11')!;
+    await pumpRaSand(
+      tester,
+      raSandItemPath('sandbox_1_animal_11'),
+      overrides: [
+        raSandLevelsOfProvider.overrideWith(
+          (ref, region) => {
+            levelIndexKey(site.levelId): LevelIndexEntry(
+              levelId: levelIndexKey(site.levelId),
+              enemies: const [
+                LevelIndexEnemy(enemyId: 'enemy_7004_xbdeer', randomCount: 3),
+              ],
+            ),
+          },
+        ),
+      ],
+    );
+    await tester.tap(find.text('레포리비스트 숏혼'));
+    await tester.pumpAndSettle();
+    expect(toolTopLocation(tester), raSandEnemyPath('enemy_7004_xbdeer'));
+    expect(find.text(raSandT('ra_sand.foe.prey')), findsOneWidget);
+    expect(raSandKey('ra-sand-chip-sandbox_1_animal_1'), findsOneWidget);
+    expect(find.text(raSandT('ra_sand.foe.noSites')), findsNothing);
+    await tester.tap(raSandKey('ra-sand-to-${site.id}'));
+    await tester.pump();
+    expect(toolTopLocation(tester), raSandSitePath(site.id));
+  });
+
   testWidgets('without the level index the enemy keeps the rest',
       (tester) async {
     await pumpRaSand(

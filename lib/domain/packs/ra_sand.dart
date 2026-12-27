@@ -514,7 +514,8 @@ final class RaSandAlchemy {
       };
 }
 
-/// A wild animal that can be caught.
+/// A wild animal that can be caught. The table names only the tame form that
+/// is kept; which wild one it was is read from the ids.
 final class RaSandLivestock {
   const RaSandLivestock({
     required this.enemyId,
@@ -523,6 +524,7 @@ final class RaSandLivestock {
     this.fenceId = '',
   });
 
+  /// The wild animal, as it stands on the maps.
   final String enemyId;
 
   /// The animal it becomes.

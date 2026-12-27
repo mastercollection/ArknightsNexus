@@ -68,15 +68,7 @@ RaSandCatalogue normalizeRaSandCatalogue(RawSandTable table) {
           unlock: row.text('unlockDesc'),
         ),
     ],
-    livestock: [
-      for (final row in season.rows('livestockProduceData'))
-        RaSandLivestock(
-          enemyId: row.text('livestockEnemyId'),
-          itemId: row.text('livestockItemId'),
-          rareItemId: row.text('shinyLivestockItemId'),
-          fenceId: row.text('targetFenceId'),
-        ),
-    ],
+    livestock: _livestock(season),
     drops: _drops(season, 'enemyRewardDict'),
     nodes: _drops(season, 'trapRewardDict'),
     offers: _offers(season),
@@ -86,6 +78,40 @@ RaSandCatalogue normalizeRaSandCatalogue(RawSandTable table) {
     meritTypes: _meritTypes(season),
     merits: _merits(season),
   );
+}
+
+List<RaSandLivestock> _livestock(RawSandRow season) {
+  final wild = season
+      .row('rewardConfigData')
+      .rowsById('enemyRewardDict')
+      .keys
+      .toList(growable: false);
+  return [
+    for (final row in season.rows('livestockProduceData'))
+      if (_wildFormOf(row.text('livestockEnemyId'), wild) case final enemyId?)
+        RaSandLivestock(
+          enemyId: enemyId,
+          itemId: row.text('livestockItemId'),
+          rareItemId: row.text('shinyLivestockItemId'),
+          fenceId: row.text('targetFenceId'),
+        ),
+  ];
+}
+
+final _tameId = RegExp(r'^enemy_\d+_(\w+?)b(_\d+)?$');
+
+/// The animal on the maps that [tameId] was before it was caught. The table
+/// has only the tame form, which is in no level: `enemy_7036_xbdeerb_2` in
+/// the corral is `enemy_7004_xbdeer_2` outside. Null when not exactly one of
+/// the [wild] enemies has such an id.
+String? _wildFormOf(String tameId, List<String> wild) {
+  final match = _tameId.firstMatch(tameId);
+  if (match == null) {
+    return null;
+  }
+  final form = RegExp('^enemy_\\d+_${match[1]}${match[2] ?? ''}\$');
+  final found = wild.where(form.hasMatch).toList(growable: false);
+  return found.length == 1 ? found.single : null;
 }
 
 RaSandItemType? _itemType(String type) => switch (type) {

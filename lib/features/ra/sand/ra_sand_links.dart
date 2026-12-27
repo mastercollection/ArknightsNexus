@@ -40,7 +40,7 @@ final class RaSandItemLinks {
   /// The strongest enemies shown to leave it.
   final List<RaSandBossReward> bosses;
 
-  /// The animals it is, once caught.
+  /// The wild animals it is, once caught.
   final List<RaSandLivestock> caught;
 
   /// What it costs.

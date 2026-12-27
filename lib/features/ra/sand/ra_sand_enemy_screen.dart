@@ -88,6 +88,7 @@ class RaSandEnemyScreen extends ConsumerWidget {
           if (foe.livestock case final animal?)
             RaSandSection(
               title: i18n.t('ra_sand.foe.prey'),
+              note: i18n.t('ra_sand.foe.preyNote'),
               children: [
                 RaSandChips.items(catalogue, [animal.itemId]),
                 if (animal.rareItemId.isNotEmpty)
@@ -233,7 +234,7 @@ class _Sites extends StatelessWidget {
                     key: ValueKey('ra-sand-to-${site.id}'),
                     label: site.name,
                     trailing:
-                        enemy.isOnlyNamed ? null : '×${raSandMostOf(enemy)}',
+                        enemy.isOnlyNamed ? null : '×${raSandListedOf(enemy)}',
                     onTap: () => context.push(raSandSitePath(site.id)),
                   ),
               ],
@@ -256,8 +257,9 @@ class _Sites extends StatelessWidget {
       );
 }
 
-/// The most of an enemy the waves of a level can send.
-int raSandMostOf(LevelIndexEnemy enemy) =>
+/// All of an enemy that the waves of a level list. One run sends fewer when
+/// some are random: draws that exclude each other are all counted.
+int raSandListedOf(LevelIndexEnemy enemy) =>
     enemy.countWith(enemy.hiddenCounts.keys.toSet()) +
     enemy.randomCount +
     enemy.branchCount;
