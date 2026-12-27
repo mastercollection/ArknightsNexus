@@ -117,6 +117,90 @@ void main() {
     expect(odds.chance(0), 0);
   });
 
+  group('the pulls since the last six-star', () {
+    final fresh = GachaPity.at(0);
+
+    test('are a number at first and expected after pulls', () {
+      expect((GachaPity.at(40).known, GachaPity.at(40).mean), (40, 40));
+      expect(GachaPity.at(500).known, gachaMaxPity);
+      expect(GachaPity.at(40).after(0).known, 40);
+      final later = GachaPity.at(40).after(30);
+      expect(later.known, isNull);
+      expect(later.chances, hasLength(gachaSixCertainAt));
+      expect(
+        later.chances.fold<double>(0, (sum, chance) => sum + chance),
+        closeTo(1, 1e-9),
+      );
+      // Worked out in fractions, pull by pull, from the rules alone.
+      expect(later.mean, closeTo(12.4567105, 0.0000001));
+      expect(later.chances[70], closeTo(0.0034884189, 0.0000000001));
+      expect(fresh.after(40).mean, closeTo(27.1606802, 0.0000001));
+      expect(fresh.after(200).mean, closeTo(23.0244324, 0.0000001));
+    });
+
+    test('10 pulls and 10 on the next banner are 20 pulls in one', () {
+      const half = GachaOdds(share: 0.5);
+      final first = half.run(10, start: fresh).pity;
+      final second = half.run(10, start: first).pity;
+      final one = half.run(20, start: fresh).pity;
+      // Who has 20 pulls without a six-star had none on either banner.
+      expect(1 - second.chances[20], closeTo(0.332392028, 0.000000001));
+      expect(
+        1 - second.chances[20],
+        closeTo(GachaOdds.anySix.chance(20), 1e-12),
+      );
+      for (final (since, chance) in one.chances.indexed) {
+        expect(second.chances[since], closeTo(chance, 1e-12));
+      }
+    });
+
+    test('raise the odds of the banner after', () {
+      const half = GachaOdds(share: 0.5);
+      double chance(GachaOdds odds, int before, int pulls) =>
+          odds.run(pulls, start: fresh.after(before)).chances.last;
+      expect(chance(half, 40, 1), closeTo(0.01, 1e-9));
+      expect(chance(half, 40, 40), closeTo(0.5154123648, 1e-9));
+      expect(chance(GachaOdds.anySix, 40, 40), closeTo(0.8624077625, 1e-9));
+      expect(chance(half, 60, 10), closeTo(0.1601811883, 1e-9));
+      expect(half.chance(40), lessThan(chance(half, 40, 40)));
+      // As exact as it is from one number.
+      expect(
+        half.run(10, start: GachaPity.at(40).after(30)).chances.last,
+        closeTo(0.0971596226, 1e-9),
+      );
+    });
+
+    test('do not depend on whose share it is, but on a certain pull', () {
+      final any = GachaOdds.anySix.run(70, start: fresh).pity;
+      final none = const GachaOdds(share: 0).run(70, start: fresh).pity;
+      final chosen = const GachaOdds(share: 0.5, selectionAfter: 20)
+          .run(70, start: fresh)
+          .pity;
+      for (final (since, chance) in any.chances.indexed) {
+        expect(none.chances[since], closeTo(chance, 1e-12));
+        expect(chosen.chances[since], closeTo(chance, 1e-12));
+      }
+      // The guaranteed operator is a six-star: with it the count is 0.
+      final sure =
+          const GachaOdds(share: 0, certainAt: 30).run(30, start: fresh).pity;
+      expect(sure.chances.first, closeTo(1, 1e-12));
+      expect(sure.known, isNull);
+    });
+  });
+
+  test('pulls that missed bring a certain pull closer', () {
+    const odds = GachaOdds(share: 0.35, certainAt: 300, selectionAfter: 150);
+    final left = odds.afterMiss(100);
+    expect((left.share, left.certainAt, left.selectionAfter), (0.35, 200, 50));
+    expect(left.chance(200), 1);
+    expect(odds.afterMiss(200).selectionAfter, 0);
+    // From then on every six-star is the one: 98 pulls at the most.
+    expect(const GachaOdds(share: 0.5, selectionAfter: 0).chance(99), 1);
+    // The rule was wrong about these pulls, so it says no more.
+    expect(odds.afterMiss(300).certainAt, isNull);
+    expect(const GachaOdds(share: 0.5).afterMiss(9).certainAt, isNull);
+  });
+
   group('the odds of a banner', () {
     final data = gachaFixtureData();
     GachaPool pool(String id) => data.pool(id)!;
