@@ -1,6 +1,4 @@
 import 'package:arknight_nexus/app/providers.dart';
-import 'package:arknight_nexus/core/errors/app_failure.dart';
-import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/medals.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/medals/medals_settings.dart';
@@ -81,6 +79,8 @@ void main() {
           ),
           findsOneWidget,
         );
+        // The two differ in their last words only.
+        expectTilesWhole(tester);
         final advanced = tester.getRect(_tile('medal_activity_43side_105'));
         final status = tester.getRect(
           _inTile('medal_activity_43side_105', _t('medals.trait.running')),
@@ -446,13 +446,19 @@ void main() {
       location: medalGroupPath('medalGroupActivity43side'),
     );
     expect(find.byType(MedalTile), findsWidgets);
+    expectTilesWhole(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('a failure can be tried again', (tester) async {
-    final packs = medalsFakePacks()
-      ..fail(RegionCode.kr, 'medals', PackUnavailableReason.network);
+    final packs = OfflineMedalsPacks();
     await pumpMedals(tester, packs: packs);
-    expect(find.text(_t('kit.retry')), findsOneWidget);
+    final retry = find.text(_t('kit.retry'));
+    expect(retry, findsOneWidget);
+    packs.isOffline = false;
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(retry, findsNothing);
+    expect(_tile('medal_player_lv_01'), findsOneWidget);
   });
 }

@@ -198,6 +198,7 @@ class MedalTile extends ConsumerWidget {
     required this.medal,
     required this.onTap,
     this.color = RdColors.card,
+    this.whole = false,
     super.key,
   });
 
@@ -206,6 +207,10 @@ class MedalTile extends ConsumerWidget {
   /// Not called for the tap that uncovers a hidden medal.
   final VoidCallback onTap;
   final Color color;
+
+  /// As high as its texts need. Otherwise they are cut to fit [height], for a
+  /// grid that has to know it beforehand.
+  final bool whole;
 
   static const _iconSize = 60.0;
   static const _padding = 12.0;
@@ -222,7 +227,8 @@ class MedalTile extends ConsumerWidget {
   static double minWidth(BuildContext context) =>
       272 * (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(1, 1.4);
 
-  /// Room for three lines of name and condition, and for the badges.
+  /// The height of a tile that is not [whole]: room for three lines of name
+  /// and condition, and for the badges.
   static double height(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     // Lines are laid out in whole pixels.
@@ -246,6 +252,8 @@ class MedalTile extends ConsumerWidget {
     );
     final now = medalsNow(ref.watch(medalsClockProvider));
     final name = covered ? i18n.t('medals.hidden') : medal.name;
+    final condition =
+        covered ? i18n.t('medals.hidden.tap') : medalConditionText(i18n, medal);
     final radius = BorderRadius.circular(RdRadii.tile);
     return Semantics(
       button: true,
@@ -267,49 +275,51 @@ class MedalTile extends ConsumerWidget {
                 MedalIcon(medal: medal, size: _iconSize, covered: covered),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: _nameStyle,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          covered
-                              ? i18n.t('medals.hidden.tap')
-                              : medalConditionText(i18n, medal),
-                          // A long name takes one of its lines.
-                          maxLines: _wraps(context, name, constraints.maxWidth)
-                              ? 1
-                              : 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: _textStyle,
-                        ),
-                        if (!covered) ...[
-                          const SizedBox(height: 6),
-                          // One line of them, whatever the width.
-                          SizedBox(
-                            height: MediaQuery.textScalerOf(context).scale(12) *
-                                    1.4 +
-                                4,
-                            child: ClipRect(
-                              child: MedalBadges(
-                                medal: medal,
-                                i18n: i18n,
-                                now: now,
-                                oneLine: true,
-                              ),
+                  child: whole
+                      ? _texts(
+                          name: Text(name, style: _nameStyle),
+                          condition: Text(condition, style: _textStyle),
+                          badges: covered
+                              ? null
+                              : MedalBadges(medal: medal, i18n: i18n, now: now),
+                        )
+                      : LayoutBuilder(
+                          builder: (context, constraints) => _texts(
+                            name: Text(
+                              name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: _nameStyle,
                             ),
+                            condition: Text(
+                              condition,
+                              // A long name takes one of its lines.
+                              maxLines:
+                                  _wraps(context, name, constraints.maxWidth)
+                                      ? 1
+                                      : 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: _textStyle,
+                            ),
+                            badges: covered
+                                ? null
+                                // One line of them, whatever the width.
+                                : SizedBox(
+                                    height: MediaQuery.textScalerOf(context)
+                                                .scale(12) *
+                                            1.4 +
+                                        4,
+                                    child: ClipRect(
+                                      child: MedalBadges(
+                                        medal: medal,
+                                        i18n: i18n,
+                                        now: now,
+                                        oneLine: true,
+                                      ),
+                                    ),
+                                  ),
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
+                        ),
                 ),
               ],
             ),
@@ -318,6 +328,22 @@ class MedalTile extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _texts({
+    required Widget name,
+    required Widget condition,
+    required Widget? badges,
+  }) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          name,
+          const SizedBox(height: 4),
+          condition,
+          if (badges != null) ...[const SizedBox(height: 6), badges],
+        ],
+      );
 
   /// Whether [name] needs a second line in [width].
   static bool _wraps(BuildContext context, String name, double width) {

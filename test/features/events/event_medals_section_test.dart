@@ -1,5 +1,4 @@
 import 'package:arknight_nexus/app/providers.dart';
-import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/medals.dart';
 import 'package:arknight_nexus/features/events/event_medals_section.dart';
@@ -94,6 +93,7 @@ void main() {
       await tester.tap(find.byKey(const Key('event-medals-toggle')));
       await tester.pumpAndSettle();
       expect(find.byType(MedalTile), findsNWidgets(11));
+      expectTilesWhole(tester);
       await tester.tap(find.byKey(const Key('event-medals-toggle')));
       await tester.pumpAndSettle();
       expect(find.byType(MedalTile), findsNothing);
@@ -161,14 +161,16 @@ void main() {
   });
 
   testWidgets('a failure shows and can be tried again', (tester) async {
-    await _pump(
-      tester,
-      'act43side',
-      packs: medalsFakePacks()
-        ..fail(RegionCode.kr, 'medals', PackUnavailableReason.network),
-    );
+    final packs = OfflineMedalsPacks();
+    await _pump(tester, 'act43side', packs: packs);
     expect(_section, findsOneWidget);
-    expect(find.text(medalsTestI18n.t('kit.retry')), findsOneWidget);
+    final retry = find.text(medalsTestI18n.t('kit.retry'));
+    expect(retry, findsOneWidget);
+    packs.isOffline = false;
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(retry, findsNothing);
+    expect(find.text('붉게 물든 벨벳 훈장 세트'), findsOneWidget);
   });
 
   group('on the page of an event', () {

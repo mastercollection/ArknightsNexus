@@ -137,8 +137,9 @@ class _SetBody extends ConsumerWidget {
   }
 }
 
-/// A few medals in a grid that has its full height; the codex's own grid is
-/// lazy.
+/// A few medals in a grid that has its full height, with their whole
+/// conditions: medals of a set often differ in the last words only. The
+/// codex's own grid is lazy and cuts them.
 class MedalsGrid extends StatelessWidget {
   const MedalsGrid({
     required this.catalog,
@@ -157,20 +158,19 @@ class MedalsGrid extends StatelessWidget {
   Widget build(BuildContext context) => RdAutoGrid(
         minTileWidth: MedalTile.minWidth(context),
         gap: context.rdLayout == RdLayout.compact ? 8 : 12,
+        equalHeight: true,
         children: [
           for (final medal in medals)
-            SizedBox(
-              height: MedalTile.height(context),
-              child: MedalTile(
-                key: ValueKey(medal.id),
+            MedalTile(
+              key: ValueKey(medal.id),
+              medal: medal,
+              color: color,
+              whole: true,
+              onTap: () => showMedalSheet(
+                context,
+                catalog: catalog,
                 medal: medal,
-                color: color,
-                onTap: () => showMedalSheet(
-                  context,
-                  catalog: catalog,
-                  medal: medal,
-                  linksSet: linksSet,
-                ),
+                linksSet: linksSet,
               ),
             ),
         ],
