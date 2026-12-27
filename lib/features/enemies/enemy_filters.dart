@@ -68,17 +68,19 @@ class EnemyFilterPanel extends ConsumerWidget {
               options: [
                 for (final MapEntry(key: value, value: count)
                     in _counted(codex, filters, facet).entries)
-                  RdFacetOption(
-                    value: value,
-                    label: enemyFacetValueLabel(
-                      i18n,
-                      codex,
-                      immunity,
-                      facet,
-                      value,
+                  if (facet != EnemyFacet.immunity ||
+                      immunity.names(i18n, value))
+                    RdFacetOption(
+                      value: value,
+                      label: enemyFacetValueLabel(
+                        i18n,
+                        codex,
+                        immunity,
+                        facet,
+                        value,
+                      ),
+                      count: count,
                     ),
-                    count: count,
-                  ),
               ],
             ),
           ),

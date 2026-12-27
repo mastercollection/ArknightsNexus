@@ -1,11 +1,14 @@
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/features/enemies/enemy_section_widgets.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/stages/stage_enemy_view.dart';
 import 'package:arknight_nexus/features/stages/stage_providers.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/services/enemy_service.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,6 +59,40 @@ void main() {
     const i18n = NexusI18n(RegionCode.kr);
     expect(info.label(i18n, 'stun'), '기절');
     expect(info.label(i18n, 'silence'), '침묵');
+  });
+
+  test('names what the enemy table marks in every region, and nothing else',
+      () {
+    const info = StageImmunityInfo();
+    for (final region in RegionCode.values) {
+      final i18n = NexusI18n(region);
+      for (final status in [
+        ...enemyStatuses,
+        'teleport',
+        'groundBound',
+        'isolate',
+      ]) {
+        expect(info.names(i18n, status), isTrue, reason: '$region $status');
+      }
+      expect(info.names(i18n, 'someFutureField'), isFalse);
+    }
+  });
+
+  testWidgets('an immunity without a name is not shown by its field name',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: EnemyStatusPanel(
+            i18n: NexusI18n(RegionCode.kr),
+            immunities: ['stun', 'groundBound', 'someFutureField'],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('지면 속박'), findsOneWidget);
+    expect(find.textContaining('someFutureField'), findsNothing);
+    expect(find.textContaining('stages.immune'), findsNothing);
   });
 
   test('an operator not released yet is listed only while they are wanted',
