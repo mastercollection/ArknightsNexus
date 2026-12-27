@@ -375,16 +375,15 @@ class FarmScheduleStrip extends StatelessWidget {
         Semantics(
           label: i18n.t('farm.schedule.days', {'days': openDays}),
           excludeSemantics: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            spacing: 4,
+            runSpacing: 4,
             children: [
-              for (var day = 1; day <= 7; day++) ...[
-                if (day > 1) const SizedBox(width: 4),
+              for (var day = 1; day <= 7; day++)
                 _DayBox(
                   label: farmDayLabel(i18n, day),
                   open: schedule.days.contains(day),
                 ),
-              ],
             ],
           ),
         ),
@@ -412,10 +411,8 @@ class _DayBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minWidth: 30),
-      height: 24,
+      constraints: const BoxConstraints(minWidth: 30, minHeight: 24),
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: open ? RdColors.accentSoft : Colors.transparent,
         borderRadius: BorderRadius.circular(RdRadii.chip),
@@ -423,12 +420,16 @@ class _DayBox extends StatelessWidget {
           color: open ? RdColors.accentLine : RdColors.border,
         ),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: open ? FontWeight.w600 : FontWeight.w400,
-          color: open ? RdColors.accentText : RdColors.text3,
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: open ? FontWeight.w600 : FontWeight.w400,
+            color: open ? RdColors.accentText : RdColors.text3,
+          ),
         ),
       ),
     );

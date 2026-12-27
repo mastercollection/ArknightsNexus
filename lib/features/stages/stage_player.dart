@@ -11,6 +11,7 @@ import '../../app/providers.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../enemies/enemy_widgets.dart';
 import 'stage_enemy_portraits.dart';
 import 'stage_enemy_view.dart';
 import 'stage_format.dart';
@@ -586,8 +587,10 @@ class _Timeline extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         void seekTo(double x) {
-          if (duration > 0 && width > 0) {
-            onSeek((x / width).clamp(0.0, 1.0) * duration);
+          const inset = _TimelinePainter.inset;
+          final length = width - 2 * inset;
+          if (duration > 0 && length > 0) {
+            onSeek(((x - inset) / length).clamp(0.0, 1.0) * duration);
           }
         }
 
@@ -667,29 +670,34 @@ class _TimelinePainter extends CustomPainter {
   final double progress;
   final List<double> ticks;
 
+  /// The radius of the handle. The track ends that far from the edges, so
+  /// that the handle is whole at both ends.
+  static const inset = 14.0;
+
   @override
   void paint(Canvas canvas, Size size) {
     final mid = size.height / 2;
+    final length = math.max(0.0, size.width - 2 * inset);
     final track = RRect.fromLTRBR(
-      0,
+      inset,
       mid - 3,
-      size.width,
+      inset + length,
       mid + 3,
       const Radius.circular(3),
     );
     canvas.drawRRect(track, Paint()..color = RdColors.surface3);
     canvas.drawRRect(
       RRect.fromLTRBR(
-        0,
+        inset,
         mid - 3,
-        size.width * progress,
+        inset + length * progress,
         mid + 3,
         const Radius.circular(3),
       ),
       Paint()..color = RdColors.accent,
     );
     for (final tick in ticks) {
-      final x = size.width * tick;
+      final x = inset + length * tick;
       canvas.drawRRect(
         RRect.fromLTRBR(
           x - 1,
@@ -702,8 +710,8 @@ class _TimelinePainter extends CustomPainter {
           ..color = tick <= progress ? RdColors.accentHover : RdColors.handle,
       );
     }
-    final thumb = Offset(size.width * progress, mid);
-    canvas.drawCircle(thumb, 14, Paint()..color = RdColors.accentLine);
+    final thumb = Offset(inset + length * progress, mid);
+    canvas.drawCircle(thumb, inset, Paint()..color = RdColors.accentLine);
     canvas.drawCircle(thumb, 10, Paint()..color = RdColors.text);
   }
 
@@ -825,7 +833,7 @@ class StageMapPainter extends CustomPainter {
   final List<StageMapOverlay> overlays;
 
   /// The enemies' pictures by enemy id; an enemy without one is a ring with
-  /// its archive number.
+  /// its archive number, or a symbol when it has none.
   final Map<String, ui.Image> portraits;
 
   @override
@@ -998,6 +1006,16 @@ class StageMapPainter extends CustomPainter {
       final label = enemy.enemy?.enemyIndex ?? '';
       if (portrait == null && label.isNotEmpty && radius >= 10) {
         _label(canvas, label, point, radius * 0.62, RdColors.text);
+      } else if (portrait == null && label.isEmpty) {
+        const icon = EnemyPortrait.unknownIcon;
+        _label(
+          canvas,
+          String.fromCharCode(icon.codePoint),
+          point,
+          radius * 1.2,
+          RdColors.text2,
+          icon: icon,
+        );
       }
     }
   }
@@ -1007,16 +1025,25 @@ class StageMapPainter extends CustomPainter {
     String text,
     Offset centre,
     double size,
-    Color color,
-  ) {
+    Color color, {
+    IconData? icon,
+  }) {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: RdText.mono(
-          fontSize: size,
-          color: color,
-          fontWeight: FontWeight.w700,
-        ),
+        style: icon == null
+            ? RdText.mono(
+                fontSize: size,
+                color: color,
+                fontWeight: FontWeight.w700,
+              )
+            : TextStyle(
+                fontFamily: icon.fontFamily,
+                package: icon.fontPackage,
+                fontSize: size,
+                height: 1,
+                color: color,
+              ),
       ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
