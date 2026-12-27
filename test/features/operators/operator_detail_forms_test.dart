@@ -72,7 +72,8 @@ Finder _inDetail(Finder finder) =>
     find.descendant(of: find.byType(CustomScrollView), matching: finder);
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder.first);
+  // In the middle: at its start the tab strip covers a tab with its chevron.
+  await Scrollable.ensureVisible(tester.element(finder.first), alignment: 0.5);
   await tester.pumpAndSettle();
   await tester.tap(finder.first);
   await tester.pumpAndSettle();
