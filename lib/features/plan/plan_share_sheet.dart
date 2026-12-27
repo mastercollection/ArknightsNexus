@@ -28,12 +28,17 @@ Future<List<PlanShareEntry>?> showPlanShareSheet(
   BuildContext context, {
   required List<PlanShareEntry> entries,
   bool incomplete = false,
+  VoidCallback? onPicture,
 }) {
   return showRdSheet<List<PlanShareEntry>>(
     context: context,
     maxWidth: 520,
     dialogMaxHeight: _dialogMaxHeight,
-    builder: (_) => PlanShareSheet(entries: entries, incomplete: incomplete),
+    builder: (_) => PlanShareSheet(
+      entries: entries,
+      incomplete: incomplete,
+      onPicture: onPicture,
+    ),
   );
 }
 
@@ -41,6 +46,7 @@ class PlanShareSheet extends ConsumerStatefulWidget {
   const PlanShareSheet({
     required this.entries,
     this.incomplete = false,
+    this.onPicture,
     super.key,
   });
 
@@ -50,6 +56,10 @@ class PlanShareSheet extends ConsumerStatefulWidget {
   /// Whether operators of the plan are missing in [entries], because their
   /// data is not loaded. A code would leave them out, so none is offered.
   final bool incomplete;
+
+  /// Shows the plan as a picture; called once this sheet is closed. Null
+  /// where there is nothing to draw.
+  final VoidCallback? onPicture;
 
   @override
   ConsumerState<PlanShareSheet> createState() => _PlanShareSheetState();
@@ -201,6 +211,22 @@ class _PlanShareSheetState extends ConsumerState<PlanShareSheet> {
                 ),
               ),
             ),
+          ],
+          if (widget.onPicture case final onPicture?) ...[
+            const SizedBox(height: 10),
+            RdButton(
+              key: const Key('plan-share-picture'),
+              label: i18n.t('rd.plan.picture.action'),
+              icon: Icons.image_outlined,
+              height: height,
+              expand: true,
+              onPressed: () {
+                Navigator.of(context).pop();
+                onPicture();
+              },
+            ),
+            const SizedBox(height: 6),
+            Text(i18n.t('rd.plan.picture.actionHint'), style: RdText.caption),
           ],
           const SizedBox(height: 20),
           RdHeading(

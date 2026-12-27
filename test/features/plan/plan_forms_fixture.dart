@@ -1,13 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/packs/operator_forms.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/features/shared/operator_lookup.dart';
+import 'package:arknight_nexus/services/normalizers/packs/operator_forms_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
 
+import '../../support/fake_pack_service.dart';
 import 'plan_fixture.dart';
 
 /// Real data of an operator with forms and of one with a module of a region
@@ -91,6 +97,11 @@ class PlanFormsFixture {
     for (final item in items) item.itemId: item,
   };
 
+  /// The packs of the KR region.
+  late final PlanFormsPacks packs = PlanFormsPacks()
+    ..put(RegionCode.kr, operatorFormsPack, forms)
+    ..put(RegionCode.kr, previewPack, ahead, shard: PreviewShard.modules);
+
   /// The operator as the plan gets it from the lookup; without the modules
   /// of a region ahead when their pack [failed].
   PlanOperatorDetail detail(String id, {bool failed = false}) {
@@ -114,5 +125,27 @@ class PlanFormsFixture {
       },
       extrasFailed: failed,
     );
+  }
+}
+
+/// Packs that can be out of reach for a while.
+class PlanFormsPacks extends FakePackService {
+  /// The ids of the packs that cannot be downloaded now.
+  final down = <String>{};
+
+  @override
+  Future<T> load<T>(
+    RegionCode region,
+    PackSpec<T> spec, {
+    String shard = '',
+  }) async {
+    if (down.contains(spec.id)) {
+      throw PackUnavailableFailure(
+        'down',
+        packId: spec.id,
+        reason: PackUnavailableReason.network,
+      );
+    }
+    return super.load(region, spec, shard: shard);
   }
 }

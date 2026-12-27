@@ -25,16 +25,21 @@ import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
 import '../shared/app_prefs.dart';
 import '../shared/operator_favorites.dart';
+import '../shared/operator_lookup.dart';
 import '../shared/operator_search.dart';
+import 'plan_ahead.dart';
 import 'plan_auto_persist.dart';
 import 'plan_cost_reference_sheet.dart';
 import 'plan_edit_saver.dart';
 import 'plan_farm_section.dart';
 import 'plan_import.dart';
 import 'plan_import_sheet.dart';
+import 'plan_labels.dart';
 import 'plan_materials_grid.dart';
 import 'plan_operator_block.dart';
+import 'plan_operators.dart';
 import 'plan_picker.dart';
+import 'plan_picture_sheet.dart';
 import 'plan_share_sheet.dart';
 import 'plan_shortage.dart';
 import 'plan_totals.dart';
@@ -75,6 +80,14 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   bool _selectionMode = false;
   List<String> _pendingRemovalIds = const [];
   List<OperatorSummary> _operators = const [];
+
+  /// Those of the plan and the favorites that the region's list does not
+  /// have, but another of its packs does: the forms of an operator.
+  Map<String, OperatorSummary> _forms = const {};
+
+  /// Operators of the plan nobody can say anything of, because that pack
+  /// could not be loaded.
+  List<String> _failedIds = const [];
   List<String> _favoriteOperatorIds = const [];
   List<String> _selectedOperatorIds = const [];
   UserPlan _userPlan = const UserPlan();
@@ -95,6 +108,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   int _loadToken = 0;
   int _summaryToken = 0;
   PlanPickerController? _picker;
+
+  final _aheadModules = PlanAheadModules();
 
   /// The operators whose steps, and whose "I already have progress", are
   /// open.
@@ -182,6 +197,38 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
 
   RegionCode get _region => ref.read(regionProvider);
 
+  /// Looks up those of [ids] the region's list ([operators]) does not have.
+  /// An id without data anywhere is in neither of the two.
+  Future<({Map<String, OperatorSummary> forms, List<String> failed})>
+      _lookUpForms(
+    RegionCode region,
+    List<OperatorSummary> operators,
+    Iterable<String> ids,
+  ) async {
+    final known = {for (final operator in operators) operator.id};
+    final result = await readPlanOperators(
+      _container,
+      region,
+      {...ids}.difference(known),
+    );
+    return (
+      forms: {
+        for (final detail in result.details)
+          detail.id: planOperatorSummary(detail),
+      },
+      failed: result.failed,
+    );
+  }
+
+  bool _isKnown(String id) =>
+      _forms.containsKey(id) || _operators.any((operator) => operator.id == id);
+
+  /// Loads the packs that failed again, and what hangs on them.
+  void _retryPacks() {
+    retryPlanPacks(_container, _region);
+    _loadPlanOperators();
+  }
+
   /// Loads favorites, operators, the saved plan and item references. A region
   /// switch or data refresh lands here too: it closes the picker and turns
   /// the "expand crafting formulas" toggle off.
@@ -223,20 +270,27 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       final operatorList = await operatorsFuture;
       final plan = await planFuture;
       final references = await referenceFuture;
+      final forms = await _lookUpForms(
+        region,
+        operatorList,
+        [...plan.selectedOperatorIds, ...favoriteIds],
+      );
       if (!mounted || token != _loadToken) {
         return;
       }
 
-      final known = {for (final operator in operatorList) operator.id};
       setState(() {
         _operators = operatorList;
+        _forms = forms.forms;
+        _failedIds =
+            plan.selectedOperatorIds.where(forms.failed.contains).toList();
         _summaryDetails = const [];
         _userPlan = _saver.overlay(plan);
         _itemsById = references.itemsById;
         _buildingFormulas = references.formulas;
         _selectedOperatorIds =
-            plan.selectedOperatorIds.where(known.contains).toList();
-        _favoriteOperatorIds = favoriteIds.where(known.contains).toList();
+            plan.selectedOperatorIds.where(_isKnown).toList();
+        _favoriteOperatorIds = favoriteIds.where(_isKnown).toList();
       });
     } catch (error, stackTrace) {
       ref
@@ -247,6 +301,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       }
       setState(() {
         _operators = const [];
+        _forms = const {};
+        _failedIds = const [];
         _favoriteOperatorIds = const [];
         _selectedOperatorIds = const [];
         _itemsById = const {};
@@ -314,10 +370,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     });
 
     final region = _region;
-    final service = ref.read(operatorServiceProvider);
     try {
       final details = await Future.wait([
-        for (final id in missing) service.getOperatorDetail(region, id),
+        for (final id in missing) readPlanOperator(_container, region, id),
       ]);
       if (!mounted || token != _summaryToken) {
         return;
@@ -399,9 +454,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     // An operator the account has starts from what it has there.
     final detail = account?.operator(operatorId) == null
         ? null
-        : await ref
-            .read(operatorServiceProvider)
-            .getOperatorDetail(region, operatorId);
+        : await readPlanOperator(_container, region, operatorId);
+    final forms = await _lookUpForms(region, _operators, [operatorId]);
     if (!mounted) {
       return;
     }
@@ -420,6 +474,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       return;
     }
     setState(() {
+      _forms = {..._forms, ...forms.forms};
       _selectedOperatorIds = {..._selectedOperatorIds, operatorId}.toList();
       if (start != null) {
         _userPlan = _withPlan(_userPlan, start);
@@ -496,7 +551,6 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       return;
     }
     final region = _region;
-    final operatorService = ref.read(operatorServiceProvider);
     final costService = ref.read(planCostServiceProvider);
     final userData = ref.read(userDataServiceProvider);
     var changed = 0;
@@ -504,7 +558,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     try {
       final details = await Future.wait([
         for (final id in _selectedOperatorIds)
-          operatorService.getOperatorDetail(region, id),
+          readPlanOperator(_container, region, id),
       ]);
       // What is stored now, not what this page loaded: an operator's page
       // may have saved since.
@@ -562,14 +616,20 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final token = _loadToken;
     try {
       final plan = await ref.read(userDataServiceProvider).getUserPlan();
+      final forms = await _lookUpForms(
+        _region,
+        _operators,
+        plan.selectedOperatorIds.where((id) => !_isKnown(id)),
+      );
       if (!mounted || token != _loadToken) {
         return;
       }
-      final known = {for (final operator in _operators) operator.id};
       setState(() {
         _userPlan = _saver.overlay(plan);
+        _forms = {..._forms, ...forms.forms};
+        _failedIds = forms.failed;
         _selectedOperatorIds =
-            plan.selectedOperatorIds.where(known.contains).toList();
+            plan.selectedOperatorIds.where(_isKnown).toList();
       });
       _onSelectionChanged();
     } catch (error, stackTrace) {
@@ -666,12 +726,21 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Future<void> _openShareSheet() async {
     final costService = ref.read(planCostServiceProvider);
     final loaded = {for (final detail in _summaryDetails) detail.id};
+    final totals = _summaryTotals();
     final pasted = await showPlanShareSheet(
       context,
-      incomplete: !loaded.containsAll(_selectedOperatorIds),
+      incomplete:
+          _failedIds.isNotEmpty || !loaded.containsAll(_selectedOperatorIds),
+      onPicture: totals == null
+          ? null
+          : () => showPlanPictureSheet(
+                context,
+                region: _region,
+                totals: totals,
+                itemsById: _itemsById,
+              ),
       entries: [
-        for (final entry
-            in _summaryTotals()?.entries ?? const <PlanCostEntry>[])
+        for (final entry in totals?.entries ?? const <PlanCostEntry>[])
           PlanShareEntry.of(costService, entry.detail, entry.plan),
       ],
     );
@@ -718,15 +787,14 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Future<void> _previewSharedPlan(List<PlanShareEntry> entries) async {
     final i18n = ref.read(i18nProvider);
     final costService = ref.read(planCostServiceProvider);
-    final operatorService = ref.read(operatorServiceProvider);
     final region = _region;
-    final known = {for (final operator in _operators) operator.id};
     try {
-      final details = await Future.wait([
-        for (final entry in entries)
-          if (known.contains(entry.operatorId))
-            operatorService.getOperatorDetail(region, entry.operatorId),
-      ]);
+      retryPlanPacks(_container, region);
+      final operators = await readPlanOperators(
+        _container,
+        region,
+        {for (final entry in entries) entry.operatorId},
+      );
       if (!mounted) {
         return;
       }
@@ -734,10 +802,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         costService,
         entries: entries,
         details: {
-          for (final detail in details.whereType<OperatorDetail>())
-            detail.id: detail,
+          for (final detail in operators.details) detail.id: detail,
         },
-        plannedIds: _selectedOperatorIds,
+        failedOperators: operators.failed.length,
+        plannedIds: [..._selectedOperatorIds, ..._failedIds],
       );
       final mode = await showPlanImportSheet(
         context,
@@ -812,18 +880,20 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     });
   }
 
+  OperatorSummary? _operatorOf(String id) =>
+      _operators.where((operator) => operator.id == id).firstOrNull ??
+      _forms[id];
+
   List<OperatorSummary> get _selectedOperators => [
         for (final id in _selectedOperatorIds)
-          if (_operators.where((op) => op.id == id).firstOrNull case final op?)
-            op,
+          if (_operatorOf(id) case final operator?) operator,
       ];
 
   List<OperatorSummary> get _favoriteOperators => [
         for (final id in _favoriteOperatorIds)
           if (!_selectedOperatorIds.contains(id))
-            if (_operators.where((op) => op.id == id).firstOrNull case final op?
-                when _isListed(op))
-              op,
+            if (_operatorOf(id) case final operator? when _isListed(operator))
+              operator,
       ];
 
   /// Whether the page offers [operator] for the plan.
@@ -831,7 +901,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       operator.unreleasedSource == null || ref.read(includeUnreleasedProvider);
 
   List<OperatorSummary> get _pickerOperators => filterPlanPickerOperators(
-        operators: _operators.where(_isListed).toList(),
+        operators: withPlanForms(
+          _operators,
+          ref.read(operatorFormsProvider).valueOrNull,
+        ).where(_isListed).toList(),
         selectedIds: _selectedOperatorIds,
         query: _pickerQuery,
         i18n: ref.read(i18nProvider),
@@ -865,7 +938,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     ref.listen(regionProvider, (previous, next) => _loadPlanOperators());
-    ref.watch(includeUnreleasedProvider);
+    final includeUnreleased = ref.watch(includeUnreleasedProvider);
+    // The picker offers the forms once their pack is there.
+    ref.listen(operatorFormsProvider, (previous, next) => _picker?.refresh());
     ref.listen(dataRevisionProvider, (previous, next) {
       // The user data was imported or restored: an edit that waits belongs
       // to what was there before.
@@ -883,9 +958,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       if (favorites == null || _isLoading) {
         return;
       }
-      final known = {for (final operator in _operators) operator.id};
       setState(() {
-        _favoriteOperatorIds = favorites.where(known.contains).toList();
+        _favoriteOperatorIds = favorites.where(_isKnown).toList();
       });
     });
 
@@ -991,7 +1065,12 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     } else if (_isLoading) {
       body = _OperatorsSkeleton(label: i18n.t('rd.plan.loading'));
     } else if (onOperatorsTab) {
-      body = _buildOperatorsTab(i18n, selectedOperators, compact);
+      body = _buildOperatorsTab(
+        i18n,
+        selectedOperators,
+        compact,
+        includeUnreleased: includeUnreleased,
+      );
     } else {
       body = _buildSummaryTab(i18n, compact);
     }
@@ -1021,6 +1100,15 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               child: tabs,
             ),
           ),
+        if (_failedIds.isNotEmpty && !_isLoading)
+          PlanRetryNotice(
+            key: const Key('plan-operators-failed'),
+            text: i18n.t('rd.plan.operatorsFailed', {
+              'count': _failedIds.length,
+            }),
+            retryLabel: i18n.t('kit.retry'),
+            onRetry: _retryPacks,
+          ),
         body,
       ],
     );
@@ -1029,8 +1117,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Widget _buildOperatorsTab(
     NexusI18n i18n,
     List<OperatorSummary> selectedOperators,
-    bool compact,
-  ) {
+    bool compact, {
+    required bool includeUnreleased,
+  }) {
     final favoriteOperators = _favoriteOperators;
     final hasSelected = selectedOperators.isNotEmpty;
 
@@ -1043,18 +1132,23 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
 
     // What a screen reader hears for the name: the tile's unreleased badge
     // is only the source region's code.
-    String spoken(OperatorSummary operator) =>
-        switch (operator.unreleasedSource) {
-          final source? =>
-            '${operator.name} (${unreleasedLabel(i18n, source)})',
-          null => operator.name,
-        };
+    String spoken(OperatorSummary operator) => [
+          operator.name,
+          if (_classOf(i18n, operator) case final label?) '($label)',
+          if (operator.unreleasedSource case final source?)
+            '(${unreleasedLabel(i18n, source)})',
+        ].join(' ');
 
     final tiles = ref.watch(planTilesProvider);
     final asBlocks = hasSelected && !_selectionMode && !tiles;
     final Widget content;
     if (asBlocks) {
-      content = _buildBlocks(i18n, selectedOperators, compact);
+      content = _buildBlocks(
+        i18n,
+        selectedOperators,
+        compact,
+        includeUnreleased: includeUnreleased,
+      );
     } else if (hasSelected) {
       content = grid([
         for (final operator in selectedOperators)
@@ -1063,6 +1157,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             operatorId: operator.id,
             name: operator.name,
             rarity: operator.rarity,
+            classLabel: _classOf(i18n, operator),
             unreleasedSource: operator.unreleasedSource,
             mode: _selectionMode ? PlanTileMode.pick : PlanTileMode.open,
             pending: _pendingRemovalIds.contains(operator.id),
@@ -1085,6 +1180,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             operatorId: operator.id,
             name: operator.name,
             rarity: operator.rarity,
+            classLabel: _classOf(i18n, operator),
             unreleasedSource: operator.unreleasedSource,
             mode: PlanTileMode.favorite,
             footer: i18n.t(
@@ -1158,12 +1254,19 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     );
   }
 
+  /// The class of a form, which has the name of its base operator.
+  String? _classOf(NexusI18n i18n, OperatorSummary operator) =>
+      _forms.containsKey(operator.id)
+          ? i18n.profession(operator.profession)
+          : null;
+
   /// The planned operators, each opening into its steps.
   Widget _buildBlocks(
     NexusI18n i18n,
     List<OperatorSummary> operators,
-    bool compact,
-  ) {
+    bool compact, {
+    required bool includeUnreleased,
+  }) {
     final costService = ref.read(planCostServiceProvider);
     final account = ref.watch(accountProfileProvider).valueOrNull;
     final entries = {
@@ -1199,6 +1302,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               detail: detail,
               plan: plan,
               itemsById: _itemsById,
+              showsModule: (module) => _aheadModules.shows(
+                module,
+                plan,
+                includeUnreleased: includeUnreleased,
+              ),
               expanded: _expandedIds.contains(operator.id),
               progressOpen: _progressIds.contains(operator.id),
               onToggle: () => _toggle(_expandedIds, operator.id),
@@ -1253,6 +1361,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             const SizedBox(height: 12),
             PlanValidationBox(messages: issues),
           ],
+          if (_buildAhead(i18n, totals) case final ahead?) ...[
+            const SizedBox(height: 12),
+            ahead,
+          ],
           const SizedBox(height: 16),
           _buildFarming(totals),
           const SizedBox(height: 18),
@@ -1262,6 +1374,22 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         ],
       ),
     );
+  }
+
+  /// The part of the totals that is for modules of a region ahead.
+  Widget? _buildAhead(
+    NexusI18n i18n,
+    PlanTotals<PlanAggregateBreakdown> totals,
+  ) {
+    final ahead = totals.breakdown.ahead;
+    return PlanAheadNotice.isNeeded(ahead)
+        ? PlanAheadNotice(
+            i18n: i18n,
+            ahead: ahead,
+            sources: planAheadSources(totals.entries),
+            onRetry: _retryPacks,
+          )
+        : null;
   }
 
   /// EXP and LMD of the plan with what the inventory lacks.
@@ -1494,6 +1622,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             messages: issues,
           );
 
+    final ahead = _buildAhead(i18n, totals);
+
     final materialsHeading = RdHeading(
       i18n.t('planPage.summary.materialsTitle'),
       description: i18n.t('planPage.summary.materialsDescription'),
@@ -1518,12 +1648,12 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                 final source? => unreleasedLabel(i18n, source),
                 null => null,
               },
-              routeLabel: i18n.t('planPage.summary.routeLabel', {
-                'current':
-                    'E${entries[i].plan.current.elite} Lv.${entries[i].plan.current.level}',
-                'target':
-                    'E${entries[i].plan.target.elite} Lv.${entries[i].plan.target.level}',
-              }),
+              routeLabel: planRouteLabel(
+                i18n,
+                ref.read(planCostServiceProvider),
+                entries[i].detail,
+                entries[i].plan,
+              ),
               actionLabel: i18n.t('planPage.summary.openDetail'),
               onOpen: () => _openOperatorPlan(entries[i].detail.id),
             ),
@@ -1551,6 +1681,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           records,
           if (showOverview || breakdown.materials.isNotEmpty) farmingCard,
           validation,
+          ahead,
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1572,6 +1703,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         records,
         if (showOverview || breakdown.materials.isNotEmpty) farmingCard,
         validation,
+        ahead,
         routes,
       ]),
     );

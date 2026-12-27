@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/fake_penguin_stats_service.dart';
 import '../farm/farm_test_support.dart' show farmFixtureNow;
 
@@ -68,6 +69,7 @@ Future<void> pumpPlanPage(
         farmingServiceProvider.overrideWithValue(
           FakeFarmingService({if (matrix != null) matrix.server: matrix}),
         ),
+        packServiceProvider.overrideWithValue(FakePackService()),
         ...overrides,
       ],
       child: MaterialApp.router(
