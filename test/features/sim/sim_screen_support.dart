@@ -4,6 +4,7 @@ import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
+import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
@@ -167,7 +168,8 @@ class SimHarness {
 
 /// Opens the simulator at [location] with the twenty-one operators of
 /// `sim_test_support.dart`. [state] is what is stored of the tool, [layouts]
-/// are the saved layouts.
+/// are the saved layouts, and [unreleased] says which operators the region
+/// lacks, with the region their data is from.
 Future<SimHarness> pumpSim(
   WidgetTester tester, {
   String? location,
@@ -179,6 +181,7 @@ Future<SimHarness> pumpSim(
   List<StageSummary>? stageList,
   UserDataService? userData,
   List<NexusTool> otherTools = const [],
+  Map<String, String> unreleased = const {},
 }) async {
   final cache = MemoryRegionCacheRepository();
   final snapshot = RegionSnapshot(
@@ -187,7 +190,15 @@ Future<SimHarness> pumpSim(
     sourceRevision: 'etag',
     sourceVersion: const DataVersion(versionControl: '68.2.0'),
     fetchedAt: DateTime.utc(2026, 11, 3),
-    operators: simOperators().values.toList(),
+    operators: [
+      for (final operator in simOperators().values)
+        if (unreleased[operator.id] case final source?)
+          OperatorDetail.fromJson(
+            {...operator.toJson(), 'unreleasedSource': source},
+          )
+        else
+          operator,
+    ],
     stages: simStages,
   );
   await cache.writeSnapshot(snapshot);

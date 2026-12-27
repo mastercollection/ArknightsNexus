@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import 'package:arknight_nexus/services/share_code.dart';
 import 'package:arknight_nexus/services/sim/sim_board.dart';
 import 'package:arknight_nexus/services/sim/sim_drawing.dart';
@@ -11,9 +13,11 @@ import 'package:arknight_nexus/services/sim/sim_range.dart';
 import 'package:arknight_nexus/services/sim/sim_saved_layouts.dart';
 import 'package:arknight_nexus/services/sim/sim_squad.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/text_fit.dart';
 import '../../support/tool_test_support.dart';
 import '../home/home_test_support.dart';
 import 'sim_screen_support.dart';
@@ -268,6 +272,104 @@ void main() {
     await open();
     expect(find.text(simI18n.t('sim.shared.replace')), findsNothing);
     expect(simUnitsOnMap(tester), [(surtr, 3, 5, 'up')]);
+  });
+
+  testWidgets('keeps the board on top, not the layout opened over it',
+      (tester) async {
+    final harness = await pumpSim(
+      tester,
+      location: _path,
+      state: simState([surtr]),
+      layouts: [_saved('Other', _layout(stageId: 'main_01-11').encode())],
+    );
+    Future<Map<Object?, Object?>> stored() async {
+      await tester.pump(const Duration(seconds: 1));
+      return (await harness.stored)!;
+    }
+
+    await tapSim(tester, simMember(surtr));
+    await tapSimTile(tester, 3, 6);
+    await _tap(tester, 'sim-layouts');
+    await tapSim(tester, find.text('Other'));
+    await _tap(tester, 'sim-shared-open');
+    await tester.tap(find.text(simI18n.t('sim.shared.open')).last);
+    await tester.pumpAndSettle();
+    expect(toolTopLocation(tester), '/tools/sim/main_01-11');
+    expect(await stored(), containsPair('stage', 'main_01-11'));
+
+    await tester.tap(find.byTooltip(simI18n.t('kit.back')).last);
+    await tester.pumpAndSettle();
+    expect(simUnitsOnMap(tester), [(surtr, 3, 6, 'right')]);
+    // It is the last board again, before anything on it changes.
+    final back = await stored();
+    expect(back, containsPair('stage', 'main_01-07'));
+    expect(back['board'], containsPair('key', 'kr|main_01-07'));
+
+    await tapSim(tester, find.byKey(const Key('sim-draw')));
+    await tapSimTile(tester, 3, 1);
+    await tapSimTile(tester, 3, 4);
+    final board = (await stored())['board']! as Map;
+    expect(board['key'], 'kr|main_01-07');
+    expect(board['units'], hasLength(1));
+    expect(board['drawings'], [
+      [3, 1, 3, 4],
+    ]);
+  });
+
+  testWidgets('a name that differs in its spaces only is taken',
+      (tester) async {
+    final mine = _layout(stageId: 'main_01-11').encode();
+    final harness = await pumpSim(
+      tester,
+      location: _preview(_code),
+      layouts: [_saved('My board', mine)],
+    );
+    await _tap(tester, 'sim-shared-save');
+    // Nothing would be left of this one.
+    await _enter(tester, 'sim-text', '\u202E');
+    expect(
+      tester
+          .widget<RdButton>(find.byKey(const Key('sim-text-confirm')))
+          .onPressed,
+      isNull,
+    );
+    await _enter(tester, 'sim-text', ' My   board ');
+    await _tap(tester, 'sim-text-confirm');
+    expect(find.text(simI18n.t('sim.layouts.nameTaken')), findsOneWidget);
+    expect(
+      simLayoutsFromJson(
+        await harness.userData.readToolState('sim_layouts'),
+      ).single.code,
+      mine,
+    );
+    await _enter(tester, 'sim-text', 'Your   board');
+    await _tap(tester, 'sim-text-confirm');
+    expect(await harness.savedNames, ['Your board', 'My board']);
+    expect(
+      find.text(simI18n.t('sim.layouts.saved', {'name': 'Your board'})),
+      findsOneWidget,
+    );
+    await _settleMessage(tester);
+  });
+
+  testWidgets('marks an operator the region has not released', (tester) async {
+    await pumpSim(
+      tester,
+      location: _preview(
+        _layout(extra: const [SimMember(goldenglow)]).encode(),
+      ),
+      unreleased: const {goldenglow: 'cn'},
+    );
+    final badge = find.byType(UnreleasedBadge);
+    expect(
+      tester.widget<UnreleasedBadge>(badge).label,
+      unreleasedLabel(simI18n, 'cn'),
+    );
+    expectTextsWhole(
+      tester,
+      find.descendant(of: badge, matching: find.byType(Text)),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('opens a pasted link from the list of stages', (tester) async {

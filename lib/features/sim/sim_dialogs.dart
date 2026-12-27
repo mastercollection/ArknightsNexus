@@ -7,14 +7,15 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/nexus_overlays.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../settings/settings_dialogs.dart';
+import '../../services/sim/sim_drawing.dart';
 import '../../services/sim/sim_saved_layouts.dart';
 import 'sim_layouts.dart';
 
 /// Asks for a line of text: a layout's name, a label on the map.
 ///
-/// [onSubmit] gets the text and completes with what is wrong with it, or
-/// null, which closes the dialog. [onDelete] adds a button that empties what
-/// is being edited.
+/// [onSubmit] gets the text as it is kept ([simOneLine]) and completes with
+/// what is wrong with it, or null, which closes the dialog. [onDelete] adds a
+/// button that empties what is being edited.
 Future<void> showSimTextDialog(
   BuildContext context, {
   required NexusI18n i18n,
@@ -81,12 +82,15 @@ class _TextDialogState extends State<_TextDialog> {
     super.dispose();
   }
 
+  String get _line => simOneLine(_text.text, widget.maxLength);
+
   Future<void> _submit() async {
-    if (_busy || _text.text.trim().isEmpty) {
+    final line = _line;
+    if (_busy || line.isEmpty) {
       return;
     }
     setState(() => _busy = true);
-    final error = await widget.onSubmit(_text.text);
+    final error = await widget.onSubmit(line);
     if (!mounted) {
       return;
     }
@@ -150,7 +154,7 @@ class _TextDialogState extends State<_TextDialog> {
                   variant: RdButtonVariant.primary,
                   height: height,
                   expand: true,
-                  onPressed: _busy || _text.text.trim().isEmpty
+                  onPressed: _busy || _line.isEmpty
                       ? null
                       : () => unawaited(_submit()),
                 ),

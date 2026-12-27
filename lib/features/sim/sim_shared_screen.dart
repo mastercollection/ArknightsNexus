@@ -16,6 +16,8 @@ import '../../services/sim/sim_saved_layouts.dart';
 import '../../services/sim/sim_squad.dart';
 import '../../ui/nexus_overlays.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import '../settings/settings_dialogs.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../stages/stage_format.dart';
@@ -140,7 +142,7 @@ class _SimSharedScreenState extends ConsumerState<SimSharedScreen> {
         maxLength: simMaxLayoutName,
         initial: freeSimLayoutName(stage, ref.read(simLayoutsProvider)),
         onSubmit: (name) async {
-          if (ref.read(simLayoutsProvider).has(name.trim())) {
+          if (ref.read(simLayoutsProvider).has(name)) {
             return i18n.t('sim.layouts.nameTaken');
           }
           // The layout as it came: another region may have what this one
@@ -152,7 +154,7 @@ class _SimSharedScreenState extends ConsumerState<SimSharedScreen> {
           if (problem == null && mounted) {
             showNexusMessage(
               context,
-              i18n.t('sim.layouts.saved', {'name': name.trim()}),
+              i18n.t('sim.layouts.saved', {'name': name}),
               type: NexusMessageType.success,
             );
           }
@@ -448,11 +450,20 @@ class _SharedSquad extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                unit.operator.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: RdText.body.copyWith(fontWeight: FontWeight.w600),
+              Wrap(
+                spacing: 6,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    unit.operator.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: RdText.body.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  if (unit.operator.unreleasedSource case final source?)
+                    UnreleasedBadge(label: unreleasedLabel(i18n, source)),
+                ],
               ),
               const SizedBox(height: 1),
               Text(
