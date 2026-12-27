@@ -1029,8 +1029,9 @@ class OperatorModule {
   /// (Amiya's other forms); empty otherwise.
   final String tmplId;
 
-  /// When the region got the module, in epoch seconds; null when the table
-  /// gives no date.
+  /// When the module came out, in epoch seconds, in the region the operator
+  /// comes from: for an unreleased one that is
+  /// [OperatorDetail.unreleasedSource]. Null when the table gives no date.
   final int? releaseTime;
 
   /// The operator's attack range with the module on, at every stage of it;

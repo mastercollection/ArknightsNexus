@@ -467,8 +467,8 @@ the nine statuses with the operators that apply each (unreleased ones badged,
 or left out with the "include unreleased" preference off), linked enemies and
 the raw skill/talent values (a reinforced level is completed from the base
 level and says so). The stage page's enemy panel is built from the same blocks
-and links to the codex. All data comes from snapshot schema 10 (`EnemyCodex`
-in `lib/services/enemy_service.dart`); page blocks are registered in
+and links to the codex. All data comes from the snapshot (`EnemyCodex` in
+`lib/services/enemy_service.dart`); page blocks are registered in
 `lib/features/enemies/sections/`.
 
 The enemy page lists every stage an enemy appears in: main story by episode
