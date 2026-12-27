@@ -1,0 +1,288 @@
+{
+ "medalList": [
+  {
+   "medalId": "medal_player_lv_01",
+   "medalName": "千锤百炼奖章·I",
+   "medalType": "milestoneMedal",
+   "slotId": 1,
+   "rarity": "T1",
+   "template": "PlayerLevel",
+   "unlockParam": [
+    "50"
+   ],
+   "getMethod": "博士等级达到50",
+   "description": "您的声誉令您小有成就。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_4crisisv2_02",
+   "medalName": "弧光合约奖章",
+   "medalType": "activityMedal",
+   "slotId": 189,
+   "rarity": "T1",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_4_1",
+    "level_crisis_v2_04-01",
+    "0;1;2;3;4;5",
+    "300"
+   ],
+   "getMethod": "弧光作战期间，主测试地总分达到300分",
+   "description": "弧光作战中颁发给面对逆境之人的蚀刻章。\n您的记录刻于金铁之上，为圣所永久铭记。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_4crisisv2_03",
+   "medalName": "弧光合约奖章·II",
+   "medalType": "activityMedal",
+   "slotId": 190,
+   "rarity": "T2",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_4_1",
+    "level_crisis_v2_04-01",
+    "0;1;2;3;4;5",
+    "600"
+   ],
+   "getMethod": "弧光作战期间，主测试地总分达到600分",
+   "description": "弧光作战中颁发给战胜绝境之人的蚀刻章。\n您的记录镌刻于不朽的丰碑之上，而您仍迈步向前。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_4crisisv2_035"
+  },
+  {
+   "medalId": "medal_activity_4crisisv2_06",
+   "medalName": "弧光阵地奖章",
+   "medalType": "activityMedal",
+   "slotId": 193,
+   "rarity": "T1",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_4_1",
+    "crisis_v2_03-03_b^keypoint_1;crisis_v2_03-03_b^keypoint_2;crisis_v2_03-03_b^keypoint_3;crisis_v2_05-03^keypoint_1;crisis_v2_05-03^keypoint_2;crisis_v2_05-03^keypoint_3;crisis_v2_02-03_b^keypoint_1;crisis_v2_02-03_b^keypoint_2;crisis_v2_02-03_b^keypoint_3;crisis_v2_04-05^keypoint_1;crisis_v2_04-05^keypoint_2;crisis_v2_04-05^keypoint_3",
+    "1"
+   ],
+   "getMethod": "弧光作战期间，完成轮换测试地中的任意一个关键节点",
+   "description": "弧光作战中颁发给戍守阵线之人的蚀刻章。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_02",
+   "medalName": "净罪合约奖章",
+   "medalType": "activityMedal",
+   "slotId": 258,
+   "rarity": "T1",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "level_crisis_v2_03-01",
+    "0;1;2;3;4;5",
+    "300"
+   ],
+   "getMethod": "净罪作战期间，主测试地总分达到300分",
+   "description": "净罪作战中颁发给面对逆境之人的蚀刻章。\n您的记录刻于金铁之上，为圣所永久铭记。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_03",
+   "medalName": "净罪合约奖章·II",
+   "medalType": "activityMedal",
+   "slotId": 259,
+   "rarity": "T2",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "level_crisis_v2_03-01",
+    "0;1;2;3;4;5",
+    "600"
+   ],
+   "getMethod": "净罪作战期间，主测试地总分达到600分",
+   "description": "净罪作战中颁发给战胜绝境之人的蚀刻章。\n您的记录镌刻于不朽的丰碑之上，而您仍迈步向前。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_3crisisv2_035"
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_06",
+   "medalName": "净罪阵地奖章",
+   "medalType": "activityMedal",
+   "slotId": 262,
+   "rarity": "T1",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "crisis_v2_03-02^keypoint_1;crisis_v2_03-02^keypoint_2;crisis_v2_03-02^keypoint_3;crisis_v2_03-03^keypoint_1;crisis_v2_03-03^keypoint_2;crisis_v2_03-03^keypoint_3;crisis_v2_01-07_b^keypoint_1;crisis_v2_01-07_b^keypoint_2;crisis_v2_01-07_b^keypoint_3;crisis_v2_01-05_b^keypoint_1;crisis_v2_01-05_b^keypoint_2;crisis_v2_01-05_b^keypoint_3",
+    "1"
+   ],
+   "getMethod": "净罪作战期间，完成轮换测试地中的任意一个关键节点",
+   "description": "净罪作战中颁发给戍守阵线之人的蚀刻章。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_02",
+   "medalName": "黄铁合约奖章",
+   "medalType": "activityMedal",
+   "slotId": 768,
+   "rarity": "T1",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "level_rune_03-01",
+    "1",
+    "8"
+   ],
+   "getMethod": "在黄铁行动中，常驻行动地点达到S评价",
+   "description": "黄铁行动中颁发给面对逆境之人的蚀刻章。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_03",
+   "medalName": "黄铁合约奖章·II",
+   "medalType": "activityMedal",
+   "slotId": 769,
+   "rarity": "T2",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "level_rune_03-01",
+    "1",
+    "16"
+   ],
+   "getMethod": "在黄铁行动中，常驻行动地点达到SSS评价",
+   "description": "黄铁行动中颁发给战胜绝境之人的蚀刻章。\n您已克服了诸多挑战。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_10d0_035"
+  },
+  {
+   "medalId": "medal_activity_10d0_09",
+   "medalName": "黄铁演习奖章",
+   "medalType": "activityMedal",
+   "slotId": 775,
+   "rarity": "T1",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "level_rune_03-02;level_rune_01-03;level_rune_02-01;level_rune_02-02;level_rune_02-03;level_rune_02-04;level_rune_02-05",
+    "1",
+    "8"
+   ],
+   "getMethod": "在黄铁行动中，在任意一个轮换行动地点获得S评价",
+   "description": "黄铁行动中颁发给深思熟虑之人的蚀刻章。",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_035",
+   "medalName": "黄铁合约奖章·II",
+   "medalType": "activityMedal",
+   "slotId": 769,
+   "rarity": "T2D5",
+   "template": "CrisisStageScoreBeforeTime",
+   "unlockParam": [
+    "rune_season_1_1",
+    "level_rune_03-01",
+    "18",
+    "1591646399"
+   ],
+   "getMethod": "在黄铁行动中，常驻行动地点达到18危机等级，且在黄铁行动开始一周内完成(2020-06-09 03:59:59前)",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_10d0_03",
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_035",
+   "medalName": "净罪合约奖章·II",
+   "medalType": "activityMedal",
+   "slotId": 259,
+   "rarity": "T2D5",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "level_crisis_v2_03-01",
+    "0;1;2;3;4;5",
+    "620"
+   ],
+   "getMethod": "净罪作战期间，主测试地总分达到620分",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_3crisisv2_03",
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_4crisisv2_035",
+   "medalName": "弧光合约奖章·II",
+   "medalType": "activityMedal",
+   "slotId": 190,
+   "rarity": "T2D5",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_4_1",
+    "level_crisis_v2_04-01",
+    "0;1;2;3;4;5",
+    "620"
+   ],
+   "getMethod": "弧光作战期间，主测试地总分达到620分",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_4crisisv2_03",
+   "advancedMedal": null
+  }
+ ],
+ "medalTypeData": {
+  "activityMedal": {
+   "medalGroupId": "activityMedal",
+   "sortId": 3,
+   "medalName": "活动奖章",
+   "groupData": [
+    {
+     "groupId": "medalGroupActivityRune01",
+     "groupName": "黄铁行动蚀刻章套组",
+     "groupDesc": "记录黄铁行动期间危机合约履行情况的蚀刻章套组。\n每一枚蚀刻章都见证了博士在黄铁行动中所作出的贡献。\n死战不退，历战不竭，传奇陨落，黄铁重铸。",
+     "sortId": 1,
+     "medalId": [
+      "medal_activity_10d0_02",
+      "medal_activity_10d0_03",
+      "medal_activity_10d0_09"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivityCrisisV203",
+     "groupName": "净罪作战蚀刻章套组",
+     "groupDesc": "记录净罪作战期间危机合约履行情况的蚀刻章套组。\n每一枚蚀刻章都见证了您在净罪作战中作出的贡献。\n风暴啸鸣，万古留痕。",
+     "sortId": 53,
+     "medalId": [
+      "medal_activity_3crisisv2_02",
+      "medal_activity_3crisisv2_03",
+      "medal_activity_3crisisv2_06"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivityCrisisV204",
+     "groupName": "弧光作战蚀刻章套组",
+     "groupDesc": "记录弧光作战期间危机合约履行情况的蚀刻章套组。\n每一枚蚀刻章都见证了您在弧光作战中作出的贡献。\n弧光掠地，直抵深空。",
+     "sortId": 60,
+     "medalId": [
+      "medal_activity_4crisisv2_02",
+      "medal_activity_4crisisv2_03",
+      "medal_activity_4crisisv2_06"
+     ]
+    }
+   ]
+  }
+ }
+}
