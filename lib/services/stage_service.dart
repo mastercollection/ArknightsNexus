@@ -100,9 +100,9 @@ class CachedStageService implements StageService {
     return _detail(
       region,
       snapshot,
-      // Apart from the stage entries, and one per file and difficulty
-      // however the id is cased.
-      entry: 'level:${ref.key}|${ref.difficulty}',
+      // Apart from the stage entries, and one per file, difficulty and
+      // source however the id is cased.
+      entry: 'level:${ref.key}|${ref.difficulty}|${ref.source?.value ?? ''}',
       detailId: ref.levelId,
       levelId: ref.levelId,
       difficulty: ref.difficulty,

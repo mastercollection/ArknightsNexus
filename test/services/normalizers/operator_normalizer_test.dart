@@ -346,8 +346,6 @@ void main() {
         'uniequip_002',
       ]);
 
-      // The module stories are no longer stored.
-      expect(amiya.modules.map((module) => module.uniEquipDesc), ['', '']);
       expect(amiya.modules.map((module) => module.typeName2), ['', 'X']);
 
       final original = amiya.modules[0];

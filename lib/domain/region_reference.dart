@@ -10,6 +10,7 @@ class RegionReference {
     this.enemyGrades = const [],
     this.tiles = const {},
     this.traps = const {},
+    this.trapDescriptions = const {},
     this.zoneOpenDays = const {},
     this.forcedOpen = const [],
   });
@@ -36,6 +37,9 @@ class RegionReference {
   /// Names of the devices a level places (`trap_*`), by id.
   final Map<String, String> traps;
 
+  /// What those of [traps] do that the game describes, by id.
+  final Map<String, String> trapDescriptions;
+
   /// The days a zone is open, by zone id, as the table numbers them
   /// (1 is Monday, 7 is Sunday).
   final Map<String, List<int>> zoneOpenDays;
@@ -56,6 +60,7 @@ class RegionReference {
       enemyGrades: _list(json['enemyGrades'], EnemyGradeRow.fromJson),
       tiles: _mapOf(json['tiles'], TileInfo.fromJson),
       traps: _stringMap(json['traps']),
+      trapDescriptions: _stringMap(json['trapDescriptions']),
       zoneOpenDays: {
         if (json['zoneOpenDays'] case final Map days)
           for (final MapEntry(:key, :value) in days.entries)
@@ -80,6 +85,7 @@ class RegionReference {
       if (tiles.isNotEmpty)
         'tiles': tiles.map((key, value) => MapEntry(key, value.toJson())),
       if (traps.isNotEmpty) 'traps': traps,
+      if (trapDescriptions.isNotEmpty) 'trapDescriptions': trapDescriptions,
       if (zoneOpenDays.isNotEmpty) 'zoneOpenDays': zoneOpenDays,
       if (forcedOpen.isNotEmpty)
         'forcedOpen': forcedOpen.map((entry) => entry.toJson()).toList(),

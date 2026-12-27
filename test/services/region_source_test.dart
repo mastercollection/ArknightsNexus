@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:arknight_nexus/data_sources/arknights_data_source.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
-import 'package:arknight_nexus/services/game_text.dart';
+import 'package:arknight_nexus/services/normalizers/game_text.dart';
 import 'package:arknight_nexus/services/region_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -297,6 +297,7 @@ RegionSnapshot _native() {
       ],
       tiles: {'tile_road': TileInfo(name: '도로', isFunctional: true)},
       traps: {'trap_001_crate': '장애물'},
+      trapDescriptions: {'trap_001_crate': '지상 유닛의 이동을 막습니다.'},
       zoneOpenDays: {
         'weekly_1': [1, 4, 5, 7],
       },

@@ -1,14 +1,19 @@
+import 'package:arknight_nexus/features/crisis/crisis_tool.dart';
 import 'package:arknight_nexus/features/dps/dps_tool.dart';
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/farm/farm_tool.dart';
 import 'package:arknight_nexus/features/gacha/gacha_tool.dart';
+import 'package:arknight_nexus/features/gacha_planner/gacha_planner_tool.dart';
+import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
 import 'package:arknight_nexus/features/modules/modules_tool.dart';
+import 'package:arknight_nexus/features/ra/ra_tool.dart';
 import 'package:arknight_nexus/features/recruit/recruit_tool.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
 import 'package:arknight_nexus/features/sim/sim_tool.dart';
 import 'package:arknight_nexus/features/skins/skins_tool.dart';
 import 'package:arknight_nexus/features/sss/sss_tool.dart';
+import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_messages.g.dart';
@@ -79,8 +84,8 @@ void main() {
       expect(missing, isEmpty);
     });
 
-    test('an available tool starts at its path and stays under it', () {
-      for (final tool in nexusTools.where((tool) => tool.available)) {
+    test('a tool starts at its path and stays under it', () {
+      for (final tool in nexusTools) {
         final routes = tool.routes(_page);
         expect(routes, isNotEmpty, reason: tool.id);
         final paths = [
@@ -115,6 +120,15 @@ void main() {
       expect(simPath('x_1'), '${simTool.path}/x_1');
       expect(roguePath('x_1'), '${rogueTool.path}/x_1');
       expect(sssTowerPath('x_1'), '${sssTool.path}/x_1');
+      expect(
+        gachaPlannerPoolPath('x_1'),
+        '${gachaPlannerTool.path}?pool=x_1',
+      );
+      expect(storySetPath('x_1'), '${storiesTool.path}/x_1');
+      expect(storyEpisodePath('x_1', 'y-2'), '${storiesTool.path}/x_1/y-2');
+      expect(galleryGroupPath('x_1'), '${galleryTool.path}/x_1');
+      expect(crisisStagePath('x_1'), '${crisisTool.path}/x_1');
+      expect(raSeasonPath('x_1'), '${raTool.path}/x_1');
     });
 
     test('encode ids so they stay one segment or one value', () {
@@ -126,6 +140,10 @@ void main() {
         (simPath(id), simTool),
         (roguePath(id), rogueTool),
         (sssTowerPath(id), sssTool),
+        (storySetPath(id), storiesTool),
+        (galleryGroupPath(id), galleryTool),
+        (crisisStagePath(id), crisisTool),
+        (raSeasonPath(id), raTool),
       ]) {
         final uri = Uri.parse(path);
         expect(uri.pathSegments, ['tools', tool.slug, id]);
@@ -140,12 +158,25 @@ void main() {
         (gachaPoolPath(id), gachaTool, 'pool'),
         (modulesStagePath(id), modulesTool, 'stage'),
         (modulesOperatorPath(id), modulesTool, 'operator'),
+        (gachaPlannerPoolPath(id), gachaPlannerTool, 'pool'),
       ]) {
         final uri = Uri.parse(path);
         expect(uri.path, tool.path);
         expect(uri.queryParameters, {name: id});
         expect(uri.hasFragment, isFalse);
       }
+      expect(
+        Uri.parse(storyEpisodePath(id, id)).pathSegments,
+        ['tools', storiesTool.slug, id, id],
+      );
+    });
+
+    test('an episode is named by the last segment of its script', () {
+      expect(
+        storyEpisodeIdOf('obt/main/level_main_14-20_beg'),
+        'level_main_14-20_beg',
+      );
+      expect(storyEpisodeIdOf('level_x'), 'level_x');
     });
   });
 

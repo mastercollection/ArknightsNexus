@@ -190,6 +190,7 @@ RegionReference _withNamesOf(
     enemyGrades: reference.enemyGrades,
     tiles: reference.tiles,
     traps: reference.traps,
+    trapDescriptions: reference.trapDescriptions,
     zoneOpenDays: reference.zoneOpenDays,
     forcedOpen: reference.forcedOpen,
   );

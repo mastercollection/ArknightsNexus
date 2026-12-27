@@ -61,7 +61,7 @@ raw ids). It gets it in this order:
    them with the app's own code (`lib/services/region_source.dart`), and
    publishes the result on GitHub Pages:
    `https://mastercollection.github.io/ArknightsNexus/data/manifest.json` plus
-   `data/v{schemaVersion}/{region}/snapshot.json` (schema 10: about 22 MB of
+   `data/v{schemaVersion}/{region}/snapshot.json` (schema 11: about 22 MB of
    JSON per region, about 2.6 MB as served gzipped).
    `PublishedSnapshotSyncService` reads the manifest, skips the download when
    the cached snapshot already has the published `VersionControl`, otherwise
@@ -467,8 +467,8 @@ the nine statuses with the operators that apply each (unreleased ones badged,
 or left out with the "include unreleased" preference off), linked enemies and
 the raw skill/talent values (a reinforced level is completed from the base
 level and says so). The stage page's enemy panel is built from the same blocks
-and links to the codex. All data comes from snapshot schema 10 (`EnemyCodex`
-in `lib/services/enemy_service.dart`); page blocks are registered in
+and links to the codex. All data comes from the snapshot (`EnemyCodex` in
+`lib/services/enemy_service.dart`); page blocks are registered in
 `lib/features/enemies/sections/`.
 
 The enemy page lists every stage an enemy appears in: main story by episode

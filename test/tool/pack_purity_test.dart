@@ -96,6 +96,13 @@ String? _resolve(String from, String uri) {
 }
 
 void main() {
+  test('the normalizer of the snapshot stays inside the generator', () {
+    final (:visited, :problems) = _walk('lib/services/region_source.dart');
+
+    expect(problems, isEmpty, reason: problems.join('\n'));
+    expect(visited, contains('lib/services/normalizers/game_text.dart'));
+  });
+
   test('pack specs and their imports stay inside the generator', () {
     final (:visited, :problems) = _walk(_registry);
 

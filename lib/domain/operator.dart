@@ -985,7 +985,6 @@ class OperatorModule {
     required this.uniEquipId,
     required this.uniEquipName,
     required this.uniEquipIcon,
-    this.uniEquipDesc = '',
     required this.typeIcon,
     required this.unlockEvolvePhase,
     required this.charId,
@@ -999,15 +998,14 @@ class OperatorModule {
     this.battlePhases = const [],
     this.typeName2 = '',
     this.missions = const [],
+    this.tmplId = '',
+    this.releaseTime,
+    this.attackRange,
   });
 
   final String uniEquipId;
   final String uniEquipName;
   final String uniEquipIcon;
-
-  /// The module's story. Not filled since snapshot schema 10 (it was a
-  /// megabyte nothing showed); kept until the parameter can go.
-  final String uniEquipDesc;
   final String typeIcon;
   final String unlockEvolvePhase;
   final String charId;
@@ -1027,6 +1025,19 @@ class OperatorModule {
   /// [missionList] with what each mission asks for.
   final List<OperatorModuleMission> missions;
 
+  /// The operator form the module belongs to when that is not [charId]
+  /// (Amiya's other forms); empty otherwise.
+  final String tmplId;
+
+  /// When the module came out, in epoch seconds, in the region the operator
+  /// comes from: for an unreleased one that is
+  /// [OperatorDetail.unreleasedSource]. Null when the table gives no date.
+  final int? releaseTime;
+
+  /// The operator's attack range with the module on, at every stage of it;
+  /// null when the module leaves the range as it is.
+  final OperatorRange? attackRange;
+
   /// Highest stage among [battlePhases]; 0 when the module has none.
   int get maxStage => battlePhases.fold(
         0,
@@ -1038,7 +1049,6 @@ class OperatorModule {
       uniEquipId: json['uniEquipId'] as String,
       uniEquipName: json['uniEquipName'] as String,
       uniEquipIcon: json['uniEquipIcon'] as String,
-      uniEquipDesc: _tolerantString(json['uniEquipDesc']),
       typeIcon: json['typeIcon'] as String,
       unlockEvolvePhase: json['unlockEvolvePhase'] as String,
       charId: json['charId'] as String,
@@ -1055,6 +1065,16 @@ class OperatorModule {
       ),
       typeName2: _tolerantString(json['typeName2']),
       missions: _tolerantList(json['missions'], OperatorModuleMission.fromJson),
+      tmplId: _tolerantString(json['tmplId']),
+      releaseTime: switch (json['releaseTime']) {
+        final num seconds => seconds.toInt(),
+        _ => null,
+      },
+      attackRange: switch (json['attackRange']) {
+        final Map<Object?, Object?> range =>
+          OperatorRange.fromJson(_map(range)),
+        _ => null,
+      },
     );
   }
 
@@ -1063,7 +1083,6 @@ class OperatorModule {
       'uniEquipId': uniEquipId,
       'uniEquipName': uniEquipName,
       'uniEquipIcon': uniEquipIcon,
-      if (uniEquipDesc.isNotEmpty) 'uniEquipDesc': uniEquipDesc,
       'typeIcon': typeIcon,
       'unlockEvolvePhase': unlockEvolvePhase,
       'charId': charId,
@@ -1081,6 +1100,9 @@ class OperatorModule {
       if (typeName2.isNotEmpty) 'typeName2': typeName2,
       if (missions.isNotEmpty)
         'missions': missions.map((entry) => entry.toJson()).toList(),
+      if (tmplId.isNotEmpty) 'tmplId': tmplId,
+      if (releaseTime != null) 'releaseTime': releaseTime,
+      if (attackRange != null) 'attackRange': attackRange!.toJson(),
     };
   }
 }

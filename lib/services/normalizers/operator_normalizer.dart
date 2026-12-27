@@ -176,8 +176,7 @@ class OperatorNormalizer {
     final modules = [
       for (final module in rawModules) _module(module, context),
     ];
-    // The module stories are no longer stored (`OperatorModule.uniEquipDesc`)
-    // but still count as texts of the operator, as they did before.
+    // The module stories are not stored but count as texts of the operator.
     final characterTexts = [
       character.description,
       character.itemDesc,
@@ -857,7 +856,6 @@ Iterable<String> baTagTexts({
     }
   }
   for (final module in modules) {
-    yield module.uniEquipDesc;
     if (module.specialEquipDesc case final description?) {
       yield description;
     }
@@ -903,7 +901,6 @@ Iterable<(String, List<String>)> baTagUnits({
     }
   }
   for (final module in modules) {
-    yield (module.uniEquipDesc, const []);
     for (final phase in module.battlePhases) {
       for (final part in phase.parts) {
         for (final candidate in part.traitCandidates) {

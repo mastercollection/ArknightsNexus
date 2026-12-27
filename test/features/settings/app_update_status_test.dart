@@ -31,7 +31,7 @@ void main() {
       '${site}canvaskit/chromium/canvaskit.wasm',
       '${site}assets/fonts/MaterialIcons-Regular.otf',
       '${site}assets/assets/icons/app/logo.png',
-      '${site}data/v10/kr/snapshot.json',
+      '${site}data/v11/kr/snapshot.json',
       '${site}app_build.json?t=1',
       'https://example.test/canvaskit/canvaskit.wasm',
       'https://images.example/assets/char_002_amiya.png',
