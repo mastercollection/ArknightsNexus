@@ -1,5 +1,5 @@
 /// Normalizes the whole snapshot of every downloaded region the way the app
-/// does and checks the blocks schema 10 added. The data comes from
+/// does and checks the blocks beside the tables' rows. The data comes from
 /// `dart run tool/fetch_gamedata.dart`. Skipped by default; run with
 /// `flutter test --tags full-data --run-skipped`. Regions that were not
 /// downloaded pass without checking anything.
@@ -29,7 +29,7 @@ void main() {
   for (final region in RegionCode.values) {
     final dir = '$_root/${region.value}/gamedata';
     test(
-      '${region.value}: the snapshot normalizes with its schema 10 blocks',
+      '${region.value}: the snapshot normalizes with its blocks',
       () async {
         // `--run-skipped` would also run a `skip:`, so check here.
         if (!File('$dir/excel/character_table.json').existsSync()) {

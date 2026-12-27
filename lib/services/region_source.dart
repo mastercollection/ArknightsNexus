@@ -23,12 +23,12 @@ import '../raw_models/stage_table.dart';
 import '../raw_models/uniequip.dart';
 import '../raw_models/zone_table.dart';
 import 'normalizers/building_formula_normalizer.dart';
+import 'normalizers/game_text.dart';
 import 'normalizers/item_normalizer.dart';
 import 'normalizers/operator_normalizer.dart';
 import 'normalizers/recruit_normalizer.dart';
 import 'normalizers/reference_normalizer.dart';
 import 'normalizers/stage_normalizer.dart';
-import 'game_text.dart';
 
 /// Fetches a region's raw upstream tables and normalizes them into a
 /// [RegionSnapshot], without touching any cache.
