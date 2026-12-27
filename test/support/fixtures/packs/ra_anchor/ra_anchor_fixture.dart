@@ -51,7 +51,8 @@ PackInput raAnchorFixtureInput(
 /// The guide of [region], through its own encoding as the app gets it.
 RaAnchorGuide raAnchorFixtureGuide(RegionCode region) =>
     _guides[region] ??= raAnchorThroughJson(
-        raAnchorPack.normalize(raAnchorFixtureInput(region))['']!);
+      raAnchorPack.normalize(raAnchorFixtureInput(region))['']!,
+    );
 
 final _guides = <RegionCode, RaAnchorGuide>{};
 

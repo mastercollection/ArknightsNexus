@@ -210,7 +210,8 @@ void main() {
       expect(chain.first.upgradeBaseLevel, 4);
       expect(
         [
-          for (final limit in chain.first.limits) (limit.baseLevel, limit.count)
+          for (final limit in chain.first.limits)
+            (limit.baseLevel, limit.count),
         ],
         [(2, 1)],
       );
@@ -247,7 +248,9 @@ void main() {
 
       final first = _stage('RA-1');
       expect(
-          _pairs(first.firstRewards), [('currency', 1500), ('basegold', 500)]);
+        _pairs(first.firstRewards),
+        [('currency', 1500), ('basegold', 500)],
+      );
       expect(first.factors.first.factor, 0.6);
       expect(first.hardFactors, isEmpty);
       expect(first.milestones.map((entry) => entry.target), [3, 6]);
@@ -306,7 +309,9 @@ void main() {
 
     test('hidden quests and their line stay out', () {
       expect(
-          _kr.quests.map((line) => line.id), ['mainline1', 'sideline_xb2smy']);
+        _kr.quests.map((line) => line.id),
+        ['mainline1', 'sideline_xb2smy'],
+      );
       expect(_kr.quests.first.quests.first.stageId, 'sandbox_2_01');
       expect(_kr.quests.first.quests.last.stageId, isNull);
     });
