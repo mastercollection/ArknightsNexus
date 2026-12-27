@@ -309,6 +309,9 @@ class _SimTableState extends ConsumerState<_SimTable> {
   final _portraits = <String, ui.Image>{};
   final _requested = <String>{};
 
+  /// Whether no other page was over this one when last looked.
+  bool _wasOnTop = false;
+
   SimBoard get _board => widget.battle.board;
   SimController get _controller => ref.read(simControllerProvider.notifier);
   Map<String, SimUnit> get _units => ref.read(simUnitsProvider);
@@ -329,15 +332,29 @@ class _SimTableState extends ConsumerState<_SimTable> {
     super.initState();
     _view.addListener(_rebuild);
     _lost.addListener(_rebuild);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _controller.openedStage(widget.stage.stageId);
-        // A member may have been trained otherwise on another stage.
-        _settle(
-          ref.read(simControllerProvider).boards[widget.boardKey] ?? const [],
-        );
-      }
-    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A layout of another stage opens over this page: once that one is
+    // closed, this is the board opened last again.
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (onTop && !_wasOnTop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onOpened());
+    }
+    _wasOnTop = onTop;
+  }
+
+  void _onOpened() {
+    if (!mounted) {
+      return;
+    }
+    _controller.openedStage(widget.stage.stageId);
+    // A member may have been trained otherwise on another stage.
+    _settle(
+      ref.read(simControllerProvider).boards[widget.boardKey] ?? const [],
+    );
   }
 
   @override
