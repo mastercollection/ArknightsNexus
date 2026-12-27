@@ -324,6 +324,53 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     await _loadDetailPage();
   }
 
+  /// Takes over what another page saved of this plan while this one lay
+  /// under it: the next edit here saves the whole plan. An edit made here
+  /// that is not stored yet stays.
+  Future<void> _readStoredPlan() async {
+    final operator = _operator;
+    if (_isLoading || operator == null || !_autoPersist.isSaved) {
+      return;
+    }
+    final token = _loadToken;
+    final UserPlan stored;
+    try {
+      stored = await _userDataService.getUserPlan();
+    } catch (error, stackTrace) {
+      if (mounted) {
+        ref
+            .read(appLoggerProvider)
+            .warning('plan reload failed', error, stackTrace);
+      }
+      return;
+    }
+    if (!mounted || token != _loadToken || !_autoPersist.isSaved) {
+      return;
+    }
+    final costService = ref.read(planCostServiceProvider);
+    final plan = costService.resolvePlanOperator(
+      operator,
+      costService.getPlanByOperatorId(stored, operator.id),
+    );
+    final signature = _buildTrackedPlanSignature(plan);
+    if (signature != _buildTrackedPlanSignature(_localPlan)) {
+      setState(() => _localPlan = plan);
+      _autoPersist.markPersisted(signature);
+    }
+  }
+
+  /// Opens the plan of another class of this operator in place of this one,
+  /// so that going to and fro does not pile up pages of the same plan. An
+  /// edit that cannot be saved keeps the page open.
+  Future<void> _openRelatedPlan(String operatorId) async {
+    await _autoPersist.persistNow();
+    if (!mounted ||
+        _saveStatus == PlanSaveStatus.failed && !_autoPersist.isSaved) {
+      return;
+    }
+    context.pushReplacement('/plan/$operatorId');
+  }
+
   void _goBack() {
     if (context.canPop()) {
       context.pop();
@@ -344,6 +391,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     final i18n = ref.watch(i18nProvider);
     ref.listen(regionProvider, (previous, next) => _loadDetailPage());
     ref.listen(dataRevisionProvider, (previous, next) => _loadDetailPage());
+    ref.listen(planSaveRevisionProvider, (previous, next) => _readStoredPlan());
 
     final compact = context.rdLayout == RdLayout.compact;
     final operator = _operator;
@@ -725,7 +773,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                             '(${i18n.profession(base.profession)})',
                       }),
                       compact: compact,
-                      onPressed: () => context.push('/plan/${operator.baseId}'),
+                      onPressed: () => _openRelatedPlan(operator.baseId!),
                     ),
                   )
                 else
@@ -754,7 +802,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                             'class': i18n.profession(form.profession),
                           }),
                           compact: compact,
-                          onPressed: () => context.push('/plan/${form.id}'),
+                          onPressed: () => _openRelatedPlan(form.id),
                         ),
                     ],
                   ),

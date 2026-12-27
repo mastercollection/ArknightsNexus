@@ -12,6 +12,7 @@ import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'plan_forms_fixture.dart';
 import 'plan_test_support.dart';
@@ -88,6 +89,14 @@ void main() {
           portrait.charId,
       };
 
+  Future<void> goBack(WidgetTester tester) async {
+    final button = find.byTooltip('육성 계획으로 돌아가기');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
   /// Lets the autosave of an edit happen.
   Future<void> settleSave(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 1));
@@ -152,6 +161,42 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('going to a form and back leaves one page of the plan',
+          (tester) async {
+        save([defaultPlan(_amiya), defaultPlan(_guard)]);
+        await pump(tester, size: size);
+        await openPlanDetail(tester, _amiya);
+        final level = saved(_amiya).target.skillLevels.first;
+        await tester.ensureVisible(key('plan-target-mastery-0-1'));
+        await tester.pumpAndSettle();
+        await tester.tap(key('plan-target-mastery-0-1'));
+        await tester.pump();
+        await tester.ensureVisible(key('plan-open-form-$_guard'));
+        await tester.pump();
+        // Still waiting to be stored when the page of the form opens.
+        expect(level, isNot(8));
+        expect(saved(_amiya).target.skillLevels.first, level);
+        await tester.tap(key('plan-open-form-$_guard'));
+        await tester.pumpAndSettle();
+        expect(saved(_amiya).target.skillLevels.first, 8);
+        await tapPlanKey(tester, 'plan-open-base');
+        await tapPlanKey(tester, 'plan-target-elite-1');
+        await settleSave(tester);
+        expect(saved(_amiya).target.elite, 1);
+
+        // Back is the plan, not an older page of the same operator.
+        await goBack(tester);
+        expect(find.byType(OperatorPlanScreen), findsNothing);
+        expect(find.byType(PlanScreen), findsOneWidget);
+
+        await openPlanDetail(tester, _amiya);
+        await tapPlanKey(tester, 'plan-target-mastery-0-3');
+        await settleSave(tester);
+        expect(saved(_amiya).target.elite, 1);
+        expect(saved(_amiya).target.skillLevels.first, 10);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('the picker offers the forms next to their base',
           (tester) async {
         await pump(tester, size: size);
@@ -187,6 +232,60 @@ void main() {
       });
     });
   }
+
+  testWidgets('a page under another one takes over what that one saved',
+      (tester) async {
+    save([defaultPlan(_amiya)]);
+    await pump(tester, location: '/plan/$_amiya');
+    GoRouter.of(tester.element(find.byType(OperatorPlanScreen)))
+        .push('/plan/$_amiya');
+    await tester.pumpAndSettle();
+    await tapPlanKey(tester, 'plan-target-elite-1');
+    await settleSave(tester);
+    final edited = saved(_amiya).target;
+    expect(edited.elite, 1);
+
+    await goBack(tester);
+    await tapPlanKey(tester, 'plan-target-mastery-0-3');
+    await settleSave(tester);
+    expect(saved(_amiya).target.elite, 1);
+    expect(saved(_amiya).target.level, edited.level);
+    expect(saved(_amiya).target.skillLevels.first, 10);
+  });
+
+  testWidgets('an edit that cannot be saved keeps its page open',
+      (tester) async {
+    save([defaultPlan(_amiya)]);
+    await pump(tester, location: '/plan/$_amiya');
+
+    /// Waits until the message of a failed save is gone from over the links.
+    Future<void> messageGone() async {
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+
+    repository.failWrites = true;
+    await tapPlanKey(tester, 'plan-target-elite-1');
+    await messageGone();
+    await tapPlanKey(tester, 'plan-open-form-$_guard');
+    await messageGone();
+    expect(
+      tester
+          .widget<OperatorPlanScreen>(find.byType(OperatorPlanScreen))
+          .operatorId,
+      _amiya,
+    );
+
+    repository.failWrites = false;
+    await tapPlanKey(tester, 'plan-open-form-$_guard');
+    expect(saved(_amiya).target.elite, 1);
+    expect(
+      tester
+          .widget<OperatorPlanScreen>(find.byType(OperatorPlanScreen))
+          .operatorId,
+      _guard,
+    );
+  });
 
   testWidgets('with unreleased content off only a planned module is there',
       (tester) async {
