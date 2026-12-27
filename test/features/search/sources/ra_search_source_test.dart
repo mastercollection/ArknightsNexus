@@ -2,6 +2,7 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
+import 'package:arknight_nexus/domain/packs/ra_sand.dart';
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_index.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_paths.dart';
@@ -32,8 +33,8 @@ const _source = RaSearchSource();
 
 /// The KR names of some enemies of the two seasons.
 const _enemies = {
-  'enemy_7004_xbdeer': '레포비스트 숏혼',
-  'enemy_7063_xbchpy': '굴착비스트',
+  'enemy_7004_xbdeer': '레포리비스트 숏혼',
+  'enemy_7063_xbchpy': '벨벳비스트',
 };
 
 /// Both seasons published for KR.
@@ -128,13 +129,13 @@ void main() {
   test("an enemy opens its season's page, or the archive where it has none",
       () async {
     final container = _container();
-    final sand = await searchHits(container, 'ra', '레포비스트 숏혼');
+    final sand = await searchHits(container, 'ra', '레포리비스트 숏혼');
     expect(hitIds(sand), contains('sand/enemy/enemy_7004_xbdeer'));
     expect(
       _source.locationOf('sand/enemy/enemy_7004_xbdeer'),
       raSandEnemyPath('enemy_7004_xbdeer'),
     );
-    final anchor = (await searchHits(container, 'ra', '굴착비스트')).single;
+    final anchor = (await searchHits(container, 'ra', '벨벳비스트')).single;
     expect(anchor.id, 'anchor/enemy/enemy_7063_xbchpy');
     expect(anchor.subtitle, endsWith('RA-EX-1, RA-SUB-1'));
     expect(anchor.art, SearchArt.enemy);
@@ -146,16 +147,16 @@ void main() {
     final hits = await searchHits(
       _container(levels: _EveryLevel('enemy_7063_xbchpy')),
       'ra',
-      '굴착비스트',
+      '벨벳비스트',
     );
     expect(hits.single.subtitle, endsWith('RA-1, RA-2, RA-5 +3'));
   });
 
   test("without the enemy pages, only the season's own enemies", () async {
     final container = _container(tools: [fakeTool(raTool.id)]);
-    expect(await searchHits(container, 'ra', '굴착비스트'), isEmpty);
+    expect(await searchHits(container, 'ra', '벨벳비스트'), isEmpty);
     expect(
-      hitIds(await searchHits(container, 'ra', '레포비스트 숏혼')),
+      hitIds(await searchHits(container, 'ra', '레포리비스트 숏혼')),
       contains('sand/enemy/enemy_7004_xbdeer'),
     );
   });
@@ -187,6 +188,33 @@ void main() {
       const NexusI18n(RegionCode.cn),
     );
     expect(index['anchor/event/scene_afterparty_1_enter']!.value.label, '');
+  });
+
+  test('encounters with one title show their ids', () {
+    RaSandEncounter encounter(String id) => RaSandEncounter(
+          id: id,
+          kind: RaSandEncounterKind.values.first,
+          scenes: [raSandFixtureEvents.encounters.first.scenes.first],
+        );
+    final index = raSearchIndex(
+      RaSearchData(
+        events: RaSandEvents(
+          encounters: [
+            encounter('event_forest_1'),
+            encounter('event_forest_2')
+          ],
+        ),
+      ),
+      const NexusI18n(RegionCode.kr),
+    );
+    expect(
+      index['sand/event/event_forest_1']!.value.subtitle,
+      startsWith('event_forest_1 · '),
+    );
+    expect(
+      index['sand/event/event_forest_2']!.value.subtitle,
+      startsWith('event_forest_2 · '),
+    );
   });
 
   test('a season that is off is not searched', () async {

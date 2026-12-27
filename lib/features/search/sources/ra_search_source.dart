@@ -243,7 +243,16 @@ SearchIndex<SearchHit> raSearchIndex(RaSearchData data, NexusI18n i18n) {
     ..._sandEvents(data, i18n),
   ]);
   return SearchIndex([
-    for (final hit in hits) SearchEntry(hit, id: hit.id, names: [hit.title]),
+    for (final hit in hits)
+      SearchEntry(
+        // Two encounters with one title show the ids of the table, without
+        // what this source puts before them.
+        hit.copyWith(
+          subtitle: hit.subtitle.replaceFirst(hit.id, hit.id.split('/').last),
+        ),
+        id: hit.id,
+        names: [hit.title],
+      ),
   ]);
 }
 

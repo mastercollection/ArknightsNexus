@@ -63,8 +63,16 @@ void main() {
 
   test('sources that need the region offer nothing before a word is typed',
       () async {
-    for (final id in ['operators', 'items', 'stages', 'enemies']) {
-      expect(await searchHits(searchContainer(), id, ''), isEmpty, reason: id);
+    final tools = [for (final source in searchSources) fakeTool(source.id)];
+    for (final source in searchSources) {
+      if (!const {'tools', 'actions'}.contains(source.id)) {
+        final container = searchContainer(tools: tools);
+        expect(
+          await searchHits(container, source.id, ''),
+          isEmpty,
+          reason: source.id,
+        );
+      }
     }
   });
 
