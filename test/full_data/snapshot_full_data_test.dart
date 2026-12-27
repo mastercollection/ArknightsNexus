@@ -156,7 +156,8 @@ Future<void> _checkRegion(RegionCode region, String dir) async {
     '${reference.subProfessions.length} branches, '
     '${reference.rooms.length} rooms, ${reference.races.length} races, '
     '${reference.enemyGrades.length} grades, ${reference.tiles.length} tiles, '
-    '${reference.traps.length} devices, '
+    '${reference.traps.length} devices '
+    '(${reference.trapDescriptions.length} with a text), '
     '${reference.zoneOpenDays.length} weekly zones, '
     '${reference.forcedOpen.length} forced openings',
   );
@@ -167,6 +168,8 @@ Future<void> _checkRegion(RegionCode region, String dir) async {
   expect(reference.enemyGrades, isNotEmpty);
   expect(reference.tiles, isNotEmpty);
   expect(reference.traps, isNotEmpty);
+  expect(reference.trapDescriptions, isNotEmpty);
+  expect(reference.traps.keys, containsAll(reference.trapDescriptions.keys));
   expect(reference.zoneOpenDays, isNotEmpty);
   for (final days in reference.zoneOpenDays.values) {
     expect(days, everyElement(inInclusiveRange(1, 7)));
@@ -203,6 +206,18 @@ Future<void> _checkRegion(RegionCode region, String dir) async {
     '${unnamed.isEmpty ? 'none' : unnamed}',
   );
   expect(unnamed, isEmpty);
+
+  final modules = [
+    for (final operator in snapshot.operators) ...operator.modules,
+  ];
+  final released = modules.where((module) => module.releaseTime != null).length;
+  final ranges = modules.where((module) => module.attackRange != null).length;
+  report(
+    'modules ${modules.length}, $released with a date, '
+    '$ranges with an attack range',
+  );
+  expect(released, greaterThan(modules.length * 0.9));
+  expect(ranges, greaterThan(0));
 
   final races = <String>{};
   var withSp = 0;
