@@ -50,6 +50,7 @@ class EventsLookup {
     this.items = const {},
     this.operators = const {},
     this.stageIds = const {},
+    this.stageCosts = const {},
   });
 
   final Map<String, ItemEntry> items;
@@ -57,6 +58,10 @@ class EventsLookup {
 
   /// The stages that have a page.
   final Set<String> stageIds;
+
+  /// The sanity cost of every stage in the stage table, by stage id: that of
+  /// the event's run. 0 or less for one that is not paid with sanity.
+  final Map<String, int> stageCosts;
 
   static const empty = EventsLookup();
 }
@@ -78,6 +83,9 @@ final eventsLookupOfProvider =
         ),
     },
     stageIds: {for (final stage in snapshot.stages) stage.stageId},
+    stageCosts: {
+      for (final stage in snapshot.stages) stage.stageId: stage.apCost,
+    },
   );
 });
 

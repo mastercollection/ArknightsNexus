@@ -1,0 +1,37 @@
+{
+  "stages": [
+    {"stageId":"act46side_st01","code":"OS-ST-1","name":"붕괴","zoneId":"act46side_zone1","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","apCost":0},
+    {"stageId":"act46side_tr01","code":"OS-TR-1","name":"첫눈","zoneId":"act46side_zone1","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act46side/level_act46side_tr01","apCost":0},
+    {"stageId":"act46side_07","code":"OS-7","name":"불타는 마음","zoneId":"act46side_zone1","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act46side/level_act46side_07","apCost":21},
+    {"stageId":"act46side_ex01","code":"OS-EX-1","name":"맑은 물을 마셔라","zoneId":"act46side_zone2","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act46side/level_act46side_ex01","apCost":10},
+    {"stageId":"act46side_ex01#f#","code":"OS-EX-1","name":"맑은 물을 마셔라","zoneId":"act46side_zone2","stageType":"ACTIVITY","difficulty":"FOUR_STAR","diffGroup":"NONE","levelId":"Activities/act46side/level_act46side_ex01","apCost":10},
+    {"stageId":"act46side_ex02","code":"OS-EX-2","name":"이웃을 공경하라","zoneId":"act46side_zone2","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act46side/level_act46side_ex02","apCost":10},
+    {"stageId":"act46side_s01","code":"OS-S-1","name":"눈싸움","zoneId":"act46side_zone3","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act46side/level_act46side_sub-1-1","apCost":15},
+    {"stageId":"act46side_s01#f#","code":"OS-S-1","name":"눈싸움","zoneId":"act46side_zone3","stageType":"ACTIVITY","difficulty":"FOUR_STAR","diffGroup":"NONE","levelId":"Activities/act46side/level_act46side_sub-1-1","apCost":15},
+    {"stageId":"act46side_s02","code":"OS-S-2","name":"눈사람","zoneId":"act46side_zone3","stageType":"ACTIVITY","difficulty":"NORMAL","diffGroup":"NONE","levelId":"Activities/act46side/level_act46side_sub-1-2","apCost":15}
+  ],
+  "levels": {
+    "activities/act46side/level_act46side_tr01": {"enemies":[{"id":"enemy_1383_windog","overridden":true,"count":14},{"id":"enemy_1385_winbom","count":4}]},
+    "activities/act46side/level_act46side_07": {"enemies":[{"id":"enemy_10138_xdsnow","count":28},{"id":"enemy_10139_xdseal","count":72},{"id":"enemy_10143_xdmush","overridden":true,"count":4},{"id":"enemy_10142_xdturt","count":18}]},
+    "activities/act46side/level_act46side_ex01": {"enemies":[{"id":"enemy_10138_xdsnow_2","count":16},{"id":"enemy_10139_xdseal_2","count":18},{"id":"enemy_10145_xdrock_2","count":5,"branch":9}]},
+    "activities/act46side/level_act46side_ex02": {"enemies":[{"id":"enemy_10138_xdsnow_2","count":9},{"id":"enemy_10143_xdmush_2","count":4},{"id":"enemy_10145_xdrock_2","count":4},{"id":"enemy_10142_xdturt_2","count":18},{"id":"enemy_10141_xdpeng_2","count":4}]},
+    "activities/act46side/level_act46side_sub-1-1": {"enemies":[{"id":"enemy_10142_xdturt_2","count":5},{"id":"enemy_10141_xdpeng_2","count":10},{"id":"enemy_10139_xdseal_2","count":6},{"id":"enemy_10138_xdsnow_2","count":28},{"id":"enemy_10144_xdelk_2","count":1}]},
+    "activities/act46side/level_act46side_sub-1-2": {"enemies":[{"id":"enemy_10138_xdsnow_2","count":21,"hidden":{"raid":9}},{"id":"enemy_10141_xdpeng_2","count":4},{"id":"enemy_10139_xdseal_2","count":8},{"id":"enemy_10140_xdbird_2","overridden":true,"count":7},{"id":"enemy_10144_xdelk_2","count":4},{"id":"enemy_10142_xdturt_2","count":5}],"groups":{"raid":["FOUR_STAR"]}}
+  },
+  "enemies": [
+    {"enemyId":"enemy_10138_xdsnow","name":"눈의 아이","enemyIndex":"KL01","levelType":"NORMAL","sortId":1079},
+    {"enemyId":"enemy_10138_xdsnow_2","name":"눈의 악동","enemyIndex":"KL02","levelType":"NORMAL","sortId":1080},
+    {"enemyId":"enemy_10139_xdseal","name":"몽글몽글 눈덩이","enemyIndex":"KL03","levelType":"NORMAL","sortId":1081},
+    {"enemyId":"enemy_10139_xdseal_2","name":"어둠어둠 눈덩이","enemyIndex":"KL04","levelType":"NORMAL","sortId":1082},
+    {"enemyId":"enemy_10140_xdbird_2","name":"협곡 눈정령","enemyIndex":"KL06","levelType":"NORMAL","sortId":1084},
+    {"enemyId":"enemy_10141_xdpeng_2","name":"서리를 품은 파울비스트","enemyIndex":"KL08","levelType":"NORMAL","sortId":1086},
+    {"enemyId":"enemy_10142_xdturt","name":"플립셸비스트","enemyIndex":"KL09","levelType":"ELITE","sortId":1087},
+    {"enemyId":"enemy_10142_xdturt_2","name":"얼음 플립셸비스트","enemyIndex":"KL10","levelType":"ELITE","sortId":1088},
+    {"enemyId":"enemy_10143_xdmush","name":"눈버섯","enemyIndex":"KL11","levelType":"ELITE","sortId":1089},
+    {"enemyId":"enemy_10143_xdmush_2","name":"환생 눈버섯","enemyIndex":"KL12","levelType":"ELITE","sortId":1090},
+    {"enemyId":"enemy_10144_xdelk_2","name":"검은 뿔의 루울","enemyIndex":"KL14","levelType":"ELITE","sortId":1092},
+    {"enemyId":"enemy_10145_xdrock_2","name":"스토리스빗","enemyIndex":"KL16","levelType":"ELITE","sortId":1094},
+    {"enemyId":"enemy_1383_windog","name":"태엽 순찰 기계","enemyIndex":"VM5","levelType":"NORMAL","sortId":734},
+    {"enemyId":"enemy_1385_winbom","name":"'제트 캐니스터'","enemyIndex":"VM9","levelType":"ELITE","sortId":738}
+  ]
+}
