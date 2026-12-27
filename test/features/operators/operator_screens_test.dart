@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/app/app.dart';
 import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/app/shell.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
@@ -19,6 +22,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../support/fake_image_cache_service.dart';
 import '../../support/fake_pack_service.dart';
@@ -831,6 +835,52 @@ void main() {
       expect(find.byType(OperatorsListPage), findsNothing);
       expect(find.text('Doctor.'), findsOneWidget);
       expect(find.byTooltip('뒤로가기'), findsOneWidget);
+    });
+
+    testWidgets('PC: closing an operator opened over a page returns there',
+        (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpApp(
+        tester,
+        operatorService,
+        regionSyncService,
+        userDataRepository,
+      );
+      final router = GoRouter.of(tester.element(find.byType(NexusShell)));
+      String location() =>
+          router.routerDelegate.currentConfiguration.last.matchedLocation;
+      Finder close() => find.byTooltip('닫기');
+
+      router.go('/tools');
+      await tester.pumpAndSettle();
+      unawaited(router.push('/operators/char_002_amiya'));
+      await tester.pumpAndSettle();
+      await tester.tap(close());
+      await tester.pumpAndSettle();
+      expect(location(), '/tools');
+
+      // Picking another one in the list does not add a page either, and the
+      // list keeps its place.
+      unawaited(router.push('/operators/char_002_amiya'));
+      await tester.pumpAndSettle();
+      final list = tester.state(find.byType(OperatorsWorkspace));
+      await tester.tap(find.text('Kaltsit').first);
+      await tester.pumpAndSettle();
+      expect(location(), '/operators/char_003_kalts');
+      expect(tester.state(find.byType(OperatorsWorkspace)), same(list));
+      await tester.tap(close());
+      await tester.pumpAndSettle();
+      expect(location(), '/tools');
+
+      // From the section itself the pane closes to the list, as before.
+      router.go('/operators/char_002_amiya');
+      await tester.pumpAndSettle();
+      await tester.tap(close());
+      await tester.pumpAndSettle();
+      expect(location(), '/operators');
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('PC sidebar groups fold and unfold', (tester) async {

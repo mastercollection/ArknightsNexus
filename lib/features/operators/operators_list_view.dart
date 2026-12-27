@@ -137,6 +137,11 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
             kind: RdStateKind.error,
             title: i18n.t('operatorsList.states.errorTitle'),
             message: list.errorMessage,
+            action: RdButton(
+              label: i18n.t('kit.retry'),
+              variant: RdButtonVariant.tonal,
+              onPressed: list.load,
+            ),
           ),
         ),
       ];

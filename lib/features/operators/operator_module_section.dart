@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../modules/modules_tool.dart';
 import 'operator_detail_view_model.dart';
 import 'operator_detail_widgets.dart';
 import 'operator_module_story_sheet.dart';
@@ -21,6 +22,7 @@ class OperatorModuleSection extends StatefulWidget {
     this.compact = false,
     this.stageCodes = const {},
     this.onStageTap,
+    this.onMissionsTap,
     super.key,
   });
 
@@ -43,6 +45,10 @@ class OperatorModuleSection extends StatefulWidget {
 
   /// Opens the stage of a mission; null leaves the missions without links.
   final ValueChanged<String>? onStageTap;
+
+  /// Opens the module missions of the operator, with what the account has
+  /// and how each is cleared; null leaves the button out.
+  final VoidCallback? onMissionsTap;
 
   @override
   State<OperatorModuleSection> createState() => _OperatorModuleSectionState();
@@ -123,6 +129,7 @@ class _OperatorModuleSectionState extends State<OperatorModuleSection> {
             onTermTap: widget.onTermTap,
             stageCodes: widget.stageCodes,
             onStageTap: widget.onStageTap,
+            onMissionsTap: widget.onMissionsTap,
             onLevelChanged: (value) => setState(() => _selectedLevel = value),
           ),
       ],
@@ -281,6 +288,7 @@ class _ModuleCard extends StatelessWidget {
     required this.onLevelChanged,
     required this.stageCodes,
     this.onStageTap,
+    this.onMissionsTap,
     this.onTermTap,
   });
 
@@ -294,6 +302,7 @@ class _ModuleCard extends StatelessWidget {
   final TermTapCallback? onTermTap;
   final Map<String, String> stageCodes;
   final ValueChanged<String>? onStageTap;
+  final VoidCallback? onMissionsTap;
 
   /// Trust needed for the selected stage (`unlockFavorPercents`).
   int? get _favorPercent {
@@ -436,6 +445,18 @@ class _ModuleCard extends StatelessWidget {
                     stageCode: stageCodes[mission.jumpStageId],
                     i18n: i18n,
                     onStageTap: onStageTap,
+                  ),
+                if (onMissionsTap != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: RdButton(
+                      key: const ValueKey('module-missions-tool'),
+                      label: i18n.t('modules.tool.title'),
+                      icon: modulesTool.icon,
+                      variant: RdButtonVariant.tonal,
+                      height: compact ? 44 : 36,
+                      onPressed: onMissionsTap,
+                    ),
                   ),
               ],
             ),

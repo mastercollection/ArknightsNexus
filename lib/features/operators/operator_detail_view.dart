@@ -10,17 +10,22 @@ import '../../data_sources/image_source.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../../services/dps/branch_rules.dart';
 import '../../services/image_cache_service.dart';
 import '../../services/operator_service.dart';
 import '../../services/rich_description.dart';
 import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
+import '../dps/dps_tool.dart';
+import '../modules/modules_tool.dart';
 import '../recruit/recruit_tool.dart';
 import '../shared/app_prefs.dart';
 import '../shared/operator_favorites.dart';
 import '../shared/operator_obtain.dart';
+import '../shared/workspace_navigation.dart';
 import '../stages/stages_screen.dart';
+import '../tools/nexus_tool.dart';
 import '../tools/tool_registry.dart';
 import 'operator_detail_panels.dart';
 import 'operator_detail_view_model.dart';
@@ -505,9 +510,14 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     if (_compact) {
       context.push(path);
     } else {
-      context.go(path);
+      openInWorkspace(context, path, paneOpen: true);
     }
   }
+
+  /// Whether a tool is there to link to: its route exists only then.
+  bool _hasTool(NexusTool target) => ref
+      .watch(nexusToolsProvider)
+      .any((tool) => tool.id == target.id && tool.available);
 
   void _openStage(String stageId) {
     context.push(StagesScreen.detailPath(stageId));
@@ -611,10 +621,10 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
             .valueOrNull
             ?.contains(operator.id) ??
         false;
-    // The calculator's route exists only once the tool is available.
-    final recruitLink = ref.watch(nexusToolsProvider).any(
-          (tool) => tool.id == recruitTool.id && tool.available,
-        );
+    final recruitLink = _hasTool(recruitTool);
+    final dpsLink = _hasTool(dpsTool) &&
+        dpsBranchDealsDamage(operator.facets) &&
+        !dpsNonAttackers.contains(operator.id);
     final related = relatedOperators(
       operator,
       _allOperators,
@@ -642,6 +652,8 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       onRecruitTap: recruitLink
           ? () => context.push(recruitLookupPath(operator.id))
           : null,
+      onDpsTap:
+          dpsLink ? () => context.push(dpsOperatorPath(operator.id)) : null,
       owned: owned == null
           ? null
           : [
@@ -674,9 +686,11 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
               ),
             ],
     );
+    final background = _compact ? RdColors.bg : RdColors.surface1;
     final tabs = _DetailTabs(
       key: const ValueKey('detail-tabs'),
       semanticLabel: i18n.t('rd.operators.detail.sections'),
+      background: background,
       selected: extra?.id ?? section.name,
       tabs: [
         for (final entry in sections)
@@ -752,7 +766,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
                   SliverPersistentHeader(
                     pinned: true,
                     delegate: _StickyTabsDelegate(
-                      background: _compact ? RdColors.bg : RdColors.surface1,
+                      background: background,
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: side),
                         child: tabs,
@@ -848,6 +862,9 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
           compact: _compact,
           stageCodes: _stageCodes,
           onStageTap: _openStage,
+          onMissionsTap: _hasTool(modulesTool)
+              ? () => context.push(modulesOperatorPath(operator.id))
+              : null,
         );
       case DetailSection.skills:
         return OperatorSkillsPanel(
@@ -922,6 +939,11 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       kind = RdStateKind.error;
       title = i18n.t('operatorDetail.states.errorTitle');
       message = _errorMessage;
+      action = RdButton(
+        label: i18n.t('kit.retry'),
+        variant: RdButtonVariant.tonal,
+        onPressed: _load,
+      );
     } else {
       kind = RdStateKind.empty;
       title = i18n.t('operatorDetail.states.notFoundTitle');
@@ -1155,6 +1177,7 @@ class _DetailTabs extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     required this.semanticLabel,
+    required this.background,
     super.key,
   });
 
@@ -1164,6 +1187,11 @@ class _DetailTabs extends StatelessWidget {
   /// The space a tab keeps on each side of its label when widths are equal.
   static const _equalPadding = 4.0;
 
+  /// The space beside a label in the scrolling strip, and the least one with
+  /// which the tabs still stand side by side without scrolling.
+  static const _scrollPadding = 14.0;
+  static const _tightPadding = 6.0;
+
   /// A label's style; the selected tab's weight is the wider one.
   static TextStyle _labelStyle({required bool selected}) => TextStyle(
         fontSize: 14,
@@ -1171,8 +1199,8 @@ class _DetailTabs extends StatelessWidget {
         color: selected ? RdColors.text : RdColors.text3,
       );
 
-  /// Whether every label fits a tab of [width] without being scaled down.
-  bool _labelsFit(BuildContext context, double width) {
+  /// The width of each label, as wide as when it is selected.
+  List<double> _labelWidths(BuildContext context) {
     final style =
         DefaultTextStyle.of(context).style.merge(_labelStyle(selected: true));
     final painter = TextPainter(
@@ -1181,15 +1209,14 @@ class _DetailTabs extends StatelessWidget {
       maxLines: 1,
     );
     try {
-      for (final (_, label) in tabs) {
-        painter
-          ..text = TextSpan(text: label, style: style)
-          ..layout();
-        if (painter.width > width - _equalPadding * 2) {
-          return false;
-        }
-      }
-      return true;
+      return [
+        for (final (_, label) in tabs)
+          (painter
+                ..text = TextSpan(text: label, style: style)
+                ..layout())
+              .width
+              .ceilToDouble(),
+      ];
     } finally {
       painter.dispose();
     }
@@ -1200,6 +1227,21 @@ class _DetailTabs extends StatelessWidget {
   final String selected;
   final ValueChanged<String> onChanged;
   final String semanticLabel;
+
+  /// What the tabs lie on.
+  final Color background;
+
+  List<Widget> _tabs({required double padding, bool scrolling = false}) => [
+        for (final (id, label) in tabs)
+          _DetailTab(
+            key: ValueKey('detail-tab-$id'),
+            label: label,
+            selected: id == selected,
+            padding: padding,
+            scrolling: scrolling,
+            onTap: () => onChanged(id),
+          ),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -1213,38 +1255,38 @@ class _DetailTabs extends StatelessWidget {
         ),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final share = constraints.maxWidth / math.max(1, tabs.length);
-            if (share >= _minTabWidth && _labelsFit(context, share)) {
+            final width = constraints.maxWidth;
+            final share = width / math.max(1, tabs.length);
+            final labels = _labelWidths(context);
+            final widest = labels.fold(0.0, math.max);
+            if (share >= _minTabWidth && widest <= share - _equalPadding * 2) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (id, label) in tabs)
-                    Expanded(
-                      child: _DetailTab(
-                        key: ValueKey('detail-tab-$id'),
-                        label: label,
-                        selected: id == selected,
-                        onTap: () => onChanged(id),
-                      ),
-                    ),
+                  for (final tab in _tabs(padding: _equalPadding))
+                    Expanded(child: tab),
                 ],
               );
             }
-            return SingleChildScrollView(
-              key: const ValueKey('detail-tabs-scroll'),
-              scrollDirection: Axis.horizontal,
-              child: Row(
+            // Labels of different lengths: each tab as wide as its own.
+            final free = width - labels.fold(0.0, (sum, label) => sum + label);
+            final padding = free / (math.max(1, tabs.length) * 2);
+            if (padding >= _tightPadding) {
+              return Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (id, label) in tabs)
-                    _DetailTab(
-                      key: ValueKey('detail-tab-$id'),
-                      label: label,
-                      selected: id == selected,
-                      scrolling: true,
-                      onTap: () => onChanged(id),
-                    ),
+                  for (final (index, tab)
+                      in _tabs(padding: _equalPadding).indexed)
+                    SizedBox(width: labels[index] + padding * 2, child: tab),
                 ],
+              );
+            }
+            return RdScrollStrip(
+              scrollKey: const ValueKey('detail-tabs-scroll'),
+              background: background,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _tabs(padding: _scrollPadding, scrolling: true),
               ),
             );
           },
@@ -1259,6 +1301,7 @@ class _DetailTab extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    required this.padding,
     this.scrolling = false,
     super.key,
   });
@@ -1266,6 +1309,9 @@ class _DetailTab extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// The space on each side of the label.
+  final double padding;
 
   /// In the scrolling strip: as wide as its label, and a tap brings the
   /// whole tab into view.
@@ -1295,9 +1341,7 @@ class _DetailTab extends StatelessWidget {
         child: Container(
           height: _DetailTabs.height,
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(
-            horizontal: scrolling ? 14 : _DetailTabs._equalPadding,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: padding),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -1328,6 +1372,7 @@ class _HeroCard extends StatelessWidget {
     this.recruitOnly = false,
     this.limited = false,
     this.onRecruitTap,
+    this.onDpsTap,
     this.trailing,
     this.owned,
   });
@@ -1351,6 +1396,10 @@ class _HeroCard extends StatelessWidget {
   /// Opens the recruitment calculator on this operator; null while the
   /// calculator is not available (the badge is then plain).
   final VoidCallback? onRecruitTap;
+
+  /// Opens the DPS calculator with this operator; null for one it does not
+  /// count and while it is not available.
+  final VoidCallback? onDpsTap;
 
   /// The imported account's training of the operator, if it is owned.
   final String? owned;
@@ -1563,6 +1612,18 @@ class _HeroCard extends StatelessWidget {
         if (obtainRow != null) obtainRow,
         if (operator.quote.isNotEmpty) _QuoteLine(operator.quote),
         ...tags,
+        if (onDpsTap != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: RdButton(
+              key: const Key('operator-detail-dps'),
+              label: i18n.t('dps.tool.title'),
+              icon: dpsTool.icon,
+              variant: RdButtonVariant.tonal,
+              height: compact ? 44 : 36,
+              onPressed: onDpsTap,
+            ),
+          ),
       ],
     );
     if (compact) {

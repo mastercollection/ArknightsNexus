@@ -29,6 +29,7 @@ import 'package:arknight_nexus/services/region_readiness.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_rich_text.dart';
+import 'package:arknight_nexus/ui/redesign/rd_scroll_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -408,6 +409,16 @@ void main() {
               body: Text('RECRUIT ${state.uri.queryParameters['operator']}'),
             ),
           ),
+          for (final tool in const ['dps', 'modules'])
+            GoRoute(
+              path: '/tools/$tool',
+              builder: (context, state) => Scaffold(
+                body: Text(
+                  '${tool.toUpperCase()} '
+                  '${state.uri.queryParameters['operator']}',
+                ),
+              ),
+            ),
         ],
       );
       final sync = _FakeRegionSyncService(terms);
@@ -452,7 +463,11 @@ void main() {
         );
 
     Future<void> openTab(WidgetTester tester, String label) async {
-      await tester.ensureVisible(tab(label));
+      // To the middle: a chevron covers the ends of a scrolling strip.
+      await Scrollable.ensureVisible(
+        tester.element(tab(label)),
+        alignment: 0.5,
+      );
       await tester.pumpAndSettle();
       await tester.tap(tab(label));
       await tester.pumpAndSettle();
@@ -1183,8 +1198,8 @@ void main() {
       expect(rect.left, greaterThanOrEqualTo(0));
       expect(rect.right, lessThanOrEqualTo(390));
 
-      // Nor do six when one label is wider than its share: the strip
-      // scrolls instead of shrinking the label.
+      // Six with a label wider than its share still fit, each as wide as
+      // its own label.
       await pumpDetail(
         tester,
         overrides: [
@@ -1198,10 +1213,14 @@ void main() {
           ]),
         ],
       );
-      expect(find.byKey(const ValueKey('detail-tabs-scroll')), findsOneWidget);
+      expect(find.byKey(const ValueKey('detail-tabs-scroll')), findsNothing);
       expect(
         tester.getSize(find.text('Potentials')).width,
         greaterThan(390 / 6),
+      );
+      expect(
+        tester.getRect(find.byKey(const ValueKey('detail-tab-long'))).right,
+        lessThanOrEqualTo(390 - 16),
       );
 
       // The PC pane is 400 px wide at least: six fit, eleven scroll.
@@ -1211,6 +1230,88 @@ void main() {
       await openTab(tester, 'Section e');
       expect(find.text('BODY e'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a strip that goes on says so and scrolls on a click',
+        (tester) async {
+      Finder chevron({required bool end}) =>
+          find.byKey(RdScrollStrip.chevronKey(end: end));
+      await pumpDetail(tester);
+      expect(chevron(end: true), findsNothing);
+
+      await pumpDetail(
+        tester,
+        overrides: [
+          operatorSectionsProvider.overrideWithValue([
+            operatorBaseSkillsSection,
+            for (final id in ['a', 'b', 'c'])
+              OperatorSection(
+                id: id,
+                titleKey: 'Section $id',
+                available: true,
+                builder: _emptySection,
+              ),
+          ]),
+        ],
+      );
+      expect(chevron(end: true), findsOneWidget);
+      expect(chevron(end: false), findsNothing);
+      final last = find.byKey(const ValueKey('detail-tab-c'));
+      expect(tester.getRect(last).right, greaterThan(390));
+
+      for (var taps = 0;
+          taps < 5 && chevron(end: true).evaluate().isNotEmpty;
+          taps++) {
+        await tester.tap(chevron(end: true));
+        await tester.pumpAndSettle();
+      }
+      expect(tester.getRect(last).right, lessThanOrEqualTo(390));
+      expect(chevron(end: true), findsNothing);
+      expect(chevron(end: false), findsOneWidget);
+    });
+
+    testWidgets('links the DPS calculator for an operator who deals damage',
+        (tester) async {
+      final button = find.byKey(const Key('operator-detail-dps'));
+      await pumpDetail(
+        tester,
+        overrides: [nexusToolsProvider.overrideWithValue(const [])],
+      );
+      expect(button, findsNothing);
+
+      await pumpDetail(
+        tester,
+        overrides: [
+          nexusToolsProvider.overrideWithValue([fakeTool('dps')]),
+        ],
+      );
+      await tapVisible(tester, button);
+      expect(find.text('DPS $_schwarzId'), findsOneWidget);
+    });
+
+    testWidgets('the missions of a module lead to the mission planner',
+        (tester) async {
+      final button = find.byKey(const ValueKey('module-missions-tool'));
+      final modules = _i18n.t('operatorDetail.sections.modules');
+      await pumpDetail(
+        tester,
+        overrides: [nexusToolsProvider.overrideWithValue(const [])],
+      );
+      await openTab(tester, modules);
+      await tapVisible(tester, find.text('ARC-X'));
+      expect(find.byKey(const ValueKey('module-missions')), findsOneWidget);
+      expect(button, findsNothing);
+
+      await pumpDetail(
+        tester,
+        overrides: [
+          nexusToolsProvider.overrideWithValue([fakeTool('modules')]),
+        ],
+      );
+      await openTab(tester, modules);
+      await tapVisible(tester, find.text('ARC-X'));
+      await tapVisible(tester, button);
+      expect(find.text('MODULES $_schwarzId'), findsOneWidget);
     });
 
     testWidgets('every tab lays out on a phone and on PC', (tester) async {

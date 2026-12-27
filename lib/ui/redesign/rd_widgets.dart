@@ -10,6 +10,7 @@ export 'rd_inputs.dart';
 export 'rd_layout.dart';
 export 'rd_media.dart';
 export 'rd_rich_text.dart';
+export 'rd_scroll_strip.dart';
 export 'rd_sheet.dart';
 export 'rd_tokens.dart';
 export 'rd_tool_page.dart';

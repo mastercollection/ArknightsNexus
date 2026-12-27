@@ -11,6 +11,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../shared/number_format.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
+import '../shared/workspace_navigation.dart';
 import 'enemies_tool.dart';
 import 'enemy_detail_screen.dart';
 import 'enemy_filters.dart';
@@ -176,8 +177,8 @@ class _EnemiesListPageState extends ConsumerState<_EnemiesListPage> {
 /// Wide windows: filters (expanded layouts) | list | the selected enemy.
 ///
 /// Both routes of the tool render it and the selection is the route, so
-/// picking an enemy uses `context.go`: the stack does not grow and the list
-/// keeps its place.
+/// picking an enemy changes it ([openInWorkspace]): the stack does not grow
+/// and the list keeps its place.
 class EnemiesWorkspace extends ConsumerStatefulWidget {
   const EnemiesWorkspace({this.selectedId, super.key});
 
@@ -195,6 +196,14 @@ class _EnemiesWorkspaceState extends ConsumerState<EnemiesWorkspace> {
     _url.cancel();
     super.dispose();
   }
+
+  void _open(EnemyEntry enemy) => openInWorkspace(
+        context,
+        enemyPath(enemy.enemyId),
+        paneOpen: widget.selectedId != null,
+      );
+
+  void _close() => closeWorkspacePane(context, listPath: _listLocation());
 
   @override
   Widget build(BuildContext context) {
@@ -226,13 +235,13 @@ class _EnemiesWorkspaceState extends ConsumerState<EnemiesWorkspace> {
                     tooltip: i18n.t('stages.closeEnemy'),
                     filled: false,
                     size: 40,
-                    onPressed: () => context.go(_listLocation()),
+                    onPressed: _close,
                   ),
                 ),
                 EnemyDetailView(
                   enemyId: selectedId,
-                  onOpenEnemy: (enemy) => context.go(enemyPath(enemy.enemyId)),
-                  onBackToList: () => context.go(_listLocation()),
+                  onOpenEnemy: _open,
+                  onBackToList: _close,
                 ),
               ],
             ),
@@ -271,7 +280,7 @@ class _EnemiesWorkspaceState extends ConsumerState<EnemiesWorkspace> {
                   selectedId: selectedId,
                   onOpen: (enemy) {
                     _url.cancel();
-                    context.go(enemyPath(enemy.enemyId));
+                    _open(enemy);
                   },
                 ),
               ),
