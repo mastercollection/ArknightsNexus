@@ -60,7 +60,11 @@ final class RogueGuide {
   bool get hasUnreleased =>
       floors.any((floor) => floor.unreleasedSource != null) ||
       relics.any((relic) => relic.unreleasedSource != null) ||
-      squads.any((squad) => squad.unreleasedSource != null) ||
+      squads.any(
+        (squad) =>
+            squad.unreleasedSource != null ||
+            squad.levels.any((level) => level.unreleasedSource != null),
+      ) ||
       endings.any((ending) => ending.unreleasedSource != null) ||
       modes.any(
         (mode) => mode.grades.any((grade) => grade.unreleasedSource != null),
@@ -128,7 +132,11 @@ final class RogueGuide {
       ],
       squads: [
         for (final squad in squads)
-          if (squad.unreleasedSource == null) squad,
+          if (squad.unreleasedSource == null)
+            squad.withLevels([
+              for (final level in squad.levels)
+                if (level.unreleasedSource == null) level,
+            ]),
       ],
       modes: [
         for (final mode in modes)
@@ -623,6 +631,14 @@ final class RogueSquad {
         unreleasedSource: source,
       );
 
+  RogueSquad withLevels(List<RogueSquadLevel> levels) => RogueSquad(
+        id: id,
+        name: name,
+        levels: levels,
+        outcomes: outcomes,
+        unreleasedSource: unreleasedSource,
+      );
+
   factory RogueSquad.fromJson(Map<String, Object?> json) => RogueSquad(
         id: json['id']! as String,
         name: json['name']! as String,
@@ -642,26 +658,46 @@ final class RogueSquad {
 
 final class RogueSquadLevel {
   const RogueSquadLevel({
+    required this.id,
     required this.name,
     required this.effect,
     this.unlock = '',
+    this.unreleasedSource,
   });
 
+  /// The item the level is; the base level's is the squad's own.
+  final String id;
   final String name;
   final String effect;
   final String unlock;
 
+  /// Set for a level only a region ahead has of a squad the pack's own
+  /// region has; see [RogueSquad.unreleasedSource].
+  final String? unreleasedSource;
+
+  RogueSquadLevel from(String source) => RogueSquadLevel(
+        id: id,
+        name: name,
+        effect: effect,
+        unlock: unlock,
+        unreleasedSource: source,
+      );
+
   factory RogueSquadLevel.fromJson(Map<String, Object?> json) =>
       RogueSquadLevel(
+        id: json['id'] as String? ?? '',
         name: json['name']! as String,
         effect: json['effect'] as String? ?? '',
         unlock: json['unlock'] as String? ?? '',
+        unreleasedSource: json['from'] as String?,
       );
 
   Map<String, Object?> toJson() => {
+        'id': id,
         'name': name,
         'effect': effect,
         if (unlock.isNotEmpty) 'unlock': unlock,
+        if (unreleasedSource != null) 'from': unreleasedSource,
       };
 }
 

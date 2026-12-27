@@ -333,6 +333,7 @@ List<RogueSquad> _squads(RawRogueDetail raw) {
                   .compareTo(raw.bands[b.id]?.level ?? 0),
             ))
             RogueSquadLevel(
+              id: item.id,
               name: item.name,
               effect: item.usage,
               unlock: item.unlock,

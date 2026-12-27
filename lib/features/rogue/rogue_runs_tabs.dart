@@ -55,15 +55,19 @@ class _SquadCard extends StatelessWidget {
           for (final (index, level) in levels.indexed) ...[
             SizedBox(height: index == 0 ? 6 : 12),
             if (levels.length > 1) ...[
-              Text(
-                index == 0
-                    ? i18n.t('rogue.squad.base')
-                    : i18n.t('rogue.squad.upgrade', {'level': index}),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: RdColors.accentText,
+              _Title(
+                Text(
+                  index == 0
+                      ? i18n.t('rogue.squad.base')
+                      : i18n.t('rogue.squad.upgrade', {'level': index}),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: RdColors.accentText,
+                  ),
                 ),
+                source: level.unreleasedSource,
+                i18n: i18n,
               ),
               const SizedBox(height: 2),
             ],

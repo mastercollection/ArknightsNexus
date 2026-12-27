@@ -704,6 +704,46 @@ void main() {
       );
     });
 
+    test('a squad the region has gains the new upgrade', () {
+      // As CN's rogue_6_band_25 to 27 are, the third level of squads KR has.
+      PackInput input() {
+        final ahead = rogueFixtureTable(RegionCode.cn);
+        final detail =
+            ((ahead['details']! as Map)['rogue_6']! as Map).cast<String, Map>();
+        final items = detail['items']!;
+        items['rogue_6_band_25'] = {
+          ...items['rogue_6_band_2']! as Map,
+          'id': 'rogue_6_band_25',
+          'usage': '不受实托邦·方针影响',
+        };
+        detail['bandRef']!['rogue_6_band_25'] = {
+          'itemId': 'rogue_6_band_25',
+          'bandLevel': 2,
+          'normalBandId': 'rogue_6_band_1',
+        };
+        return rogueFixtureInput(rogueFixtureTable(), ahead);
+      }
+
+      final guide = rogueGuidePack.normalize(input())['rogue_6']!;
+      RogueSquad squadOf(RogueGuide guide) =>
+          guide.squads.firstWhere((squad) => squad.id == 'rogue_6_band_1');
+      final squad = squadOf(guide);
+      expect(squad.unreleasedSource, isNull);
+      expect(
+        [for (final level in squad.levels) (level.id, level.unreleasedSource)],
+        [
+          ('rogue_6_band_1', null),
+          ('rogue_6_band_2', null),
+          ('rogue_6_band_25', 'cn'),
+        ],
+      );
+      expect(squad.levels.last.effect, '不受实托邦·方针影响');
+      expect(encoded(guide.released()), encoded(_guide(6)));
+      // It is no squad of its own.
+      final topic = roguePack.normalize(input())['']!.topic('rogue_6')!;
+      expect(topic.ahead['cn']!.squads, 1);
+    });
+
     test('an ending the region has gains the new last operation', () {
       final ending =
           guide.endings.firstWhere((ending) => ending.id == 'ro6_ending_2');

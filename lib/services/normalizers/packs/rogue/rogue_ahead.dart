@@ -121,6 +121,7 @@ RogueGuide _merge(
   }
   final aheadRelics = {for (final relic in ahead.relics) relic.id: relic};
   final aheadEndings = {for (final ending in ahead.endings) ending.id: ending};
+  final aheadSquads = {for (final squad in ahead.squads) squad.id: squad};
   final aheadModes = {for (final mode in ahead.modes) mode.id: mode};
 
   final numbers = {for (final floor in own.floors) floor.number};
@@ -172,7 +173,12 @@ RogueGuide _merge(
         relic.copyWith(swaps: pairsOf(relic), unreleasedSource: source),
     ],
     squads: [
-      ...own.squads,
+      for (final squad in own.squads)
+        squad.withLevels([
+          ...squad.levels,
+          for (final level in aheadSquads[squad.id]?.levels ?? const [])
+            if (!known.items.contains(level.id)) level.from(source),
+        ]),
       for (final squad in ahead.squads)
         if (!known.items.contains(squad.id)) squad.from(source),
     ],
