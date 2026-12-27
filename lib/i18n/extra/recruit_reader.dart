@@ -27,6 +27,9 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
         '이 서버 언어의 태그가 보이는 화면인지 확인하세요. 태그 부분만 크게 잘라 내면 더 잘 읽힙니다.',
     'recruit_reader.badPicture.title': '이미지를 열 수 없습니다',
     'recruit_reader.badPicture.message': 'PNG나 JPG 같은 일반적인 이미지 파일을 사용하세요.',
+    'recruit_reader.noAccess.title': '이미지를 열 수 없습니다',
+    'recruit_reader.noAccess.message':
+        '다른 프로그램이 사용 중이거나 이 PC에 내려받지 않은 파일일 수 있습니다. 잠시 뒤 다시 고르거나 스크린샷을 붙여넣으세요.',
     'recruit_reader.clipboardEmpty.title': '클립보드에 이미지가 없습니다',
     'recruit_reader.clipboardEmpty.message':
         '화면을 캡처(Windows + Shift + S)하거나 이미지를 복사한 뒤 다시 붙여넣으세요.',
@@ -59,6 +62,9 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
     'recruit_reader.none.message': '请确认截图中有本服务器语言的标签。只截取标签部分并放大，识别效果更好。',
     'recruit_reader.badPicture.title': '无法打开图片',
     'recruit_reader.badPicture.message': '请使用 PNG、JPG 等常见的图片文件。',
+    'recruit_reader.noAccess.title': '无法打开图片',
+    'recruit_reader.noAccess.message':
+        '该文件可能正被其他程序使用，或尚未下载到本机。请稍后重新选择，或直接粘贴截图。',
     'recruit_reader.clipboardEmpty.title': '剪贴板中没有图片',
     'recruit_reader.clipboardEmpty.message':
         '请先截图（Windows + Shift + S）或复制图片，然后再粘贴。',
@@ -92,6 +98,9 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
         'このサーバーの言語のタグが写っているか確認してください。タグの部分だけを大きく切り取ると読み取りやすくなります。',
     'recruit_reader.badPicture.title': '画像を開けません',
     'recruit_reader.badPicture.message': 'PNG や JPG などの一般的な画像ファイルを使ってください。',
+    'recruit_reader.noAccess.title': '画像を開けません',
+    'recruit_reader.noAccess.message':
+        '別のプログラムが使用中か、この PC にダウンロードされていない可能性があります。少し待ってから選び直すか、スクリーンショットを貼り付けてください。',
     'recruit_reader.clipboardEmpty.title': 'クリップボードに画像がありません',
     'recruit_reader.clipboardEmpty.message':
         '画面を切り取る（Windows + Shift + S）か画像をコピーしてから、もう一度貼り付けてください。',
@@ -123,6 +132,9 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
     'recruit_reader.none.message': '請確認截圖中有本伺服器語言的標籤。只擷取標籤部分並放大，辨識效果更好。',
     'recruit_reader.badPicture.title': '無法開啟圖片',
     'recruit_reader.badPicture.message': '請使用 PNG、JPG 等常見的圖片檔案。',
+    'recruit_reader.noAccess.title': '無法開啟圖片',
+    'recruit_reader.noAccess.message':
+        '該檔案可能正被其他程式使用，或尚未下載到這台電腦。請稍後重新選擇，或直接貼上截圖。',
     'recruit_reader.clipboardEmpty.title': '剪貼簿中沒有圖片',
     'recruit_reader.clipboardEmpty.message':
         '請先截圖（Windows + Shift + S）或複製圖片，然後再貼上。',
@@ -159,6 +171,9 @@ const Map<String, Map<String, String>> recruitReaderExtraMessages = {
     'recruit_reader.badPicture.title': 'Can’t open the picture',
     'recruit_reader.badPicture.message':
         'Use a common picture file such as PNG or JPG.',
+    'recruit_reader.noAccess.title': 'Can’t open the picture',
+    'recruit_reader.noAccess.message':
+        'Another program may be using the file, or it is not downloaded to this PC. Choose it again in a moment, or paste the screenshot.',
     'recruit_reader.clipboardEmpty.title': 'No picture on the clipboard',
     'recruit_reader.clipboardEmpty.message':
         'Capture the screen (Windows + Shift + S) or copy a picture, then paste again.',

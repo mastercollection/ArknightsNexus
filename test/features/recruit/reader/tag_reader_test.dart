@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/features/recruit/reader/tag_reader_sheet.dart';
@@ -83,6 +84,7 @@ Future<void> _pump(
   Size size,
   TextRecognizer? recognizer, {
   Uint8List? file,
+  Future<Uint8List?> Function()? pick,
 }) {
   final repository = HomeMemoryUserDataRepository();
   return pumpTool(
@@ -97,7 +99,7 @@ Future<void> _pump(
       userDataRepositoryProvider.overrideWithValue(repository),
       userDataServiceProvider.overrideWithValue(UserDataService(repository)),
       textRecognizerProvider.overrideWithValue(recognizer),
-      tagPictureFileProvider.overrideWithValue(() async => file),
+      tagPictureFileProvider.overrideWithValue(pick ?? () async => file),
     ],
   );
 }
@@ -275,6 +277,34 @@ void main() {
       expect(_use, findsNothing);
     }
   });
+
+  for (final MapEntry(key: name, value: size) in _sizes.entries) {
+    testWidgets('$name: a file that cannot be read is no dead end', (
+      tester,
+    ) async {
+      var locked = true;
+      await _pump(
+        tester,
+        size,
+        _FakeRecognizer(found: ['지원']),
+        pick: () async => locked
+            ? throw const FileSystemException('Cannot open file')
+            : _picture,
+      );
+      await _tap(tester, _open);
+      await _tap(tester, _pick);
+      expect(find.text('이미지를 열 수 없습니다'), findsOneWidget);
+      expect(find.text('이미지를 읽는 중입니다'), findsNothing);
+      expect(tester.widget<RdButton>(_paste).onPressed, isNotNull);
+      expectTextsWhole(tester, find.byType(RdSheetFrame));
+
+      locked = false;
+      await _tap(tester, _pick);
+      expect(_note, findsNothing);
+      expect(_marked(tester), [16]);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a cancelled file dialog leaves the proposal', (tester) async {
     final recognizer = _FakeRecognizer(found: ['지원'], clipboard: _picture);

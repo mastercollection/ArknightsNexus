@@ -17,7 +17,7 @@ import '../../shared/region_snapshot_providers.dart';
 import '../recruit_providers.dart';
 
 /// Asks for a picture file and gives its bytes; null when the user picked
-/// none.
+/// none. Throws when the file cannot be read.
 final tagPictureFileProvider = Provider<Future<Uint8List?> Function()>(
   (ref) => () async {
     final result = await FilePicker.platform.pickFiles(
@@ -158,23 +158,28 @@ class _ReaderState extends ConsumerState<_Reader> {
         },
         failed: true,
       );
-    } on PlatformException {
-      // The file dialog.
-      outcome = const _Note('recruit_reader.failed', failed: true);
+    } on Exception {
+      // The picked file: in use, moved away or not downloaded.
+      outcome = const _Note('recruit_reader.noAccess', failed: true);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _show(outcome);
+        });
+      }
     }
-    if (!mounted) {
+  }
+
+  void _show(_Outcome? outcome) {
+    if (identical(outcome, _outcome)) {
       return;
     }
-    setState(() {
-      _busy = false;
-      if (!identical(outcome, _outcome)) {
-        _outcome = outcome;
-        _marked.clear();
-        if (outcome is _Found) {
-          _marked.addAll(_proposal(outcome.readings));
-        }
-      }
-    });
+    _outcome = outcome;
+    _marked.clear();
+    if (outcome is _Found) {
+      _marked.addAll(_proposal(outcome.readings));
+    }
   }
 
   /// The tags marked at first: all of them, or when the picture shows more
