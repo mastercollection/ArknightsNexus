@@ -201,7 +201,7 @@ void main() {
         events: RaSandEvents(
           encounters: [
             encounter('event_forest_1'),
-            encounter('event_forest_2')
+            encounter('event_forest_2'),
           ],
         ),
       ),
