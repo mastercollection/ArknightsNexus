@@ -74,6 +74,7 @@ class EnemyFilters {
     this.query = '',
     this.facets = const {},
     this.reinforcedOnly = false,
+    this.aheadOnly = false,
   });
 
   final String query;
@@ -82,13 +83,18 @@ class EnemyFilters {
   /// Only enemies with a level above the base one.
   final bool reinforcedOnly;
 
+  /// Only the enemies of the regions ahead ([EnemyAhead]): the region's own
+  /// archive then has none to show.
+  final bool aheadOnly;
+
   Set<String> of(EnemyFacet facet) => facets[facet] ?? const {};
 
-  /// Facets with a choice, plus the reinforced switch; the text is not
-  /// counted (the search field shows it).
+  /// Facets with a choice, plus the two switches; the text is not counted
+  /// (the search field shows it).
   int get activeCount =>
       facets.values.where((values) => values.isNotEmpty).length +
-      (reinforcedOnly ? 1 : 0);
+      (reinforcedOnly ? 1 : 0) +
+      (aheadOnly ? 1 : 0);
 
   bool get isEmpty => query.trim().isEmpty && activeCount == 0;
 
@@ -96,6 +102,7 @@ class EnemyFilters {
         query: query,
         facets: facets,
         reinforcedOnly: reinforcedOnly,
+        aheadOnly: aheadOnly,
       );
 
   EnemyFilters withFacet(EnemyFacet facet, Set<String> values) => EnemyFilters(
@@ -106,12 +113,21 @@ class EnemyFilters {
           if (values.isNotEmpty) facet: Set.unmodifiable(values),
         },
         reinforcedOnly: reinforcedOnly,
+        aheadOnly: aheadOnly,
       );
 
   EnemyFilters withReinforcedOnly(bool value) => EnemyFilters(
         query: query,
         facets: facets,
         reinforcedOnly: value,
+        aheadOnly: aheadOnly,
+      );
+
+  EnemyFilters withAheadOnly(bool value) => EnemyFilters(
+        query: query,
+        facets: facets,
+        reinforcedOnly: reinforcedOnly,
+        aheadOnly: value,
       );
 
   /// The same text with no facet chosen.
@@ -122,6 +138,7 @@ class EnemyFilters {
       other is EnemyFilters &&
       other.query == query &&
       other.reinforcedOnly == reinforcedOnly &&
+      other.aheadOnly == aheadOnly &&
       other.facets.length == facets.length &&
       facets.entries.every((entry) {
         final theirs = other.facets[entry.key];
@@ -134,6 +151,7 @@ class EnemyFilters {
   int get hashCode => Object.hash(
         query,
         reinforcedOnly,
+        aheadOnly,
         Object.hashAllUnordered([
           for (final entry in facets.entries)
             Object.hash(entry.key, Object.hashAllUnordered(entry.value)),
@@ -152,7 +170,7 @@ class EnemyCodex {
     required Map<String, EnemyEntry> byId,
     required this.races,
     required List<EnemyGradeRow> grades,
-    required List<_Row> rows,
+    required _Rows rows,
     required Map<EnemyStat, List<double>> sorted,
   })  : _byId = byId,
         _grades = grades,
@@ -169,7 +187,6 @@ class EnemyCodex {
       for (final enemy in enemies)
         if (isArchiveEnemy(enemy)) enemy,
     ]..sort((a, b) => a.sortId.compareTo(b.sortId));
-    final rows = [for (final entry in entries) _Row.of(entry)];
     final sorted = <EnemyStat, List<double>>{};
     for (final stat in EnemyStat.values) {
       sorted[stat] = [
@@ -183,7 +200,7 @@ class EnemyCodex {
       byId: {for (final enemy in enemies) enemy.enemyId: enemy},
       races: reference.races,
       grades: reference.enemyGrades,
-      rows: rows,
+      rows: _Rows(entries),
       sorted: sorted,
     );
   }
@@ -196,7 +213,7 @@ class EnemyCodex {
 
   final Map<String, EnemyEntry> _byId;
   final List<EnemyGradeRow> _grades;
-  final List<_Row> _rows;
+  final _Rows _rows;
   final Map<EnemyStat, List<double>> _sorted;
 
   /// Any enemy of the region, in the archive or not (a stage may use one
@@ -218,31 +235,16 @@ class EnemyCodex {
     EnemyFilters filters, {
     EnemySort sort = EnemySort.archive,
     bool descending = false,
-  }) {
-    final tokens = _tokens(filters.query);
-    final matches = [
-      for (final row in _rows)
-        if (_matches(row, filters, tokens)) row,
-    ];
-    if (sort != EnemySort.archive) {
-      matches.sort((a, b) {
-        final order = _compare(a, b, sort);
-        // Equal values keep the archive's order in both directions.
-        return order != 0
-            ? (descending ? -order : order)
-            : a.entry.sortId.compareTo(b.entry.sortId);
-      });
-    } else if (descending) {
-      return [for (final row in matches.reversed) row.entry];
-    }
-    return [for (final row in matches) row.entry];
-  }
+  }) =>
+      filters.aheadOnly
+          ? const []
+          : _rows.search(filters, sort: sort, descending: descending);
 
   /// The values of [facet] the archive has, in the order the filter shows
   /// them: the game's order for races, fixed orders for the rest.
   List<String> options(EnemyFacet facet) {
     final present = <String>{
-      for (final row in _rows) ...row.values[facet.index],
+      for (final row in _rows.all) ...row.values[facet.index],
     };
     final order = switch (facet) {
       EnemyFacet.rank => const ['NORMAL', 'ELITE', 'BOSS'],
@@ -263,20 +265,8 @@ class EnemyCodex {
 
   /// How many entries each value of [facet] would give with the rest of
   /// [filters] as it is: the number a chip shows.
-  Map<String, int> counts(EnemyFilters filters, EnemyFacet facet) {
-    final others = filters.withFacet(facet, const {});
-    final tokens = _tokens(filters.query);
-    final counts = <String, int>{};
-    for (final row in _rows) {
-      if (!_matches(row, others, tokens)) {
-        continue;
-      }
-      for (final value in row.values[facet.index]) {
-        counts[value] = (counts[value] ?? 0) + 1;
-      }
-    }
-    return counts;
-  }
+  Map<String, int> counts(EnemyFilters filters, EnemyFacet facet) =>
+      filters.aheadOnly ? const {} : _rows.counts(filters, facet);
 
   /// The share (0 to 1) of the archive's enemies that [value] beats at
   /// [stat], by their base stats: a higher value, or a shorter attack
@@ -310,6 +300,136 @@ class EnemyCodex {
     }
     return null;
   }
+}
+
+/// The enemies the regions ahead already have, next to the archive of the
+/// region that lacks them. They are never among its entries, its counts or
+/// what its stats are compared with.
+class EnemyAhead {
+  EnemyAhead._(this.entries, this._byId, this._sources, this._rows);
+
+  /// [enemies] with the region each comes from, in the order of the regions.
+  /// One that [codex] knows by now is left out.
+  factory EnemyAhead.build(
+    EnemyCodex codex,
+    List<(String source, EnemyEntry enemy)> enemies,
+  ) {
+    final byId = <String, EnemyEntry>{};
+    final sources = <String, String>{};
+    final order = <String, int>{};
+    for (final (source, enemy) in enemies) {
+      if (codex[enemy.enemyId] != null || byId.containsKey(enemy.enemyId)) {
+        continue;
+      }
+      byId[enemy.enemyId] = enemy;
+      sources[enemy.enemyId] = source;
+      order[source] ??= order.length;
+    }
+    final entries = [
+      for (final enemy in byId.values)
+        if (isArchiveEnemy(enemy)) enemy,
+    ]..sort((a, b) {
+        // The places in two archives do not compare.
+        final bySource =
+            order[sources[a.enemyId]]!.compareTo(order[sources[b.enemyId]]!);
+        return bySource != 0 ? bySource : a.sortId.compareTo(b.sortId);
+      });
+    return EnemyAhead._(
+      List.unmodifiable(entries),
+      byId,
+      sources,
+      _Rows(entries),
+    );
+  }
+
+  /// For a region nobody is ahead of, and while unreleased content is off.
+  static final none =
+      EnemyAhead._(const [], const {}, const {}, _Rows(const []));
+
+  /// Those the archive of their region lists, in its order.
+  final List<EnemyEntry> entries;
+
+  final Map<String, EnemyEntry> _byId;
+  final Map<String, String> _sources;
+  final _Rows _rows;
+
+  /// Any of them, in an archive or not: a stage of a region ahead can have
+  /// one the archive hides.
+  EnemyEntry? operator [](String enemyId) => _byId[enemyId];
+
+  /// The region code (`cn`) [enemyId] comes from; null for one of the
+  /// region's own.
+  String? sourceOf(String enemyId) => _sources[enemyId];
+
+  /// The [entries] that [filters] keeps, ordered by [sort].
+  List<EnemyEntry> search(
+    EnemyFilters filters, {
+    EnemySort sort = EnemySort.archive,
+    bool descending = false,
+  }) =>
+      _rows.search(filters, sort: sort, descending: descending);
+
+  /// See [EnemyCodex.counts].
+  Map<String, int> counts(EnemyFilters filters, EnemyFacet facet) =>
+      _rows.counts(filters, facet);
+
+  /// The enemies its archive shows together with [entry] and lists itself.
+  /// [codex] has those that the region has already.
+  List<EnemyEntry> linked(EnemyEntry entry, EnemyCodex codex) => [
+        for (final id in entry.linkEnemies)
+          if (codex[id] ?? _byId[id] case final other?
+              when isArchiveEnemy(other))
+            other,
+      ];
+}
+
+/// Archive entries prepared for searching.
+class _Rows {
+  _Rows(List<EnemyEntry> entries)
+      : all = [
+          for (final (order, entry) in entries.indexed) _Row.of(entry, order),
+        ];
+
+  final List<_Row> all;
+
+  List<EnemyEntry> search(
+    EnemyFilters filters, {
+    EnemySort sort = EnemySort.archive,
+    bool descending = false,
+  }) {
+    final tokens = _tokens(filters.query);
+    final matches = [
+      for (final row in all)
+        if (_matches(row, filters, tokens)) row,
+    ];
+    if (sort != EnemySort.archive) {
+      matches.sort((a, b) {
+        final order = _compare(a, b, sort);
+        // Equal values keep the archive's order in both directions.
+        return order != 0
+            ? (descending ? -order : order)
+            : a.order.compareTo(b.order);
+      });
+    } else if (descending) {
+      return [for (final row in matches.reversed) row.entry];
+    }
+    return [for (final row in matches) row.entry];
+  }
+
+  Map<String, int> counts(EnemyFilters filters, EnemyFacet facet) {
+    final others = filters.withFacet(facet, const {});
+    final tokens = _tokens(filters.query);
+    final counts = <String, int>{};
+    for (final row in all) {
+      if (!_matches(row, others, tokens)) {
+        continue;
+      }
+      for (final value in row.values[facet.index]) {
+        counts[value] = (counts[value] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
 
   bool _matches(_Row row, EnemyFilters filters, List<String> tokens) {
     if (filters.reinforcedOnly && row.entry.levels.length < 2) {
@@ -331,7 +451,7 @@ class EnemyCodex {
   int _compare(_Row a, _Row b, EnemySort sort) {
     switch (sort) {
       case EnemySort.archive:
-        return a.entry.sortId.compareTo(b.entry.sortId);
+        return a.order.compareTo(b.order);
       case EnemySort.code:
         return compareEnemyCodes(a.entry.enemyIndex, b.entry.enemyIndex);
       case EnemySort.name:
@@ -356,16 +476,18 @@ class EnemyCodex {
 class _Row {
   _Row({
     required this.entry,
+    required this.order,
     required this.base,
     required this.sortName,
     required this.text,
     required this.values,
   });
 
-  factory _Row.of(EnemyEntry entry) {
+  factory _Row.of(EnemyEntry entry, int order) {
     final base = enemyBaseStats(entry);
     return _Row(
       entry: entry,
+      order: order,
       base: base,
       sortName: enemySortName(entry.name),
       text: [
@@ -385,6 +507,9 @@ class _Row {
   }
 
   final EnemyEntry entry;
+
+  /// Its place in the archive's order.
+  final int order;
   final EnemyStats base;
 
   /// What the name order compares.

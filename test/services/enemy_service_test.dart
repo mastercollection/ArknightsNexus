@@ -1,9 +1,20 @@
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/shared/preview_content.dart';
 import 'package:arknight_nexus/services/enemy_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/enemies/enemy_test_support.dart';
+
+final Matcher isSortedDescending = predicate<Iterable<int>>(
+  (values) {
+    final list = values.toList();
+    return [
+      for (var i = 1; i < list.length; i++) list[i - 1] >= list[i],
+    ].every((sorted) => sorted);
+  },
+  'sorted, highest first',
+);
 
 void main() {
   final fixture = EnemyFixture.load();
@@ -362,6 +373,116 @@ void main() {
         none.withFacet(EnemyFacet.rank, {'BOSS', 'ELITE'}),
       );
       expect(none.withQuery('x').isEmpty, isFalse);
+    });
+  });
+
+  group('the enemies of the regions ahead', () {
+    final data = previewEntries(
+      loadEnemiesAhead(),
+      (content) => content.enemies,
+    );
+    final ahead = EnemyAhead.build(codex, data);
+
+    test('are those their archives list, one region after the other', () {
+      expect(enemyIds(ahead.entries), [
+        // EN, by the places in its archive.
+        'enemy_2142_shsggd',
+        'enemy_2138_shdbjg',
+        'enemy_2153_shcan',
+        // CN, though its first places are lower.
+        'enemy_10231_agpack',
+        'enemy_10184_pppsbr',
+        'enemy_10218_klxl',
+        'enemy_10263_dsjblk',
+        'enemy_1602_blksnk',
+      ]);
+      expect(ahead.sourceOf('enemy_2153_shcan'), 'en');
+      expect(ahead.sourceOf('enemy_1602_blksnk'), 'cn');
+      expect(ahead.sourceOf('enemy_1007_slime'), isNull);
+    });
+
+    test('know the others by their id', () {
+      for (final id in [
+        'enemy_2156_shsmok',
+        'enemy_19001_akshep',
+        'enemy_2157_shadvr_1',
+      ]) {
+        expect(ahead[id]?.enemyId, id);
+        expect(ahead.sourceOf(id), isNotNull);
+      }
+      expect(ahead['enemy_1007_slime'], isNull);
+    });
+
+    test('leave out what the region has by now', () {
+      final released = EnemyCodex.build(
+        [...fixture.enemies, ahead['enemy_1602_blksnk']!],
+        fixture.reference,
+      );
+      final rest = EnemyAhead.build(released, data);
+      expect(rest['enemy_1602_blksnk'], isNull);
+      expect(rest.sourceOf('enemy_1602_blksnk'), isNull);
+      expect(rest.entries, hasLength(ahead.entries.length - 1));
+    });
+
+    test('are searched and ordered like the archive', () {
+      expect(
+        enemyIds(ahead.search(const EnemyFilters(query: 'sd1'))),
+        ['enemy_10184_pppsbr'],
+      );
+      expect(
+        enemyIds(ahead.search(const EnemyFilters(), descending: true)),
+        enemyIds(ahead.entries.reversed),
+      );
+      expect(
+        ahead
+            .search(const EnemyFilters(), sort: EnemySort.hp, descending: true)
+            .map((enemy) => enemyBaseStats(enemy).maxHp),
+        isSortedDescending,
+      );
+      final bosses = facet(EnemyFacet.rank, {'BOSS'});
+      expect(
+        ahead.search(bosses),
+        hasLength(ahead.counts(bosses, EnemyFacet.rank)['BOSS']!),
+      );
+    });
+
+    test('never enter the archive, its counts or its shares', () {
+      const only = EnemyFilters(aheadOnly: true);
+      expect(codex.search(only), isEmpty);
+      expect(codex.counts(only, EnemyFacet.rank), isEmpty);
+      expect(ahead.search(only), hasLength(ahead.entries.length));
+      expect(only.activeCount, 1);
+      expect(only.isEmpty, isFalse);
+      expect(only.cleared(), const EnemyFilters());
+      expect(
+        only.withQuery('x').withReinforcedOnly(true).withFacet(
+          EnemyFacet.rank,
+          {'BOSS'},
+        ).aheadOnly,
+        isTrue,
+      );
+      expect(only, isNot(const EnemyFilters()));
+    });
+
+    test('link to each other and to the enemies of the region', () {
+      final snake = ahead['enemy_1602_blksnk']!;
+      expect(enemyIds(ahead.linked(snake, codex)), ['enemy_10263_dsjblk']);
+      final both = EnemyEntry(
+        enemyId: 'enemy_x',
+        name: '',
+        levelType: 'NORMAL',
+        linkEnemies: const [
+          'enemy_1007_slime',
+          'enemy_10263_dsjblk',
+          // Neither of these is in an archive.
+          'enemy_10082_mpweak',
+          'enemy_2157_shadvr_1',
+        ],
+      );
+      expect(
+        enemyIds(ahead.linked(both, codex)),
+        ['enemy_1007_slime', 'enemy_10263_dsjblk'],
+      );
     });
   });
 

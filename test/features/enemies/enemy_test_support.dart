@@ -5,6 +5,7 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
@@ -66,6 +67,22 @@ class EnemyFixture {
     );
   }
 }
+
+/// `fixtures/enemies_ahead_tw.json`: 11 real enemies cut from the `preview`
+/// pack of TW, the one region with two ahead of it. Four are from EN and
+/// seven from CN.
+///
+/// The archives list seven of them. `enemy_2156_shsmok` and
+/// `enemy_19001_akshep` have no place there and `enemy_2157_shadvr_1` is
+/// hidden. `enemy_2142_shsggd` and `enemy_10231_agpack` do not count towards
+/// the enemies of a stage, and `enemy_1602_blksnk` has a reinforced level and
+/// a linked enemy.
+PreviewData loadEnemiesAhead() => PreviewData.fromJson(
+      jsonDecode(
+        File('test/features/enemies/fixtures/enemies_ahead_tw.json')
+            .readAsStringSync(),
+      ) as Map<String, Object?>,
+    );
 
 /// The ids of [enemies], for comparing lists.
 List<String> enemyIds(Iterable<EnemyEntry> enemies) =>
