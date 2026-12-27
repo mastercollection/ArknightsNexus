@@ -538,7 +538,7 @@ bool _sameBattle(StageViewSource a, StageViewSource b) {
   return switch ((a, b)) {
     (StageSource(stageId: final x), StageSource(stageId: final y)) => x == y,
     (LevelSource(ref: final x), LevelSource(ref: final y)) =>
-      x.key == y.key && x.difficulty == y.difficulty,
+      x.key == y.key && x.difficulty == y.difficulty && x.source == y.source,
     _ => false,
   };
 }

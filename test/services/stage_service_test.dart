@@ -6,6 +6,7 @@ import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
+import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/raw_models/enemy_database.dart';
 import 'package:arknight_nexus/raw_models/enemy_handbook.dart';
 import 'package:arknight_nexus/raw_models/stage_table.dart';
@@ -88,6 +89,31 @@ void main() {
     expect(hard.difficulty, 'FOUR_STAR');
     expect(hard.options.maxLifePoint, 1);
     expect(hard.enemies.first.stats.maxHp, 2040);
+  });
+
+  test('a level of another source region is an entry of its own', () async {
+    const levelId = 'Obt/Main/level_main_01-07';
+    http.registerText(
+      RegionCode.kr.descriptor.levelUri(levelId),
+      await _fixtureText('level_main_01-07.json'),
+    );
+
+    final own = await service.levelDetail(
+      RegionCode.kr,
+      const LevelRef(levelId: levelId),
+    );
+    // Whether the other region's file can be had or not, the region's own
+    // is never handed out for it.
+    StageDetail? ahead;
+    try {
+      ahead = await service.levelDetail(
+        RegionCode.kr,
+        const LevelRef(levelId: levelId, source: RegionCode.cn),
+      );
+    } on MissingLevelFailure {
+      ahead = null;
+    }
+    expect(identical(ahead, own), isFalse);
   });
 
   test('reports a stage whose level file is missing', () async {

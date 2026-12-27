@@ -52,6 +52,13 @@ class SourceDescriptor {
     return _rawUri(region, 'levels/${levelId.toLowerCase()}.json');
   }
 
+  /// A story file: [path] is an episode's `storyTxt` for its script, and
+  /// `[uc]` before its `storyInfo` for the official synopsis.
+  Uri storyUri(String path) {
+    // Parsing encodes the brackets, which the server asks for.
+    return _rawUri(region, 'story/$path.txt');
+  }
+
   /// [path] under the region's `gamedata/`.
   static Uri _rawUri(RegionCode region, String path) {
     return Uri.parse(

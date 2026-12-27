@@ -55,6 +55,20 @@ void main() {
     expect(LevelRef.tryParse(challenge.toParam()), normal);
   });
 
+  test('the source region tells two refs apart, not their files', () {
+    const own = LevelRef(levelId: 'level_x');
+    const ahead = LevelRef(levelId: 'level_x', source: RegionCode.cn);
+
+    expect(own.source, isNull);
+    expect(ahead, isNot(own));
+    expect({ahead, const LevelRef(levelId: 'LEVEL_X', source: RegionCode.cn)},
+        hasLength(1));
+    expect(ahead.key, own.key);
+    expect(ahead.toParam(), own.toParam());
+    expect(LevelRef.tryParse(ahead.toParam(), source: RegionCode.cn), ahead);
+    expect(LevelRef.tryParse(ahead.toParam()), own);
+  });
+
   test('accepts an id written with slashes and keeps its case', () {
     final parsed = LevelRef.tryParse('Obt/Main/level_main_01-07');
 

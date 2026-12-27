@@ -42,6 +42,24 @@ void main() {
       );
     });
 
+    test('builds story file URLs, with the brackets of a synopsis encoded', () {
+      const story = 'https://raw.githubusercontent.com/'
+          'ArknightsAssets/ArknightsGamedata/'
+          'refs/heads/master/kr/gamedata/story';
+      final descriptor = RegionCode.kr.descriptor;
+
+      expect(
+        descriptor.storyUri('obt/main/level_main_14-20_beg').toString(),
+        '$story/obt/main/level_main_14-20_beg.txt',
+      );
+      expect(
+        descriptor
+            .storyUri('[uc]info/obt/main/level_main_00-01_beg')
+            .toString(),
+        '$story/%5Buc%5Dinfo/obt/main/level_main_00-01_beg.txt',
+      );
+    });
+
     test('uses the current upstream repository and branch', () {
       final descriptor = RegionCode.en.descriptor;
 
