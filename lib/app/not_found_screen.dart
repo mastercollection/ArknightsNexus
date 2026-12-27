@@ -35,7 +35,13 @@ class NotFoundScreen extends ConsumerWidget {
     // go_router's own handling of back needs a page with a route.
     return BackButtonListener(
       onBackButtonPressed: () async {
-        context.go(target);
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) {
+          // The search or another dialog over this page.
+          await navigator.maybePop();
+        } else {
+          context.go(target);
+        }
         return true;
       },
       child: RdToolPage(

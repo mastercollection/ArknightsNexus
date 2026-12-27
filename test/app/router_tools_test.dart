@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/app/router.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
@@ -47,6 +49,24 @@ void main() {
       expect(toolLocation(tester), target);
     });
   }
+
+  testWidgets('back closes a dialog over the missing page first',
+      (tester) async {
+    await pumpTool(tester, tool: fakeTool('x'), location: '/nope');
+    final missing = find.text('이 주소에는 페이지가 없습니다');
+    unawaited(
+      showDialog<void>(
+        context: tester.element(missing),
+        builder: (_) => const Text('dialog'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('dialog'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('dialog'), findsNothing);
+    expect(missing, findsOneWidget);
+  });
 
   group('createRouter', () {
     test('mounts the routes of an available tool', () {
