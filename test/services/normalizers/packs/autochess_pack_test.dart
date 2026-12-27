@@ -65,13 +65,14 @@ void main() {
       expect(_kr.keys, {AutochessData.indexShard, act1, act2, act3});
       final seasons = _kr[AutochessData.indexShard]!.index!.seasons;
       expect([for (final season in seasons) season.id], [act3, act2, act1]);
-      expect([
-        for (final season in seasons) season.unreleasedSource
-      ], [
-        'cn',
-        null,
-        null,
-      ]);
+      expect(
+        [for (final season in seasons) season.unreleasedSource],
+        [
+          'cn',
+          null,
+          null,
+        ],
+      );
       expect(seasons[1].name, '위수 협의: 맹약');
       expect(seasons[1].startTime, 1787209200);
       expect(seasons[1].endTime, 1790794799);
@@ -164,23 +165,25 @@ void main() {
     });
 
     test('the modes go by how they are played', () {
-      expect([
-        for (final mode in _second.modes) mode.type
-      ], [
-        AutochessModeType.local,
-        AutochessModeType.single,
-        AutochessModeType.single,
-        AutochessModeType.multi,
-      ]);
-      expect([
-        for (final mode in _third.modes) mode.id
-      ], [
-        'mode_training_2',
-        'mode_single_funny',
-        'mode_single_1',
-        'mode_single_12',
-        'mode_multi_hard',
-      ]);
+      expect(
+        [for (final mode in _second.modes) mode.type],
+        [
+          AutochessModeType.local,
+          AutochessModeType.single,
+          AutochessModeType.single,
+          AutochessModeType.multi,
+        ],
+      );
+      expect(
+        [for (final mode in _third.modes) mode.id],
+        [
+          'mode_training_2',
+          'mode_single_funny',
+          'mode_single_1',
+          'mode_single_12',
+          'mode_multi_hard',
+        ],
+      );
     });
 
     test('a mode of the second season', () {
