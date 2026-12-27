@@ -106,7 +106,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
         '드랍률은 플레이어들이 Penguin Statistics에 제보한 기록이므로 모든 수치는 추정치입니다. 제보된 클리어 횟수가 적은 스테이지는 실제보다 훨씬 좋거나 나쁘게 보일 수 있어, 최소 표본 수 필터(기본 100회)로 숨깁니다.',
     'farm.help.stages.title': '표시되는 스테이지',
     'farm.help.stages.body':
-        '선택한 통계 서버에서 지금 열려 있고 이 지역 데이터에 있는 스테이지만 표시합니다. "기간 한정"은 드랍 집계 기간이 끝나는 스테이지(진행 중인 이벤트), "고난"은 일반 스테이지와 코드가 같은 고난 험지 환경 스테이지입니다. 이성을 소모하지 않는 스테이지는 이성 효율이 없어 맨 뒤에 놓입니다. 상시 개방된 지난 이벤트 스테이지는 기록 복원의 이성 소모량으로 계산합니다. 이벤트 데이터를 불러오지 못하면 이벤트 당시의 소모량으로 계산하고 "이벤트 기준"이라고 표시합니다. 드랍 통계가 아직 없는 재료는 게임 데이터에 나오는 상시 스테이지를 통계 없이 표시합니다.',
+        '선택한 통계 서버에서 지금 열려 있고 이 지역 데이터에 있는 스테이지만 표시하며, 이벤트 스테이지는 이 지역에서 그 이벤트가 진행 중일 때만 나옵니다. "기간 한정"은 진행 중인 이벤트의 스테이지, "고난"은 일반 스테이지와 코드가 같은 고난 험지 환경 스테이지입니다. 이성을 소모하지 않는 스테이지는 이성 효율이 없어 맨 뒤에 놓입니다. 상시 개방된 지난 이벤트 스테이지는 기록 복원의 이성 소모량으로 계산합니다. 이벤트 데이터를 불러오지 못하면 이벤트 당시의 소모량으로 계산하고 "이벤트 기준"이라고 표시합니다. 드랍 통계가 아직 없는 재료는 게임 데이터에 나오는 상시 스테이지를 통계 없이 표시합니다.',
     'farm.help.weekly.title': '요일 개방 스테이지',
     'farm.help.weekly.body':
         'LS, CE, CA, PR 같은 스테이지는 정해진 요일에만 열립니다. "오늘 개방"은 이 지역 서버의 게임 날짜 기준이며, 게임 날짜는 서버 시간 04:00에 바뀝니다. 용문폐는 드랍 통계가 없어, 게임 데이터가 용문폐를 보상으로 표시하는 스테이지 중 마지막 스테이지를 보여 줍니다.',
@@ -152,7 +152,6 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.export.saved': '이미지를 저장했습니다.',
     'farm.export.failed': '이미지를 저장하지 못했습니다.',
     'farm.export.material': '재료',
-    'farm.export.short': '부족',
     'farm.export.best': '추천 스테이지',
     'farm.export.search': '검색: {query}',
     'farm.export.unit': '스테이지 아래의 수는 재료 1개당 이성(추정치)과 드랍률입니다.',
@@ -269,7 +268,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
         '掉落率来自玩家向企鹅物流数据统计汇报的记录，因此所有数值都是估算值。汇报次数少的关卡可能看起来远好于或远差于实际情况，最少样本数筛选（默认 100 次）会将其隐藏。',
     'farm.help.stages.title': '显示哪些关卡',
     'farm.help.stages.body':
-        '只显示在所选统计服务器上当前开放、且存在于本服务器数据中的关卡。“限时”表示掉落统计区间会结束的关卡（进行中的活动），“磨难”表示与普通关卡编号相同的磨难险地环境关卡。不消耗理智的关卡没有理智效率，排在最后。常驻开放的往期活动关卡按记录修复中的理智消耗计算；无法加载活动数据时，改按活动期间的消耗计算，并标注“活动时”。尚无掉落统计的材料会显示游戏数据中列出的常驻关卡，不附统计数值。',
+        '只显示在所选统计服务器上当前开放、且存在于本服务器数据中的关卡；活动关卡仅在本服务器正在进行该活动时显示。“限时”表示进行中活动的关卡，“磨难”表示与普通关卡编号相同的磨难险地环境关卡。不消耗理智的关卡没有理智效率，排在最后。常驻开放的往期活动关卡按记录修复中的理智消耗计算；无法加载活动数据时，改按活动期间的消耗计算，并标注“活动时”。尚无掉落统计的材料会显示游戏数据中列出的常驻关卡，不附统计数值。',
     'farm.help.weekly.title': '定期开放关卡',
     'farm.help.weekly.body':
         'LS、CE、CA、PR 等关卡只在固定的星期开放。“今日开放”以本服务器的游戏日期为准，游戏日期在服务器时间 04:00 更替。龙门币没有掉落统计，因此显示游戏数据中掉落龙门币的关卡里的最后一关。',
@@ -313,7 +312,6 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.export.saved': '图片已保存。',
     'farm.export.failed': '图片保存失败。',
     'farm.export.material': '材料',
-    'farm.export.short': '缺少',
     'farm.export.best': '推荐关卡',
     'farm.export.search': '搜索：{query}',
     'farm.export.unit': '关卡下方的数值为单件理智（估算）和掉落率。',
@@ -430,7 +428,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
         'ドロップ率はプレイヤーが Penguin Statistics に報告した記録に基づくため、すべての数値は推定値です。報告数の少ないステージは実際より大幅に良く、または悪く見えることがあるため、最小サンプル数フィルター（初期値 100 回）で非表示にしています。',
     'farm.help.stages.title': '表示されるステージ',
     'farm.help.stages.body':
-        '選択した統計サーバーで現在開放されており、このサーバーのデータに存在するステージのみ表示します。「期間限定」はドロップ集計期間が終了するステージ（開催中のイベント）、「厄難」は通常ステージと同じコードを持つ厄難奮戦環境のステージです。理性を消費しないステージには理性効率がなく、最後に並びます。常設化された過去イベントのステージは、記録復元の消費理性で計算します。イベントデータを読み込めない場合は、イベント開催時の消費理性で計算し、「イベント時」と表示します。ドロップ統計がまだない素材は、ゲームデータに記載された常設ステージを統計なしで表示します。',
+        '選択した統計サーバーで現在開放されており、このサーバーのデータに存在するステージのみ表示します。イベントステージは、このサーバーでイベントが開催されている間だけ表示します。「期間限定」は開催中のイベントのステージ、「厄難」は通常ステージと同じコードを持つ厄難奮戦環境のステージです。理性を消費しないステージには理性効率がなく、最後に並びます。常設化された過去イベントのステージは、記録復元の消費理性で計算します。イベントデータを読み込めない場合は、イベント開催時の消費理性で計算し、「イベント時」と表示します。ドロップ統計がまだない素材は、ゲームデータに記載された常設ステージを統計なしで表示します。',
     'farm.help.weekly.title': '曜日開放ステージ',
     'farm.help.weekly.body':
         'LS、CE、CA、PR などのステージは決まった曜日にのみ開放されます。「本日開放」はこのサーバーのゲーム内日付が基準で、日付はサーバー時間 04:00 に切り替わります。龍門幣にはドロップ統計がないため、ゲームデータで龍門幣が報酬に含まれるステージのうち最後のステージを表示します。',
@@ -476,7 +474,6 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.export.saved': '画像を保存しました。',
     'farm.export.failed': '画像を保存できませんでした。',
     'farm.export.material': '素材',
-    'farm.export.short': '不足',
     'farm.export.best': 'おすすめステージ',
     'farm.export.search': '検索：{query}',
     'farm.export.unit': 'ステージの下の数値は1個あたりの理性（推定）とドロップ率です。',
@@ -593,7 +590,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
         '掉落率來自玩家向企鵝物流數據統計回報的紀錄，因此所有數值都是估算值。回報次數少的關卡可能看起來遠好於或遠差於實際情況，最少樣本數篩選（預設 100 次）會將其隱藏。',
     'farm.help.stages.title': '顯示哪些關卡',
     'farm.help.stages.body':
-        '只顯示在所選統計伺服器上目前開放、且存在於本伺服器資料中的關卡。「限時」表示掉落統計區間會結束的關卡（進行中的活動），「磨難」表示與普通關卡編號相同的磨難險地環境關卡。不消耗理智的關卡沒有理智效率，排在最後。常駐開放的往期活動關卡依記錄修復中的理智消耗計算；無法載入活動資料時，改依活動期間的消耗計算，並標示「活動時」。尚無掉落統計的材料會顯示遊戲資料中列出的常駐關卡，不附統計數值。',
+        '只顯示在所選統計伺服器上目前開放、且存在於本伺服器資料中的關卡；活動關卡僅在本伺服器正在進行該活動時顯示。「限時」表示進行中活動的關卡，「磨難」表示與普通關卡編號相同的磨難險地環境關卡。不消耗理智的關卡沒有理智效率，排在最後。常駐開放的往期活動關卡依記錄修復中的理智消耗計算；無法載入活動資料時，改依活動期間的消耗計算，並標示「活動時」。尚無掉落統計的材料會顯示遊戲資料中列出的常駐關卡，不附統計數值。',
     'farm.help.weekly.title': '定期開放關卡',
     'farm.help.weekly.body':
         'LS、CE、CA、PR 等關卡只在固定的星期開放。「今日開放」以本伺服器的遊戲日期為準，遊戲日期在伺服器時間 04:00 更替。龍門幣沒有掉落統計，因此顯示遊戲資料中掉落龍門幣的關卡裡的最後一關。',
@@ -637,7 +634,6 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.export.saved': '圖片已儲存。',
     'farm.export.failed': '圖片儲存失敗。',
     'farm.export.material': '材料',
-    'farm.export.short': '缺少',
     'farm.export.best': '推薦關卡',
     'farm.export.search': '搜尋：{query}',
     'farm.export.unit': '關卡下方的數值為單件理智（估算）和掉落率。',
@@ -756,7 +752,7 @@ const Map<String, Map<String, String>> farmExtraMessages = {
         'Drop rates are what players reported to Penguin Statistics, so every figure is an estimate. A stage with few reported clears can look far better or worse than it is; the minimum sample filter (100 by default) hides such stages.',
     'farm.help.stages.title': 'Which stages are listed',
     'farm.help.stages.body':
-        'Only stages that are open now on the chosen statistics server and exist in this region\'s data. "Limited" marks stages whose drop period ends (running events); "Adverse" marks the Adverse Environment version of a stage, which shares its code with the standard one. Stages that cost no sanity have no sanity figure and come last. For a past event\'s stage that stays open, the figure uses the sanity cost it has in Record Restoration; while the event data cannot be loaded it uses the cost the stage had during the event, marked "event cost". A material without statistics yet shows the permanent stages the game data lists for it, without figures.',
+        'Only stages that are open now on the chosen statistics server and exist in this region\'s data; an event\'s stages only while the event runs in this region. "Limited" marks the stages of running events; "Adverse" marks the Adverse Environment version of a stage, which shares its code with the standard one. Stages that cost no sanity have no sanity figure and come last. For a past event\'s stage that stays open, the figure uses the sanity cost it has in Record Restoration; while the event data cannot be loaded it uses the cost the stage had during the event, marked "event cost". A material without statistics yet shows the permanent stages the game data lists for it, without figures.',
     'farm.help.weekly.title': 'Weekly stages',
     'farm.help.weekly.body':
         'Stages such as LS, CE, CA and PR open on fixed weekdays. "Open today" follows the game day of this region\'s server, which starts at 04:00 server time. LMD has no drop statistics, so its card shows the last of the stages the game data lists LMD for.',
@@ -807,7 +803,6 @@ const Map<String, Map<String, String>> farmExtraMessages = {
     'farm.export.saved': 'Image saved.',
     'farm.export.failed': 'The image could not be saved.',
     'farm.export.material': 'Material',
-    'farm.export.short': 'Short',
     'farm.export.best': 'Best stages',
     'farm.export.search': 'Search: {query}',
     'farm.export.unit':

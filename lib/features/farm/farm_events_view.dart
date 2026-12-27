@@ -693,7 +693,11 @@ class _DropRow extends StatelessWidget {
       return (i18n.t('farm.events.isBest'), RdColors.success);
     }
     final percent = (saving.abs() * 100).round();
-    final values = {'code': permanent.stage.code, 'percent': percent};
+    // An Adverse Environment stage shares its code with the standard one.
+    final code = permanent.tough
+        ? '${permanent.stage.code} ${i18n.t('farm.badge.tough')}'
+        : permanent.stage.code;
+    final values = {'code': code, 'percent': percent};
     if (percent == 0) {
       return (i18n.t('farm.events.same', values), RdColors.text2);
     }

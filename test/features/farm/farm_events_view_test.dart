@@ -404,6 +404,92 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('a failed download does not hide what the other brought',
+      (tester) async {
+    Future<void> refresh() async {
+      await tester.tap(find.byKey(const Key('farm-refresh')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> clearMessage() async {
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    }
+
+    await open(tester);
+    expect(inEvent('act12d0', find.text('CN 통계 · 추정')), findsOneWidget);
+
+    // The CN download fails; the user's server now has counts of its own.
+    final ahead = farming.closedMatrices.remove(PenguinServer.cn)!;
+    farming.matrices[PenguinServer.kr] =
+        farmMatrixWithEvent(times: 200, quantity: 150);
+    await refresh();
+    expect(find.textContaining('CN: No fake matrix'), findsOneWidget);
+    expect(inEvent('act12d0', find.textContaining('표본 200')), findsOneWidget);
+    expect(inEvent('act12d0', find.text('CN 통계 · 추정')), findsNothing);
+    await clearMessage();
+
+    // And the other way round.
+    farming.closedMatrices[PenguinServer.cn] = PenguinMatrix(
+      server: ahead.server,
+      fetchedAt: ahead.fetchedAt,
+      rows: [
+        for (final row in ahead.rows)
+          if (row.stageId == 'act55side_09')
+            PenguinMatrixEntry(
+              stageId: row.stageId,
+              itemId: row.itemId,
+              times: 777,
+              quantity: 555,
+              dropRate: 555 / 777,
+            )
+          else
+            row,
+      ],
+    );
+    farming.matrices.remove(PenguinServer.kr);
+    await refresh();
+    expect(find.textContaining('KR: No fake matrix'), findsOneWidget);
+    await reveal(tester, eventCard('act55side'));
+    expect(
+      inEvent('act55side', find.textContaining('표본 777')),
+      findsOneWidget,
+    );
+    await clearMessage();
+  });
+
+  testWidgets('a running event is compared with what stays, not with itself',
+      (tester) async {
+    farming.matrices[PenguinServer.kr] =
+        farmMatrixWithEvent(times: 1000, quantity: 1500);
+    await open(tester);
+
+    // 10 sanity here, 27.6 on the copy of RI-6 that stays.
+    expect(
+      inEvent('act12d0', find.text('상시 최고 효율 RI-6보다 이성 64% 절약')),
+      findsOneWidget,
+    );
+    expect(find.text('상시 스테이지 중 최고 효율'), findsNothing);
+  });
+
+  testWidgets('an Adverse stage is named as one in the comparison',
+      (tester) async {
+    final matrix = loadFarmMatrix();
+    farming.matrices[PenguinServer.kr] = PenguinMatrix(
+      server: matrix.server,
+      fetchedAt: matrix.fetchedAt,
+      rows: [
+        for (final row in matrix.rows)
+          if (row.stageId != 'act12d0_06_perm') row,
+      ],
+    );
+    await open(tester);
+    expect(
+      inEvent('act12d0', find.textContaining('상시 최고 효율 10-6 고난보다')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a long list of drops is folded', (tester) async {
     final ids = ['main_17-10', 'main_06-05', 'main_10-05', 'main_01-07'];
     packs.put(

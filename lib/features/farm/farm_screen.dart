@@ -141,38 +141,51 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
       return;
     }
     setState(() => _refreshing = true);
-    try {
-      final service = ref.read(farmingServiceProvider);
-      final events = _view == FarmView.events;
-      await Future.wait([
-        service.matrix(ref.read(penguinServerProvider), refresh: true),
-        if (events)
-          service.matrix(PenguinServer.cn, refresh: true, closedZones: true),
-      ]);
-      if (mounted) {
-        ref.invalidate(farmDataOfProvider);
-        if (events) {
-          ref.invalidate(farmAheadMatrixProvider);
+    final service = ref.read(farmingServiceProvider);
+    final server = ref.read(penguinServerProvider);
+    final events = _view == FarmView.events;
+    final errors = <String>[];
+
+    // One download that fails does not hide what the other brought.
+    Future<void> download(
+      PenguinServer server, {
+      required VoidCallback onDone,
+      bool closedZones = false,
+    }) async {
+      try {
+        await service.matrix(server, refresh: true, closedZones: closedZones);
+        if (mounted) {
+          onDone();
         }
-        showNexusMessage(
-          context,
-          i18n.t('farm.refresh.done'),
-          type: NexusMessageType.success,
-        );
-      }
-    } catch (error) {
-      if (mounted) {
-        showNexusMessage(
-          context,
-          i18n.t('farm.refresh.failed', {'error': _errorText(error)}),
-          type: NexusMessageType.error,
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _refreshing = false);
+      } catch (error) {
+        final text = _errorText(error);
+        errors.add(events ? '${server.value}: $text' : text);
       }
     }
+
+    await Future.wait([
+      download(server, onDone: () => ref.invalidate(farmDataOfProvider)),
+      if (events)
+        download(
+          PenguinServer.cn,
+          closedZones: true,
+          onDone: () => ref.invalidate(farmAheadMatrixProvider),
+        ),
+    ]);
+    if (!mounted) {
+      return;
+    }
+    setState(() => _refreshing = false);
+    showNexusMessage(
+      context,
+      errors.isEmpty
+          ? i18n.t('farm.refresh.done')
+          : i18n.t(
+              'farm.refresh.failed',
+              {'error': errors.toSet().join(' · ')},
+            ),
+      type: errors.isEmpty ? NexusMessageType.success : NexusMessageType.error,
+    );
   }
 
   @override
