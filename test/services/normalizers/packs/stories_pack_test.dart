@@ -1,0 +1,187 @@
+import 'dart:convert';
+
+import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/stories.dart';
+import 'package:arknight_nexus/services/normalizers/packs/stories_pack.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/fixtures/packs/stories/stories_fixture.dart';
+
+void main() {
+  late StoriesData data;
+
+  setUpAll(() {
+    data = storiesFixtureData();
+  });
+
+  group('the stories spec', () {
+    test('is enabled and reads only the region itself', () {
+      expect(storiesPack.id, 'stories');
+      expect(storiesPack.enabled, isTrue);
+      expect(storiesPack.sourceRegions(RegionCode.kr), isEmpty);
+    });
+
+    test('gives one unsharded pack that survives its own encoding', () {
+      final shards = storiesPack.normalize(storiesFixtureInput());
+      expect(shards.keys, ['']);
+
+      final json = jsonEncode(storiesPack.encode(shards['']!));
+      final decoded =
+          storiesPack.decode(jsonDecode(json) as Map<String, Object?>);
+      expect(jsonEncode(storiesPack.encode(decoded)), json);
+    });
+
+    test('fails without episodes', () {
+      final tables = storiesFixtureTables();
+      tables['story_review_table.json'] = const {};
+      expect(
+        () => storiesPack.normalize(storiesFixtureInput(tables)),
+        throwsA(isA<ParseFailure>()),
+      );
+    });
+
+    test('keeps the archive when the other tables say nothing', () {
+      final tables = storiesFixtureTables();
+      tables['stage_table.json'] = const {'storylines': <Object?>[]};
+      tables['handbook_info_table.json'] = const {};
+      final data = storiesPack.normalize(storiesFixtureInput(tables))['']!;
+
+      expect(data.sets, hasLength(12));
+      expect(data.storylines, isEmpty);
+      expect(data.set('act9d0')!.description, isEmpty);
+      expect(data.set('story_rope_set_1')!.operatorId, isNull);
+    });
+  });
+
+  group('the sets', () {
+    test('are chapters by number, then events and collections, newest first',
+        () {
+      expect([
+        for (final set in data.sets) (set.id, set.kind),
+      ], [
+        ('main_1', StoryKind.main),
+        ('main_6', StoryKind.main),
+        ('main_7', StoryKind.main),
+        ('main_14', StoryKind.main),
+        ('main_15', StoryKind.main),
+        ('act9d0', StoryKind.event),
+        ('act5d0', StoryKind.event),
+        ('1stact', StoryKind.event),
+        ('act13mini', StoryKind.mini),
+        ('act8mini', StoryKind.mini),
+        ('story_rope_set_1', StoryKind.record),
+        ('story_doberm_set_1', StoryKind.record),
+      ]);
+    });
+
+    test('have a chapter number, a start or an operator, by their kind', () {
+      final chapter = data.set('main_14')!;
+      expect(chapter.name, '자비의 등대');
+      expect(chapter.chapter, 14);
+      expect(chapter.startTime, isNull);
+
+      final event = data.set('1stact')!;
+      expect(event.chapter, isNull);
+      expect(event.startTime, 1580886000);
+
+      final record = data.set('story_rope_set_1')!;
+      expect(record.operatorId, 'char_236_rope');
+      expect(record.startTime, isNull);
+      expect(record.episodes, hasLength(2));
+    });
+
+    test('have the game\'s text and words of the storyline page', () {
+      final set = data.set('act9d0')!;
+      expect(set.description, contains('W와 동료들의 이야기다.'));
+      expect(set.tags, ['비기너', '특수 장치']);
+      expect(set.galleryId, 'setId_ssLine_act9d0');
+      // A collection has the text elsewhere in the table.
+      expect(data.set('act8mini')!.description, startsWith('과거에서 온 자,'));
+      // On no storyline.
+      final other = data.set('act13mini')!;
+      expect(other.description, isEmpty);
+      expect(other.galleryId, isNull);
+    });
+  });
+
+  group('the episodes', () {
+    test('are in reading order where the table is not', () {
+      expect(
+        [for (final e in data.set('act5d0')!.episodes) e.id],
+        [
+          'level_act5d0_08_end',
+          'level_act5d0_09_beg',
+          'level_act5d0_09_end',
+          'level_act5d0_st02',
+          'level_act5d0_10_beg',
+        ],
+      );
+    });
+
+    test('have a code, the game\'s word for the time and a stage', () {
+      final episode = data.set('main_1')!.episodes.first;
+      expect(episode.id, 'level_main_01-01_beg');
+      expect(episode.script, 'obt/main/level_main_01-01_beg');
+      expect(episode.code, '1-1');
+      expect(episode.name, '절해고도');
+      expect(episode.tag, '작전 전');
+      expect(episode.stageId, 'main_01-01');
+      expect(episode.info, 'info/obt/main/level_main_01-01_beg');
+    });
+
+    test('can lack a synopsis, a code and a stage', () {
+      final set = data.set('main_14')!;
+      expect(set.episodes[set.indexOf('level_main_14-20_beg')].info, isEmpty);
+      expect(set.indexOf('level_main_01-01_beg'), -1);
+      final record = data.set('story_doberm_set_1')!.episodes.single;
+      expect(record.code, isEmpty);
+      expect(record.stageId, isNull);
+    });
+  });
+
+  group('the storylines', () {
+    test('are in the game\'s order, with the act before its first set', () {
+      expect(
+        [for (final line in data.storylines) (line.name, line.independent)],
+        [
+          ('내일을 위하여', false),
+          ('방주', false),
+          ('깊은 바닷속으로', false),
+          ('테라 기담', true),
+        ],
+      );
+      expect(
+        [
+          for (final step in data.storylines.first.steps) (step.setId, step.act)
+        ],
+        [
+          ('main_1', 'HOUR OF AN AWAKENING'),
+          ('main_6', 'SHATTER OF A VISION'),
+          ('main_7', ''),
+          // The table names only an event for it; its pictures say which.
+          ('main_15', 'NEXUS POINT OF FUTURE'),
+        ],
+      );
+    });
+
+    test('point to what to read before and after', () {
+      final main = data.storylines.first.steps;
+      expect(main[2].before, ['act9d0']);
+      expect(main[1].before, isEmpty);
+
+      // Without the set the archive lacks.
+      final side = data.storylines[1].steps;
+      expect([for (final step in side) step.setId], ['act9d0', 'act8mini']);
+      expect(side.first.after, ['main_7']);
+      expect(side.last.after, isEmpty);
+    });
+
+    test('are found by set', () {
+      final place = data.placeOf('act8mini')!;
+      expect(place.line.id, 'ssLine_1');
+      expect(place.index, 1);
+      expect(data.placeOf('act13mini'), isNull);
+    });
+  });
+}
