@@ -78,7 +78,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.reference.errorTitle': '비용표를 불러오지 못했습니다',
     'rd.plan.reference.empty': '표시할 데이터가 없습니다.',
     'rd.plan.bulk.title': '일괄 목표 설정',
-    'rd.plan.bulk.description': '육성 계획의 모든 오퍼레이터에 적용합니다. 목표는 초기 상태보다 낮아지지 않습니다.',
+    'rd.plan.bulk.description':
+        '육성 계획의 모든 오퍼레이터에 적용합니다. 목표는 초기 상태보다 낮아지지 않습니다.',
     'rd.plan.bulk.elite2': '전원 정예화 2 Lv.60',
     'rd.plan.bulk.max': '전원 최대 육성',
     'rd.plan.bulk.elite2Title': '전원을 정예화 2 Lv.60으로',
@@ -605,7 +606,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
         'オペレーター情報を読み込めていないため、育成計画を共有できません。しばらくしてからもう一度お試しください。',
     'rd.plan.share.tooLarge': '育成計画が大きすぎるため、コードを作成できません。',
     'rd.plan.share.import': '育成計画を読み込む',
-    'rd.plan.share.importHint': '受け取った育成計画のリンクまたはコードを貼り付けてください。適用する前に内容を確認できます。',
+    'rd.plan.share.importHint':
+        '受け取った育成計画のリンクまたはコードを貼り付けてください。適用する前に内容を確認できます。',
     'rd.plan.share.field': '育成計画のリンクまたはコード',
     'rd.plan.share.preview': 'プレビュー',
     'rd.plan.share.error.notFound':
