@@ -52,6 +52,7 @@ void main() {
     PublishedManifest? previous,
     Map<String, String> tableBodies = const {},
     LevelDirectory? levels,
+    ScriptDirectory? scripts,
   }) {
     return PackBuilder(
       httpClient: http,
@@ -59,6 +60,7 @@ void main() {
       specs: specs,
       log: log.add,
       levels: (_) => levels,
+      scripts: (_) => scripts,
     ).buildRegion(
       region,
       versionOf: versionOf,
@@ -721,6 +723,96 @@ void main() {
     });
   });
 
+  group('a pack that needs story scripts', () {
+    late TestPackSpec spec;
+
+    setUp(() => spec = TestPackSpec(needsScripts: true));
+
+    test('is built from the script directory', () async {
+      final report = (await build(
+        'first',
+        [spec],
+        scripts: const _Scripts('12345', '68.2.0'),
+      ))
+          .single;
+
+      expect(report.outcome, PackBuildOutcome.generated);
+      final envelope = PackEnvelope.fromJson(
+        jsonDecode(
+          await outFile('first', report.entry!.files['']!.path).readAsString(),
+        ) as Map<String, Object?>,
+      );
+      expect(spec.decode(envelope.data), {'a': 1, 'b': 2, 'script': 5});
+    });
+
+    test('is skipped without one, before any table is read', () async {
+      final report = (await build('first', [spec])).single;
+
+      expect(report.outcome, PackBuildOutcome.skipped);
+      expect(report.message, 'no story scripts for kr');
+      expect(report.entry, isNull);
+      expect(spec.normalizeCalls, 0);
+      expect(tableRequests(), 0);
+      expect(packWarnings([report]), isEmpty);
+    });
+
+    test('keeps the previous copy without scripts of the new version',
+        () async {
+      const scripts = _Scripts('12345', '68.2.0');
+      final previous = await publish(
+        'first',
+        await build('first', [spec], scripts: scripts),
+      );
+      // Nothing changed: no scripts are asked for.
+      expect(
+        (await build('same', [spec], previous: previous)).single.outcome,
+        PackBuildOutcome.reused,
+      );
+
+      registerTestPackTable(http, _kr, {'a': 5}, versionControl: '68.3.0');
+      for (final (name, at) in [('none', null), ('behind', scripts)]) {
+        final report = (await build(
+          name,
+          [spec],
+          previous: previous,
+          scripts: at,
+        ))
+            .single;
+        expect(report.outcome, PackBuildOutcome.skipped, reason: name);
+        // Behind its region, which makes the hourly check build again.
+        expect(report.entry!.versionControl, '68.2.0', reason: name);
+        expect(await outFiles(name), ['packs/kr/test_pack.json']);
+      }
+      expect(spec.normalizeCalls, 1);
+    });
+
+    test('says everything it lacks', () async {
+      spec.needsLevels = true;
+
+      final report = (await build('first', [spec])).single;
+
+      expect(
+        report.message,
+        'no level files for kr; no story scripts for kr',
+      );
+    });
+
+    test('is not given scripts it did not ask for', () async {
+      spec.needsScripts = false;
+
+      final report = (await build(
+        'first',
+        [spec],
+        scripts: const _Scripts('12345', null),
+      ))
+          .single;
+
+      final body =
+          await outFile('first', report.entry!.files['']!.path).readAsString();
+      expect(body, isNot(contains('script')));
+    });
+  });
+
   group('a previous copy', () {
     late TestPackSpec spec;
     late PublishedPack previous;
@@ -883,6 +975,18 @@ void main() {
 }
 
 /// Two level files that say which data version they are.
+class _Scripts implements VersionedScriptDirectory {
+  const _Scripts(this.text, this.versionControl);
+
+  final String text;
+
+  @override
+  final String? versionControl;
+
+  @override
+  String? read(String path) => path == testPackScript ? text : null;
+}
+
 class _VersionedLevels extends FakeLevelDirectory
     implements VersionedLevelDirectory {
   const _VersionedLevels(this.versionControl)

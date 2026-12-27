@@ -3,8 +3,10 @@
 /// ```sh
 /// dart run tool/build_snapshots.dart --out build/site/data \
 ///   [--regions kr,en] [--previous-manifest URL] [--fingerprint HASH] \
-///   [--levels-dir DIR]
+///   [--levels-dir DIR] [--scripts-dir DIR]
 /// dart run tool/build_snapshots.dart --list-level-regions \
+///   [--regions kr,en] [--previous-manifest URL]
+/// dart run tool/build_snapshots.dart --list-script-regions \
 ///   [--regions kr,en] [--previous-manifest URL]
 /// ```
 ///
@@ -38,6 +40,11 @@
 /// build with the same `--regions` and `--previous-manifest` would read,
 /// which is what the workflow checks out before the real run.
 ///
+/// The same holds for a pack that reads story scripts (who speaks in which
+/// story): `--scripts-dir` is a checkout with `DIR/{region}/gamedata/story`,
+/// which may be the one of the level files, and `--list-script-regions`
+/// prints the regions whose scripts a build would read.
+///
 /// Pure Dart: it must not import Flutter (see `lib/services/region_source.dart`).
 library;
 
@@ -51,6 +58,7 @@ import 'src/level_index_builder.dart';
 import 'src/pack_builder.dart';
 import 'src/retrying_http_client.dart';
 import 'src/snapshot_builder.dart';
+import 'src/story_scripts.dart';
 
 Future<void> main(List<String> arguments) async {
   final Map<String, String> options;
@@ -64,9 +72,16 @@ Future<void> main(List<String> arguments) async {
     return;
   }
 
-  final listLevelRegions = options.containsKey(_listLevelRegions);
+  final listRegions = _lists.keys.where(options.containsKey).toList();
+  if (listRegions.length > 1) {
+    stderr
+      ..writeln('Give only one of ${_lists.keys.map((n) => '--$n').join(', ')}')
+      ..writeln(_usage);
+    exitCode = 64;
+    return;
+  }
   final out = options['out'];
-  if (out == null && !listLevelRegions) {
+  if (out == null && listRegions.isEmpty) {
     stderr.writeln(_usage);
     exitCode = 64;
     return;
@@ -88,13 +103,14 @@ Future<void> main(List<String> arguments) async {
   }
   final previous = options['previous-manifest'];
   final levelsDir = options['levels-dir'];
+  final scriptsDir = options['scripts-dir'];
 
   final packageClient = PackageHttpClient();
   final httpClient = RetryingHttpClient(packageClient);
   final stopwatch = Stopwatch()..start();
   try {
-    if (listLevelRegions) {
-      final needed = await levelRegionsToCheckOut(
+    if (listRegions.isNotEmpty) {
+      final needed = await _lists[listRegions.single]!(
         httpClient: httpClient,
         regions: regions,
         specs: nexusPackSpecs,
@@ -111,6 +127,9 @@ Future<void> main(List<String> arguments) async {
       fingerprint: options['fingerprint'],
       levels:
           levelsDir == null ? null : levelDirectoriesIn(Directory(levelsDir)),
+      scripts: scriptsDir == null
+          ? null
+          : scriptDirectoriesIn(Directory(scriptsDir)),
     ).build(
       regions: regions,
       previousManifestUri: previous == null ? null : Uri.parse(previous),
@@ -132,11 +151,17 @@ Future<void> main(List<String> arguments) async {
 
 const _usage = 'Usage: dart run tool/build_snapshots.dart --out DIR '
     '[--regions kr,en,...] [--previous-manifest URL] [--fingerprint HASH] '
-    '[--levels-dir DIR]\n'
-    '       dart run tool/build_snapshots.dart --list-level-regions '
+    '[--levels-dir DIR] [--scripts-dir DIR]\n'
+    '       dart run tool/build_snapshots.dart '
+    '--list-level-regions | --list-script-regions '
     '[--regions kr,en,...] [--previous-manifest URL]';
 
-const _listLevelRegions = 'list-level-regions';
+/// The switches that only print which regions a build needs files of. They
+/// take no value.
+const _lists = {
+  'list-level-regions': levelRegionsToCheckOut,
+  'list-script-regions': scriptRegionsToCheckOut,
+};
 
 const _known = {
   'out',
@@ -144,11 +169,8 @@ const _known = {
   'previous-manifest',
   'fingerprint',
   'levels-dir',
-  _listLevelRegions,
+  'scripts-dir',
 };
-
-/// Options that are switches: they take no value.
-const _flags = {_listLevelRegions};
 
 Map<String, String> _parse(List<String> arguments) {
   final options = <String, String>{};
@@ -164,7 +186,7 @@ Map<String, String> _parse(List<String> arguments) {
     if (equals >= 0) {
       name = body.substring(0, equals);
       value = body.substring(equals + 1);
-    } else if (_flags.contains(body)) {
+    } else if (_lists.containsKey(body)) {
       name = body;
       value = '';
     } else {
@@ -174,7 +196,7 @@ Map<String, String> _parse(List<String> arguments) {
       name = body;
       value = arguments[++i];
     }
-    if (!_known.contains(name)) {
+    if (!_known.contains(name) && !_lists.containsKey(name)) {
       throw FormatException('Unknown option: --$name');
     }
     options[name] = value;

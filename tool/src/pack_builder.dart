@@ -23,9 +23,10 @@ enum PackBuildOutcome {
   /// Generation failed; the previous site's copy was kept instead.
   keptPrevious,
 
-  /// Not built because the builder has no level files for the region, or
-  /// has them at another data version than the region's tables; the previous
-  /// site's copy was kept when there is one in the spec's format.
+  /// Not built because the builder has no level files or story scripts for
+  /// the region, or has them at another data version than the region's
+  /// tables; the previous site's copy was kept when there is one in the
+  /// spec's format.
   skipped,
 
   /// Not built, and no previous copy was kept in its place: generation
@@ -65,6 +66,13 @@ abstract interface class VersionedLevelDirectory implements LevelDirectory {
   String? get versionControl;
 }
 
+/// The same for a region's story scripts, which come from a checkout too.
+abstract interface class VersionedScriptDirectory implements ScriptDirectory {
+  /// The `VersionControl` the scripts belong to; null when unknown, which is
+  /// not checked.
+  String? get versionControl;
+}
+
 /// Builds the data packs of the published `data/` directory, one region at
 /// a time: every enabled [PackSpec] becomes `packs/{region}/{id}.json` (or
 /// one file per shard) plus an entry for the manifest's `packs` map.
@@ -82,17 +90,20 @@ class PackBuilder {
     required List<PackSpec<Object?>> specs,
     void Function(String line)? log,
     LevelDirectory? Function(RegionCode region)? levels,
+    ScriptDirectory? Function(RegionCode region)? scripts,
   })  : _httpClient = httpClient,
         _outDir = outDir,
         _specs = specs,
         _log = log ?? print,
-        _levels = levels;
+        _levels = levels,
+        _scripts = scripts;
 
   final NexusHttpClient _httpClient;
   final Directory _outDir;
   final List<PackSpec<Object?>> _specs;
   final void Function(String line) _log;
   final LevelDirectory? Function(RegionCode region)? _levels;
+  final ScriptDirectory? Function(RegionCode region)? _scripts;
 
   /// Builds or reuses every enabled spec for [region]. Never throws.
   /// [tableBodies] are tables the caller already downloaded for the region
@@ -174,9 +185,9 @@ class PackBuilder {
       }
       // A pack the site had and this build takes away is a failure whatever
       // kept it from being built: a skip is only quiet while it costs
-      // nothing. (The list of regions that need level files goes by the
-      // manifest alone, so a copy that turns out broken is first seen here,
-      // with no level files at hand.)
+      // nothing. (The lists of regions that need level files or scripts go
+      // by the manifest alone, so a copy that turns out broken is first seen
+      // here, with none of them at hand.)
       return PackBuildReport(
         region: region,
         packId: spec.id,
@@ -223,24 +234,35 @@ class PackBuilder {
         }
       }
 
-      LevelDirectory? levels;
-      if (spec.needsLevels) {
-        levels = _levels?.call(region);
-        if (levels == null) {
-          return await keepPrevious(
-            PackBuildOutcome.skipped,
-            'no level files for ${region.value}',
-          );
-        }
-        final levelVersion =
-            levels is VersionedLevelDirectory ? levels.versionControl : null;
-        if (levelVersion != null && levelVersion != version.versionControl) {
-          return await keepPrevious(
-            PackBuildOutcome.skipped,
-            'the level files of ${region.value} are $levelVersion, '
-            'its tables ${version.versionControl}',
-          );
-        }
+      final levels = spec.needsLevels ? _levels?.call(region) : null;
+      final scripts = spec.needsScripts ? _scripts?.call(region) : null;
+      final lacking = [
+        if (spec.needsLevels)
+          _lacking(
+            'level files',
+            region,
+            version,
+            there: levels != null,
+            versionControl: levels is VersionedLevelDirectory
+                ? levels.versionControl
+                : null,
+          ),
+        if (spec.needsScripts)
+          _lacking(
+            'story scripts',
+            region,
+            version,
+            there: scripts != null,
+            versionControl: scripts is VersionedScriptDirectory
+                ? scripts.versionControl
+                : null,
+          ),
+      ].nonNulls;
+      if (lacking.isNotEmpty) {
+        return await keepPrevious(
+          PackBuildOutcome.skipped,
+          lacking.join('; '),
+        );
       }
 
       final input = PackInput(
@@ -262,6 +284,7 @@ class PackBuilder {
             ),
         },
         levels: levels,
+        scripts: scripts,
       );
       final shards = spec.normalize(input);
 
@@ -324,6 +347,25 @@ class PackBuilder {
     }
   }
 
+  /// Why a pack of [region] cannot be built from the [files] of a checkout
+  /// (`level files`), which must be [there] and at the [version] of the
+  /// region's tables; null when it can.
+  static String? _lacking(
+    String files,
+    RegionCode region,
+    DataVersion version, {
+    required bool there,
+    required String? versionControl,
+  }) {
+    if (!there) {
+      return 'no $files for ${region.value}';
+    }
+    return versionControl == null || versionControl == version.versionControl
+        ? null
+        : 'the $files of ${region.value} are $versionControl, '
+            'its tables ${version.versionControl}';
+  }
+
   /// [previous] when a build of [spec] for [region] may publish it again
   /// (as it is, or in place of a build that failed), else null: it must be
   /// in the format the app of this build reads, and at the paths this
@@ -343,7 +385,7 @@ class PackBuilder {
 
   /// Whether [previous] is what a build of [spec] for [region] from these
   /// upstream versions would write: the builder then copies it instead of
-  /// reading a table or a level file.
+  /// reading a table, a level file or a script.
   static bool isCurrent(
     RegionCode region,
     PackSpec<Object?> spec,
