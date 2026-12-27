@@ -270,6 +270,9 @@ void main() {
       );
       final name = _enemy('rogue_6', 'enemy_2147_shophm|0').name;
       expect(ids(RogueEnemyFilter(query: name)), ['enemy_2147_shophm']);
+      // The copy of an enemy has no code of its own.
+      final code = _enemy('rogue_6', '$_copy|0').variantOf!.enemyIndex!;
+      expect(ids(RogueEnemyFilter(query: code)), contains(_copy));
     });
   });
 

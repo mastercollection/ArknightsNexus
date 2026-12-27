@@ -336,12 +336,23 @@ class _CodexState extends ConsumerState<_Codex> {
                     child: _SetHeader(i18n: i18n, section: section),
                   ),
                 ),
-              _MedalsSliver(
-                catalog: catalog,
-                medals: section.medals,
+              RdSectionGrid(
+                itemCount: section.medals.length,
                 columns: columns,
                 gap: gap,
                 tileHeight: MedalTile.height(context),
+                itemBuilder: (context, index) {
+                  final medal = section.medals[index];
+                  return MedalTile(
+                    key: ValueKey(medal.id),
+                    medal: medal,
+                    onTap: () => showMedalSheet(
+                      context,
+                      catalog: catalog,
+                      medal: medal,
+                    ),
+                  );
+                },
               ),
             ],
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
@@ -356,62 +367,6 @@ class _CodexState extends ConsumerState<_Codex> {
   Widget _state(Widget panel) => SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 24),
         child: panel,
-      );
-}
-
-/// The tiles of one section. A grid builds its first tile also far below the
-/// window, and with it the picture is loaded: 80 sections are 8 MB of them.
-/// So one that is not near the window is only as high as its grid.
-class _MedalsSliver extends StatelessWidget {
-  const _MedalsSliver({
-    required this.catalog,
-    required this.medals,
-    required this.columns,
-    required this.gap,
-    required this.tileHeight,
-  });
-
-  final MedalsCatalog catalog;
-  final List<Medal> medals;
-  final int columns;
-  final double gap;
-  final double tileHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = (medals.length / columns).ceil();
-    final extent = rows * tileHeight + (rows - 1) * gap;
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final near = constraints.remainingCacheExtent > 0 &&
-            constraints.scrollOffset + constraints.cacheOrigin < extent;
-        return near
-            ? _grid()
-            : SliverToBoxAdapter(child: SizedBox(height: extent));
-      },
-    );
-  }
-
-  Widget _grid() => SliverGrid.builder(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: columns,
-          mainAxisSpacing: gap,
-          crossAxisSpacing: gap,
-          mainAxisExtent: tileHeight,
-        ),
-        itemCount: medals.length,
-        itemBuilder: (context, index) {
-          final medal = medals[index];
-          return MedalTile(
-            key: ValueKey(medal.id),
-            medal: medal,
-            onTap: () => showMedalSheet(
-              context,
-              catalog: catalog,
-              medal: medal,
-            ),
-          );
-        },
       );
 }
 

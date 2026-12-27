@@ -380,7 +380,9 @@ List<(RogueEnemy, List<RogueEnemyAppearance>)> applyRogueEnemyFilter(
               enemy.levelType == filter.levelType) &&
           (query.isEmpty ||
               enemy.name.toLowerCase().contains(query) ||
-              (enemy.entry?.enemyIndex?.toLowerCase() == query) ||
+              // A variant is found by the code of the enemy it copies.
+              ((enemy.entry ?? enemy.variantOf)?.enemyIndex?.toLowerCase() ==
+                  query) ||
               enemy.enemyId.contains(query)))
         if (rogueAppearancesOf(enemy, filter) case final appearances
             when appearances.isNotEmpty)
