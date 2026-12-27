@@ -283,7 +283,9 @@ class _EventTile extends StatelessWidget {
           _when(),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: RdText.small,
+          style: entry.unreleasedSource != null && entry.start != null
+              ? RdText.small.copyWith(color: RdColors.estimate)
+              : RdText.small,
         ),
       ],
     );

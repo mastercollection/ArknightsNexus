@@ -19,11 +19,9 @@ String gachaPercent(double part) {
   return '${text.endsWith('.0') ? text.substring(0, text.length - 2) : text}%';
 }
 
-/// What the game calls a banner of [kind].
+/// What the game calls a banner of the kind of [pool].
 String gachaKindLabel(NexusI18n i18n, GachaPool pool) =>
-    pool.kind == GachaBannerKind.other
-        ? i18n.t('gacha.kind.other', {'type': pool.ruleType})
-        : i18n.t('gacha.kind.${pool.kind.name}');
+    i18n.t('gacha.kind.${pool.kind.name}');
 
 String gachaTypeLabel(NexusI18n i18n, GachaBannerType type) =>
     i18n.t('gacha.type.${type.name}');
@@ -95,7 +93,7 @@ class GachaPoolTags extends StatelessWidget {
         if (estimate != null)
           Text(
             estimate,
-            style: const TextStyle(fontSize: 12.5, color: RdColors.unreleased),
+            style: const TextStyle(fontSize: 12.5, color: RdColors.estimate),
           ),
       ],
     );

@@ -211,7 +211,8 @@ class _Fact extends StatelessWidget {
   }
 }
 
-Widget _factText(String text) => Text(text, style: RdText.body);
+Widget _factText(String text, {Color? color}) =>
+    Text(text, style: RdText.body.copyWith(color: color));
 
 /// A line that opens another event's page.
 class _EventLink extends StatelessWidget {
@@ -226,21 +227,23 @@ class _EventLink extends StatelessWidget {
     return Semantics(
       link: true,
       label: i18n.t('events.open', {'name': target.name}),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(RdRadii.chip),
-        onTap: () => context.push(eventPath(target.id)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Text.rich(
-            TextSpan(
-              text: target.name,
-              style: const TextStyle(fontSize: 14, color: RdColors.link),
-              children: [
-                TextSpan(
-                  text: '  ${formatEventDates(i18n, target)}',
-                  style: RdText.small,
-                ),
-              ],
+      child: RdTapTarget(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(RdRadii.chip),
+          onTap: () => context.push(eventPath(target.id)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Text.rich(
+              TextSpan(
+                text: target.name,
+                style: const TextStyle(fontSize: 14, color: RdColors.link),
+                children: [
+                  TextSpan(
+                    text: '  ${formatEventDates(i18n, target)}',
+                    style: RdText.small,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1035,6 +1038,7 @@ class _UpcomingBody extends ConsumerWidget {
                   'events.upcoming.estimate',
                   {'month': formatEventMonth(i18n, estimate)},
                 ),
+          color: estimate == null ? null : RdColors.estimate,
         ),
       ),
       _Fact(

@@ -123,7 +123,6 @@ class FarmStageTile extends ConsumerWidget {
         {'ap': row.sanityCost},
       );
     }
-    // The cost first: a long zone name is what the ellipsis may cut.
     final zone = ref.watch(stageZoneNamesProvider).headingOf(stage);
     final where = [
       cost,
@@ -228,9 +227,10 @@ class FarmStageTile extends ConsumerWidget {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        // The measured numbers are never cut: they stand
-                        // beside the cost while both fit whole (the zone
-                        // gives way), and below it otherwise.
+                        // Nothing is cut: the measured numbers stand beside
+                        // the cost while both fit, and below it otherwise.
+                        // The zone, which the code names already, is left
+                        // out where it would not fit whole.
                         if (_captionWidth(context, secondary) +
                                 _captionGap +
                                 _captionWidth(context, cost) <=
@@ -239,7 +239,15 @@ class FarmStageTile extends ConsumerWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  where,
+                                  _captionWidth(context, where) +
+                                              _captionGap +
+                                              _captionWidth(
+                                                context,
+                                                secondary,
+                                              ) <=
+                                          width
+                                      ? where
+                                      : cost,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: _captionStyle,

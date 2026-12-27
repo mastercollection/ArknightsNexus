@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -37,7 +39,7 @@ String plannerWhen(NexusI18n i18n, PlannerOutfit entry) {
 Color _whenColor(OutfitTiming timing) => switch (timing) {
       OutfitTiming.onSale => RdColors.success,
       OutfitTiming.announced => RdColors.text,
-      OutfitTiming.estimated => RdColors.warningText,
+      OutfitTiming.estimated => RdColors.estimate,
       _ => RdColors.text3,
     };
 
@@ -254,9 +256,29 @@ class PlannerCard extends StatelessWidget {
     super.key,
   });
 
-  /// Of the card at the largest text size it allows.
-  static const height = 124.0;
   static const _padding = 10.0;
+  static const _avatarSize = 104.0;
+  static const _maxTextScale = 2.0;
+
+  static double _textScale(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) / 10;
+
+  /// Large text leaves too little of a name on one line.
+  static int _nameLines(BuildContext context) =>
+      _textScale(context) > 1.3 ? 2 : 1;
+
+  /// Of the card at the user's text size: the lines of text above the row
+  /// with the price.
+  static double heightOf(BuildContext context) {
+    final scale = _textScale(context).clamp(1.0, _maxTextScale);
+    const line = 1.35;
+    final head = (14 * _nameLines(context) + 12) * line * scale;
+    return math.max(
+      _avatarSize + 2 * _padding,
+      // The button beside the head has 40, like the price below.
+      2 * _padding + math.max(40, head) + 12 * line * scale + 40 + 6,
+    );
+  }
 
   final NexusI18n i18n;
   final PlannerOutfit entry;
@@ -276,8 +298,9 @@ class PlannerCard extends StatelessWidget {
     final outfit = entry.outfit;
     final source = outfit.unreleasedSource;
     final defaultPrice = this.defaultPrice;
+    final nameLines = _nameLines(context);
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.2,
+      maxScaleFactor: _maxTextScale,
       child: Material(
         color: RdColors.card,
         clipBehavior: Clip.antiAlias,
@@ -294,12 +317,15 @@ class PlannerCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Avatar(
-                  i18n: i18n,
-                  outfit: outfit,
-                  operatorName: operatorName,
-                  size: height - 2 * _padding,
-                  marksDynamicArt: true,
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: _Avatar(
+                    i18n: i18n,
+                    outfit: outfit,
+                    operatorName: operatorName,
+                    size: _avatarSize,
+                    marksDynamicArt: true,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -315,7 +341,7 @@ class PlannerCard extends StatelessWidget {
                               children: [
                                 Text(
                                   outfit.name,
-                                  maxLines: 1,
+                                  maxLines: nameLines,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 14,
@@ -387,7 +413,7 @@ class PlannerCard extends StatelessWidget {
                           PlannerAmountField(
                             key: ValueKey('planner-price-${outfit.id}'),
                             value: price,
-                            width: 72,
+                            width: 72 * _textScale(context).clamp(1, 1.5),
                             fallback: defaultPrice == null
                                 ? i18n.t('skin_planner.price')
                                 : '$defaultPrice',

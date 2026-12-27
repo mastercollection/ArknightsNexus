@@ -459,7 +459,9 @@ class FarmEventCard extends StatelessWidget {
                   'events.upcoming.estimate',
                   {'month': formatEventMonth(i18n, estimate)},
                 ),
-          style: RdText.small,
+          style: estimate == null
+              ? RdText.small
+              : RdText.small.copyWith(color: RdColors.estimate),
         ),
       ];
     }

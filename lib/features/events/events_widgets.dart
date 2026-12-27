@@ -223,13 +223,15 @@ class EventLinkBox extends StatelessWidget {
     return Semantics(
       button: target != null,
       label: target == null ? null : semanticLabel,
-      child: Material(
-        color: RdColors.surface3,
-        borderRadius: radius,
-        child: InkWell(
+      child: RdTapTarget(
+        child: Material(
+          color: RdColors.surface3,
           borderRadius: radius,
-          onTap: target == null ? null : () => context.push(target),
-          child: child,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: target == null ? null : () => context.push(target),
+            child: child,
+          ),
         ),
       ),
     );

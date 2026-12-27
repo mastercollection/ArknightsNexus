@@ -326,7 +326,7 @@ class _SaleCalendar extends StatelessWidget {
                       crossAxisCount: columns,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
-                      mainAxisExtent: PlannerCard.height,
+                      mainAxisExtent: PlannerCard.heightOf(context),
                     ),
                     itemCount: outfits.length,
                     itemBuilder: (context, index) =>
