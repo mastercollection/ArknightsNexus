@@ -4,6 +4,7 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/domain/packs/pack_spec.dart';
+import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/raw_models/events_activity_table.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -400,6 +401,68 @@ void main() {
         ['act4signvs', 'act59sign'],
       );
     });
+  });
+
+  test('the costs and rewards of record copies round trip', () {
+    const shared = [
+      StageReward(
+        type: 'MATERIAL',
+        id: '30032',
+        dropType: 'NORMAL',
+        occPercent: 'ALMOST',
+      ),
+      StageReward(
+        type: 'MATERIAL',
+        id: '30011',
+        dropType: 'ADDITIONAL',
+        occPercent: 'SOMETIMES',
+      ),
+    ];
+    final data = EventsData(
+      recordCosts: const {'act4d0_06': 12, 'act6d5_01': 0},
+      recordRewards: {
+        'act9d0_01': shared,
+        'act9d0_02': [shared.last],
+        // Equal, not identical.
+        'act9d0_03': [...shared],
+      },
+    );
+    final json =
+        jsonDecode(jsonEncode(eventsPack.encode(data))) as Map<String, Object?>;
+
+    // Each distinct list once.
+    expect(json['recordRewards'], {
+      'lists': [
+        [
+          ['MATERIAL', '30032', 'NORMAL', 'ALMOST'],
+          ['MATERIAL', '30011', 'ADDITIONAL', 'SOMETIMES'],
+        ],
+        [
+          ['MATERIAL', '30011', 'ADDITIONAL', 'SOMETIMES'],
+        ],
+      ],
+      'stages': {'act9d0_01': 0, 'act9d0_02': 1, 'act9d0_03': 0},
+    });
+    final decoded = eventsPack.decode(json);
+    expect(decoded.recordCosts, data.recordCosts);
+    expect(
+      {
+        for (final MapEntry(:key, :value) in decoded.recordRewards.entries)
+          key: [for (final reward in value) reward.toJson()],
+      },
+      {
+        for (final MapEntry(:key, :value) in data.recordRewards.entries)
+          key: [for (final reward in value) reward.toJson()],
+      },
+    );
+    expect(jsonEncode(eventsPack.encode(decoded)), jsonEncode(json));
+
+    // Absent when empty, and empty when absent.
+    final empty = eventsPack.encode(EventsData());
+    expect(empty.keys, isNot(contains('recordCosts')));
+    expect(empty.keys, isNot(contains('recordRewards')));
+    expect(eventsPack.decode(empty).recordCosts, isEmpty);
+    expect(eventsPack.decode(empty).recordRewards, isEmpty);
   });
 
   group('the seasons of the permanent modes', () {

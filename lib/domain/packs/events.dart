@@ -1,3 +1,5 @@
+import '../stage.dart';
+
 /// What kind of event the game files an event as.
 enum EventKind {
   /// A side story: a story event with its own stages and shop.
@@ -775,6 +777,8 @@ final class EventsData {
     this.zoneNames = const {},
     this.annihilations = const [],
     this.modeWindows = const [],
+    this.recordCosts = const {},
+    this.recordRewards = const {},
   });
 
   /// Newest first.
@@ -794,6 +798,15 @@ final class EventsData {
   /// The recent seasons of the permanent modes, soonest first. Empty in a
   /// pack written before they were added.
   final List<EventModeWindow> modeWindows;
+
+  /// The sanity cost of a stage in its permanent record, by stage id. Only
+  /// where it differs from the stage table's; a stage that is missing here
+  /// costs the same in both.
+  final Map<String, int> recordCosts;
+
+  /// Every reward a stage gives in its permanent record, by stage id. Only
+  /// where the list differs from the stage table's, which is the event's.
+  final Map<String, List<StageReward>> recordRewards;
 
   late final Map<String, EventEntry> _byId = {
     for (final event in events) event.id: event,
@@ -897,7 +910,56 @@ final class EventsData {
       modeWindows: [
         ..._list(json['modeWindows'], EventModeWindow.tryParse).nonNulls,
       ],
+      recordCosts: {
+        for (final MapEntry(:key, :value)
+            in (json['recordCosts'] as Map? ?? const {}).entries)
+          key as String: (value as num).toInt(),
+      },
+      recordRewards: _recordRewards(json['recordRewards']),
     );
+  }
+
+  static Map<String, List<StageReward>> _recordRewards(Object? json) {
+    if (json is! Map) {
+      return const {};
+    }
+    final lists = _list(
+      json['lists'],
+      (list) => _list(list, (entry) {
+        final fields = entry! as List;
+        return StageReward(
+          type: fields[0] as String,
+          id: fields[1] as String,
+          dropType: fields[2] as String,
+          occPercent: fields[3] as String,
+        );
+      }),
+    );
+    return {
+      for (final MapEntry(:key, :value)
+          in (json['stages'] as Map? ?? const {}).entries)
+        key as String: lists[(value as num).toInt()],
+    };
+  }
+
+  /// Stages share a few hundred reward lists, so each distinct list is
+  /// written once and a stage names it by its index.
+  Map<String, Object?> _recordRewardsJson() {
+    final indexes = <String, int>{};
+    final lists = <Object?>[];
+    final stages = <String, int>{};
+    for (final MapEntry(key: stageId, value: rewards)
+        in recordRewards.entries) {
+      final json = [
+        for (final reward in rewards)
+          [reward.type, reward.id, reward.dropType, reward.occPercent],
+      ];
+      stages[stageId] = indexes.putIfAbsent('$json', () {
+        lists.add(json);
+        return lists.length - 1;
+      });
+    }
+    return {'lists': lists, 'stages': stages};
   }
 
   /// Annihilation operations share a few ladders, so each distinct ladder
@@ -933,6 +995,8 @@ final class EventsData {
       if (ladderJson.isNotEmpty) 'ladders': ladderJson,
       if (modeWindows.isNotEmpty)
         'modeWindows': [for (final window in modeWindows) window.toJson()],
+      if (recordCosts.isNotEmpty) 'recordCosts': recordCosts,
+      if (recordRewards.isNotEmpty) 'recordRewards': _recordRewardsJson(),
     };
   }
 }
