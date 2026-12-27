@@ -60,12 +60,14 @@ class _Opener extends StatelessWidget {
     this.initialIndex = 0,
     this.title = 'Amiya',
     this.preview = false,
+    this.fallback = false,
   });
 
   final int count;
   final int initialIndex;
   final String? title;
   final bool preview;
+  final bool fallback;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +91,9 @@ class _Opener extends StatelessWidget {
                       title: 'Art $i',
                       previewKind: preview ? CachedImageKind.portrait : null,
                       previewId: preview ? 'small_$i' : null,
+                      fallbackPreviewKind:
+                          fallback ? CachedImageKind.itemIcon : null,
+                      fallbackPreviewId: fallback ? 'tiny_$i' : null,
                     ),
                 ],
                 initialIndex: initialIndex,
@@ -346,6 +351,54 @@ void main() {
         find.byKey(const ValueKey('rd-image-viewer-preview')),
         findsNothing,
       );
+    });
+
+    testWidgets('shows the second preview once the first is missing',
+        (tester) async {
+      const preview = ValueKey('rd-image-viewer-preview');
+      const fallback = ValueKey('rd-image-viewer-fallback-preview');
+      for (final missing in [
+        const <String>{},
+        {'small_1'},
+      ]) {
+        final gate = Completer<void>();
+        final service = _ReadyImageCacheService(
+          await _png(tester, 64, 64),
+          gate: gate,
+          missing: missing,
+        );
+        await _tapOpen(
+          tester,
+          service,
+          opener: const _Opener(count: 2, preview: true, fallback: true),
+        );
+        await tester.pump();
+
+        expect(find.byKey(preview), findsOneWidget);
+        // Not even asked for while the first is there.
+        expect(
+          service.ids,
+          unorderedEquals([
+            'art_1',
+            'small_1',
+            if (missing.isNotEmpty) 'tiny_1',
+          ]),
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(fallback),
+            matching: find.byType(Image),
+          ),
+          missing.isEmpty ? findsNothing : findsOneWidget,
+        );
+
+        gate.complete();
+        await tester.pump();
+        await _decoded(tester);
+        expect(find.byKey(fallback), findsNothing);
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('shows the missing state and still closes', (tester) async {

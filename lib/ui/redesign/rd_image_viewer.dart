@@ -38,6 +38,8 @@ final class RdViewerImage {
     this.title,
     this.previewKind,
     this.previewId,
+    this.fallbackPreviewKind,
+    this.fallbackPreviewId,
   });
 
   final CachedImageKind kind;
@@ -49,6 +51,10 @@ final class RdViewerImage {
   /// A small image shown under the spinner while the large one loads.
   final CachedImageKind? previewKind;
   final String? previewId;
+
+  /// Shown instead once that one turned out to be missing.
+  final CachedImageKind? fallbackPreviewKind;
+  final String? fallbackPreviewId;
 }
 
 /// Full-window viewer of one image: a [showRdImageGallery] of one.
@@ -757,6 +763,8 @@ class _ViewerLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     final previewKind = image.previewKind;
     final previewId = image.previewId;
+    final fallbackKind = image.fallbackPreviewKind;
+    final fallbackId = image.fallbackPreviewId;
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -764,16 +772,17 @@ class _ViewerLoading extends StatelessWidget {
         if (previewKind != null && previewId != null)
           Opacity(
             opacity: 0.45,
-            child: CachedImage(
+            child: _preview(
               key: const ValueKey('rd-image-viewer-preview'),
               kind: previewKind,
               id: previewId,
-              width: 280,
-              height: 360,
-              fit: BoxFit.contain,
-              shape: BoxShape.rectangle,
-              borderRadius: BorderRadius.zero,
-              placeholder: const SizedBox.shrink(),
+              missing: fallbackKind != null && fallbackId != null
+                  ? _preview(
+                      key: const ValueKey('rd-image-viewer-fallback-preview'),
+                      kind: fallbackKind,
+                      id: fallbackId,
+                    )
+                  : const SizedBox.shrink(),
             ),
           ),
         if (spinner)
@@ -789,6 +798,27 @@ class _ViewerLoading extends StatelessWidget {
       ],
     );
   }
+
+  /// Nothing while it loads, so that [missing] is asked for only when this
+  /// one is not there.
+  static Widget _preview({
+    required Key key,
+    required CachedImageKind kind,
+    required String id,
+    Widget missing = const SizedBox.shrink(),
+  }) =>
+      CachedImage(
+        key: key,
+        kind: kind,
+        id: id,
+        width: 280,
+        height: 360,
+        fit: BoxFit.contain,
+        shape: BoxShape.rectangle,
+        borderRadius: BorderRadius.zero,
+        loading: const SizedBox.shrink(),
+        placeholder: missing,
+      );
 }
 
 /// The image could not be downloaded or decoded. A glyph, not a sentence:
