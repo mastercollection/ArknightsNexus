@@ -19,8 +19,8 @@ const operatorVoiceSection = OperatorSection(
 );
 
 Widget _build(BuildContext context, OperatorSectionContext section) {
-  final id = section.operator.id;
-  return Consumer(
+  final id = section.sharedId;
+  final content = Consumer(
     builder: (context, ref, _) {
       final i18n = section.i18n;
       return ref.watch(operatorVoicesProvider(id)).when(
@@ -46,6 +46,7 @@ Widget _build(BuildContext context, OperatorSectionContext section) {
           );
     },
   );
+  return withSharedNote(section, content);
 }
 
 /// The voice actors, the standard lines, then one folding card per other set

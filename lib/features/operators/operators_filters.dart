@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -592,8 +596,18 @@ class OperatorFilterGroups extends ConsumerWidget {
                 sheet: sheet,
               ),
             ),
+        if (list.offersReserve)
+          _FilterSwitch(
+            key: const Key('operators-filter-reserve'),
+            label: i18n.t('rd.operators.list2.reserve'),
+            note: i18n.t('rd.operators.list2.reserve.note'),
+            value: list.filters.reserve,
+            onChanged: list.toggleReserve,
+          ),
+        // It stores the app-wide preference, which its note says.
         if (list.options.hasUnreleased)
-          _UnreleasedSwitch(
+          _FilterSwitch(
+            key: const Key('operators-filter-hide-unreleased'),
             label: i18n.t('rd.operators.filter.showUnreleased'),
             note: [
               i18n.t('rd.operators.filter.unreleasedNote', {
@@ -766,14 +780,16 @@ class _FilterGroup extends StatelessWidget {
   }
 }
 
-/// "미실장 표시" switch: on lists the unreleased strip. It stores the
-/// app-wide preference, which its note says.
-class _UnreleasedSwitch extends StatelessWidget {
-  const _UnreleasedSwitch({
+/// A switch at the end of the filter groups that adds a strip to the list
+/// (operators nobody can obtain, unreleased ones), with a note under its
+/// label.
+class _FilterSwitch extends StatelessWidget {
+  const _FilterSwitch({
     required this.label,
     required this.note,
     required this.value,
     required this.onChanged,
+    super.key,
   });
 
   final String label;
@@ -794,7 +810,6 @@ class _UnreleasedSwitch extends StatelessWidget {
         hint: note,
         excludeSemantics: true,
         child: InkWell(
-          key: const ValueKey('operators-filter-hide-unreleased'),
           borderRadius: BorderRadius.circular(RdRadii.control),
           onTap: onChanged,
           child: Padding(
@@ -884,7 +899,8 @@ class OperatorFavoritesChip extends ConsumerWidget {
 
 /// The chip row of the narrow layouts: reset, the search chip (tap clears
 /// the search), favourites, one chip per group (tap opens its sheet), the
-/// ownership filter and the unreleased switch.
+/// ownership filter and the switches for the operators nobody can obtain and
+/// the unreleased ones.
 class OperatorsFilterChipRow extends ConsumerWidget {
   const OperatorsFilterChipRow({super.key});
 
@@ -975,6 +991,14 @@ class OperatorsFilterChipRow extends ConsumerWidget {
           on: filters.owned != null,
           mark: filters.owned == false ? '✕' : '▾',
           onTap: list.cycleOwned,
+        ),
+      if (list.offersReserve)
+        pill(
+          key: const Key('operators-filter-reserve'),
+          label: i18n.t('rd.operators.list2.reserve'),
+          on: filters.reserve,
+          mark: filters.reserve ? '✕' : null,
+          onTap: list.toggleReserve,
         ),
       if (list.options.hasUnreleased)
         pill(
@@ -1294,6 +1318,10 @@ class _SortSheet extends ConsumerWidget {
 /// text names: operators (opened by [onOpenOperator]), then classes,
 /// branches, tags, status terms and factions (picked as filters), then
 /// skills and talents (searched by name).
+///
+/// The arrow keys mark a line and Enter picks it. Until an arrow key is used
+/// no line is marked, and Enter keeps the text as the search. Escape closes
+/// the dropdown.
 class OperatorsSearchField extends ConsumerStatefulWidget {
   const OperatorsSearchField({
     required this.onOpenOperator,
@@ -1315,7 +1343,15 @@ class OperatorsSearchField extends ConsumerStatefulWidget {
 
 class _OperatorsSearchFieldState extends ConsumerState<OperatorsSearchField> {
   late final TextEditingController _search;
-  final _focus = FocusNode();
+  late final FocusNode _focus;
+
+  /// The lines of the dropdown, and which of them the arrow keys marked.
+  List<OperatorSuggestion> _lines = const [];
+  final _marked = ValueNotifier<int?>(null);
+
+  /// The dropdown is on the screen: it closes on Escape although it has
+  /// lines.
+  bool _open = false;
 
   @override
   void initState() {
@@ -1323,13 +1359,66 @@ class _OperatorsSearchFieldState extends ConsumerState<OperatorsSearchField> {
     _search = TextEditingController(
       text: ref.read(operatorsListControllerProvider).filters.query,
     );
+    // Asked before the shortcuts of [RawAutocomplete], which marks the first
+    // line by itself and would pick it.
+    _focus = FocusNode(onKeyEvent: _handleKey);
   }
 
   @override
   void dispose() {
+    _marked.dispose();
     _search.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    final composing = _search.value.composing;
+    if (event is KeyUpEvent ||
+        keyboard.isControlPressed ||
+        keyboard.isShiftPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed ||
+        // The keys belong to the input method while it composes a word.
+        (composing.isValid && !composing.isCollapsed)) {
+      return KeyEventResult.ignored;
+    }
+    final marked = _marked.value;
+    final last = _lines.length - 1;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown when _lines.isNotEmpty:
+        _marked.value = marked == null ? 0 : math.min(marked + 1, last);
+        // Closed by Escape: [RawAutocomplete] opens it again.
+        return _open ? KeyEventResult.handled : KeyEventResult.ignored;
+      case LogicalKeyboardKey.arrowUp when _open:
+        // Above the first line is the text itself.
+        _marked.value = marked == null || marked == 0 ? null : marked - 1;
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.pageDown when _open:
+        _marked.value = last;
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.pageUp when _open:
+        _marked.value = 0;
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter
+          when _open && marked != null && marked <= last:
+        if (event is KeyDownEvent) {
+          _pick(_lines[marked]);
+        }
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.escape:
+        // Without this the key would go back a page (as it does app-wide): it
+        // closes the lines first, then leaves the field.
+        if (_open) {
+          Actions.maybeInvoke(node.context!, const DismissIntent());
+        } else {
+          node.unfocus();
+        }
+        return KeyEventResult.handled;
+      default:
+        return KeyEventResult.ignored;
+    }
   }
 
   void _pick(OperatorSuggestion suggestion) {
@@ -1372,9 +1461,12 @@ class _OperatorsSearchFieldState extends ConsumerState<OperatorsSearchField> {
     return RawAutocomplete<OperatorSuggestion>(
       textEditingController: _search,
       focusNode: _focus,
-      optionsBuilder: (value) => list.suggestions(value.text, i18n),
+      optionsBuilder: (value) {
+        _marked.value = null;
+        return _lines = list.suggestions(value.text, i18n);
+      },
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-        // Enter keeps the text as the search; a line is picked by tapping.
+        // Enter keeps the text as the search unless [_handleKey] takes it.
         return RdSearchField(
           controller: controller,
           focusNode: focusNode,
@@ -1392,23 +1484,35 @@ class _OperatorsSearchFieldState extends ConsumerState<OperatorsSearchField> {
       },
       optionsViewBuilder: (context, onSelected, options) => _SuggestionList(
         suggestions: options.toList(),
+        marked: _marked,
         i18n: i18n,
         sourceOf: list.suggestionUnreleasedSource,
         onPick: _pick,
+        onShown: (shown) {
+          _open = shown;
+          if (!shown && mounted) {
+            _marked.value = null;
+          }
+        },
       ),
     );
   }
 }
 
-class _SuggestionList extends StatelessWidget {
+class _SuggestionList extends StatefulWidget {
   const _SuggestionList({
     required this.suggestions,
+    required this.marked,
     required this.i18n,
     required this.sourceOf,
     required this.onPick,
+    required this.onShown,
   });
 
   final List<OperatorSuggestion> suggestions;
+
+  /// The line the arrow keys marked, if any.
+  final ValueListenable<int?> marked;
   final NexusI18n i18n;
 
   /// The source region of a line that stands for unreleased operators
@@ -1416,7 +1520,51 @@ class _SuggestionList extends StatelessWidget {
   final String? Function(OperatorSuggestion suggestion) sourceOf;
   final ValueChanged<OperatorSuggestion> onPick;
 
+  /// Told when the list comes and when it goes.
+  final ValueChanged<bool> onShown;
+
+  @override
+  State<_SuggestionList> createState() => _SuggestionListState();
+}
+
+class _SuggestionListState extends State<_SuggestionList> {
+  final _scroll = ScrollController();
+
   static const _rowHeight = 44.0;
+
+  NexusI18n get i18n => widget.i18n;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.marked.addListener(_reveal);
+    widget.onShown(true);
+  }
+
+  @override
+  void dispose() {
+    widget.marked.removeListener(_reveal);
+    widget.onShown(false);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Scrolls the marked line into view where the screen has no room for all
+  /// of them.
+  void _reveal() {
+    final marked = widget.marked.value;
+    if (marked == null || !_scroll.hasClients) {
+      return;
+    }
+    final position = _scroll.position;
+    final top = marked * _rowHeight;
+    final bottom = top + _rowHeight + 8;
+    if (top < position.pixels) {
+      position.jumpTo(top);
+    } else if (bottom > position.pixels + position.viewportDimension) {
+      position.jumpTo(bottom - position.viewportDimension);
+    }
+  }
 
   String _kindLabel(OperatorSuggestionKind kind) => switch (kind) {
         OperatorSuggestionKind.operator =>
@@ -1467,6 +1615,7 @@ class _SuggestionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final suggestions = widget.suggestions;
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Material(
@@ -1484,6 +1633,7 @@ class _SuggestionList extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: _rowHeight * 8 + 8),
             child: ListView.builder(
+              controller: _scroll,
               padding: const EdgeInsets.symmetric(vertical: 4),
               shrinkWrap: true,
               itemExtent: _rowHeight,
@@ -1493,13 +1643,13 @@ class _SuggestionList extends StatelessWidget {
                 final operator = suggestion.operator;
                 final isOperator =
                     suggestion.kind == OperatorSuggestionKind.operator;
-                final source = sourceOf(suggestion);
-                return InkWell(
+                final source = widget.sourceOf(suggestion);
+                final line = InkWell(
                   key: ValueKey(
                     'operators-suggestion-${suggestion.kind.name}-'
                     '${suggestion.value}',
                   ),
-                  onTap: () => onPick(suggestion),
+                  onTap: () => widget.onPick(suggestion),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Row(
@@ -1557,6 +1707,22 @@ class _SuggestionList extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                );
+                return ValueListenableBuilder<int?>(
+                  valueListenable: widget.marked,
+                  child: line,
+                  builder: (context, marked, line) => Semantics(
+                    selected: marked == index,
+                    child: ColoredBox(
+                      key: marked == index
+                          ? const Key('operators-suggestion-marked')
+                          : null,
+                      color: marked == index
+                          ? RdColors.accentSoft
+                          : Colors.transparent,
+                      child: line,
                     ),
                   ),
                 );

@@ -102,7 +102,9 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
 
   Future<void> _toggleFavorite(OperatorSummary operator) async {
     try {
-      await ref.read(operatorFavoritesProvider.notifier).toggle(operator.id);
+      await ref
+          .read(operatorFavoritesProvider.notifier)
+          .toggle(_list.favoriteIdOf(operator.id));
     } catch (_) {
       if (mounted) {
         showNexusMessage(
@@ -176,10 +178,12 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
           (context, index) => _LoadingTile(compact: widget.compact),
         ),
       ];
-    } else if (list.operatorList.isNotEmpty || list.unreleasedList.isNotEmpty) {
+    } else {
       _scheduleSentinelCheck(list);
+      final hasOperators =
+          list.operatorList.isNotEmpty || list.unreleasedList.isNotEmpty;
       slivers = [
-        if (list.sort.isStat)
+        if (hasOperators && list.sort.isStat)
           SliverPadding(
             padding: const EdgeInsets.only(bottom: 10),
             sliver: SliverToBoxAdapter(
@@ -219,17 +223,68 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
               ),
             ),
           ),
+        if (list.reserveLoading ||
+            list.filters.reserve && list.reserveFailed ||
+            list.reserveList.isNotEmpty)
+          SliverPadding(
+            padding: EdgeInsets.only(
+              // The strip above leaves this gap only over the grid.
+              top: list.operatorList.isEmpty && list.unreleasedList.isNotEmpty
+                  ? 12
+                  : 0,
+              bottom: widget.compact ? 12 : 14,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: ReserveStrip(
+                operators: list.reserveList,
+                loading: list.reserveLoading,
+                failed: list.reserveFailed,
+                expanded: list.reserveExpanded,
+                compact: widget.compact,
+                selectedId: widget.selectedId,
+                onToggle: list.toggleReserveExpanded,
+                onRetry: list.retryReserve,
+                onSelect: widget.onSelect,
+              ),
+            ),
+          ),
+        if (!hasOperators)
+          SliverToBoxAdapter(
+            child: RdStatePanel(
+              kind: RdStateKind.empty,
+              title: i18n.t('operatorsList.states.emptyTitle'),
+              message: i18n.t('operatorsList.states.emptyDescription'),
+            ),
+          ),
         _grid(
           list.visibleCount,
           (context, index) {
             final operator = list.operatorList[index];
-            final favorite = favorites.contains(operator.id);
+            final favorite = favorites.contains(list.favoriteIdOf(operator.id));
+            final profession = i18n.profession(operator.profession);
+            final forms = [
+              for (final form in list.formsOf(operator.id))
+                i18n.profession(form.profession),
+            ];
             return OperatorTile(
               key: ValueKey('operator-tile-${operator.id}'),
               operator: operator,
               compact: widget.compact,
               selected: operator.id == widget.selectedId,
-              professionLabel: i18n.profession(operator.profession),
+              professionLabel: profession,
+              professionLine: forms.isEmpty
+                  ? null
+                  : i18n.t('rd.operators.list2.forms.line', {
+                      'class': profession,
+                      'count': forms.length,
+                      'total': forms.length + 1,
+                    }),
+              formsLabel: forms.isEmpty
+                  ? null
+                  : i18n.t('rd.operators.list2.forms.others', {
+                      'classes': forms.join(', '),
+                    }),
+              isForm: list.isForm(operator.id),
               sortLabel: list.sortValueLabel(operator, i18n),
               account: account,
               ownedLabel: i18n.t('account.owned'),
@@ -253,16 +308,6 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
               ),
             ),
           ),
-      ];
-    } else {
-      slivers = [
-        SliverToBoxAdapter(
-          child: RdStatePanel(
-            kind: RdStateKind.empty,
-            title: i18n.t('operatorsList.states.emptyTitle'),
-            message: i18n.t('operatorsList.states.emptyDescription'),
-          ),
-        ),
       ];
     }
 
@@ -309,6 +354,9 @@ class OperatorTile extends StatefulWidget {
     required this.selected,
     required this.professionLabel,
     required this.onTap,
+    this.professionLine,
+    this.formsLabel,
+    this.isForm = false,
     this.sortLabel,
     this.account,
     this.ownedLabel = '',
@@ -324,6 +372,17 @@ class OperatorTile extends StatefulWidget {
   final bool selected;
   final String professionLabel;
   final VoidCallback onTap;
+
+  /// Shown for the profession when the operator has other classes too
+  /// ("캐스터 외 2"), and what they are ("다른 직군: 가드, 메딕"): a mark in the
+  /// corner carries that, since an order or an account takes the line.
+  final String? professionLine;
+  final String? formsLabel;
+
+  /// One of an operator's other classes. The operator's own tile has the
+  /// same name, so the class is written in the corner whatever the last
+  /// line says.
+  final bool isForm;
 
   /// What the list is ordered by, for this operator ("체력 5,988"); shown in
   /// place of the profession. Null keeps the tile's own last line.
@@ -428,7 +487,7 @@ class _OperatorTileState extends State<OperatorTile> {
             )
           else
             line(
-              widget.professionLabel,
+              widget.professionLine ?? widget.professionLabel,
               12,
               16,
               const TextStyle(color: RdColors.text3),
@@ -444,6 +503,7 @@ class _OperatorTileState extends State<OperatorTile> {
         operator.name,
         stars,
         widget.professionLabel,
+        if (widget.formsLabel case final others?) others,
         if (sortLabel != null) sortLabel,
         if (owned != null)
           '${widget.ownedLabel} E${owned.elite} Lv.${owned.level}'
@@ -465,30 +525,87 @@ class _OperatorTileState extends State<OperatorTile> {
       ),
     );
     final onToggleFavorite = widget.onToggleFavorite;
+    final formsLabel = widget.formsLabel;
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: onToggleFavorite == null
+      child: onToggleFavorite == null && formsLabel == null && !widget.isForm
           ? tile
           : Stack(
               fit: StackFit.expand,
               children: [
                 tile,
+                if (formsLabel != null)
+                  Positioned(
+                    top: 6,
+                    left: 6,
+                    child: ExcludeSemantics(
+                      child: Tooltip(
+                        message: formsLabel,
+                        child: const Icon(
+                          Icons.swap_horiz_rounded,
+                          key: Key('operator-tile-forms'),
+                          size: 18,
+                          color: RdColors.accentText,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (widget.isForm)
+                  Positioned(
+                    top: 6,
+                    left: 6,
+                    child: IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: _ClassMark(label: widget.professionLabel),
+                      ),
+                    ),
+                  ),
                 // Beside the tile, not inside it: the star is a button of
                 // its own for the pointer and for screen readers.
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: OperatorFavoriteStar(
-                    key: ValueKey('operator-favorite-${operator.id}'),
-                    favorite: widget.favorite,
-                    label: widget.favoriteLabel,
-                    size: compact ? 36 : 32,
-                    onPressed: onToggleFavorite,
+                if (onToggleFavorite != null)
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: OperatorFavoriteStar(
+                      key: ValueKey('operator-favorite-${operator.id}'),
+                      favorite: widget.favorite,
+                      label: widget.favoriteLabel,
+                      size: compact ? 36 : 32,
+                      onPressed: onToggleFavorite,
+                    ),
                   ),
-                ),
               ],
             ),
+    );
+  }
+}
+
+/// The class of one of an operator's forms, over the corner of its tile.
+class _ClassMark extends StatelessWidget {
+  const _ClassMark({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: RdColors.surface3,
+        borderRadius: BorderRadius.circular(RdRadii.chip),
+        border: Border.all(color: RdColors.accentLine),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        style: const TextStyle(
+          fontSize: 10,
+          height: 1.3,
+          fontWeight: FontWeight.w700,
+          color: RdColors.accentText,
+        ),
+      ),
     );
   }
 }
@@ -573,7 +690,7 @@ class OperatorFavoriteStar extends StatelessWidget {
 /// The operators the selected region has not released yet, kept out of the
 /// grid: one collapsible card above it ("미실장 17명 · CN 공식 데이터")
 /// whose expanded body is a horizontal row of small tiles.
-class UnreleasedStrip extends ConsumerStatefulWidget {
+class UnreleasedStrip extends ConsumerWidget {
   const UnreleasedStrip({
     required this.operators,
     required this.expanded,
@@ -601,10 +718,307 @@ class UnreleasedStrip extends ConsumerStatefulWidget {
   final ValueChanged<OperatorSummary>? onToggleFavorite;
 
   @override
-  ConsumerState<UnreleasedStrip> createState() => _UnreleasedStripState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final i18n = ref.watch(i18nProvider);
+    final sources = {
+      for (final operator in operators)
+        operator.unreleasedSource!.toUpperCase(),
+    }.join(' · ');
+    final title = i18n.t('rd.operators.strip.title', {
+      'count': formatWholeNumber(operators.length),
+    });
+    final portrait = compact ? 52.0 : 56.0;
+    final onToggleFavorite = this.onToggleFavorite;
+    return _StripCard(
+      toggleKey: const Key('operators-unreleased-strip-toggle'),
+      semanticLabel: '$title, $sources',
+      badge: UnreleasedBadge(label: sources),
+      title: title,
+      note: i18n.t('rd.operators.strip.source', {'source': sources}),
+      peek: operators.take(5).toList(),
+      expanded: expanded,
+      compact: compact,
+      onToggle: onToggle,
+      body: _SidewaysList(
+        key: const Key('operators-unreleased-strip'),
+        // Portrait, the badge hanging 4px below it, gap and the name line.
+        height: portrait + 4 + 4 + 18,
+        compact: compact,
+        itemCount: operators.length,
+        itemBuilder: (context, index) {
+          final operator = operators[index];
+          return _UnreleasedTile(
+            key: ValueKey('operator-tile-${operator.id}'),
+            operator: operator,
+            width: compact ? 60 : 68,
+            portrait: portrait,
+            selected: operator.id == selectedId,
+            // A finger needs a larger target than a pointer.
+            favoriteSize: compact ? 36 : 30,
+            label: [
+              operator.name,
+              '★' * operator.rarity,
+              i18n.profession(operator.profession),
+              unreleasedLabel(i18n, operator.unreleasedSource!),
+            ].join(', '),
+            favorite: favorites.contains(operator.id),
+            favoriteLabel: favoriteLabel?.call(operator) ?? '',
+            onToggleFavorite: onToggleFavorite == null
+                ? null
+                : () => onToggleFavorite(operator),
+            onTap: () => onSelect(operator),
+          );
+        },
+      ),
+    );
+  }
 }
 
-class _UnreleasedStripState extends ConsumerState<UnreleasedStrip> {
+/// The operators nobody can obtain, when the filter asks for them: a card of
+/// their own above the grid, with rarity and class under each name, since
+/// several share one with a real operator or with each other. They cannot be
+/// favourites.
+class ReserveStrip extends ConsumerWidget {
+  const ReserveStrip({
+    required this.operators,
+    required this.expanded,
+    required this.compact,
+    required this.onToggle,
+    required this.onRetry,
+    required this.onSelect,
+    this.loading = false,
+    this.failed = false,
+    this.selectedId,
+    super.key,
+  });
+
+  final List<OperatorSummary> operators;
+
+  /// Their pack is on its way, or could not be loaded.
+  final bool loading;
+  final bool failed;
+  final bool expanded;
+  final bool compact;
+  final VoidCallback onToggle;
+  final VoidCallback onRetry;
+  final ValueChanged<OperatorSummary> onSelect;
+  final String? selectedId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final i18n = ref.watch(i18nProvider);
+    final ready = !loading && !failed;
+    final title = ready
+        ? i18n.t('rd.operators.list2.reserve.title', {
+            'count': formatWholeNumber(operators.length),
+          })
+        : i18n.t('rd.operators.list2.reserve');
+    final side = EdgeInsets.symmetric(horizontal: compact ? 12 : 14);
+    final Widget content;
+    if (failed) {
+      content = Padding(
+        padding: side,
+        child: Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Text(
+                i18n.t('rd.operators.list2.reserve.failed'),
+                style: RdText.muted,
+              ),
+            ),
+            RdButton(
+              key: const Key('operators-reserve-retry'),
+              label: i18n.t('kit.retry'),
+              variant: RdButtonVariant.tonal,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      );
+    } else if (loading) {
+      content = Padding(
+        padding: side,
+        child: RdPulse(
+          child: RdSkeleton(height: _ReserveTile.heightOf(context)),
+        ),
+      );
+    } else {
+      content = _SidewaysList(
+        key: const Key('operators-reserve-strip'),
+        height: _ReserveTile.heightOf(context),
+        compact: compact,
+        itemCount: operators.length,
+        itemBuilder: (context, index) {
+          final operator = operators[index];
+          return _ReserveTile(
+            key: ValueKey('operator-tile-${operator.id}'),
+            operator: operator,
+            detail: '★${operator.rarity} · '
+                '${i18n.profession(operator.profession)}',
+            selected: operator.id == selectedId,
+            onTap: () => onSelect(operator),
+          );
+        },
+      );
+    }
+    return _StripCard(
+      toggleKey: const Key('operators-reserve-strip-toggle'),
+      semanticLabel: title,
+      title: title,
+      peek: operators.take(5).toList(),
+      expanded: expanded,
+      compact: compact,
+      onToggle: onToggle,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          Padding(
+            padding: side,
+            child: Text(
+              i18n.t('rd.operators.list2.reserve.note'),
+              style: RdText.small,
+            ),
+          ),
+          content,
+        ],
+      ),
+    );
+  }
+}
+
+/// A collapsible card above the grid: a 48px header over [body].
+class _StripCard extends StatelessWidget {
+  const _StripCard({
+    required this.toggleKey,
+    required this.semanticLabel,
+    required this.title,
+    required this.expanded,
+    required this.compact,
+    required this.onToggle,
+    required this.body,
+    this.badge,
+    this.note = '',
+    this.peek = const [],
+  });
+
+  final Key toggleKey;
+  final String semanticLabel;
+  final Widget? badge;
+  final String title;
+
+  /// Faint text after the title, cut where the header ends.
+  final String note;
+
+  /// Portraits shown on the closed card where there is room.
+  final List<OperatorSummary> peek;
+  final bool expanded;
+  final bool compact;
+  final VoidCallback onToggle;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = this.badge;
+    final header = Semantics(
+      button: true,
+      expanded: expanded,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: InkWell(
+        key: toggleKey,
+        borderRadius: BorderRadius.circular(RdRadii.card),
+        onTap: onToggle,
+        child: SizedBox(
+          height: 48,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 14),
+            child: Row(
+              children: [
+                if (badge != null) ...[badge, const SizedBox(width: 10)],
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: RdColors.text,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    note.isEmpty ? '' : '· $note',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: RdColors.text3),
+                  ),
+                ),
+                if (!expanded && !compact) ...[
+                  const SizedBox(width: 8),
+                  _PortraitPeek(operators: peek),
+                ],
+                const SizedBox(width: 8),
+                AnimatedRotation(
+                  turns: expanded ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 150),
+                  child: const Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 20,
+                    color: RdColors.text3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      container: true,
+      child: Material(
+        color: RdColors.surface2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(RdRadii.card),
+          side: const BorderSide(color: RdColors.hairline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            if (expanded)
+              Padding(
+                padding: EdgeInsets.only(bottom: compact ? 12 : 14, top: 2),
+                child: body,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The row of tiles of a [_StripCard]. [key] is the one of the list view.
+class _SidewaysList extends StatefulWidget {
+  const _SidewaysList({
+    required this.height,
+    required this.compact,
+    required this.itemCount,
+    required this.itemBuilder,
+    super.key,
+  });
+
+  final double height;
+  final bool compact;
+  final int itemCount;
+  final NullableIndexedWidgetBuilder itemBuilder;
+
+  @override
+  State<_SidewaysList> createState() => _SidewaysListState();
+}
+
+class _SidewaysListState extends State<_SidewaysList> {
   final _scroll = ScrollController();
 
   @override
@@ -635,141 +1049,135 @@ class _UnreleasedStripState extends ConsumerState<UnreleasedStrip> {
 
   @override
   Widget build(BuildContext context) {
-    final i18n = ref.watch(i18nProvider);
-    final operators = widget.operators;
     final compact = widget.compact;
-    final expanded = widget.expanded;
-    final sources = {
-      for (final operator in operators)
-        operator.unreleasedSource!.toUpperCase(),
-    }.join(' · ');
-    final title = i18n.t('rd.operators.strip.title', {
-      'count': formatWholeNumber(operators.length),
-    });
-    final peek = [
-      for (final operator in operators.take(5)) operator,
-    ];
+    return Listener(
+      onPointerSignal: _handleWheel,
+      child: SizedBox(
+        height: widget.height,
+        child: ListView.separated(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 14),
+          itemCount: widget.itemCount,
+          separatorBuilder: (context, index) =>
+              SizedBox(width: compact ? 8 : 10),
+          itemBuilder: widget.itemBuilder,
+        ),
+      ),
+    );
+  }
+}
 
-    final header = Semantics(
+/// Small tile of the [ReserveStrip]: portrait, the name on two lines (some
+/// are long and only differ at the end), rarity and class.
+class _ReserveTile extends StatefulWidget {
+  const _ReserveTile({
+    required this.operator,
+    required this.detail,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final OperatorSummary operator;
+  final String detail;
+  final bool selected;
+  final VoidCallback onTap;
+
+  static const _width = 104.0;
+  static const _portrait = 56.0;
+
+  /// Font size and line height of the name and of the line under it.
+  static const _name = (size: 12.0, height: 16 / 12);
+  static const _detail = (size: 11.0, height: 16 / 11);
+
+  /// One line of [font] at the system's text size, in whole pixels.
+  static double _line(
+    BuildContext context,
+    ({double size, double height}) font,
+  ) =>
+      (MediaQuery.textScalerOf(context).scale(font.size) * font.height)
+          .ceilToDouble();
+
+  /// Grows with the system's text size: the last line is what tells
+  /// operators of one name apart.
+  static double heightOf(BuildContext context) =>
+      _portrait + 6 + 2 * _line(context, _name) + 2 + _line(context, _detail);
+
+  @override
+  State<_ReserveTile> createState() => _ReserveTileState();
+}
+
+class _ReserveTileState extends State<_ReserveTile> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final operator = widget.operator;
+    return Semantics(
       button: true,
-      expanded: expanded,
-      label: '$title, $sources',
+      selected: widget.selected,
+      label: '${operator.name}, ${widget.detail}',
       excludeSemantics: true,
-      child: InkWell(
-        key: const Key('operators-unreleased-strip-toggle'),
-        borderRadius: BorderRadius.circular(RdRadii.card),
-        onTap: widget.onToggle,
-        child: SizedBox(
-          height: compact ? 48 : 48,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 14),
-            child: Row(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: SizedBox(
+            width: _ReserveTile._width,
+            child: Column(
               children: [
-                UnreleasedBadge(label: sources),
-                const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: RdColors.text,
+                DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(RdRadii.control),
+                    border: Border.all(
+                      color: widget.selected || _hovered
+                          ? RdColors.accentLine
+                          : Colors.transparent,
+                      width: widget.selected ? 2 : 1,
+                    ),
+                  ),
+                  child: RdPortrait(
+                    charId: operator.id,
+                    name: operator.name,
+                    size: _ReserveTile._portrait,
+                    radius: RdRadii.control,
                   ),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 2 * _ReserveTile._line(context, _ReserveTile._name),
                   child: Text(
-                    '· ${i18n.t('rd.operators.strip.source', {
-                          'source': sources,
-                        })}',
-                    maxLines: 1,
+                    operator.name,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: RdColors.text3),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: _ReserveTile._name.size,
+                      height: _ReserveTile._name.height,
+                      color:
+                          widget.selected ? RdColors.accentText : RdColors.text,
+                    ),
                   ),
                 ),
-                if (!expanded && !compact) ...[
-                  const SizedBox(width: 8),
-                  _PortraitPeek(operators: peek),
-                ],
-                const SizedBox(width: 8),
-                AnimatedRotation(
-                  turns: expanded ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 150),
-                  child: const Icon(
-                    Icons.keyboard_arrow_down,
-                    size: 20,
+                const SizedBox(height: 2),
+                Text(
+                  widget.detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: _ReserveTile._detail.size,
+                    height: _ReserveTile._detail.height,
                     color: RdColors.text3,
                   ),
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-
-    final portrait = compact ? 52.0 : 56.0;
-    final tileWidth = compact ? 60.0 : 68.0;
-    final onToggleFavorite = widget.onToggleFavorite;
-    final row = Listener(
-      onPointerSignal: _handleWheel,
-      child: SizedBox(
-        // Portrait, the badge hanging 4px below it, gap and the name line.
-        height: portrait + 4 + 4 + 18,
-        child: ListView.separated(
-          key: const Key('operators-unreleased-strip'),
-          controller: _scroll,
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 14),
-          itemCount: operators.length,
-          separatorBuilder: (context, index) =>
-              SizedBox(width: compact ? 8 : 10),
-          itemBuilder: (context, index) {
-            final operator = operators[index];
-            return _UnreleasedTile(
-              key: ValueKey('operator-tile-${operator.id}'),
-              operator: operator,
-              width: tileWidth,
-              portrait: portrait,
-              selected: operator.id == widget.selectedId,
-              // A finger needs a larger target than a pointer.
-              favoriteSize: compact ? 36 : 30,
-              label: [
-                operator.name,
-                '★' * operator.rarity,
-                i18n.profession(operator.profession),
-                unreleasedLabel(i18n, operator.unreleasedSource!),
-              ].join(', '),
-              favorite: widget.favorites.contains(operator.id),
-              favoriteLabel: widget.favoriteLabel?.call(operator) ?? '',
-              onToggleFavorite: onToggleFavorite == null
-                  ? null
-                  : () => onToggleFavorite(operator),
-              onTap: () => widget.onSelect(operator),
-            );
-          },
-        ),
-      ),
-    );
-
-    return Semantics(
-      container: true,
-      child: Material(
-        color: RdColors.surface2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(RdRadii.card),
-          side: const BorderSide(color: RdColors.hairline),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            if (expanded)
-              Padding(
-                padding: EdgeInsets.only(bottom: compact ? 12 : 14, top: 2),
-                child: row,
-              ),
-          ],
         ),
       ),
     );

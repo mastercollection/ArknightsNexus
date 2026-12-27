@@ -13,7 +13,10 @@ const operatorSkinsSection = OperatorSection(
 );
 
 Widget _build(BuildContext context, OperatorSectionContext section) =>
-    OperatorOutfits(
-      operatorId: section.operator.id,
-      operatorName: section.operator.name,
+    withSharedNote(
+      section,
+      OperatorOutfits(
+        operatorId: section.sharedId,
+        operatorName: section.operator.name,
+      ),
     );

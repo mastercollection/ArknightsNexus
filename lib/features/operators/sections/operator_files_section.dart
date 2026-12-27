@@ -22,8 +22,8 @@ const operatorFilesSection = OperatorSection(
 );
 
 Widget _build(BuildContext context, OperatorSectionContext section) {
-  final id = section.operator.id;
-  return Consumer(
+  final id = section.sharedId;
+  final content = Consumer(
     builder: (context, ref, _) {
       final i18n = section.i18n;
       return ref.watch(operatorArchiveProvider(id)).when(
@@ -48,6 +48,7 @@ Widget _build(BuildContext context, OperatorSectionContext section) {
           );
     },
   );
+  return withSharedNote(section, content);
 }
 
 /// The files of [archive]. The documents fold; the two with labelled facts

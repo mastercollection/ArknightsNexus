@@ -6,9 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../core/errors/app_failure.dart';
 import '../../data_sources/image_source.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
+import '../../domain/packs/operator_forms.dart';
+import '../../domain/packs/preview.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/dps/branch_rules.dart';
 import '../../services/image_cache_service.dart';
@@ -22,13 +25,17 @@ import '../modules/modules_tool.dart';
 import '../recruit/recruit_tool.dart';
 import '../shared/app_prefs.dart';
 import '../shared/operator_favorites.dart';
+import '../shared/operator_lookup.dart';
 import '../shared/operator_obtain.dart';
+import '../shared/preview_content.dart';
 import '../shared/workspace_navigation.dart';
 import '../stages/stages_screen.dart';
 import '../tools/nexus_tool.dart';
 import '../tools/tool_registry.dart';
+import 'operator_detail_extras.dart';
 import 'operator_detail_panels.dart';
 import 'operator_detail_view_model.dart';
+import 'operator_list_extras.dart';
 import 'operator_token_panel.dart';
 import 'operators_common.dart';
 import 'sections/operator_related_block.dart';
@@ -56,6 +63,10 @@ enum OperatorDetailMode {
 /// After its own tabs come the sections of `operatorSectionsProvider` that
 /// are available and apply to the operator; a section is built only while
 /// its tab is open.
+///
+/// An operator of the region shows at once; what the packs add to it (its
+/// other classes and versions, the modules of a region ahead) follows. The
+/// page of a form or a reserve operator waits for the pack that has it.
 class OperatorDetailView extends ConsumerStatefulWidget {
   const OperatorDetailView({
     required this.operatorId,
@@ -86,10 +97,18 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   /// Stage ids to their codes (`main_03-08` to `3-8`), for mission links.
   Map<String, String> _stageCodes = const {};
 
-  /// Every operator of the region, for the same-branch block; empty until
+  /// Every operator of the region, for the links to others; empty until
   /// loaded.
   List<OperatorSummary> _allOperators = const [];
   int _loadToken = 0;
+
+  /// What the packs say of [_operator]; null until they are loaded.
+  OperatorLookup? _lookup;
+  ProviderSubscription<AsyncValue<OperatorLookup?>>? _lookupSub;
+
+  /// [_extrasOf]'s last result and what it was made of.
+  OperatorListExtras _extras = const OperatorListExtras();
+  (OperatorFormsData?, List<OperatorSummary>)? _extrasFrom;
 
   // Plan membership.
   bool _inPlan = false;
@@ -118,6 +137,11 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   ProviderSubscription<int>? _revisionSub;
 
   bool get _compact => widget.mode == OperatorDetailMode.page;
+
+  OperatorOrigin get _origin => _lookup?.origin ?? OperatorOrigin.released;
+
+  /// The operator whose forms the page belongs to: itself, but for a form.
+  String get _baseId => _lookup?.baseId ?? widget.operatorId;
 
   @override
   void initState() {
@@ -153,6 +177,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   void dispose() {
     _regionSub?.close();
     _revisionSub?.close();
+    _lookupSub?.close();
     _scrollController.dispose();
     super.dispose();
   }
@@ -172,25 +197,33 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
         _errorMessage = '';
         if (stale) {
           _operator = null;
+          _lookup = null;
         }
       });
     }
 
+    final extras = operatorLookupOfProvider((region, operatorId));
+    // The new one first: the provider is not disposed of between two loads
+    // of the same operator.
+    final lastSub = _lookupSub;
+    final lookupSub = _lookupSub = ref.listenManual(extras, (_, next) {
+      if (token == _loadToken && !_isLoading && !next.isLoading) {
+        _onLookup(token, region, next.valueOrNull);
+      }
+    });
+    lastSub?.close();
+
     try {
-      final operator = await ref
+      final released = await ref
           .read(operatorServiceProvider)
           .getOperatorDetail(region, operatorId);
+      var lookup = released == null ? await ref.read(extras.future) : null;
+      var operator = released == null
+          ? lookup?.detail
+          : released.copyWith(modules: ownModulesOf(released));
       final sync = ref.read(regionSyncServiceProvider);
       final terms = await sync.getRegionTerms(region);
-      var stageCodes = const <String, String>{};
-      if (operator != null &&
-          operator.modules.any((module) => module.missions.isNotEmpty)) {
-        try {
-          stageCodes = await sync.getRegionStageCodes(region);
-        } catch (_) {
-          // A mission then links to its stage without naming it.
-        }
-      }
+      final stageCodes = await _stageCodesFor(region, operator, lookup);
       final userData = ref.read(userDataServiceProvider);
       var inPlan = false;
       try {
@@ -222,27 +255,22 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
               (skill.iconId ?? skill.id).trim()
             ),
         });
-        typeIcons = await _resolveAll(images, {
-          for (final module in operator.modules)
-            module.uniEquipId: (
-              CachedImageKind.moduleType,
-              module.typeIcon.trim()
-            ),
-        });
-        equipIcons = await _resolveAll(images, {
-          for (final module in operator.modules)
-            module.uniEquipId: (
-              CachedImageKind.moduleEquip,
-              _moduleEquipRequestId(module) ?? '',
-            ),
-        });
+        typeIcons = await _resolveTypeIcons(images, operator.modules);
+        equipIcons = await _resolveEquipIcons(images, operator.modules);
       }
 
       if (!mounted || token != _loadToken) {
         return;
       }
+      // Where the packs were there first, the page shows whole.
+      final late = lookup == null ? lookupSub.read().valueOrNull : null;
+      if (late != null) {
+        lookup = late;
+        operator = late.detail;
+      }
       setState(() {
         _operator = operator;
+        _lookup = lookup;
         _terms = terms;
         _skillIcons = skillIcons;
         _moduleTypeIcons = typeIcons;
@@ -252,9 +280,12 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
         _abilitiesEliteTab = _elite;
         _normalizeSelection();
       });
-      if (operator != null && operator.facets.subProfessionId.isNotEmpty) {
-        // Not awaited: the page is ready without its last block.
+      if (operator != null) {
+        // Not awaited: the page is ready without the links to others.
         _loadRelated(token, region);
+      }
+      if (late != null) {
+        _loadModuleAssets(token, region, late);
       }
     } catch (error) {
       if (!mounted || token != _loadToken) {
@@ -271,7 +302,124 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     }
   }
 
-  /// The region's operators, for the same-branch block.
+  /// Adds what the packs have to the page, when they come after it or load
+  /// at last.
+  void _onLookup(int token, RegionCode region, OperatorLookup? lookup) {
+    if (lookup == null) {
+      return;
+    }
+    if (_operator == null) {
+      _load();
+      return;
+    }
+    setState(() {
+      _operator = lookup.detail;
+      _lookup = lookup;
+      _normalizeSelection();
+    });
+    _loadModuleAssets(token, region, lookup);
+  }
+
+  /// The pictures and stage codes of modules that came with the packs.
+  Future<void> _loadModuleAssets(
+    int token,
+    RegionCode region,
+    OperatorLookup lookup,
+  ) async {
+    final modules = [
+      for (final module in lookup.detail.modules)
+        if (module.unreleasedSource != null) module,
+    ];
+    if (modules.isEmpty) {
+      return;
+    }
+    final images = ref.read(imageCacheServiceProvider);
+    final typeIcons = await _resolveTypeIcons(images, modules);
+    final equipIcons = await _resolveEquipIcons(images, modules);
+    if (!mounted || token != _loadToken) {
+      return;
+    }
+    final stageCodes = _stageCodes.isEmpty
+        ? await _stageCodesFor(region, lookup.detail, lookup)
+        : _stageCodes;
+    if (!mounted || token != _loadToken) {
+      return;
+    }
+    setState(() {
+      _moduleTypeIcons = {..._moduleTypeIcons, ...typeIcons};
+      _moduleEquipIcons = {..._moduleEquipIcons, ...equipIcons};
+      _stageCodes = stageCodes;
+    });
+  }
+
+  /// The codes of the region's stages, where the page names a stage.
+  Future<Map<String, String>> _stageCodesFor(
+    RegionCode region,
+    OperatorDetail? operator,
+    OperatorLookup? lookup,
+  ) async {
+    if (operator == null ||
+        (lookup?.unlockStageIds ?? const []).isEmpty &&
+            operator.modules.every((module) => module.missions.isEmpty)) {
+      return const {};
+    }
+    try {
+      return await ref
+          .read(regionSyncServiceProvider)
+          .getRegionStageCodes(region);
+    } catch (_) {
+      // A mission then links to its stage without naming it.
+      return const {};
+    }
+  }
+
+  /// Loads the packs again that failed, and the operator where it is in one.
+  void _retryExtras() {
+    final region = ref.read(regionProvider);
+    if (ref.read(operatorFormsOfProvider(region)).hasError) {
+      ref.invalidate(operatorFormsOfProvider(region));
+    }
+    final modules = previewShardOfProvider((region, PreviewShard.modules));
+    if (ref.read(modules).hasError) {
+      ref.invalidate(modules);
+    }
+    final sources =
+        _versionSources(includeUnreleased: ref.read(includeUnreleasedProvider));
+    for (final source in sources) {
+      if (ref.read(operatorFormsOfProvider(source)).hasError) {
+        ref.invalidate(operatorFormsOfProvider(source));
+      }
+    }
+    if (_operator == null) {
+      _load();
+    }
+  }
+
+  Future<Map<String, ImageProvider>> _resolveTypeIcons(
+    ImageCacheService images,
+    List<OperatorModule> modules,
+  ) =>
+      _resolveAll(images, {
+        for (final module in modules)
+          module.uniEquipId: (
+            CachedImageKind.moduleType,
+            module.typeIcon.trim(),
+          ),
+      });
+
+  Future<Map<String, ImageProvider>> _resolveEquipIcons(
+    ImageCacheService images,
+    List<OperatorModule> modules,
+  ) =>
+      _resolveAll(images, {
+        for (final module in modules)
+          module.uniEquipId: (
+            CachedImageKind.moduleEquip,
+            _moduleEquipRequestId(module) ?? '',
+          ),
+      });
+
+  /// The region's operators, for the links to others.
   Future<void> _loadRelated(int token, RegionCode region) async {
     try {
       final all = await ref
@@ -404,8 +552,8 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     return operator.skills.isEmpty ? null : operator.skills.first;
   }
 
-  /// Summons, potentials and modules only exist when the operator has
-  /// them (`v-if`).
+  /// Summons, potentials, modules and skills only exist when the operator
+  /// has them (`v-if`).
   List<DetailSection> _sections(OperatorDetail operator) {
     return [
       DetailSection.stats,
@@ -413,31 +561,132 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       if (operator.tokens.isNotEmpty) DetailSection.tokens,
       if (operator.potentials.isNotEmpty) DetailSection.potentials,
       if (operator.modules.isNotEmpty) DetailSection.modules,
-      DetailSection.skills,
+      if (operator.skills.isNotEmpty) DetailSection.skills,
     ];
   }
 
   /// The registry sections shown for [operator], in the registry's order.
+  /// The game has no files, voice or outfits of a reserve operator.
   List<OperatorSection> _extraSections(OperatorDetail operator) {
     return [
-      for (final section in ref.read(operatorSectionsProvider))
-        if (section.available && section.appliesTo(operator)) section,
+      if (_origin != OperatorOrigin.reserve)
+        for (final section in ref.read(operatorSectionsProvider))
+          if (section.available && section.appliesTo(operator)) section,
     ];
   }
+
+  // -------------------------------------------------------------------------
+  // Links to others
+  // -------------------------------------------------------------------------
+
+  OperatorListExtras _extrasOf(OperatorFormsData? data) {
+    final from = (data, _allOperators);
+    if (_extrasFrom != from) {
+      _extrasFrom = from;
+      _extras = data == null
+          ? const OperatorListExtras()
+          : OperatorListExtras.of(data, _allOperators);
+    }
+    return _extras;
+  }
+
+  /// The operator and its forms, for the switch between them; empty for one
+  /// that has none.
+  List<(String, String)> _classes(OperatorListExtras extras) {
+    final forms = extras.formsOf(_baseId);
+    return [
+      if (forms.isNotEmpty)
+        for (final operator in _allOperators)
+          if (operator.id == _baseId) (operator.id, operator.profession),
+      for (final form in forms) (form.id, form.profession),
+    ];
+  }
+
+  /// The regions that the unreleased operators of the list come from: their
+  /// data alone says whose versions these are. None without
+  /// [includeUnreleased].
+  Set<RegionCode> _versionSources({required bool includeUnreleased}) => {
+        if (includeUnreleased && _origin == OperatorOrigin.released)
+          for (final operator in _allOperators)
+            if (operator.unreleasedSource case final source?)
+              RegionCode.parse(source),
+      };
+
+  /// The other versions of the operator that the region's data has. One the
+  /// region has not released is there only with [includeUnreleased]: its own
+  /// data then does not know the pair, so [ahead], that of the regions the
+  /// unreleased operators come from, is asked for it.
+  List<OperatorSummary> _versions(
+    OperatorListExtras extras,
+    Iterable<OperatorFormsData> ahead, {
+    required bool includeUnreleased,
+  }) {
+    final ids = {
+      ...?_lookup?.versions,
+      for (final data in ahead) ...data.otherVersionsOf(widget.operatorId),
+    };
+    if (ids.isEmpty) {
+      return const [];
+    }
+    final known = {
+      for (final operator in [
+        ...extras.reserve,
+        ...extras.forms,
+        ..._allOperators,
+      ])
+        operator.id: operator,
+    };
+    return [
+      for (final id in ids)
+        if (known[id] case final operator?)
+          if (includeUnreleased || !operator.isUnreleased) operator,
+    ];
+  }
+
+  /// Whether the page lacks something because a pack failed. One that is
+  /// not published has nothing to miss, and nobody misses what the user does
+  /// not want to see.
+  bool _lacksExtras(
+    AsyncValue<OperatorFormsData> forms,
+    Iterable<AsyncValue<OperatorFormsData>> ahead, {
+    required bool includeUnreleased,
+  }) {
+    if (ahead.any(_failed)) {
+      return true;
+    }
+    if (_lookup?.extrasFailed != true) {
+      return false;
+    }
+    return _failed(forms) ||
+        includeUnreleased &&
+            ref.watch(previewShardProvider(PreviewShard.modules)).hasError;
+  }
+
+  static bool _failed(AsyncValue<OperatorFormsData> forms) {
+    final error = forms.error;
+    return error != null &&
+        !(error is PackUnavailableFailure &&
+            error.reason == PackUnavailableReason.notPublished);
+  }
+
+  /// Another class of the same operator takes this one's place: back leaves
+  /// the operator and does not go through its classes.
+  void _openClass(String operatorId) =>
+      openInWorkspace(context, '/operators/$operatorId', paneOpen: true);
 
   // -------------------------------------------------------------------------
   // Favorite
   // -------------------------------------------------------------------------
 
   /// The shared favourites save at once and every screen marking them
-  /// follows.
+  /// follows. A form's star is its operator's, as in the list.
   Future<void> _toggleFavorite() async {
     final operator = _operator;
     if (operator == null) {
       return;
     }
     try {
-      await ref.read(operatorFavoritesProvider.notifier).toggle(operator.id);
+      await ref.read(operatorFavoritesProvider.notifier).toggle(_baseId);
     } catch (_) {
       if (mounted) {
         showNexusMessage(
@@ -597,47 +846,65 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final operator = _operator;
+    final loaded = _operator;
 
-    if (operator == null) {
+    if (loaded == null) {
       return _buildState(i18n);
     }
 
+    final includeUnreleased = ref.watch(includeUnreleasedProvider);
+    final operator =
+        withShownModules(loaded, includeUnreleased: includeUnreleased);
+    final reserve = _origin == OperatorOrigin.reserve;
+    final isForm = _origin == OperatorOrigin.form;
+    final forms = ref.watch(operatorFormsProvider);
+    final extras = _extrasOf(forms.valueOrNull);
+    final classes = _classes(extras);
+    final ahead = [
+      for (final source
+          in _versionSources(includeUnreleased: includeUnreleased))
+        ref.watch(operatorFormsOfProvider(source)),
+    ];
+    final versions = _versions(
+      extras,
+      ahead.map((forms) => forms.valueOrNull).nonNulls,
+      includeUnreleased: includeUnreleased,
+    );
+
     final sections = _sections(operator);
     final section = sections.contains(_section) ? _section : sections.first;
-    final registry = ref.watch(operatorSectionsProvider);
-    final extraSections = [
-      for (final entry in registry)
-        if (entry.available && entry.appliesTo(operator)) entry,
-    ];
+    ref.watch(operatorSectionsProvider);
+    final extraSections = _extraSections(operator);
     OperatorSection? extra;
     for (final entry in extraSections) {
       if (entry.id == _extraSectionId) {
         extra = entry;
       }
     }
-    final isFavorite = ref
-            .watch(operatorFavoritesProvider)
-            .valueOrNull
-            ?.contains(operator.id) ??
-        false;
+    final isFavorite =
+        ref.watch(operatorFavoritesProvider).valueOrNull?.contains(_baseId) ??
+            false;
     final recruitLink = _hasTool(recruitTool);
-    final dpsLink = _hasTool(dpsTool) &&
+    // The calculator counts with the region's own operators only.
+    final dpsLink = _origin == OperatorOrigin.released &&
+        _hasTool(dpsTool) &&
         dpsBranchDealsDamage(operator.facets) &&
         !dpsNonAttackers.contains(operator.id);
     final related = relatedOperators(
       operator,
       _allOperators,
-      includeUnreleased: ref.watch(includeUnreleasedProvider),
+      includeUnreleased: includeUnreleased,
     );
-    final favoriteButton = _FavoriteButton(
-      favorite: isFavorite,
-      tooltip: i18n.t('rd.operators.detail.favorite'),
-      size: _compact ? 44 : 36,
-      // A bare icon in the app bar; a boxed button in the pane hero.
-      filled: !_compact,
-      onPressed: _toggleFavorite,
-    );
+    final favoriteButton = reserve
+        ? null
+        : _FavoriteButton(
+            favorite: isFavorite,
+            tooltip: i18n.t('rd.operators.detail.favorite'),
+            size: _compact ? 44 : 36,
+            // A bare icon in the app bar; a boxed button in the pane hero.
+            filled: !_compact,
+            onPressed: _toggleFavorite,
+          );
     final owned =
         ref.watch(accountProfileProvider).valueOrNull?.operator(operator.id);
     final obtain = ref.watch(operatorObtainFlagsProvider);
@@ -645,6 +912,9 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       operator: operator,
       i18n: i18n,
       compact: _compact,
+      // The game has none of a reserve operator: the field then holds the
+      // text of its trait, which the page shows as such, or a placeholder.
+      quote: reserve ? '' : operator.quote,
       portraitBusy: _openingPortrait,
       onPortraitTap: () => _openPortrait(operator),
       recruitOnly: obtain.recruitOnly.contains(operator.id),
@@ -676,7 +946,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       trailing: _compact
           ? null
           : [
-              favoriteButton,
+              if (favoriteButton != null) favoriteButton,
               RdIconButton(
                 icon: Icons.close,
                 tooltip: i18n.t('common.close'),
@@ -686,6 +956,31 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
               ),
             ],
     );
+    final header = [
+      hero,
+      if (reserve) OperatorReserveNote(i18n: i18n),
+      if (classes.length > 1)
+        OperatorClassSwitch(
+          classes: classes,
+          selected: operator.id,
+          i18n: i18n,
+          compact: _compact,
+          onSelect: _openClass,
+          unlockStages: [
+            for (final id in _lookup?.unlockStageIds ?? const <String>[])
+              if (_stageCodes[id] case final code?) (id, code),
+          ],
+          onStageTap: _openStage,
+        ),
+      if (versions.isNotEmpty)
+        OperatorVersionLinks(
+          operators: versions,
+          i18n: i18n,
+          onSelect: (other) => _openOperator(other.id),
+        ),
+      if (_lacksExtras(forms, ahead, includeUnreleased: includeUnreleased))
+        OperatorExtrasFailed(i18n: i18n, onRetry: _retryExtras),
+    ];
     final background = _compact ? RdColors.bg : RdColors.surface1;
     final tabs = _DetailTabs(
       key: const ValueKey('detail-tabs'),
@@ -721,6 +1016,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
                   i18n: i18n,
                   compact: _compact,
                   onTermTap: _openTerm,
+                  baseId: isForm ? _baseId : null,
                 ),
               ),
             ),
@@ -761,7 +1057,13 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
                   SliverPadding(
                     padding:
                         EdgeInsets.fromLTRB(side, _compact ? 14 : 20, side, 0),
-                    sliver: SliverToBoxAdapter(child: hero),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 14,
+                        children: header,
+                      ),
+                    ),
                   ),
                   SliverPersistentHeader(
                     pinned: true,
@@ -798,16 +1100,17 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
               ),
             ),
             // Sticky plan actions under the scrolling detail.
-            Container(
-              padding: _compact
-                  ? EdgeInsets.fromLTRB(side, 10, side, 10)
-                  : const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              decoration: const BoxDecoration(
-                color: RdColors.surface1,
-                border: Border(top: BorderSide(color: RdColors.border)),
+            if (!reserve)
+              Container(
+                padding: _compact
+                    ? EdgeInsets.fromLTRB(side, 10, side, 10)
+                    : const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                decoration: const BoxDecoration(
+                  color: RdColors.surface1,
+                  border: Border(top: BorderSide(color: RdColors.border)),
+                ),
+                child: SafeArea(top: false, child: actions),
               ),
-              child: SafeArea(top: false, child: actions),
-            ),
           ],
         );
       },
@@ -863,7 +1166,8 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
           stageCodes: _stageCodes,
           onStageTap: _openStage,
           onMissionsTap: _hasTool(modulesTool)
-              ? () => context.push(modulesOperatorPath(operator.id))
+              // It lists the missions of all classes under the operator.
+              ? () => context.push(modulesOperatorPath(_baseId))
               : null,
         );
       case DetailSection.skills:
@@ -942,7 +1246,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       action = RdButton(
         label: i18n.t('kit.retry'),
         variant: RdButtonVariant.tonal,
-        onPressed: _load,
+        onPressed: _retryExtras,
       );
     } else {
       kind = RdStateKind.empty;
@@ -1100,7 +1404,9 @@ class _PageBar extends StatelessWidget {
   final String name;
   final String backTooltip;
   final VoidCallback onBack;
-  final Widget favorite;
+
+  /// Null for an operator that cannot be marked.
+  final Widget? favorite;
 
   @override
   Widget build(BuildContext context) {
@@ -1131,7 +1437,7 @@ class _PageBar extends StatelessWidget {
                 style: RdText.mobileTitle,
               ),
             ),
-            favorite,
+            if (favorite != null) favorite!,
           ],
         ),
       ),
@@ -1367,6 +1673,7 @@ class _HeroCard extends StatelessWidget {
     required this.operator,
     required this.i18n,
     required this.compact,
+    required this.quote,
     required this.onPortraitTap,
     this.portraitBusy = false,
     this.recruitOnly = false,
@@ -1380,6 +1687,9 @@ class _HeroCard extends StatelessWidget {
   final OperatorDetail operator;
   final NexusI18n i18n;
   final bool compact;
+
+  /// Empty for an operator without one.
+  final String quote;
 
   /// Opens the full portrait.
   final VoidCallback onPortraitTap;
@@ -1610,7 +1920,7 @@ class _HeroCard extends StatelessWidget {
           ],
         ),
         if (obtainRow != null) obtainRow,
-        if (operator.quote.isNotEmpty) _QuoteLine(operator.quote),
+        if (quote.isNotEmpty) _QuoteLine(quote),
         ...tags,
         if (onDpsTap != null)
           Align(

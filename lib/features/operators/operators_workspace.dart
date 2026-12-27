@@ -12,6 +12,7 @@ import 'operators_common.dart';
 import 'operators_filters.dart';
 import 'operators_list_controller.dart';
 import 'operators_list_view.dart';
+import 'operators_screen.dart' show operatorsAddressFollowsProvider;
 
 /// Window width from which the operators section is a master-detail
 /// workspace (list next to the detail pane) instead of pushing the detail
@@ -199,7 +200,12 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
         : OperatorDetailView(
             operatorId: selectedId,
             mode: OperatorDetailMode.pane,
-            onBack: () => closeWorkspacePane(context, listPath: '/operators'),
+            onBack: () => closeWorkspacePane(
+              context,
+              listPath: ref.read(operatorsAddressFollowsProvider)
+                  ? list.link.location
+                  : '/operators',
+            ),
           );
 
     return Material(
