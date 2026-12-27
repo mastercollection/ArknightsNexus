@@ -81,50 +81,63 @@ class _ParadoxCard extends ConsumerWidget {
             Text.rich(
               stageTextSpan(paradox.description, style: detailBodyStyle),
             ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: StageMapPreview(
-                i18n: i18n,
-                previewId: paradox.stageId,
-                code: paradox.name,
-              ),
-            ),
-          ),
-          if (paradox.rewards.isNotEmpty)
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  i18n.t('rd.operators.detail2.paradox.rewards'),
-                  style: RdText.small,
-                ),
-                for (final reward in paradox.rewards)
-                  EventRewardChip(
-                    reward: EventReward(
-                      type: 'MATERIAL',
-                      id: reward.itemId,
-                      count: reward.count,
-                    ),
-                    lookup: lookup,
+          // The picture brings its own room: a map without one leaves no gap.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: StageMapPreview(
                     i18n: i18n,
-                    dense: true,
+                    previewId: paradox.stageId,
+                    code: paradox.name,
+                    margin: const EdgeInsets.only(bottom: 12),
                   ),
-              ],
-            ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: RdButton(
-              key: const ValueKey('operator-paradox-map'),
-              label: i18n.t('rd.operators.detail2.paradox.map'),
-              icon: Icons.map_outlined,
-              variant: RdButtonVariant.tonal,
-              expand: compact,
-              onPressed: onMap,
-            ),
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  if (paradox.rewards.isNotEmpty)
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          i18n.t('rd.operators.detail2.paradox.rewards'),
+                          style: RdText.small,
+                        ),
+                        for (final reward in paradox.rewards)
+                          EventRewardChip(
+                            reward: EventReward(
+                              type: 'MATERIAL',
+                              id: reward.itemId,
+                              count: reward.count,
+                            ),
+                            lookup: lookup,
+                            i18n: i18n,
+                            dense: true,
+                          ),
+                      ],
+                    ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: RdButton(
+                      key: const ValueKey('operator-paradox-map'),
+                      label: i18n.t('rd.operators.detail2.paradox.map'),
+                      icon: Icons.map_outlined,
+                      variant: RdButtonVariant.tonal,
+                      expand: compact,
+                      onPressed: onMap,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),

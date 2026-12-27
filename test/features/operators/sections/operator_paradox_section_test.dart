@@ -66,6 +66,28 @@ void main() {
     });
   }
 
+  testWidgets('a map without a picture leaves no gap', (tester) async {
+    // The images of the tests are all missing.
+    await pumpExtras(
+      tester,
+      operatorId: 'char_4080_lin',
+      tab: 'paradox',
+      size: extrasSizes.first.$2,
+    );
+    expect(tester.getSize(find.byType(StageMapPreview)).height, 0);
+    final briefing =
+        tester.getRect(find.textContaining('린이 어디에', findRichText: true));
+    final reward = tester.getRect(
+      find
+          .ancestor(
+            of: find.byType(EventRewardChip),
+            matching: find.byType(Wrap),
+          )
+          .first,
+    );
+    expect(reward.top - briefing.bottom, 12);
+  });
+
   testWidgets('without unreleased content that one is not there',
       (tester) async {
     await pumpExtras(
