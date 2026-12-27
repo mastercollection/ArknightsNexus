@@ -10,15 +10,23 @@ const skinPlannerTool = NexusTool(
   group: NexusToolGroup.planners,
   icon: Icons.shopping_bag_outlined,
   routes: skinPlannerRoutes,
+  available: true,
   order: 40,
 );
 
-/// Routes under `/tools/skin-planner`, written with absolute paths like the routes
-/// in `router.dart`.
+/// Routes under `/tools/skin-planner`, written with absolute paths like the
+/// routes in `router.dart`. `?outfit=<id>` puts that outfit on top.
 List<RouteBase> skinPlannerRoutes(NexusPageBuilder page) => [
       GoRoute(
         path: '/tools/skin-planner',
         name: SkinPlannerScreen.routeName,
-        pageBuilder: (context, state) => page(state, const SkinPlannerScreen()),
+        pageBuilder: (context, state) => page(
+          state,
+          SkinPlannerScreen(outfitId: state.uri.queryParameters['outfit']),
+        ),
       ),
     ];
+
+/// The planner with one outfit on top of its list.
+String skinPlannerOutfitPath(String outfitId) =>
+    '/tools/skin-planner?outfit=${Uri.encodeComponent(outfitId)}';

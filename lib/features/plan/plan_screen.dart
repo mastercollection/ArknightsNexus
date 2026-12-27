@@ -509,6 +509,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       // What is stored now, not what this page loaded: an operator's page
       // may have saved since.
       final stored = await userData.getUserPlan();
+      final plans = <UserPlanOperator>[];
       for (final detail in details.whereType<OperatorDetail>()) {
         final saved = costService.getPlanByOperatorId(stored, detail.id);
         final before = costService.resolvePlanOperator(detail, saved);
@@ -518,10 +519,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         if (jsonEncode(before.toJson()) == jsonEncode(after.toJson())) {
           continue;
         }
-        // One write per operator: the user data service has no bulk save.
-        await userData.saveUserPlanOperator(after);
-        changed++;
+        plans.add(after);
       }
+      await userData.saveUserPlanOperators(plans);
+      changed = plans.length;
     } catch (error, stackTrace) {
       ref
           .read(appLoggerProvider)
@@ -781,14 +782,12 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     );
     final imported = {for (final row in import.rows) row.detail.id};
     try {
-      // One write per operator: the user data service has no bulk save. The
-      // selection comes last, as it is what drops the operators of a
+      // The selection comes last, as it is what drops the operators of a
       // replaced plan: a failure before it leaves all of them.
-      for (final plan in next.operators) {
-        if (imported.contains(plan.operatorId)) {
-          await _userDataService.saveUserPlanOperator(plan);
-        }
-      }
+      await _userDataService.saveUserPlanOperators([
+        for (final plan in next.operators)
+          if (imported.contains(plan.operatorId)) plan,
+      ]);
       await _userDataService.saveUserPlanSelection(next.selectedOperatorIds);
     } finally {
       if (mounted) {

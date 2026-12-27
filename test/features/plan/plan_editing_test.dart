@@ -28,8 +28,21 @@ const _angel = PlanKrFixture.exusiai;
 const _scoot = PlanKrFixture.windscoot;
 const _service = DartPlanCostService();
 
+/// Counts how often the plan is written.
+class _CountingRepository extends PlanMemoryUserDataRepository {
+  _CountingRepository(super.data);
+
+  int writes = 0;
+
+  @override
+  Future<void> write(UserData data) {
+    writes++;
+    return super.write(data);
+  }
+}
+
 void main() {
-  late PlanMemoryUserDataRepository repository;
+  late _CountingRepository repository;
   late PlanFakeOperatorService operatorService;
 
   Future<void> pump(
@@ -45,7 +58,7 @@ void main() {
     String? unreleased,
   }) async {
     final fixture = PlanKrFixture.load();
-    repository = PlanMemoryUserDataRepository(data);
+    repository = _CountingRepository(data);
     operatorService = PlanFakeOperatorService([
       ...fixture.operators,
       if (unreleased != null)
@@ -478,7 +491,10 @@ void main() {
       data: const UserData(selectedOperatorIds: [_angel]),
       location: '/plan?p=${planCode()}',
     );
+    final writes = repository.writes;
     await tapPlanKey(tester, 'plan-import-replace');
+    // Both operators at once, and then the selection.
+    expect(repository.writes - writes, 2);
     expect(
       repository.data.selectedOperatorIds,
       unorderedEquals([_scoot, PlanKrFixture.popukar]),

@@ -1,0 +1,127 @@
+{
+ "brands": [
+  {
+   "id": "sale",
+   "name": "Test Collection",
+   "latin": "TEST COLLECTION"
+  },
+  {
+   "id": "epoque",
+   "name": "EPOQUE",
+   "latin": "EPOQUE"
+  },
+  {
+   "id": "yun",
+   "name": "0011/Yun",
+   "latin": "0011 YUN-SERIES"
+  },
+  {
+   "id": "summer",
+   "name": "Coral Coast",
+   "latin": "CORAL COAST"
+  },
+  {
+   "id": "marthe",
+   "name": "MARTHE",
+   "latin": "MARTHE"
+  },
+  {
+   "id": "game",
+   "name": "Achievement Star",
+   "latin": "ACHIEVEMENT STAR"
+  }
+ ],
+ "outfits": [
+  {
+   "id": "char_219_meteo@summer#22",
+   "op": "char_219_meteo",
+   "artist": "臼",
+   "name": "Summer Flowers FA240",
+   "brand": "summer",
+   "series": "Coral Coast/XXII",
+   "obtain": "Store",
+   "at": 1797508800,
+   "sales": [
+    [
+     1797508800,
+     1798714799
+    ]
+   ]
+  },
+  {
+   "id": "char_4171_wulfen@marthe#14",
+   "op": "char_4171_wulfen",
+   "artist": "臼",
+   "name": "Bouncing Rhythms",
+   "brand": "marthe",
+   "series": "MARTHE/XIV",
+   "obtain": "Event Reward",
+   "at": 1796050800
+  },
+  {
+   "id": "char_4207_branch@yun#10",
+   "op": "char_4207_branch",
+   "artist": "斑雀",
+   "name": "Scent of the Mist",
+   "brand": "yun",
+   "series": "0011/Yun/X",
+   "obtain": "Store",
+   "at": 1795446000,
+   "sales": [
+    [
+     1795446000,
+     1796641199
+    ]
+   ]
+  },
+  {
+   "id": "char_281_popka@sale#18",
+   "op": "char_281_popka",
+   "artist": "3MO",
+   "name": "The Bamboo Spiritualist",
+   "brand": "sale",
+   "series": "Test Collection/XX",
+   "obtain": "Store",
+   "at": 1794841200,
+   "sales": [
+    [
+     1794841200,
+     1797245999
+    ]
+   ]
+  },
+  {
+   "id": "char_4026_vulpis@epoque#55",
+   "op": "char_4026_vulpis",
+   "artist": "轟将",
+   "name": "Out of Focus",
+   "brand": "epoque",
+   "series": "EPOQUE/LV",
+   "obtain": "Store",
+   "at": 1794841200,
+   "sales": [
+    [
+     1794841200,
+     1797245999
+    ]
+   ]
+  },
+  {
+   "id": "char_494_vendla@game#10",
+   "op": "char_494_vendla",
+   "artist": "熊太",
+   "name": "The Enigma of Roses",
+   "brand": "game",
+   "series": "Achievement Star/IX",
+   "obtain": "Store",
+   "at": 1794841200,
+   "sales": [
+    [
+     1794841200,
+     1797245999
+    ]
+   ]
+  }
+ ],
+ "arts": []
+}

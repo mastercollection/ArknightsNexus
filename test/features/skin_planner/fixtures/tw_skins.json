@@ -1,0 +1,147 @@
+{
+ "brands": [
+  {
+   "id": "sale",
+   "name": "忒斯特收藏",
+   "latin": "TEST COLLECTION"
+  },
+  {
+   "id": "epoque",
+   "name": "時代",
+   "latin": "EPOQUE"
+  },
+  {
+   "id": "yun",
+   "name": "0011/韻系列",
+   "latin": "0011 YUN-SERIES"
+  },
+  {
+   "id": "summer",
+   "name": "珊瑚海岸",
+   "latin": "CORAL COAST"
+  },
+  {
+   "id": "marthe",
+   "name": "瑪爾特",
+   "latin": "MARTHE"
+  },
+  {
+   "id": "game",
+   "name": "成就之星",
+   "latin": "ACHIEVEMENT STAR"
+  }
+ ],
+ "outfits": [
+  {
+   "id": "char_219_meteo@summer#22",
+   "op": "char_219_meteo",
+   "artist": "臼",
+   "src": "en",
+   "name": "Summer Flowers FA240",
+   "brand": "summer",
+   "series": "Coral Coast/XXII",
+   "obtain": "Store",
+   "obtainAs": "採購中心",
+   "at": 1797508800,
+   "sales": [
+    [
+     1797508800,
+     1798714799
+    ]
+   ]
+  },
+  {
+   "id": "char_281_popka@sale#18",
+   "op": "char_281_popka",
+   "artist": "3MO",
+   "name": "幽然靈竹",
+   "brand": "sale",
+   "series": "忒斯特收藏/XX",
+   "obtain": "採購中心",
+   "at": 1797321600,
+   "sales": [
+    [
+     1797321600,
+     1799697599
+    ]
+   ]
+  },
+  {
+   "id": "char_4026_vulpis@epoque#55",
+   "op": "char_4026_vulpis",
+   "artist": "轟將",
+   "name": "失焦",
+   "brand": "epoque",
+   "series": "時代/LV",
+   "obtain": "採購中心",
+   "at": 1797321600,
+   "sales": [
+    [
+     1797321600,
+     1799697599
+    ]
+   ]
+  },
+  {
+   "id": "char_4171_wulfen@marthe#14",
+   "op": "char_4171_wulfen",
+   "artist": "臼",
+   "name": "躍動節拍",
+   "brand": "marthe",
+   "series": "瑪爾特/XIV",
+   "obtain": "活動獲得",
+   "at": 1797321600
+  },
+  {
+   "id": "char_494_vendla@game#10",
+   "op": "char_494_vendla",
+   "artist": "熊太",
+   "name": "薔薇之謎",
+   "brand": "game",
+   "series": "成就之星/X",
+   "obtain": "採購中心",
+   "at": 1797321600,
+   "sales": [
+    [
+     1797321600,
+     1799697599
+    ]
+   ]
+  },
+  {
+   "id": "char_4207_branch@yun#10",
+   "op": "char_4207_branch",
+   "artist": "斑雀",
+   "name": "擷香靄",
+   "brand": "yun",
+   "series": "0011/韻系列/X",
+   "obtain": "採購中心",
+   "at": 1796716800,
+   "sales": [
+    [
+     1796716800,
+     1797883199
+    ]
+   ]
+  },
+  {
+   "id": "char_478_kirara@epoque#57",
+   "op": "char_478_kirara",
+   "artist": "我妻洛酱",
+   "src": "cn",
+   "name": "轻闲快照",
+   "brand": "epoque",
+   "series": "时代/LVII",
+   "obtain": "采购中心",
+   "obtainAs": "採購中心",
+   "at": 1785538800,
+   "sales": [
+    [
+     1785538800,
+     1787947199
+    ]
+   ]
+  }
+ ],
+ "arts": []
+}

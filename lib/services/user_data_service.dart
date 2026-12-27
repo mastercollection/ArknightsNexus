@@ -139,27 +139,38 @@ class UserDataService {
   }
 
   Future<UserPlanOperator> saveUserPlanOperator(UserPlanOperator plan) =>
-      _serialized(() => _saveUserPlanOperator(plan));
+      _serialized(() async => (await _saveUserPlanOperators([plan])).single);
 
-  Future<UserPlanOperator> _saveUserPlanOperator(UserPlanOperator plan) async {
+  /// Saves [plans] with one write, so either all of them are stored or none;
+  /// the last one counts where two are of the same operator.
+  ///
+  /// Returns them as stored, in the order given.
+  Future<List<UserPlanOperator>> saveUserPlanOperators(
+    List<UserPlanOperator> plans,
+  ) =>
+      _serialized(() => _saveUserPlanOperators(plans));
+
+  Future<List<UserPlanOperator>> _saveUserPlanOperators(
+    List<UserPlanOperator> plans,
+  ) async {
+    final validated = [for (final plan in plans) _validatePlan(plan)];
+    if (validated.isEmpty) {
+      return const [];
+    }
     final data = await _repository.read();
-    final validated = _validatePlan(plan);
-    final plans = <UserPlanOperator>[
-      for (final entry in data.operatorPlans)
-        if (entry.operatorId != validated.operatorId) entry,
-      validated,
-    ]..sort((left, right) => left.operatorId.compareTo(right.operatorId));
-
-    final selected = _sanitizeIds([
-      ...data.selectedOperatorIds,
-      validated.operatorId,
-    ]);
-
+    final byId = {for (final plan in validated) plan.operatorId: plan};
     await _repository.write(
       data.copyWith(
         schemaVersion: UserData.schemaVersionValue,
-        selectedOperatorIds: selected,
-        operatorPlans: plans,
+        selectedOperatorIds: _sanitizeIds([
+          ...data.selectedOperatorIds,
+          ...byId.keys,
+        ]),
+        operatorPlans: [
+          for (final entry in data.operatorPlans)
+            if (!byId.containsKey(entry.operatorId)) entry,
+          ...byId.values,
+        ]..sort((left, right) => left.operatorId.compareTo(right.operatorId)),
       ),
     );
     return validated;

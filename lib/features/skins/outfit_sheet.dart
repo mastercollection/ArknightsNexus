@@ -6,28 +6,44 @@ import '../../domain/packs/skins.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/app_prefs.dart';
+import '../skin_planner/skin_planner_tool.dart';
+import '../tools/tool_registry.dart';
 import 'operator_outfits.dart';
 import 'outfit_widgets.dart';
 import 'skins_providers.dart';
 import 'skins_tool.dart';
 
-/// The details of one outfit over the gallery.
-Future<void> showOutfitSheet(BuildContext context, Outfit outfit) {
+/// The details of one outfit over the gallery. [plannerLink] false leaves out
+/// the link to the outfit planner, for the planner itself.
+Future<void> showOutfitSheet(
+  BuildContext context,
+  Outfit outfit, {
+  bool plannerLink = true,
+}) {
   // The sheet's own context goes with it; its links open from the page's.
   final router = GoRouter.of(context);
   return showRdSheet<void>(
     context: context,
     maxWidth: 720,
-    builder: (context) => _OutfitSheet(outfit: outfit, router: router),
+    builder: (context) => _OutfitSheet(
+      outfit: outfit,
+      router: router,
+      plannerLink: plannerLink,
+    ),
   );
 }
 
 class _OutfitSheet extends ConsumerWidget {
-  const _OutfitSheet({required this.outfit, required this.router});
+  const _OutfitSheet({
+    required this.outfit,
+    required this.router,
+    required this.plannerLink,
+  });
 
   /// As the gallery had it.
   final Outfit outfit;
   final GoRouter router;
+  final bool plannerLink;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,6 +55,12 @@ class _OutfitSheet extends ConsumerWidget {
     final texts = ref.watch(skinTextsProvider);
     final operator = operators?[outfit.operatorId];
     final operatorName = operator?.name ?? outfit.operatorId;
+    // The planner is about what the store sells.
+    final planned = plannerLink &&
+        outfit.sales.isNotEmpty &&
+        ref
+            .watch(nexusToolsProvider)
+            .any((tool) => tool.id == skinPlannerTool.id && tool.available);
 
     void openArt() {
       final (:arts, :outfits) = data == null
@@ -107,6 +129,13 @@ class _OutfitSheet extends ConsumerWidget {
                 variant: RdButtonVariant.primary,
                 onPressed: openArt,
               ),
+              if (planned)
+                RdButton(
+                  key: const Key('outfit-planner'),
+                  label: i18n.t('skins.openPlanner'),
+                  icon: skinPlannerTool.icon,
+                  onPressed: () => leaveFor(skinPlannerOutfitPath(outfit.id)),
+                ),
               RdButton(
                 label: i18n.t('skins.openAll'),
                 icon: Icons.photo_library_outlined,
