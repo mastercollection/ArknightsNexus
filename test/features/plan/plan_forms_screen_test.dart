@@ -1,6 +1,7 @@
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/plan/operator_plan_screen.dart';
+import 'package:arknight_nexus/features/plan/plan_picture_sheet.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/services/normalizers/packs/operator_forms_pack.dart';
@@ -22,6 +23,10 @@ const _amiya = PlanFormsFixture.amiya;
 const _guard = PlanFormsFixture.guard;
 const _medic = PlanFormsFixture.medic;
 const _shu = PlanFormsFixture.shu;
+
+/// The forms have the art of elite 2 alone: the image source has no file
+/// under the bare id of the Medic form.
+const _formArt = ['${_guard}_2', '${_medic}_2'];
 const _ahead = PlanFormsFixture.aheadModule;
 
 /// The forms of an operator and the modules of a region ahead on the plan
@@ -75,6 +80,13 @@ void main() {
       );
 
   Finder key(String value) => find.byKey(ValueKey(value));
+
+  /// The pictures of operators on the screen.
+  Set<String> portraits(WidgetTester tester) => {
+        for (final portrait
+            in tester.widgetList<RdPortrait>(find.byType(RdPortrait)))
+          portrait.charId,
+      };
 
   /// Lets the autosave of an edit happen.
   Future<void> settleSave(WidgetTester tester) async {
@@ -146,6 +158,7 @@ void main() {
         await tapPlanKey(tester, 'plan-picker-open');
 
         expect(find.text('아미야'), findsNWidgets(3));
+        expect(portraits(tester), containsAll(<String>[_amiya, ..._formArt]));
         await tester.tap(find.text('가드'));
         await tester.pumpAndSettle();
         await tester.tap(key('plan-picker-close'));
@@ -306,13 +319,25 @@ void main() {
     // A code would lack it.
     await tapPlanKey(tester, 'plan-share');
     expect(key('plan-share-none'), findsOneWidget);
-    await tapPlanKey(tester, 'plan-share-close');
+    // A picture says so itself.
+    await tapPlanKey(tester, 'plan-share-picture');
+    expect(
+      find.descendant(
+        of: find.byType(PlanPicture),
+        matching: find.textContaining('오퍼레이터 1명의 데이터를 불러오지 못해'),
+      ),
+      findsOneWidget,
+    );
+    await tapPlanKey(tester, 'plan-picture-close');
 
     fixture.packs.down.clear();
     await tapPlanKey(tester, 'plan-packs-retry');
     expect(key('plan-operators-failed'), findsNothing);
     expect(key('plan-operator-$_guard'), findsOneWidget);
     expect(repository.data.selectedOperatorIds, [_amiya, _guard]);
+    await tapPlanKey(tester, 'plan-share');
+    await tapPlanKey(tester, 'plan-share-picture');
+    expect(key('plan-picture-missing'), findsNothing);
   });
 
   testWidgets('a shared plan brings a form and a module of a region ahead',
@@ -345,8 +370,9 @@ void main() {
   });
 
   testWidgets('the tiles of the forms show their class', (tester) async {
-    save([defaultPlan(_amiya), defaultPlan(_guard)]);
+    save([defaultPlan(_amiya), defaultPlan(_guard), defaultPlan(_medic)]);
     await pump(tester);
+    expect(portraits(tester), {_amiya, ..._formArt});
     ProviderScope.containerOf(tester.element(find.byType(PlanScreen)))
         .read(planTilesProvider.notifier)
         .state = true;
@@ -358,6 +384,20 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(RdPortrait), findsNWidgets(2));
+    expect(portraits(tester), {_amiya, ..._formArt});
+
+    await tapPlanKey(tester, 'plan-share');
+    await tapPlanKey(tester, 'plan-share-picture');
+    final pictured = find.descendant(
+      of: find.byType(PlanPicture),
+      matching: find.byType(RdPortrait),
+    );
+    expect(
+      [
+        for (final portrait in tester.widgetList<RdPortrait>(pictured))
+          portrait.charId,
+      ],
+      [_amiya, ..._formArt],
+    );
   });
 }

@@ -192,6 +192,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.picture.wait': '그림 준비 중…',
     'rd.plan.picture.saved': '플랜 그림을 저장했습니다.',
     'rd.plan.picture.failed': '플랜 그림을 저장하지 못했습니다.',
+    'rd.plan.picture.missing':
+        '오퍼레이터 {count}명의 데이터를 불러오지 못해 그림과 재료에 포함하지 않았습니다.',
     'rd.plan.picture.materials': '필요한 재료',
     'rd.plan.picture.materialsHint': '보유/필요. 부족한 수는 빨간색으로 표시합니다.',
     'rd.plan.picture.short': '부족 {count}',
@@ -410,6 +412,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.picture.wait': '正在准备图片…',
     'rd.plan.picture.saved': '已保存计划图片。',
     'rd.plan.picture.failed': '未能保存计划图片。',
+    'rd.plan.picture.missing': '未能加载 {count} 名干员的数据，图片与材料中不包含这些干员。',
     'rd.plan.picture.materials': '所需材料',
     'rd.plan.picture.materialsHint': '持有/需要，缺少的数量以红色标出。',
     'rd.plan.picture.short': '缺少 {count}',
@@ -640,6 +643,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.picture.wait': '画像を準備中…',
     'rd.plan.picture.saved': 'プランの画像を保存しました。',
     'rd.plan.picture.failed': 'プランの画像を保存できませんでした。',
+    'rd.plan.picture.missing': 'オペレーター{count}名のデータを読み込めなかったため、画像と素材に含まれていません。',
     'rd.plan.picture.materials': '必要な素材',
     'rd.plan.picture.materialsHint': '所持/必要。不足分は赤で表示します。',
     'rd.plan.picture.short': '不足 {count}',
@@ -858,6 +862,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.picture.wait': '正在準備圖片…',
     'rd.plan.picture.saved': '已儲存計畫圖片。',
     'rd.plan.picture.failed': '未能儲存計畫圖片。',
+    'rd.plan.picture.missing': '未能載入 {count} 名幹員的資料，圖片與材料中不包含這些幹員。',
     'rd.plan.picture.materials': '所需材料',
     'rd.plan.picture.materialsHint': '持有/需要，缺少的數量以紅色標出。',
     'rd.plan.picture.short': '缺少 {count}',
@@ -1071,6 +1076,8 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.picture.wait': 'Preparing the picture…',
     'rd.plan.picture.saved': 'The plan picture was saved.',
     'rd.plan.picture.failed': 'The plan picture could not be saved.',
+    'rd.plan.picture.missing':
+        'Operators left out because their data could not be loaded: {count}. Their materials are not included.',
     'rd.plan.picture.materials': 'Materials needed',
     'rd.plan.picture.materialsHint':
         'Owned / needed. What is missing is in red.',

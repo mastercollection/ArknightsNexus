@@ -9,6 +9,7 @@ import '../../ui/nexus_media.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart' show UnreleasedBadge;
 import '../shared/number_format.dart';
+import 'plan_labels.dart';
 
 export '../shared/number_format.dart' show formatPlanNumber;
 
@@ -368,7 +369,9 @@ class PlanOperatorTile extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     RdPortrait(
-                      charId: operatorId,
+                      charId: classLabel == null
+                          ? operatorId
+                          : planFormPortraitId(operatorId),
                       name: name,
                       size: portrait,
                       radius: RdRadii.control,

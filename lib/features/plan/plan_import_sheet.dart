@@ -184,7 +184,7 @@ class _ImportRow extends StatelessWidget {
       child: Row(
         children: [
           RdPortrait(
-            charId: detail.id,
+            charId: planPortraitId(detail),
             name: detail.name,
             size: 40,
             radius: RdRadii.control,

@@ -28,12 +28,15 @@ import 'plan_widgets.dart';
 /// a picture is posted. The sheet says so.
 const planPictureOperators = 30;
 
-/// Shows the plan as the pictures it would be saved as.
+/// Shows the plan as the pictures it would be saved as. [failedCount]
+/// planned operators are not in [totals], because their data could not be
+/// loaded; the pictures say so.
 Future<void> showPlanPictureSheet(
   BuildContext context, {
   required RegionCode region,
   required PlanTotals<PlanAggregateBreakdown> totals,
   required Map<String, ItemEntry> itemsById,
+  int failedCount = 0,
 }) {
   return showRdSheet<void>(
     context: context,
@@ -43,6 +46,7 @@ Future<void> showPlanPictureSheet(
       region: region,
       totals: totals,
       itemsById: itemsById,
+      failedCount: failedCount,
     ),
   );
 }
@@ -52,12 +56,14 @@ class PlanPictureSheet extends ConsumerStatefulWidget {
     required this.region,
     required this.totals,
     required this.itemsById,
+    this.failedCount = 0,
     super.key,
   });
 
   final RegionCode region;
   final PlanTotals<PlanAggregateBreakdown> totals;
   final Map<String, ItemEntry> itemsById;
+  final int failedCount;
 
   @override
   ConsumerState<PlanPictureSheet> createState() => _PlanPictureSheetState();
@@ -101,7 +107,7 @@ class _PlanPictureSheetState extends ConsumerState<PlanPictureSheet> {
 
     await Future.wait([
       for (final entry in PlanPicture.entriesOf(widget.totals, page))
-        load(CachedImageKind.portrait, entry.detail.id),
+        load(CachedImageKind.portrait, planPortraitId(entry.detail)),
       if (page == 0)
         for (final row in PlanPicture.rowsOf(widget.totals, widget.itemsById))
           load(CachedImageKind.itemIcon, row.iconId),
@@ -196,6 +202,7 @@ class _PlanPictureSheetState extends ConsumerState<PlanPictureSheet> {
                       region: widget.region,
                       totals: widget.totals,
                       itemsById: widget.itemsById,
+                      failedCount: widget.failedCount,
                       page: _page,
                       pageCount: _pageCount,
                     ),
@@ -298,6 +305,7 @@ class PlanPicture extends StatelessWidget {
     required this.region,
     required this.totals,
     required this.itemsById,
+    this.failedCount = 0,
     this.page = 0,
     this.pageCount = 1,
     super.key,
@@ -312,6 +320,9 @@ class PlanPicture extends StatelessWidget {
   final RegionCode region;
   final PlanTotals<PlanAggregateBreakdown> totals;
   final Map<String, ItemEntry> itemsById;
+
+  /// Planned operators that are missing here, as nothing is known of them.
+  final int failedCount;
 
   /// From 0.
   final int page;
@@ -424,6 +435,15 @@ class PlanPicture extends StatelessWidget {
             ].join(' · '),
             style: RdText.muted,
           ),
+          // On each picture: they are passed on one by one.
+          if (failedCount > 0) ...[
+            const SizedBox(height: 4),
+            Text(
+              i18n.t('rd.plan.picture.missing', {'count': failedCount}),
+              key: const Key('plan-picture-missing'),
+              style: RdText.muted.copyWith(color: RdColors.warningText),
+            ),
+          ],
           const SizedBox(height: 14),
           _grid(2, [for (final entry in entries) _operator(entry)]),
           if (rows.isNotEmpty) ...[
@@ -497,7 +517,7 @@ class PlanPicture extends StatelessWidget {
       child: Row(
         children: [
           RdPortrait(
-            charId: detail.id,
+            charId: planPortraitId(detail),
             name: detail.name,
             size: 60,
             radius: RdRadii.control,

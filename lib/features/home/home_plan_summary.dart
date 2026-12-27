@@ -430,7 +430,10 @@ class _PlannedOperatorRow extends ConsumerWidget {
             child: Row(
               children: [
                 RdPortrait(
-                  charId: summary.id,
+                  charId: switch (operator.detail) {
+                    final detail? => planPortraitId(detail),
+                    null => summary.id,
+                  },
                   name: summary.name,
                   size: compact ? 44 : 56,
                   radius: RdRadii.control,

@@ -635,7 +635,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
           Row(
             children: [
               RdPortrait(
-                charId: operator.id,
+                charId: planPortraitId(operator),
                 name: operator.name,
                 size: compact ? 60 : 72,
                 radius: RdRadii.control,

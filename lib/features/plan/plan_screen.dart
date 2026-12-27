@@ -726,18 +726,21 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Future<void> _openShareSheet() async {
     final costService = ref.read(planCostServiceProvider);
     final loaded = {for (final detail in _summaryDetails) detail.id};
+    final failedCount = _failedIds.length +
+        _selectedOperatorIds.where((id) => !loaded.contains(id)).length;
     final totals = _summaryTotals();
     final pasted = await showPlanShareSheet(
       context,
-      incomplete:
-          _failedIds.isNotEmpty || !loaded.containsAll(_selectedOperatorIds),
-      onPicture: totals == null
+      incomplete: failedCount > 0,
+      // A picture says who is missing in it, once that is known.
+      onPicture: totals == null || _summaryLoading
           ? null
           : () => showPlanPictureSheet(
                 context,
                 region: _region,
                 totals: totals,
                 itemsById: _itemsById,
+                failedCount: failedCount,
               ),
       entries: [
         for (final entry in totals?.entries ?? const <PlanCostEntry>[])
@@ -1814,7 +1817,7 @@ class _RouteCard extends StatelessWidget {
       child: Row(
         children: [
           RdPortrait(
-            charId: entry.detail.id,
+            charId: planPortraitId(entry.detail),
             name: entry.detail.name,
             size: compact ? 44 : 48,
             radius: RdRadii.control,

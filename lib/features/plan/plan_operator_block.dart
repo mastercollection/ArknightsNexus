@@ -121,7 +121,7 @@ class PlanOperatorBlock extends StatelessWidget {
           child: Row(
             children: [
               RdPortrait(
-                charId: detail.id,
+                charId: planPortraitId(detail),
                 name: detail.name,
                 size: 44,
                 radius: RdRadii.control,

@@ -7,6 +7,7 @@ import 'package:arknight_nexus/services/normalizers/packs/operator_forms_pack.da
 import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +58,14 @@ void main() {
 
       final row = find.byKey(const Key('home-planned-char_1001_amiya2'));
       expect(row, findsOneWidget);
+      expect(
+        tester
+            .widget<RdPortrait>(
+              find.descendant(of: row, matching: find.byType(RdPortrait)),
+            )
+            .charId,
+        'char_1001_amiya2_2',
+      );
       // The class, as both have the same name, and no level of its own.
       expect(
         find.descendant(
