@@ -5,6 +5,8 @@ import 'package:arknight_nexus/domain/packs/skins.dart';
 
 /// The `skins` packs of KR and CN of 2026-12, trimmed to thirty outfits: the
 /// ones the tests name and one release for each delay of the last half year.
+/// Of TW and EN eight: the two TW does not have yet, one from EN and one from
+/// CN, and releases of the last weeks.
 SkinsData plannerFixture(String region) => SkinsData.fromJson(
       jsonDecode(
         File('test/features/skin_planner/fixtures/${region}_skins.json')

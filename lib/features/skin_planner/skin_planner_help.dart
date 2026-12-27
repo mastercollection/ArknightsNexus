@@ -15,10 +15,7 @@ Future<void> showSkinPlannerHelp(BuildContext context) {
     builder: (_) => Consumer(
       builder: (context, ref, _) {
         final i18n = ref.watch(i18nProvider);
-        final delay = ref
-            .watch(skinPlannerCalendarProvider)
-            .valueOrNull
-            ?.delayAfter(RegionCode.cn.value);
+        final calendar = ref.watch(skinPlannerCalendarProvider).valueOrNull;
         final parts = [
           (
             'dates',
@@ -28,10 +25,13 @@ Future<void> showSkinPlannerHelp(BuildContext context) {
                 i18n.t('skin_planner.help.dates.cn')
               else
                 i18n.t('skin_planner.help.dates.estimate'),
-              if (delay != null)
-                i18n.t('skin_planner.help.dates.delay', {
-                  'days': (delay / Duration.secondsPerDay).round(),
-                }),
+              if (calendar != null)
+                for (final source in calendar.ahead.keys)
+                  if (calendar.delayAfter(source) case final delay?)
+                    i18n.t('skin_planner.help.dates.delay', {
+                      'region': source.toUpperCase(),
+                      'days': (delay / Duration.secondsPerDay).round(),
+                    }),
             ]
           ),
           ('price', [i18n.t('skin_planner.help.price.text')]),

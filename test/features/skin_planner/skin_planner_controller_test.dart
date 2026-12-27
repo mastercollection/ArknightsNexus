@@ -81,13 +81,14 @@ void main() {
   group('skinPlannerAheadOfProvider', () {
     Future<(SkinPlannerAhead, FakePackService)> ahead(
       RegionCode region, {
-      bool cnFails = false,
+      RegionCode? fails,
     }) async {
-      final packs = FakePackService()
-        ..put(region, skinsPack, plannerFixture('kr'))
-        ..put(RegionCode.cn, skinsPack, plannerFixture('cn'));
-      if (cnFails) {
-        packs.fail(RegionCode.cn, 'skins', PackUnavailableReason.network);
+      final packs = FakePackService();
+      for (final code in ['kr', 'cn', 'en', 'tw']) {
+        packs.put(RegionCode.parse(code), skinsPack, plannerFixture(code));
+      }
+      if (fails != null) {
+        packs.fail(fails, 'skins', PackUnavailableReason.network);
       }
       final container = ProviderContainer(
         overrides: [packServiceProvider.overrideWithValue(packs)],
@@ -102,20 +103,30 @@ void main() {
     test('loads CN for a region behind it', () async {
       final (result, _) = await ahead(RegionCode.kr);
       expect(result.data.keys, ['cn']);
-      expect(result.failed, isFalse);
+      expect(result.failed, isEmpty);
+    });
+
+    test('loads EN too for a region that lists outfits from there', () async {
+      final (result, _) = await ahead(RegionCode.tw);
+      expect(result.data.keys, ['cn', 'en']);
+      expect(result.failed, isEmpty);
     });
 
     test('loads nothing more for CN', () async {
       final (result, packs) = await ahead(RegionCode.cn);
       expect(result.data, isEmpty);
-      expect(result.failed, isFalse);
+      expect(result.failed, isEmpty);
       expect(packs.loads.toSet(), {'cn|skins|'});
     });
 
-    test('says when CN could not be had', () async {
-      final (result, _) = await ahead(RegionCode.kr, cnFails: true);
-      expect(result.data, isEmpty);
-      expect(result.failed, isTrue);
+    test('says which region could not be had', () async {
+      final (kr, _) = await ahead(RegionCode.kr, fails: RegionCode.cn);
+      expect(kr.data, isEmpty);
+      expect(kr.failed, [RegionCode.cn]);
+
+      final (tw, _) = await ahead(RegionCode.tw, fails: RegionCode.en);
+      expect(tw.data.keys, ['cn']);
+      expect(tw.failed, [RegionCode.en]);
     });
   });
 }

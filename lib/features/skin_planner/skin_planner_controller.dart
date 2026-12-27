@@ -216,8 +216,11 @@ final skinPlannerControllerProvider =
 );
 
 /// The outfits of the regions ahead of one, by region code, for the
-/// estimates; [failed] when one of them could not be loaded.
-typedef SkinPlannerAhead = ({Map<String, SkinsData> data, bool failed});
+/// estimates, and the regions whose outfits could not be loaded.
+typedef SkinPlannerAhead = ({
+  Map<String, SkinsData> data,
+  List<RegionCode> failed,
+});
 
 final skinPlannerAheadOfProvider = FutureProvider.autoDispose
     .family<SkinPlannerAhead, RegionCode>((ref, region) async {
@@ -230,14 +233,16 @@ final skinPlannerAheadOfProvider = FutureProvider.autoDispose
       if (own.outfits.any((e) => e.unreleasedSource == region.value)) region,
   };
   final data = <String, SkinsData>{};
+  final failed = <RegionCode>[];
   for (final source in sources) {
     try {
       data[source.value] = await ref.watch(skinsDataOfProvider(source).future);
     } catch (_) {
-      // The page works without estimates and says that they are missing.
+      // The page works without these estimates and says that they are missing.
+      failed.add(source);
     }
   }
-  return (data: data, failed: data.length < sources.length);
+  return (data: data, failed: failed);
 });
 
 /// The selected region's outfits with their next sales. Waits for the

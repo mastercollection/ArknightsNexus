@@ -255,6 +255,21 @@ void main() {
     });
   });
 
+  test('an outfit from another region goes by the delay behind that one', () {
+    final calendar = SkinPlannerCalendar(
+      data: plannerFixture('tw'),
+      ahead: {'cn': cn, 'en': plannerFixture('en')},
+      now: plannerNow,
+    );
+    int days(String source) => (calendar.delayAfter(source)! / _day).round();
+    expect((days('cn'), days('en')), (190, 29));
+    // Sold in EN from 2026-12-17, and in CN from 2026-07-31.
+    expect(calendar.entry(onSaleId)!.outfit.unreleasedSource, 'en');
+    expect(calendar.entry(onSaleId)!.month, DateTime(2027));
+    expect(calendar.entry(aheadId)!.outfit.unreleasedSource, 'cn');
+    expect(calendar.entry(aheadId)!.month, DateTime(2027, 2));
+  });
+
   group('PlannerBudget', () {
     PlannerBudget budget(
       List<String> ids, {
@@ -321,21 +336,6 @@ void main() {
       expect(result.left, 35);
     });
 
-    test('an outfit without a price is counted, not summed', () {
-      final result = budget(
-        [onSaleId, announcedId],
-        owned: 4,
-        prices: {announcedId: 1},
-      );
-      expect(result.unpriced, 1);
-      expect(result.needed, 1);
-      expect(result.steps.first.price, isNull);
-      expect(result.steps.first.left, 4);
-      expect(result.left, 3);
-    });
-
-    test('without outfits the prime stays', () {
-      final result = budget(const [], owned: 12, income: 5);
     test('an estimate less than a month away is one too', () {
       // January: nothing has come in by the 1st, and one more by the 20th.
       final result =
@@ -395,6 +395,21 @@ void main() {
       expect(same.steps.last.isDateEstimate, isTrue);
     });
 
+    test('an outfit without a price is counted, not summed', () {
+      final result = budget(
+        [onSaleId, announcedId],
+        owned: 4,
+        prices: {announcedId: 1},
+      );
+      expect(result.unpriced, 1);
+      expect(result.needed, 1);
+      expect(result.steps.first.price, isNull);
+      expect(result.steps.first.left, 4);
+      expect(result.left, 3);
+    });
+
+    test('without outfits the prime stays', () {
+      final result = budget(const [], owned: 12, income: 5);
       expect((result.needed, result.income, result.left), (0, 0, 12));
       expect(result.isEstimate, isFalse);
     });

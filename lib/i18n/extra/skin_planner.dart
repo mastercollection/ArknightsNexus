@@ -29,7 +29,8 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.openArt': '{name} 일러스트 크게 보기',
     'skin_planner.empty': '검색에 맞는 컬렉션이 없습니다',
     'skin_planner.empty.hint': '검색어를 바꾸거나 재판매를 포함해 보세요.',
-    'skin_planner.noEstimates': 'CN 데이터를 불러오지 못해 예상 시기를 표시할 수 없습니다.',
+    'skin_planner.noEstimates':
+        '{regions} 데이터를 불러오지 못해, 이를 바탕으로 한 예상 시기는 표시되지 않습니다.',
     'skin_planner.fund.title': '순오리지늄',
     'skin_planner.fund.owned': '보유량',
     'skin_planner.fund.owned.depot': '창고의 보유량을 씁니다. 직접 입력하면 그 값을 씁니다.',
@@ -60,8 +61,8 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.help.dates.exact':
         '날짜가 있는 판매 기간은 이 서버의 게임 데이터에서 가져온 것으로, 보통 한 달쯤 앞까지만 들어 있습니다. 지난 기록에는 빠진 기간이 있을 수 있습니다.',
     'skin_planner.help.dates.estimate':
-        '"추정"이 붙은 달은 이 앱의 계산입니다. CN의 첫 판매나 재판매에, 최근 반년 동안 이 서버가 CN보다 늦었던 기간의 중앙값을 더합니다.',
-    'skin_planner.help.dates.delay': '지금 쓰는 값은 약 {days}일입니다.',
+        '"추정"이 붙은 달은 이 앱의 계산입니다. 앞선 서버의 첫 판매나 CN의 재판매에, 최근 반년 동안 이 서버가 그 서버보다 늦었던 기간의 중앙값을 더합니다.',
+    'skin_planner.help.dates.delay': '지금은 {region}보다 약 {days}일 늦습니다.',
     'skin_planner.help.dates.cn': 'CN보다 앞선 서버는 없으므로 추정하지 않습니다.',
     'skin_planner.help.price': '가격',
     'skin_planner.help.price.text':
@@ -98,7 +99,7 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.openArt': '查看{name}的完整立绘',
     'skin_planner.empty': '没有符合搜索的时装',
     'skin_planner.empty.hint': '请更换搜索词，或包含复刻。',
-    'skin_planner.noEstimates': '无法加载 CN 数据，因此不显示预计时间。',
+    'skin_planner.noEstimates': '无法加载 {regions} 数据，因此不显示据此估算的时间。',
     'skin_planner.fund.title': '至纯源石',
     'skin_planner.fund.owned': '持有数量',
     'skin_planner.fund.owned.depot': '使用仓库中的数量。输入后以输入的数值为准。',
@@ -127,8 +128,8 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.help.dates.exact':
         '带日期的销售时间来自此服务器的游戏数据，通常只包含未来约一个月的内容。过往记录可能有遗漏。',
     'skin_planner.help.dates.estimate':
-        '标有“估算”的月份由本应用推算：在 CN 的首次销售或复刻时间上，加上近半年此服务器晚于 CN 的时间的中位数。',
-    'skin_planner.help.dates.delay': '目前使用的数值约为 {days} 天。',
+        '标有“估算”的月份由本应用推算：在更早推出的服务器的首次销售时间或 CN 的复刻时间上，加上近半年此服务器晚于该服务器的时间的中位数。',
+    'skin_planner.help.dates.delay': '目前比 {region} 晚约 {days} 天。',
     'skin_planner.help.dates.cn': '没有早于 CN 的服务器，因此不作估算。',
     'skin_planner.help.price': '价格',
     'skin_planner.help.price.text':
@@ -165,7 +166,7 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.openArt': '{name}のイラストを拡大',
     'skin_planner.empty': '検索に合うコーデがありません',
     'skin_planner.empty.hint': '検索語を変えるか、復刻を含めてみてください。',
-    'skin_planner.noEstimates': 'CNのデータを読み込めないため、推定時期を表示できません。',
+    'skin_planner.noEstimates': '{regions}のデータを読み込めないため、それに基づく推定時期は表示されません。',
     'skin_planner.fund.title': '純正源石',
     'skin_planner.fund.owned': '所持数',
     'skin_planner.fund.owned.depot': '倉庫の所持数を使います。入力するとその値を使います。',
@@ -194,8 +195,8 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.help.dates.exact':
         '日付のある販売期間はこのサーバーのゲームデータのもので、通常は1か月ほど先までしかありません。過去の記録には抜けがある場合があります。',
     'skin_planner.help.dates.estimate':
-        '「推定」の付いた月はこのアプリの計算です。CNの初回販売や復刻の時期に、直近半年のこのサーバーの遅れの中央値を足しています。',
-    'skin_planner.help.dates.delay': '現在の値は約{days}日です。',
+        '「推定」の付いた月はこのアプリの計算です。先行するサーバーの初回販売やCNの復刻の時期に、直近半年のこのサーバーのそのサーバーに対する遅れの中央値を足しています。',
+    'skin_planner.help.dates.delay': '現在は{region}より約{days}日遅れています。',
     'skin_planner.help.dates.cn': 'CNより先行するサーバーはないため、推定はしません。',
     'skin_planner.help.price': '価格',
     'skin_planner.help.price.text':
@@ -232,7 +233,7 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.openArt': '查看{name}的完整立繪',
     'skin_planner.empty': '沒有符合搜尋的時裝',
     'skin_planner.empty.hint': '請更換搜尋詞，或包含復刻。',
-    'skin_planner.noEstimates': '無法載入 CN 資料，因此不顯示預計時間。',
+    'skin_planner.noEstimates': '無法載入 {regions} 資料，因此不顯示據此估算的時間。',
     'skin_planner.fund.title': '至純源石',
     'skin_planner.fund.owned': '持有數量',
     'skin_planner.fund.owned.depot': '使用倉庫中的數量。輸入後以輸入的數值為準。',
@@ -261,8 +262,8 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.help.dates.exact':
         '帶日期的販售時間來自此伺服器的遊戲資料，通常只包含未來約一個月的內容。過往紀錄可能有遺漏。',
     'skin_planner.help.dates.estimate':
-        '標有「估算」的月份由本應用程式推算：在 CN 的首次販售或復刻時間上，加上近半年此伺服器晚於 CN 的時間的中位數。',
-    'skin_planner.help.dates.delay': '目前使用的數值約為 {days} 天。',
+        '標有「估算」的月份由本應用程式推算：在較早推出的伺服器的首次販售時間或 CN 的復刻時間上，加上近半年此伺服器晚於該伺服器的時間的中位數。',
+    'skin_planner.help.dates.delay': '目前比 {region} 晚約 {days} 天。',
     'skin_planner.help.dates.cn': '沒有早於 CN 的伺服器，因此不作估算。',
     'skin_planner.help.price': '價格',
     'skin_planner.help.price.text':
@@ -303,7 +304,7 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.empty': 'No outfits match',
     'skin_planner.empty.hint': 'Try another search, or include reruns.',
     'skin_planner.noEstimates':
-        'The CN data could not be loaded, so there are no estimates.',
+        'The {regions} data could not be loaded, so the estimates based on it are missing.',
     'skin_planner.fund.title': 'Originite Prime',
     'skin_planner.fund.owned': 'Owned',
     'skin_planner.fund.owned.depot':
@@ -338,8 +339,9 @@ const Map<String, Map<String, String>> skinPlannerExtraMessages = {
     'skin_planner.help.dates.exact':
         "Sales with dates come from this server's game data, which usually reaches about a month ahead. Past records may have gaps.",
     'skin_planner.help.dates.estimate':
-        'A month marked "estimate" is this app\'s own: a first sale or rerun on CN plus the median time this server was behind CN over the last half year.',
-    'skin_planner.help.dates.delay': 'Right now that is about {days} days.',
+        'A month marked "estimate" is this app\'s own: the first sale on a server that is ahead, or a rerun on CN, plus the median time this server was behind that one over the last half year.',
+    'skin_planner.help.dates.delay':
+        'Right now this server is about {days} days behind {region}.',
     'skin_planner.help.dates.cn':
         'No server is ahead of CN, so there are no estimates.',
     'skin_planner.help.price': 'Prices',

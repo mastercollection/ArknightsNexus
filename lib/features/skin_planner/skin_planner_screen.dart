@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data_sources/region_code.dart';
 import '../../domain/packs/skins.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/skin_planner_service.dart';
@@ -86,7 +87,7 @@ class _SkinPlannerScreenState extends ConsumerState<SkinPlannerScreen> {
                     )
                     .valueOrNull
                     ?.failed ??
-                false,
+                const [],
           )
         : null;
 
@@ -197,7 +198,9 @@ class _PageData {
 
   /// Prime in the depot, when it has any.
   final int? depot;
-  final bool estimatesFailed;
+
+  /// The regions whose outfits, and so the estimates from them, are missing.
+  final List<RegionCode> estimatesFailed;
 
   SkinPlannerState get state => controller.state;
 
@@ -313,11 +316,14 @@ class _SaleCalendar extends StatelessWidget {
                 key: const PageStorageKey('planner-catalog'),
                 controller: scroll,
                 slivers: [
-                  if (page.estimatesFailed)
+                  if (page.estimatesFailed.isNotEmpty)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 14),
-                        child: _NoEstimates(i18n: i18n),
+                        child: _NoEstimates(
+                          i18n: i18n,
+                          regions: page.estimatesFailed,
+                        ),
                       ),
                     ),
                   if (linkedEntry != null) ...[
@@ -413,7 +419,7 @@ class _LinkedHeader extends StatelessWidget {
 }
 
 class _NoEstimates extends ConsumerWidget {
-  const _NoEstimates({required this.i18n});
+  const _NoEstimates({required this.i18n, required this.regions});
 
   final NexusI18n i18n;
 
@@ -423,7 +429,11 @@ class _NoEstimates extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RdNotice(
-          text: i18n.t('skin_planner.noEstimates'),
+          text: i18n.t('skin_planner.noEstimates', {
+            'regions': [
+              for (final region in regions) region.value.toUpperCase(),
+            ].join(', '),
+          }),
           tone: RdNoticeTone.warn,
         ),
         const SizedBox(height: 8),
@@ -436,6 +446,7 @@ class _NoEstimates extends ConsumerWidget {
       ],
     );
   }
+  final List<RegionCode> regions;
 }
 
 /// The totals under the catalogue where the buy list is another view.

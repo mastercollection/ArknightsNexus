@@ -12,6 +12,7 @@ import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/features/skins/skins_filter.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
+import 'package:arknight_nexus/services/skin_planner_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +43,11 @@ late HomeMemoryUserDataRepository _repository;
 
 FakePackService _packs() => FakePackService()
   ..put(RegionCode.kr, skinsPack, plannerFixture('kr'))
+FakePackService _twPacks() => FakePackService()
+  ..put(RegionCode.tw, skinsPack, plannerFixture('tw'))
+  ..put(RegionCode.en, skinsPack, plannerFixture('en'))
+  ..put(RegionCode.cn, skinsPack, plannerFixture('cn'));
+
   ..put(RegionCode.cn, skinsPack, plannerFixture('cn'));
 
 Future<void> _pump(
@@ -56,6 +62,7 @@ Future<void> _pump(
   DateTime? now,
 }) {
   _repository = HomeMemoryUserDataRepository(
+  RegionCode region = RegionCode.kr,
     UserData(
       itemCounts: {if (depot != null) _prime: depot},
       toolState: {if (saved != null) skinPlannerTool.id: saved},
@@ -69,6 +76,7 @@ Future<void> _pump(
     overrides: [
       packServiceProvider.overrideWithValue(packs ?? _packs()),
       userDataRepositoryProvider.overrideWithValue(_repository),
+      regionProvider.overrideWith((ref) => region),
       userDataServiceProvider.overrideWithValue(UserDataService(_repository)),
       skinOperatorsProvider.overrideWithValue(const AsyncData(_operators)),
       skinsClockProvider.overrideWithValue(() => now ?? plannerNow),
@@ -314,6 +322,8 @@ void main() {
         expect(find.text(_t('help.dates.estimate')), findsOneWidget);
         expect(find.text(_t('help.price.text')), findsOneWidget);
       });
+        expect(find.textContaining('CN보다 약'), findsOneWidget);
+        expect(find.textContaining('EN보다 약'), findsNothing);
     });
   }
 
@@ -489,7 +499,7 @@ void main() {
     final packs = _packs()
       ..fail(RegionCode.cn, 'skins', PackUnavailableReason.network);
     await _pump(tester, _phone, packs: packs);
-    expect(find.text(_t('noEstimates')), findsOneWidget);
+    expect(find.text(_t('noEstimates', {'regions': 'CN'})), findsOneWidget);
     expect(find.text(_t('section.onSale')), findsOneWidget);
     final before = packs.loads.length;
     await tester.tap(find.text(_i18n.t('kit.retry')));
@@ -506,3 +516,38 @@ void main() {
     expect(find.text(_i18n.t('kit.retry')), findsOneWidget);
   });
 }
+  testWidgets('the help names every region an estimate comes from',
+      (tester) async {
+    await _pump(tester, _phone, packs: _twPacks(), region: RegionCode.tw);
+    await tester.tap(_key('planner-help'));
+    await tester.pumpAndSettle();
+    const i18n = NexusI18n(RegionCode.tw);
+    for (final (region, days) in [('CN', 190), ('EN', 29)]) {
+      expect(
+        find.text(
+          i18n.t(
+            'skin_planner.help.dates.delay',
+            {'region': region, 'days': days},
+          ),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('without the EN data only the estimates from there are missing',
+      (tester) async {
+    final packs = _twPacks()
+      ..fail(RegionCode.en, 'skins', PackUnavailableReason.network);
+    await _pump(tester, _pc, packs: packs, region: RegionCode.tw);
+    const i18n = NexusI18n(RegionCode.tw);
+    expect(
+      find.text(i18n.t('skin_planner.noEstimates', {'regions': 'EN'})),
+      findsOneWidget,
+    );
+    OutfitTiming timingOf(String id) =>
+        tester.widget<PlannerCard>(_card(id)).entry.timing;
+    expect(timingOf(aheadId), OutfitTiming.estimated);
+    expect(timingOf(onSaleId), OutfitTiming.undated);
+  });
+
