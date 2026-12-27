@@ -37,8 +37,8 @@ import 'plan_operator_block.dart';
 import 'plan_picker.dart';
 import 'plan_share_sheet.dart';
 import 'plan_shortage.dart';
-import 'plan_widgets.dart';
 import 'plan_totals.dart';
+import 'plan_widgets.dart';
 
 enum _PlanTab { operators, summary }
 
@@ -429,7 +429,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         ..add(operatorId);
       _bulkNotice = null;
     });
-    ref.invalidate(planShortageProvider);
+    ref.invalidate(planShortageOfProvider);
     _picker?.refresh();
     _onSelectionChanged();
   }
@@ -456,7 +456,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           _summaryDetails.where((detail) => detail.id != operatorId).toList();
       _bulkNotice = null;
     });
-    ref.invalidate(planShortageProvider);
+    ref.invalidate(planShortageOfProvider);
   }
 
   /// Sets the target of every operator in the plan with [change], after the
@@ -529,7 +529,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       failure = '$error';
     }
 
-    ref.invalidate(planShortageProvider);
+    ref.invalidate(planShortageOfProvider);
     if (!mounted) {
       return;
     }
@@ -793,7 +793,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     } finally {
       if (mounted) {
         setState(() => _bulkNotice = null);
-        ref.invalidate(planShortageProvider);
+        ref.invalidate(planShortageOfProvider);
         await _reloadUserPlan();
       }
     }

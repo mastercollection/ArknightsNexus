@@ -125,7 +125,7 @@ class _PlanFarmSectionState extends ConsumerState<PlanFarmSection> {
                 label: i18n.t('kit.retry'),
                 variant: RdButtonVariant.ghost,
                 height: 40,
-                onPressed: () => ref.invalidate(farmDataProvider),
+                onPressed: () => ref.invalidate(farmDataOfProvider),
               ),
             ),
           ],

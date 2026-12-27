@@ -154,7 +154,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
     final notice = namesFailed
         ? _NamesNotice(
             i18n: i18n,
-            onRetry: () => ref.invalidate(eventsDataProvider),
+            onRetry: () => ref.invalidate(eventsDataOfProvider),
           )
         : null;
     final event = group?.event;
@@ -198,6 +198,11 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
             layout: RdStateLayout.left,
             title: i18n.t('stages.loadFailed'),
             message: _errorMessage,
+            action: RdButton(
+              label: i18n.t('kit.retry'),
+              variant: RdButtonVariant.tonal,
+              onPressed: () => unawaited(_load()),
+            ),
           ),
         ],
       );

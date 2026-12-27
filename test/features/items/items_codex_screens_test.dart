@@ -20,6 +20,7 @@ import 'package:arknight_nexus/features/items/items_providers.dart';
 import 'package:arknight_nexus/features/items/items_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_shortage.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/item_service.dart';
@@ -91,10 +92,11 @@ void main() {
         farmClockProvider.overrideWithValue(() => itemsFixtureNow),
         eventsClockProvider.overrideWithValue(() => itemsFixtureNow),
         // The other isolate never answers under the test's clock.
-        itemUsesProvider.overrideWith((ref) => ItemUses.of(snapshot.operators)),
+        itemUsesOfProvider
+            .overrideWith((ref, _) => ItemUses.of(snapshot.operators)),
         if (filters != null) itemFiltersProvider.overrideWith((ref) => filters),
         if (shortage != null)
-          planShortageProvider.overrideWith((ref, mode) async => shortage),
+          planShortageOfProvider.overrideWith((ref, _) async => shortage),
       ],
     );
   }
@@ -116,7 +118,8 @@ void main() {
       overrides: [regionCacheRepositoryProvider.overrideWithValue(cache)],
     );
     addTearDown(container.dispose);
-    final uses = await container.read(itemUsesProvider.future);
+    final uses = await container
+        .read(itemUsesOfProvider(container.read(regionProvider)).future);
     expect(uses.of('30012'), isNotEmpty);
     expect(
       [for (final use in uses.of('30012')) (use.operatorId, use.total)],
@@ -408,6 +411,23 @@ void main() {
         expect(find.text('체르노보그'), findsOneWidget);
         await tap(tester, find.text('북툰드라 얼어붙은 유령 도시'));
         expect(toolTopLocation(tester), '/stages/camp_r_02');
+      });
+    }
+
+    for (final size in [_phone, _pc]) {
+      testWidgets(
+          'the header chips grow with the text at ${size.width.toInt()}px',
+          (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, '/items/30012', size: size);
+        final label = find.text('재료').first;
+        final chip =
+            find.ancestor(of: label, matching: find.byType(Container)).first;
+        expect(
+          tester.getSize(chip).height,
+          greaterThan(tester.getSize(label).height),
+        );
       });
     }
 

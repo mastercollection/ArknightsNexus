@@ -12,20 +12,19 @@ import '../../data_sources/image_source.dart';
 import '../../domain/region_reference.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
-import '../../services/operator_service.dart';
 import '../../services/sim/sim_board.dart';
 import '../../services/sim/sim_loadout.dart';
 import '../../services/sim/sim_range.dart';
 import '../../services/sim/sim_squad.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
-import '../shared/app_prefs.dart';
 import '../shared/operator_picker.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../stages/stage_enemy_view.dart';
 import '../stages/stage_legend.dart';
 import '../stages/stage_map_geometry.dart';
 import '../stages/stage_player.dart';
+import '../stages/stage_providers.dart';
 import '../stages/stages_screen.dart';
 import 'sim_controller.dart';
 import 'sim_help.dart';
@@ -78,7 +77,6 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
 
     var hasMap = false;
     final Widget body;
-    // An error can still hold the value of the region shown before.
     if (stages.hasError && !stages.isLoading) {
       body = RdStatePanel(
         kind: RdStateKind.error,
@@ -87,7 +85,7 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
         message: '${stages.error}',
         action: RdButton(
           label: i18n.t('stages.retry'),
-          onPressed: () => ref.invalidate(simStagesProvider),
+          onPressed: () => ref.invalidate(simStagesOfProvider),
         ),
       );
     } else if (!stages.hasValue || !squadRead) {
@@ -117,7 +115,7 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
                 message: '${battle.error}',
                 action: RdButton(
                   label: i18n.t('stages.retry'),
-                  onPressed: () => ref.invalidate(simStageProvider(stageId)),
+                  onPressed: () => ref.invalidate(simStageOfProvider),
                 ),
               );
       } else if (battle.valueOrNull case final battle?) {
@@ -137,7 +135,9 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
       title: stage == null
           ? i18n.t('sim.tool.title')
           : '${stage.code} ${stage.name}',
-      subtitle: stage?.zoneName,
+      subtitle: stage == null
+          ? null
+          : ref.watch(stageZoneNamesProvider).headingOf(stage),
       backTooltip: i18n.t('kit.back'),
       backFallback: simTool.path,
       actions: [
@@ -165,22 +165,6 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
     );
   }
 }
-
-/// What the player shows of an enemy's immunities, as on the stage page.
-final _immunityProvider =
-    FutureProvider.autoDispose<StageImmunityInfo>((ref) async {
-  final region = ref.watch(regionProvider);
-  ref.watch(dataRevisionProvider);
-  final includeUnreleased = ref.watch(includeUnreleasedProvider);
-  final operators = await ref
-      .watch(operatorServiceProvider)
-      .listOperators(OperatorQuery(region: region));
-  final termNames = await ref.watch(stageServiceProvider).termNames(region);
-  return StageImmunityInfo.build(termNames, [
-    for (final operator in operators)
-      if (includeUnreleased || !operator.isUnreleased) operator,
-  ]);
-});
 
 /// The map with the squad: beside each other where there is room, else the
 /// squad in a dock under the map.
@@ -720,8 +704,8 @@ class _SimTableState extends ConsumerState<_SimTable> {
     final detail = widget.battle.detail;
     final reference = ref.watch(regionReferenceProvider).valueOrNull ??
         const RegionReference();
-    final immunity =
-        ref.watch(_immunityProvider).valueOrNull ?? const StageImmunityInfo();
+    final immunity = ref.watch(stageImmunityInfoProvider).valueOrNull ??
+        const StageImmunityInfo();
     final player = MouseRegion(
       onHover: (event) => _point(event.position),
       onExit: (_) => _point(null),

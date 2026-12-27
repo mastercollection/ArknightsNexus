@@ -97,7 +97,7 @@ class _FarmSourcesSheetState extends ConsumerState<FarmSourcesSheet> {
         i18n: i18n,
         error: data.error!,
         layout: RdStateLayout.left,
-        onRetry: () => ref.invalidate(regionSnapshotProvider),
+        onRetry: () => ref.invalidate(regionSnapshotOfProvider),
       );
     } else if (loaded == null || material == null) {
       body = RdStatePanel(

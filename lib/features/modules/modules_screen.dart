@@ -10,6 +10,7 @@ import '../../services/module_mission_rules.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../events/events_providers.dart';
 import '../shared/operator_search.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../stages/stages_screen.dart';
 import 'module_operator_card.dart';
@@ -145,7 +146,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
     final sideFilters = layout == RdLayout.expanded;
     final filters = ref.watch(modulesFiltersProvider(_page));
     ref.listen(modulesFiltersProvider(_page), _filtersChanged);
-    final data = ref.watch(modulesDataProvider);
+    final data = ref.watch(modulesDataProvider).orLoading;
     // The account decides what the list shows first: without waiting for it
     // the whole list would flash by.
     final accountLoading = ref.watch(
@@ -160,7 +161,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
         child: ToolFailureView(
           i18n: i18n,
           error: data.error!,
-          onRetry: () => ref.invalidate(regionSnapshotProvider),
+          onRetry: () => ref.invalidate(regionSnapshotOfProvider),
         ),
       );
     } else if (accountLoading || (data.isLoading && loaded == null)) {
@@ -178,7 +179,7 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
           action: RdButton(
             label: i18n.t('kit.retry'),
             variant: RdButtonVariant.tonal,
-            onPressed: () => ref.invalidate(regionSnapshotProvider),
+            onPressed: () => ref.invalidate(regionSnapshotOfProvider),
           ),
         ),
       );
@@ -436,11 +437,12 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
           style: RdText.small,
         ),
       if (view == ModulesView.stage && unknown == null)
-        if (ref.watch(moduleLevelsProvider) case AsyncError(:final error))
+        if (ref.watch(moduleLevelsProvider).orLoading
+            case AsyncError(:final error))
           _LevelsFailure(
             i18n: i18n,
             error: error,
-            onRetry: () => ref.invalidate(moduleLevelsProvider),
+            onRetry: () => ref.invalidate(moduleLevelsOfProvider),
           ),
       if (cards.isEmpty && unknown == null)
         RdStatePanel(

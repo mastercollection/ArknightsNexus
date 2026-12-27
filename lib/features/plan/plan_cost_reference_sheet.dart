@@ -2,20 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
 import '../../services/plan_cost_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/region_async.dart';
 import 'plan_widgets.dart';
 
 /// EXP and LMD of every elite phase per rarity, highest rarity first,
 /// computed from the level tables of the selected region: one operator of
 /// each rarity stands for the rest, as the tables and level caps only
 /// differ by rarity.
-final planCostReferenceProvider =
-    FutureProvider.autoDispose<List<PlanLevelCostReference>>((ref) async {
-  final region = ref.watch(regionProvider);
+final planCostReferenceOfProvider = FutureProvider.autoDispose
+    .family<List<PlanLevelCostReference>, RegionCode>((ref, region) async {
   ref.watch(dataRevisionProvider);
   final operatorService = ref.watch(operatorServiceProvider);
   final costService = ref.watch(planCostServiceProvider);
@@ -48,6 +49,10 @@ final planCostReferenceProvider =
   return references;
 });
 
+/// [planCostReferenceOfProvider] of the selected region.
+final planCostReferenceProvider =
+    ofSelectedRegionAutoDispose(planCostReferenceOfProvider);
+
 /// Opens the level cost table: a bottom sheet on phones, a dialog on PC.
 Future<void> showPlanCostReferenceSheet(BuildContext context) {
   return showRdSheet<void>(
@@ -63,7 +68,7 @@ class _PlanCostReferenceSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(planCostReferenceProvider);
+    final async = ref.watch(planCostReferenceProvider).orLoading;
 
     final List<Widget> body = async.when(
       // A static glyph, not a spinner: see the home plan card.
@@ -85,6 +90,11 @@ class _PlanCostReferenceSheet extends ConsumerWidget {
           layout: RdStateLayout.inline,
           title: i18n.t('rd.plan.reference.errorTitle'),
           message: '$error',
+          action: RdButton(
+            label: i18n.t('kit.retry'),
+            variant: RdButtonVariant.tonal,
+            onPressed: () => ref.invalidate(planCostReferenceOfProvider),
+          ),
         ),
       ],
       data: (references) => [

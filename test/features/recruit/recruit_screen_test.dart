@@ -47,7 +47,7 @@ Future<void> _pump(
     size: size,
     location: location,
     overrides: [
-      recruitDataProvider.overrideWith((ref) async => data),
+      recruitDataOfProvider.overrideWith((ref, _) async => data),
       operatorServiceProvider.overrideWithValue(
         HomeFakeOperatorService(summaries: recruitFixtureOperators),
       ),
@@ -894,8 +894,8 @@ void main() {
           tester,
           size,
           overrides: [
-            recruitDataProvider.overrideWith(
-              (ref) async => throw StateError('snapshot unreadable'),
+            recruitDataOfProvider.overrideWith(
+              (ref, _) async => throw StateError('snapshot unreadable'),
             ),
           ],
         );

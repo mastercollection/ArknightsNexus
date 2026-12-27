@@ -313,6 +313,7 @@ class RdStatePanel extends StatelessWidget {
             ),
           ),
         ],
+        if (action != null) ...[const SizedBox(height: 10), action!],
       ],
     );
     return Row(

@@ -14,7 +14,6 @@ import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart'
 import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/item_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
-import 'package:arknight_nexus/services/pack_service.dart';
 import 'package:arknight_nexus/services/roster_share_code.dart';
 import 'package:arknight_nexus/services/share_code.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
@@ -26,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_image_export_service.dart';
 import '../../support/fake_pack_service.dart';
 import '../../support/fake_penguin_stats_service.dart';
+import '../../support/text_fit.dart';
 import '../../support/tool_test_support.dart';
 import '../home/home_test_support.dart';
 import 'account_fixtures.dart';
@@ -315,7 +315,7 @@ void main() {
       });
 
       testWidgets('fits large text', (tester) async {
-        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await _open(
           tester,
@@ -330,6 +330,12 @@ void main() {
           },
         );
         expectNoErrors(tester);
+        for (final table in find.byType(Table).evaluate().toList()) {
+          expectTextsWhole(
+            tester,
+            find.byElementPredicate((element) => element == table),
+          );
+        }
         await _tap(tester, find.byKey(const Key('account-export')));
         expectNoErrors(tester);
       });
@@ -573,7 +579,7 @@ void main() {
         itemCounts: const {...accountItemCounts, '4002': 42},
         overrides: [
           // Counted in another isolate, which a test's clock does not wait for.
-          itemUsesProvider.overrideWith((ref) => ItemUses.of(const [])),
+          itemUsesOfProvider.overrideWith((ref, _) => ItemUses.of(const [])),
           packServiceProvider.overrideWithValue(FakePackService()),
           farmingServiceProvider
               .overrideWithValue(FakeFarmingService(const {})),

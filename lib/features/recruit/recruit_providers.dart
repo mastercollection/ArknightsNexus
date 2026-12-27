@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
 import '../../services/recruit_engine.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 
 /// The lowest rarity the "hide lower results" switch keeps, and the lower
@@ -25,9 +26,9 @@ class RecruitView {
 
 /// Reloads with the region and with `dataRevisionProvider`, as the
 /// recruitment block it is built from does.
-final recruitViewProvider = FutureProvider<RecruitView>((ref) async {
-  final data = await ref.watch(recruitDataProvider.future);
-  final region = ref.watch(regionProvider);
+final recruitViewOfProvider =
+    FutureProvider.family<RecruitView, RegionCode>((ref, region) async {
+  final data = await ref.watch(recruitDataOfProvider(region).future);
   ref.watch(dataRevisionProvider);
   final operators = data.isUsable
       ? await ref
@@ -39,6 +40,9 @@ final recruitViewProvider = FutureProvider<RecruitView>((ref) async {
     operators: {for (final operator in operators) operator.id: operator},
   );
 });
+
+/// [recruitViewOfProvider] of the selected region.
+final recruitViewProvider = ofSelectedRegion(recruitViewOfProvider);
 
 /// The tags marked in the calculator, the recruitment time it judges them
 /// at and its one switch.

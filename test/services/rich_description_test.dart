@@ -346,6 +346,14 @@ void main() {
         }
       });
 
+      test('drop the italics of the English texts', () {
+        final segments = parseRichMarkup('knocked eight <i>zhang</i> away');
+        expect(
+          segments.map((segment) => (segment as RichTextRun).text).join(),
+          'knocked eight zhang away',
+        );
+      });
+
       test('leave names in angle brackets alone', () {
         expect(
           outline(

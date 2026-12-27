@@ -8,6 +8,7 @@ import '../../services/roster_share_code.dart';
 import '../../services/share_code.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/app_prefs.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'account_widgets.dart';
 import 'roster.dart';
@@ -174,7 +175,7 @@ class _SharedRosterViewState extends ConsumerState<SharedRosterView> {
         ),
       ];
     }
-    final snapshot = ref.watch(regionSnapshotProvider);
+    final snapshot = ref.watch(regionSnapshotProvider).orLoading;
     if (snapshot.isLoading && !snapshot.hasValue) {
       return [box(RdToolLoading(i18n: i18n))];
     }
@@ -184,7 +185,7 @@ class _SharedRosterViewState extends ConsumerState<SharedRosterView> {
           ToolFailureView(
             i18n: i18n,
             error: snapshot.error!,
-            onRetry: () => ref.invalidate(regionSnapshotProvider),
+            onRetry: () => ref.invalidate(regionSnapshotOfProvider),
           ),
         ),
       ];
@@ -195,7 +196,7 @@ class _SharedRosterViewState extends ConsumerState<SharedRosterView> {
         box(
           NoRegionDataPanel(
             i18n: i18n,
-            onRetry: () => ref.invalidate(regionSnapshotProvider),
+            onRetry: () => ref.invalidate(regionSnapshotOfProvider),
           ),
         ),
       ];

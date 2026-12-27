@@ -8,6 +8,7 @@ import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/sss_service.dart';
 import '../shared/app_prefs.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'sss_view.dart';
 
@@ -17,15 +18,12 @@ import 'sss_view.dart';
 final sssPackProvider =
     FutureProvider.family<TowerData, RegionCode>((ref, region) {
   ref.watch(dataRevisionProvider);
-  return ref.watch(sssServiceProvider).load(region);
+  final service = ref.watch(sssServiceProvider);
+  return retriedOnReturn(ref, region, () => service.load(region));
 });
 
-/// [sssPackProvider] of the selected region. A provider that reloaded with
-/// the region would keep the region before as its value while the new one
-/// loads, and for good when it cannot be loaded.
-final sssDataProvider = Provider<AsyncValue<TowerData>>((ref) {
-  return ref.watch(sssPackProvider(ref.watch(regionProvider)));
-});
+/// [sssPackProvider] of the selected region.
+final sssDataProvider = ofSelectedRegion(sssPackProvider);
 
 /// The time the pages compare season dates with; a test pins it.
 final sssClockProvider = Provider<DateTime Function()>((ref) {
@@ -56,14 +54,11 @@ class SssLookup {
   static const empty = SssLookup();
 }
 
-/// With the region it was read for: while another one loads, this still has
-/// the value of the region before.
-final _loadedLookupProvider =
-    FutureProvider<(RegionCode, SssLookup)>((ref) async {
-  final region = ref.watch(regionProvider);
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+final _lookupOfProvider =
+    FutureProvider.family<SssLookup, RegionCode>((ref, region) async {
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   if (snapshot == null) {
-    return (region, SssLookup.empty);
+    return SssLookup.empty;
   }
   final zones = <String, List<StageSummary>>{};
   final stageIds = <String>{};
@@ -73,26 +68,22 @@ final _loadedLookupProvider =
       stageIds.add(stage.stageId);
     }
   }
-  return (
-    region,
-    SssLookup(
-      items: {for (final item in snapshot.items) item.itemId: item},
-      stageIds: stageIds,
-      zones: zones,
-      enemyCodes: {
-        for (final enemy in snapshot.enemies) enemy.enemyId: enemy.enemyIndex,
-      },
-    ),
+  return SssLookup(
+    items: {for (final item in snapshot.items) item.itemId: item},
+    stageIds: stageIds,
+    zones: zones,
+    enemyCodes: {
+      for (final enemy in snapshot.enemies) enemy.enemyId: enemy.enemyIndex,
+    },
   );
 });
 
 /// Empty until the selected region has data.
-final sssLookupProvider = Provider<SssLookup>((ref) {
-  final loaded = ref.watch(_loadedLookupProvider).valueOrNull;
-  return loaded != null && loaded.$1 == ref.watch(regionProvider)
-      ? loaded.$2
-      : SssLookup.empty;
-});
+final sssLookupProvider = Provider<SssLookup>(
+  (ref) =>
+      ref.watch(_lookupOfProvider(ref.watch(regionProvider))).valueOrNull ??
+      SssLookup.empty,
+);
 
 /// [SssView] at the time it is first read; null until the pack is there.
 final sssViewProvider = Provider.autoDispose<SssView?>((ref) {

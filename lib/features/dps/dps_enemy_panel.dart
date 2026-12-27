@@ -10,6 +10,7 @@ import '../enemies/enemy_format.dart';
 import '../enemies/enemy_providers.dart';
 import '../enemies/enemy_widgets.dart';
 import '../shared/number_format.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'dps_controller.dart';
 
@@ -340,7 +341,7 @@ class _EnemyPickerState extends ConsumerState<_EnemyPicker> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final codex = ref.watch(enemyCodexProvider);
+    final codex = ref.watch(enemyCodexProvider).orLoading;
     return RdSheetFrame(
       title: i18n.t('dps.enemy.pick'),
       closeLabel: i18n.t('common.close'),
@@ -355,7 +356,7 @@ class _EnemyPickerState extends ConsumerState<_EnemyPicker> {
               action: RdButton(
                 label: i18n.t('kit.retry'),
                 variant: RdButtonVariant.tonal,
-                onPressed: () => ref.invalidate(regionSnapshotProvider),
+                onPressed: () => ref.invalidate(regionSnapshotOfProvider),
               ),
             ),
           ),
@@ -363,7 +364,7 @@ class _EnemyPickerState extends ConsumerState<_EnemyPicker> {
             ToolFailureView(
               i18n: i18n,
               error: error,
-              onRetry: () => ref.invalidate(regionSnapshotProvider),
+              onRetry: () => ref.invalidate(regionSnapshotOfProvider),
             ),
           ),
         _ => _state(RdToolLoading(i18n: i18n)),

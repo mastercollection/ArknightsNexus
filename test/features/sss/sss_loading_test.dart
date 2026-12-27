@@ -141,8 +141,8 @@ void main() {
     };
     final container = ProviderContainer(
       overrides: [
-        regionSnapshotProvider
-            .overrideWith((ref) async => snapshots[ref.watch(regionProvider)]),
+        regionSnapshotOfProvider
+            .overrideWith((ref, region) async => snapshots[region]),
       ],
     );
     addTearDown(container.dispose);

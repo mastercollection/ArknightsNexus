@@ -254,7 +254,10 @@ void main() {
       expect(find.text('필요 재료'), findsOneWidget);
       expect(find.text('T3'), findsOneWidget);
       expect(find.text('Skill Book'), findsOneWidget);
-      expect(findPlanText('필요 3 / 부족 2'), findsOneWidget);
+      expect(
+        planMaterialCounts(tester, 'Skill Book'),
+        ['필요 3', '부족 2'],
+      );
       expect(find.text('E0 Lv.1 → E0 Lv.3'), findsOneWidget);
       expect(find.text('상세 열기'), findsOneWidget);
 
@@ -541,7 +544,10 @@ void main() {
       expect(find.text('Skill Book'), findsNothing);
       expect(find.text('Skill Page'), findsOneWidget);
       expect(find.text('T2'), findsOneWidget);
-      expect(findPlanText('필요 6 / 부족 6'), findsOneWidget);
+      expect(
+        planMaterialCounts(tester, 'Skill Page'),
+        ['필요 6', '부족 6'],
+      );
     });
 
     testWidgets('a region switch reloads and turns the recipe expansion off', (

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../domain/user_data.dart';
 import '../../i18n/nexus_i18n.dart';
@@ -13,6 +14,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../plan/plan_shortage.dart';
 import '../plan/plan_totals.dart';
 import '../shared/number_format.dart';
+import '../shared/region_async.dart';
 
 /// How many planned operators the home card lists before "+N more": the
 /// phone card stacks them, the PC card sets them beside the farming notice.
@@ -50,9 +52,8 @@ class HomePlanSummary {
 
 /// Loads the user's plan for the selected region. Nothing but the user data
 /// is read when the plan is empty.
-final homePlanSummaryProvider =
-    FutureProvider.autoDispose<HomePlanSummary>((ref) async {
-  final region = ref.watch(regionProvider);
+final homePlanSummaryOfProvider = FutureProvider.autoDispose
+    .family<HomePlanSummary, RegionCode>((ref, region) async {
   ref.watch(dataRevisionProvider);
   // The operator plan page also saves while it closes, when home is already
   // the visible page. A refresh, not a dependency: the card keeps the old
@@ -101,6 +102,10 @@ final homePlanSummaryProvider =
   );
 });
 
+/// [homePlanSummaryOfProvider] of the selected region.
+final homePlanSummaryProvider =
+    ofSelectedRegionAutoDispose(homePlanSummaryOfProvider);
+
 /// "육성 계획 요약" card with the planned operators. [compact] is the phone
 /// variant (two stats, everything stacked); PC shows three stats and the
 /// planned operators beside the farming notice.
@@ -112,7 +117,7 @@ class HomePlanSummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(homePlanSummaryProvider);
+    final async = ref.watch(homePlanSummaryProvider).orLoading;
 
     final header = Row(
       children: [
@@ -157,6 +162,12 @@ class HomePlanSummaryCard extends ConsumerWidget {
           layout: RdStateLayout.inline,
           title: i18n.t('rd.home.plan.errorTitle'),
           message: '$error',
+          action: RdButton(
+            label: i18n.t('kit.retry'),
+            variant: RdButtonVariant.tonal,
+            height: compact ? 44 : 36,
+            onPressed: () => ref.invalidate(homePlanSummaryOfProvider),
+          ),
         ),
       ],
       data: (summary) {
@@ -232,6 +243,7 @@ class HomePlanSummaryCard extends ConsumerWidget {
   }) {
     final totals = summary.totals!;
     final farming = summary.farming!;
+    final expShortage = farming.expRecords.shortage;
     final Widget? notice;
     if (!totals.valid) {
       notice = RdNotice(
@@ -240,8 +252,16 @@ class HomePlanSummaryCard extends ConsumerWidget {
       );
     } else if (farming.totalSanity > 0) {
       notice = RdNotice(
-        tone: summary.lmdShortage > 0 ? RdNoticeTone.warn : RdNoticeTone.info,
+        tone: summary.lmdShortage > 0 || expShortage > 0
+            ? RdNoticeTone.warn
+            : RdNoticeTone.info,
+        // The materials are left out: what they take is known only with the
+        // drop statistics, which the plan page loads.
         text: [
+          if (expShortage > 0)
+            i18n.t('rd.home.plan.expShortage', {
+              'count': formatWholeNumber(expShortage),
+            }),
           if (summary.lmdShortage > 0)
             i18n.t('rd.home.plan.lmdShortage', {
               'count': formatWholeNumber(summary.lmdShortage),

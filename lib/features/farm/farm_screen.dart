@@ -113,7 +113,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
           .read(farmingServiceProvider)
           .matrix(ref.read(penguinServerProvider), refresh: true);
       if (mounted) {
-        ref.invalidate(farmDataProvider);
+        ref.invalidate(farmDataOfProvider);
         showNexusMessage(
           context,
           i18n.t('farm.refresh.done'),
@@ -157,7 +157,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         child: ToolFailureView(
           i18n: i18n,
           error: data.error!,
-          onRetry: () => ref.invalidate(regionSnapshotProvider),
+          onRetry: () => ref.invalidate(regionSnapshotOfProvider),
         ),
       );
     } else if (loaded == null) {
@@ -170,7 +170,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
           action: RdButton(
             label: i18n.t('kit.retry'),
             variant: RdButtonVariant.tonal,
-            onPressed: () => ref.invalidate(regionSnapshotProvider),
+            onPressed: () => ref.invalidate(regionSnapshotOfProvider),
           ),
         ),
       );
@@ -191,7 +191,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         onClearFocus: () => setState(() => _focusItemId = null),
         onOpenStage: _openStage,
         onOpenSources: _openSources,
-        onRetryMatrix: () => ref.invalidate(farmDataProvider),
+        onRetryMatrix: () => ref.invalidate(farmDataOfProvider),
         onResetFilters: () {
           _searchController.clear();
           ref.read(farmFiltersProvider.notifier).state =

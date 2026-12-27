@@ -18,6 +18,8 @@ import '../../services/operator_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../enemies/enemies_tool.dart';
 import '../events/events_tool.dart';
+import '../modules/modules_providers.dart';
+import '../modules/modules_tool.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_snapshot_providers.dart';
@@ -96,14 +98,16 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   String _levelError = '';
   Map<String, ItemEntry> _items = const {};
   Map<String, String> _operatorNames = const {};
-  StageImmunityInfo _immunity = const StageImmunityInfo();
   int _loadToken = 0;
 
   @override
   void initState() {
     super.initState();
     ref.listenManual(regionProvider, (_, __) => unawaited(_load()));
-    ref.listenManual(dataRevisionProvider, (_, __) => unawaited(_load()));
+    ref.listenManual(
+      dataRevisionProvider,
+      (_, __) => unawaited(_load(keep: true)),
+    );
     unawaited(_load());
   }
 
@@ -118,7 +122,10 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     }
   }
 
-  Future<void> _load() async {
+  /// [keep] leaves what is shown in place while the same stage loads again,
+  /// so that a sync does not restart the playback of a battle that did not
+  /// change.
+  Future<void> _load({bool keep = false}) async {
     final token = ++_loadToken;
     final region = ref.read(regionProvider);
     final service = ref.read(stageServiceProvider);
@@ -126,9 +133,11 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     setState(() {
       _isLoading = true;
       _errorMessage = '';
-      _missingLevel = false;
       _levelError = '';
-      _detail = null;
+      if (!keep) {
+        _missingLevel = false;
+        _detail = null;
+      }
       if (source is LevelSource) {
         // A stage shown before must not come back with a later source.
         _stages = const [];
@@ -183,11 +192,18 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     try {
       final detail = await fetch();
       if (mounted && token == _loadToken) {
-        setState(() => _detail = detail);
+        // The service hands out the same battle until the data changes.
+        setState(() {
+          _detail = detail;
+          _missingLevel = false;
+        });
       }
     } on MissingLevelFailure {
       if (mounted && token == _loadToken) {
-        setState(() => _missingLevel = true);
+        setState(() {
+          _detail = null;
+          _missingLevel = true;
+        });
       }
     } catch (error, stackTrace) {
       ref
@@ -199,8 +215,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     }
   }
 
-  /// The items and operators the rewards link to, and the operators tagged
-  /// with each battle term an enemy may be immune to. A level has no
+  /// The items and operators the rewards and the rules name. A level has no
   /// rewards, so it goes [withItems] false.
   Future<void> _loadLinks(int token, {bool withItems = true}) async {
     final region = ref.read(regionProvider);
@@ -213,18 +228,12 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
       final operators = await ref
           .read(operatorServiceProvider)
           .listOperators(OperatorQuery(region: region));
-      final termNames = await ref.read(stageServiceProvider).termNames(region);
-      final includeUnreleased = ref.read(includeUnreleasedProvider);
       if (mounted && token == _loadToken) {
         setState(() {
           _items = {for (final item in items) item.itemId: item};
           _operatorNames = {
             for (final operator in operators) operator.id: operator.name,
           };
-          _immunity = StageImmunityInfo.build(termNames, [
-            for (final operator in operators)
-              if (includeUnreleased || !operator.isUnreleased) operator,
-          ]);
         });
       }
     } catch (error, stackTrace) {
@@ -277,14 +286,21 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           code: stage?.code,
           name: stage?.name ?? i18n.t('stages.title'),
           stage: stage,
-          zone: _zoneLabel(names, stage),
+          zone: stage == null ? null : names.headingOf(stage),
           event: event,
           onEvent: event == null || !available(eventsTool)
               ? null
               : () => context.push(eventPath(event.id)),
-          onSimulate: stage?.levelId == null || !available(simTool)
+          // Without a map there is nothing to place units on.
+          onSimulate:
+              stage?.levelId == null || _missingLevel || !available(simTool)
+                  ? null
+                  : () => context.push(simPath(stage!.stageId)),
+          onModules: stage == null ||
+                  !available(modulesTool) ||
+                  !_hasModuleMission(stage.stageId)
               ? null
-              : () => context.push(simPath(stage!.stageId)),
+              : () => context.push(modulesStagePath(stage.stageId)),
           backTooltip: i18n.t('stages.backToList'),
           variants: stage == null ? const [] : stageVariants(stage, _stages),
           onBack: widget.onBack,
@@ -296,6 +312,11 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             layout: RdStateLayout.left,
             title: i18n.t('stages.loadFailed'),
             message: _errorMessage,
+            action: RdButton(
+              label: i18n.t('kit.retry'),
+              variant: RdButtonVariant.tonal,
+              onPressed: () => unawaited(_load()),
+            ),
           );
         } else if (stage == null) {
           content = _isLoading
@@ -343,6 +364,22 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     );
   }
 
+  /// Whether a module of an operator the user wants to see is unlocked by
+  /// clearing the stage.
+  bool _hasModuleMission(String stageId) {
+    final includeUnreleased = ref.watch(includeUnreleasedProvider);
+    return ref.watch(
+      modulesDataProvider.select(
+        (data) =>
+            data.valueOrNull?.stage(stageId)?.missions.any(
+                  (mission) =>
+                      includeUnreleased || !mission.$1.operator.isUnreleased,
+                ) ??
+            false,
+      ),
+    );
+  }
+
   /// The battle's cards. [stage] adds what the stage table knows (briefing,
   /// rewards); a level file alone has [code] and its own numbers. With
   /// [hasRecord] the stage's event stays open as a permanent record. With
@@ -355,6 +392,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     bool hasRecord = false,
   }) {
     final detail = _detail;
+    final immunity = ref.watch(stageImmunityInfoProvider).valueOrNull ??
+        const StageImmunityInfo();
     final storyOnly = stage != null && stage.levelId == null;
     // The names and texts of tiles and devices; empty until the region's
     // data is read, and the legend then simply has nothing to list.
@@ -368,7 +407,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           detail: detail,
           code: code,
           i18n: i18n,
-          immunity: _immunity,
+          immunity: immunity,
           legend: stageLegend(detail, reference),
         ),
       );
@@ -442,7 +481,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         : _EnemiesCard(
             i18n: i18n,
             detail: detail,
-            immunity: _immunity,
+            immunity: immunity,
             codex: codex,
           );
 
@@ -509,17 +548,6 @@ bool _sameBattle(StageViewSource a, StageViewSource b) {
 String? _known(String? text) =>
     text == null || text.trim().isEmpty ? null : text;
 
-/// The zone of [stage] for the header; null for one whose name is not known
-/// (yet), as its id says nothing beside the stage's own name, and for an
-/// Annihilation operation whose code already is the region.
-String? _zoneLabel(StageZoneNames names, StageSummary? stage) {
-  if (stage == null) {
-    return null;
-  }
-  final label = names.labelOf(stage);
-  return label == stage.zoneId || label == stage.code ? null : label;
-}
-
 /// What the header and the map label call a level: its code, else its
 /// name, else the file name without `level_` (`main_01-07`).
 String _levelTitle(NexusI18n i18n, LevelRef ref) {
@@ -565,6 +593,7 @@ class _Header extends StatelessWidget {
     required this.onVariant,
     this.onEvent,
     this.onSimulate,
+    this.onModules,
   });
 
   final NexusI18n i18n;
@@ -588,6 +617,9 @@ class _Header extends StatelessWidget {
 
   /// Opens the stage in the placement simulator; null hides the button.
   final VoidCallback? onSimulate;
+
+  /// Opens the module missions of the stage; null hides the button.
+  final VoidCallback? onModules;
   final String backTooltip;
   final List<StageSummary> variants;
   final VoidCallback onBack;
@@ -675,6 +707,16 @@ class _Header extends StatelessWidget {
             variant: RdButtonVariant.tonal,
             onPressed: onSimulate,
           );
+    final modules = onModules == null
+        ? null
+        : RdButton(
+            key: const Key('stage-modules'),
+            label: i18n.t('modules.tool.title'),
+            icon: modulesTool.icon,
+            height: compact ? 40 : 36,
+            variant: RdButtonVariant.tonal,
+            onPressed: onModules,
+          );
     Widget? codeText;
     if (code != null) {
       codeText = Text(
@@ -753,7 +795,8 @@ class _Header extends StatelessWidget {
                   if (chips.isNotEmpty ||
                       permanent != null ||
                       variantSwitch != null ||
-                      simulate != null) ...[
+                      simulate != null ||
+                      modules != null) ...[
                     const SizedBox(height: 10),
                     Padding(
                       padding: const EdgeInsets.only(left: 12),
@@ -766,6 +809,7 @@ class _Header extends StatelessWidget {
                           ...chips,
                           if (variantSwitch != null) variantSwitch,
                           if (simulate != null) simulate,
+                          if (modules != null) modules,
                         ],
                       ),
                     ),
@@ -809,6 +853,10 @@ class _Header extends StatelessWidget {
                   if (simulate != null) ...[
                     const SizedBox(width: 16),
                     simulate,
+                  ],
+                  if (modules != null) ...[
+                    const SizedBox(width: 8),
+                    modules,
                   ],
                   if (variantSwitch != null) ...[
                     const SizedBox(width: 16),

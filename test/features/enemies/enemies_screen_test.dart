@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
 import 'package:arknight_nexus/features/enemies/enemy_detail_screen.dart';
 import 'package:arknight_nexus/features/enemies/enemy_filters.dart';
@@ -353,6 +355,15 @@ void main() {
           await tester.pumpAndSettle();
           expect(toolLocation(tester), '/tools/enemies');
           expect(find.byType(EnemyDetailView), findsNothing);
+
+          // Opened over another page (a stage's enemy), it closes to it.
+          final router = toolRouter(tester)..go('/plan');
+          await tester.pumpAndSettle();
+          unawaited(router.push(enemyPath('enemy_1000_gopro')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byTooltip('적 정보 닫기'));
+          await tester.pumpAndSettle();
+          expect(toolTopLocation(tester), '/plan');
         } else {
           // A page on top of the list: back returns to it.
           expect(find.byKey(const Key('enemy-pane')), findsNothing);
@@ -373,7 +384,7 @@ void main() {
           size: size,
           overrides: [
             ...enemyOverrides(fixture),
-            regionSnapshotProvider.overrideWith((ref) async {
+            regionSnapshotOfProvider.overrideWith((ref, _) async {
               reads++;
               return reads == 1 ? null : fixture.snapshot();
             }),
@@ -398,7 +409,7 @@ void main() {
           size: size,
           overrides: [
             ...enemyOverrides(fixture),
-            regionSnapshotProvider.overrideWith((ref) async {
+            regionSnapshotOfProvider.overrideWith((ref, _) async {
               reads++;
               if (reads == 1) {
                 throw StateError('broken snapshot');

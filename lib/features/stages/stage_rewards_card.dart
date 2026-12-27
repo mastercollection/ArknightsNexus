@@ -53,14 +53,11 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
 
   @override
   Widget build(BuildContext context) {
-    final region = ref.watch(regionProvider);
-    final farm = ref.watch(farmDataProvider).valueOrNull;
-    // While another region loads, the value is still the old region's.
-    final data = farm?.table.region == region ? farm : null;
+    final data = ref.watch(farmDataProvider).valueOrNull;
     final shortages = ref.watch(planShortageProvider(PlanShortageMode.planned));
     // The same count as on the item's page. What the recipes above a
     // material take is left out: it is the same need once more.
-    final shortage = shortages.isReloading ? null : shortages.valueOrNull;
+    final shortage = shortages.valueOrNull;
     int shortOf(String id) => shortage?.shortOf(id).ceil() ?? 0;
 
     final groups = stageDrops(
@@ -163,10 +160,12 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
     if (name != null) {
       return name;
     }
-    // The region's data names no furniture.
-    return drop.reward?.type == 'FURN'
-        ? i18n.t('events.reward.type.furniture')
-        : drop.id;
+    // What the region's data does not name: say what it is.
+    return switch (drop.reward?.type) {
+      'FURN' => i18n.t('events.reward.type.furniture'),
+      'CHARM' => i18n.t('events.reward.type.charm'),
+      _ => drop.id,
+    };
   }
 
   String? _targetOf(StageDrop drop) {
@@ -185,7 +184,12 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
         widget.operatorNames.containsKey(drop.id)) {
       return RdPortrait(charId: drop.id, name: name, size: size, radius: 8);
     }
-    if (drop.reward?.type == 'FURN') {
+    final glyph = switch (drop.reward?.type) {
+      'FURN' => Icons.chair_outlined,
+      'CHARM' => Icons.sell_outlined,
+      _ => null,
+    };
+    if (glyph != null && !widget.items.containsKey(drop.id)) {
       return Container(
         width: size,
         height: size,
@@ -194,7 +198,7 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(
-          Icons.chair_outlined,
+          glyph,
           size: size * 0.55,
           color: RdColors.text3,
         ),

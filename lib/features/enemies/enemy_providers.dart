@@ -2,41 +2,49 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../domain/stage.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/enemy_service.dart';
 import '../../services/operator_service.dart';
 import '../shared/app_prefs.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'enemy_immunity.dart';
 
 /// The selected region's enemy archive; null while the region has no data.
 /// Follows [regionSnapshotProvider], so it reloads with the region and the
 /// data revision.
-final enemyCodexProvider = FutureProvider<EnemyCodex?>((ref) async {
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+final enemyCodexOfProvider =
+    FutureProvider.family<EnemyCodex?, RegionCode>((ref, region) async {
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   return snapshot == null
       ? null
       : EnemyCodex.build(snapshot.enemies, snapshot.reference);
 });
 
+/// [enemyCodexOfProvider] of the selected region.
+final enemyCodexProvider = ofSelectedRegion(enemyCodexOfProvider);
+
 /// The descriptions of the battle terms an ability text links, by term key.
-final enemyTermsProvider = FutureProvider<Map<String, String>>((ref) async {
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+final enemyTermsOfProvider =
+    FutureProvider.family<Map<String, String>, RegionCode>((ref, region) async {
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   return snapshot?.terms ?? const {};
 });
+
+/// [enemyTermsOfProvider] of the selected region.
+final enemyTermsProvider = ofSelectedRegion(enemyTermsOfProvider);
 
 /// The game's names of the statuses and the operators that apply each.
 /// Without the operator list the names alone. Operators the region has not
 /// released are listed only while the "include unreleased" preference is
 /// on; the panel marks them with the unreleased badge.
-final enemyImmunityInfoProvider =
-    FutureProvider<StageImmunityInfo>((ref) async {
-  final region = ref.watch(regionProvider);
+final enemyImmunityInfoOfProvider =
+    FutureProvider.family<StageImmunityInfo, RegionCode>((ref, region) async {
   final operatorService = ref.watch(operatorServiceProvider);
   final includeUnreleased = ref.watch(includeUnreleasedProvider);
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   if (snapshot == null) {
     return const StageImmunityInfo();
   }
@@ -54,6 +62,9 @@ final enemyImmunityInfoProvider =
       if (includeUnreleased || !operator.isUnreleased) operator,
   ]);
 });
+
+/// [enemyImmunityInfoOfProvider] of the selected region.
+final enemyImmunityInfoProvider = ofSelectedRegion(enemyImmunityInfoOfProvider);
 
 /// What the enemy list shows: the search text, the facets, the order and
 /// where the list was scrolled to. Kept for the session, so the list comes

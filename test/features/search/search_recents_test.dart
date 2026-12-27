@@ -43,7 +43,7 @@ void main() {
         userDataServiceProvider.overrideWithValue(UserDataService(repository)),
         nexusToolsProvider.overrideWithValue([fakeTool('x')]),
         ...searchOverrides(snapshot: snapshot),
-        regionSnapshotProvider.overrideWith((ref) async {
+        regionSnapshotOfProvider.overrideWith((ref, _) async {
           snapshotReads++;
           return snapshot;
         }),
@@ -131,7 +131,7 @@ void main() {
     final it = container(
       userData: storedHit('operators', 'char_102_texas', unreleased: 'cn'),
       overrides: [
-        regionSnapshotProvider.overrideWith((ref) async => null),
+        regionSnapshotOfProvider.overrideWith((ref, _) async => null),
         operatorServiceProvider.overrideWithValue(HomeFakeOperatorService()),
       ],
     );
@@ -146,11 +146,12 @@ void main() {
     expect(snapshotReads, 0);
 
     final loaded = container(userData: storedHit('items', '30012'));
-    await loaded.read(regionSnapshotProvider.future);
+    await loaded
+        .read(regionSnapshotOfProvider(loaded.read(regionProvider)).future);
     expect((await shown(loaded)).single.title, '원암 큐브');
 
     final gone = container(userData: storedHit('items', 'gone'));
-    await gone.read(regionSnapshotProvider.future);
+    await gone.read(regionSnapshotOfProvider(gone.read(regionProvider)).future);
     expect(await shown(gone), isEmpty);
   });
 

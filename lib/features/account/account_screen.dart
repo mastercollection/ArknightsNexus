@@ -12,6 +12,7 @@ import '../../services/roster_share_code.dart';
 import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
 import '../../ui/redesign/rd_widgets.dart';
 import '../settings/settings_dialogs.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'account_providers.dart';
 import 'account_widgets.dart';
@@ -321,7 +322,7 @@ class _MyAccountViewState extends ConsumerState<MyAccountView> {
 
   /// What needs the region's data next to the account.
   List<Widget> _roster(NexusI18n i18n, bool compact, Widget gap) {
-    final state = ref.watch(accountRosterProvider);
+    final state = ref.watch(accountRosterProvider).orLoading;
     final roster = state.valueOrNull;
     if (roster != null) {
       return [
@@ -353,7 +354,7 @@ class _MyAccountViewState extends ConsumerState<MyAccountView> {
     return [NoRegionDataPanel(i18n: i18n, onRetry: _retry), gap];
   }
 
-  void _retry() => ref.invalidate(regionSnapshotProvider);
+  void _retry() => ref.invalidate(regionSnapshotOfProvider);
 
   double _buttonHeight(bool compact) => compact ? 48 : 40;
 

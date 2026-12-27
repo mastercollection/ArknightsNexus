@@ -204,13 +204,14 @@ final recentSearchHitsProvider =
   if (recents.isEmpty) {
     return const [];
   }
-  final region = ref.watch(regionProvider).value;
+  final selected = ref.watch(regionProvider);
+  final region = selected.value;
   final unreleased = ref.watch(includeUnreleasedProvider);
   final sources = {
     for (final source in ref.watch(availableSearchSourcesProvider))
       source.id: source,
   };
-  final loaded = ref.exists(regionSnapshotProvider) &&
+  final loaded = ref.exists(regionSnapshotOfProvider(selected)) &&
       switch (ref.watch(regionSnapshotProvider)) {
         AsyncData(:final value) => value != null,
         _ => false,

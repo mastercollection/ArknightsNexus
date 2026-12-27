@@ -818,7 +818,8 @@ Future<void> openSection(WidgetTester tester, String section) async {
     of: find.byKey(const ValueKey('detail-tabs')),
     matching: find.text(_i18n.t('operatorDetail.sections.$section')),
   );
-  await tester.ensureVisible(tab);
+  // To the middle: a chevron covers the ends of a scrolling strip.
+  await Scrollable.ensureVisible(tester.element(tab), alignment: 0.5);
   await tester.pumpAndSettle();
   await tester.tap(tab);
   await tester.pumpAndSettle();

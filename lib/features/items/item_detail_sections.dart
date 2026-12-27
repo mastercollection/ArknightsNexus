@@ -621,7 +621,7 @@ class ItemUsesSection extends ConsumerWidget {
             i18n: i18n,
             error: uses.error!,
             layout: RdStateLayout.inline,
-            onRetry: () => ref.invalidate(itemUsesProvider),
+            onRetry: () => ref.invalidate(itemUsesOfProvider),
           )
         else if (operators.isNotEmpty)
           Column(

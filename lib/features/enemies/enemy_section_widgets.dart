@@ -191,7 +191,7 @@ class _EnemyStatusPanelState extends State<EnemyStatusPanel> {
       ...enemyStatuses,
       // A status the fixed nine do not know yet is still an immunity.
       for (final status in widget.immunities)
-        if (!enemyStatuses.contains(status)) status,
+        if (!enemyStatuses.contains(status) && info.names(i18n, status)) status,
     ];
     final open = _open;
     final operators = open == null ? null : info.operators[open];

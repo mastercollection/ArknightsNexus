@@ -24,7 +24,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.focus.operator': '전체 오퍼레이터 보기',
     'modules.unknownStage': '모듈 임무가 없는 스테이지입니다 ({id})',
     'modules.unknownOperator': '임무로 해금하는 모듈이 없는 오퍼레이터입니다.',
-    'modules.filter.profession': '클래스',
+    'modules.filter.profession': '직군',
     'modules.filter.type': '모듈 타입',
     'modules.stage.missions': '임무 {count}개',
     'modules.stage.runs': '{count}회 편성',
@@ -56,7 +56,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.help.title': '모듈 임무 계획 안내',
     'modules.help.runs.title': '편성을 나누는 기준',
     'modules.help.runs.body':
-        '임무 설명의 편성 인원, 클래스, 배치 위치, 레어도, 첫 배치 조건을 서로 비교해, 한 편성으로 함께 할 수 있는 임무를 가능한 한 적은 횟수로 묶습니다. 한 오퍼레이터는 전투마다 스킬 하나만 가져갈 수 있다는 점도 반영합니다. 조건 해석은 임무 설명을 바탕으로 한 것이며, 실제로 클리어할 수 있는지는 판단하지 않습니다.',
+        '임무 설명의 편성 인원, 직군, 배치 위치, 레어도, 첫 배치 조건을 서로 비교해, 한 편성으로 함께 할 수 있는 임무를 가능한 한 적은 횟수로 묶습니다. 한 오퍼레이터는 전투마다 스킬 하나만 가져갈 수 있다는 점도 반영합니다. 조건 해석은 임무 설명을 바탕으로 한 것이며, 실제로 클리어할 수 있는지는 판단하지 않습니다.',
     'modules.help.slots.title': '남은 자리',
     'modules.help.slots.body':
         '임무가 있는 오퍼레이터를 뺀 나머지 자리입니다. 지원 유닛 한 명을 포함해 최대 13명으로 셉니다. 임무가 있는 오퍼레이터는 모두 자신의 오퍼레이터여야 합니다.',
@@ -156,7 +156,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.focus.operator': 'すべてのオペレーターを表示',
     'modules.unknownStage': 'このステージにはモジュール任務がありません（{id}）',
     'modules.unknownOperator': '任務で解放するモジュールを持たないオペレーターです。',
-    'modules.filter.profession': '職業',
+    'modules.filter.profession': '職分',
     'modules.filter.type': 'モジュールタイプ',
     'modules.stage.missions': '任務 {count}件',
     'modules.stage.runs': '{count}回の編成',
@@ -188,7 +188,7 @@ const Map<String, Map<String, String>> modulesExtraMessages = {
     'modules.help.title': 'モジュール任務プランナーについて',
     'modules.help.runs.title': '編成の分け方',
     'modules.help.runs.body':
-        '任務の説明にある編成人数、職業、配置位置、レアリティ、最初の配置などの条件を照らし合わせ、同じ編成で達成できる任務をできるだけ少ない回数にまとめます。1回の作戦で使えるスキルはオペレーターごとに1つという点も考慮しています。条件の解釈は任務の説明に基づくもので、実際にクリアできるかどうかは判定しません。',
+        '任務の説明にある編成人数、職分、配置位置、レア度、最初の配置などの条件を照らし合わせ、同じ編成で達成できる任務をできるだけ少ない回数にまとめます。1回の作戦で使えるスキルはオペレーターごとに1つという点も考慮しています。条件の解釈は任務の説明に基づくもので、実際にクリアできるかどうかは判定しません。',
     'modules.help.slots.title': '残り枠',
     'modules.help.slots.body':
         '任務を持つオペレーターを除いた残りの枠です。サポート1名を含めて最大13名で数えています。任務を持つオペレーターは、すべて自分のオペレーターである必要があります。',

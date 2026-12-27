@@ -263,6 +263,48 @@ void main() {
       expect(ids, isNot(contains('CLASSIC_DOUBLE_71_0_1')));
     });
 
+    test('leave out one that opened here sooner than the delay says', () {
+      Map<String, Object?> raw(String id, String rule, int openTime) => {
+            'gachaPoolId': id,
+            'gachaPoolName': id,
+            'gachaRuleType': rule,
+            'openTime': openTime,
+            'endTime': openTime + 14 * 86400,
+          };
+      final newest = data.pools
+          .where((entry) => !entry.isUnreleased)
+          .map((entry) => entry.openTime)
+          .reduce((a, b) => a > b ? a : b);
+      // The newest match says CN is 168 days ahead; the banner came here
+      // after 160.
+      final theirs = newest - 160 * 86400;
+      final result = gachaPack.normalize(
+        gachaFixtureInput(
+          tables: changed('kr', 'gacha_table.json', (json) {
+            json['gachaPoolClient'] = [
+              ...json['gachaPoolClient']! as List,
+              raw('OWN', 'NEW_RULE', newest + 1),
+            ];
+            return json;
+          }),
+          sourceTables: changed('cn', 'gacha_table.json', (json) {
+            json['gachaPoolClient'] = [
+              ...json['gachaPoolClient']! as List,
+              raw('SAME', 'NEW_RULE', theirs),
+              raw('NEXT', 'NEW_RULE', theirs + 14 * 86400),
+            ];
+            return json;
+          }),
+        ),
+      )['']!;
+      final ids = {
+        for (final entry in result.pools)
+          if (entry.isUnreleased) entry.id,
+      };
+      expect(ids, isNot(contains('SAME')));
+      expect(ids, contains('NEXT'));
+    });
+
     test('never include one whose limited operator had a banner here', () {
       final had = {
         for (final entry in data.pools)

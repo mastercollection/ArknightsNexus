@@ -141,10 +141,10 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
 
   /// Reads the depot again: a detail page or an import changed it.
   Future<void> _reloadCounts() async {
-    ref.invalidate(planShortageProvider);
-    ref.invalidate(itemDepotProvider);
+    ref.invalidate(planShortageOfProvider);
+    ref.invalidate(itemDepotOfProvider);
     try {
-      await ref.read(itemDepotProvider.future);
+      await ref.read(itemDepotOfProvider(ref.read(regionProvider)).future);
     } catch (_) {
       // Logged by the provider, and shown by the list.
     }
@@ -273,8 +273,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
           .saveUserItemCount(itemId, normalized);
       if (mounted) {
         setState(() => _counts[itemId] = saved);
-        ref.invalidate(itemDepotProvider);
-        ref.invalidate(planShortageProvider);
+        ref.invalidate(itemDepotOfProvider);
+        ref.invalidate(planShortageOfProvider);
       }
     } catch (error) {
       if (mounted) {
@@ -529,8 +529,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
             label: i18n.t('kit.retry'),
             variant: RdButtonVariant.tonal,
             onPressed: () {
-              ref.invalidate(itemDepotProvider);
-              ref.invalidate(regionSnapshotProvider);
+              ref.invalidate(itemDepotOfProvider);
+              ref.invalidate(regionSnapshotOfProvider);
             },
           ),
         ),

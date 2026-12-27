@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/account_profile.dart';
 import '../../domain/packs/level_index.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/level_index_service.dart';
 import '../shared/app_prefs.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'modules_data.dart';
 
@@ -90,23 +91,33 @@ void _keepSession(Ref ref, ModulesPage page) {
 }
 
 /// The selected region's modules; null while the region has no data.
-final modulesDataProvider = FutureProvider<ModulesData?>((ref) async {
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+final modulesDataOfProvider =
+    FutureProvider.family<ModulesData?, RegionCode>((ref, region) async {
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   return snapshot == null ? null : ModulesData.of(snapshot);
 });
 
+/// [modulesDataOfProvider] of the selected region.
+final modulesDataProvider = ofSelectedRegion(modulesDataOfProvider);
+
 /// The spawn counts of the stages with missions, by `levelIndexKey`. Fails
 /// where the level index pack cannot be had; the runs do not need it.
-final moduleLevelsProvider =
-    FutureProvider<Map<String, LevelIndexEntry>>((ref) async {
-  final region = ref.watch(regionProvider);
+final moduleLevelsOfProvider =
+    FutureProvider.family<Map<String, LevelIndexEntry>, RegionCode>(
+        (ref, region) {
   final service = ref.watch(levelIndexServiceProvider);
-  final data = await ref.watch(modulesDataProvider.future);
-  return service.levels(region, [
-    for (final group in data?.stages ?? const <ModuleStageGroup>[])
-      if (group.stage?.levelId case final levelId?) levelId,
-  ]);
+  final modules = ref.watch(modulesDataOfProvider(region).future);
+  return retriedOnReturn(ref, region, () async {
+    final stages = (await modules)?.stages;
+    return service.levels(region, [
+      for (final group in stages ?? const <ModuleStageGroup>[])
+        if (group.stage?.levelId case final levelId?) levelId,
+    ]);
+  });
 });
+
+/// [moduleLevelsOfProvider] of the selected region.
+final moduleLevelsProvider = ofSelectedRegion(moduleLevelsOfProvider);
 
 /// Whether a module passes the filters (the search aside).
 final moduleFilterProvider = Provider.autoDispose

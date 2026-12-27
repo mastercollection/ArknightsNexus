@@ -117,12 +117,12 @@ Future<_Loaded> _load({
       operatorServiceProvider.overrideWithValue(
         _Service(operators ?? fixtureOperators()),
       ),
-      regionReferenceProvider.overrideWith(
-        (ref) async =>
+      regionReferenceOfProvider.overrideWith(
+        (ref, _) async =>
             withReference ? fixtureReference() : const RegionReference(),
       ),
-      operatorSearchNamesProvider.overrideWith(
-        (ref) async => withNames
+      operatorSearchNamesOfProvider.overrideWith(
+        (ref, _) async => withNames
             ? fixtureSearchNames()
             : const <String, OperatorSearchNames>{},
       ),
@@ -136,8 +136,10 @@ Future<_Loaded> _load({
     (_, __) {},
   );
   addTearDown(subscription.close);
-  await container.read(regionReferenceProvider.future);
-  await container.read(operatorSearchNamesProvider.future);
+  await container
+      .read(regionReferenceOfProvider(container.read(regionProvider)).future);
+  await container.read(
+      operatorSearchNamesOfProvider(container.read(regionProvider)).future);
   await container.read(operatorFavoritesProvider.future);
   await container.read(userPrefsProvider.future);
   await container.read(accountProfileProvider.future);
@@ -1433,11 +1435,11 @@ void main() {
           operatorServiceProvider.overrideWithValue(
             _Service(fixtureOperators()),
           ),
-          regionReferenceProvider.overrideWith(
-            (ref) async => fixtureReference(),
+          regionReferenceOfProvider.overrideWith(
+            (ref, _) async => fixtureReference(),
           ),
-          operatorSearchNamesProvider.overrideWith(
-            (ref) async => const <String, OperatorSearchNames>{},
+          operatorSearchNamesOfProvider.overrideWith(
+            (ref, _) async => const <String, OperatorSearchNames>{},
           ),
         ],
       );
@@ -1454,7 +1456,8 @@ void main() {
         }),
         notify: false,
       );
-      await container.read(regionReferenceProvider.future);
+      await container.read(
+          regionReferenceOfProvider(container.read(regionProvider)).future);
       await controller.load();
 
       expect(controller.filters.of(OperatorFilterDimension.profession), {
@@ -1478,11 +1481,11 @@ void main() {
           operatorServiceProvider.overrideWithValue(
             _Service(fixtureOperators()),
           ),
-          regionReferenceProvider.overrideWith(
-            (ref) async => fixtureReference(),
+          regionReferenceOfProvider.overrideWith(
+            (ref, _) async => fixtureReference(),
           ),
-          operatorSearchNamesProvider.overrideWith(
-            (ref) async => const <String, OperatorSearchNames>{},
+          operatorSearchNamesOfProvider.overrideWith(
+            (ref, _) async => const <String, OperatorSearchNames>{},
           ),
           accountProfileProvider.overrideWith((ref) => account.future),
         ],

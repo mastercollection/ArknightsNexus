@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain/packs/events.dart';
 import '../../../domain/stage.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../events/events_providers.dart';
@@ -53,25 +52,27 @@ class StagesSearchSource extends SearchSource {
 final stagesSearchIndexProvider =
     FutureProvider<SearchIndex<SearchHit>>((ref) async {
   final i18n = ref.watch(i18nProvider);
-  final events = switch (ref.watch(eventsDataProvider)) {
-    // Not the value a reload keeps, which may be another region's.
-    AsyncData(:final value) => value,
-    _ => null,
-  };
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+  final events = ref.watch(eventsDataProvider).valueOrNull;
+  final now = ref.watch(eventsClockProvider)();
+  final snapshot = await ref.watch(
+    regionSnapshotOfProvider(ref.watch(regionProvider)).future,
+  );
   return stagesSearchIndex(
     snapshot?.stages ?? const [],
-    i18n,
-    events: events,
+    StageZoneNames(
+      i18n,
+      events: events,
+      nowSeconds: now.millisecondsSinceEpoch ~/ 1000,
+    ),
   );
 });
 
-/// In the stage table's order, normal stages before the variants of any.
+/// With their zones as [names] has them. In the stage table's order, normal
+/// stages before the variants of any.
 SearchIndex<SearchHit> stagesSearchIndex(
   Iterable<StageSummary> stages,
-  NexusI18n i18n, {
-  EventsData? events,
-}) {
+  StageZoneNames names,
+) {
   final normal = <StageSummary>[];
   final variants = <StageSummary>[];
   for (final stage in stages) {
@@ -81,10 +82,9 @@ SearchIndex<SearchHit> stagesSearchIndex(
     }
   }
   final listed = [...normal, ...variants];
-  String zone(StageSummary stage) => switch (stage.zoneName) {
-        final name? when name.trim().isNotEmpty => name,
-        _ => events?.zoneTitle(stage.zoneId) ?? '',
-      };
+  final zones = {
+    for (final stage in listed) stage.stageId: names.headingOf(stage) ?? '',
+  };
   final hits = withTwinIds([
     for (final stage in listed)
       SearchHit(
@@ -92,10 +92,10 @@ SearchIndex<SearchHit> stagesSearchIndex(
         id: stage.stageId,
         code: stage.code,
         title: stage.name,
-        subtitle: searchSubtitle([zone(stage)]),
+        subtitle: searchSubtitle([zones[stage.stageId]!]),
         label: switch (StageDifficulty.of(stage)!) {
           StageDifficulty.normal => '',
-          final variant => i18n.t(variant.labelKey),
+          final variant => names.i18n.t(variant.labelKey),
         },
       ),
   ]);
@@ -106,7 +106,7 @@ SearchIndex<SearchHit> stagesSearchIndex(
         id: stage.stageId,
         names: [stage.name],
         codes: [stage.code],
-        details: [zone(stage)],
+        details: [zones[stage.stageId]!],
       ),
   ]);
 }

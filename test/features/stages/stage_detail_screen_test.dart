@@ -31,7 +31,6 @@ import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -352,9 +351,6 @@ Future<GoRouter> _pumpStage(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  if (size == _phone) {
-    _ignoreTestFontOverflow();
-  }
 
   final path = StagesScreen.detailPath(stageId);
   final router = GoRouter(
@@ -397,7 +393,8 @@ Future<GoRouter> _pumpStage(
         ...stagePageFakes(),
         // The tile and device names come from the region's snapshot, which
         // these tests do not go through.
-        regionReferenceProvider.overrideWith((ref) => const RegionReference()),
+        regionReferenceOfProvider
+            .overrideWith((ref, _) => const RegionReference()),
       ],
       child: MaterialApp.router(
         theme: NexusTheme.dark(),
@@ -412,45 +409,6 @@ Future<GoRouter> _pumpStage(
     await tester.pumpAndSettle();
   }
   return router;
-}
-
-/// The test font draws every glyph as a square, far wider than the digits of
-/// a real monospace font, so at phone width the playback row (time and
-/// speed) reports an overflow that no device shows. Only that row is
-/// excused: any other overflow still fails the test.
-void _ignoreTestFontOverflow() {
-  final report = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (_isPlaybackRowOverflow(details)) {
-      return;
-    }
-    report?.call(details);
-  };
-  addTearDown(() => FlutterError.onError = report);
-}
-
-/// Whether [details] reports the overflow of the player's row with the
-/// speed switch.
-bool _isPlaybackRowOverflow(FlutterErrorDetails details) {
-  final exception = details.exception;
-  if (exception is! FlutterError ||
-      !exception.message.startsWith('A RenderFlex overflowed')) {
-    return false;
-  }
-  // The report names the widget that made the render object.
-  final creator = details.informationCollector
-      ?.call()
-      .whereType<DiagnosticsDebugCreator>()
-      .firstOrNull
-      ?.value;
-  if (creator is! DebugCreator) {
-    return false;
-  }
-  final widget = creator.element.widget;
-  return widget is Row &&
-      widget.children.any(
-        (child) => child is SizedBox && child.child is RdSegmented<double>,
-      );
 }
 
 /// The location of the top page; a pushed page keeps its own.

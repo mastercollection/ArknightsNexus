@@ -52,7 +52,9 @@ class EnemiesSearchSource extends SearchSource {
 final enemiesSearchIndexProvider =
     FutureProvider<SearchIndex<SearchHit>>((ref) async {
   final i18n = ref.watch(i18nProvider);
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+  final snapshot = await ref.watch(
+    regionSnapshotOfProvider(ref.watch(regionProvider)).future,
+  );
   return enemiesSearchIndex(
     snapshot?.enemies ?? const [],
     snapshot?.reference ?? const RegionReference(),

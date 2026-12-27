@@ -105,7 +105,7 @@ class _ItemPenguinSectionState extends ConsumerState<ItemPenguinSection> {
         ? const <FarmStageRow>[]
         : _sorted(material);
 
-    void retry() => ref.invalidate(farmDataProvider);
+    void retry() => ref.invalidate(farmDataOfProvider);
     final supply = material?.supply;
     final List<Widget> body;
     if (loading) {

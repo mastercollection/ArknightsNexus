@@ -3,12 +3,14 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../domain/packs/gacha.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/gacha_engine.dart';
 import '../../services/operator_service.dart';
 import '../shared/operator_obtain.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 
 /// The numbers of pulls the page has a button for.
@@ -71,10 +73,10 @@ class GachaView {
 }
 
 /// Reloads with the region and after a sync, as the pack does.
-final gachaViewProvider = FutureProvider<GachaView>((ref) async {
-  final region = ref.watch(regionProvider);
+final gachaViewOfProvider =
+    FutureProvider.family<GachaView, RegionCode>((ref, region) async {
   final service = ref.watch(operatorServiceProvider);
-  final data = await ref.watch(gachaDataProvider.future);
+  final data = await ref.watch(gachaDataOfProvider(region).future);
   var operators = const <OperatorSummary>[];
   try {
     operators = await service.listOperators(OperatorQuery(region: region));
@@ -87,15 +89,22 @@ final gachaViewProvider = FutureProvider<GachaView>((ref) async {
   );
 });
 
+/// [gachaViewOfProvider] of the selected region.
+final gachaViewProvider = ofSelectedRegion(gachaViewOfProvider);
+
 /// The names of the region's items, for the tickets of a banner; empty
 /// until the region has data.
-final gachaItemNamesProvider = FutureProvider<Map<String, String>>((ref) async {
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+final gachaItemNamesOfProvider =
+    FutureProvider.family<Map<String, String>, RegionCode>((ref, region) async {
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   if (snapshot == null) {
     return const {};
   }
   return {for (final item in snapshot.items) item.itemId: item.name};
 });
+
+/// [gachaItemNamesOfProvider] of the selected region.
+final gachaItemNamesProvider = ofSelectedRegion(gachaItemNamesOfProvider);
 
 /// The simulator as it stands: what it is set to and what was pulled.
 class GachaPlay {
@@ -147,6 +156,8 @@ class GachaPlayNotifier extends Notifier<GachaPlay> {
   @override
   GachaPlay build() {
     ref.watch(regionProvider);
+    // An import replaces the settings this session started from.
+    ref.watch(userDataRevisionProvider);
     return const GachaPlay();
   }
 

@@ -744,6 +744,7 @@ class OperatorModulesPanel extends StatelessWidget {
     required this.compact,
     this.stageCodes = const {},
     this.onStageTap,
+    this.onMissionsTap,
     super.key,
   });
 
@@ -760,6 +761,9 @@ class OperatorModulesPanel extends StatelessWidget {
   /// See [OperatorModuleSection.onStageTap].
   final ValueChanged<String>? onStageTap;
 
+  /// See [OperatorModuleSection.onMissionsTap].
+  final VoidCallback? onMissionsTap;
+
   @override
   Widget build(BuildContext context) {
     return OperatorModuleSection(
@@ -772,6 +776,7 @@ class OperatorModulesPanel extends StatelessWidget {
       compact: compact,
       stageCodes: stageCodes,
       onStageTap: onStageTap,
+      onMissionsTap: onMissionsTap,
     );
   }
 }

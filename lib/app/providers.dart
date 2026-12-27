@@ -155,6 +155,11 @@ final diagnosticsServiceProvider = Provider<DiagnosticsService>(
 /// an earlier one had failed without a cache ([regionReadinessProvider]).
 final dataRevisionProvider = StateProvider<int>((ref) => 0);
 
+/// Bumped with [dataRevisionProvider] when a user data file is imported: what
+/// the session holds of the file read before is then void. State that a sync
+/// must not touch watches this one alone.
+final userDataRevisionProvider = StateProvider<int>((ref) => 0);
+
 final userDataFileServiceProvider = Provider<UserDataFileService>((ref) {
   return platform.createUserDataFileService();
 });

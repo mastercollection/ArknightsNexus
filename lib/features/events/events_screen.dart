@@ -10,6 +10,7 @@ import '../../services/event_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
+import '../shared/region_async.dart';
 import 'events_filter.dart';
 import 'events_format.dart';
 import 'events_providers.dart';
@@ -122,7 +123,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       backTooltip: i18n.t('kit.back'),
       headerBottom: header,
       scrollable: false,
-      child: async.when(
+      child: async.orLoading.when(
         skipLoadingOnReload: true,
         loading: () => Align(
           alignment: Alignment.topCenter,
@@ -133,7 +134,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
           child: ToolFailureView(
             i18n: i18n,
             error: error,
-            onRetry: () => ref.invalidate(eventsDataProvider),
+            onRetry: () => ref.invalidate(eventsDataOfProvider),
           ),
         ),
         data: (data) {

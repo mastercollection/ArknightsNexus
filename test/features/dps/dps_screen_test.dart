@@ -84,7 +84,8 @@ Future<void> _pump(
     location: location,
     overrides: [
       operatorServiceProvider.overrideWithValue(operators ?? _Operators()),
-      regionSnapshotProvider.overrideWith((ref) async => enemies.snapshot()),
+      regionSnapshotOfProvider
+          .overrideWith((ref, _) async => enemies.snapshot()),
       userDataRepositoryProvider.overrideWithValue(_repository),
       userDataServiceProvider.overrideWithValue(UserDataService(_repository)),
       ...overrides,

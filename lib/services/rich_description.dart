@@ -23,8 +23,8 @@ List<RichTextSegment> parseRichDescription(
 /// any other way (`#fffff` in four KR outfits) loses its tag and keeps its
 /// text, and one that is never closed runs to the end.
 ///
-/// Any other `<...>` is literal text: names in game texts have such brackets
-/// (`<활성 오리지늄>`).
+/// The English texts' `<i>` goes, its text stays. Any other `<...>` is
+/// literal text: names in game texts have such brackets (`<활성 오리지늄>`).
 ///
 /// A separate function because Dart does not allow optional positional and
 /// named parameters on one.
@@ -71,6 +71,12 @@ List<RichTextSegment> parseRichMarkup(
         return segments;
       }
       cursor = closingTag + _colorEnd.length;
+      continue;
+    }
+
+    final italics = _italics.matchAsPrefix(text, start);
+    if (italics != null) {
+      cursor = italics.end;
       continue;
     }
 
@@ -381,3 +387,5 @@ void _appendPlainText(
   }
   _appendText(segments, text.substring(cursor));
 }
+
+final _italics = RegExp('</?i>');

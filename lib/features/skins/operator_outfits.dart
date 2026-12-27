@@ -7,6 +7,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
 import '../shared/app_prefs.dart';
+import '../shared/region_async.dart';
 import 'outfit_widgets.dart';
 import 'skins_format.dart';
 import 'skins_providers.dart';
@@ -50,7 +51,7 @@ class OperatorOutfits extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(skinsDataProvider);
+    final async = ref.watch(skinsDataProvider).orLoading;
     if (!async.hasValue) {
       return async.hasError
           ? ToolFailureView(

@@ -148,7 +148,11 @@ List<GachaPool> _aheadPools(_Side own, _Side ahead) {
     for (final MapEntry(key: operatorId, value: pool)
         in _anchors(own.table.pools).entries)
       if (theirs[operatorId] case final other?)
-        (at: pool.openTime, delay: pool.openTime - other.openTime),
+        (
+          at: pool.openTime,
+          theirs: other.openTime,
+          delay: pool.openTime - other.openTime,
+        ),
   ]..sort((a, b) => a.at.compareTo(b.at));
   if (matches.isEmpty) {
     return const [];
@@ -165,9 +169,16 @@ List<GachaPool> _aheadPools(_Side own, _Side ahead) {
           ))
             match.delay,
         ]);
+  final early = _cameEarly(
+    own.table.pools,
+    ahead.table.pools,
+    since: (own: matches.last.at, ahead: matches.last.theirs),
+  );
   final missing = [
     for (final pool in ahead.table.pools)
-      if (pool.openTime + shift > newestOwn && !had.containsKey(_anchor(pool)))
+      if (pool.openTime + shift > newestOwn &&
+          !had.containsKey(_anchor(pool)) &&
+          !early.contains(pool.id))
         pool,
   ]..sort((a, b) => b.openTime.compareTo(a.openTime));
   return [
@@ -178,6 +189,47 @@ List<GachaPool> _aheadPools(_Side own, _Side ahead) {
         estimatedOpenTime: estimate == null ? null : pool.openTime + estimate,
       ),
   ];
+}
+
+/// How far from its estimate a banner may have opened to be the same one.
+const _sameBannerWithin = 21 * 24 * 60 * 60;
+
+/// The ids of the banners of [ahead] that opened in [own] sooner than the
+/// delay says, and so would be listed next to themselves: some weeks run
+/// closer to CN than others. Most banners name no operator, but both
+/// regions run them in one order: the third `DOUBLE` after the newest match
+/// ([since], its date in each) is the third in both.
+Set<String> _cameEarly(
+  List<RawGachaPool> own,
+  List<RawGachaPool> ahead, {
+  required ({int own, int ahead}) since,
+}) {
+  Map<String, List<RawGachaPool>> byRule(List<RawGachaPool> pools, int after) {
+    final result = <String, List<RawGachaPool>>{};
+    for (final pool in pools) {
+      if (pool.openTime > after) {
+        (result[pool.ruleType] ??= []).add(pool);
+      }
+    }
+    for (final list in result.values) {
+      list.sort((a, b) => a.openTime.compareTo(b.openTime));
+    }
+    return result;
+  }
+
+  final ours = byRule(own, since.own);
+  final theirs = byRule(ahead, since.ahead);
+  final delay = since.own - since.ahead;
+  return {
+    for (final MapEntry(key: rule, value: pools) in theirs.entries)
+      for (final (index, pool) in pools.indexed)
+        if (ours[rule]?.elementAtOrNull(index) case final same?
+            when same.main6 == pool.main6 &&
+                same.sub6 == pool.sub6 &&
+                (pool.openTime + delay - same.openTime).abs() <=
+                    _sameBannerWithin)
+          pool.id,
+  };
 }
 
 String? _anchor(RawGachaPool pool) => pool.limitedId.isNotEmpty

@@ -38,16 +38,23 @@ void main() {
       () async {
     await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '1'));
 
-    final snapshot = await container.read(regionSnapshotProvider.future);
+    final snapshot = await container
+        .read(regionSnapshotOfProvider(container.read(regionProvider)).future);
 
     expect(snapshot!.region, RegionCode.kr);
     expect(sync.ensured, [RegionCode.kr]);
     expect(
-      (await container.read(regionReferenceProvider.future)).rooms,
+      (await container.read(
+              regionReferenceOfProvider(container.read(regionProvider)).future))
+          .rooms,
       {'CONTROL': 'Room 1'},
     );
     expect(
-      (await container.read(recruitDataProvider.future)).tags.single.name,
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .tags
+          .single
+          .name,
       'Tag 1',
     );
   });
@@ -56,22 +63,32 @@ void main() {
     await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '1'));
     await cache.writeSnapshot(_snapshot(RegionCode.en, version: '2'));
     expect(
-      (await container.read(regionSnapshotProvider.future))!.region,
+      (await container.read(
+              regionSnapshotOfProvider(container.read(regionProvider)).future))!
+          .region,
       RegionCode.kr,
     );
 
     container.read(regionProvider.notifier).state = RegionCode.en;
 
     expect(
-      (await container.read(regionSnapshotProvider.future))!.region,
+      (await container.read(
+              regionSnapshotOfProvider(container.read(regionProvider)).future))!
+          .region,
       RegionCode.en,
     );
     expect(
-      (await container.read(regionReferenceProvider.future)).rooms,
+      (await container.read(
+              regionReferenceOfProvider(container.read(regionProvider)).future))
+          .rooms,
       {'CONTROL': 'Room 2'},
     );
     expect(
-      (await container.read(recruitDataProvider.future)).tags.single.name,
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .tags
+          .single
+          .name,
       'Tag 2',
     );
     // Each region is checked once.
@@ -81,41 +98,62 @@ void main() {
   test('reloads when the data revision changes', () async {
     await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '1'));
     expect(
-      (await container.read(recruitDataProvider.future)).tags.single.name,
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .tags
+          .single
+          .name,
       'Tag 1',
     );
 
     // A manual sync replaced the snapshot.
     await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '2'));
     expect(
-      (await container.read(recruitDataProvider.future)).tags.single.name,
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .tags
+          .single
+          .name,
       'Tag 1',
     );
     container.read(dataRevisionProvider.notifier).state++;
 
     expect(
-      (await container.read(regionSnapshotProvider.future))!
+      (await container.read(
+              regionSnapshotOfProvider(container.read(regionProvider)).future))!
           .sourceVersion
           .versionControl,
       '2',
     );
     expect(
-      (await container.read(recruitDataProvider.future)).tags.single.name,
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .tags
+          .single
+          .name,
       'Tag 2',
     );
     expect(
-      (await container.read(regionReferenceProvider.future)).rooms,
+      (await container.read(
+              regionReferenceOfProvider(container.read(regionProvider)).future))
+          .rooms,
       {'CONTROL': 'Room 2'},
     );
   });
 
   test('gives null and empty blocks for a region without data', () async {
-    expect(await container.read(regionSnapshotProvider.future), isNull);
     expect(
-      (await container.read(regionReferenceProvider.future)).toJson(),
+        await container.read(
+            regionSnapshotOfProvider(container.read(regionProvider)).future),
+        isNull);
+    expect(
+      (await container.read(
+              regionReferenceOfProvider(container.read(regionProvider)).future))
+          .toJson(),
       isEmpty,
     );
-    final recruit = await container.read(recruitDataProvider.future);
+    final recruit = await container
+        .read(recruitDataOfProvider(container.read(regionProvider)).future);
     expect(recruit.toJson(), isEmpty);
     expect(recruit.isUsable, isFalse);
   });
@@ -124,16 +162,24 @@ void main() {
       () async {
     sync.fail = true;
 
-    expect(await container.read(regionSnapshotProvider.future), isNull);
     expect(
-      (await container.read(recruitDataProvider.future)).isUsable,
+        await container.read(
+            regionSnapshotOfProvider(container.read(regionProvider)).future),
+        isNull);
+    expect(
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .isUsable,
       isFalse,
     );
   });
 
   test('keeps that null until it is invalidated, then checks again', () async {
     sync.fail = true;
-    expect(await container.read(regionSnapshotProvider.future), isNull);
+    expect(
+        await container.read(
+            regionSnapshotOfProvider(container.read(regionProvider)).future),
+        isNull);
     expect(sync.ensured, [RegionCode.kr]);
 
     // Back online, nothing checks again by itself. (This readiness has no
@@ -141,27 +187,40 @@ void main() {
     // reloads the providers after another screen's check.)
     sync.fail = false;
     await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '1'));
-    expect(await container.read(regionSnapshotProvider.future), isNull);
     expect(
-      (await container.read(recruitDataProvider.future)).isUsable,
+        await container.read(
+            regionSnapshotOfProvider(container.read(regionProvider)).future),
+        isNull);
+    expect(
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .isUsable,
       isFalse,
     );
     expect(sync.ensured, [RegionCode.kr]);
 
     // The retry of an empty state.
-    container.invalidate(regionSnapshotProvider);
+    container.invalidate(regionSnapshotOfProvider);
 
     expect(
-      (await container.read(regionSnapshotProvider.future))!.region,
+      (await container.read(
+              regionSnapshotOfProvider(container.read(regionProvider)).future))!
+          .region,
       RegionCode.kr,
     );
     expect(sync.ensured, [RegionCode.kr, RegionCode.kr]);
     expect(
-      (await container.read(recruitDataProvider.future)).tags.single.name,
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .tags
+          .single
+          .name,
       'Tag 1',
     );
     expect(
-      (await container.read(regionReferenceProvider.future)).rooms,
+      (await container.read(
+              regionReferenceOfProvider(container.read(regionProvider)).future))
+          .rooms,
       {'CONTROL': 'Room 1'},
     );
   });
@@ -171,7 +230,9 @@ void main() {
     await cache.writeSnapshot(_snapshot(RegionCode.kr, version: '1'));
 
     expect(
-      (await container.read(regionSnapshotProvider.future))!.region,
+      (await container.read(
+              regionSnapshotOfProvider(container.read(regionProvider)).future))!
+          .region,
       RegionCode.kr,
     );
   });

@@ -125,7 +125,7 @@ void main() {
           tester,
           size: size,
           overrides: [
-            regionSnapshotProvider.overrideWith((ref) async {
+            regionSnapshotOfProvider.overrideWith((ref, _) async {
               reads++;
               return null;
             }),
@@ -613,7 +613,7 @@ void main() {
       await _open(
         tester,
         overrides: [
-          regionSnapshotProvider.overrideWith((ref) => gate.future),
+          regionSnapshotOfProvider.overrideWith((ref, _) => gate.future),
         ],
       );
       await tester.enterText(
@@ -641,7 +641,7 @@ void main() {
       await _open(
         tester,
         overrides: [
-          regionSnapshotProvider.overrideWith((ref) async => null),
+          regionSnapshotOfProvider.overrideWith((ref, _) async => null),
           operatorServiceProvider.overrideWithValue(HomeFakeOperatorService()),
           regionSyncServiceProvider.overrideWithValue(sync),
         ],

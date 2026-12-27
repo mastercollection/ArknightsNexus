@@ -300,7 +300,39 @@ class RawEnemyAttributes {
 
   static const _immuneSuffix = 'Immune';
 
-  factory RawEnemyAttributes.fromJson(Map<String, Object?> json) {
+  /// [json] with the values of a shifted row under their own names.
+  ///
+  /// The regions behind CN export the attributes with CN's newer field
+  /// list, which has `blockVolume` before the immunities: every flag then
+  /// stands one name too late, stun as the low byte of `blockVolume`, and
+  /// the fields the region does not have yet, the last ones, are null.
+  /// Each flag is moved back to its name; the levels both regions have
+  /// agree with CN's then, and hundreds do not without.
+  static Map<String, Object?> _unshifted(Map<String, Object?> json) {
+    const first = 'blockVolume';
+    final names = [
+      if (json.containsKey(first)) first,
+      for (final key in json.keys)
+        if (key.endsWith(_immuneSuffix)) key,
+    ];
+    if (names.length < 2 || names.first != first || json[names.last] != null) {
+      return json;
+    }
+    final volume = rawMap(json[first]);
+    return {
+      for (final entry in json.entries)
+        if (!names.contains(entry.key)) entry.key: entry.value,
+      names[1]: {
+        'm_defined': volume['m_defined'],
+        'm_value': _int(volume['m_value']) & 0xFF != 0,
+      },
+      for (var i = 2; i < names.length; i++)
+        if (json[names[i - 1]] != null) names[i]: json[names[i - 1]],
+    };
+  }
+
+  factory RawEnemyAttributes.fromJson(Map<String, Object?> source) {
+    final json = _unshifted(source);
     return RawEnemyAttributes(
       maxHp: RawDefined.parse(json['maxHp'], _int),
       atk: RawDefined.parse(json['atk'], _int),

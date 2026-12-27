@@ -125,7 +125,7 @@ Future<_Result> _open(
         ),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         includeUnreleasedProvider.overrideWithValue(includeUnreleased),
-        operatorSearchNamesProvider.overrideWith((ref) async => names),
+        operatorSearchNamesOfProvider.overrideWith((ref, _) async => names),
         accountProfileProvider.overrideWith(
           (ref) async => owned == null
               ? null

@@ -11,6 +11,7 @@ const immunityTerms = {
   'feared': 'ba.fear',
   'palsy': 'ba.palsy',
   'attract': 'ba.attract',
+  'groundBound': 'ba.groundbind',
 };
 
 /// What the app adds to an enemy's immunities: the game's own name of
@@ -46,6 +47,12 @@ class StageImmunityInfo {
 
   final Map<String, String> labels;
   final Map<String, List<OperatorSummary>> operators;
+
+  /// Whether [immunity] has a name to show. The table gains statuses with
+  /// the game's updates, and one the app has no name for yet is left out
+  /// rather than shown by the name of its field.
+  bool names(NexusI18n i18n, String immunity) =>
+      labels.containsKey(immunity) || i18n.has('stages.immune.$immunity');
 
   String label(NexusI18n i18n, String immunity) =>
       labels[immunity] ?? i18n.t('stages.immune.$immunity');

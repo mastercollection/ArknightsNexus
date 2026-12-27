@@ -2,11 +2,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/workspace_navigation.dart';
 import 'operator_detail_view.dart';
 import 'operators_common.dart';
 import 'operators_filters.dart';
@@ -27,8 +27,8 @@ bool operatorsMasterDetail(BuildContext context) =>
 /// pane.
 ///
 /// Both `/operators` and `/operators/:id` render this widget; the selection
-/// is the route, so picking an operator uses `context.go` (the stack does
-/// not grow, and `/operators/a` -> `/operators/b` keeps the same page so the
+/// is the route, and picking an operator changes it ([openInWorkspace]: the
+/// stack does not grow, and `/operators/a` -> `/operators/b` keeps the same page so the
 /// detail state carries over). List state is shared through
 /// [operatorsListControllerProvider].
 class OperatorsWorkspace extends ConsumerStatefulWidget {
@@ -47,8 +47,11 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
     ref.read(operatorsListControllerProvider).ensureLoaded();
   }
 
-  void _open(OperatorSummary operator) =>
-      context.go('/operators/${operator.id}');
+  void _open(OperatorSummary operator) => openInWorkspace(
+        context,
+        '/operators/${operator.id}',
+        paneOpen: widget.selectedId != null,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +199,7 @@ class _OperatorsWorkspaceState extends ConsumerState<OperatorsWorkspace> {
         : OperatorDetailView(
             operatorId: selectedId,
             mode: OperatorDetailMode.pane,
-            onBack: () => context.go('/operators'),
+            onBack: () => closeWorkspacePane(context, listPath: '/operators'),
           );
 
     return Material(

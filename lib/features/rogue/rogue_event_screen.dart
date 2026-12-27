@@ -6,6 +6,7 @@ import '../../domain/packs/rogue_events.dart';
 import '../../domain/packs/rogue_guide.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/region_async.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
 import 'rogue_relic_sheet.dart';
@@ -29,8 +30,7 @@ class RogueEventScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final provider = rogueEventsProvider(topicId);
-    final events = ref.watch(provider);
+    final events = ref.watch(rogueEventsProvider(topicId));
     // The guide only adds names and links.
     final guide = ref.watch(rogueGuideProvider(topicId)).valueOrNull;
     final event = events.valueOrNull?.event(eventId);
@@ -41,13 +41,13 @@ class RogueEventScreen extends ConsumerWidget {
       subtitle: kind == null ? null : '${i18n.t('rogue.event.kind')} · $kind',
       backTooltip: i18n.t('kit.back'),
       backFallback: roguePath(topicId, tab: RogueTab.events),
-      child: events.when(
+      child: events.orLoading.when(
         skipLoadingOnReload: true,
         loading: () => RdToolLoading(i18n: i18n),
         error: (error, _) => ToolFailureView(
           i18n: i18n,
           error: error,
-          onRetry: () => ref.invalidate(provider),
+          onRetry: () => ref.invalidate(rogueEventsOfProvider),
         ),
         data: (events) => event == null
             ? RdStatePanel(

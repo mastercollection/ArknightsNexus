@@ -18,6 +18,7 @@ import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/item_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,7 +63,7 @@ Future<void> pumpPlanPage(
           UserDataService(userDataRepository),
         ),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
-        regionSnapshotProvider.overrideWith((ref) async => snapshot),
+        regionSnapshotOfProvider.overrideWith((ref, _) async => snapshot),
         farmClockProvider.overrideWithValue(() => farmFixtureNow),
         farmingServiceProvider.overrideWithValue(
           FakeFarmingService({if (matrix != null) matrix.server: matrix}),
@@ -155,6 +156,20 @@ Future<void> tapPlanKey(WidgetTester tester, String key) async {
 
 /// Finds text inside plain [Text] widgets and [Text.rich] spans.
 Finder findPlanText(String text) => find.text(text, findRichText: true);
+
+/// What the summary's tile of the material [name] says it needs and lacks:
+/// `필요 3`, `부족 2`.
+List<String> planMaterialCounts(WidgetTester tester, String name) {
+  final tile =
+      find.ancestor(of: find.text(name), matching: find.byType(RdInset)).first;
+  return [
+    for (final text in tester.widgetList<Text>(
+      find.descendant(of: tile, matching: find.byType(Text)),
+    ))
+      if (text.data case final label? when RegExp('^(필요|부족) ').hasMatch(label))
+        label,
+  ];
+}
 
 class PlanFakeOperatorService implements OperatorService {
   PlanFakeOperatorService(this.operators);

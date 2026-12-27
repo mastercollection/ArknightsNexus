@@ -100,7 +100,8 @@ List<Override> enemyOverrides(
   List<OperatorSummary> operators = const [],
 }) =>
     [
-      regionSnapshotProvider.overrideWith((ref) async => fixture.snapshot()),
+      regionSnapshotOfProvider
+          .overrideWith((ref, _) async => fixture.snapshot()),
       operatorServiceProvider.overrideWithValue(
         HomeFakeOperatorService(summaries: operators),
       ),

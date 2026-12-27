@@ -8,6 +8,7 @@ import '../../services/sss_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../events/events_format.dart';
 import '../events/events_widgets.dart';
+import '../shared/region_async.dart';
 import 'sss_providers.dart';
 import 'sss_tool.dart';
 import 'sss_view.dart';
@@ -33,7 +34,7 @@ class _SssScreenState extends ConsumerState<SssScreen> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(sssDataProvider);
+    final async = ref.watch(sssDataProvider).orLoading;
     final data = async.valueOrNull;
     final view = ref.watch(sssViewProvider);
 

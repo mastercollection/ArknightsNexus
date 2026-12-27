@@ -8,6 +8,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
+import '../shared/region_async.dart';
 import 'events_format.dart';
 import 'events_providers.dart';
 import 'events_tool.dart';
@@ -25,7 +26,7 @@ class EventDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(eventsDataProvider);
+    final async = ref.watch(eventsDataProvider).orLoading;
     final data = async.valueOrNull;
     final event = data?.event(eventId);
     // The preference that hides unreleased content hides its pages too.
@@ -39,7 +40,7 @@ class EventDetailScreen extends ConsumerWidget {
           ? ToolFailureView(
               i18n: i18n,
               error: async.error!,
-              onRetry: () => ref.invalidate(eventsDataProvider),
+              onRetry: () => ref.invalidate(eventsDataOfProvider),
             )
           : RdToolLoading(i18n: i18n);
     } else if (event != null) {
@@ -792,14 +793,14 @@ class _MissionsState extends ConsumerState<_Missions> {
     return EventSection(
       title: i18n.t('events.detail.missions'),
       trailing: RdPill(label: '${event.missionCount}'),
-      child: async.when(
+      child: async.orLoading.when(
         skipLoadingOnReload: true,
         loading: () => RdToolLoading(i18n: i18n, layout: RdStateLayout.left),
         error: (error, _) => ToolFailureView(
           i18n: i18n,
           error: error,
           layout: RdStateLayout.left,
-          onRetry: () => ref.invalidate(eventMissionsProvider),
+          onRetry: () => ref.invalidate(eventMissionsOfProvider),
         ),
         data: (data) {
           final missions = data.missions[event.id] ?? const <EventMission>[];

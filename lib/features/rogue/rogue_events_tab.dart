@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/packs/rogue_guide.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/region_async.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
 import 'rogue_tool.dart';
@@ -48,8 +49,7 @@ class _RogueEventsTabState extends ConsumerState<RogueEventsTab> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final provider = rogueEventsProvider(widget.topicId);
-    return ref.watch(provider).when(
+    return ref.watch(rogueEventsProvider(widget.topicId)).orLoading.when(
           skipLoadingOnReload: true,
           loading: () => Align(
             alignment: Alignment.topCenter,
@@ -60,7 +60,7 @@ class _RogueEventsTabState extends ConsumerState<RogueEventsTab> {
             child: ToolFailureView(
               i18n: i18n,
               error: error,
-              onRetry: () => ref.invalidate(provider),
+              onRetry: () => ref.invalidate(rogueEventsOfProvider),
             ),
           ),
           data: (events) => _list(i18n, groupRogueEvents(events.events)),

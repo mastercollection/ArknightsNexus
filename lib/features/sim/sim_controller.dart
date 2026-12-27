@@ -5,13 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/errors/app_failure.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/packs/level_index.dart';
 import '../../domain/stage.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/level_index_service.dart';
 import '../../services/sim/sim_board.dart';
 import '../../services/sim/sim_loadout.dart';
 import '../../services/sim/sim_squad.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../shared/tool_state_persister.dart';
 import 'sim_tool.dart';
@@ -188,16 +189,19 @@ final simTrainingProvider =
               : SimTraining.max;
 });
 
-final simStagesProvider = FutureProvider.autoDispose<List<StageSummary>>((ref) {
+final simStagesOfProvider = FutureProvider.autoDispose
+    .family<List<StageSummary>, RegionCode>((ref, region) {
   ref.watch(dataRevisionProvider);
-  return ref.watch(stageServiceProvider).listStages(ref.watch(regionProvider));
+  return ref.watch(stageServiceProvider).listStages(region);
 });
+
+/// [simStagesOfProvider] of the selected region.
+final simStagesProvider = ofSelectedRegionAutoDispose(simStagesOfProvider);
 
 /// The stages' map files upstream has; null while it is not known, and then
 /// no stage is called unavailable.
-final simLevelIndexProvider =
-    FutureProvider.autoDispose<LevelIndex?>((ref) async {
-  final region = ref.watch(regionProvider);
+final simLevelIndexOfProvider = FutureProvider.autoDispose
+    .family<LevelIndex?, RegionCode>((ref, region) async {
   ref.watch(dataRevisionProvider);
   try {
     return await ref.watch(levelIndexServiceProvider).index(region);
@@ -206,14 +210,21 @@ final simLevelIndexProvider =
   }
 });
 
+/// [simLevelIndexOfProvider] of the selected region.
+final simLevelIndexProvider =
+    ofSelectedRegionAutoDispose(simLevelIndexOfProvider);
+
 /// A stage's battle, and where units may stand in it.
 typedef SimStage = ({StageDetail detail, SimBoard board});
 
-final simStageProvider =
-    FutureProvider.autoDispose.family<SimStage, String>((ref, stageId) async {
+final simStageOfProvider = FutureProvider.autoDispose
+    .family<SimStage, (RegionCode, String)>((ref, key) async {
+  final (region, stageId) = key;
   ref.watch(dataRevisionProvider);
-  final detail = await ref
-      .watch(stageServiceProvider)
-      .stageDetail(ref.watch(regionProvider), stageId);
+  final detail =
+      await ref.watch(stageServiceProvider).stageDetail(region, stageId);
   return (detail: detail, board: SimBoard(detail));
 });
+
+/// [simStageOfProvider] of the selected region.
+final simStageProvider = ofSelectedRegionFamilyAutoDispose(simStageOfProvider);

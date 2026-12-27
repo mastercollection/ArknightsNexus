@@ -1,20 +1,26 @@
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/app/theme.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/data_sources/data_version.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/building_formula.dart';
 import 'package:arknight_nexus/domain/item.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
+import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/farm/farm_providers.dart';
 import 'package:arknight_nexus/features/farm/farm_sources_sheet.dart';
 import 'package:arknight_nexus/features/farm/farm_widgets.dart';
+import 'package:arknight_nexus/features/modules/modules_data.dart';
+import 'package:arknight_nexus/features/modules/modules_providers.dart';
+import 'package:arknight_nexus/features/modules/modules_tool.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/sim/sim_tool.dart';
 import 'package:arknight_nexus/features/stages/stage_detail_screen.dart';
+import 'package:arknight_nexus/features/stages/stage_rewards_card.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/extra/stages.dart';
@@ -62,6 +68,8 @@ void main() {
         FakePackService? packs,
         List<NexusTool> tools = const [eventsTool],
         FakeImageCacheService? images,
+        AppFailure levelFailure = const MissingLevelFailure('no level'),
+        List<Override> overrides = const [],
       }) =>
           _pump(
             tester,
@@ -70,12 +78,16 @@ void main() {
             stageId,
             tools: tools,
             images: images,
-            fakes: stagePageFakes(
-              events: packs == null ? fixture.events : null,
-              packs: packs,
-              farm: farm,
-              shortage: shortage,
-            ),
+            levelFailure: levelFailure,
+            fakes: [
+              ...stagePageFakes(
+                events: packs == null ? fixture.events : null,
+                packs: packs,
+                farm: farm,
+                shortage: shortage,
+              ),
+              ...overrides,
+            ],
           );
 
       testWidgets('groups the rewards and measures the drops', (tester) async {
@@ -282,7 +294,13 @@ void main() {
       testWidgets('the simulator opens from a stage with a level, once there',
           (tester) async {
         final button = find.widgetWithText(RdButton, _i18n.t('sim.tool.title'));
-        await pump(tester, 'main_01-07', tools: const []);
+        const levelFailure = NetworkFailure('down');
+        await pump(
+          tester,
+          'main_01-07',
+          tools: const [],
+          levelFailure: levelFailure,
+        );
         expect(button, findsNothing);
 
         final sim = NexusTool(
@@ -293,10 +311,86 @@ void main() {
           routes: simTool.routes,
           available: true,
         );
+        // The page has just said that this one has no map.
         await pump(tester, 'main_01-07', tools: [sim]);
+        expect(find.text(_i18n.t('stages.noLevel')), findsOneWidget);
+        expect(button, findsNothing);
+
+        await pump(
+          tester,
+          'main_01-07',
+          tools: [sim],
+          levelFailure: levelFailure,
+        );
         await tester.tap(button);
         await tester.pumpAndSettle();
         expect(find.text('SIM main_01-07'), findsOneWidget);
+      });
+
+      testWidgets('leads to the modules whose missions are cleared in it',
+          (tester) async {
+        final button =
+            find.widgetWithText(RdButton, _i18n.t('modules.tool.title'));
+        final modules = ModulesData.of(
+          RegionSnapshot(
+            schemaVersionValue: RegionSnapshot.schemaVersion,
+            region: RegionCode.kr,
+            sourceRevision: '',
+            sourceVersion: const DataVersion(versionControl: '1'),
+            fetchedAt: DateTime.utc(2026),
+            operators: const [
+              OperatorDetail(
+                id: 'char_x',
+                name: 'X',
+                codename: 'X',
+                rarity: 6,
+                profession: 'SNIPER',
+                branch: '',
+                quote: '',
+                archetypeDescription: '',
+                thumbnailHue: 0,
+                modules: [
+                  OperatorModule(
+                    uniEquipId: 'uniequip_002_x',
+                    uniEquipName: 'X',
+                    uniEquipIcon: '',
+                    uniEquipDesc: '',
+                    typeIcon: 'arc-x',
+                    unlockEvolvePhase: 'PHASE_2',
+                    charId: 'char_x',
+                    unlockLevel: 60,
+                    isSpecialEquip: false,
+                    missions: [
+                      OperatorModuleMission(
+                        id: 'm1',
+                        description: '',
+                        template: 'EquipmentSquadPro',
+                        params: ['3', 'main_01-07'],
+                        jumpStageId: 'main_01-07',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+        Future<void> open(String stageId, List<NexusTool> tools) => pump(
+              tester,
+              stageId,
+              tools: tools,
+              overrides: [
+                modulesDataOfProvider.overrideWith((ref, _) => modules),
+              ],
+            );
+        await open('main_01-07', const []);
+        expect(button, findsNothing);
+        await open('act16d5_08', const [modulesTool]);
+        expect(button, findsNothing);
+        await open('main_01-07', const [modulesTool]);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(find.text('MODULES main_01-07'), findsOneWidget);
       });
 
       testWidgets('asks for the map picture of the normal stage',
@@ -312,6 +406,46 @@ void main() {
       });
     });
   }
+
+  testWidgets('a reward the region does not name says what it is',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: stagePageFakes(),
+        child: const MaterialApp(
+          home: Scaffold(
+            body: StageRewardsCard(
+              i18n: _i18n,
+              stage: StageSummary(
+                stageId: 'act12side_01',
+                code: 'DH-1',
+                name: '',
+                zoneId: 'act12side_zone1',
+                stageType: 'ACTIVITY',
+                difficulty: 'NORMAL',
+                diffGroup: 'NONE',
+                apCost: 9,
+                rewards: [
+                  StageReward(
+                    type: 'CHARM',
+                    id: 'charm_coin_1',
+                    dropType: 'NORMAL',
+                    occPercent: 'SOMETIMES',
+                  ),
+                ],
+              ),
+              items: {},
+              operatorNames: {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('스티커'), findsOneWidget);
+    expect(find.textContaining('charm_coin'), findsNothing);
+    expect(find.byIcon(Icons.sell_outlined), findsOneWidget);
+  });
 
   test('the strings of the stage pages exist in every locale', () {
     const keys = [
@@ -375,6 +509,7 @@ Future<GoRouter> _pump(
   String stageId, {
   required List<NexusTool> tools,
   required List<Override> fakes,
+  required AppFailure levelFailure,
   FakeImageCacheService? images,
 }) async {
   // As wide as the window and long enough for the whole page, so that every
@@ -401,6 +536,11 @@ Future<GoRouter> _pump(
         builder: (_, state) => page('EVENT ${state.pathParameters['id']}'),
       ),
       GoRoute(
+        path: '/tools/modules',
+        builder: (_, state) =>
+            page('MODULES ${state.uri.queryParameters['stage']}'),
+      ),
+      GoRoute(
         path: '/tools/sim/:id',
         builder: (_, state) => page('SIM ${state.pathParameters['id']}'),
       ),
@@ -411,13 +551,16 @@ Future<GoRouter> _pump(
     ProviderScope(
       key: UniqueKey(),
       overrides: [
-        stageServiceProvider.overrideWithValue(_Stages(fixture.stages)),
+        stageServiceProvider.overrideWithValue(
+          _Stages(fixture.stages, levelFailure),
+        ),
         operatorServiceProvider.overrideWithValue(const _NoOperators()),
         itemServiceProvider.overrideWithValue(_Items(fixture.items)),
         imageCacheServiceProvider
             .overrideWithValue(images ?? FakeImageCacheService()),
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
-        regionReferenceProvider.overrideWith((ref) => const RegionReference()),
+        regionReferenceOfProvider
+            .overrideWith((ref, _) => const RegionReference()),
         nexusToolsProvider.overrideWithValue(tools),
         ...fakes,
       ],
@@ -431,18 +574,19 @@ Future<GoRouter> _pump(
   return router;
 }
 
-/// The stage list; no stage has a level file.
+/// The stage list; the level file of every stage fails with [levelFailure].
 class _Stages implements StageService {
-  const _Stages(this.stages);
+  const _Stages(this.stages, this.levelFailure);
 
   final List<StageSummary> stages;
+  final AppFailure levelFailure;
 
   @override
   Future<List<StageSummary>> listStages(RegionCode region) async => stages;
 
   @override
   Future<StageDetail> stageDetail(RegionCode region, String stageId) async =>
-      throw const MissingLevelFailure('no level');
+      throw levelFailure;
 
   @override
   Future<Map<String, String>> termNames(RegionCode region) async => const {};

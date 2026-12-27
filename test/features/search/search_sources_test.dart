@@ -236,8 +236,8 @@ void main() {
       );
       final named = container(
         overrides: [
-          eventsDataProvider.overrideWith(
-            (ref) async => EventsData(
+          eventsDataOfProvider.overrideWith(
+            (ref, _) async => EventsData(
               events: const [],
               zoneNames: const {'tower_n_04': '어느 탑'},
             ),
@@ -255,8 +255,8 @@ void main() {
     test('events that fail to load leave the stages usable', () async {
       final without = container(
         overrides: [
-          eventsDataProvider.overrideWith(
-            (ref) async => throw StateError('test'),
+          eventsDataOfProvider.overrideWith(
+            (ref, _) async => throw StateError('test'),
           ),
         ],
       );

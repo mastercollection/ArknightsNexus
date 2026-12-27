@@ -26,7 +26,6 @@ import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -692,9 +691,6 @@ Future<GoRouter> _pumpStage(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  if (size == _phone) {
-    _ignoreTestFontOverflow();
-  }
 
   final router = GoRouter(
     initialLocation: StagesScreen.detailPath(stageId),
@@ -727,7 +723,7 @@ Future<GoRouter> _pumpStage(
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
         ...stagePageFakes(),
-        regionReferenceProvider.overrideWith((ref) => _reference),
+        regionReferenceOfProvider.overrideWith((ref, _) => _reference),
         if (tools != null) nexusToolsProvider.overrideWithValue(tools),
       ],
       child: MaterialApp.router(
@@ -780,45 +776,6 @@ List<String> _texts(WidgetTester tester, Finder within) => [
         (element.widget as Text).data ??
             (element.widget as Text).textSpan!.toPlainText(),
     ];
-
-/// The test font draws every glyph as a square, far wider than the digits of
-/// a real monospace font, so at phone width the playback row (time and
-/// speed) reports an overflow that no device shows. Only that row is
-/// excused: any other overflow still fails the test.
-void _ignoreTestFontOverflow() {
-  final report = FlutterError.onError;
-  FlutterError.onError = (details) {
-    if (_isPlaybackRowOverflow(details)) {
-      return;
-    }
-    report?.call(details);
-  };
-  addTearDown(() => FlutterError.onError = report);
-}
-
-/// Whether [details] reports the overflow of the player's row with the
-/// speed switch.
-bool _isPlaybackRowOverflow(FlutterErrorDetails details) {
-  final exception = details.exception;
-  if (exception is! FlutterError ||
-      !exception.message.startsWith('A RenderFlex overflowed')) {
-    return false;
-  }
-  // The report names the widget that made the render object.
-  final creator = details.informationCollector
-      ?.call()
-      .whereType<DiagnosticsDebugCreator>()
-      .firstOrNull
-      ?.value;
-  if (creator is! DebugCreator) {
-    return false;
-  }
-  final widget = creator.element.widget;
-  return widget is Row &&
-      widget.children.any(
-        (child) => child is SizedBox && child.child is RdSegmented<double>,
-      );
-}
 
 class _NoOperators implements OperatorService {
   const _NoOperators();

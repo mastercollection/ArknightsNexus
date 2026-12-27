@@ -450,8 +450,8 @@ void main() {
       location: enemyPath(enemyId),
       overrides: [
         ...enemyOverrides(enemies),
-        regionSnapshotProvider.overrideWith(
-          (ref) async => RegionSnapshot(
+        regionSnapshotOfProvider.overrideWith(
+          (ref, _) async => RegionSnapshot(
             schemaVersionValue: RegionSnapshot.schemaVersion,
             region: RegionCode.kr,
             sourceRevision: 'test',

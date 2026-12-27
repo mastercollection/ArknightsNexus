@@ -142,7 +142,15 @@ class _GachaScreenState extends ConsumerState<GachaScreen> {
         setState(() => _unknownPool = false);
       }
     });
-    final value = view.isLoading ? null : view.valueOrNull;
+    ref.listen(userDataRevisionProvider, (_, __) {
+      // Opens again, with the imported settings.
+      setState(() {
+        _opened = null;
+        _opening = null;
+        _stored = null;
+      });
+    });
+    final value = view.valueOrNull;
     if (value != null) {
       unawaited(Future.microtask(() => mounted ? _open(value) : null));
     }
@@ -153,7 +161,7 @@ class _GachaScreenState extends ConsumerState<GachaScreen> {
         child: ToolFailureView(
           i18n: i18n,
           error: view.error!,
-          onRetry: () => ref.invalidate(gachaDataProvider),
+          onRetry: () => ref.invalidate(gachaDataOfProvider),
         ),
       );
     } else if (value == null || !identical(_opened, value.data)) {
