@@ -1183,11 +1183,8 @@ GachaPlan gachaForget(GachaData data, GachaPlan plan, Set<String> ids) {
           group: () {
             final entry =
                 plan.pity[group] ?? const GachaPityEntry(count: 0, from: 0);
-            int since(Iterable<GachaRowPlan>? rows) => gachaRecordedSince(
-                  [
-                    for (final row in rows ?? const <GachaRowPlan>[])
-                      ...row.records
-                  ],
+            int since(Iterable<GachaRowPlan> rows) => gachaRecordedSince(
+                  [for (final row in rows) ...row.records],
                   entry.from,
                 );
             final within = GachaPityCount._sixWithin(
@@ -1199,7 +1196,7 @@ GachaPlan gachaForget(GachaData data, GachaPlan plan, Set<String> ids) {
               since(rows),
               sixWithin: within == null
                   ? null
-                  : math.max(0, within - since(left[group])),
+                  : math.max(0, within - since(left[group] ?? const [])),
             );
           }(),
     },
