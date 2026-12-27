@@ -23,7 +23,7 @@ StoryCastData _cast(int count) {
           'e1': [
             0,
             count - i,
-            if (i < 2) ...[1, 1200]
+            if (i < 2) ...[1, 1200],
           ],
           'e2': [0, 1],
           'e3': const [2, 50],
