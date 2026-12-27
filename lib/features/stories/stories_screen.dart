@@ -171,7 +171,11 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
             operators,
             (kind) => [
                   for (final set in data.ahead)
-                    if (set.kind == kind) (set: set, episodes: const []),
+                    if (set.kind == kind)
+                      (
+                        set: set,
+                        episodes: const [],
+                      ),
                 ]),
       ];
     }
