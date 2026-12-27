@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
+  "text_recognizer_channel.cpp"
   "utils.cpp"
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -35,6 +36,16 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
+
+# The recognizer of Windows. The C++/WinRT headers need C++ exceptions, which
+# apply_standard_settings switches off, so this is a target with settings of its
+# own.
+add_library(text_recognizer STATIC "text_recognizer.cpp")
+target_compile_features(text_recognizer PRIVATE cxx_std_20)
+target_compile_options(text_recognizer PRIVATE /W4 /WX /EHsc)
+target_compile_definitions(text_recognizer PRIVATE "NOMINMAX")
+target_link_libraries(text_recognizer PUBLIC "windowsapp.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE text_recognizer)
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
