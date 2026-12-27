@@ -286,6 +286,14 @@ void main() {
             .single.description,
         'Improved trait',
       );
+
+      // With other modules it is otherwise the same.
+      Object? wire(Object? json) => jsonDecode(jsonEncode(json));
+      expect(wire(detail.copyWith().toJson()), wire(detail.toJson()));
+      expect(
+        wire(detail.copyWith(modules: const []).toJson()),
+        {...wire(detail.toJson())! as Map, 'modules': <Object?>[]},
+      );
     });
 
     test('round trips snapshots, statuses, and sync results', () {
@@ -784,6 +792,38 @@ void main() {
       expect(decoded.toJson(), bare);
     });
 
+    test('modules and operators say what comes from a region ahead', () {
+      const module = OperatorModule(
+        uniEquipId: 'uniequip_002_chen',
+        uniEquipName: 'Module',
+        uniEquipIcon: 'icon',
+        typeIcon: 'type',
+        unlockEvolvePhase: 'PHASE_2',
+        charId: 'char_010_chen',
+        unlockLevel: 60,
+        missionList: ['uniequip_002_chen_1'],
+        isSpecialEquip: false,
+        typeName2: 'X',
+        tmplId: 'char_010_chen',
+        releaseTime: 1700000000,
+        attackRange: OperatorRange(id: 'x-1', grids: []),
+      );
+      final json = module.toJson();
+      expect(json.containsKey('unreleasedSource'), isFalse);
+      expect(OperatorModule.fromJson(json).unreleasedSource, isNull);
+
+      // Marked, and otherwise the same module.
+      final ahead = module.asUnreleased('cn');
+      expect(
+        wire(ahead.toJson()),
+        {...wireMap(json), 'unreleasedSource': 'cn'},
+      );
+      expect(
+        OperatorModule.fromJson(wireMap(ahead.toJson())).unreleasedSource,
+        'cn',
+      );
+    });
+
     test('items carry what a battle record gives', () {
       const item = ItemEntry(
         itemId: '2004',
@@ -878,6 +918,7 @@ void main() {
         invisibleDetail: true,
         abilityLines: [line],
         linkEnemies: ['enemy_1007_slime'],
+        notCounted: true,
       );
       expect(sp.toJson(), {
         'type': 'INCREASE_WITH_TIME',
@@ -927,13 +968,15 @@ void main() {
         ..remove('hideInHandbook')
         ..remove('invisibleDetail')
         ..remove('abilityLines')
-        ..remove('linkEnemies');
+        ..remove('linkEnemies')
+        ..remove('notCounted');
       final decoded = EnemyEntry.fromJson(old);
       expect(decoded.sortId, 0);
       expect(decoded.hideInHandbook, isFalse);
       expect(decoded.invisibleDetail, isFalse);
       expect(decoded.abilityLines, isEmpty);
       expect(decoded.linkEnemies, isEmpty);
+      expect(decoded.notCounted, isFalse);
       expect(decoded.toJson(), old);
     });
 
@@ -1033,6 +1076,33 @@ void main() {
         }).toJson(),
         isEmpty,
       );
+    });
+
+    test('operators can be added to the recruitment pool', () {
+      final entry = recruit.pool.first;
+      final added = recruit.withAdded([
+        // The pool has it already: it stays as it is.
+        RecruitPoolEntry(
+          operatorId: entry.operatorId,
+          rarity: 1,
+        ),
+        const RecruitPoolEntry(operatorId: 'new', rarity: 4),
+        const RecruitPoolEntry(operatorId: 'new', rarity: 5),
+      ]);
+      expect(
+        [
+          for (final entry in added.pool) (entry.operatorId, entry.rarity),
+        ],
+        [
+          for (final entry in recruit.pool) (entry.operatorId, entry.rarity),
+          ('new', 4),
+        ],
+      );
+      expect(
+        {...wireMap(added.toJson())}..remove('pool'),
+        {...wireMap(recruit.toJson())}..remove('pool'),
+      );
+      expect(recruit.withAdded(const []).toJson(), recruit.toJson());
     });
 
     test('the reference block round trips', () {

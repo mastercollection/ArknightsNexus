@@ -18,6 +18,7 @@ import '../tools/nexus_tool.dart';
 import '../tools/tool_registry.dart';
 import 'event_enemies.dart';
 import 'event_enemies_section.dart';
+import 'event_medals_section.dart';
 import 'event_releases.dart';
 import 'event_releases_section.dart';
 import 'event_stage_costs.dart';
@@ -131,6 +132,7 @@ class _EventBody extends ConsumerWidget {
         _Currencies(event: event, lookup: lookup, i18n: i18n),
       if (retro != null && retro.trail.isNotEmpty)
         _Trail(retro: retro, lookup: lookup, i18n: i18n),
+      if (EventMedalsSection.maybeOf(ref, event.id) case final medals?) medals,
     ];
 
     List<Widget> spaced(List<Widget> sections) => [

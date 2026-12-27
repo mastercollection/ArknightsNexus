@@ -243,6 +243,8 @@ final class LevelIndexEnemy {
     this.hiddenCounts = const {},
     this.randomCount = 0,
     this.branchCount = 0,
+    this.notCounted = false,
+    this.stats,
   });
 
   final String enemyId;
@@ -287,6 +289,14 @@ final class LevelIndexEnemy {
   /// it runs.
   final int branchCount;
 
+  /// Whether the game leaves the enemy out of the number of enemies of the
+  /// level: what the level says, else the enemy table.
+  final bool notCounted;
+
+  /// The level's own numbers where [changesStats]; null where the pack does
+  /// not have them.
+  final LevelEnemyStats? stats;
+
   bool get hasOptional =>
       hiddenCounts.isNotEmpty || randomCount > 0 || branchCount > 0;
 
@@ -321,6 +331,8 @@ final class LevelIndexEnemy {
       },
       randomCount: _int(json['random']),
       branchCount: _int(json['branch']),
+      notCounted: json['uncounted'] == true,
+      stats: LevelEnemyStats.fromJson(json['values']),
     );
   }
 
@@ -336,6 +348,44 @@ final class LevelIndexEnemy {
         if (hiddenCounts.isNotEmpty) 'hidden': hiddenCounts,
         if (randomCount != 0) 'random': randomCount,
         if (branchCount != 0) 'branch': branchCount,
+        if (notCounted) 'uncounted': true,
+        // Not `stats`: that is the flag [changesStats].
+        if (stats != null) 'values': stats!.toJson(),
+      };
+}
+
+/// The HP, ATK, DEF and RES a level gives an enemy; null for one it leaves
+/// as the enemy table has it.
+final class LevelEnemyStats {
+  const LevelEnemyStats({this.hp, this.atk, this.def, this.res});
+
+  final num? hp;
+  final num? atk;
+  final num? def;
+  final num? res;
+
+  /// Null when [json] is no object.
+  static LevelEnemyStats? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    num? at(String key) => switch (json[key]) {
+          final num value => value,
+          _ => null,
+        };
+    return LevelEnemyStats(
+      hp: at('hp'),
+      atk: at('atk'),
+      def: at('def'),
+      res: at('res'),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        if (hp != null) 'hp': hp,
+        if (atk != null) 'atk': atk,
+        if (def != null) 'def': def,
+        if (res != null) 'res': res,
       };
 }
 

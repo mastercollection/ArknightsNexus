@@ -76,6 +76,11 @@ SearchIndex<SearchHit> stagesSearchIndex(
   final normal = <StageSummary>[];
   final variants = <StageSummary>[];
   for (final stage in stages) {
+    // The story environment of a stage has the same code: it would be there
+    // a second time.
+    if (stage.diffGroup == 'EASY') {
+      continue;
+    }
     final difficulty = StageDifficulty.of(stage);
     if (difficulty != null) {
       (difficulty == StageDifficulty.normal ? normal : variants).add(stage);

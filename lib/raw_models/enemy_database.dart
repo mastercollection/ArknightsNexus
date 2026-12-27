@@ -92,6 +92,7 @@ class RawEnemyData {
     this.lifePointReduce = const RawDefined(0, defined: false),
     this.rangeRadius = const RawDefined(0, defined: false),
     this.enemyTags = const RawDefined([], defined: false),
+    this.notCountInTotal = const RawDefined(false, defined: false),
     this.attributes = const RawEnemyAttributes(),
     this.skills,
     this.talents,
@@ -114,6 +115,10 @@ class RawEnemyData {
   /// Attack range in tiles; 0 for melee enemies.
   final RawDefined<double> rangeRadius;
   final RawDefined<List<String>> enemyTags;
+
+  /// Whether the enemy is no part of the number of enemies of a stage. No
+  /// stat, so [definedAttributes] does not list it.
+  final RawDefined<bool> notCountInTotal;
   final RawEnemyAttributes attributes;
 
   /// Null when the entry leaves the skills alone (a patch keeps the ones
@@ -147,6 +152,7 @@ class RawEnemyData {
       lifePointReduce: lifePointReduce.overlay(patch.lifePointReduce),
       rangeRadius: rangeRadius.overlay(patch.rangeRadius),
       enemyTags: enemyTags.overlay(patch.enemyTags),
+      notCountInTotal: notCountInTotal.overlay(patch.notCountInTotal),
       attributes: attributes.overlay(patch.attributes),
       skills: patch.skills ?? skills,
       talents: patch.talents ?? talents,
@@ -164,6 +170,7 @@ class RawEnemyData {
       lifePointReduce: RawDefined.parse(json['lifePointReduce'], _int),
       rangeRadius: RawDefined.parse(json['rangeRadius'], _double),
       enemyTags: RawDefined.parse(json['enemyTags'], rawStringList),
+      notCountInTotal: RawDefined.parse(json['notCountInTotal'], _bool),
       attributes: RawEnemyAttributes.fromJson(rawMap(json['attributes'])),
       skills: rawOptListOf(json['skills'], RawEnemySkill.fromJson),
       talents: rawOptListOf(json['talentBlackboard'], RawBlackboard.fromJson),

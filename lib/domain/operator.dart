@@ -194,7 +194,21 @@ class OperatorDetail {
 
   /// This operator marked as copied from [source]'s data; see
   /// [unreleasedSource].
-  OperatorDetail asUnreleased(String source) {
+  OperatorDetail asUnreleased(String source) => _copy(
+        unreleasedSource: source,
+        // The pool that lists the operator is the source region's.
+        facets: facets.withRecruitable(false),
+      );
+
+  /// This operator with other [modules].
+  OperatorDetail copyWith({List<OperatorModule>? modules}) =>
+      _copy(modules: modules);
+
+  OperatorDetail _copy({
+    String? unreleasedSource,
+    OperatorFacets? facets,
+    List<OperatorModule>? modules,
+  }) {
     return OperatorDetail(
       id: id,
       name: name,
@@ -209,13 +223,13 @@ class OperatorDetail {
       baApplied: baApplied,
       thumbnailHue: thumbnailHue,
       releaseOrder: releaseOrder,
-      unreleasedSource: source,
+      unreleasedSource: unreleasedSource ?? this.unreleasedSource,
       quote: quote,
       tags: tags,
       traits: traits,
       talents: talents,
       potentials: potentials,
-      modules: modules,
+      modules: modules ?? this.modules,
       archetypeDescription: archetypeDescription,
       eliteCaps: eliteCaps,
       eliteExpCosts: eliteExpCosts,
@@ -226,8 +240,7 @@ class OperatorDetail {
       stats: stats,
       skills: skills,
       tokens: tokens,
-      // The pool that lists the operator is the source region's.
-      facets: facets.withRecruitable(false),
+      facets: facets ?? this.facets,
       baseSkills: baseSkills,
       trustBonus: trustBonus,
     );
@@ -1001,6 +1014,7 @@ class OperatorModule {
     this.tmplId = '',
     this.releaseTime,
     this.attackRange,
+    this.unreleasedSource,
   });
 
   final String uniEquipId;
@@ -1037,6 +1051,38 @@ class OperatorModule {
   /// The operator's attack range with the module on, at every stage of it;
   /// null when the module leaves the range as it is.
   final OperatorRange? attackRange;
+
+  /// The region the module was copied from because the operator's own region
+  /// does not have it yet, by its code (`cn`); null for a module that is
+  /// out. The texts are in that region's language.
+  final String? unreleasedSource;
+
+  /// This module marked as copied from [source]'s data; see
+  /// [unreleasedSource].
+  OperatorModule asUnreleased(String source) {
+    return OperatorModule(
+      uniEquipId: uniEquipId,
+      uniEquipName: uniEquipName,
+      uniEquipIcon: uniEquipIcon,
+      typeIcon: typeIcon,
+      unlockEvolvePhase: unlockEvolvePhase,
+      charId: charId,
+      unlockLevel: unlockLevel,
+      missionList: missionList,
+      unlockFavors: unlockFavors,
+      unlockFavorPercents: unlockFavorPercents,
+      itemCost: itemCost,
+      isSpecialEquip: isSpecialEquip,
+      specialEquipDesc: specialEquipDesc,
+      battlePhases: battlePhases,
+      typeName2: typeName2,
+      missions: missions,
+      tmplId: tmplId,
+      releaseTime: releaseTime,
+      attackRange: attackRange,
+      unreleasedSource: source,
+    );
+  }
 
   /// Highest stage among [battlePhases]; 0 when the module has none.
   int get maxStage => battlePhases.fold(
@@ -1075,6 +1121,10 @@ class OperatorModule {
           OperatorRange.fromJson(_map(range)),
         _ => null,
       },
+      unreleasedSource: switch (json['unreleasedSource']) {
+        final String source => source,
+        _ => null,
+      },
     );
   }
 
@@ -1103,6 +1153,7 @@ class OperatorModule {
       if (tmplId.isNotEmpty) 'tmplId': tmplId,
       if (releaseTime != null) 'releaseTime': releaseTime,
       if (attackRange != null) 'attackRange': attackRange!.toJson(),
+      if (unreleasedSource != null) 'unreleasedSource': unreleasedSource,
     };
   }
 }

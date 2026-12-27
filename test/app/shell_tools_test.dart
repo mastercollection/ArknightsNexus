@@ -1,3 +1,4 @@
+import 'package:arknight_nexus/features/operators/paradox/paradox_map_screen.dart';
 import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:flutter/material.dart';
@@ -290,6 +291,22 @@ void main() {
     });
   });
 
+  testWidgets('the map of an operator climbs to the operator, then the list',
+      (tester) async {
+    await pumpTool(
+      tester,
+      tool: fakeTool('x', available: false),
+      location: paradoxMapPath('char_002_amiya'),
+      size: _desktop,
+    );
+    expect(find.byType(ParadoxMapScreen), findsOneWidget);
+
+    await _backUnsettled(tester);
+    expect(toolLocation(tester), '/operators/char_002_amiya');
+    await _backUnsettled(tester);
+    expect(toolLocation(tester), '/operators');
+  });
+
   // An episode of a story set, a page of a season, an operation of a theme.
   for (final location in ['/tools/x/one/two', '/tools/x/one/op/two'])
     testWidgets('$location climbs to its theme first', (tester) async {
@@ -331,6 +348,47 @@ void main() {
       await _back(tester);
       expect(toolLocation(tester), '/tools/x');
     });
+
+  testWidgets('a map of a past season climbs to the season, then its list',
+      (tester) async {
+    Widget body(String label) => Material(child: Text(label));
+    final crisis = NexusTool(
+      id: 'x',
+      slug: 'x',
+      group: NexusToolGroup.modes,
+      icon: Icons.build_outlined,
+      available: true,
+      routes: (page) => [
+        for (final path in const [
+          '/tools/x',
+          '/tools/x/history',
+          '/tools/x/history/:season',
+          '/tools/x/history/:season/:map',
+        ])
+          GoRoute(
+            path: path,
+            pageBuilder: (context, state) => page(state, body(path)),
+          ),
+      ],
+    );
+    // The address opened directly: nothing is left to pop.
+    await pumpTool(
+      tester,
+      tool: crisis,
+      location: '/tools/x/history/rune_season_1_1/level_rune_03-01',
+      size: _desktop,
+    );
+
+    for (final below in [
+      '/tools/x/history/rune_season_1_1',
+      '/tools/x/history',
+      '/tools/x',
+      '/tools',
+    ]) {
+      await _back(tester);
+      expect(toolLocation(tester), below);
+    }
+  });
 
   group('icon rail', () {
     for (final size in [_desktop, _tablet]) {

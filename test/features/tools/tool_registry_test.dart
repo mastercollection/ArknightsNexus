@@ -1,3 +1,4 @@
+import 'package:arknight_nexus/features/autochess/autochess_tool.dart';
 import 'package:arknight_nexus/features/crisis/crisis_tool.dart';
 import 'package:arknight_nexus/features/dps/dps_tool.dart';
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
@@ -6,6 +7,7 @@ import 'package:arknight_nexus/features/farm/farm_tool.dart';
 import 'package:arknight_nexus/features/gacha/gacha_tool.dart';
 import 'package:arknight_nexus/features/gacha_planner/gacha_planner_tool.dart';
 import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
+import 'package:arknight_nexus/features/medals/medals_tool.dart';
 import 'package:arknight_nexus/features/modules/modules_tool.dart';
 import 'package:arknight_nexus/features/ra/ra_tool.dart';
 import 'package:arknight_nexus/features/recruit/recruit_tool.dart';
@@ -129,6 +131,22 @@ void main() {
       expect(galleryGroupPath('x_1'), '${galleryTool.path}/x_1');
       expect(crisisStagePath('x_1'), '${crisisTool.path}/x_1');
       expect(raSeasonPath('x_1'), '${raTool.path}/x_1');
+      expect(autochessSeasonPath('x_1'), '${autochessTool.path}/x_1');
+      expect(
+        autochessSeasonPath('x_1', page: 'items'),
+        '${autochessTool.path}/x_1/items',
+      );
+      expect(
+        autochessPiecePath('x_1', 'y_2'),
+        '${autochessTool.path}/x_1/operators?piece=y_2',
+      );
+      expect(autochessDeckPath('x_1'), '${autochessTool.path}/x_1/deck');
+      expect(
+        autochessDeckPath('x_1', code: 'y'),
+        '${autochessTool.path}/x_1/deck?code=y',
+      );
+      expect(medalPath('x_1'), '${medalsTool.path}?medal=x_1');
+      expect(medalGroupPath('x_1'), '${medalsTool.path}?set=x_1');
     });
 
     test('encode ids so they stay one segment or one value', () {
@@ -144,6 +162,7 @@ void main() {
         (galleryGroupPath(id), galleryTool),
         (crisisStagePath(id), crisisTool),
         (raSeasonPath(id), raTool),
+        (autochessSeasonPath(id), autochessTool),
       ]) {
         final uri = Uri.parse(path);
         expect(uri.pathSegments, ['tools', tool.slug, id]);
@@ -159,6 +178,8 @@ void main() {
         (modulesStagePath(id), modulesTool, 'stage'),
         (modulesOperatorPath(id), modulesTool, 'operator'),
         (gachaPlannerPoolPath(id), gachaPlannerTool, 'pool'),
+        (medalPath(id), medalsTool, 'medal'),
+        (medalGroupPath(id), medalsTool, 'set'),
       ]) {
         final uri = Uri.parse(path);
         expect(uri.path, tool.path);
@@ -168,6 +189,17 @@ void main() {
       expect(
         Uri.parse(storyEpisodePath(id, id)).pathSegments,
         ['tools', storiesTool.slug, id, id],
+      );
+      final piece = Uri.parse(autochessPiecePath(id, id));
+      expect(
+        piece.pathSegments,
+        ['tools', autochessTool.slug, id, 'operators'],
+      );
+      expect(piece.queryParameters, {'piece': id});
+      // A share code can have any mark.
+      expect(
+        Uri.parse(autochessDeckPath(id, code: 'a+/=&')).queryParameters,
+        {'code': 'a+/=&'},
       );
     });
 

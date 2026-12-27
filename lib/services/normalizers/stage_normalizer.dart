@@ -118,6 +118,9 @@ class StageNormalizer {
               ),
           ],
           linkEnemies: archive?.linkEnemies ?? const [],
+          // Two enemies have a true here that is not marked as defined.
+          notCounted:
+              base.notCountInTotal.defined && base.notCountInTotal.value,
         ),
       );
     }
@@ -308,6 +311,28 @@ class StageNormalizer {
       baseOptions: rules.changesOptions ? baseOptions : null,
       rules: rules.rules,
       initialDangerLevel: rules.initialDangerLevel,
+      squad: [
+        for (final character in [
+          ...level.characterCards,
+          ...level.characterInsts,
+        ])
+          _squadMember(character),
+      ],
+    );
+  }
+
+  StageSquadMember _squadMember(RawLevelCharacter character) {
+    final position = character.position;
+    return StageSquadMember(
+      operatorId: character.characterKey,
+      elite: int.tryParse(character.phase.split('_').last) ?? 0,
+      level: character.level,
+      skillIndex: character.skillIndex < 0 ? null : character.skillIndex,
+      // Some files have 0 or -1 for an operator without a skill.
+      skillLevel: math.max(1, character.skillLevel),
+      modules: character.modules,
+      placedAt: position == null ? null : _position(position),
+      hidden: character.hidden,
     );
   }
 
@@ -420,6 +445,10 @@ class StageNormalizer {
           if (factors.containsKey(field) && adds.containsKey(field)) field,
       ],
       inRegionData: inRegionData,
+      notCounted: switch (overwritten?.notCountInTotal) {
+        RawDefined(defined: true, :final value) => value,
+        _ => entry?.notCounted ?? false,
+      },
     );
   }
 

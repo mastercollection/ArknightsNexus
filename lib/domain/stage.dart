@@ -177,6 +177,7 @@ class StageDetail {
     this.baseOptions,
     this.rules = const [],
     this.initialDangerLevel,
+    this.squad = const [],
   });
 
   final String stageId;
@@ -220,6 +221,10 @@ class StageDetail {
   /// for every other level.
   final int? initialDangerLevel;
 
+  /// The operators the level itself brings, those already on the map last.
+  /// Every Paradox Simulation has them; of other levels only some.
+  final List<StageSquadMember> squad;
+
   /// Seconds until the last spawn.
   double get lastSpawnTime => spawns.isEmpty
       ? 0
@@ -251,6 +256,7 @@ class StageDetail {
       initialDangerLevel: json['initialDangerLevel'] is num
           ? (json['initialDangerLevel']! as num).toInt()
           : null,
+      squad: _tolerantList(json['squad'], StageSquadMember.fromJson),
     );
   }
 
@@ -270,6 +276,8 @@ class StageDetail {
       if (rules.isNotEmpty)
         'rules': rules.map((entry) => entry.toJson()).toList(),
       if (initialDangerLevel != null) 'initialDangerLevel': initialDangerLevel,
+      if (squad.isNotEmpty)
+        'squad': squad.map((entry) => entry.toJson()).toList(),
     };
   }
 }
@@ -720,6 +728,78 @@ class StageDevice {
   }
 }
 
+/// An operator a level gives the player, as it is there.
+class StageSquadMember {
+  const StageSquadMember({
+    required this.operatorId,
+    this.elite = 0,
+    this.level = 1,
+    this.skillIndex,
+    this.skillLevel = 1,
+    this.modules = const {},
+    this.placedAt,
+    this.hidden = false,
+  });
+
+  final String operatorId;
+
+  /// 0 to 2.
+  final int elite;
+  final int level;
+
+  /// Which skill it uses, counted from 0; null for an operator without one.
+  final int? skillIndex;
+
+  /// 1 to 7, then 8 to 10 for the masteries; 1 without a skill.
+  final int skillLevel;
+
+  /// The modules it wears: module id to its stage. Empty for most.
+  final Map<String, int> modules;
+
+  /// Where it already stands on the map; null for one the player places.
+  final GridPosition? placedAt;
+
+  /// Not there when the battle starts: the level brings it later.
+  final bool hidden;
+
+  factory StageSquadMember.fromJson(Object? json) {
+    final map = json is Map ? json : const <Object?, Object?>{};
+    final modules = map['modules'];
+    return StageSquadMember(
+      operatorId: map['operatorId'] is String ? '${map['operatorId']}' : '',
+      elite: _tolerantInt(map['elite']),
+      level: _tolerantInt(map['level']),
+      skillIndex: switch (map['skillIndex']) {
+        final num index => index.toInt(),
+        _ => null,
+      },
+      skillLevel: _tolerantInt(map['skillLevel']),
+      modules: {
+        if (modules is Map)
+          for (final MapEntry(:key, :value) in modules.entries)
+            if (key is String) key: _tolerantInt(value),
+      },
+      placedAt: map['placedAt'] is Map
+          ? GridPosition.fromJson(_map(map['placedAt']))
+          : null,
+      hidden: map['hidden'] == true,
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'operatorId': operatorId,
+      'elite': elite,
+      'level': level,
+      if (skillIndex != null) 'skillIndex': skillIndex,
+      'skillLevel': skillLevel,
+      if (modules.isNotEmpty) 'modules': modules,
+      if (placedAt != null) 'placedAt': placedAt!.toJson(),
+      if (hidden) 'hidden': hidden,
+    };
+  }
+}
+
 /// A line of an enemy's ability list as the archive styles it.
 class EnemyAbilityLine {
   const EnemyAbilityLine({required this.text, this.format = 'NORMAL'});
@@ -788,6 +868,7 @@ class EnemyEntry {
     this.invisibleDetail = false,
     this.abilityLines = const [],
     this.linkEnemies = const [],
+    this.notCounted = false,
   });
 
   final String enemyId;
@@ -821,6 +902,10 @@ class EnemyEntry {
   /// Ids of the enemies the archive shows together with this one.
   final List<String> linkEnemies;
 
+  /// Whether the game leaves this enemy out of the number of enemies of a
+  /// stage. A level can say otherwise; see [StageEnemy.notCounted].
+  final bool notCounted;
+
   factory EnemyEntry.fromJson(Map<String, Object?> json) {
     return EnemyEntry(
       enemyId: json['enemyId'] as String,
@@ -840,6 +925,7 @@ class EnemyEntry {
       abilityLines:
           _tolerantList(json['abilityLines'], EnemyAbilityLine.fromJson),
       linkEnemies: _tolerantStrings(json['linkEnemies']),
+      notCounted: json['notCounted'] == true,
     );
   }
 
@@ -862,6 +948,7 @@ class EnemyEntry {
       if (abilityLines.isNotEmpty)
         'abilityLines': abilityLines.map((entry) => entry.toJson()).toList(),
       if (linkEnemies.isNotEmpty) 'linkEnemies': linkEnemies,
+      if (notCounted) 'notCounted': notCounted,
     };
   }
 }
@@ -883,6 +970,7 @@ class StageEnemy {
     this.ruleBase = const {},
     this.assumedStats = const [],
     this.inRegionData = true,
+    this.notCounted = false,
   });
 
   final String enemyId;
@@ -927,6 +1015,11 @@ class StageEnemy {
   /// the level defines.
   final bool inRegionData;
 
+  /// Whether the game leaves this enemy out of the number of enemies of the
+  /// stage: what the level says, else what holds for the enemy everywhere
+  /// ([EnemyEntry.notCounted]). [count] is how many spawn all the same.
+  final bool notCounted;
+
   factory StageEnemy.fromJson(Map<String, Object?> json) {
     return StageEnemy(
       enemyId: json['enemyId'] as String,
@@ -947,6 +1040,7 @@ class StageEnemy {
       },
       assumedStats: _tolerantStrings(json['assumedStats']),
       inRegionData: json['inRegionData'] != false,
+      notCounted: json['notCounted'] == true,
     );
   }
 
@@ -966,6 +1060,7 @@ class StageEnemy {
       if (ruleBase.isNotEmpty) 'ruleBase': ruleBase,
       if (assumedStats.isNotEmpty) 'assumedStats': assumedStats,
       if (!inRegionData) 'inRegionData': inRegionData,
+      if (notCounted) 'notCounted': notCounted,
     };
   }
 }

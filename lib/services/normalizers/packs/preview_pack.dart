@@ -43,9 +43,9 @@ final class PreviewPackSpec extends PackSpec<PreviewData> {
   @override
   int get formatVersion => 1;
 
-  // 2: the devices.
+  // 2: the devices. 3: `EnemyEntry.notCounted`.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   /// What tells an entry the region has from one it lacks.
   @override

@@ -233,7 +233,8 @@ class NexusShell extends ConsumerWidget {
 /// Inside Tools it climbs one level at a time: a tool's inner page, the
 /// tool's first page (`/tools/<slug>`), the hub. With [viaHub] (phones with
 /// the "More" tab) the sections without a tab return to the hub they were
-/// opened from; every other section root returns home.
+/// opened from; every other section root returns home. A page of an operator
+/// returns to the operator.
 String _backTarget(
   String location,
   NexusSection section, {
@@ -248,6 +249,11 @@ String _backTarget(
     // A guide's own pages (`/tools/<slug>/<theme>/<page>` and deeper) lead
     // back to the theme they belong to.
     if (segments.length > 3) {
+      // Except below a list of its own (`/tools/crisis/history/<season>/<map>`):
+      // the season is a page too, and the one the map belongs to.
+      if (segments.length > 4 && segments[2] == 'history') {
+        return '${section.path}/${segments.sublist(1, 4).join('/')}';
+      }
       return '${section.path}/${segments[1]}/${segments[2]}';
     }
     if (segments.length > 2) {
@@ -255,6 +261,13 @@ String _backTarget(
     }
     if (segments.length == 2) {
       return section.path;
+    }
+  }
+  // A page of an operator (`/operators/<id>/<page>`) leads back to it.
+  if (section == NexusSection.operators) {
+    final page = path.lastIndexOf('/');
+    if (page > section.path.length) {
+      return path.substring(0, page);
     }
   }
   if (path != section.path) {

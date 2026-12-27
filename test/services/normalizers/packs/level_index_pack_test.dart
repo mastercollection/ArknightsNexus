@@ -119,6 +119,32 @@ Map<String, Object?> _groupRune(
     };
 
 void main() {
+  test('an enemy keeps whether it counts and the numbers of the level', () {
+    LevelIndexEnemy copy(LevelIndexEnemy enemy) => LevelIndexEnemy.fromJson(
+          jsonDecode(jsonEncode(enemy.toJson())) as Map<String, Object?>,
+        );
+
+    final enemy = copy(
+      const LevelIndexEnemy(
+        enemyId: 'enemy_1007_slime',
+        changesStats: true,
+        notCounted: true,
+        stats: LevelEnemyStats(hp: 999, res: 12.5),
+      ),
+    );
+    expect(enemy.changesStats, isTrue);
+    expect(enemy.notCounted, isTrue);
+    expect(enemy.stats!.toJson(), {'hp': 999, 'res': 12.5});
+    expect(enemy.stats!.atk, isNull);
+
+    // Neither is written without a value: today's pack stays as it is.
+    const plain = LevelIndexEnemy(enemyId: 'enemy_1007_slime');
+    expect(plain.toJson().keys, isNot(contains('uncounted')));
+    expect(plain.toJson().keys, isNot(contains('values')));
+    expect(copy(plain).notCounted, isFalse);
+    expect(copy(plain).stats, isNull);
+  });
+
   group('the spec', () {
     test('is an enabled pack that reads level files and no table', () {
       expect(levelIndexPack.id, 'level_index');

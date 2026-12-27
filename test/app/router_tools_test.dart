@@ -111,6 +111,7 @@ void main() {
         '/',
         '/operators',
         '/operators/char_002_amiya',
+        '/operators/char_002_amiya/paradox',
         '/items',
         '/items/30012',
         '/plan',

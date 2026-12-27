@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'operator_appearances_section.dart';
 import 'operator_base_skills_section.dart';
 import 'operator_files_section.dart';
 import 'operator_paradox_section.dart';
@@ -19,6 +20,7 @@ const List<OperatorSection> operatorSections = [
   operatorFilesSection,
   operatorVoiceSection,
   operatorRecordsSection,
+  operatorAppearancesSection,
   operatorParadoxSection,
 ];
 

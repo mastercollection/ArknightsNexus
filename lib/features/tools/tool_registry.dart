@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../autochess/autochess_tool.dart';
 import '../crisis/crisis_tool.dart';
 import '../dps/dps_tool.dart';
 import '../enemies/enemies_tool.dart';
@@ -8,6 +9,7 @@ import '../farm/farm_tool.dart';
 import '../gacha/gacha_tool.dart';
 import '../gacha_planner/gacha_planner_tool.dart';
 import '../gallery/gallery_tool.dart';
+import '../medals/medals_tool.dart';
 import '../modules/modules_tool.dart';
 import '../ra/ra_tool.dart';
 import '../recruit/recruit_tool.dart';
@@ -39,6 +41,8 @@ const List<NexusTool> nexusTools = [
   galleryTool,
   crisisTool,
   raTool,
+  autochessTool,
+  medalsTool,
 ];
 
 /// The registered tools. Tests override this; nothing reads `nexusTools`

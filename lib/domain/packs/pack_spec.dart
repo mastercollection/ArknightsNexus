@@ -44,6 +44,10 @@ abstract class PackSpec<T> {
   /// True: built only when the builder has a level directory for the region.
   bool get needsLevels => false;
 
+  /// True: built only when the builder has the region's story scripts
+  /// ([PackInput.scripts]).
+  bool get needsScripts => false;
+
   /// Shard name to data. An unsharded pack returns one entry named ''.
   /// Shard names match `[a-z0-9_]*`.
   Map<String, T> normalize(PackInput input);
@@ -81,6 +85,7 @@ final class PackInput {
     required this.tables,
     this.sources = const {},
     this.levels,
+    this.scripts,
   });
 
   final RegionCode region;
@@ -94,6 +99,9 @@ final class PackInput {
 
   /// The region's level files; null unless the spec has `needsLevels`.
   final LevelDirectory? levels;
+
+  /// The region's story scripts; null unless the spec has `needsScripts`.
+  final ScriptDirectory? scripts;
 }
 
 /// The tables of one source region of a [PackInput].
@@ -112,6 +120,12 @@ abstract interface class LevelDirectory {
 
   /// The decoded level file; null when it is absent or is not a JSON object.
   Map<String, Object?>? read(String levelId);
+}
+
+/// A region's `gamedata/story` folder. The tool implements it with dart:io.
+abstract interface class ScriptDirectory {
+  /// The text of `gamedata/story/<path>.txt`; null when there is none.
+  String? read(String path);
 }
 
 /// The regions that release content before [region], nearest first: the same

@@ -61,7 +61,12 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
     _searchIndex = null;
     _battles = [
       for (final stage in stages)
-        if (stage.levelId != null && StageDifficulty.of(stage) != null) stage,
+        // The story environment plays the map of the normal stage: listed,
+        // it would offer the same map twice.
+        if (stage.levelId != null &&
+            stage.diffGroup != 'EASY' &&
+            StageDifficulty.of(stage) != null)
+          stage,
     ];
     _zones = stageZones(_battles, names);
   }

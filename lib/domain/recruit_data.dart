@@ -29,6 +29,23 @@ class RecruitData {
   /// Why the block is empty or incomplete; null when it is complete.
   final String? problem;
 
+  /// This data with [added] at the end of the pool. An operator the pool
+  /// already has stays as it is.
+  RecruitData withAdded(List<RecruitPoolEntry> added) {
+    final known = {for (final entry in pool) entry.operatorId};
+    return RecruitData(
+      tags: tags,
+      pool: [
+        ...pool,
+        for (final entry in added)
+          if (known.add(entry.operatorId)) entry,
+      ],
+      bands: bands,
+      specialTagRarities: specialTagRarities,
+      problem: problem,
+    );
+  }
+
   bool get isUsable => tags.isNotEmpty && pool.isNotEmpty;
 
   factory RecruitData.fromJson(Object? json) {

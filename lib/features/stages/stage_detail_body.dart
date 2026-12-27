@@ -25,6 +25,7 @@ import '../modules/modules_tool.dart';
 import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
+import '../shared/preview_content.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../sim/sim_tool.dart';
 import '../stories/stories_providers.dart';
