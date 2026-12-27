@@ -61,7 +61,7 @@ raw ids). It gets it in this order:
    them with the app's own code (`lib/services/region_source.dart`), and
    publishes the result on GitHub Pages:
    `https://mastercollection.github.io/ArknightsNexus/data/manifest.json` plus
-   `data/v{schemaVersion}/{region}/snapshot.json` (schema 10: about 22 MB of
+   `data/v{schemaVersion}/{region}/snapshot.json` (schema 11: about 22 MB of
    JSON per region, about 2.6 MB as served gzipped).
    `PublishedSnapshotSyncService` reads the manifest, skips the download when
    the cached snapshot already has the published `VersionControl`, otherwise

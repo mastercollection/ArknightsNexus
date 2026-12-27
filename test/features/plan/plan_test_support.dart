@@ -497,7 +497,6 @@ const planTestModule = OperatorModule(
   uniEquipId: 'uniequip_002_amiya',
   uniEquipName: 'Amiya Module',
   uniEquipIcon: '',
-  uniEquipDesc: '',
   typeIcon: '',
   unlockEvolvePhase: 'PHASE_2',
   charId: 'char_002_amiya',

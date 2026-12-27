@@ -285,7 +285,6 @@ const _detail = OperatorDetail(
       uniEquipId: 'uniequip_002_amiya',
       uniEquipName: 'Module',
       uniEquipIcon: 'icon',
-      uniEquipDesc: 'A story',
       typeIcon: 'ccr-x',
       unlockEvolvePhase: 'PHASE_2',
       charId: 'char_002_amiya',

@@ -47,7 +47,9 @@ class RegionSnapshot {
   /// skills, trust and potential values; enemy races, skill points and
   /// ability styles; stage rewards and variants; battle record EXP. Module
   /// stories (`uniEquipDesc`) are no longer stored.
-  static const schemaVersion = 10;
+  /// 11: modules carry the form they belong to, their release time and the
+  /// attack range they give; descriptions of the devices a level places.
+  static const schemaVersion = 11;
 
   final int schemaVersionValue;
   final RegionCode region;

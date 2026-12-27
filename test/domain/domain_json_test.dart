@@ -152,7 +152,6 @@ void main() {
             uniEquipId: 'uniequip_002',
             uniEquipName: 'Module',
             uniEquipIcon: 'module_icon',
-            uniEquipDesc: 'Module desc',
             typeIcon: 'X',
             unlockEvolvePhase: 'PHASE_2',
             charId: 'char_002_amiya',
@@ -487,7 +486,7 @@ void main() {
           ),
         ],
       );
-      expect(RegionSnapshot.schemaVersion, 10);
+      expect(RegionSnapshot.schemaVersion, 11);
       final json =
           jsonDecode(jsonEncode(snapshot.toJson())) as Map<String, Object?>;
       final decoded = RegionSnapshot.fromJson(json).operators.single.tokens;
@@ -506,7 +505,7 @@ void main() {
 
   // Every field below is set to something other than its default, so a
   // field `toJson` or `fromJson` forgets shows as a difference.
-  group('schema 10 additions', () {
+  group('schema 10 and 11 additions', () {
     Object? wire(Object? json) => jsonDecode(jsonEncode(json));
     Map<String, Object?> wireMap(Map<String, Object?> json) =>
         wire(json)! as Map<String, Object?>;
@@ -696,7 +695,7 @@ void main() {
       expect(OperatorPotential.fromJson(old).toJson(), old);
     });
 
-    test('modules carry their type and missions; the story is optional', () {
+    test('modules carry their type and missions, never the story', () {
       const mission = OperatorModuleMission(
         id: 'uniequip_002_amiya_1',
         description: 'Use the skill 5 times',
@@ -728,25 +727,61 @@ void main() {
       );
 
       final json = wireMap(module.toJson());
-      // No longer filled, so no longer written.
-      expect(json.containsKey('uniEquipDesc'), isFalse);
       expect(json['typeName2'], 'X');
       expect(json['missions'], [mission.toJson()]);
       expect(json['missionList'], ['uniequip_002_amiya_1']);
       final decoded = OperatorModule.fromJson(json);
-      expect(decoded.uniEquipDesc, '');
       expect(decoded.toJson(), module.toJson());
 
-      // A schema 9 module: the story, and neither new key.
+      // A schema 9 module: a story, which is ignored, and neither new key.
       final old = wireMap(module.toJson())
         ..remove('typeName2')
         ..remove('missions')
         ..['uniEquipDesc'] = 'A long story';
       final oldDecoded = OperatorModule.fromJson(old);
-      expect(oldDecoded.uniEquipDesc, 'A long story');
       expect(oldDecoded.typeName2, '');
       expect(oldDecoded.missions, isEmpty);
-      expect(oldDecoded.toJson(), old);
+      expect(oldDecoded.toJson(), old..remove('uniEquipDesc'));
+    });
+
+    test('modules carry their form, release time and attack range', () {
+      const module = OperatorModule(
+        uniEquipId: 'uniequip_002_amiya2',
+        uniEquipName: 'Module',
+        uniEquipIcon: 'icon',
+        typeIcon: 'swo-x',
+        unlockEvolvePhase: 'PHASE_2',
+        charId: 'char_002_amiya',
+        unlockLevel: 60,
+        isSpecialEquip: false,
+        tmplId: 'char_1001_amiya2',
+        releaseTime: 1667980800,
+        attackRange: OperatorRange(
+          id: '3-18',
+          grids: [OperatorRangeGrid(row: 0, col: 1)],
+        ),
+      );
+      final json = wireMap(module.toJson());
+      expect(json['tmplId'], 'char_1001_amiya2');
+      expect(json['releaseTime'], 1667980800);
+      expect(json['attackRange'], {
+        'id': '3-18',
+        'grids': [
+          {'row': 0, 'col': 1},
+        ],
+      });
+      expect(OperatorModule.fromJson(json).toJson(), module.toJson());
+
+      // None of the three is written when it says nothing.
+      final bare = wireMap(module.toJson())
+        ..remove('tmplId')
+        ..remove('releaseTime')
+        ..remove('attackRange');
+      final decoded = OperatorModule.fromJson(bare);
+      expect(decoded.tmplId, '');
+      expect(decoded.releaseTime, isNull);
+      expect(decoded.attackRange, isNull);
+      expect(decoded.toJson(), bare);
     });
 
     test('items carry what a battle record gives', () {
@@ -947,6 +982,7 @@ void main() {
         ),
       },
       traps: {'trap_001_crate': 'Roadblock'},
+      trapDescriptions: {'trap_001_crate': 'Blocks ground units'},
       zoneOpenDays: {
         'weekly_1': [1, 4, 5, 7],
       },
@@ -1009,6 +1045,7 @@ void main() {
         'enemyGrades',
         'tiles',
         'traps',
+        'trapDescriptions',
         'zoneOpenDays',
         'forcedOpen',
       ]);

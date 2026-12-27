@@ -354,7 +354,6 @@ void main() {
                     uniEquipId: 'uniequip_002_x',
                     uniEquipName: 'X',
                     uniEquipIcon: '',
-                    uniEquipDesc: '',
                     typeIcon: 'arc-x',
                     unlockEvolvePhase: 'PHASE_2',
                     charId: 'char_x',

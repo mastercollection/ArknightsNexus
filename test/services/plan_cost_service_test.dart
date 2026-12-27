@@ -943,7 +943,6 @@ OperatorDetail _operatorDetail() {
         uniEquipId: 'uniequip_001_test',
         uniEquipName: 'Test Module',
         uniEquipIcon: '',
-        uniEquipDesc: '',
         typeIcon: '',
         unlockEvolvePhase: 'PHASE_2',
         charId: 'char_001_test',

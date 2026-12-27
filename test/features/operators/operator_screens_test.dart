@@ -1136,7 +1136,6 @@ class _FakeOperatorService implements OperatorService {
           uniEquipId: 'uniequip_002_amiya',
           uniEquipName: 'Mind Over Matter',
           uniEquipIcon: 'amiya_module_1',
-          uniEquipDesc: 'Module description',
           typeIcon: 'cmd-y',
           unlockEvolvePhase: 'PHASE_2',
           charId: 'char_002_amiya',

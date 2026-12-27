@@ -604,7 +604,6 @@ final _fixture = OperatorDetail(
       uniEquipId: 'uniequip_test',
       uniEquipName: 'Test Module',
       uniEquipIcon: 'test_module',
-      uniEquipDesc: '',
       typeIcon: 'mod-x',
       unlockEvolvePhase: 'PHASE_1',
       charId: _operatorId,
