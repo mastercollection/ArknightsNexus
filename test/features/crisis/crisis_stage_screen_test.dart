@@ -137,6 +137,47 @@ void main() {
     });
   }
 
+  testWidgets('the results of a phone come back where they were scrolled to',
+      (tester) async {
+    final stages = FakeCrisisStageService();
+    await pumpCrisis(
+      tester,
+      size: crisisSizes.first.$2,
+      location: path,
+      stages: stages,
+    );
+    const results = PageStorageKey('crisis-results');
+    double offset() => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byKey(results),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position
+        .pixels;
+
+    await _openResults(tester);
+    await tester.drag(find.byKey(results), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    final before = offset();
+    expect(before, greaterThan(500));
+
+    await tester.tap(crisisKey('crisis-tab-contracts'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(results), findsNothing);
+    await tester.tap(crisisKey('crisis-tab-results'));
+    // Already in the first frame, with no loading panel between.
+    await tester.pump();
+    expect(crisisKey('crisis-enemies'), findsOneWidget);
+    expect(offset(), before);
+    await tester.pumpAndSettle();
+    expect(offset(), before);
+    expect(stages.refs, hasLength(1));
+  });
+
   testWidgets('a stage without a level file keeps its contracts',
       (tester) async {
     await pumpCrisis(

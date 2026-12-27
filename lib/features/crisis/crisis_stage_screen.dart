@@ -101,6 +101,10 @@ class _StageViewState extends ConsumerState<_StageView> {
     final i18n = ref.watch(i18nProvider);
     final stage = widget.stage;
     final active = ref.watch(crisisControllerProvider).active(stage);
+    // Only the results show it, and on a phone they go while the contracts
+    // are open. Watched here, it stays loaded, and they come back where they
+    // were scrolled to.
+    ref.watch(crisisBattleProvider(stage.id));
     final contracts = [
       _Overview(season: widget.season, stage: stage),
       _gap,
