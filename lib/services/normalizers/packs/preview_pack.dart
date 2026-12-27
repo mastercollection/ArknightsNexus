@@ -43,9 +43,10 @@ final class PreviewPackSpec extends PackSpec<PreviewData> {
   @override
   int get formatVersion => 1;
 
-  // 2: the devices. 3: `EnemyEntry.notCounted`.
+  // 2: the devices. 3: `EnemyEntry.notCounted`. 4: no stages of zones the
+  // game does not show.
   @override
-  int get buildRevision => 3;
+  int get buildRevision => 4;
 
   /// What tells an entry the region has from one it lacks.
   @override
@@ -140,7 +141,8 @@ final class PreviewPackSpec extends PackSpec<PreviewData> {
         stageTable,
         RawZoneTable.fromJson(tables[ArknightsDataSource.zoneTableFile]),
       ))
-        if (known.stages.add(stage.stageId)) stage,
+        if (!_isHiddenZone(stage.zoneName) && known.stages.add(stage.stageId))
+          stage,
     ];
     final items = [
       for (final item in itemNormalizer.normalize(
@@ -233,6 +235,11 @@ final class PreviewPackSpec extends PackSpec<PreviewData> {
       terms: {for (final id in terms.keys.toList()..sort()) id: terms[id]!},
     );
   }
+
+  /// Whether a zone's [name] is a note for the game's makers that it is not
+  /// shown (`RPG关卡（不展示）`, two stages of a minigame): no field of the
+  /// zone table says so. Only CN, the first to have a zone, has such a name.
+  static bool _isHiddenZone(String? name) => name?.contains('不展示') ?? false;
 
   @override
   Map<String, Object?> encode(PreviewData data) => data.toJson();
