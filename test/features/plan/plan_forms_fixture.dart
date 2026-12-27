@@ -22,7 +22,12 @@ import 'plan_fixture.dart';
 /// KR lacks. With the items of [PlanKrFixture] and those these cost.
 class PlanFormsFixture {
   PlanFormsFixture._(
-      this.base, this.operators, this.forms, this.ahead, this._items);
+    this.base,
+    this.operators,
+    this.forms,
+    this.ahead,
+    this._items,
+  );
 
   static const amiya = 'char_002_amiya';
   static const guard = 'char_1001_amiya2';

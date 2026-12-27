@@ -74,13 +74,21 @@ void main() {
     });
   }
 
+  testWidgets('says that modules not released here are in the totals',
+      (tester) async {
+    await pump(tester, planned([PlanFormsFixture.shu]), phoneSize);
+    expect(find.byKey(const Key('home-plan-ahead')), findsOneWidget);
+  });
+
   testWidgets('says when a form could not be looked up, and tries again',
       (tester) async {
     fixture.packs.down.add(operatorFormsPack.id);
     await pump(tester, planned([PlanFormsFixture.guard]), phoneSize);
 
     expect(
-        find.byKey(const Key('home-planned-char_1001_amiya2')), findsNothing);
+      find.byKey(const Key('home-planned-char_1001_amiya2')),
+      findsNothing,
+    );
     expect(find.byKey(_incomplete), findsOneWidget);
 
     fixture.packs.down.clear();

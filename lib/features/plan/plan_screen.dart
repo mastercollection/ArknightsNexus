@@ -1855,9 +1855,9 @@ class _RouteCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   routeLabel,
-                  style: RdText.mono(
+                  style: planRouteStyle(
+                    entry.detail,
                     fontSize: compact ? 11 : 12,
-                    color: RdColors.secondary2,
                   ),
                 ),
               ],

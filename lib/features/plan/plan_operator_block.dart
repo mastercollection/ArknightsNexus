@@ -160,8 +160,7 @@ class PlanOperatorBlock extends StatelessWidget {
                       route,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style:
-                          RdText.mono(fontSize: 12, color: RdColors.secondary2),
+                      style: planRouteStyle(detail, fontSize: 12),
                     ),
                   ],
                 ),
@@ -305,7 +304,7 @@ class PlanOperatorBlock extends StatelessWidget {
                                 target: false,
                               )
                             : planStateLabel(plan.current),
-                        style: RdText.mono(fontSize: 12, color: RdColors.text2),
+                        style: planRouteStyle(detail, fontSize: 12),
                       ),
                       const SizedBox(width: 6),
                       Icon(

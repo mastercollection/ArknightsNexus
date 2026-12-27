@@ -528,8 +528,10 @@ class PlanPicture extends StatelessWidget {
                       ),
                     for (final source in moduleSources)
                       UnreleasedBadge(
-                        label: i18n.t('rd.plan.ahead.module',
-                            {'label': unreleasedLabel(i18n, source)}),
+                        label: i18n.t(
+                          'rd.plan.ahead.module',
+                          {'label': unreleasedLabel(i18n, source)},
+                        ),
                         small: true,
                       ),
                   ],
@@ -597,7 +599,8 @@ class PlanPicture extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  row.name,
+                  // The table's name of the item is not what a plan calls it.
+                  row.itemId == expItemId ? i18n.t('rd.plan.exp') : row.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

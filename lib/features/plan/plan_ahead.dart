@@ -105,6 +105,7 @@ class PlanAheadNotice extends StatelessWidget {
                   children: [
                     for (final material in ahead.materials)
                       RdPill(
+                        color: RdColors.surface2,
                         label: '${material.name} ×'
                             '${formatPlanNumber(material.count)}',
                       ),

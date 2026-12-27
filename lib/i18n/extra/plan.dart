@@ -172,16 +172,16 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.ahead.missing':
         '다른 서버에 먼저 나온 모듈 {count}개를 불러오지 못해 비용에서 빠졌습니다. 플랜에는 그대로 남아 있습니다.',
     'rd.plan.form.shared':
-        '정예화, 레벨, 스킬 레벨은 {name}의 플랜에서 정합니다. 여기에서는 {class}의 특화와 모듈만 계획합니다.',
+        '정예화, 레벨, 스킬 레벨은 {name}의 플랜에서 정합니다. 여기에서는 {class}의 마스터리와 모듈만 계획합니다.',
     'rd.plan.form.openBase': '{name} 플랜 열기',
-    'rd.plan.form.others': '프로모션한 직군의 특화와 모듈은 플랜이 따로 있습니다.',
+    'rd.plan.form.others': '프로모션한 직군은 마스터리와 모듈을 따로 올리므로 플랜도 따로 있습니다.',
     'rd.plan.form.open': '{class} 플랜',
     'rd.plan.home.incomplete': '불러오지 못한 데이터가 있어 플랜의 일부가 합계에서 빠졌습니다.',
     'rd.plan.import.failedOperators':
         '오퍼레이터 {count}명의 데이터를 불러오지 못해 제외합니다. 잠시 후 다시 가져와 주세요.',
     'rd.plan.picture.action': '그림으로 저장',
     'rd.plan.picture.actionHint':
-        '오퍼레이터의 목표와 보유·부족 재료를 그림 한 장에 담습니다. 계정 이름은 들어가지 않습니다.',
+        '오퍼레이터의 목표와 보유·부족 재료를 그림에 담습니다. 계정 이름은 들어가지 않습니다.',
     'rd.plan.picture.title': '플랜 그림',
     'rd.plan.picture.pages':
         '그림 한 장에 오퍼레이터를 {count}명까지 담고, 나머지는 다음 장에 담습니다. 이 수는 앱에서 정한 값입니다. 재료는 첫 장에 있습니다.',
@@ -399,7 +399,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.home.incomplete': '部分数据未能加载，合计中缺少计划的一部分。',
     'rd.plan.import.failedOperators': '未能加载 {count} 名干员的数据，已略过。请稍后重新导入。',
     'rd.plan.picture.action': '保存为图片',
-    'rd.plan.picture.actionHint': '将干员的目标以及持有和缺少的材料汇总到一张图片中，不包含账号名称。',
+    'rd.plan.picture.actionHint': '将干员的目标以及持有和缺少的材料汇总到图片中，不包含账号名称。',
     'rd.plan.picture.title': '计划图片',
     'rd.plan.picture.pages':
         '每张图片最多包含 {count} 名干员，其余的放入下一张。该数量由本应用设定。材料在第一张图片中。',
@@ -847,7 +847,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.home.incomplete': '部分資料未能載入，合計中缺少計畫的一部分。',
     'rd.plan.import.failedOperators': '未能載入 {count} 名幹員的資料，已略過。請稍後重新匯入。',
     'rd.plan.picture.action': '儲存為圖片',
-    'rd.plan.picture.actionHint': '將幹員的目標以及持有和缺少的材料彙整到一張圖片中，不包含帳號名稱。',
+    'rd.plan.picture.actionHint': '將幹員的目標以及持有和缺少的材料彙整到圖片中，不包含帳號名稱。',
     'rd.plan.picture.title': '計畫圖片',
     'rd.plan.picture.pages':
         '每張圖片最多包含 {count} 名幹員，其餘的放入下一張。該數量由本應用程式設定。材料在第一張圖片中。',

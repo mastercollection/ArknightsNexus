@@ -1,7 +1,10 @@
+import 'package:flutter/widgets.dart' show TextStyle;
+
 import '../../domain/operator.dart';
 import '../../domain/user_data.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/plan_cost_service.dart';
+import '../../ui/redesign/rd_widgets.dart';
 
 /// `E1 Lv.35`: how a state is written in a route.
 String planStateLabel(UserPlanOperatorState state) =>
@@ -62,6 +65,13 @@ String planRouteLabel(
     }),
   ].join(' · ');
 }
+
+/// How [planRouteLabel] is set: figures in the figure font, the words of a
+/// form's route in the text font.
+TextStyle planRouteStyle(OperatorDetail detail, {required double fontSize}) =>
+    isPlanForm(detail)
+        ? TextStyle(fontSize: fontSize, color: RdColors.secondary2)
+        : RdText.mono(fontSize: fontSize, color: RdColors.secondary2);
 
 /// The name for a screen reader and wherever a form stands without its
 /// class: `아미야 (가드)`.

@@ -25,7 +25,10 @@ void main() {
         operatorService: PlanFakeOperatorService([
           for (var index = 0; index < count; index++)
             planOperatorDetail(
-                'char_${100 + index}', 'Operator $index', 'Caster'),
+              'char_${100 + index}',
+              'Operator $index',
+              'Caster',
+            ),
         ]),
         itemService: PlanFakeItemService(owned: const {'4001': 5}),
         userDataRepository: PlanMemoryUserDataRepository(

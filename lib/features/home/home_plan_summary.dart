@@ -241,6 +241,14 @@ class HomePlanSummaryCard extends ConsumerWidget {
             summary,
             compact: compact,
           ),
+          if (totals.ahead.modules > 0)
+            Text(
+              i18n.t('rd.plan.ahead.included', {
+                'count': totals.ahead.modules,
+              }),
+              key: const Key('home-plan-ahead'),
+              style: RdText.caption,
+            ),
           if (summary.incomplete) incomplete,
         ];
       },
@@ -445,7 +453,8 @@ class _PlannedOperatorRow extends ConsumerWidget {
                       SizedBox(height: compact ? 2 : 4),
                       Text(
                         route,
-                        maxLines: 1,
+                        // The route of a form names its class and module too.
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: compact ? 12 : 13,

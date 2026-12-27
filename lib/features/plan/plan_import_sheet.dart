@@ -227,8 +227,10 @@ class _ImportRow extends StatelessWidget {
                     children: [
                       for (final source in sources)
                         UnreleasedBadge(
-                          label: i18n.t('rd.plan.ahead.module',
-                              {'label': unreleasedLabel(i18n, source)}),
+                          label: i18n.t(
+                            'rd.plan.ahead.module',
+                            {'label': unreleasedLabel(i18n, source)},
+                          ),
                           small: true,
                         ),
                     ],
