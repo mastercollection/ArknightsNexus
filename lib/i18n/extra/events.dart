@@ -109,6 +109,7 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.enemies': '등장하는 적',
     'events.detail.enemies.note':
         '스테이지의 레벨 데이터에 있는 적입니다. 특정 난이도나 조건에서만 나오는 적과 소환되는 적도 포함합니다.',
+    'events.detail.enemies.adverse': '목록에 없는 고난 험지 환경 스테이지의 적도 포함합니다.',
     'events.detail.enemies.missing': '레벨 데이터가 없는 스테이지 {count}개는 제외했습니다.',
     'events.detail.enemies.variants': '도감에 없는 스테이지 전용 변형 {count}종은 제외했습니다.',
     'events.detail.enemies.stages': '스테이지 {count}개',
@@ -215,6 +216,7 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.stages.cost.differs': '记录修复中理智消耗不同的关卡：{stages}',
     'events.detail.enemies': '出现的敌人',
     'events.detail.enemies.note': '关卡数据中的敌人，包含仅在特定难度或条件下出现的敌人以及召唤出的敌人。',
+    'events.detail.enemies.adverse': '也包含关卡列表中未列出的磨难险地环境关卡的敌人。',
     'events.detail.enemies.missing': '已略去没有关卡数据的 {count} 个关卡。',
     'events.detail.enemies.variants': '已略去图鉴未收录的 {count} 种关卡专用变体。',
     'events.detail.enemies.stages': '{count} 个关卡',
@@ -325,6 +327,7 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.enemies': '登場する敵',
     'events.detail.enemies.note':
         'ステージデータに含まれる敵です。特定の難易度や条件でのみ出現する敵、召喚される敵も含みます。',
+    'events.detail.enemies.adverse': '一覧にない厄難奮戦環境のステージの敵も含みます。',
     'events.detail.enemies.missing': 'データのない{count}ステージは除いています。',
     'events.detail.enemies.variants': '図鑑にないステージ専用の{count}種は除いています。',
     'events.detail.enemies.stages': '{count}ステージ',
@@ -431,6 +434,7 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.stages.cost.differs': '記錄修復中理智消耗不同的關卡：{stages}',
     'events.detail.enemies': '出現的敵人',
     'events.detail.enemies.note': '關卡資料中的敵人，包含僅在特定難度或條件下出現的敵人以及召喚出的敵人。',
+    'events.detail.enemies.adverse': '也包含關卡列表中未列出的磨難險地環境關卡的敵人。',
     'events.detail.enemies.missing': '已略去沒有關卡資料的 {count} 個關卡。',
     'events.detail.enemies.variants': '已略去圖鑑未收錄的 {count} 種關卡專用變體。',
     'events.detail.enemies.stages': '{count} 個關卡',
@@ -555,6 +559,8 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.enemies': 'Enemies',
     'events.detail.enemies.note':
         'The enemies in the stages\' level data, including those that only appear on some difficulties or conditions and those that are summoned.',
+    'events.detail.enemies.adverse':
+        'Also includes the enemies of the Adverse Environment stages, which the stage list leaves out.',
     'events.detail.enemies.missing':
         'Stages without level data, left out: {count}.',
     'events.detail.enemies.variants':

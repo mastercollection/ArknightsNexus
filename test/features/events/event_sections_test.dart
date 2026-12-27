@@ -11,9 +11,11 @@ import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/events/events_widgets.dart';
 import 'package:arknight_nexus/features/modules/modules_tool.dart';
 import 'package:arknight_nexus/features/skins/skins_tool.dart';
+import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fixtures/packs/events/events_fixture.dart';
@@ -106,6 +108,70 @@ void main() {
         expect(_box(tester, find.text('눈의 악동')).target, isNull);
       });
 
+      testWidgets('of Adverse Environment stages are included, with a note',
+          (tester) async {
+        const level = 'obt/main/level_tough_ex01';
+        Future<void> open(List<StageSummary> stages) => pumpEvents(
+              tester,
+              location: page,
+              size: size,
+              snapshot: eventsTestSnapshot(
+                stages: stages,
+                enemies: [
+                  ...roster.enemies,
+                  const EnemyEntry(
+                    enemyId: 'enemy_1424_lrboom_2',
+                    name: '악성 분진 원석충 α',
+                    levelType: 'NORMAL',
+                  ),
+                ],
+              ),
+              packs: eventsFakePacks(levels: roster.levels)
+                ..put(
+                  RegionCode.kr,
+                  levelIndexPack,
+                  const LevelIndexShard(
+                    levels: {
+                      level: LevelIndexEntry(
+                        levelId: level,
+                        enemies: [
+                          LevelIndexEnemy(
+                            enemyId: 'enemy_1424_lrboom_2',
+                            fixedCount: 1,
+                          ),
+                        ],
+                      ),
+                    },
+                  ),
+                  shard: 'obt_main',
+                ),
+            );
+        final note = find.textContaining(_t('events.detail.enemies.adverse'));
+
+        await open(roster.stages);
+        expect(find.text('악성 분진 원석충 α'), findsNothing);
+        expect(note, findsNothing);
+
+        await tester.pumpWidget(const SizedBox());
+        await open([
+          ...roster.stages,
+          const StageSummary(
+            stageId: 'tough_ex01',
+            code: 'OS-EX-1',
+            name: '',
+            zoneId: 'act46side_zone2',
+            stageType: 'MAIN',
+            difficulty: 'NORMAL',
+            diffGroup: 'TOUGH',
+            levelId: 'Obt/Main/level_tough_ex01',
+            apCost: 0,
+          ),
+        ]);
+        expect(find.text('악성 분진 원석충 α'), findsOneWidget);
+        expect(note, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('are left out when no level is in the index', (tester) async {
         await pumpEvents(
           tester,
@@ -166,6 +232,38 @@ void main() {
         );
         expect(find.text('적 25'), findsNothing);
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('add 200 at a time when there are more', (tester) async {
+        await pumpEvents(
+          tester,
+          location: page,
+          size: size,
+          snapshot: _crowd(250),
+          packs: eventsFakePacks(levels: _crowdLevels(250)),
+        );
+        final more =
+            find.text(_t('events.detail.enemies.more', {'count': 200}));
+        final all = find.text(_t('events.detail.missions.all', {'count': 250}));
+        expect(find.text('적 24'), findsOneWidget);
+        expect(find.text('적 25'), findsNothing);
+        expect(all, findsNothing);
+        await _tap(tester, more);
+        expect(find.text('적 224'), findsOneWidget);
+        expect(find.text('적 225'), findsNothing);
+        expect(more, findsNothing);
+        await _tap(tester, all);
+        expect(find.text('적 250'), findsOneWidget);
+        expect(all, findsNothing);
+        await _tap(
+          tester,
+          _in<EventEnemiesSection>(
+            find.text(_t('events.detail.missions.less')),
+          ),
+        );
+        expect(find.text('적 24'), findsOneWidget);
+        expect(find.text('적 25'), findsNothing);
+        expect(more, findsOneWidget);
       });
     });
 

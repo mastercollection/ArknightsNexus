@@ -15,22 +15,23 @@ void main() {
     EventEntry? of,
     Map<String, LevelIndexEntry>? levels,
     List<EnemyEntry>? enemies,
+    List<StageSummary>? stages,
   }) =>
       eventEnemyRoster(
         event: of ?? event,
-        levelIds: eventLevelIds(of ?? event, roster.stages),
+        levelIds: eventLevelIds(of ?? event, stages ?? roster.stages),
         levels: levels ?? roster.levels.levels,
         enemies: enemies ?? roster.enemies,
       );
 
   test('the levels are those of the stages the event lists', () {
     expect(eventLevelIds(event, roster.stages), {
-      'act46side_tr01': 'Activities/act46side/level_act46side_tr01',
-      'act46side_07': 'Activities/act46side/level_act46side_07',
-      'act46side_ex01': 'Activities/act46side/level_act46side_ex01',
-      'act46side_ex02': 'Activities/act46side/level_act46side_ex02',
-      'act46side_s01': 'Activities/act46side/level_act46side_sub-1-1',
-      'act46side_s02': 'Activities/act46side/level_act46side_sub-1-2',
+      'act46side_tr01': {'Activities/act46side/level_act46side_tr01'},
+      'act46side_07': {'Activities/act46side/level_act46side_07'},
+      'act46side_ex01': {'Activities/act46side/level_act46side_ex01'},
+      'act46side_ex02': {'Activities/act46side/level_act46side_ex02'},
+      'act46side_s01': {'Activities/act46side/level_act46side_sub-1-1'},
+      'act46side_s02': {'Activities/act46side/level_act46side_sub-1-2'},
     });
   });
 
@@ -60,6 +61,7 @@ void main() {
     );
     expect(built.missingStages, 0);
     expect(built.variantCount, 0);
+    expect(built.hasAdverse, isFalse);
   });
 
   test('a boss comes before the elites', () {
@@ -108,5 +110,91 @@ void main() {
     );
     expect(built.enemies, hasLength(13));
     expect(built.variantCount, 1);
+  });
+
+  group('An Adverse Environment stage', () {
+    // Named only by its level, as six enemies of chapter 14 are.
+    const only = EnemyEntry(
+      enemyId: 'enemy_1424_lrboom_2',
+      name: '악성 분진 원석충 α',
+      levelType: 'NORMAL',
+    );
+    final enemies = [...roster.enemies, only];
+
+    StageSummary adverse(
+      String id,
+      String code, {
+      String zoneId = 'act46side_zone2',
+      String diffGroup = 'TOUGH',
+    }) =>
+        StageSummary(
+          stageId: id,
+          code: code,
+          name: '',
+          zoneId: zoneId,
+          stageType: 'MAIN',
+          difficulty: 'NORMAL',
+          diffGroup: diffGroup,
+          levelId: 'Obt/Main/level_$id',
+          apCost: 0,
+        );
+    Map<String, LevelIndexEntry> levelsWith(String id) => {
+          ...roster.levels.levels,
+          'obt/main/level_$id': LevelIndexEntry(
+            levelId: 'obt/main/level_$id',
+            enemies: [
+              for (final enemy in [only.enemyId, 'enemy_10138_xdsnow_2'])
+                LevelIndexEnemy(enemyId: enemy, fixedCount: 1),
+            ],
+          ),
+        };
+    int? countOf(EventEnemyRoster built, String id) => built.enemies
+        .where((entry) => entry.enemy.enemyId == id)
+        .firstOrNull
+        ?.stageCount;
+
+    test('adds its enemies to the stage of its code', () {
+      final built = build(
+        stages: [adverse('tough_ex01', 'OS-EX-1'), ...roster.stages],
+        levels: levelsWith('tough_ex01'),
+        enemies: enemies,
+      );
+      expect(countOf(built, only.enemyId), 1);
+      // In OS-EX-1 on both difficulties: still the four stages of before.
+      expect(countOf(built, 'enemy_10138_xdsnow_2'), 4);
+      expect(built.missingStages, 0);
+      expect(built.hasAdverse, isTrue);
+    });
+
+    test('is a stage of its own when no other has its code', () {
+      final built = build(
+        stages: [...roster.stages, adverse('hard_01', 'H14-1')],
+        levels: levelsWith('hard_01'),
+        enemies: enemies,
+      );
+      expect(countOf(built, only.enemyId), 1);
+      expect(countOf(built, 'enemy_10138_xdsnow_2'), 5);
+      expect(built.hasAdverse, isTrue);
+    });
+
+    test('is counted when the index lacks its level', () {
+      final built = build(
+        stages: [...roster.stages, adverse('tough_ex01', 'OS-EX-1')],
+        enemies: enemies,
+      );
+      expect(built.missingStages, 1);
+      expect(built.hasAdverse, isFalse);
+      expect(countOf(built, 'enemy_10138_xdsnow_2'), 4);
+    });
+
+    test('of another zone, or of Story Mode, is not the event\'s', () {
+      expect(
+        eventLevelIds(event, [
+          adverse('tough_ex01', 'OS-EX-1', zoneId: 'main_14'),
+          adverse('easy_ex01', 'OS-EX-1', diffGroup: 'EASY'),
+        ]),
+        isEmpty,
+      );
+    });
   });
 }

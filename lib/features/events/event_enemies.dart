@@ -17,8 +17,9 @@ class EventEnemy {
 
   final EnemyEntry enemy;
 
-  /// The stages the event's page lists: a Challenge Mode variant plays the
-  /// level of its stage and is not counted again.
+  /// A stage counts once, on whichever difficulties the enemy is in it: its
+  /// Challenge Mode plays the same level, its Adverse Environment version one
+  /// of its own.
   final int stageCount;
 }
 
@@ -28,6 +29,7 @@ class EventEnemyRoster {
     this.enemies = const [],
     this.variantCount = 0,
     this.missingStages = 0,
+    this.hasAdverse = false,
   });
 
   /// Bosses first, then elites; of one rank the enemy of more stages first,
@@ -39,8 +41,13 @@ class EventEnemyRoster {
   /// They have no name and no page, so [enemies] leaves them out.
   final int variantCount;
 
-  /// The stages with a battle whose level the index lacks.
+  /// The stages with a battle whose level the index lacks; an Adverse
+  /// Environment version whose own level is missing is one more.
   final int missingStages;
+
+  /// Whether Adverse Environment stages are in it, which the page's list of
+  /// stages leaves out.
+  final bool hasAdverse;
 
   static const empty = EventEnemyRoster();
 
@@ -49,20 +56,46 @@ class EventEnemyRoster {
 
 /// The level files of [event]'s stages, by stage id. A stage without a
 /// battle, or one the region's stage table does not have, has none.
-Map<String, String> eventLevelIds(
+///
+/// The Adverse Environment stages (`diffGroup` `TOUGH`) of a main story
+/// chapter have level files of their own, some with enemies no other stage
+/// has, and [EventEntry.zones] leaves them out. Their files are added to the
+/// stage of the same code; one without such a stage (H14-1) stands under its
+/// own id.
+Map<String, Set<String>> eventLevelIds(
   EventEntry event,
   Iterable<StageSummary> stages,
 ) {
-  final wanted = {
-    for (final zone in event.zones)
-      for (final stage in zone.stages) stage.stageId,
-  };
-  return {
-    for (final stage in stages)
-      if (stage.levelId case final levelId? when wanted.contains(stage.stageId))
-        stage.stageId: levelId,
-  };
+  final zones = {for (final zone in event.zones) zone.zoneId};
+  final listed = _battlesOf(event);
+  final levelIds = <String, Set<String>>{};
+  final byCode = <(String, String), String>{};
+  final adverse = <(StageSummary, String)>[];
+  for (final stage in stages) {
+    final levelId = stage.levelId;
+    if (levelId == null) {
+      continue;
+    }
+    if (listed.contains(stage.stageId)) {
+      levelIds[stage.stageId] = {levelId};
+      byCode[(stage.zoneId, stage.code)] = stage.stageId;
+    } else if (stage.diffGroup == 'TOUGH' && zones.contains(stage.zoneId)) {
+      adverse.add((stage, levelId));
+    }
+  }
+  for (final (stage, levelId) in adverse) {
+    final id = byCode[(stage.zoneId, stage.code)] ?? stage.stageId;
+    (levelIds[id] ??= {}).add(levelId);
+  }
+  return levelIds;
 }
+
+/// The stages with a battle the event's page lists.
+Set<String> _battlesOf(EventEntry event) => {
+      for (final zone in event.zones)
+        for (final stage in zone.stages)
+          if (!stage.isStory) stage.stageId,
+    };
 
 /// Joins the stages of [event] with the level index.
 ///
@@ -75,26 +108,28 @@ Map<String, String> eventLevelIds(
 /// [LevelIndexService.levels].
 EventEnemyRoster eventEnemyRoster({
   required EventEntry event,
-  required Map<String, String> levelIds,
+  required Map<String, Set<String>> levelIds,
   required Map<String, LevelIndexEntry> levels,
   required Iterable<EnemyEntry> enemies,
 }) {
+  final listed = _battlesOf(event);
   final counts = <String, int>{};
-  final seen = <String>{};
   var missing = 0;
-  for (final zone in event.zones) {
-    for (final stage in zone.stages) {
-      if (stage.isStory || !seen.add(stage.stageId)) {
-        continue;
-      }
-      final level = levels[levelIndexKey(levelIds[stage.stageId] ?? '')];
+  var hasAdverse = false;
+  for (final stageId in {...listed, ...levelIds.keys}) {
+    final found = <String>{};
+    // Behind the stage's own level, and under other ids: Adverse Environment.
+    for (final (index, levelId) in (levelIds[stageId] ?? const {''}).indexed) {
+      final level = levels[levelIndexKey(levelId)];
       if (level == null) {
         missing++;
         continue;
       }
-      for (final enemy in level.enemies) {
-        counts[enemy.enemyId] = (counts[enemy.enemyId] ?? 0) + 1;
-      }
+      hasAdverse = hasAdverse || index > 0 || !listed.contains(stageId);
+      found.addAll(level.enemies.map((enemy) => enemy.enemyId));
+    }
+    for (final enemyId in found) {
+      counts[enemyId] = (counts[enemyId] ?? 0) + 1;
     }
   }
   if (counts.isEmpty) {
@@ -109,6 +144,7 @@ EventEnemyRoster eventEnemyRoster({
     enemies: found,
     variantCount: counts.length - found.length,
     missingStages: missing,
+    hasAdverse: hasAdverse,
   );
 }
 
@@ -167,7 +203,10 @@ Future<EventEnemyRoster> _load(
   return eventEnemyRoster(
     event: event,
     levelIds: levelIds,
-    levels: await service.levels(region, levelIds.values),
+    levels: await service.levels(
+      region,
+      levelIds.values.expand((ids) => ids),
+    ),
     enemies: snapshot.enemies,
   );
 }

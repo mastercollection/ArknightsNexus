@@ -55,6 +55,7 @@ class _EventEnemiesSectionState extends ConsumerState<EventEnemiesSection> {
           ? null
           : [
               i18n.t('events.detail.enemies.note'),
+              if (roster.hasAdverse) i18n.t('events.detail.enemies.adverse'),
               if (roster.missingStages > 0)
                 i18n.t(
                   'events.detail.enemies.missing',
