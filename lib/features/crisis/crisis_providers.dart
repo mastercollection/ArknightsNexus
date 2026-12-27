@@ -70,7 +70,9 @@ final crisisLookupOfProvider =
 });
 
 /// From chapter 9 on a code names up to three stages, one per environment;
-/// the matrix is modelled on the hardest, the one whose enemies it has.
+/// the matrix table does not say which it means, and the enemies of the
+/// standard and the adverse one are the same. Linking the hardest is our own
+/// choice.
 int _environmentRank(StageSummary stage) => switch (stage.diffGroup) {
       'TOUGH' => 2,
       'EASY' => 0,
