@@ -17,7 +17,6 @@ import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
-import 'package:arknight_nexus/services/pack_service.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
