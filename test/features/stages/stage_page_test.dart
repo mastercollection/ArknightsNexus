@@ -281,9 +281,15 @@ void main() {
             findsOneWidget,
           );
           expect(find.text(_i18n.t('stages.ap', {'ap': 15})), findsNothing);
-          // EXP and LMD go with the cost: the event's are not the record's.
+          // EXP and LMD go with the cost: the event's are not the record's,
+          // and what the record gives is worked out from its cost.
           final gains = find.textContaining('용문폐');
-          expect(gains, findsNothing);
+          expect(find.text('명성 120 (★3 144) · 추정'), findsOneWidget);
+          expect(find.text('용문폐 120 (★3 144) · 추정'), findsOneWidget);
+          expect(
+            find.byTooltip(_i18n.t('stages.gainEstimateNote')),
+            findsNWidgets(2),
+          );
           expect(find.textContaining('150'), findsNothing);
 
           // The same event, a stage that costs the same in both.
@@ -292,6 +298,7 @@ void main() {
           expect(find.textContaining('(이벤트 기준)'), findsNothing);
           expect(find.textContaining('이성 '), findsOneWidget);
           expect(gains, findsOneWidget);
+          expect(find.textContaining('추정'), findsNothing);
 
           // Free in the record.
           await pump(tester, 'a003_01', from: records);
@@ -299,7 +306,66 @@ void main() {
             find.text(_i18n.t('stages.apRecord', {'ap': 0})),
             findsOneWidget,
           );
+          expect(gains, findsNothing);
           expect(tester.takeException(), isNull);
+        });
+
+        testWidgets('does so for a main story episode', (tester) async {
+          await pump(tester, 'main_15-02', from: records);
+
+          expect(find.text('\'용기\'의 배지'), findsNothing);
+          expect(find.text('액화 고에너지 가스'), findsOneWidget);
+          expect(
+            find.text(_i18n.t('stages.rewards.recordOwn')),
+            findsOneWidget,
+          );
+          for (final note in notes) {
+            expect(find.textContaining(note), findsNothing);
+          }
+          expect(find.text(_i18n.t('stages.ap', {'ap': 21})), findsOneWidget);
+          // It is no event stage for that.
+          expect(find.text(_i18n.t('stages.event.permanent')), findsNothing);
+          expect(tester.takeException(), isNull);
+
+          // While the event ran it gave the token, and no gas.
+          final running = DateTime.fromMillisecondsSinceEpoch(1759000000000);
+          await pump(
+            tester,
+            'main_15-02',
+            from: records,
+            overrides: [eventsClockProvider.overrideWithValue(() => running)],
+          );
+          expect(find.text('\'용기\'의 배지'), findsOneWidget);
+          expect(find.text('액화 고에너지 가스'), findsNothing);
+          expect(
+            find.text(_i18n.t('stages.rewards.recordOwn')),
+            findsNothing,
+          );
+        });
+
+        testWidgets('warns on a main story episode without the lists',
+            (tester) async {
+          final events = records.events;
+          await pump(
+            tester,
+            'main_15-02',
+            from: records,
+            packs: FakePackService()
+              ..put(
+                RegionCode.kr,
+                eventsPack,
+                EventsData(events: events.events, retros: events.retros),
+              ),
+          );
+          expect(find.text('\'용기\'의 배지'), findsOneWidget);
+          expect(
+            find.text(_i18n.t('stages.rewards.recordLists')),
+            findsOneWidget,
+          );
+          expect(
+            find.text(_i18n.t('farm.row.apEvent', {'ap': 21})),
+            findsOneWidget,
+          );
         });
 
         testWidgets('shows the event\'s while it runs', (tester) async {
@@ -615,6 +681,8 @@ void main() {
       'stages.rewards.recordCost',
       'stages.rewards.recordOwn',
       'stages.apRecord',
+      'stages.gainEstimate',
+      'stages.gainEstimateNote',
       'stages.rewards.eventWord',
       'stages.rewards.noRates',
       'stages.annihilation.rewards',

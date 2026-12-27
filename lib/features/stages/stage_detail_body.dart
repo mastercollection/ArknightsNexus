@@ -285,6 +285,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         final stage = _stage;
         final names = ref.watch(stageZoneNamesProvider);
         final event = stage == null ? null : names.eventOf(stage);
+        // A main story episode has a record without having an [event].
+        final hasRecord = stage != null && names.hasRecord(stage);
         final record = stage == null ? null : names.recordOf(stage);
         header = _Header(
           i18n: i18n,
@@ -293,6 +295,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           stage: stage,
           zone: stage == null ? null : names.headingOf(stage),
           event: event,
+          hasRecord: hasRecord,
           record: record,
           onEvent: event == null || !available(eventsTool)
               ? null
@@ -345,7 +348,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             i18n,
             code: stage.code,
             stage: stage,
-            hasRecord: event?.hasRecord ?? false,
+            hasRecord: hasRecord,
             record: record,
             codex: available(enemiesTool),
           );
@@ -389,7 +392,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
 
   /// The battle's cards. [stage] adds what the stage table knows (briefing,
   /// rewards); a level file alone has [code] and its own numbers. With
-  /// [hasRecord] the stage's event stays open as a permanent record, and
+  /// [hasRecord] the stage's event has an open permanent record, and
   /// [record] is the stage as that has it. With [codex] an enemy opens in
   /// the enemy codex. [ahead] is the region a level comes from that the
   /// reader's region does not have yet.
@@ -606,6 +609,7 @@ class _Header extends StatelessWidget {
     required this.zone,
     required this.event,
     required this.backTooltip,
+    this.hasRecord = false,
     this.record,
     required this.variants,
     required this.onBack,
@@ -631,7 +635,10 @@ class _Header extends StatelessWidget {
   final String? zone;
   final StageEvent? event;
 
-  /// [stage] as the open permanent record of [event] has it.
+  /// Whether the event of [stage] has an open permanent record.
+  final bool hasRecord;
+
+  /// [stage] as that record has it; null while the event itself runs.
   final StageRecord? record;
 
   /// Opens the page of [event]; null shows the zone as plain text.
@@ -648,6 +655,18 @@ class _Header extends StatelessWidget {
 
   /// Null hides the variant switch.
   final ValueChanged<String>? onVariant;
+
+  /// The EXP or LMD of a clear. The data does not list what a record with a
+  /// cost of its own gives, so that is marked as [estimated].
+  Widget _gain(String text, {required bool estimated}) {
+    if (!estimated) {
+      return RdPill(label: text);
+    }
+    return Tooltip(
+      message: i18n.t('stages.gainEstimateNote'),
+      child: RdPill(label: i18n.t('stages.gainEstimate', {'gain': text})),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -671,7 +690,7 @@ class _Header extends StatelessWidget {
               RdPill(
                 label: i18n.t(
                   // The permanent record may cost another amount.
-                  (event?.hasRecord ?? false) && !(record?.costKnown ?? false)
+                  hasRecord && !(record?.costKnown ?? false)
                       ? 'farm.row.apEvent'
                       : 'stages.ap',
                   {'ap': stage.apCost},
@@ -683,18 +702,20 @@ class _Header extends StatelessWidget {
                 label: i18n.t('stages.recommended', {'level': level}),
               ),
             if (gains!.expGain > 0)
-              RdPill(
-                label: i18n.t('stages.exp', {
+              _gain(
+                i18n.t('stages.exp', {
                   'exp': formatWholeNumber(gains.expGain),
                   'full': formatWholeNumber(_threeStarGain(gains.expGain)),
                 }),
+                estimated: record?.ownCost ?? false,
               ),
             if (gains.goldGain > 0)
-              RdPill(
-                label: i18n.t('stages.lmd', {
+              _gain(
+                i18n.t('stages.lmd', {
                   'lmd': formatWholeNumber(gains.goldGain),
                   'full': formatWholeNumber(_threeStarGain(gains.goldGain)),
                 }),
+                estimated: record?.ownCost ?? false,
               ),
           ];
     final variantSwitch =

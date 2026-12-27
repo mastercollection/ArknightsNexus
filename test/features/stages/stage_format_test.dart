@@ -341,13 +341,15 @@ void main() {
 
     test('an event is permanent once its record is open', () {
       bool permanent(String stageId, int now) {
-        final event = StageZoneNames(
+        final names = StageZoneNames(
           _i18n,
           events: fixture.events,
           nowSeconds: now,
-        ).eventOf(fixture.stage(stageId))!;
+        );
+        final stage = fixture.stage(stageId);
+        final event = names.eventOf(stage)!;
         // None of them is a mode without an end.
-        expect(event.hasRecord, event.isPermanent);
+        expect(names.hasRecord(stage), event.isPermanent);
         return event.isPermanent;
       }
 
@@ -378,8 +380,8 @@ void main() {
         expect(record.costKnown && record.rewardsKnown, isTrue);
         expect(record.ownCost && record.ownRewards, isTrue);
         expect(record.stage.apCost, 12);
-        // They go with the cost, and the event's are not the record's.
-        expect((record.stage.expGain, record.stage.goldGain), (0, 0));
+        // They go with the cost: 120 each in the record's own table.
+        expect((record.stage.expGain, record.stage.goldGain), (120, 120));
         expect(record.stage.stageId, 'act25side_06');
         expect(record.stage.levelId, records.stage('act25side_06').levelId);
         expect(
@@ -407,6 +409,45 @@ void main() {
           ),
           hasLength(7),
         );
+      });
+
+      test('gives no EXP or LMD where it is free', () {
+        final record = of('a003_01')!;
+
+        expect(records.stage('a003_01').expGain, 120);
+        expect(record.stage.apCost, 0);
+        expect((record.stage.expGain, record.stage.goldGain), (0, 0));
+      });
+
+      test('is there for a main story episode that opened as an event', () {
+        final stage = records.stage('main_15-02');
+        List<String> ids(StageSummary stage) =>
+            [for (final reward in stage.rewards) reward.id];
+
+        final record = of('main_15-02')!;
+        expect(record.ownCost, isFalse);
+        expect(record.ownRewards, isTrue);
+        expect(record.stage.apCost, 21);
+        // The table lists no LMD for it, only as a drop.
+        expect((record.stage.expGain, record.stage.goldGain), (210, 0));
+        expect(ids(stage), contains('act2mainss_token'));
+        expect(ids(stage), isNot(contains('31103')));
+        expect(ids(record.stage), isNot(contains('act2mainss_token')));
+        expect(ids(record.stage), contains('31103'));
+
+        // The event ran until 1759172399; its record opened a second later.
+        expect(of('main_15-02', now: 1759172399), isNull);
+        expect(of('main_15-02', now: 1759172400), isNotNull);
+
+        // It stays a main story stage, without an event.
+        final names = StageZoneNames(
+          _i18n,
+          events: records.events,
+          nowSeconds: StageListsFixture.nowSeconds,
+        );
+        expect(names.hasRecord(stage), isTrue);
+        expect(names.eventOf(stage), isNull);
+        expect(names.headingOf(stage), stage.zoneName);
       });
 
       test('is the stage of the table while the pack says nothing', () {

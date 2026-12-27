@@ -102,7 +102,6 @@ class StageEvent {
     required this.name,
     required this.startTime,
     this.isPermanent = false,
-    this.hasRecord = false,
   });
 
   final String id;
@@ -115,22 +114,16 @@ class StageEvent {
   /// is open, or it is a mode without an end.
   final bool isPermanent;
 
-  /// Whether its permanent record (Record Restoration) is open. The stages
-  /// of the region's table are the event's own: the record may drop other
-  /// items and cost another amount of sanity.
-  final bool hasRecord;
-
   @override
   bool operator ==(Object other) =>
       other is StageEvent &&
       other.id == id &&
       other.name == name &&
       other.startTime == startTime &&
-      other.isPermanent == isPermanent &&
-      other.hasRecord == hasRecord;
+      other.isPermanent == isPermanent;
 
   @override
-  int get hashCode => Object.hash(id, name, startTime, isPermanent, hasRecord);
+  int get hashCode => Object.hash(id, name, startTime, isPermanent);
 }
 
 /// A stage as the open permanent record (Record Restoration) of its event
@@ -155,11 +148,18 @@ class StageRecord {
   /// The same for its rewards.
   final bool rewardsKnown;
 
-  /// Whether the record costs another amount than the event did.
+  /// Whether the record costs another amount than the event did. The EXP
+  /// and LMD of [stage] are then [_gainPerSanity] of that cost, an estimate:
+  /// the pack does not list them.
   final bool ownCost;
 
   /// Whether the record gives other rewards than the event did.
   final bool ownRewards;
+
+  /// The EXP, and the LMD, the record gives for a point of sanity. In the
+  /// tables of every region this holds for each stage whose record costs
+  /// another amount (`stage_records_full_data_test.dart` checks it).
+  static const _gainPerSanity = 10;
 
   /// [table] is the stage of the region's table, which is the event's own.
   /// The pack lists only what differs from it; an empty list says that the
@@ -167,6 +167,7 @@ class StageRecord {
   factory StageRecord.of(StageSummary table, EventsData events) {
     final cost = events.recordCosts[table.stageId];
     final rewards = events.recordRewards[table.stageId];
+    final ownCost = cost != null && cost != table.apCost;
     return StageRecord(
       stage: cost == null && rewards == null
           ? table
@@ -186,17 +187,15 @@ class StageRecord {
               bossMark: table.bossMark,
               description: table.description,
               rewards: rewards ?? table.rewards,
-              // They go with the cost, and the pack does not say what the
-              // record gives: better none than the event's.
-              expGain: cost == null ? table.expGain : 0,
-              goldGain: cost == null ? table.goldGain : 0,
+              expGain: ownCost ? cost * _gainPerSanity : table.expGain,
+              goldGain: ownCost ? cost * _gainPerSanity : table.goldGain,
               hardStageId: table.hardStageId,
               sixStarStageId: table.sixStarStageId,
               sixStarRules: table.sixStarRules,
             ),
       costKnown: events.recordCosts.isNotEmpty,
       rewardsKnown: events.recordRewards.isNotEmpty,
-      ownCost: cost != null && cost != table.apCost,
+      ownCost: ownCost,
       ownRewards: rewards != null,
     );
   }
@@ -263,15 +262,28 @@ class StageZoneNames {
     if (event == null) {
       return null;
     }
-    final retro = events.retros[event.retroId];
-    final hasRecord = retro != null && retro.startTime <= nowSeconds;
     return StageEvent(
       id: event.id,
       name: events.zoneTitle(stage.zoneId) ?? event.name,
       startTime: event.startTime,
-      isPermanent: event.isPermanent || hasRecord,
-      hasRecord: hasRecord,
+      isPermanent: event.isPermanent || _isOpen(event),
     );
+  }
+
+  /// Whether the permanent record (Record Restoration) of the event [stage]
+  /// belongs to is open. The stages of the region's table are the event's
+  /// own: the record may drop other items and cost another amount of sanity.
+  ///
+  /// So it is for a main story episode that opened as an event, which has
+  /// no [eventOf].
+  bool hasRecord(StageSummary stage) {
+    final event = events?.eventOfZone(stage.zoneId);
+    return event != null && _isOpen(event);
+  }
+
+  bool _isOpen(EventEntry event) {
+    final retro = events?.retros[event.retroId];
+    return retro != null && retro.startTime <= nowSeconds;
   }
 
   /// [stage] as it is played now that its event is over and the permanent
@@ -279,10 +291,10 @@ class StageZoneNames {
   /// and for every stage without an open record.
   StageRecord? recordOf(StageSummary stage) {
     final events = this.events;
-    if (events == null || !(eventOf(stage)?.hasRecord ?? false)) {
+    final event = events?.eventOfZone(stage.zoneId);
+    if (events == null || event == null || !_isOpen(event)) {
       return null;
     }
-    final event = events.eventOfZone(stage.zoneId)!;
     final running = event.startTime <= nowSeconds && nowSeconds < event.endTime;
     return running ? null : StageRecord.of(stage, events);
   }
