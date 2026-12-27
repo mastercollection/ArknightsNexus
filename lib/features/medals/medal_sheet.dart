@@ -170,7 +170,7 @@ class _MedalSheetState extends ConsumerState<_MedalSheet> {
         medalConditionText(i18n, medal),
         style: const TextStyle(fontSize: 14, height: 1.6, color: RdColors.text),
       ),
-      if (medal.condition.isEmpty && required.isNotEmpty) ...[
+      if (required.isNotEmpty) ...[
         const SizedBox(height: 8),
         for (final part in required) _medalLink(i18n, part),
       ],

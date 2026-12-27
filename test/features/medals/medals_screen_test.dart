@@ -1,6 +1,7 @@
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/medals.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/medals/medals_settings.dart';
 import 'package:arknight_nexus/features/medals/medals_tool.dart';
@@ -126,6 +127,42 @@ void main() {
       });
     });
   }
+
+  testWidgets('a medal with a text of its own has those it takes as well',
+      (tester) async {
+    const condition = '협동 경기#1 이벤트 기간 동안, 모든 훈장 획득';
+    await pumpMedals(
+      tester,
+      size: medalsPhone,
+      location: medalPath('medal_activity_act1multi_01'),
+      packs: medalsFakePacks(
+        MedalsData(
+          types: const [MedalType(id: 'activityMedal', name: '이벤트 훈장')],
+          sets: const [],
+          medals: const [
+            Medal(
+              id: 'medal_activity_act1multi_01',
+              name: '협동 선구자 훈장',
+              typeId: 'activityMedal',
+              condition: condition,
+              requiredIds: ['medal_activity_act1multi_10'],
+            ),
+            Medal(
+              id: 'medal_activity_act1multi_10',
+              name: '협동 트랜드 훈장 I',
+              typeId: 'activityMedal',
+              condition: "협동 경기#1 이벤트 기간 동안, 컬렉션 '놀이 친구' 획득",
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.widgetWithText(SelectableText, condition), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('medal-part-medal_activity_act1multi_10')),
+      findsOneWidget,
+    );
+  });
 
   group('search and filters', () {
     testWidgets('narrow the list and say how many are left', (tester) async {
