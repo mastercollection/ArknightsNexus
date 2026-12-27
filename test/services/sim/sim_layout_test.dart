@@ -223,7 +223,7 @@ void main() {
         );
       }
       expect(
-        () => SimLayout.decode(golden.replaceFirst('s1', 's2')),
+        () => SimLayout.decode(golden.replaceFirst('s1', 's3')),
         throwsA(
           isA<ShareCodeException>()
               .having((e) => e.error, 'error', ShareCodeError.newerVersion),
