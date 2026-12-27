@@ -17,13 +17,16 @@ String? storyChapterLabel(NexusI18n i18n, StorySet set) =>
     };
 
 /// What the set belongs to: its chapter, its date or its operator; else the
-/// kind of set.
+/// kind of set. A date of a region ahead comes after that region's name.
 String storySetLabel(NexusI18n i18n, StorySet set, StoryOperators operators) {
   if (storyChapterLabel(i18n, set) case final chapter?) {
     return chapter;
   }
   if (set.startTime case final time?) {
-    return formatEventDate(time);
+    return [
+      if (set.unreleasedSource case final source?) source.toUpperCase(),
+      formatEventDate(time),
+    ].join(' ');
   }
   return operators.byId[set.operatorId]?.name ??
       i18n.t('stories.tab.${set.kind.name}');

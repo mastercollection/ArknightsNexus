@@ -7,9 +7,10 @@ import '../shared/chapter_label.dart';
 /// and at most 3.1.
 const galleryPictureMegabytes = 1.3;
 
-/// `1.3`, `22`: the approximate weight of [pictures] in megabytes.
-String gallerySizeText(int pictures) {
-  final size = pictures * galleryPictureMegabytes;
+/// `1.3`, `22`: the approximate weight of [images] in megabytes. A picture of
+/// several parts is as many images.
+String gallerySizeText(int images) {
+  final size = images * galleryPictureMegabytes;
   return size.toStringAsFixed(size < 10 ? 1 : 0);
 }
 

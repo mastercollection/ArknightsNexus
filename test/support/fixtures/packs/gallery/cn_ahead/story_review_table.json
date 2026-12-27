@@ -1,0 +1,65 @@
+{
+ "act12side": {
+  "id": "act12side",
+  "name": "多索雷斯假日",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act12side_level_act12side_st01",
+    "storyCode": "DH-ST-1",
+    "storyName": "不期而遇",
+    "storyTxt": "activities/act12side/level_act12side_st01",
+    "avgTag": "幕间"
+   }
+  ]
+ },
+ "act53side": {
+  "id": "act53side",
+  "name": "直到大地变成一颗酸橙",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act53side_level_act53side_st01",
+    "storyCode": "TO-ST-1",
+    "storyName": "一封想写的信",
+    "storyTxt": "activities/act53side/level_act53side_st01",
+    "avgTag": "幕间"
+   },
+   {
+    "storyId": "act53side_level_act53side_01_end",
+    "storyCode": "TO-1",
+    "storyName": "收信地：终点",
+    "storyTxt": "activities/act53side/level_act53side_01_end",
+    "avgTag": "行动后"
+   },
+   {
+    "storyId": "act53side_level_act53side_03_end",
+    "storyCode": "TO-3",
+    "storyName": "露营奇“叽”",
+    "storyTxt": "activities/act53side/level_act53side_03_end",
+    "avgTag": "行动后"
+   }
+  ]
+ },
+ "act52side": {
+  "id": "act52side",
+  "name": "昨日海",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act52side_level_act52side_st01",
+    "storyCode": "YW-ST-1",
+    "storyName": "羽兽盘旋",
+    "storyTxt": "activities/act52side/level_act52side_st01",
+    "avgTag": "幕间"
+   },
+   {
+    "storyId": "act52side_level_act52side_01_beg",
+    "storyCode": "YW-1",
+    "storyName": "互助会",
+    "storyTxt": "activities/act52side/level_act52side_01_beg",
+    "avgTag": "行动前"
+   }
+  ]
+ }
+}

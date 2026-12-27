@@ -1,15 +1,18 @@
+import 'package:collection/collection.dart' show ListExtensions;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data_sources/image_source.dart';
+import '../../domain/story_script.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/image_cache_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
 
 /// The sizes the rows name, in MB: our own estimate, the medians of 307
-/// illustrations and of 627 backgrounds upstream.
+/// illustrations and of 627 backgrounds upstream. The parts of a grid weigh
+/// what a background does.
 const _illustrationSize = 1.3;
 const _backgroundSize = 0.5;
 
@@ -19,12 +22,13 @@ class StoryPictureView extends ConsumerStatefulWidget {
   const StoryPictureView({
     required this.ids,
     required this.opened,
+    this.layout = StoryPictureLayout.row,
     this.background = false,
     super.key,
   });
 
-  /// The parts from left to right.
   final List<String> ids;
+  final StoryPictureLayout layout;
   final bool background;
 
   /// The pictures tapped so far on the page: one that was scrolled away
@@ -76,11 +80,14 @@ class _StoryPictureViewState extends ConsumerState<StoryPictureView> {
         if (snapshot.connectionState != ConnectionState.done) {
           return _row(i18n, loading: true);
         }
-        final parts = [
+        final providers = [
           for (final image in images ?? const <ResolvedImage>[])
-            if (resolvedImageProvider(image) case final provider?) provider,
+            resolvedImageProvider(image),
         ];
-        return parts.isEmpty
+        final parts = widget.layout == StoryPictureLayout.grid
+            ? providers
+            : providers.nonNulls.toList();
+        return parts.nonNulls.isEmpty
             ? _row(i18n, onTap: _open, missing: true)
             : _picture(context, i18n, parts);
       },
@@ -94,7 +101,9 @@ class _StoryPictureViewState extends ConsumerState<StoryPictureView> {
     bool missing = false,
   }) {
     final size = widget.ids.length *
-        (widget.background ? _backgroundSize : _illustrationSize);
+        (widget.background || widget.layout == StoryPictureLayout.grid
+            ? _backgroundSize
+            : _illustrationSize);
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -171,11 +180,18 @@ class _StoryPictureViewState extends ConsumerState<StoryPictureView> {
     );
   }
 
+  /// [parts] has null for one of a grid that is not there: the others keep
+  /// their places.
   Widget _picture(
     BuildContext context,
     NexusI18n i18n,
-    List<ImageProvider> parts,
+    List<ImageProvider?> parts,
   ) {
+    final columns = switch (widget.layout) {
+      StoryPictureLayout.row => parts.length,
+      StoryPictureLayout.column => 1,
+      StoryPictureLayout.grid => 2,
+    };
     return Semantics(
       button: true,
       label: i18n.t('stories.picture.open'),
@@ -185,8 +201,16 @@ class _StoryPictureViewState extends ConsumerState<StoryPictureView> {
           onTap: () => showRdImageGallery(
             context,
             images: [
-              for (final id in widget.ids)
-                RdViewerImage(kind: CachedImageKind.storyImage, id: id),
+              RdViewerImage(
+                kind: CachedImageKind.storyImage,
+                id: widget.ids.first,
+                furtherParts: widget.ids.sublist(1),
+                partsAxis: widget.layout == StoryPictureLayout.row
+                    ? Axis.horizontal
+                    : Axis.vertical,
+                partsAcross:
+                    widget.layout == StoryPictureLayout.grid ? columns : 1,
+              ),
             ],
             closeLabel: i18n.t('kit.viewer.close'),
             previousLabel: i18n.t('kit.viewer.previous'),
@@ -194,30 +218,42 @@ class _StoryPictureViewState extends ConsumerState<StoryPictureView> {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final width = constraints.maxWidth / parts.length;
-              final pixels =
-                  (width * MediaQuery.devicePixelRatioOf(context)).ceil();
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final part in parts)
-                    Expanded(
-                      child: Image(
-                        image: ResizeImage(
-                          part,
-                          width: pixels,
-                          policy: ResizeImagePolicy.fit,
-                        ),
-                        fit: BoxFit.fitWidth,
-                        gaplessPlayback: true,
-                        // It has no height before it is decoded.
-                        frameBuilder: (_, child, frame, synchronous) =>
-                            frame == null && !synchronous
-                                ? _row(i18n, loading: true)
-                                : child,
-                        errorBuilder: (_, __, ___) =>
-                            _row(i18n, onTap: _open, missing: true),
+              final pixels = (constraints.maxWidth /
+                      columns *
+                      MediaQuery.devicePixelRatioOf(context))
+                  .ceil();
+              final images = [
+                for (final part in parts)
+                  if (part == null)
+                    const SizedBox.shrink()
+                  else
+                    Image(
+                      image: ResizeImage(
+                        part,
+                        width: pixels,
+                        policy: ResizeImagePolicy.fit,
                       ),
+                      fit: BoxFit.fitWidth,
+                      gaplessPlayback: true,
+                      // It has no height before it is decoded.
+                      frameBuilder: (_, child, frame, synchronous) =>
+                          frame == null && !synchronous
+                              ? _row(i18n, loading: true)
+                              : child,
+                      errorBuilder: (_, __, ___) =>
+                          _row(i18n, onTap: _open, missing: true),
+                    ),
+              ];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final line in images.slices(columns))
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final image in line) Expanded(child: image),
+                      ],
                     ),
                 ],
               );

@@ -78,7 +78,7 @@ class RawGalleryDisplay {
 
 /// A picture (`cgGalleryCgs`).
 class RawGalleryCg {
-  const RawGalleryCg({required this.parts});
+  const RawGalleryCg({required this.parts, this.vertical = false});
 
   factory RawGalleryCg.fromJson(Map<String, Object?> json) {
     return RawGalleryCg(
@@ -86,12 +86,17 @@ class RawGalleryCg {
         json['compositeList'],
         (part) => rawString(part, 'cgId'),
       ).where((id) => id.isNotEmpty).toList(),
+      vertical: rawString(json, 'compositeType') == 'VERTICAL',
     );
   }
 
   /// `compositeList`: the images a large picture is put together from, two
   /// or four of them; empty for all other pictures.
   final List<String> parts;
+
+  /// `compositeType`: the [parts] go from top to bottom, not from left to
+  /// right.
+  final bool vertical;
 }
 
 /// A storyline with the places of its stories (`storylines`).

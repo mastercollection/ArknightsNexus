@@ -2,6 +2,7 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/features/search/sources/search_source.dart';
 import 'package:arknight_nexus/features/search/sources/stories_search_source.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/stories/stories_providers.dart';
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
@@ -20,14 +21,16 @@ void main() {
   T read<T>(
     T Function(Ref ref) body, {
     bool toolAvailable = true,
+    bool includeUnreleased = true,
   }) {
     final container = ProviderContainer(
       overrides: [
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
         packServiceProvider.overrideWithValue(
           FakePackService()
-            ..put(RegionCode.kr, storiesPack, storiesFixtureData()),
+            ..put(RegionCode.kr, storiesPack, storiesAheadFixtureData()),
         ),
+        includeUnreleasedProvider.overrideWithValue(includeUnreleased),
         storyOperatorsOfProvider
             .overrideWith((ref, region) async => storyTestOperators),
         nexusToolsProvider.overrideWithValue(
@@ -75,6 +78,28 @@ void main() {
     expect(
       (await read((ref) => _source.search(ref, '하이 눈'))).map((hit) => hit.id),
       ['1stact/level_a001_01_beg', '1stact/level_a001_01_end'],
+    );
+  });
+
+  test('marks what a region ahead has, or leaves it out', () async {
+    Future<List<(String, String?)>> hits(
+      String needle, {
+      bool includeUnreleased = true,
+    }) async =>
+        [
+          for (final hit in await read(
+            (ref) => _source.search(ref, needle),
+            includeUnreleased: includeUnreleased,
+          ))
+            (hit.id, hit.unreleasedSource),
+        ];
+    expect(await hits('昨日海'), [('act52side', 'cn')]);
+    expect(await hits('yw-st-1'), [('act52side/level_act52side_st01', 'cn')]);
+    expect(await hits('昨日海', includeUnreleased: false), isEmpty);
+    expect(await hits('yw-st-1', includeUnreleased: false), isEmpty);
+    expect(
+      await hits('자비의', includeUnreleased: false),
+      [('main_14', null)],
     );
   });
 

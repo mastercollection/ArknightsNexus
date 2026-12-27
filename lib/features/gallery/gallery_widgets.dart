@@ -10,6 +10,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
 import '../stories/stories_tool.dart';
+import '../stories/story_source.dart';
 import 'gallery_format.dart';
 import 'gallery_pictures.dart';
 import 'gallery_providers.dart';
@@ -79,6 +80,10 @@ class GalleryGroupTile extends ConsumerWidget {
                   Text(chapter, style: RdText.small),
                   const SizedBox(height: 2),
                 ],
+                if (group.unreleasedSource case final source?) ...[
+                  StorySourceBadge(source: source, i18n: i18n, small: true),
+                  const SizedBox(height: 4),
+                ],
                 Text(group.name, style: RdText.sectionTitle),
                 const SizedBox(height: 4),
                 Text(
@@ -139,6 +144,12 @@ class GalleryIllustrationCard extends ConsumerWidget {
           ].join(' · '),
           onTap: () => context.push(galleryGroupPath(group.id)),
         ),
+      if (showGroup)
+        if (group.unreleasedSource case final source?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: StorySourceBadge(source: source, i18n: i18n, small: true),
+          ),
       Semantics(
         header: true,
         child: Text(
@@ -303,8 +314,7 @@ class _PictureArea extends ConsumerWidget {
     final i18n = ref.watch(i18nProvider);
     final pictures = ref.watch(galleryPicturesProvider);
     final lead = pictures.leadOf(illustration);
-    final count = illustration.pictures.length;
-    final size = gallerySizeText(1);
+    final count = illustration.pages.length;
     void show() => unawaited(pictures.show(illustration));
 
     if (lead == null) {
@@ -316,16 +326,25 @@ class _PictureArea extends ConsumerWidget {
         onTap: show,
       );
     }
-    switch (pictures.stateOf(lead)) {
+    final GalleryPage(:parts) = lead;
+    final size = gallerySizeText(parts.length);
+    switch (pictures.pageStateOf(lead)) {
       case null:
         return _Plate(
           icon: Icons.image_outlined,
           label: count == 1
               ? i18n.t('gallery.picture.show')
               : i18n.t('gallery.picture.showFirst', {'count': count}),
-          hint: count == 1
-              ? i18n.t('gallery.picture.size', {'size': size})
-              : i18n.t('gallery.picture.sizeEach', {'size': size}),
+          hint: lead.isJoined
+              ? i18n.t(
+                  count == 1
+                      ? 'gallery.picture.sizeJoined'
+                      : 'gallery.picture.sizeJoinedFirst',
+                  {'count': parts.length, 'size': size},
+                )
+              : count == 1
+                  ? i18n.t('gallery.picture.size', {'size': size})
+                  : i18n.t('gallery.picture.sizeEach', {'size': size}),
           onTap: show,
           minHeight: wide ? _frameHeight : 52,
         );
@@ -339,22 +358,33 @@ class _PictureArea extends ConsumerWidget {
       case GalleryPictureState.ready:
         return _Frame(
           semanticLabel: i18n.t('gallery.picture.open', {'title': title}),
-          onTap: () => _open(context, i18n, pictures, lead),
+          onTap: () => _open(context, i18n, pictures),
           badge: count == 1
               ? null
               : i18n.t('gallery.picture.count', {'count': count}),
-          builder: (_, width, height) => CachedImage(
-            key: ValueKey('gallery-picture-$lead'),
-            kind: CachedImageKind.storyImage,
-            id: lead,
-            width: width,
-            height: height,
-            fit: BoxFit.contain,
-            shape: BoxShape.rectangle,
-            borderRadius: BorderRadius.zero,
-            loading: const _Spinner(),
-            placeholder: _Lost(onLost: () => pictures.markLost(lead)),
-          ),
+          builder: (_, width, height) => lead.isJoined
+              ? RdJoinedImage(
+                  key: ValueKey('gallery-picture-${parts.join('+')}'),
+                  kind: CachedImageKind.storyImage,
+                  ids: parts,
+                  axis: _axisOf(lead),
+                  loading: const _Spinner(),
+                  onLost: pictures.markLost,
+                )
+              : CachedImage(
+                  key: ValueKey('gallery-picture-${parts.single}'),
+                  kind: CachedImageKind.storyImage,
+                  id: parts.single,
+                  width: width,
+                  height: height,
+                  fit: BoxFit.contain,
+                  shape: BoxShape.rectangle,
+                  borderRadius: BorderRadius.zero,
+                  loading: const _Spinner(),
+                  placeholder: _Lost(
+                    onLost: () => pictures.markLost(parts.single),
+                  ),
+                ),
         );
       // [leadOf] passes over them.
       case GalleryPictureState.missing:
@@ -366,24 +396,20 @@ class _PictureArea extends ConsumerWidget {
     BuildContext context,
     NexusI18n i18n,
     GalleryPictures pictures,
-    String lead,
   ) {
-    final ids = [
-      for (final id in illustration.pictures)
-        if (pictures.stateOf(id) != GalleryPictureState.missing) id,
-    ];
     unawaited(
       showRdImageGallery(
         context,
         images: [
-          for (final id in ids)
+          for (final page in pictures.pagesOf(illustration))
             RdViewerImage(
               kind: CachedImageKind.storyImage,
-              id: id,
+              id: page.parts.first,
+              furtherParts: page.parts.sublist(1),
+              partsAxis: _axisOf(page),
               title: title,
             ),
         ],
-        initialIndex: ids.indexOf(lead),
         closeLabel: i18n.t('kit.viewer.close'),
         previousLabel: i18n.t('kit.viewer.previous'),
         nextLabel: i18n.t('kit.viewer.next'),
@@ -391,6 +417,9 @@ class _PictureArea extends ConsumerWidget {
     );
   }
 }
+
+Axis _axisOf(GalleryPage page) =>
+    page.vertical ? Axis.vertical : Axis.horizontal;
 
 /// Stands where a picture that was ready cannot be shown, and reports it once
 /// the frame is done: the row then has a line with a retry in its place.

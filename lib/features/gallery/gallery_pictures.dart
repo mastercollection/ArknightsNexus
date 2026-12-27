@@ -10,7 +10,7 @@ import '../../services/image_cache_service.dart';
 /// Where the download of a picture stands.
 enum GalleryPictureState { loading, ready, missing }
 
-/// How many pictures of a story are in which state.
+/// How many images of a story are in which state.
 typedef GalleryProgress = ({int waiting, int loading, int ready, int missing});
 
 /// Pictures "load all" downloads at a time.
@@ -41,14 +41,37 @@ class GalleryPictures extends ChangeNotifier {
   int _run = 0;
   bool _disposed = false;
 
-  /// Null while nobody asked for [pictureId].
+  /// Null while nobody asked for the image [pictureId].
   GalleryPictureState? stateOf(String pictureId) => _states[pictureId];
+
+  bool _isMissing(String id) => _states[id] == GalleryPictureState.missing;
+
+  /// Where [page] stands with all of its parts, none of which is missing;
+  /// null when there is still something to ask for.
+  GalleryPictureState? pageStateOf(GalleryPage page) {
+    final states = [for (final id in page.parts) _states[id]];
+    return states.contains(GalleryPictureState.loading)
+        ? GalleryPictureState.loading
+        : states.contains(null)
+            ? null
+            : GalleryPictureState.ready;
+  }
+
+  /// The pictures of [illustration] that are not known to be missing. One
+  /// that lacks a part does not join: its other parts stand on their own.
+  List<GalleryPage> pagesOf(GalleryIllustration illustration) => [
+        for (final page in illustration.pages)
+          if (!page.parts.any(_isMissing))
+            page
+          else
+            for (final id in page.parts)
+              if (!_isMissing(id)) GalleryPage([id]),
+      ];
 
   /// The picture that stands for [illustration] in its row: the first that
   /// is not known to be missing. Null when all of them are.
-  String? leadOf(GalleryIllustration illustration) => illustration.pictures
-      .where((id) => _states[id] != GalleryPictureState.missing)
-      .firstOrNull;
+  GalleryPage? leadOf(GalleryIllustration illustration) =>
+      pagesOf(illustration).firstOrNull;
 
   GalleryProgress progressOf(GalleryGroup group) {
     var (waiting, loading, ready, missing) = (0, 0, 0, 0);
@@ -72,31 +95,34 @@ class GalleryPictures extends ChangeNotifier {
   /// Whether [loadAll] of the story [groupId] is running.
   bool isLoadingAll(String groupId) => _loadingGroup == groupId;
 
-  /// Loads the first picture of [illustration] that is there; its other
-  /// ones wait for the viewer. Asks again for those that failed.
+  /// Loads the first picture of [illustration] that is there, with all of its
+  /// parts; its other ones wait for the viewer. Asks again for those that
+  /// failed.
   Future<void> show(GalleryIllustration illustration) async {
-    for (final id in illustration.pictures) {
-      if (_states[id] == GalleryPictureState.missing) {
-        _states.remove(id);
-      }
-    }
-    for (final id in illustration.pictures) {
-      if (_states[id] != null) {
+    illustration.pictures.where(_isMissing).toList().forEach(_states.remove);
+    for (final page in illustration.pages) {
+      if (pageStateOf(page) != null) {
         return;
       }
-      _set(id, GalleryPictureState.loading);
-      final state = await _load(id);
-      if (_disposed) {
-        return;
-      }
-      _set(id, state);
-      if (state == GalleryPictureState.ready) {
+      await Future.wait([
+        for (final id in page.parts)
+          if (_states[id] == null) _show(id),
+      ]);
+      if (_disposed || !page.parts.every(_isMissing)) {
         return;
       }
     }
   }
 
-  /// Loads every picture of [group] that is not there yet, a few at a time.
+  Future<void> _show(String id) async {
+    _set(id, GalleryPictureState.loading);
+    final state = await _load(id);
+    if (!_disposed) {
+      _set(id, state);
+    }
+  }
+
+  /// Loads every image of [group] that is not there yet, a few at a time.
   Future<void> loadAll(GalleryGroup group) async {
     stopLoading();
     final run = _run;

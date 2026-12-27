@@ -6,8 +6,8 @@ import 'stories_providers.dart';
 /// the set itself matches.
 typedef StoryMatch = ({StorySet set, List<StoryEpisode> episodes});
 
-/// The sets of [kind] in the order the page lists them: as the pack has them,
-/// the stories of operators by the operators' names.
+/// The region's own sets of [kind] in the order the page lists them: as the
+/// pack has them, the stories of operators by the operators' names.
 List<StorySet> storySetsOf(
   StoriesData data,
   StoryKind kind,

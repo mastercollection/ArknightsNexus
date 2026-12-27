@@ -23,6 +23,7 @@ final _speaker = RegExp(
   caseSensitive: false,
 );
 final _commandName = RegExp(r'^\[\s*([A-Za-z_]\w*)\s*(\(|\])');
+final _gridPlace = RegExp(r'_[lr]\d$');
 final _argument = RegExp(
   r'''(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^,)\s]+))''',
 );
@@ -164,7 +165,15 @@ class _Parser {
         _image(_arguments(arguments)['image']);
         _rest(rest);
       case 'largebg' || 'gridbg' || 'verticalbg':
-        _image(_arguments(arguments)['imagegroup']);
+        final values = _arguments(arguments);
+        _image(
+          values['imagegroup'] ?? values['cggroup'],
+          layout: switch (name) {
+            'verticalbg' => StoryPictureLayout.column,
+            'gridbg' => StoryPictureLayout.grid,
+            _ => StoryPictureLayout.row,
+          },
+        );
         _rest(rest);
       case 'background':
         _scene(_arguments(arguments)['image']);
@@ -241,10 +250,14 @@ class _Parser {
     }
   }
 
-  void _image(String? value) {
+  void _image(
+    String? value, {
+    StoryPictureLayout layout = StoryPictureLayout.row,
+  }) {
     final ids = [
       for (final id in (value ?? '').split('/'))
-        if (id.trim().isNotEmpty) id.trim(),
+        if (id.trim().isNotEmpty)
+          layout == StoryPictureLayout.grid ? _gridPart(id.trim()) : id.trim(),
     ];
     if (ids.isEmpty) {
       _picture = null;
@@ -255,8 +268,15 @@ class _Parser {
       return;
     }
     _picture = ids;
-    _add(StoryPicture(ids));
+    _add(StoryPicture(ids, layout: layout));
   }
+
+  /// Scripts write `38_g20_skyblue_r1` for the file `38_g20_skyblue_R1`; the
+  /// image source tells the two apart.
+  static String _gridPart(String id) => id.replaceFirstMapped(
+        _gridPlace,
+        (match) => match.group(0)!.toUpperCase(),
+      );
 
   void _scene(String? id) {
     final background = (id ?? '').trim();

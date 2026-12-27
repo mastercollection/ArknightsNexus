@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/stories.dart';
 import '../../../i18n/nexus_i18n.dart';
+import '../../shared/app_prefs.dart';
 import '../../shared/chapter_label.dart';
 import '../../stories/stories_format.dart';
 import '../../stories/stories_providers.dart';
@@ -36,9 +37,11 @@ class StoriesSearchSource extends SearchSource {
     if (needle.isEmpty) {
       return const [];
     }
+    final includeUnreleased = ref.watch(includeUnreleasedProvider);
     return searchHitsOf(
       await ref.watch(storiesSearchIndexProvider.future),
       needle,
+      include: (hit) => includeUnreleased || hit.unreleasedSource == null,
     );
   }
 
@@ -88,6 +91,7 @@ SearchIndex<SearchHit> storiesSearchIndex(
             storyChapterLabel(i18n, set) ??
                 operators.byId[set.operatorId]?.name,
           ]),
+          unreleasedSource: set.unreleasedSource,
         ),
         id: set.id,
         names: [set.name],
@@ -115,6 +119,7 @@ SearchIndex<SearchHit> storiesSearchIndex(
                     if (storyEpisodePart(set, episode) case final part?) part,
                   ].join(' '),
             subtitle: searchSubtitle([set.name, episode.tag]),
+            unreleasedSource: set.unreleasedSource,
           ),
           id: '${set.id}/${episode.id}',
           names: [episode.name],

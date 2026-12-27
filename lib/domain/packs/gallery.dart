@@ -1,6 +1,9 @@
 /// The data of the `gallery` pack: the story illustrations the game's own
 /// gallery shows, grouped by story and filed under its storylines.
 ///
+/// A story only a region ahead has stands here with that region's texts and
+/// says so ([GalleryGroup.unreleasedSource]).
+///
 /// Texts are clean: line breaks are real ones and there is no markup.
 library;
 
@@ -37,6 +40,32 @@ final class GalleryEpisode {
   Object toJson() => [id, code, name, tag];
 }
 
+/// One picture to look at: usually one image, else the images it is put
+/// together from, which join without a gap.
+final class GalleryPage {
+  const GalleryPage(this.parts, {this.vertical = false});
+
+  /// Image ids from left to right, or from top to bottom when [vertical].
+  final List<String> parts;
+  final bool vertical;
+
+  bool get isJoined => parts.length > 1;
+
+  /// An image alone is its id, joined ones are a list that begins with their
+  /// direction.
+  static GalleryPage _fromJson(Object? json) => switch (json) {
+        [final String direction, ...final parts] =>
+          GalleryPage(parts.cast<String>(), vertical: direction == _down),
+        _ => GalleryPage([json! as String]),
+      };
+
+  Object _toJson() =>
+      isJoined ? [vertical ? _down : _across, ...parts] : parts.single;
+
+  static const _down = 'v';
+  static const _across = 'h';
+}
+
 /// One entry of the gallery: a title and a caption with its pictures.
 final class GalleryIllustration {
   const GalleryIllustration({
@@ -44,6 +73,7 @@ final class GalleryIllustration {
     required this.title,
     required this.caption,
     required this.pictures,
+    this.joined = const [],
     this.episode,
   });
 
@@ -51,14 +81,48 @@ final class GalleryIllustration {
   final String title;
   final String caption;
 
-  /// Image ids in the order to look at them; never empty. A picture the game
-  /// puts together from parts stands here as its parts, in the game's order:
-  /// from top to bottom, or from left to right. When the picture itself is
-  /// none of its parts, it stands before them.
+  /// Every image, by id, in the order to look at them; never empty. A picture
+  /// the game puts together from parts stands here as its parts.
   final List<String> pictures;
+
+  /// Which of [pictures] join into one, each a run of them.
+  final List<GalleryPage> joined;
+
+  /// [pictures] as they are looked at: with the parts of one as one.
+  List<GalleryPage> get pages {
+    final byFirst = {for (final page in joined) page.parts.first: page};
+    final pages = <GalleryPage>[];
+    for (var i = 0; i < pictures.length; i += pages.last.parts.length) {
+      pages.add(byFirst[pictures[i]] ?? GalleryPage([pictures[i]]));
+    }
+    return pages;
+  }
 
   /// Null for the few the game names no episode for.
   final GalleryEpisode? episode;
+
+  factory GalleryIllustration._fromJson(
+    Map<Object?, Object?> json,
+    List<GalleryEpisode> episodes,
+  ) {
+    final pages = [
+      for (final page in json['pics']! as List) GalleryPage._fromJson(page),
+    ];
+    return GalleryIllustration(
+      id: json['id']! as String,
+      title: json['title']! as String,
+      caption: json['text'] as String? ?? '',
+      pictures: [for (final page in pages) ...page.parts],
+      joined: [
+        for (final page in pages)
+          if (page.isJoined) page,
+      ],
+      episode: switch (json['ep']) {
+        final int index => episodes[index],
+        _ => null,
+      },
+    );
+  }
 }
 
 /// The illustrations of one story: a chapter or an event.
@@ -68,6 +132,7 @@ final class GalleryGroup {
     required this.name,
     required this.illustrations,
     this.setId,
+    this.unreleasedSource,
   });
 
   /// `setId_mainline_0_1`.
@@ -81,10 +146,15 @@ final class GalleryGroup {
   /// In the game's order; never empty.
   final List<GalleryIllustration> illustrations;
 
+  /// The region ahead whose texts these are ('cn'); null for a story the
+  /// region has itself.
+  final String? unreleasedSource;
+
   /// Number of the main story's chapter; null for other stories.
   late final int? chapter =
       int.tryParse(_chapterSet.firstMatch(setId ?? '')?[1] ?? '');
 
+  /// Images to load: the parts of a picture count one by one.
   late final int pictureCount = illustrations.fold(
     0,
     (count, illustration) => count + illustration.pictures.length,
@@ -102,18 +172,10 @@ final class GalleryGroup {
       id: map['id'] as String,
       name: map['name'] as String,
       setId: map['set'] as String?,
+      unreleasedSource: map['source'] as String?,
       illustrations: [
         for (final item in map['items'] as List)
-          GalleryIllustration(
-            id: (item as Map)['id'] as String,
-            title: item['title'] as String,
-            caption: item['text'] as String? ?? '',
-            pictures: (item['pics'] as List).cast<String>(),
-            episode: switch (item['ep']) {
-              final int index => episodes[index],
-              _ => null,
-            },
-          ),
+          GalleryIllustration._fromJson(item as Map, episodes),
       ],
     );
   }
@@ -131,6 +193,7 @@ final class GalleryGroup {
       'id': id,
       'name': name,
       if (setId != null) 'set': setId,
+      if (unreleasedSource != null) 'source': unreleasedSource,
       if (episodes.isNotEmpty)
         'episodes': [for (final episode in episodes.values) episode.toJson()],
       'items': [
@@ -139,7 +202,7 @@ final class GalleryGroup {
             'id': illustration.id,
             'title': illustration.title,
             if (illustration.caption.isNotEmpty) 'text': illustration.caption,
-            'pics': illustration.pictures,
+            'pics': [for (final page in illustration.pages) page._toJson()],
             if (illustration.episode case final episode?)
               'ep': ids.indexOf(episode.id),
           },
@@ -161,6 +224,12 @@ final class GalleryLine {
   /// Empty for the stories the game files under no storyline.
   final String name;
   final List<GalleryGroup> groups;
+
+  /// The stories the region has itself.
+  List<GalleryGroup> get released => [
+        for (final group in groups)
+          if (group.unreleasedSource == null) group,
+      ];
 
   factory GalleryLine.fromJson(Object? json) {
     final map = json! as Map;
@@ -192,6 +261,23 @@ final class GalleryData {
   };
 
   GalleryGroup? group(String id) => _groups[id];
+
+  /// This without the stories only a region ahead has, for a page that hides
+  /// unreleased content.
+  late final GalleryData released =
+      _groups.values.every((group) => group.unreleasedSource == null)
+          ? this
+          : GalleryData(
+              lines: [
+                for (final line in lines)
+                  if (line.released.isNotEmpty)
+                    GalleryLine(
+                      id: line.id,
+                      name: line.name,
+                      groups: line.released,
+                    ),
+              ],
+            );
 
   factory GalleryData.fromJson(Map<String, Object?> json) => GalleryData(
         lines: [

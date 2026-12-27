@@ -5,6 +5,7 @@ import '../../data_sources/region_code.dart';
 import '../../domain/packs/gallery.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/normalizers/packs/gallery_pack.dart';
+import '../shared/app_prefs.dart';
 import '../shared/region_async.dart';
 import '../stories/stories_tool.dart';
 import '../tools/tool_registry.dart';
@@ -23,7 +24,15 @@ final galleryDataOfProvider =
 });
 
 /// [galleryDataOfProvider] of the selected region.
-final galleryDataProvider = ofSelectedRegion(galleryDataOfProvider);
+///
+/// Without the stories only a region ahead has while the "include
+/// unreleased" preference is off.
+final galleryDataProvider = Provider<AsyncValue<GalleryData>>((ref) {
+  final data = ref.watch(galleryDataOfProvider(ref.watch(regionProvider)));
+  return ref.watch(includeUnreleasedProvider)
+      ? data
+      : data.whenData((data) => data.released);
+});
 
 /// The text filter of the gallery. It lasts for the session and starts over
 /// with another region, whose texts it would not match.

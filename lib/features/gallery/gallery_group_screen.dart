@@ -9,6 +9,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/region_async.dart';
 import '../stories/stories_tool.dart';
+import '../stories/story_source.dart';
 import 'gallery_format.dart';
 import 'gallery_pictures.dart';
 import 'gallery_providers.dart';
@@ -128,6 +129,10 @@ class _GroupHead extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (group.unreleasedSource case final source?) ...[
+            StorySourceNote(source: source, i18n: i18n),
+            const SizedBox(height: 10),
+          ],
           Text(
             [
               if (line.name.isNotEmpty) line.name,

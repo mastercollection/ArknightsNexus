@@ -6,14 +6,18 @@ import '../../ui/redesign/rd_widgets.dart';
 import 'stories_controller.dart';
 import 'stories_format.dart';
 import 'stories_providers.dart';
+import 'story_source.dart';
 
 /// The game's own summary of an episode, downloaded when this is first
 /// built.
 class StorySynopsis extends ConsumerWidget {
-  const StorySynopsis({required this.path, super.key});
+  const StorySynopsis({required this.path, this.source, super.key});
 
   /// `StoryEpisode.info`.
   final String path;
+
+  /// `StorySet.unreleasedSource`.
+  final String? source;
 
   static const _style = TextStyle(
     fontSize: 13,
@@ -27,7 +31,8 @@ class StorySynopsis extends ConsumerWidget {
     final doctor = ref.watch(
       storiesControllerProvider.select((stories) => stories.state.doctorName),
     );
-    return ref.watch(storySynopsisProvider(path)).when(
+    final key = (storyTextRegion(source, ref.watch(regionProvider)), path);
+    return ref.watch(storySynopsisOfProvider(key)).when(
           // About the height of the text, so that a list hardly moves.
           loading: () => const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,9 +45,7 @@ class StorySynopsis extends ConsumerWidget {
           error: (_, __) => Semantics(
             button: true,
             child: InkWell(
-              onTap: () => ref.invalidate(
-                storySynopsisOfProvider((ref.read(regionProvider), path)),
-              ),
+              onTap: () => ref.invalidate(storySynopsisOfProvider(key)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text.rich(
@@ -66,7 +69,7 @@ class StorySynopsis extends ConsumerWidget {
                   storyWithDoctor(
                     text,
                     name: doctor,
-                    word: i18n.t('stories.doctor'),
+                    word: storyDoctorWord(i18n, source),
                   ),
                   style: _style,
                 ),

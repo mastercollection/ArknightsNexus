@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/stories.dart';
 import 'package:arknight_nexus/services/normalizers/packs/stories_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,10 +17,14 @@ void main() {
   });
 
   group('the stories spec', () {
-    test('is enabled and reads only the region itself', () {
+    test('is enabled and reads the regions ahead as well', () {
       expect(storiesPack.id, 'stories');
       expect(storiesPack.enabled, isTrue);
-      expect(storiesPack.sourceRegions(RegionCode.kr), isEmpty);
+      expect(
+        storiesPack.sourceRegions(RegionCode.tw),
+        [RegionCode.en, RegionCode.cn],
+      );
+      expect(storiesPack.sourceRegions(RegionCode.cn), isEmpty);
     });
 
     test('gives one unsharded pack that survives its own encoding', () {
@@ -151,6 +156,125 @@ void main() {
       expect(record.code, isEmpty);
       expect(record.stageId, isNull);
     });
+  });
+
+  group('what a region ahead has', () {
+    late StoriesData ahead;
+
+    setUpAll(() {
+      ahead = storiesAheadFixtureData();
+    });
+
+    test('comes after the region\'s own, of the nearest region first', () {
+      expect(
+        [
+          for (final set in ahead.ahead)
+            (set.id, set.unreleasedSource, set.name),
+        ],
+        [
+          ('act21mini', 'en', 'Bolívar Diagnosed'),
+          // The next to come first, whatever the table's order.
+          ('act53side', 'cn', '直到大地变成一颗酸橙'),
+          ('act52side', 'cn', '昨日海'),
+          ('story_nights_set_2', 'cn', '女巫夜话'),
+        ],
+      );
+      expect(
+        ahead.sets.take(12).map((set) => set.id),
+        data.sets.map((set) => set.id),
+      );
+      // A set the region has keeps its own words.
+      expect(ahead.set('act9d0')!.name, data.set('act9d0')!.name);
+      expect(ahead.set('act9d0')!.unreleasedSource, isNull);
+    });
+
+    test('has the words, dates and operators of that region', () {
+      final event = ahead.set('act52side')!;
+      expect(event.kind, StoryKind.event);
+      expect(event.startTime, 1791500400);
+      expect(event.tags, ['特殊地形', '特殊装置']);
+      expect(event.galleryId, 'setId_ssLine_act52side');
+      expect(event.episodes.map((episode) => (episode.code, episode.tag)), [
+        ('YW-ST-1', '幕间'),
+        ('YW-1', '行动前'),
+        ('YW-1', '行动后'),
+      ]);
+      expect(event.episodes[1].stageId, 'act52side_01');
+      expect(ahead.set('story_nights_set_2')!.operatorId, 'char_141_nights');
+      // Both have it; EN is nearer.
+      expect(ahead.set('act21mini')!.episodes, hasLength(2));
+    });
+
+    test('is in no count of a kind', () {
+      expect(ahead.ofKind(StoryKind.event), hasLength(3));
+      expect(ahead.ofKind(StoryKind.record), hasLength(2));
+    });
+
+    test('stands on the storylines the region has', () {
+      List<String> steps(StoriesData data, String id) => [
+            for (final line in data.storylines)
+              if (line.id == id)
+                for (final step in line.steps) step.setId,
+          ];
+      expect(steps(ahead, 'ssLine_8'), ['1stact', 'act52side']);
+      expect(steps(ahead, 'ssLine_12'), ['act5d0', 'act21mini']);
+      expect(ahead.storylines.map((line) => line.id), [
+        for (final line in data.storylines) line.id,
+      ]);
+      expect(ahead.placeOf('act53side'), isNull);
+
+      final own = ahead.placeOf('1stact')!;
+      final theirs = ahead.placeOf('act52side')!;
+      expect(ahead.countOn(own.line), 1);
+      expect(ahead.numberOf(own), 1);
+      expect(ahead.numberOf(theirs), isNull);
+    });
+
+    test('can be left out', () {
+      expect(jsonEncode(ahead.released), jsonEncode(data));
+      expect(identical(data.released, data), isTrue);
+    });
+
+    test('does no harm when its tables are not there', () {
+      final input = storiesFixtureInput();
+      final broken = PackInput(
+        region: input.region,
+        version: input.version,
+        tables: input.tables,
+        sources: {
+          RegionCode.cn: PackSource(version: input.version, tables: const {}),
+        },
+      );
+      expect(
+        jsonEncode(storiesPack.normalize(broken)['']),
+        jsonEncode(data),
+      );
+    });
+  });
+
+  test('entries are inserted behind the ones they follow', () {
+    List<String> merged(List<String> own, List<String> theirs) => insertAhead(
+          own,
+          theirs,
+          idOf: (id) => id,
+          isAhead: (id) => id.startsWith('+'),
+        );
+    expect(merged(['a', 'b'], ['a', '+1', '+2', 'b', '+3']), [
+      'a',
+      '+1',
+      '+2',
+      'b',
+      '+3',
+    ]);
+    // Another order, and one the region does not have.
+    expect(merged(['b', 'a'], ['a', '+1', 'x', '+2', 'b']), [
+      'b',
+      'a',
+      '+1',
+      '+2',
+    ]);
+    expect(merged(['a'], ['+1', 'a']), ['+1', 'a']);
+    expect(merged(const [], ['+1']), ['+1']);
   });
 
   group('the storylines', () {

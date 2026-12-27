@@ -7,7 +7,11 @@ Object _brief(StoryBlock block) => switch (block) {
       StoryLine(:final speaker, :final text) => '$speaker: $text',
       StoryNarration(:final text) => '- $text',
       StoryCaption(:final text) => '# $text',
-      StoryPicture(:final ids) => 'picture ${ids.join('+')}',
+      StoryPicture(:final ids, :final layout) => switch (layout) {
+          StoryPictureLayout.row => 'picture ${ids.join('+')}',
+          StoryPictureLayout.column => 'picture ${ids.join('/')}',
+          StoryPictureLayout.grid => 'grid ${ids.join(' ')}',
+        },
       StoryScene(:final backgroundId) => 'scene $backgroundId',
       StoryChoice(:final options, :final branches) => [
           options.map((option) => option.plain).join(' / '),
@@ -121,6 +125,10 @@ void main() {
 [Image]
 [Image(image="avg_ac15_9")]
 [largebg(imagegroup="bg_20_G04_1/bg_20_G04_2", solidwidth="920/920")]
+[verticalbg(imagegroup="38_g17_2/38_g17_1", solidwidth=1280, solidheight="1116.25/1117.5",x=0,y=920)]
+[largebgtween(duration = 4,yFrom = 920, yTo = 0, block = true,ease="InExpo")]
+[verticalbg]
+[verticalbg(cggroup="69_i12_1/69_i12_2", solidwidth="1600", solidheight="900/900",y=200,xScale=0.8, yScale=0.8,fadetime=0)]
 [cgitem(image="cgitem_68_i17", style="cg")]
 [Background(image="bg_barracks")]
 둘
@@ -137,11 +145,32 @@ void main() {
         'picture avg_ac15_9',
         'picture avg_ac15_9',
         'picture bg_20_G04_1+bg_20_G04_2',
+        'picture 38_g17_2/38_g17_1',
+        'picture 69_i12_1/69_i12_2',
         '- 둘',
         'scene bg_forest',
         '- 셋',
         'scene null',
         '- 넷',
+      ],
+    );
+  });
+
+  test('reads a picture of two by two parts, by the names of its files', () {
+    expect(
+      _parse('''
+[gridbg(imagegroup="44_g13_afterglow_L1/44_g13_afterglow_R1/44_g13_afterglow_L2/44_g13_afterglow_R2", solidwidth="1280/1280/1280/1280", solidheight="720/720/720/720",x=-1280,fadetime=0)]
+[largebgtween(duration = 60,yFrom = 720, yTo = 360,block = false)]
+[gridbg]
+[gridbg(imagegroup="38_g20_skyblue_L1/38_g20_skyblue_r1/38_g20_skyblue_L2/38_g20_skyblue_r2", solidwidth="1280/1280/1280/1280", solidheight="720/720/720/720",x=-600,y=200,fadetime=0)]
+[gridbg(imagegroup="44_g14_1/44_g14_2/44_g14_3/44_g14_4", solidwidth="1280/1280/1280/1280", solidheight="720/720/720/720")]
+'''),
+      [
+        'grid 44_g13_afterglow_L1 44_g13_afterglow_R1 '
+            '44_g13_afterglow_L2 44_g13_afterglow_R2',
+        'grid 38_g20_skyblue_L1 38_g20_skyblue_R1 '
+            '38_g20_skyblue_L2 38_g20_skyblue_R2',
+        'grid 44_g14_1 44_g14_2 44_g14_3 44_g14_4',
       ],
     );
   });

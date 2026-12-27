@@ -7,6 +7,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import 'stories_format.dart';
 import 'stories_providers.dart';
 import 'story_picture.dart';
+import 'story_source.dart';
 
 /// What the blocks of a page have in common.
 class StoryBlockStyle {
@@ -19,10 +20,14 @@ class StoryBlockStyle {
     required this.openPictures,
     required this.branches,
     required this.onSpeaker,
+    this.source,
   });
 
   final NexusI18n i18n;
   final StoryOperators operators;
+
+  /// The region ahead the script comes from; null for the page's own.
+  final String? source;
   final double fontSize;
 
   /// Empty for the game's own word.
@@ -40,7 +45,7 @@ class StoryBlockStyle {
   InlineSpan span(StoryText text) => storyTextSpan(
         text,
         doctorName: doctorName,
-        doctorWord: i18n.t('stories.doctor'),
+        doctorWord: storyDoctorWord(i18n, source),
       );
 }
 
@@ -102,9 +107,13 @@ class StoryBlockView extends StatelessWidget {
             ),
           ),
         ),
-      StoryPicture(:final ids) => Padding(
+      StoryPicture(:final ids, :final layout) => Padding(
           padding: const EdgeInsets.only(top: 18),
-          child: StoryPictureView(ids: ids, opened: style.openPictures),
+          child: StoryPictureView(
+            ids: ids,
+            layout: layout,
+            opened: style.openPictures,
+          ),
         ),
       StoryScene(:final backgroundId) => _Scene(
           backgroundId: backgroundId,
@@ -126,12 +135,12 @@ class _Speaker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final operator = style.operators.named(speaker);
+    final operator = style.operators.named(speaker, source: style.source);
     // The scripts call the Doctor by name as well.
     final name = storyWithDoctor(
       speaker,
       name: style.doctorName,
-      word: style.i18n.t('stories.doctor'),
+      word: storyDoctorWord(style.i18n, style.source),
     );
     final text = Text(
       name,

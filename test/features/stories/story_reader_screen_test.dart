@@ -3,7 +3,10 @@ import 'dart:convert';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart'
+    show unreleasedLabel;
 import 'package:arknight_nexus/features/stages/stages_screen.dart';
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/services/image_cache_service.dart';
@@ -139,6 +142,174 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final size in [storiesPhone, storiesDesktop]) {
+    testWidgets('reads a script of a region ahead at ${size.width.toInt()}',
+        (tester) async {
+      const path = 'activities/act52side/level_act52side_st01';
+      harness
+        ..addAhead()
+        ..http.script(
+          path,
+          '[name="阿米娅"]{@nickname}博士！\n[name="歌蕾蒂娅"]海。',
+          region: RegionCode.cn,
+        );
+      await pump(
+        tester,
+        at: storyEpisodePath('act52side', 'level_act52side_st01'),
+        size: size,
+      );
+      expect(text('博士！'), findsOneWidget);
+      expect(find.text(unreleasedLabel(storiesI18n, 'cn')), findsOneWidget);
+      expect(
+        find.text(t('stories.unreleased.note', {'source': 'CN'})),
+        findsOneWidget,
+      );
+      expect(await harness.store.read('stories/cn/$path.txt'), isNotNull);
+      expect(tester.takeException(), isNull);
+
+      // An operator from there, by the name it has there.
+      await tester.tap(find.text('阿米娅'));
+      await tester.pumpAndSettle();
+      expect(find.text(t('stories.speaker.note')), findsOneWidget);
+    });
+  }
+
+  testWidgets('asks the region ahead again after a failure', (tester) async {
+    harness
+      ..addAhead()
+      ..http.failure = const NetworkFailure('offline');
+    await pump(
+      tester,
+      at: storyEpisodePath('act52side', 'level_act52side_st01'),
+    );
+    expect(find.byType(ToolFailureView), findsOneWidget);
+    harness.http
+      ..failure = null
+      ..script(
+        'activities/act52side/level_act52side_st01',
+        '海。',
+        region: RegionCode.cn,
+      );
+    await tester.tap(find.text(t('kit.retry')).first);
+    await tester.pumpAndSettle();
+    expect(text('海。'), findsOneWidget);
+  });
+
+  testWidgets('joins the parts of a tall picture', (tester) async {
+    harness.http.script(
+      'obt/main/$_first',
+      '글\n[verticalbg(imagegroup="38_g17_2/38_g17_1", solidwidth=1280)]',
+    );
+    await pump(tester);
+    expect(
+      find.text(t('stories.picture.load', {'size': '2.6'})),
+      findsOneWidget,
+    );
+    await tester.runAsync(() async {
+      await tester
+          .tap(find.byKey(const ValueKey('story-picture-38_g17_2/38_g17_1')));
+      while (find.byType(RawImage).evaluate().length < 2) {
+        await tester.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    await tester.pumpAndSettle();
+    final [upper, lower] = [
+      for (final index in [0, 1])
+        tester.getRect(find.byType(RawImage).at(index)),
+    ];
+    expect(upper.bottomLeft, lower.topLeft);
+
+    await tester.tap(find.byType(RawImage).first);
+    await pumpToolFrames(tester);
+    // One picture: nothing to go to.
+    expect(find.byKey(const ValueKey('rd-image-viewer-close')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rd-image-viewer-next')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('rd-image-viewer-position')),
+      findsNothing,
+    );
+  });
+
+  /// Opens the picture of [ids] in the text and gives the places of its
+  /// parts, once there are [count].
+  Future<List<Rect>> openGrid(
+    WidgetTester tester,
+    List<String> ids, {
+    required int count,
+    Size size = storiesPhone,
+  }) async {
+    harness.http.script(
+      'obt/main/$_first',
+      '글\n[gridbg(imagegroup="${ids.join('/')}", x=-640, fadetime=1)]',
+    );
+    await pump(tester, size: size);
+    expect(
+      find.text(t('stories.picture.load', {'size': '2.0'})),
+      findsOneWidget,
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(ValueKey('story-picture-${ids.join('/')}')));
+      while (find.byType(RawImage).evaluate().length < count) {
+        await tester.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(images.requests, ids);
+    return [
+      for (var i = 0; i < count; i++)
+        tester.getRect(find.byType(RawImage).at(i)),
+    ];
+  }
+
+  for (final size in [storiesPhone, storiesDesktop]) {
+    testWidgets('shows a picture of two by two parts at ${size.width.toInt()}',
+        (tester) async {
+      const ids = [
+        '53_g16_sunnyday_L1',
+        '53_g16_sunnyday_R1',
+        '53_g16_sunnyday_L2',
+        '53_g16_sunnyday_R2',
+      ];
+      final [l1, r1, l2, r2] =
+          await openGrid(tester, ids, count: 4, size: size);
+      expect(l1.topRight, r1.topLeft);
+      expect(l1.bottomLeft, l2.topLeft);
+      expect(l1.bottomRight, r2.topLeft);
+      expect(r2.width, moreOrLessEquals(l1.width));
+
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(RawImage).first);
+        while (find
+            .byKey(const ValueKey('rd-joined-picture'))
+            .evaluate()
+            .isEmpty) {
+          await tester.pump();
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await pumpToolFrames(tester);
+      expect(find.byKey(const ValueKey('rd-image-viewer-next')), findsNothing);
+      // Parts of one pixel: a strip of them would be four times as wide.
+      final whole =
+          tester.getSize(find.byKey(const ValueKey('rd-joined-picture')));
+      expect(whole.aspectRatio, 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('keeps the parts of a grid in place when one is missing',
+      (tester) async {
+    final [l1, l2, r2] = await openGrid(
+      tester,
+      ['44_g14_1', 'avg_missing', '44_g14_3', '44_g14_4'],
+      count: 3,
+    );
+    expect(l1.bottomLeft, l2.topLeft);
+    expect(l1.bottomRight, r2.topLeft);
+  });
 
   testWidgets('loads a picture after a tap', (tester) async {
     await pump(tester);

@@ -5,6 +5,7 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
@@ -110,6 +111,7 @@ Future<void> pumpGallery(
   GalleryTestImages? images,
   UserDataService? userData,
   bool reader = true,
+  bool includeUnreleased = true,
 }) async {
   // A second gallery in one test is a new start of the app.
   await tester.pumpWidget(const SizedBox.shrink());
@@ -127,6 +129,7 @@ Future<void> pumpGallery(
       ),
       imageCacheServiceProvider
           .overrideWithValue(images ?? GalleryTestImages()),
+      includeUnreleasedProvider.overrideWithValue(includeUnreleased),
       if (userData != null) userDataServiceProvider.overrideWithValue(userData),
     ],
   );
