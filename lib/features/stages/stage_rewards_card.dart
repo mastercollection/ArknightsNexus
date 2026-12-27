@@ -27,6 +27,10 @@ import 'stage_section.dart';
 /// The reward list of an event stage is the event run's. Where the permanent
 /// record is played instead, the card lists what [record] gives; while that
 /// is not known it says that its drops and its sanity cost may be others.
+///
+/// Of a stage the region does not have yet ([StageRewardsCard.aheadSource])
+/// nothing is measured there, and the plan does not reckon with it: only the
+/// game's own list shows.
 class StageRewardsCard extends ConsumerStatefulWidget {
   const StageRewardsCard({
     required this.i18n,
@@ -35,6 +39,7 @@ class StageRewardsCard extends ConsumerStatefulWidget {
     required this.operatorNames,
     this.hasRecord = false,
     this.record,
+    this.aheadSource,
     super.key,
   });
 
@@ -49,6 +54,10 @@ class StageRewardsCard extends ConsumerStatefulWidget {
   /// [stage] as that record has it; null while the event itself runs.
   final StageRecord? record;
 
+  /// The code of the region ahead that [stage] is from; null for one of the
+  /// region's own.
+  final String? aheadSource;
+
   @override
   ConsumerState<StageRewardsCard> createState() => _StageRewardsCardState();
 }
@@ -58,11 +67,14 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
 
   @override
   Widget build(BuildContext context) {
-    final data = ref.watch(farmDataProvider).valueOrNull;
-    final shortages = ref.watch(planShortageProvider(PlanShortageMode.planned));
+    final aheadSource = widget.aheadSource;
+    final own = aheadSource == null;
+    final data = own ? ref.watch(farmDataProvider).valueOrNull : null;
+    final shortage = own
+        ? ref.watch(planShortageProvider(PlanShortageMode.planned)).valueOrNull
+        : null;
     // The same count as on the item's page. What the recipes above a
     // material take is left out: it is the same need once more.
-    final shortage = shortages.valueOrNull;
     int shortOf(String id) => shortage?.shortOf(id).ceil() ?? 0;
 
     final record = widget.record;
@@ -91,6 +103,11 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
         i18n.t('stages.rewards.recordCost'),
     ];
     final notes = [
+      if (aheadSource != null)
+        i18n.t(
+          'stages.ahead.rewards',
+          {'source': aheadSource.toUpperCase()},
+        ),
       if (drops.any((drop) => drop.rank != null))
         i18n.t(
           'stages.rewards.rankNote',

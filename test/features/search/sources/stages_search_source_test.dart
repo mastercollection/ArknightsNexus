@@ -1,9 +1,18 @@
+import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/fake_pack_service.dart';
+import '../../stages/stages_ahead_fixture.dart';
 import '../search_test_support.dart';
 
 const _kr = NexusI18n(RegionCode.kr);
@@ -88,6 +97,77 @@ void main() {
         ],
       );
       expect(hitIds(await searchHits(without, 'stages', 'LT-8')), ['lt_04_08']);
+    });
+
+    group('of the regions ahead', () {
+      final fixture = StagesAheadFixture.read();
+
+      ProviderContainer container({
+        bool unreleased = true,
+        PackUnavailableReason? failure,
+      }) {
+        final packs = FakePackService()
+          ..put(
+            RegionCode.kr,
+            eventsPack,
+            EventsData(upcoming: fixture.upcoming),
+          )
+          ..put(
+            RegionCode.kr,
+            previewPack,
+            fixture.data,
+            shard: PreviewShard.stages,
+          );
+        if (failure != null) {
+          packs.fail(RegionCode.kr, 'preview', failure);
+        }
+        return searchContainer(
+          overrides: [
+            packServiceProvider.overrideWithValue(packs),
+            includeUnreleasedProvider.overrideWithValue(unreleased),
+          ],
+        );
+      }
+
+      test('come with their source, their event and their zone', () async {
+        final found = await searchHits(container(), 'stages', 'DS-1');
+        expect(hitIds(found), ['act56side_01']);
+        expect(found.single.unreleasedSource, 'cn');
+        expect(found.single.subtitle, '星星不愿入睡 · 美梦时间');
+        expect(
+          hitIds(await searchHits(container(), 'stages', '月行水上')),
+          ['act54side_01'],
+        );
+      });
+
+      test('come after the region\'s own', () async {
+        final found = await searchHits(container(), 'stages', '1');
+        final sources = [for (final hit in found) hit.unreleasedSource];
+        expect(sources.first, isNull);
+        expect(sources, contains('cn'));
+      });
+
+      test('a story stage has no page to open', () async {
+        expect(await searchHits(container(), 'stages', 'DS-ST-1'), isEmpty);
+      });
+
+      test('are not found while the user leaves them out', () async {
+        final without = container(unreleased: false);
+        expect(await searchHits(without, 'stages', 'DS-1'), isEmpty);
+        expect(
+          hitIds(await searchHits(without, 'stages', '1-7')),
+          ['main_01-07', 'main_01-07#f#'],
+        );
+      });
+
+      test('a pack that fails leaves the region\'s own', () async {
+        final failed = container(failure: PackUnavailableReason.network);
+        expect(await searchHits(failed, 'stages', 'DS-1'), isEmpty);
+        expect(
+          hitIds(await searchHits(failed, 'stages', '1-7')),
+          ['main_01-07', 'main_01-07#f#'],
+        );
+      });
     });
   });
 }
