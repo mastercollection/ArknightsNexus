@@ -249,6 +249,11 @@ String _backTarget(
     // A guide's own pages (`/tools/<slug>/<theme>/<page>` and deeper) lead
     // back to the theme they belong to.
     if (segments.length > 3) {
+      // Except below a list of its own (`/tools/crisis/history/<season>/<map>`):
+      // the season is a page too, and the one the map belongs to.
+      if (segments.length > 4 && segments[2] == 'history') {
+        return '${section.path}/${segments.sublist(1, 4).join('/')}';
+      }
       return '${section.path}/${segments[1]}/${segments[2]}';
     }
     if (segments.length > 2) {

@@ -349,6 +349,47 @@ void main() {
       expect(toolLocation(tester), '/tools/x');
     });
 
+  testWidgets('a map of a past season climbs to the season, then its list',
+      (tester) async {
+    Widget body(String label) => Material(child: Text(label));
+    final crisis = NexusTool(
+      id: 'x',
+      slug: 'x',
+      group: NexusToolGroup.modes,
+      icon: Icons.build_outlined,
+      available: true,
+      routes: (page) => [
+        for (final path in const [
+          '/tools/x',
+          '/tools/x/history',
+          '/tools/x/history/:season',
+          '/tools/x/history/:season/:map',
+        ])
+          GoRoute(
+            path: path,
+            pageBuilder: (context, state) => page(state, body(path)),
+          ),
+      ],
+    );
+    // The address opened directly: nothing is left to pop.
+    await pumpTool(
+      tester,
+      tool: crisis,
+      location: '/tools/x/history/rune_season_1_1/level_rune_03-01',
+      size: _desktop,
+    );
+
+    for (final below in [
+      '/tools/x/history/rune_season_1_1',
+      '/tools/x/history',
+      '/tools/x',
+      '/tools',
+    ]) {
+      await _back(tester);
+      expect(toolLocation(tester), below);
+    }
+  });
+
   group('icon rail', () {
     for (final size in [_desktop, _tablet]) {
       final name = '${size.width.toInt()}x${size.height.toInt()}';
