@@ -1,0 +1,170 @@
+{
+ "act9d0": {
+  "id": "act9d0",
+  "name": "흑야의 회고록",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act9d0_level_act9d0_01_beg",
+    "storyCode": "DM-1",
+    "storyName": "매장",
+    "storyTxt": "activities/act9d0/level_act9d0_01_beg",
+    "avgTag": "작전 전"
+   },
+   {
+    "storyId": "act9d0_level_act9d0_01_end",
+    "storyCode": "DM-1",
+    "storyName": "매장",
+    "storyTxt": "activities/act9d0/level_act9d0_01_end",
+    "avgTag": "작전 후"
+   }
+  ]
+ },
+ "act12side": {
+  "id": "act12side",
+  "name": "도솔레스 홀리데이",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act12side_level_act12side_st01",
+    "storyCode": "DH-ST-1",
+    "storyName": "우연한 만남",
+    "storyTxt": "activities/act12side/level_act12side_st01",
+    "avgTag": "브릿지"
+   }
+  ]
+ },
+ "act33side": {
+  "id": "act33side",
+  "name": "바벨",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act33side_level_act33side_st01",
+    "storyCode": "BB-ST-1",
+    "storyName": "끝나지 않은 이별",
+    "storyTxt": "activities/act33side/level_act33side_st01",
+    "avgTag": "브릿지"
+   },
+   {
+    "storyId": "act33side_level_act33side_01_beg",
+    "storyCode": "BB-1",
+    "storyName": "원대한 이상",
+    "storyTxt": "activities/act33side/level_act33side_01_beg",
+    "avgTag": "작전 전"
+   },
+   {
+    "storyId": "act33side_level_act33side_02_end",
+    "storyCode": "BB-2",
+    "storyName": "운명은 어디에",
+    "storyTxt": "activities/act33side/level_act33side_02_end",
+    "avgTag": "작전 후"
+   }
+  ]
+ },
+ "act21mini": {
+  "id": "act21mini",
+  "name": "밀림의 화근",
+  "entryType": "MINI_ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act21mini_level_act21mini_st01",
+    "storyCode": "",
+    "storyName": "토양병",
+    "storyTxt": "activities/act21mini/level_act21mini_st01",
+    "avgTag": "브릿지"
+   },
+   {
+    "storyId": "act21mini_level_act21mini_st04",
+    "storyCode": "",
+    "storyName": "절대 기생",
+    "storyTxt": "activities/act21mini/level_act21mini_st04",
+    "avgTag": "브릿지"
+   },
+   {
+    "storyId": "act21mini_level_act21mini_st06",
+    "storyCode": "",
+    "storyName": "팬데믹",
+    "storyTxt": "activities/act21mini/level_act21mini_st06",
+    "avgTag": "브릿지"
+   }
+  ]
+ },
+ "main_0": {
+  "id": "main_0",
+  "name": "암흑 시대·상",
+  "entryType": "MAINLINE",
+  "infoUnlockDatas": [
+   {
+    "storyId": "main_0_level_main_00-01_beg",
+    "storyCode": "0-1",
+    "storyName": "붕괴",
+    "storyTxt": "obt/main/level_main_00-01_beg",
+    "avgTag": "작전 전"
+   },
+   {
+    "storyId": "main_0_level_main_00-02_beg",
+    "storyCode": "0-2",
+    "storyName": "방어",
+    "storyTxt": "obt/main/level_main_00-02_beg",
+    "avgTag": "작전 전"
+   },
+   {
+    "storyId": "main_0_level_main_00-02_end",
+    "storyCode": "0-2",
+    "storyName": "방어",
+    "storyTxt": "obt/main/level_main_00-02_end",
+    "avgTag": "작전 후"
+   }
+  ]
+ },
+ "main_1": {
+  "id": "main_1",
+  "name": "암흑 시대·하",
+  "entryType": "MAINLINE",
+  "infoUnlockDatas": [
+   {
+    "storyId": "main_1_level_main_01-12_end",
+    "storyCode": "1-12",
+    "storyName": "대가",
+    "storyTxt": "obt/main/level_main_01-12_end",
+    "avgTag": "작전 후"
+   }
+  ]
+ },
+ "main_14": {
+  "id": "main_14",
+  "name": "자비의 등대",
+  "entryType": "MAINLINE",
+  "infoUnlockDatas": [
+   {
+    "storyId": "main_14_level_main_14-09_beg",
+    "storyCode": "14-10",
+    "storyName": "광휘 속의 비상",
+    "storyTxt": "obt/main/level_main_14-09_beg",
+    "avgTag": "작전 전"
+   }
+  ]
+ },
+ "main_15": {
+  "id": "main_15",
+  "name": "해리성 결합",
+  "entryType": "MAINLINE",
+  "infoUnlockDatas": [
+   {
+    "storyId": "main_15_level_main_15-12_end",
+    "storyCode": "15-13",
+    "storyName": "너의 눈이 되리라",
+    "storyTxt": "obt/main/level_main_15-12_end",
+    "avgTag": "작전 후"
+   },
+   {
+    "storyId": "main_15_level_main_15-14_end",
+    "storyCode": "15-15",
+    "storyName": "애도 거절",
+    "storyTxt": "obt/main/level_main_15-14_end",
+    "avgTag": "작전 후"
+   }
+  ]
+ }
+}

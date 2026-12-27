@@ -1,0 +1,16 @@
+{
+ "act39side": {
+  "id": "act39side",
+  "name": "出苍白海",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act39side_level_act39side_st03",
+    "storyCode": "EP-ST-3",
+    "storyName": "别了，大地",
+    "storyTxt": "activities/act39side/level_act39side_st03",
+    "avgTag": "幕间"
+   }
+  ]
+ }
+}

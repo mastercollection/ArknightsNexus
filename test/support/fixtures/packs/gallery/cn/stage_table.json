@@ -1,0 +1,64 @@
+{
+ "storylines": {
+  "ssLine_8": {
+   "storylineId": "ssLine_8",
+   "storylineType": "CONTINUE",
+   "sortId": 9,
+   "storylineName": "自海渊的一瞥",
+   "locations": {
+    "ssLine_act34side_before1": {
+     "locationId": "ssLine_act34side_before1",
+     "locationType": "BEFORE",
+     "sortId": 8038,
+     "relevantStorySetId": "setId_ssLine_act25side"
+    },
+    "ssLine_act34side_before2": {
+     "locationId": "ssLine_act34side_before2",
+     "locationType": "BEFORE",
+     "sortId": 8039,
+     "relevantStorySetId": "setId_mainline_2_6"
+    },
+    "ssLine_act39side": {
+     "locationId": "ssLine_act39side",
+     "locationType": "STORY_SET",
+     "sortId": 8050,
+     "relevantStorySetId": "setId_ssLine_act39side"
+    }
+   }
+  }
+ },
+ "cgGalleryGroups": {
+  "setId_ssLine_act39side": {
+   "storySetId": "setId_ssLine_act39side",
+   "storylineId": "ssLine_8",
+   "locationId": "ssLine_act39side",
+   "displays": [
+    "cgId_ssLine_act39side_13"
+   ]
+  }
+ },
+ "cgGalleryDisplays": {
+  "cgId_ssLine_act39side_13": {
+   "displayId": "cgId_ssLine_act39side_13",
+   "cgList": [
+    "57_i13"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "起航",
+   "displayDesc": "升起船帆嘿，收起船锚嘿♪\r\n让狂风撕扯我们的衣衫♪\r\n让暴雨浇醒我们的酒意♪\r\n准备！出发！港口的船有千千万万只！♪",
+   "storySetId": "setId_ssLine_act39side",
+   "sortId": 14,
+   "relatedStoryId": "activities/act39side/level_act39side_st03",
+   "relatedStageId": "act39side_st03"
+  }
+ },
+ "cgGalleryCgs": {
+  "57_i13": {
+   "cgId": "57_i13",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act39side"
+  }
+ }
+}

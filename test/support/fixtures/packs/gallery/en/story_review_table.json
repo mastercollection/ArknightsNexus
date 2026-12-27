@@ -1,0 +1,30 @@
+{
+ "act46side": {
+  "id": "act46side",
+  "name": "Retracing Our Steps",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyId": "act46side_level_act46side_10_end",
+    "storyCode": "OS-10",
+    "storyName": "By Kjeragandr",
+    "storyTxt": "activities/act46side/level_act46side_10_end",
+    "avgTag": "After Operation"
+   }
+  ]
+ },
+ "main_0": {
+  "id": "main_0",
+  "name": "Evil Time Part 1",
+  "entryType": "MAINLINE",
+  "infoUnlockDatas": [
+   {
+    "storyId": "main_0_level_main_00-01_beg",
+    "storyCode": "0-1",
+    "storyName": "Collapse",
+    "storyTxt": "obt/main/level_main_00-01_beg",
+    "avgTag": "Before Operation"
+   }
+  ]
+ }
+}

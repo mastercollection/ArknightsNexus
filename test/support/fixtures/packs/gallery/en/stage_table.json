@@ -1,0 +1,160 @@
+{
+ "storylines": {
+  "mainLine": {
+   "storylineId": "mainLine",
+   "storylineType": "CONTINUE",
+   "sortId": 0,
+   "storylineName": "For Tomorrow",
+   "locations": {
+    "mainline_0_split": {
+     "locationId": "mainline_0_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 9,
+     "relevantStorySetId": null
+    },
+    "mainline_0_1": {
+     "locationId": "mainline_0_1",
+     "locationType": "STORY_SET",
+     "sortId": 10,
+     "relevantStorySetId": "setId_mainline_0_1"
+    },
+    "mainline_1_split": {
+     "locationId": "mainline_1_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 101,
+     "relevantStorySetId": null
+    },
+    "mainline_1_4_before1": {
+     "locationId": "mainline_1_4_before1",
+     "locationType": "BEFORE",
+     "sortId": 139,
+     "relevantStorySetId": "setId_ssLine_act9d0"
+    },
+    "mainline_2_split": {
+     "locationId": "mainline_2_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 201,
+     "relevantStorySetId": null
+    },
+    "mainline_2_2_before1": {
+     "locationId": "mainline_2_2_before1",
+     "locationType": "BEFORE",
+     "sortId": 219,
+     "relevantStorySetId": "setId_ssLine_act18d0"
+    },
+    "mainline_2_4_before1": {
+     "locationId": "mainline_2_4_before1",
+     "locationType": "BEFORE",
+     "sortId": 239,
+     "relevantStorySetId": "setId_ssLine_act22side"
+    },
+    "mainline_2_6_before1": {
+     "locationId": "mainline_2_6_before1",
+     "locationType": "BEFORE",
+     "sortId": 259,
+     "relevantStorySetId": "setId_ssLine_act33side"
+    },
+    "mainline_3_split": {
+     "locationId": "mainline_3_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 301,
+     "relevantStorySetId": null
+    },
+    "mainline_3_1_before1": {
+     "locationId": "mainline_3_1_before1",
+     "locationType": "BEFORE",
+     "sortId": 309,
+     "relevantStorySetId": "setId_ssLine_act37side"
+    },
+    "mainline_3_3_before1": {
+     "locationId": "mainline_3_3_before1",
+     "locationType": "BEFORE",
+     "sortId": 312,
+     "relevantStorySetId": "setId_ssLine_act51side"
+    }
+   }
+  },
+  "ssLine_3": {
+   "storylineId": "ssLine_3",
+   "storylineType": "CONTINUE",
+   "sortId": 4,
+   "storylineName": "Snow and Silver Steel",
+   "locations": {
+    "ssLine_act46side_before1": {
+     "locationId": "ssLine_act46side_before1",
+     "locationType": "BEFORE",
+     "sortId": 3029,
+     "relevantStorySetId": "setId_ssLine_act25side"
+    },
+    "ssLine_act46side": {
+     "locationId": "ssLine_act46side",
+     "locationType": "STORY_SET",
+     "sortId": 3030,
+     "relevantStorySetId": "setId_ssLine_act46side"
+    }
+   }
+  }
+ },
+ "cgGalleryGroups": {
+  "setId_mainline_0_1": {
+   "storySetId": "setId_mainline_0_1",
+   "storylineId": "mainLine",
+   "locationId": "mainline_0_1",
+   "displays": [
+    "cgId_mainline_0_1_5"
+   ]
+  },
+  "setId_ssLine_act46side": {
+   "storySetId": "setId_ssLine_act46side",
+   "storylineId": "ssLine_3",
+   "locationId": "ssLine_act46side",
+   "displays": [
+    "cgId_ssLine_act46side_14"
+   ]
+  }
+ },
+ "cgGalleryDisplays": {
+  "cgId_mainline_0_1_5": {
+   "displayId": "cgId_mainline_0_1_5",
+   "cgList": [
+    "avg_1_3"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "Creed",
+   "displayDesc": "Silent we shall be, should conflict be avoidable; we must fight, then we fight to the end. Rhodes Island's creed... has always been the same!",
+   "storySetId": "setId_mainline_0_1",
+   "sortId": 5,
+   "relatedStoryId": "obt/main/level_main_00-01_beg",
+   "relatedStageId": "main_00-01"
+  },
+  "cgId_ssLine_act46side_14": {
+   "displayId": "cgId_ssLine_act46side_14",
+   "cgList": [
+    "67_i17"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "Decisive Stance",
+   "displayDesc": "The moment Enciodes speaks, a precision shell lands by the eastern flank of the <i>Gloriana</i>. The blast wave lifts up the hems of the pair's clothes.",
+   "storySetId": "setId_ssLine_act46side",
+   "sortId": 14,
+   "relatedStoryId": "activities/act46side/level_act46side_10_end",
+   "relatedStageId": "act46side_10"
+  }
+ },
+ "cgGalleryCgs": {
+  "avg_1_3": {
+   "cgId": "avg_1_3",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "67_i17": {
+   "cgId": "67_i17",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act46side"
+  }
+ }
+}
