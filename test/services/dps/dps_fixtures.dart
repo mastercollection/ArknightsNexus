@@ -15,6 +15,9 @@ final Map<String, OperatorDetail> dpsOperators = _read('operators.json');
 final Map<String, OperatorDetail> dpsTalentOperators =
     _read('talent_operators.json');
 
+/// The same for the summons: operators with what attacks for them.
+final Map<String, OperatorDetail> dpsSummoners = _read('summoners.json');
+
 Map<String, OperatorDetail> _read(String file) => {
       for (final entry in jsonDecode(
         File('test/services/dps/fixtures/$file').readAsStringSync(),
@@ -41,6 +44,13 @@ OperatorDetail _operator(Map<Object?, Object?> json) =>
       'potentials': _each(
         json['potentials'],
         (potential) => {'description': '', ...potential},
+      ),
+      'tokens': _each(
+        json['tokens'],
+        (token) => {
+          ...token,
+          'detail': _operator(token['detail']! as Map).toJson(),
+        },
       ),
       'skills': _each(json['skills'], (skill) {
         return {

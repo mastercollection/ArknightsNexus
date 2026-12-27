@@ -6,6 +6,7 @@ import 'branch_rules.dart';
 import 'dps_loadout.dart';
 import 'dps_rules.dart';
 import 'skill_overrides.dart';
+import 'summon_rules.dart';
 import 'talent_rules.dart';
 
 /// The damage of an operator's attacks and skills against one kind of enemy,
@@ -232,6 +233,22 @@ class DpsNumbers {
 
   /// The same with the skill; for an instant skill, uses of it.
   final int? skillHitsToKill;
+
+  /// The same from [count] of the attacker. The attacks to kill stay: they
+  /// are those of one.
+  DpsNumbers times(int count) => count == 1
+      ? this
+      : DpsNumbers(
+          normalDps: _times(normalDps, count),
+          skillDps: _times(skillDps, count),
+          activation: _times(activation, count),
+          average: _times(average, count),
+          normalHitsToKill: normalHitsToKill,
+          skillHitsToKill: skillHitsToKill,
+        );
+
+  static double? _times(double? value, int count) =>
+      value == null ? null : value * count;
 
   double? of(DpsMetric metric) => switch (metric) {
         DpsMetric.normal => normalDps,
@@ -511,6 +528,74 @@ DpsProfile? dpsProfile(
     skill: level == null ? null : skill,
     level: level,
   ).read();
+}
+
+/// The summons of [detail] that attack on their own, with their place in
+/// the operator's list: those every skill has, and those of the skills that
+/// are open at [loadout]'s promotion.
+List<int> dpsAttackingSummons(OperatorDetail detail, DpsLoadout loadout) {
+  final open = {
+    for (final index in dpsOpenSkills(detail, loadout)) detail.skills[index].id,
+  };
+  return [
+    for (final (index, token) in detail.tokens.indexed)
+      if (dpsSummonAttacks(token) &&
+          (token.forAllSkills || token.skillIds.any(open.contains)))
+        index,
+  ];
+}
+
+/// Whether the calculator has numbers for the summon's own attack.
+bool dpsSummonAttacks(OperatorToken token) =>
+    dpsSummonRules.containsKey(token.id) &&
+    token.detail.stats.any((phase) => phase.max.attack > 0);
+
+/// The normal attack of one [token] at [loadout]'s promotion and level,
+/// which a summon shares with its operator. Trust, potential, modules,
+/// talents and skills add nothing: the page says so. Null when it does not
+/// attack.
+DpsProfile? dpsSummonProfile(OperatorToken token, DpsLoadout loadout) {
+  final rule = dpsSummonRules[token.id];
+  final stats = operatorStatsAt(token.detail, loadout.elite, loadout.level);
+  if (rule == null || stats == null || stats.attack <= 0) {
+    return null;
+  }
+  final attack = stats.attack.toDouble();
+  return DpsProfile._(
+    attack: attack,
+    interval: stats.attackInterval,
+    normalDamage: rule.damage,
+    skillAttack: attack,
+    skillInterval: stats.attackInterval,
+    skillDamage: rule.damage,
+    form: null,
+    seconds: null,
+    shots: null,
+    spCost: 0,
+    recovery: DpsRecovery.none,
+    gaps: rule.gaps,
+    unknownKeys: const {},
+    bonuses: const [],
+    normal: [
+      _Hit(
+        attack: attack,
+        hits: 1,
+        damage: rule.damage,
+        reach: rule.reach.kind,
+        count: 1,
+        starts: 1,
+        block: stats.block,
+        penetration: const _Penetration(),
+      ),
+    ],
+    attacks: const [],
+    bursts: const [],
+    pulses: const [],
+    attackSeconds: 0,
+    rest: 0,
+    replacesAttack: true,
+    once: true,
+  );
 }
 
 class _SkillReader {
