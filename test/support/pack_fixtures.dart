@@ -15,12 +15,16 @@ import 'fake_http_client.dart';
 /// The one upstream table [TestPackSpec] reads: `{"values": {"a": 1}}`.
 const testPackTable = 'test_pack_table.json';
 
+/// The one story script [TestPackSpec] reads.
+const testPackScript = 'obt/test/level_test_01';
+
 /// A pack for tests: the `values` of [testPackTable] as a name to number
 /// map, plus the values only a source region has. Every knob a test turns
 /// is a field, so one instance can be changed between two builds.
 ///
 /// With [sharded] each value is its own shard, named after its key. With
-/// [needsLevels] the number of level files is added as `levels`.
+/// [needsLevels] the number of level files is added as `levels`, with
+/// [needsScripts] the length of [testPackScript] as `script` when it is there.
 class TestPackSpec extends PackSpec<Map<String, int>> {
   TestPackSpec({
     this.id = 'test_pack',
@@ -30,6 +34,7 @@ class TestPackSpec extends PackSpec<Map<String, int>> {
     this.sources = const [],
     this.sharded = false,
     this.needsLevels = false,
+    this.needsScripts = false,
     this.throwOnNormalize = false,
   });
 
@@ -43,6 +48,8 @@ class TestPackSpec extends PackSpec<Map<String, int>> {
   bool enabled;
   @override
   bool needsLevels;
+  @override
+  bool needsScripts;
 
   /// [sourceRegions] of every region that is not itself one of them.
   List<RegionCode> sources;
@@ -74,6 +81,9 @@ class TestPackSpec extends PackSpec<Map<String, int>> {
     final levels = input.levels;
     if (levels != null) {
       values['levels'] = levels.levelIds().length;
+    }
+    if (input.scripts?.read(testPackScript) case final script?) {
+      values['script'] = script.length;
     }
     final keys = values.keys.toList()..sort();
     if (sharded) {

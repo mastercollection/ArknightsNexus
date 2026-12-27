@@ -12,7 +12,8 @@ import '../data_sources/published_data.dart';
 ///
 /// Every character is safe in a URL query. The payload is the caller's own
 /// (compact JSON or packed bytes) and carries no UID, name or e-mail. Kinds in
-/// use: `p` plan, `r` roster, `s` simulator layout.
+/// use: `p` plan, `r` roster, `s` simulator layout, `d` Stronghold Protocol
+/// deck.
 
 /// Longest code that is read, in characters.
 const maxShareCodeLength = 16384;
