@@ -52,7 +52,7 @@ class GachaPlannerController extends Notifier<GachaPlannerState> {
     );
     ref.onDispose(persister.dispose);
     // An import of user data replaces what is stored.
-    ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+    ref.listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
     unawaited(_load());
     return const GachaPlannerState();
   }

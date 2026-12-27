@@ -73,7 +73,7 @@ class DpsController extends ChangeNotifier {
           .read(appLoggerProvider)
           .warning('dps: saving the comparison failed', error, stackTrace),
     );
-    _ref.listen(dataRevisionProvider, (_, __) => unawaited(load()));
+    _ref.listen(userDataRevisionProvider, (_, __) => unawaited(load()));
     unawaited(load());
   }
 

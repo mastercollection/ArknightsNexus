@@ -51,7 +51,7 @@ class _StatTilesSectionState extends ConsumerState<StatTilesSection> {
     super.initState();
     unawaited(_load());
     // An import replaces the stored tiles.
-    ref.listenManual(dataRevisionProvider, (_, __) => unawaited(_load()));
+    ref.listenManual(userDataRevisionProvider, (_, __) => unawaited(_load()));
   }
 
   @override

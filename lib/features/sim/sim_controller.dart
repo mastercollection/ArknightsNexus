@@ -94,7 +94,10 @@ class SimController extends Notifier<SimState> {
     );
     ref.onDispose(persister.dispose);
     // An import of user data replaces what is stored.
-    ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+    ref.listen(
+      userDataRevisionProvider,
+      (_, __) => unawaited(_load(imported: true)),
+    );
     unawaited(_load());
     return const SimState();
   }
@@ -113,7 +116,9 @@ class SimController extends Notifier<SimState> {
           };
   }
 
-  Future<void> _load() async {
+  /// [imported]: the stored state comes from another user file, and the
+  /// boards of this session go with the one before.
+  Future<void> _load({bool imported = false}) async {
     final token = ++_loadToken;
     Map<String, Object?>? stored;
     try {
@@ -127,8 +132,9 @@ class SimController extends Notifier<SimState> {
       return;
     }
     final stage = stored?['stage'];
-    var boards = state.boards;
-    var drawings = state.drawings;
+    var boards = imported ? const <String, List<SimPlacement>>{} : state.boards;
+    var drawings =
+        imported ? const <String, List<SimDrawing>>{} : state.drawings;
     String? lastBoard;
     if (stored?['board'] case {'key': final String key} && final Map board) {
       List<T> read<T extends Object>(Object? list, T? Function(Object?) parse) {
@@ -151,7 +157,7 @@ class SimController extends Notifier<SimState> {
       squad: SimSquad.fromJson(stored?['squad']),
       lastStageId: stage is String && stage.isNotEmpty ? stage : null,
       // A page may be open already.
-      lastBoard: state.lastBoard ?? lastBoard,
+      lastBoard: imported ? lastBoard : state.lastBoard ?? lastBoard,
       boards: boards,
       drawings: drawings,
     );
@@ -186,13 +192,22 @@ class SimController extends Notifier<SimState> {
     }
   }
 
+  /// The state with [key] as the last board, which is the one that is saved:
+  /// after an import it is another one than the open page's.
+  SimState _opened(String key) => key == state.lastBoard
+      ? state
+      : state.copyWith(
+          lastStageId: key.substring(key.indexOf('|') + 1),
+          lastBoard: key,
+        );
+
   void setBoard(String key, List<SimPlacement> placements) {
-    state = state.copyWith(boards: {...state.boards, key: placements});
+    state = _opened(key).copyWith(boards: {...state.boards, key: placements});
     _persister.notifyChanged();
   }
 
   void setDrawings(String key, List<SimDrawing> drawings) {
-    state = state.copyWith(drawings: {...state.drawings, key: drawings});
+    state = _opened(key).copyWith(drawings: {...state.drawings, key: drawings});
     _persister.notifyChanged();
   }
 

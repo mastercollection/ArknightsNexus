@@ -6,8 +6,9 @@ import '../../services/user_data_service.dart';
 /// Saves a tool page's state to its `toolState` object a moment after the
 /// last change.
 ///
-/// The page calls [load] first and again whenever `dataRevisionProvider`
-/// changes (a user data import), shows what it returns, calls
+/// The page calls [load] first and again whenever `userDataRevisionProvider`
+/// changes (a user data import; not for a sync, which would drop a change
+/// that waits to be saved), shows what it returns, calls
 /// [notifyChanged] after each change and [dispose] at its end. States are
 /// compared by their JSON text, so a change taken back is not saved.
 ///

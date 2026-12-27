@@ -60,7 +60,7 @@ class SimLayouts extends Notifier<SimLayoutsState> {
   SimLayoutsState build() {
     // An import of user data replaces what is stored, and the app in another
     // browser tab writes to it too.
-    ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+    ref.listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
     final elsewhere = ref
         .read(userDataServiceProvider)
         .writtenElsewhere

@@ -61,7 +61,7 @@ class RogueRunController extends ChangeNotifier {
           .read(appLoggerProvider)
           .warning('rogue: saving the run failed', error, stackTrace),
     );
-    _ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+    _ref.listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
     unawaited(_load());
   }
 

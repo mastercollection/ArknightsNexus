@@ -21,7 +21,7 @@ class StoriesController extends ChangeNotifier {
           .read(appLoggerProvider)
           .warning('stories: saving the place failed', error, stackTrace),
     );
-    _ref.listen(dataRevisionProvider, (_, __) => unawaited(load()));
+    _ref.listen(userDataRevisionProvider, (_, __) => unawaited(load()));
     unawaited(load());
   }
 

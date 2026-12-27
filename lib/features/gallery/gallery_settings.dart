@@ -19,7 +19,7 @@ class GallerySettings extends ChangeNotifier {
           .read(appLoggerProvider)
           .warning('gallery: saving the settings failed', error, stackTrace),
     );
-    _ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+    _ref.listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
     unawaited(_load());
   }
 

@@ -48,7 +48,7 @@ class CrisisController extends Notifier<CrisisState> {
     ref
       ..onDispose(persister.dispose)
       // An import of user data replaces what is stored.
-      ..listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+      ..listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
     unawaited(_load());
     return const CrisisState();
   }

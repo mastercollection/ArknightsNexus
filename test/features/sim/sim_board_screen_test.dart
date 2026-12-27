@@ -1,11 +1,14 @@
+import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/sim/sim_controller.dart';
 import 'package:arknight_nexus/features/sim/sim_overlay.dart';
 import 'package:arknight_nexus/features/stages/stage_player.dart';
 import 'package:arknight_nexus/services/sim/sim_range.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../services/sim/sim_test_support.dart';
@@ -516,6 +519,56 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await pumpSim(tester, location: _path, state: stored);
     expect(simUnitsOnMap(tester), [(surtr, 3, 5, 'up')]);
+  });
+
+  testWidgets('an imported board takes the place of the session\'s', (
+    tester,
+  ) async {
+    final harness = await pumpSim(
+      tester,
+      location: _path,
+      state: simState([surtr]),
+    );
+    await tapSim(tester, simMember(surtr));
+    await tapSimTile(tester, 3, 5);
+    await tester.pump(const Duration(seconds: 1));
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(StagePlayer)));
+
+    // A sync leaves both the board and a change that waits alone.
+    container.read(dataRevisionProvider.notifier).state++;
+    await tester.pumpAndSettle();
+    expect(container.read(simControllerProvider).boards, hasLength(1));
+
+    const board = {
+      'key': 'kr|main_01-11',
+      'units': [
+        [goldenglow, 3, 5, 1],
+      ],
+      'drawings': <Object>[],
+    };
+    await harness.userData.writeToolState('sim', {
+      ...simState([goldenglow]),
+      'stage': 'main_01-11',
+      'board': board,
+    });
+    container.read(userDataRevisionProvider.notifier).state++;
+    await tester.pumpAndSettle();
+    final controller = container.read(simControllerProvider.notifier);
+    expect(container.read(simControllerProvider).lastBoard, board['key']);
+    expect(simUnitsOnMap(tester), isEmpty);
+    controller.setSupport(surtr);
+    await tester.pump(const Duration(seconds: 1));
+    expect((await harness.stored)!['board'], board);
+
+    // What is done on the page from here on is the last board again.
+    controller.setBoard('kr|main_01-07', const []);
+    expect(
+      container.read(simControllerProvider).lastBoard,
+      'kr|main_01-07',
+    );
+    expect(container.read(simControllerProvider).lastStageId, 'main_01-07');
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('a broken stored board leaves the squad alone', (tester) async {
