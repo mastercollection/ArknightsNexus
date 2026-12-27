@@ -12,10 +12,7 @@ import 'package:arknight_nexus/services/normalizers/stage_normalizer.dart';
 /// Twenty-one operators of the KR tables, by id, with only what the
 /// simulator reads: position, branch, and the ranges and range changes of
 /// phases, skills, talents and modules (`fixtures/operators_kr.json`).
-///
-/// [moduleRanges] false leaves out `OperatorModule.attackRange`, as data from
-/// before snapshot schema 11 does.
-Map<String, OperatorDetail> simOperators({bool moduleRanges = true}) {
+Map<String, OperatorDetail> simOperators() {
   final json = jsonDecode(
     File('test/services/sim/fixtures/operators_kr.json').readAsStringSync(),
   ) as Map<String, Object?>;
@@ -115,7 +112,7 @@ Map<String, OperatorDetail> simOperators({bool moduleRanges = true}) {
               charId: o['id']! as String,
               unlockLevel: 1,
               isSpecialEquip: m['special']! as bool,
-              attackRange: moduleRanges ? range(m['attackRange']) : null,
+              attackRange: range(m['attackRange']),
               battlePhases: [
                 for (final (index, stage) in maps(m['stages']).indexed)
                   OperatorModuleBattlePhase(

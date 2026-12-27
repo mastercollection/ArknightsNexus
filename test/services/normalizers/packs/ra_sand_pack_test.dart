@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/pack_spec.dart';
@@ -6,6 +8,7 @@ import 'package:arknight_nexus/services/normalizers/packs/ra_sand_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fixtures/packs/ra_sand/ra_sand_fixture.dart';
+import '../../../support/padded_texts.dart';
 
 Map<String, int> _of(List<RaSandCount> counts) => {
       for (final entry in counts)
@@ -64,6 +67,24 @@ void main() {
             ),
           ),
           throwsA(isA<ParseFailure>()),
+        );
+      }
+    });
+
+    test('space around a text does not reach the pages', () {
+      final parts = raSandParts(
+        raSandFixtureInput(
+          withPaddedTexts(
+            raSandFixtureTable(),
+            const {'name', 'Name', 'desc', 'Desc', 'title', 'usage'},
+          ),
+        ),
+      );
+      for (final MapEntry(:key, :value) in raSandFixtureParts.entries) {
+        expect(
+          jsonEncode(raSandPack.encode(parts[key]!)),
+          jsonEncode(raSandPack.encode(value)),
+          reason: key,
         );
       }
     });

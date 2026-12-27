@@ -1,8 +1,10 @@
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/app/theme.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/region_reference.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/stages/stage_legend.dart';
 import 'package:arknight_nexus/features/stages/stage_map_geometry.dart';
 import 'package:arknight_nexus/features/stages/stage_player.dart';
@@ -185,6 +187,50 @@ void main() {
         'trap_999_new',
       ]);
       expect(bare.first.name, 'trap_001_crate');
+    });
+  });
+
+  group('a device of a region ahead', () {
+    final legend = stageLegend(
+      _detail,
+      _reference,
+      ahead: const PreviewData(
+        bySource: {
+          'en': PreviewContent(),
+          'cn': PreviewContent(
+            devices: {
+              'trap_001_crate': (name: '障碍物', description: ''),
+              'trap_999_new': (name: '落魄士兵', description: '士兵。'),
+            },
+          ),
+        },
+      ),
+    );
+
+    test('has the name and the text from there', () {
+      expect(
+        [
+          for (final entry in legend)
+            if (entry.isDevice) (entry.name, entry.description, entry.source),
+        ],
+        [
+          (_reference.traps['trap_001_crate'], '', null),
+          (_reference.traps['trap_001_crate'], '', null),
+          ('落魄士兵', '士兵。', 'cn'),
+        ],
+      );
+    });
+
+    testWidgets('says where its text is from', (tester) async {
+      await _pumpPlayer(tester, const Size(1440, 900), legend);
+
+      expect(find.text('落魄士兵'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<UnreleasedBadge>(find.byType(UnreleasedBadge))
+            .map((badge) => badge.label),
+        ['미실장 · CN'],
+      );
     });
   });
 

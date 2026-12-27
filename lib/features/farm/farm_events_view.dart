@@ -167,7 +167,7 @@ class _FarmEventsViewState extends ConsumerState<FarmEventsView> {
                 icon: Icons.cloud_off_outlined,
                 text: i18n.t('farm.events.aheadError'),
                 detail: switch (aheadState.error) {
-                  final AppFailure failure => failure.message,
+                  final AppFailure failure => failureText(i18n, failure),
                   _ => null,
                 },
               ),
@@ -459,7 +459,9 @@ class FarmEventCard extends StatelessWidget {
                   'events.upcoming.estimate',
                   {'month': formatEventMonth(i18n, estimate)},
                 ),
-          style: RdText.small,
+          style: estimate == null
+              ? RdText.small
+              : RdText.small.copyWith(color: RdColors.estimate),
         ),
       ];
     }

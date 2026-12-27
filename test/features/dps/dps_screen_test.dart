@@ -621,10 +621,21 @@ void main() {
       expect(state.enemy.defense, 50);
     });
 
+    testWidgets('keeps a change that a sync overtakes', (tester) async {
+      await _pump(tester, _pc);
+      await tester.tap(_key('enemy-def-up'));
+      _container(tester).read(dataRevisionProvider.notifier).state++;
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      final state = DpsPageState.fromJson(_repository.data.toolState['dps']);
+      expect(state.enemy.defense, 50);
+      expect(_controller(tester).enemy.defense, 50);
+    });
+
     testWidgets('is read again after a user data import', (tester) async {
       await _pump(tester, _pc, userData: _saved([_kroos]));
       _repository.data = _saved([_exusiai, _chen]);
-      _container(tester).read(dataRevisionProvider.notifier).state++;
+      _container(tester).read(userDataRevisionProvider.notifier).state++;
       await tester.pumpAndSettle();
       expect(
         [

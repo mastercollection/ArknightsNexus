@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -67,22 +69,33 @@ class ItemIcon extends StatelessWidget {
   /// from the top-left and is clipped by the box, exactly like the web app.
   final bool fixedContent;
 
+  /// Smaller boxes have no room for two letters one can read.
+  static const _smallestLettered = 28.0;
+
   @override
   Widget build(BuildContext context) {
     final resolvedId =
         (iconId?.trim().isNotEmpty ?? false) ? iconId!.trim() : itemId.trim();
     final scale = fixedContent ? 1.0 : size / 72;
     final fallback = Center(
-      child: Text(
-        name.length > 2 ? name.substring(0, 2) : name,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 11.52 * scale,
-          height: 1.25,
-          fontWeight: FontWeight.w700,
-          color: RdColors.text2,
-        ),
-      ),
+      child: size < _smallestLettered
+          ? Icon(
+              Icons.inventory_2_outlined,
+              size: size * 0.6,
+              color: RdColors.muted,
+            )
+          : Text(
+              name.length > 2 ? name.substring(0, 2) : name,
+              textAlign: TextAlign.center,
+              // Stands for a picture, which has the box's size.
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                fontSize: math.max(10, 11.52 * scale),
+                height: 1.25,
+                fontWeight: FontWeight.w700,
+                color: RdColors.text2,
+              ),
+            ),
     );
 
     return Container(

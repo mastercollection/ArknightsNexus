@@ -5,16 +5,14 @@ import '../../domain/story_script.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_tokens.dart';
 import '../events/events_format.dart' show formatEventDate;
+import '../shared/chapter_label.dart';
 import 'stories_providers.dart';
 import 'stories_state.dart';
 
-/// `EPISODE 07`, as the game counts the chapters; null for another set.
+/// The chapter [set] is; null for another set.
 String? storyChapterLabel(NexusI18n i18n, StorySet set) =>
     switch (set.chapter) {
-      final chapter? => i18n.t(
-          'stories.chapter',
-          {'number': chapter.toString().padLeft(2, '0')},
-        ),
+      final chapter? => chapterLabel(i18n, chapter),
       null => null,
     };
 

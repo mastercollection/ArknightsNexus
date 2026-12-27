@@ -6,6 +6,7 @@ import '../../../domain/packs/ra_sand.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
 import '../../shared/region_async.dart';
+import '../ra_browse.dart';
 import '../ra_season_switch.dart';
 import '../ra_tool.dart';
 import 'ra_sand_crafts_tab.dart';
@@ -22,7 +23,6 @@ import 'ra_sand_shop_tab.dart';
 import 'ra_sand_sites_tab.dart';
 import 'ra_sand_tech_tab.dart';
 import 'ra_sand_weather_tab.dart';
-import 'ra_sand_widgets.dart';
 
 /// `/tools/ra/sand?tab=`: the guide to Tales Within the Sand. One search
 /// goes over all of its tabs; while it is used, each says how much it has.
@@ -64,33 +64,30 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
     }
     final counts = _counts();
     final catalogue = ref.watch(raSandCatalogueProvider);
-    final switcher = RaSeasonSwitch.maybeOf(ref, current: raSandSeason.id);
+    String labelOf(RaSandTab tab) => i18n.t('ra_sand.tab.${tab.name}');
 
     return RdToolPage(
       title: i18n.t(raSandSeason.titleKey),
       backTooltip: i18n.t('kit.back'),
       backFallback: raTool.path,
       scrollable: false,
-      headerBottom: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (switcher != null) ...[switcher, const SizedBox(height: 8)],
-          RdSearchField(
-            key: const ValueKey('ra-sand-search'),
-            controller: _query,
-            hintText: i18n.t('ra_sand.search'),
-            onChanged: (text) =>
-                ref.read(raSandQueryProvider.notifier).state = text,
-          ),
-          const SizedBox(height: 8),
-          _TabBar(
-            selected: widget.tab,
-            counts: counts,
-            i18n: i18n,
-            onOpen: _openTab,
-          ),
-        ],
+      headerBottom: RaBrowseHeader(
+        seasons: RaSeasonSwitch.maybeOf(ref, current: raSandSeason.id),
+        tabs: RaTabBar(
+          season: raSandSeason.id,
+          tabs: RaSandTab.values,
+          selected: widget.tab,
+          labelOf: labelOf,
+          counts: counts,
+          onOpen: _openTab,
+        ),
+        search: RdSearchField(
+          key: const ValueKey('ra-sand-search'),
+          controller: _query,
+          hintText: i18n.t('ra.search'),
+          onChanged: (text) =>
+              ref.read(raSandQueryProvider.notifier).state = text,
+        ),
       ),
       child: catalogue.orLoading.when(
         skipLoadingOnReload: true,
@@ -103,10 +100,13 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
           ),
         ),
         data: (catalogue) => counts?[widget.tab] == 0
-            ? _NoMatches(
-                i18n: i18n,
+            ? RaNoMatches(
+                season: raSandSeason.id,
+                tabs: RaSandTab.values,
                 counts: counts!,
+                labelOf: labelOf,
                 onOpen: _openTab,
+                i18n: i18n,
               )
             : _tab(i18n, catalogue),
       ),
@@ -194,136 +194,4 @@ class _RaSandScreenState extends ConsumerState<RaSandScreen> {
 
   Widget _top(Widget child) =>
       Align(alignment: Alignment.topCenter, child: child);
-}
-
-/// The tabs as one row of chips; it scrolls where they do not all fit.
-class _TabBar extends StatefulWidget {
-  const _TabBar({
-    required this.selected,
-    required this.counts,
-    required this.i18n,
-    required this.onOpen,
-  });
-
-  final RaSandTab selected;
-  final Map<RaSandTab, int?>? counts;
-  final NexusI18n i18n;
-  final ValueChanged<RaSandTab> onOpen;
-
-  @override
-  State<_TabBar> createState() => _TabBarState();
-}
-
-class _TabBarState extends State<_TabBar> {
-  final _selected = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    _reveal();
-  }
-
-  @override
-  void didUpdateWidget(_TabBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selected != widget.selected) {
-      _reveal();
-    }
-  }
-
-  /// A link can open a tab whose chip starts off the edge of the window.
-  void _reveal() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final chip = _selected.currentContext;
-      if (chip != null && chip.mounted) {
-        Scrollable.ensureVisible(chip, alignment: 0.5);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => RdScrollStrip(
-        background: RdColors.surface1,
-        child: Row(
-          children: [
-            for (final tab in RaSandTab.values) ...[
-              if (tab != RaSandTab.values.first) const SizedBox(width: 6),
-              KeyedSubtree(
-                key: tab == widget.selected ? _selected : null,
-                child: Opacity(
-                  opacity: widget.counts?[tab] == 0 ? 0.45 : 1,
-                  child: RdChip(
-                    key: ValueKey('ra-sand-tab-${tab.name}'),
-                    label: raSandTabLabel(widget.i18n, tab, widget.counts),
-                    selected: tab == widget.selected,
-                    height: 40,
-                    onPressed: tab == widget.selected
-                        ? null
-                        : () => widget.onOpen(tab),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      );
-}
-
-String raSandTabLabel(
-  NexusI18n i18n,
-  RaSandTab tab, [
-  Map<RaSandTab, int?>? counts,
-]) {
-  final name = i18n.t('ra_sand.tab.${tab.name}');
-  final count = counts?[tab];
-  return count == null ? name : '$name $count';
-}
-
-/// The open tab has nothing for the search: where there is something.
-class _NoMatches extends StatelessWidget {
-  const _NoMatches({
-    required this.i18n,
-    required this.counts,
-    required this.onOpen,
-  });
-
-  final NexusI18n i18n;
-  final Map<RaSandTab, int?> counts;
-  final ValueChanged<RaSandTab> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final others = [
-      for (final tab in RaSandTab.values)
-        if ((counts[tab] ?? 0) > 0) tab,
-    ];
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(bottom: raSandListEnd(context)),
-      child: Column(
-        children: [
-          RdStatePanel(
-            kind: RdStateKind.empty,
-            title: i18n.t('ra_sand.empty'),
-            message: others.isEmpty ? null : i18n.t('ra_sand.elsewhere'),
-          ),
-          if (others.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final tab in others)
-                  RdChip(
-                    key: ValueKey('ra-sand-elsewhere-${tab.name}'),
-                    label: raSandTabLabel(i18n, tab, counts),
-                    onPressed: () => onOpen(tab),
-                  ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }

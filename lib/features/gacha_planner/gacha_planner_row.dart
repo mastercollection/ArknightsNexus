@@ -753,7 +753,7 @@ class _RowDetail extends StatelessWidget {
                     }),
                     style: const TextStyle(
                       fontSize: 12.5,
-                      color: RdColors.unreleased,
+                      color: RdColors.estimate,
                     ),
                   ),
               ],

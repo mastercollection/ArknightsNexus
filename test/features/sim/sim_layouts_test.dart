@@ -495,8 +495,13 @@ void main() {
         tester,
         location: _preview(_layout(stageId: 'act99_01').encode()),
       );
-      expect(find.text(simI18n.t('sim.shared.noStage')), findsOneWidget);
+      expect(find.text(simI18n.t('stages.missing')), findsOneWidget);
       expect(find.byKey(const Key('sim-shared-open')), findsNothing);
+    });
+
+    testWidgets('that is unreadable has its title once', (tester) async {
+      await pumpSim(tester, location: _preview('nonsense'));
+      expect(find.text(simI18n.t('sim.shared.title')), findsOneWidget);
     });
   });
 

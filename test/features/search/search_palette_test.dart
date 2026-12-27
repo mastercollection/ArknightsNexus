@@ -670,6 +670,33 @@ void main() {
       expect(shownHits(tester), ['fixed-a']);
       expect(find.byKey(const Key('search-failed')), findsOneWidget);
     });
+
+    testWidgets('what failed to load can be loaded again', (tester) async {
+      var loads = 0;
+      final names = FutureProvider<List<String>>((ref) async {
+        if (++loads == 1) {
+          throw const NetworkFailure('offline');
+        }
+        return ['Hit b'];
+      });
+      await _open(
+        tester,
+        overrides: [
+          searchSourcesProvider.overrideWithValue([_LoadingSource(names)]),
+        ],
+      );
+      expect(loads, 0);
+      await _type(tester, 'hit');
+      expect(shownHits(tester), isEmpty);
+      // Another word asks nothing anew.
+      await _type(tester, 'hit b');
+      expect(loads, 1);
+      await tester.tap(find.byKey(const Key('search-retry')));
+      await tester.pumpAndSettle();
+      expect(loads, 2);
+      expect(shownHits(tester), ['loading-Hit b']);
+      expect(find.byKey(const Key('search-failed')), findsNothing);
+    });
   });
 }
 
@@ -720,6 +747,42 @@ class _FailingSource extends SearchSource {
   @override
   Future<List<SearchHit>> search(Ref ref, String needle) async =>
       throw const InvalidInputFailure('test');
+
+  @override
+  Future<SearchHit?> find(Ref ref, String hitId) async => null;
+
+  @override
+  String locationOf(String hitId) => '/tools';
+}
+
+/// Finds the names a provider loads.
+class _LoadingSource extends SearchSource {
+  const _LoadingSource(this.names);
+
+  final FutureProvider<List<String>> names;
+
+  @override
+  String get id => 'loading';
+
+  @override
+  String get titleKey => 'loading.title';
+
+  @override
+  IconData get icon => Icons.circle_outlined;
+
+  @override
+  bool available(Ref ref) => true;
+
+  @override
+  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
+      [names];
+
+  @override
+  Future<List<SearchHit>> search(Ref ref, String needle) async => [
+        if (needle.isNotEmpty)
+          for (final name in await ref.watch(names.future))
+            SearchHit(sourceId: id, id: name, title: name),
+      ];
 
   @override
   Future<SearchHit?> find(Ref ref, String hitId) async => null;

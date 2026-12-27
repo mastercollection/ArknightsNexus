@@ -89,7 +89,7 @@ class _PlanCostReferenceSheet extends ConsumerWidget {
           kind: RdStateKind.error,
           layout: RdStateLayout.inline,
           title: i18n.t('rd.plan.reference.errorTitle'),
-          message: '$error',
+          message: failureText(i18n, error),
           action: RdButton(
             label: i18n.t('kit.retry'),
             variant: RdButtonVariant.tonal,

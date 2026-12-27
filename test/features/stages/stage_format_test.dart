@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/search/search_match.dart';
 import 'package:arknight_nexus/features/search/sources/search_source.dart';
@@ -456,6 +457,27 @@ void main() {
         expect(record.costKnown || record.rewardsKnown, isFalse);
         expect(record.ownCost || record.ownRewards, isFalse);
         expect(record.stage, same(fixture.stage('act16d5_08')));
+      });
+
+      test('is what a list of stages says it costs', () {
+        int? costOf(String stageId, {EventsData? events, int? now}) =>
+            StageZoneNames(
+              _i18n,
+              events: events ?? records.events,
+              nowSeconds: now ?? StageListsFixture.nowSeconds,
+            ).costOf(records.stage(stageId));
+
+        expect(costOf('act25side_06'), 12);
+        expect(costOf('act25side_05'), records.stage('act25side_05').apCost);
+        // Free in the record, which is a cost of its own.
+        expect(costOf('a003_01'), 0);
+        // The event's, before the record and without the pack's list.
+        expect(costOf('act25side_06', now: 1701716399), 15);
+        expect(costOf('act25side_06', events: fixture.events), 15);
+        // No sanity at all.
+        final floor =
+            fixture.stages.firstWhere((stage) => stage.stageId == 'lt_05_01');
+        expect(const StageZoneNames(_i18n).costOf(floor), isNull);
       });
 
       test('is none before it opens and outside events', () {

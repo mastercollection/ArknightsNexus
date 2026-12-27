@@ -6,6 +6,7 @@ import '../../../domain/packs/ra_sand.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
 import '../../enemies/enemy_widgets.dart';
+import '../ra_browse.dart';
 import 'ra_sand_links.dart';
 import 'ra_sand_providers.dart';
 import 'ra_sand_routes.dart';
@@ -39,8 +40,8 @@ class RaSandFoesTab extends ConsumerWidget {
         kinds.isEmpty ? search.devices(regions) : const <RaSandBossReward>[];
     return RaSandTabBody(
       filters: [
-        RaSandChipBar<RaSandFoeKind>(
-          name: 'foe',
+        RaChipBar<RaSandFoeKind>(
+          name: 'sand-foe',
           selected: kinds,
           onChanged: (kinds) =>
               ref.read(raSandFoeKindsProvider.notifier).state = kinds,
@@ -194,8 +195,8 @@ class RaSandRaidsTab extends ConsumerWidget {
     ];
     return RaSandTabBody(
       filters: [
-        RaSandChipBar<String>(
-          name: 'raid',
+        RaChipBar<String>(
+          name: 'sand-raid',
           selected: types,
           onChanged: (types) =>
               ref.read(raSandRaidTypesProvider.notifier).state = types,

@@ -62,6 +62,9 @@ class RawEventsStage {
   /// a stage and not its copy in another environment.
   bool get isBaseStage =>
       difficulty == 'NORMAL' && diffGroup != 'EASY' && diffGroup != 'TOUGH';
+
+  /// A stage of the Adverse Environment, mostly the copy of another one.
+  bool get isAdverse => difficulty == 'NORMAL' && diffGroup == 'TOUGH';
   final bool isStoryOnly;
 
   /// `stageDropInfo.displayDetailRewards`.

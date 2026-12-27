@@ -242,21 +242,27 @@ class OutfitCard extends StatelessWidget {
   final int now;
   final VoidCallback onTap;
 
-  /// Two text lines at the largest text size the card allows.
-  static const _textHeight = 58.0;
+  static const _maxTextScale = 2.0;
+
+  /// Two text lines at the user's text size.
+  static double _textHeight(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    return 18 + (13 + 12) * 1.35 * scale.clamp(1.2, _maxTextScale);
+  }
 
   /// The lower fifth of the art stays out: the face is in the upper part, and
   /// a row more fits a screen.
   static double _artHeight(double width) => width * 1.6;
 
-  static double heightFor(double width) => _artHeight(width) + _textHeight;
+  static double heightFor(BuildContext context, double width) =>
+      _artHeight(width) + _textHeight(context);
 
   @override
   Widget build(BuildContext context) {
     final source = outfit.unreleasedSource;
     final onSale = outfitHasTrait(outfit, SkinTrait.onSale, now);
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.2,
+      maxScaleFactor: _maxTextScale,
       child: Semantics(
         button: true,
         child: Material(

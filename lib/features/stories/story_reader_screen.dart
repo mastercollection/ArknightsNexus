@@ -10,6 +10,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/region_async.dart';
 import '../shared/workspace_navigation.dart';
+import '../stages/stages_screen.dart';
 import 'stories_controller.dart';
 import 'stories_format.dart';
 import 'stories_providers.dart';
@@ -449,7 +450,7 @@ class _Column extends StatelessWidget {
       );
 }
 
-class _Head extends StatelessWidget {
+class _Head extends ConsumerWidget {
   const _Head({
     required this.set,
     required this.episode,
@@ -461,9 +462,10 @@ class _Head extends StatelessWidget {
   final NexusI18n i18n;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Phones show the title on one line and no subtitle.
     final compact = context.rdLayout == RdLayout.compact;
+    final stage = ref.watch(storyStagesProvider).valueOrNull?[episode.stageId];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
@@ -490,6 +492,16 @@ class _Head extends StatelessWidget {
             ],
           ),
         ),
+        if (stage != null)
+          StoryLinkRow(
+            key: const Key('story-stage'),
+            caption: i18n.t('stories.reader.stage'),
+            label: [
+              stage.code,
+              if (stage.name.isNotEmpty) stage.name,
+            ].join(' '),
+            onTap: () => context.push(StagesScreen.detailPath(stage.stageId)),
+          ),
       ],
     );
   }

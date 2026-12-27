@@ -42,6 +42,10 @@ class _GachaScreenState extends ConsumerState<GachaScreen> {
   /// The link this page already followed.
   String? _followed;
 
+  /// Whether the user chose another banner after that. Until then the link
+  /// is followed again when another region was looked at in between.
+  bool _leftLink = false;
+
   /// Whether the link names no banner of the region; until one is chosen.
   bool _unknownPool = false;
 
@@ -61,6 +65,7 @@ class _GachaScreenState extends ConsumerState<GachaScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.poolId != widget.poolId) {
       _opened = null;
+      _leftLink = false;
     }
   }
 
@@ -99,8 +104,9 @@ class _GachaScreenState extends ConsumerState<GachaScreen> {
     final notifier = ref.read(gachaPlayProvider.notifier);
     final play = ref.read(gachaPlayProvider);
     final link = widget.poolId?.trim() ?? '';
-    // Once: a banner chosen after it stays when the data is read again.
-    final follow = link.isNotEmpty && _followed != link;
+    // A banner chosen after it stays when the data is read again.
+    final follow =
+        link.isNotEmpty && (_followed != link || (!_leftLink && !play.touched));
     final linked = follow ? view.data.pool(link) : null;
     if (follow) {
       _followed = link;
@@ -140,6 +146,9 @@ class _GachaScreenState extends ConsumerState<GachaScreen> {
     ref.listen(gachaPlayProvider, (previous, next) {
       if (_unknownPool && !identical(previous?.setup, next.setup)) {
         setState(() => _unknownPool = false);
+      }
+      if (_followed != null && next.touched && next.setup.poolId != _followed) {
+        _leftLink = true;
       }
     });
     ref.listen(userDataRevisionProvider, (_, __) {

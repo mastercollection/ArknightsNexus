@@ -597,7 +597,7 @@ void main() {
       addTearDown(() => snapshot = known);
       snapshot = changed((mission) => mission['jumpStageId'] = 'act99_01');
       await open(tester, location: modulesStagePath('act99_01'));
-      expect(find.text('이 지역에 없는 스테이지'), findsOneWidget);
+      expect(find.text('이 서버에 없는 스테이지'), findsOneWidget);
       expect(mission('uniequip_002_pepe_2'), findsOneWidget);
       expect(key('module-stage-open-act99_01'), findsNothing);
     });
@@ -612,7 +612,7 @@ void main() {
 
   testWidgets('a region without data', (tester) async {
     await pumpTool(tester, tool: modulesTool);
-    expect(find.text('지역 데이터가 없습니다'), findsOneWidget);
+    expect(find.text('서버 데이터가 없습니다'), findsOneWidget);
   });
 
   test('every string is there in every language with the same values', () {

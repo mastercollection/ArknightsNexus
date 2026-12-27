@@ -68,11 +68,12 @@ class DpsController extends ChangeNotifier {
       service: _ref.read(userDataServiceProvider),
       toolId: dpsTool.id,
       snapshot: () => DpsPageState(enemy: _enemy, loadouts: _loadouts).toJson(),
+      onReplaced: () => unawaited(load()),
       onError: (error, stackTrace) => _ref
           .read(appLoggerProvider)
           .warning('dps: saving the comparison failed', error, stackTrace),
     );
-    _ref.listen(dataRevisionProvider, (_, __) => unawaited(load()));
+    _ref.listen(userDataRevisionProvider, (_, __) => unawaited(load()));
     unawaited(load());
   }
 

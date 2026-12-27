@@ -126,6 +126,7 @@ class RawIndexEnemyRef {
     this.level = 0,
     this.useDb = true,
     this.overridden = false,
+    this.changesStats = false,
   });
 
   final String id;
@@ -142,14 +143,27 @@ class RawIndexEnemyRef {
   /// enemy's whole.
   final bool overridden;
 
+  /// Whether the enemy's HP, ATK, DEF or RES are the level's own:
+  /// `overwrittenData` defines one of them, or is all there is ([useDb]
+  /// false).
+  final bool changesStats;
+
   factory RawIndexEnemyRef.fromJson(Map<String, Object?> json) {
+    final useDb = rawBool(json, 'useDb', defaultValue: true);
+    final data = json['overwrittenData'];
+    final attributes = data is Map ? data['attributes'] : null;
     return RawIndexEnemyRef(
       id: rawString(json, 'id'),
       level: rawInt(json, 'level'),
-      useDb: rawBool(json, 'useDb', defaultValue: true),
-      overridden: _definesSomething(json['overwrittenData']),
+      useDb: useDb,
+      overridden: _definesSomething(data),
+      changesStats: !useDb ||
+          (attributes is Map &&
+              _stats.any((stat) => _definesSomething(attributes[stat]))),
     );
   }
+
+  static const _stats = ['maxHp', 'atk', 'def', 'magicResistance'];
 
   /// Upstream writes every field of an enemy as `{m_defined, m_value}` and
   /// leaves `m_defined` false where the entry keeps the table's value, so an

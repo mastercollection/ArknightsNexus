@@ -25,15 +25,21 @@ class EnemyPortrait extends StatelessWidget {
   final double size;
   final String? code;
 
+  /// Stands for an enemy that has neither a picture nor a number.
+  static const unknownIcon = Icons.pest_control_outlined;
+
   @override
   Widget build(BuildContext context) {
+    final code = this.code ?? '';
     final fallback = Center(
-      child: Text(
-        code ?? '',
-        maxLines: 1,
-        overflow: TextOverflow.clip,
-        style: RdText.mono(fontSize: size * 0.3, color: RdColors.text2),
-      ),
+      child: code.isEmpty
+          ? Icon(unknownIcon, size: size * 0.55, color: RdColors.muted)
+          : Text(
+              code,
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+              style: RdText.mono(fontSize: size * 0.3, color: RdColors.text2),
+            ),
     );
     return Container(
       width: size,

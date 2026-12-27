@@ -35,6 +35,7 @@ class _StatTilesSectionState extends ConsumerState<StatTilesSection> {
     service: ref.read(userDataServiceProvider),
     toolId: accountToolId,
     snapshot: () => statTilesToJson(_tiles ?? const []),
+    onReplaced: () => unawaited(_load()),
     onError: (error, stackTrace) {
       if (mounted) {
         showNexusMessage(context, '$error', type: NexusMessageType.error);
@@ -50,7 +51,7 @@ class _StatTilesSectionState extends ConsumerState<StatTilesSection> {
     super.initState();
     unawaited(_load());
     // An import replaces the stored tiles.
-    ref.listenManual(dataRevisionProvider, (_, __) => unawaited(_load()));
+    ref.listenManual(userDataRevisionProvider, (_, __) => unawaited(_load()));
   }
 
   @override

@@ -264,7 +264,24 @@ final class StoriesData {
         step.setId: (line: line, index: index),
   };
 
+  late final Map<String, List<(StorySet, StoryEpisode)>> _byStage = () {
+    final byStage = <String, List<(StorySet, StoryEpisode)>>{};
+    for (final set in sets) {
+      for (final episode in set.episodes) {
+        if (episode.stageId case final stageId?) {
+          (byStage[stageId] ??= []).add((set, episode));
+        }
+      }
+    }
+    return byStage;
+  }();
+
   StorySet? set(String id) => _byId[id];
+
+  /// The episodes that play at a stage, in reading order: up to four, all of
+  /// one set.
+  List<(StorySet, StoryEpisode)> episodesAt(String stageId) =>
+      _byStage[stageId] ?? const [];
 
   Iterable<StorySet> ofKind(StoryKind kind) =>
       sets.where((set) => set.kind == kind);

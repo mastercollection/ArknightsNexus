@@ -22,10 +22,11 @@ import '../game_text.dart';
 import '../item_normalizer.dart';
 import '../operator_normalizer.dart';
 import '../recruit_normalizer.dart';
+import '../reference_normalizer.dart';
 import '../stage_normalizer.dart';
 
 /// What regions ahead have and this one lacks: enemies, stages, items,
-/// modules and recruitment operators; see [PreviewData].
+/// modules, recruitment operators and devices; see [PreviewData].
 const previewPack = PreviewPackSpec();
 
 /// The snapshot's normalizers over the tables of the regions ahead
@@ -41,6 +42,10 @@ final class PreviewPackSpec extends PackSpec<PreviewData> {
 
   @override
   int get formatVersion => 1;
+
+  // 2: the devices.
+  @override
+  int get buildRevision => 2;
 
   /// What tells an entry the region has from one it lacks.
   @override
@@ -102,6 +107,8 @@ final class PreviewPackSpec extends PackSpec<PreviewData> {
       ),
       PreviewShard.terms:
           shard((content) => PreviewContent(terms: content.terms)),
+      PreviewShard.devices:
+          shard((content) => PreviewContent(devices: content.devices)),
     };
   }
 
@@ -205,11 +212,23 @@ final class PreviewPackSpec extends PackSpec<PreviewData> {
       }
     }
 
+    final reference =
+        const ReferenceNormalizer().normalize(characters: characters);
+    final devices = {
+      for (final MapEntry(key: id, value: name) in reference.traps.entries)
+        if (known.devices.add(id))
+          id: (
+            name: name,
+            description: reference.trapDescriptions[id] ?? '',
+          ),
+    };
+
     return PreviewContent(
       enemies: enemies,
       stages: stages,
       items: items,
       modules: modules,
+      devices: devices,
       recruitAdded: recruitAdded,
       terms: {for (final id in terms.keys.toList()..sort()) id: terms[id]!},
     );
@@ -250,6 +269,11 @@ class _Known {
         tables[ArknightsDataSource.uniequipTableFile],
       ).equipDict.keys.toSet(),
       operators: characters.characters.keys.toSet(),
+      devices: const ReferenceNormalizer()
+          .normalize(characters: characters)
+          .traps
+          .keys
+          .toSet(),
       recruited: recruited,
       hasRecruitPool: recruited.isNotEmpty,
       terms: RawGameDataConst.fromJson(
@@ -265,6 +289,7 @@ class _Known {
     required this.itemRows,
     required this.modules,
     required this.operators,
+    required this.devices,
     required this.recruited,
     required this.hasRecruitPool,
     required this.terms,
@@ -280,6 +305,9 @@ class _Known {
 
   /// The region's own, the unobtainable ones included.
   final Set<String> operators;
+
+  /// Those the region has a name for.
+  final Set<String> devices;
   final Set<String> recruited;
   final bool hasRecruitPool;
   final Set<String> terms;

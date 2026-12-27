@@ -32,8 +32,8 @@ void main() {
 
     test('times are shown in the device\'s zone', () {
       final time = DateTime(2026, 12, 5, 9, 7);
-      expect(formatFarmTime(time), '12/05 09:07');
-      expect(formatFarmTime(time.toUtc()), '12/05 09:07');
+      expect(formatFarmTime(time), '2026-12-05 09:07');
+      expect(formatFarmTime(time.toUtc()), '2026-12-05 09:07');
     });
   });
 

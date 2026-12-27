@@ -59,9 +59,9 @@ class EventEnemyRoster {
 ///
 /// The Adverse Environment stages (`diffGroup` `TOUGH`) of a main story
 /// chapter have level files of their own, some with enemies no other stage
-/// has, and [EventEntry.zones] leaves them out. Their files are added to the
-/// stage of the same code; one without such a stage (H14-1) stands under its
-/// own id.
+/// has, and [EventEntry.zones] leaves those out that are the copy of another
+/// stage. Their files are added to the stage of the same code; one without
+/// such a stage (H14-1, in an older pack) stands under its own id.
 Map<String, Set<String>> eventLevelIds(
   EventEntry event,
   Iterable<StageSummary> stages,

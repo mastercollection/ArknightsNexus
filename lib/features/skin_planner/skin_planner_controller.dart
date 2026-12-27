@@ -126,11 +126,12 @@ class SkinPlannerController extends ChangeNotifier {
       service: _ref.read(userDataServiceProvider),
       toolId: skinPlannerTool.id,
       snapshot: () => _state.toJson(),
+      onReplaced: () => unawaited(load()),
       onError: (error, stackTrace) => _ref
           .read(appLoggerProvider)
           .warning('skin planner: saving failed', error, stackTrace),
     );
-    _ref.listen(dataRevisionProvider, (_, __) => unawaited(load()));
+    _ref.listen(userDataRevisionProvider, (_, __) => unawaited(load()));
     unawaited(load());
   }
 

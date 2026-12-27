@@ -84,15 +84,15 @@ void main() {
     testWidgets('$label searches every tab with the one box', (tester) async {
       await pumpAnchor(tester, raAnchorPath, size: size);
       await _search(tester, 'RA-5');
-      expect(find.text(t('ra_anchor.empty')), findsOneWidget);
+      expect(find.text(t('ra.empty')), findsOneWidget);
       expect(
         find.text('${t('ra_anchor.tab.stages')} 1'),
-        findsOneWidget,
+        findsNWidgets(2),
       );
 
-      await tester.ensureVisible(byKey('ra-anchor-tab-stages'));
-      await tester.pumpAndSettle();
-      await tester.tap(byKey('ra-anchor-tab-stages'));
+      // The empty tab leads to where there is something.
+      expect(find.text(t('ra.elsewhere')), findsOneWidget);
+      await tester.tap(byKey('ra-anchor-elsewhere-stages'));
       await tester.pumpAndSettle();
       expect(byKey('ra-anchor-stage-sandbox_2_05'), findsOneWidget);
       expect(byKey('ra-anchor-stage-sandbox_2_01'), findsNothing);

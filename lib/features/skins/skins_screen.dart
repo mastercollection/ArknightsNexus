@@ -223,7 +223,9 @@ class _GalleryState extends ConsumerState<_Gallery> {
         final gap = compact ? 8.0 : 12.0;
         final columns = rdAutoColumns(
           constraints.maxWidth,
-          compact ? 104 : 138,
+          // Large text needs wider cards to say anything.
+          (compact ? 104 : 138) *
+              (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(1, 1.5),
           gap: gap,
         );
         final tile = (constraints.maxWidth - gap * (columns - 1)) / columns;
@@ -243,7 +245,7 @@ class _GalleryState extends ConsumerState<_Gallery> {
                   crossAxisCount: columns,
                   mainAxisSpacing: gap,
                   crossAxisSpacing: gap,
-                  mainAxisExtent: OutfitCard.heightFor(tile),
+                  mainAxisExtent: OutfitCard.heightFor(context, tile),
                 ),
                 itemCount: section.outfits.length,
                 itemBuilder: (context, index) {

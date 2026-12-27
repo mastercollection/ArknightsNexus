@@ -22,6 +22,10 @@ final class StoriesPackSpec extends PackSpec<StoriesData> {
   @override
   int get formatVersion => 1;
 
+  /// 2: the stage of every episode is one of the stage table.
+  @override
+  int get buildRevision => 2;
+
   /// Only the region's own: a set it has not released yet would need the
   /// region its files come from in every address.
   @override

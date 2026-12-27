@@ -182,6 +182,21 @@ void main() {
         expect(inCard('30013', find.text('고난')), findsOneWidget);
         expect(inCard('30013', find.textContaining('제작법')), findsWidgets);
         expect(inCard('30013', find.textContaining('200')), findsWidgets);
+        // A zone name that does not fit is left out, not cut.
+        for (final text in tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (widget) => switch (widget.key) {
+                ValueKey(:final String value) =>
+                  value.startsWith('farm-stage-'),
+                _ => false,
+              },
+            ),
+            matching: find.byType(RichText),
+          ),
+        )) {
+          expect(text.didExceedMaxLines, isFalse, reason: '${text.text}');
+        }
         expect(tester.takeException(), isNull);
 
         await tester.ensureVisible(
@@ -335,7 +350,8 @@ void main() {
         await open(tester, size: size);
 
         expect(find.byKey(const Key('farm-matrix-error')), findsOneWidget);
-        expect(find.textContaining('offline'), findsOneWidget);
+        expect(find.textContaining('인터넷에 연결되어 있지 않습니다.'), findsOneWidget);
+        expect(find.textContaining('offline'), findsNothing);
         expect(inCard('4001', find.text('CE-6')), findsOneWidget);
         expect(find.textContaining('Penguin Statistics'), findsNothing);
         expect(tester.takeException(), isNull);
@@ -800,7 +816,7 @@ void main() {
       ],
     );
 
-    expect(find.text('지역 데이터가 없습니다'), findsOneWidget);
+    expect(find.text('서버 데이터가 없습니다'), findsOneWidget);
     expect(farming.requests, isEmpty);
   });
 

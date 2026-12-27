@@ -58,26 +58,35 @@ class SimLayouts extends Notifier<SimLayoutsState> {
 
   @override
   SimLayoutsState build() {
-    // An import of user data replaces what is stored.
-    ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+    // An import of user data replaces what is stored, and the app in another
+    // browser tab writes to it too.
+    ref.listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
+    final elsewhere = ref
+        .read(userDataServiceProvider)
+        .writtenElsewhere
+        .listen((_) => unawaited(_load()));
+    ref.onDispose(elsewhere.cancel);
     unawaited(_load());
     return const SimLayoutsState();
   }
 
   Future<void> _load() async {
     final token = ++_loadToken;
-    Map<String, Object?>? stored;
+    final layouts = await _read();
+    if (layouts != null && token == _loadToken) {
+      state = SimLayoutsState(loaded: true, layouts: layouts);
+    }
+  }
+
+  /// The stored layouts; null when they cannot be read.
+  Future<List<SimSavedLayout>?> _read() async {
     try {
-      stored = await ref
-          .read(userDataServiceProvider)
-          .readToolState(simLayoutsToolId);
+      return simLayoutsFromJson(
+        await ref.read(userDataServiceProvider).readToolState(simLayoutsToolId),
+      );
     } catch (error, stackTrace) {
       _warn('load', error, stackTrace);
-      return;
-    }
-    if (token == _loadToken) {
-      state =
-          SimLayoutsState(loaded: true, layouts: simLayoutsFromJson(stored));
+      return null;
     }
   }
 
@@ -142,15 +151,17 @@ class SimLayouts extends Notifier<SimLayoutsState> {
     ) change,
   ) {
     final result = _last.then((_) async {
-      if (!state.loaded) {
-        await _load();
-      }
-      if (!state.loaded) {
+      // Read again each time: the whole list is written, and another browser
+      // tab may have saved a layout that this one does not show.
+      final stored = await _read();
+      if (stored == null) {
         // Writing now would replace layouts that could not be read.
         return SimLayoutsResult.failed;
       }
-      final (layouts, result) = change(state.layouts);
+      final (layouts, result) = change(stored);
       if (layouts == null) {
+        _loadToken++;
+        state = SimLayoutsState(loaded: true, layouts: stored);
         return result;
       }
       try {

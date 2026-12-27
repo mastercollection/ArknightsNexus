@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'rd_feedback.dart';
+import 'rd_inputs.dart';
+import 'rd_tap_target.dart';
 import 'rd_tokens.dart';
 
 export 'rd_feedback.dart';
@@ -12,6 +14,7 @@ export 'rd_media.dart';
 export 'rd_rich_text.dart';
 export 'rd_scroll_strip.dart';
 export 'rd_sheet.dart';
+export 'rd_tap_target.dart';
 export 'rd_tokens.dart';
 export 'rd_tool_page.dart';
 
@@ -288,10 +291,15 @@ class RdChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chip = _chip();
     return Semantics(
       button: onPressed != null,
       selected: selected,
-      child: Material(
+      child: onPressed == null ? chip : RdTapTarget(child: chip),
+    );
+  }
+
+  Widget _chip() => Material(
         color: selected ? RdColors.accentSoft : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(RdRadii.chip),
@@ -329,9 +337,7 @@ class RdChip extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// Small non-interactive badge (status, tag, rarity), radius 6.
@@ -441,7 +447,7 @@ class _RdSearchFieldState extends State<RdSearchField> {
     final hasText = widget.controller.text.isNotEmpty;
     return Container(
       height: widget.height,
-      padding: const EdgeInsets.only(left: 14, right: 4),
+      padding: const EdgeInsets.only(right: 4),
       decoration: BoxDecoration(
         color: RdColors.surface3,
         borderRadius: BorderRadius.circular(RdRadii.control),
@@ -451,25 +457,31 @@ class _RdSearchFieldState extends State<RdSearchField> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, size: 18, color: RdColors.text3),
-          const SizedBox(width: 10),
           Expanded(
-            child: TextField(
-              controller: widget.controller,
-              focusNode: _focusNode,
-              autofocus: widget.autofocus,
-              onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
-              textInputAction: TextInputAction.search,
-              style: const TextStyle(fontSize: 15, color: RdColors.text),
-              cursorColor: RdColors.accent,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                hintText: widget.hintText,
-                hintStyle: const TextStyle(
-                  fontSize: 15,
-                  color: RdColors.text3,
+            child: RdFieldSemantics(
+              child: TextField(
+                controller: widget.controller,
+                focusNode: _focusNode,
+                autofocus: widget.autofocus,
+                onChanged: widget.onChanged,
+                onSubmitted: widget.onSubmitted,
+                textInputAction: TextInputAction.search,
+                style: const TextStyle(fontSize: 15, color: RdColors.text),
+                cursorColor: RdColors.accent,
+                textAlignVertical: TextAlignVertical.center,
+                decoration: rdBoxedInput(
+                  height: widget.height,
+                  left: 42,
+                  right: 0,
+                  icon: const Padding(
+                    padding: EdgeInsets.only(left: 14),
+                    child: Icon(Icons.search, size: 18, color: RdColors.text3),
+                  ),
+                  hintText: widget.hintText,
+                  hintStyle: const TextStyle(
+                    fontSize: 15,
+                    color: RdColors.text3,
+                  ),
                 ),
               ),
             ),
@@ -676,12 +688,14 @@ class RdPageHeader extends StatelessWidget {
         ],
         Semantics(
           header: true,
-          child: Text(
-            title,
-            maxLines: compact ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: compact ? compactTitleStyle : RdText.pageTitle,
-          ),
+          child: compact
+              ? _CompactTitle(title: title, style: compactTitleStyle)
+              : Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: RdText.pageTitle,
+                ),
         ),
         if (!compact && subtitle != null && subtitle!.isNotEmpty) ...[
           const SizedBox(height: 4),
@@ -743,6 +757,42 @@ class RdPageHeader extends StatelessWidget {
         border: Border.all(color: RdColors.hairline),
       ),
       child: content,
+    );
+  }
+}
+
+/// A page's title on a phone: on one line, and a name too long for it on two
+/// smaller ones.
+class _CompactTitle extends StatelessWidget {
+  const _CompactTitle({required this.title, required this.style});
+
+  final String title;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: title,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        final fits = painter.width <= constraints.maxWidth;
+        painter.dispose();
+        return Text(
+          title,
+          maxLines: fits ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: fits
+              ? style
+              : style.copyWith(fontSize: style.fontSize! * 0.8, height: 1.2),
+        );
+      },
     );
   }
 }

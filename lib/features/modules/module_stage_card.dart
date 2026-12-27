@@ -36,6 +36,7 @@ class ModuleStageCard extends StatelessWidget {
     required this.i18n,
     required this.plan,
     required this.zoneTitle,
+    required this.sanityCost,
     required this.level,
     required this.enemyNames,
     required this.accessOf,
@@ -51,6 +52,9 @@ class ModuleStageCard extends StatelessWidget {
 
   /// The event or chapter; null when nothing names it.
   final String? zoneTitle;
+
+  /// Null for a stage without a cost.
+  final int? sanityCost;
 
   /// The stage's spawns; null while they load and where there are none.
   final LevelIndexEntry? level;
@@ -233,8 +237,8 @@ class ModuleStageCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             [
-                              if (stage != null)
-                                i18n.t('stages.ap', {'ap': stage.apCost}),
+                              if (sanityCost case final cost?)
+                                i18n.t('stages.ap', {'ap': cost}),
                               counts,
                             ].join(' · '),
                             style: RdText.small,

@@ -5,6 +5,7 @@ import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/gacha.dart';
 import '../../../domain/packs/pack_spec.dart';
 import '../../../raw_models/character.dart';
+import '../../../raw_models/events_activity_table.dart';
 import '../../../raw_models/gacha_campaign_table.dart';
 import '../../../raw_models/gacha_checkin_table.dart';
 import '../../../raw_models/gacha_const_table.dart';
@@ -13,6 +14,7 @@ import '../../../raw_models/gacha_operators.dart';
 import '../../../raw_models/gacha_pools.dart';
 import '../../../raw_models/handbook_info.dart';
 import '../recruit_normalizer.dart';
+import 'events_delay.dart';
 
 /// The banners of a region and who headhunting gives; see [GachaData].
 const gachaPack = GachaPackSpec();
@@ -25,6 +27,7 @@ const _constTable = 'gamedata_const.json';
 const _missionTable = 'mission_table.json';
 const _checkinTable = 'checkin_table.json';
 const _campaignTable = 'campaign_table.json';
+const _activityTable = 'activity_table.json';
 
 const _orundumId = '4003';
 const _permitId = '7003';
@@ -38,8 +41,9 @@ final class GachaPackSpec extends PackSpec<GachaData> {
   @override
   int get formatVersion => 1;
 
+  // 3: the estimates use the delay of the events.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   @override
   List<String> get tables => const [
@@ -51,6 +55,7 @@ final class GachaPackSpec extends PackSpec<GachaData> {
         _missionTable,
         _checkinTable,
         _campaignTable,
+        _activityTable,
       ];
 
   /// The income is the region's own.
@@ -60,6 +65,7 @@ final class GachaPackSpec extends PackSpec<GachaData> {
         _characterTable,
         _uniequipTable,
         _handbookTable,
+        _activityTable,
       ];
 
   /// CN alone, not every region ahead: the EN banners are the region's own
@@ -222,18 +228,15 @@ GachaData _build(_Side own, _Side? ahead, GachaIncome? income) {
 /// pull. The table's own `isTen` is false on every one of them in tw.
 final _tenPullTicket = RegExp('_GACHA_10(_|\$)');
 
-/// How many of the newest matches the estimate is the median of, and how
-/// many it needs at least.
-const _estimateWindow = 5;
-const _estimateMinimum = 3;
-
 /// The banners of [ahead] that [own] has not had.
 ///
 /// Pool ids of two regions share nothing, so the regions are compared by
 /// their banners for one certain operator, a festival's limited one or a
 /// collaboration's, which each region has once. How much later the newest of
 /// these came here, added to every other banner's date, tells which banners
-/// fall after the newest one this region has announced.
+/// fall after the newest one this region has announced. When they may open
+/// here is estimated by the delay of the events, which most banners open
+/// with ([usualEventDelay]).
 List<GachaPool> _aheadPools(_Side own, _Side ahead) {
   final theirs = _anchors(ahead.table.pools);
   final matches = [
@@ -253,14 +256,7 @@ List<GachaPool> _aheadPools(_Side own, _Side ahead) {
       own.table.pools.map((pool) => pool.openTime).reduce(math.max);
   final had = _anchors(own.table.pools);
   final shift = matches.last.delay;
-  final estimate = matches.length < _estimateMinimum
-      ? null
-      : _median([
-          for (final match in matches.skip(
-            math.max(0, matches.length - _estimateWindow),
-          ))
-            match.delay,
-        ]);
+  final estimate = usualEventDelay(own.events, ahead.events);
   final early = _cameEarly(
     own.table.pools,
     ahead.table.pools,
@@ -335,14 +331,6 @@ Map<String, RawGachaPool> _anchors(List<RawGachaPool> pools) => {
         if (_anchor(pool) case final id?) id: pool,
     };
 
-int _median(List<int> values) {
-  values.sort();
-  final middle = values.length ~/ 2;
-  return values.length.isOdd
-      ? values[middle]
-      : (values[middle - 1] + values[middle]) ~/ 2;
-}
-
 /// The tables of one region and what follows from them alone.
 final class _Side {
   _Side(Map<String, Map<String, Object?>> tables)
@@ -356,6 +344,8 @@ final class _Side {
         moduleTimes = rawGachaModuleTimes(_table(tables, _uniequipTable)),
         handbook =
             RawHandbookInfoTable.fromJson(_table(tables, _handbookTable)),
+        events =
+            RawEventsActivityTable.fromJson(_table(tables, _activityTable)),
         recruitDetail = tables[_gachaTable]!['recruitDetail'] {
     if (table.pools.isEmpty) {
       throw const ParseFailure(
@@ -371,6 +361,7 @@ final class _Side {
   final Map<String, RawGachaCharacter> characters;
   final Map<String, int> moduleTimes;
   final RawHandbookInfoTable handbook;
+  final RawEventsActivityTable events;
   final Object? recruitDetail;
 
   late final Map<String, int> releaseOrder = handbook.releaseOrder();

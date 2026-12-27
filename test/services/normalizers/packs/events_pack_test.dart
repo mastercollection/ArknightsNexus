@@ -183,6 +183,26 @@ void main() {
       expect(chapter.stageCount, 1);
     });
 
+    test('have the Adverse Environment stages that are no copy', () {
+      final tables = eventsFixtureTables('kr');
+      final table = tables['stage_table.json']!['stages']! as Map;
+      table['hard_14-01'] = {
+        ...table['tough_14-01']! as Map<String, Object?>,
+        'stageId': 'hard_14-01',
+        'code': 'H14-1',
+      };
+      final data = eventsPack.normalize(
+        PackInput(
+          region: RegionCode.kr,
+          version: eventsFixtureInput().version,
+          tables: tables,
+        ),
+      )['']!;
+      final zone = data.event('act1mainss')!.zones.single;
+      expect(stageIds(zone), ['main_14-01', 'hard_14-01']);
+      expect(zone.stages.last.code, 'H14-1');
+    });
+
     test('strip the rich text of unlock conditions', () {
       expect(
         event('act3mainss').zones.single.unlockText,

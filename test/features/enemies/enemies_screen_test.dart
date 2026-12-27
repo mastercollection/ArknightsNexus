@@ -391,7 +391,7 @@ void main() {
           ],
         );
 
-        expect(find.text('이 지역의 적 데이터가 없습니다'), findsOneWidget);
+        expect(find.text('이 서버의 적 데이터가 없습니다'), findsOneWidget);
         expect(find.byType(EnemyCard), findsNothing);
 
         await tester.tap(find.byKey(const Key('enemy-no-data-retry')));

@@ -3,13 +3,16 @@ import 'dart:math';
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/gacha.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/gacha/gacha_providers.dart';
 import 'package:arknight_nexus/features/gacha/gacha_screen.dart';
 import 'package:arknight_nexus/features/gacha/gacha_tool.dart';
 import 'package:arknight_nexus/features/gacha/gacha_widgets.dart';
+import 'package:arknight_nexus/features/gacha_planner/gacha_planner_tool.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
+import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/gacha_engine.dart';
 import 'package:arknight_nexus/services/normalizers/packs/gacha_pack.dart';
@@ -65,6 +68,7 @@ Future<HomeMemoryUserDataRepository> _pump(
   UserData userData = const UserData(),
   List<Override> overrides = const [],
   bool withPack = true,
+  List<NexusTool> tools = const [],
 }) async {
   final repository = HomeMemoryUserDataRepository(userData);
   final packs = FakePackService();
@@ -80,7 +84,7 @@ Future<HomeMemoryUserDataRepository> _pump(
     tool: gachaTool,
     size: size,
     location: location,
-    otherTools: [fakeTool('other')],
+    otherTools: [fakeTool('other'), ...tools],
     overrides: [
       packServiceProvider.overrideWithValue(packs),
       operatorServiceProvider.overrideWithValue(
@@ -412,6 +416,47 @@ void main() {
   }
 
   group('a link', () {
+    testWidgets('leads to the planner on a banner it has', (tester) async {
+      final seconds = _now.millisecondsSinceEpoch ~/ 1000;
+      final open = _data.pools.firstWhere((pool) => pool.isOpenAt(seconds));
+      final over = _data.pools.firstWhere(
+        (pool) => !pool.isUnreleased && pool.endTime < seconds,
+      );
+      final button = _key('gacha-pool-plan');
+      await _pump(tester, _phone, location: gachaPoolPath(open.id));
+      expect(_key('gacha-pool'), findsOneWidget);
+      expect(button, findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        _phone,
+        location: gachaPoolPath(over.id),
+        tools: const [gachaPlannerTool],
+      );
+      expect(_key('gacha-pool'), findsOneWidget);
+      expect(button, findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        _phone,
+        location: gachaPoolPath(open.id),
+        tools: const [gachaPlannerTool],
+      );
+      await _tap(tester, button);
+      expect(
+        toolRouter(tester)
+            .routerDelegate
+            .currentConfiguration
+            .last
+            .matchedLocation,
+        '/tools/gacha-planner',
+      );
+      expect(_key('gp-row-${open.id}'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('opens a banner that is over', (tester) async {
       await _pump(tester, _phone, location: gachaPoolPath('LIMITED_KR_4_3_1'));
       expect(_play(tester).setup.poolId, 'LIMITED_KR_4_3_1');
@@ -446,10 +491,43 @@ void main() {
       expect(find.textContaining('링크의 배너를'), findsNothing);
     });
 
+    testWidgets('is followed again after a look at another server',
+        (tester) async {
+      final packs = FakePackService()
+        ..put(RegionCode.kr, gachaPack, _data)
+        ..put(
+          RegionCode.en,
+          gachaPack,
+          GachaData(headhunting: _data.headhunting),
+        );
+      const linked = 'LIMITED_KR_4_3_1';
+      Future<void> visit(RegionCode region) async {
+        _container(tester).read(regionProvider.notifier).state = region;
+        await tester.pumpAndSettle();
+      }
+
+      await _pump(
+        tester,
+        _phone,
+        location: gachaPoolPath(linked),
+        overrides: [packServiceProvider.overrideWithValue(packs)],
+      );
+      await visit(RegionCode.en);
+      expect(find.textContaining('The linked banner'), findsOneWidget);
+      await visit(RegionCode.kr);
+      expect(_play(tester).setup.poolId, linked);
+
+      // Another choice ends it.
+      await _tap(tester, _key('gacha-type-kernel'));
+      await visit(RegionCode.en);
+      await visit(RegionCode.kr);
+      expect(_play(tester).setup.poolId, isNot(linked));
+    });
+
     testWidgets('of an unknown type is simulated without rate-ups',
         (tester) async {
       await _pump(tester, _phone, location: gachaPoolPath('NORM_79_0_3'));
-      expect(find.text('기타 (GACHAWITHSPECIFIED6)'), findsOneWidget);
+      expect(find.text('기타 헤드헌팅'), findsOneWidget);
       expect(find.textContaining('이 앱이 모르는 유형입니다'), findsOneWidget);
       expect(_play(tester).setup.featured6, isEmpty);
       await tester.tap(_key('gacha-pull-10'));

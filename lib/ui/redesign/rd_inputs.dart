@@ -274,6 +274,67 @@ class _RdStepButtonState extends State<RdStepButton> {
   }
 }
 
+/// Decoration of a text field that fills the box drawn round it, so that all
+/// of the box takes the tap and shows the text cursor, not just the line of
+/// text in its middle.
+///
+/// [height] is the box's; [left] and [right] are what is free between its
+/// edges and the text, with [icon] at the start of [left]. The box itself has
+/// no padding, and the field a `textAlignVertical` of center.
+InputDecoration rdBoxedInput({
+  required double height,
+  required double left,
+  required double right,
+  Widget? icon,
+  String? hintText,
+  TextStyle? hintStyle,
+}) {
+  // The decorator keeps this much between the prefix and the text.
+  const prefixGap = 4.0;
+  return InputDecoration(
+    isCollapsed: true,
+    border: InputBorder.none,
+    contentPadding: EdgeInsets.only(right: right),
+    // The prefix sets the least height of the field, in which the text is
+    // centered at any text size. Vertical padding would have to know how tall
+    // the line is.
+    prefixIcon: SizedBox(
+      width: left - prefixGap,
+      height: height,
+      child: icon == null
+          ? null
+          : Align(alignment: Alignment.centerLeft, child: icon),
+    ),
+    prefixIconConstraints: const BoxConstraints(),
+    hintText: hintText,
+    hintMaxLines: 1,
+    hintStyle: hintStyle,
+  );
+}
+
+/// One semantics node for a text field and its box. A label set around a
+/// [TextField] alone ends up on a node above the one that is tapped and
+/// edited, which then has no name.
+class RdFieldSemantics extends StatelessWidget {
+  const RdFieldSemantics({
+    required this.child,
+    this.label,
+    this.hint,
+    super.key,
+  });
+
+  final String? label;
+
+  /// What stands in the empty field.
+  final String? hint;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: Semantics(label: label, hint: hint, child: child),
+      );
+}
+
 /// Centered monospace number field: the box (focus border, a dimming veil
 /// while disabled) around a [TextField] the caller controls.
 class RdNumberField extends StatelessWidget {
@@ -287,6 +348,7 @@ class RdNumberField extends StatelessWidget {
     this.color = RdColors.surface3,
     this.borderColor = RdColors.border,
     this.semanticLabel,
+    this.semanticHint,
     this.inputFormatters = const [],
     this.onChanged,
     this.onSubmitted,
@@ -304,6 +366,9 @@ class RdNumberField extends StatelessWidget {
   /// Border while unfocused; focus turns it accent.
   final Color borderColor;
   final String? semanticLabel;
+
+  /// Read after the label, e.g. what the caller shows in the empty field.
+  final String? semanticHint;
   final List<TextInputFormatter> inputFormatters;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -318,8 +383,6 @@ class RdNumberField extends StatelessWidget {
           AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             height: height,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               color: color,
               borderRadius: borderRadius,
@@ -327,9 +390,9 @@ class RdNumberField extends StatelessWidget {
                 color: focusNode.hasFocus ? RdColors.accentLine : borderColor,
               ),
             ),
-            child: Semantics(
+            child: RdFieldSemantics(
               label: semanticLabel,
-              textField: true,
+              hint: semanticHint,
               child: TextField(
                 controller: controller,
                 focusNode: focusNode,
@@ -342,10 +405,8 @@ class RdNumberField extends StatelessWidget {
                 onSubmitted: onSubmitted,
                 cursorColor: RdColors.accent,
                 style: RdText.mono(fontSize: fontSize),
-                decoration: const InputDecoration(
-                  isCollapsed: true,
-                  border: InputBorder.none,
-                ),
+                textAlignVertical: TextAlignVertical.center,
+                decoration: rdBoxedInput(height: height, left: 8, right: 8),
               ),
             ),
           ),

@@ -101,7 +101,13 @@ class RaAnchorPlansTab extends ConsumerWidget {
                       for (final kind in {
                         for (final merit in guide.merits) merit.kind,
                       })
-                        (kind, raAnchorLabel(i18n, 'merit', kind)),
+                        (
+                          value: kind,
+                          label: raAnchorLabel(i18n, 'merit', kind),
+                          count: merits
+                              .where((merit) => merit.kind == kind)
+                              .length,
+                        ),
                     ],
                   ),
                 ],

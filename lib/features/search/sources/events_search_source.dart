@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/events.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../events/events_format.dart';
@@ -45,6 +46,10 @@ class EventsSearchSource extends SearchSource {
       include: (hit) => unreleased || hit.unreleasedSource == null,
     );
   }
+
+  @override
+  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
+      [eventsDataOfProvider(region)];
 
   /// An upcoming event has no page while the user leaves out unreleased
   /// content, so it is not found then.

@@ -685,8 +685,19 @@ class _UpcomingTile extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text(
-                    [when, ...operators].join(' · '),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: when,
+                          style: estimate == null
+                              ? null
+                              : const TextStyle(color: RdColors.estimate),
+                        ),
+                        for (final name in operators)
+                          TextSpan(text: ' · $name'),
+                      ],
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: RdText.small,

@@ -107,7 +107,9 @@ class RaSandEnemyScreen extends ConsumerWidget {
             sites: sites,
             levels: levels,
             i18n: i18n,
-            onRetry: () => ref.invalidate(raSandLevelsOfProvider),
+            onRetry: () => ref
+              ..invalidate(raSandLevelsOfProvider)
+              ..invalidate(raSandRegionsOfProvider),
           ),
           if (raids.isNotEmpty)
             RaSandSection(

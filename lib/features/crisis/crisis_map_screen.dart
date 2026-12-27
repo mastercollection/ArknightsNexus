@@ -25,30 +25,15 @@ class CrisisMapScreen extends ConsumerWidget {
     final data = ref.watch(crisisDataProvider).orLoading;
     final fallback = crisisStagePath(stageId);
     if (data.valueOrNull?.find(stageId) case (final season, final stage)) {
-      return Scaffold(
-        backgroundColor: RdColors.bg,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: RdNotice(text: i18n.t('crisis.map.note')),
-              ),
-            ),
-            Expanded(
-              // The notice already keeps clear of the status bar.
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                child: StageDetailBody(
-                  source: LevelSource(crisisLevelRef(season, stage)),
-                  onBack: () => toolBack(context, fallback: fallback),
-                ),
-              ),
-            ),
-          ],
+      return ToolBackScope(
+        fallback: fallback,
+        child: Scaffold(
+          backgroundColor: RdColors.bg,
+          body: StageDetailBody(
+            source: LevelSource(crisisLevelRef(season, stage)),
+            onBack: () => toolBack(context, fallback: fallback),
+            lead: RdNotice(text: i18n.t('crisis.map.note')),
+          ),
         ),
       );
     }

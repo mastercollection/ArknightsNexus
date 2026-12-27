@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
+import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/stages/stages_screen.dart';
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/services/image_cache_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -233,6 +235,37 @@ void main() {
     expect(toolTopLocation(tester), '/operators/char_002_amiya');
   });
 
+  testWidgets('leads to the stage the episode plays at', (tester) async {
+    await pump(tester);
+    expect(find.byKey(const Key('story-stage')), findsNothing);
+    await harness.close(tester);
+
+    harness.stages = const {
+      'main_01-01': StageSummary(
+        stageId: 'main_01-01',
+        code: '1-1',
+        name: '고립된 성',
+        zoneId: 'main_1',
+        stageType: 'MAIN',
+        difficulty: 'NORMAL',
+        diffGroup: 'NONE',
+        apCost: 6,
+      ),
+    };
+    await pump(tester);
+    final link = find.byKey(const Key('story-stage'));
+    expect(
+      find.descendant(
+        of: link,
+        matching: find.textContaining('1-1 고립된 성', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(link);
+    await pumpToolFrames(tester);
+    expect(toolTopLocation(tester), StagesScreen.detailPath('main_01-01'));
+  });
+
   testWidgets('goes to the next and the previous episode', (tester) async {
     harness.http.script('obt/main/$_second', '[name="지마"]그래.');
     await pump(tester);
@@ -375,6 +408,7 @@ void main() {
     harness.http.failure = const NetworkFailure('offline');
     await pump(tester);
     expect(find.byType(ToolFailureView), findsOneWidget);
+    expect(find.text(t('kit.pack.network')), findsOneWidget);
     harness.http.failure = null;
     await tester.tap(find.text(t('kit.retry')).last);
     await tester.pumpAndSettle();

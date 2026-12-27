@@ -27,10 +27,12 @@ class RawRogueTable {
   }
 }
 
-/// [rawString] with real line breaks: the CN table escapes them twice in many
-/// of its texts, which leaves a backslash and an `n` after decoding.
+/// [rawString] with real line breaks and without space around it: the CN table
+/// escapes the breaks twice in many of its texts, which leaves a backslash and
+/// an `n` after decoding, and texts of all regions end in breaks that a page
+/// would draw as empty lines.
 String rogueString(Map<String, Object?> json, String key) =>
-    rawString(json, key).replaceAll(r'\n', '\n');
+    rawString(json, key).replaceAll(r'\n', '\n').trim();
 
 String _string(Map<String, Object?> json, String key) => rogueString(json, key);
 

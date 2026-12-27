@@ -66,6 +66,29 @@ Future<void> _pump(WidgetTester tester, Widget child) {
 }
 
 void main() {
+  testWidgets('a long title takes two lines on a phone', (tester) async {
+    _setWindow(tester, _phone);
+    Future<Text> title(String text) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: RdToolPage(
+              title: text,
+              backTooltip: 'back',
+              child: const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      return tester.widget<Text>(find.text(text));
+    }
+
+    expect((await title('Recruitment')).maxLines, 1);
+    const long = 'The Black Flow of the Drowning Sea';
+    expect((await title('$long, $long')).maxLines, 2);
+    expect((await title('$long, $long')).style!.fontSize, lessThan(18));
+  });
+
   group('toolBack', () {
     testWidgets('pops when the page was pushed', (tester) async {
       await _pumpRouter(tester, _router(initialLocation: '/'));
@@ -250,7 +273,7 @@ void main() {
   group('ToolFailureView', () {
     const texts = {
       PackUnavailableReason.notPublished:
-          'This data is not published for this region yet.',
+          'This data is not published for this server yet.',
       PackUnavailableReason.formatMismatch:
           'This data needs a newer version of the app.',
       PackUnavailableReason.network:
@@ -296,17 +319,45 @@ void main() {
       }
     });
 
+    for (final (error, text) in const [
+      (
+        NetworkFailure('GET https://x failed: ClientException'),
+        'No connection. Connect to the internet and try again.',
+      ),
+      (
+        NetworkFailure('GET https://x failed with HTTP 404', statusCode: 404),
+        'The server does not have this data.',
+      ),
+      (
+        NetworkFailure('GET https://x failed with HTTP 503', statusCode: 503),
+        'The server reported an error (HTTP 503). Try again later.',
+      ),
+      (
+        ParseFailure('Unexpected character', source: 'https://x'),
+        'The downloaded data was damaged. Try again.',
+      ),
+    ]) {
+      testWidgets('says "$text" instead of the technical message',
+          (tester) async {
+        for (final layout in RdStateLayout.values) {
+          await _pump(
+            tester,
+            ToolFailureView(i18n: _i18n, error: error, layout: layout),
+          );
+          expect(find.text('Could not load this'), findsOneWidget);
+          expect(find.text(text), findsOneWidget);
+          expect(find.textContaining('https://x'), findsNothing);
+        }
+      });
+    }
+
     testWidgets('shows the message of another AppFailure', (tester) async {
       await _pump(
         tester,
-        const ToolFailureView(
-          i18n: _i18n,
-          error: NetworkFailure('HTTP 503 from the data site', statusCode: 503),
-        ),
+        const ToolFailureView(i18n: _i18n, error: CacheFailure('disk full')),
       );
 
-      expect(find.text('Could not load this'), findsOneWidget);
-      expect(find.text('HTTP 503 from the data site'), findsOneWidget);
+      expect(find.text('disk full'), findsOneWidget);
     });
 
     testWidgets('shows any other error as text', (tester) async {

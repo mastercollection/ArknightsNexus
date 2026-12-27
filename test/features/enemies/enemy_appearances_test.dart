@@ -582,7 +582,7 @@ void main() {
         expect(inSection(find.text('통합 전략 2개')), findsOneWidget);
         expect(inSection(find.text('홀로그램 매트릭스 1개')), findsOneWidget);
         expect(inSection(find.textContaining('고정 웨이브')), findsOneWidget);
-        expect(inSection(find.textContaining('이 지역 기준 1곳')), findsOneWidget);
+        expect(inSection(find.textContaining('이 서버 기준 1곳')), findsOneWidget);
         expect(inSection(find.textContaining('웨이브 외')), findsNothing);
         expect(tester.takeException(), isNull);
 
@@ -803,7 +803,7 @@ void main() {
           findsOneWidget,
         );
         // Stages without a file may have it all the same.
-        expect(inSection(find.textContaining('이 지역 기준 1곳')), findsOneWidget);
+        expect(inSection(find.textContaining('이 서버 기준 1곳')), findsOneWidget);
       });
     });
   }

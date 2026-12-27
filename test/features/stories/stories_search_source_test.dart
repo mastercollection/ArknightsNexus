@@ -48,7 +48,7 @@ void main() {
   test('finds sets by name and by operator', () async {
     final chapter = (await read((ref) => _source.search(ref, '자비의'))).single;
     expect(chapter.title, '자비의 등대');
-    expect(chapter.subtitle, '메인 스토리 · EPISODE 14');
+    expect(chapter.subtitle, '메인 스토리 · 에피소드 14');
     expect(_source.locationOf(chapter.id), storySetPath('main_14'));
 
     final record = (await read((ref) => _source.search(ref, '로프'))).single;

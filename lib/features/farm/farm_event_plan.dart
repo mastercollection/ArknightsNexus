@@ -145,6 +145,14 @@ class FarmEvent {
   final String? unreleasedSource;
 }
 
+/// Whether [event] can be in a [FarmEventPlan] at [now], as far as its own
+/// entry tells: it runs or is announced, does not stay for good, and its
+/// stages drop upgrade materials.
+bool farmListsEvent(EventEntry event, DateTime now) =>
+    !event.isPermanent &&
+    event.endTime > EventService.epochSecondsOf(now) &&
+    event.drops.any((drop) => drop.stageIds.isNotEmpty);
+
 /// The events of a region that drop upgrade materials of tier 3 or higher:
 /// the running ones (the one ending first first), the announced ones and
 /// what a region ahead already had (soonest first).

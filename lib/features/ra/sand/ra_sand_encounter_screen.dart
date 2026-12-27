@@ -281,7 +281,7 @@ class _Dispatch extends StatelessWidget {
             ),
             (
               i18n.t('ra_sand.dispatch.time'),
-              i18n.t('ra_sand.days', {'count': dispatch.days}),
+              raSandDays(i18n, dispatch.days),
             ),
             if (dispatch.drinks > 0)
               (i18n.t('ra_sand.dispatch.drinks'), '${dispatch.drinks}'),

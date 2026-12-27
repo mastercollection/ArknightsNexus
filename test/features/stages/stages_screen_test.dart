@@ -183,14 +183,15 @@ void main() {
         WidgetTester tester, {
         FakePackService? packs,
         List<NexusTool> tools = const [eventsTool],
+        StageListsFixture? from,
       }) =>
           _pumpList(
             tester,
             size,
-            stages: fixture.stages,
+            stages: (from ?? fixture).stages,
             fakes: [
               ...stagePageFakes(
-                events: packs == null ? fixture.events : null,
+                events: packs == null ? (from ?? fixture).events : null,
                 packs: packs,
               ),
               nexusToolsProvider.overrideWithValue(tools),
@@ -287,6 +288,21 @@ void main() {
         expect(find.textContaining('이성'), findsNothing);
         await pick(tester, StageCategory.main);
         expect(find.textContaining('이성'), findsAtLeastNWidgets(1));
+      });
+
+      testWidgets('a stage costs what its permanent record does',
+          (tester) async {
+        await pump(tester, from: StageListsFixture.records());
+        for (final (code, cost) in [('CW-6', 12), ('OF-1', 0), ('15-3', 21)]) {
+          await tester.enterText(find.byType(TextField), code);
+          await tester.pumpAndSettle();
+          expect(find.text(code), findsAtLeastNWidgets(1));
+          expect(
+            find.text(_i18n.t('stages.ap', {'ap': cost})),
+            findsAtLeastNWidgets(1),
+          );
+        }
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets('a search looks at the names of zones and events too',

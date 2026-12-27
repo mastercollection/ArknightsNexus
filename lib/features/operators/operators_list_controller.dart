@@ -10,6 +10,7 @@ import '../../domain/operator.dart';
 import '../../domain/region_reference.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
+import '../../ui/redesign/rd_widgets.dart' show failureText;
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/operator_favorites.dart';
@@ -1097,7 +1098,7 @@ class OperatorsListController extends ChangeNotifier {
       if (_disposed || token != _loadToken) {
         return;
       }
-      errorMessage = '$error';
+      errorMessage = failureText(_ref.read(i18nProvider), error);
       operatorList = const [];
       unreleasedList = const [];
     } finally {

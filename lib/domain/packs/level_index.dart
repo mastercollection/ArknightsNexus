@@ -237,6 +237,7 @@ final class LevelIndexEnemy {
     required this.enemyId,
     this.level = 0,
     this.overridden = false,
+    this.changesStats = false,
     this.ownData = false,
     this.fixedCount = 0,
     this.hiddenCounts = const {},
@@ -257,6 +258,12 @@ final class LevelIndexEnemy {
   /// Whether the level changes the enemy itself (stats, name, skills, ...),
   /// under any of the names it gives it.
   final bool overridden;
+
+  /// Whether the HP, ATK, DEF or RES of the enemy are the level's own under
+  /// any of the names it gives it, so that those of the enemy table do not
+  /// hold there: [overridden] in one of the four, or not read from the table
+  /// at all.
+  final bool changesStats;
 
   /// Whether the level defines the enemy whole instead of reading the
   /// enemy table, under every name it gives it; its id may then be missing
@@ -304,6 +311,7 @@ final class LevelIndexEnemy {
       enemyId: json['id'] as String,
       level: _int(json['level']),
       overridden: json['overridden'] == true,
+      changesStats: json['stats'] == true,
       ownData: json['ownData'] == true,
       fixedCount: _int(json['count']),
       hiddenCounts: {
@@ -322,6 +330,7 @@ final class LevelIndexEnemy {
         'id': enemyId,
         if (level != 0) 'level': level,
         if (overridden) 'overridden': true,
+        if (changesStats) 'stats': true,
         if (ownData) 'ownData': true,
         if (fixedCount != 0) 'count': fixedCount,
         if (hiddenCounts.isNotEmpty) 'hidden': hiddenCounts,

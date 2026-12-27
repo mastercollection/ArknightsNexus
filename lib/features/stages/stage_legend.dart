@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../domain/packs/preview.dart';
 import '../../domain/region_reference.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart';
 import 'stage_format.dart';
 import 'stage_map_geometry.dart';
 
@@ -20,6 +22,7 @@ class StageLegendEntry {
     required this.positions,
     this.later = false,
     this.listed = true,
+    this.source,
   });
 
   /// The tile key (`tile_gazebo`) or the device id (`trap_001_crate`); a
@@ -44,6 +47,10 @@ class StageLegendEntry {
   /// map's colours tell them apart, so they are neither marked nor listed,
   /// and only a tap on one shows its text.
   final bool listed;
+
+  /// The code of the region ahead the name and the text come from; null for
+  /// the reader's own.
+  final String? source;
 }
 
 /// Tiles every map has and the colours of the map already tell apart.
@@ -61,11 +68,12 @@ const _plainTiles = {
 /// names: the special tiles, one entry per name and text, then the devices
 /// by id, then the plain tiles (not [StageLegendEntry.listed]). Tiles the
 /// tile table does not know are left out: there is no game text to show
-/// for them.
+/// for them. A device the region has no name for has that of [ahead].
 List<StageLegendEntry> stageLegend(
   StageDetail detail,
-  RegionReference reference,
-) {
+  RegionReference reference, {
+  PreviewData? ahead,
+}) {
   final map = detail.map;
   final tiles = <String, _Building>{};
   final plain = <String, _Building>{};
@@ -93,11 +101,18 @@ List<StageLegendEntry> stageLegend(
   for (final device in detail.devices) {
     final key =
         device.hidden ? '${device.characterKey}#later' : device.characterKey;
+    final ownName = reference.traps[device.characterKey];
+    final (source, foreign) =
+        (ownName == null ? ahead?.device(device.characterKey) : null) ??
+            (null, null);
     (devices[key] ??= _Building(
       key: key,
-      name: reference.traps[device.characterKey] ?? device.characterKey,
-      description: reference.trapDescriptions[device.characterKey] ?? '',
+      name: ownName ?? foreign?.name ?? device.characterKey,
+      description: reference.trapDescriptions[device.characterKey] ??
+          foreign?.description ??
+          '',
       later: device.hidden,
+      source: source,
     ))
         .positions
         .add(device.position);
@@ -115,12 +130,14 @@ class _Building {
     required this.name,
     required this.description,
     this.later = false,
+    this.source,
   });
 
   final String key;
   final String name;
   final String description;
   final bool later;
+  final String? source;
   final List<GridPosition> positions = [];
 
   StageLegendEntry entry({required bool isDevice, bool listed = true}) =>
@@ -132,6 +149,7 @@ class _Building {
         positions: List.unmodifiable(positions),
         later: later,
         listed: listed,
+        source: source,
       );
 }
 
@@ -345,6 +363,8 @@ class StageLegendText extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (entry.source case final source?)
+                    UnreleasedBadge(label: unreleasedLabel(i18n, source)),
                   if (entry.later)
                     RdPill(
                       label: i18n.t('stages.legend.later'),

@@ -532,7 +532,7 @@ void main() {
         },
       );
       ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
-          .read(dataRevisionProvider.notifier)
+          .read(userDataRevisionProvider.notifier)
           .state++;
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('stat-tile-0')), findsOneWidget);
@@ -741,7 +741,7 @@ void main() {
       (tester) async {
     await _open(tester, cache: MemoryRegionCacheRepository());
     expect(find.text('박사#1234'), findsOneWidget);
-    expect(find.text('이 지역의 데이터가 아직 없습니다.'), findsOneWidget);
+    expect(find.text('이 서버의 데이터가 아직 없습니다.'), findsOneWidget);
     expect(find.text('다시 시도'), findsOneWidget);
     expect(find.byKey(const Key('account-six-star-ring')), findsNothing);
   });

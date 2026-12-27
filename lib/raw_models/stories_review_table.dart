@@ -63,6 +63,11 @@ class RawStoryEpisode {
   /// The stage whose clear unlocks it; never more than one is listed.
   final String? stageId;
 
+  /// Two newer events of the CN table (`act52side`, `act56side`) name the
+  /// script in place of the stage: `act56side_01_beg` for `act56side_01`. No
+  /// stage of any region has an id that ends so.
+  static final _scriptEnding = RegExp(r'_(beg|end)$');
+
   factory RawStoryEpisode.fromJson(Map<String, Object?> json) {
     final stages = rawListOf(
       json['requiredStages'],
@@ -74,7 +79,8 @@ class RawStoryEpisode {
       tag: rawString(json, 'avgTag'),
       script: rawString(json, 'storyTxt'),
       info: rawString(json, 'storyInfo'),
-      stageId: stages.isEmpty ? null : stages.first,
+      stageId:
+          stages.isEmpty ? null : stages.first.replaceFirst(_scriptEnding, ''),
     );
   }
 }

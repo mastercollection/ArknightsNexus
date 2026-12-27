@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/errors/app_failure.dart';
+import '../../app/providers.dart';
 import '../../domain/penguin_matrix.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/farming_service.dart';
@@ -144,6 +144,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
     final service = ref.read(farmingServiceProvider);
     final server = ref.read(penguinServerProvider);
     final events = _view == FarmView.events;
+    final logger = ref.read(appLoggerProvider);
     final errors = <String>[];
 
     // One download that fails does not hide what the other brought.
@@ -157,8 +158,13 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         if (mounted) {
           onDone();
         }
-      } catch (error) {
-        final text = _errorText(error);
+      } catch (error, stackTrace) {
+        logger.warning(
+          'farm: ${server.value} matrix not refreshed',
+          error,
+          stackTrace,
+        );
+        final text = failureText(i18n, error);
         errors.add(events ? '${server.value}: $text' : text);
       }
     }
@@ -412,9 +418,6 @@ class _HeaderControls extends StatelessWidget {
   }
 }
 
-String _errorText(Object error) =>
-    error is AppFailure ? error.message : error.toString();
-
 /// The scrolling part: notices, the attribution and the cards in as many
 /// columns as fit.
 class _MaterialList extends StatelessWidget {
@@ -473,7 +476,7 @@ class _MaterialList extends StatelessWidget {
           layout: RdStateLayout.left,
           title: i18n.t('farm.matrixError.title'),
           message: [
-            if (data.matrixError case final error?) _errorText(error),
+            if (data.matrixError case final error?) failureText(i18n, error),
             i18n.t('farm.matrixError.body'),
           ].join('\n'),
           action: RdButton(

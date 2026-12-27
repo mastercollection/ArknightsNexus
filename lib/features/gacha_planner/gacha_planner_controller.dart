@@ -45,13 +45,14 @@ class GachaPlannerController extends Notifier<GachaPlannerState> {
             region: plan.toJson(),
         },
       },
+      onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => ref
           .read(appLoggerProvider)
           .warning('headhunting plan save failed', error, stackTrace),
     );
     ref.onDispose(persister.dispose);
     // An import of user data replaces what is stored.
-    ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+    ref.listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
     unawaited(_load());
     return const GachaPlannerState();
   }

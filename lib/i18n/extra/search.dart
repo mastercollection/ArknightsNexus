@@ -3,7 +3,7 @@
 const Map<String, Map<String, String>> searchExtraMessages = {
   'kr': {
     'search.title': '검색',
-    'search.hint': '오퍼레이터, 아이템, 스테이지, 적, 도구 검색',
+    'search.hint': '오퍼레이터, 스테이지, 이벤트, 스토리 등 검색',
     'search.close': '검색 닫기',
     'search.group.operators': '오퍼레이터',
     'search.group.items': '아이템',
@@ -18,7 +18,7 @@ const Map<String, Map<String, String>> searchExtraMessages = {
     'search.loading': '게임 데이터를 불러오는 중…',
     'search.none': '"{query}" 검색 결과가 없습니다.',
     'search.none.message': '이름, 스테이지 코드, 직군, 세부 직군, 스킬 이름으로 찾을 수 있습니다.',
-    'search.noData': '이 지역의 게임 데이터가 아직 없습니다.',
+    'search.noData': '이 서버의 게임 데이터가 아직 없습니다.',
     'search.noData.message': '데이터를 동기화하면 오퍼레이터, 아이템, 스테이지, 적을 검색할 수 있습니다.',
     'search.failed': '일부 항목을 검색하지 못했습니다.',
     'search.action.sync': '데이터 동기화',
@@ -29,7 +29,7 @@ const Map<String, Map<String, String>> searchExtraMessages = {
   },
   'cn': {
     'search.title': '搜索',
-    'search.hint': '搜索干员、道具、关卡、敌人、工具',
+    'search.hint': '搜索干员、关卡、活动、剧情等',
     'search.close': '关闭搜索',
     'search.group.operators': '干员',
     'search.group.items': '道具',
@@ -55,7 +55,7 @@ const Map<String, Map<String, String>> searchExtraMessages = {
   },
   'jp': {
     'search.title': '検索',
-    'search.hint': 'オペレーター、アイテム、ステージ、敵、ツールを検索',
+    'search.hint': 'オペレーター、ステージ、イベント、ストーリーなどを検索',
     'search.close': '検索を閉じる',
     'search.group.operators': 'オペレーター',
     'search.group.items': 'アイテム',
@@ -81,7 +81,7 @@ const Map<String, Map<String, String>> searchExtraMessages = {
   },
   'tw': {
     'search.title': '搜尋',
-    'search.hint': '搜尋幹員、道具、關卡、敵人、工具',
+    'search.hint': '搜尋幹員、關卡、活動、劇情等',
     'search.close': '關閉搜尋',
     'search.group.operators': '幹員',
     'search.group.items': '道具',
@@ -107,7 +107,7 @@ const Map<String, Map<String, String>> searchExtraMessages = {
   },
   'en': {
     'search.title': 'Search',
-    'search.hint': 'Search operators, items, stages, enemies, tools',
+    'search.hint': 'Search operators, stages, events, stories...',
     'search.close': 'Close search',
     'search.group.operators': 'Operators',
     'search.group.items': 'Items',
@@ -123,7 +123,7 @@ const Map<String, Map<String, String>> searchExtraMessages = {
     'search.none': 'Nothing found for “{query}”.',
     'search.none.message':
         'Search by name, stage code, class, branch or skill name.',
-    'search.noData': 'There is no game data for this region yet.',
+    'search.noData': 'There is no game data for this server yet.',
     'search.noData.message':
         'Sync the data to search operators, items, stages and enemies.',
     'search.failed': 'Some lists could not be searched.',

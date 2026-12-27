@@ -20,7 +20,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.kind.returning': '복귀 헤드헌팅',
     'gacha.kind.celebration': '셀러브레이션 헤드헌팅',
     'gacha.kind.kernelCelebration': '커널 셀레브레이션',
-    'gacha.kind.other': '기타 ({type})',
+    'gacha.kind.other': '기타 헤드헌팅',
     'gacha.dates.from': '{date}부터',
     'gacha.dates.source': '{source} 서버 {dates}',
     'gacha.estimate': '{month} 예상 (추정)',
@@ -35,11 +35,11 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.ahead': '미실장 {count}',
     'gacha.pools.group.past': '종료 {count}',
     'gacha.pools.ahead.note':
-        '이 지역에 아직 열리지 않은 CN 서버의 배너입니다. 이름과 날짜는 CN 서버 기준이며, 예상 시기는 최근 '
-            '한정·콜라보 배너의 서버 간 간격으로 추정했습니다. 날짜로 비교한 목록이라 이미 열린 복각 배너가 섞여 있을 '
+        '이 서버에 아직 열리지 않은 CN 서버의 배너입니다. 이름과 날짜는 CN 서버 기준이며, 예상 시기는 최근 '
+            '이벤트들의 서버 간 간격으로 추정했습니다. 날짜로 비교한 목록이라 이미 열린 복각 배너가 섞여 있을 '
             '수 있습니다.',
     'gacha.pool.leave': '배너 선택 해제',
-    'gacha.pool.unknown': '링크의 배너를 이 지역의 데이터에서 찾을 수 없습니다.',
+    'gacha.pool.unknown': '링크의 배너를 이 서버의 데이터에서 찾을 수 없습니다.',
     'gacha.pool.free': '무료 헤드헌팅 제공 · {dates}',
     'gacha.pool.tickets': '전용 허가증: {names}',
     'gacha.rule.guarantee.once': '{pulls}회 안에 {name} 확정 (1회)',
@@ -100,7 +100,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
             '데이터에 없는 배너에는 없습니다.',
     'gacha.help.pools': '현재 등장 오퍼레이터 수',
     'gacha.help.pools.note':
-        '이 지역의 데이터로 센 수입니다. 표준과 커널은 {six}과 {five}만 나누고 4★ 이하는 양쪽에 모두 '
+        '이 서버의 데이터로 센 수입니다. 표준과 커널은 {six}과 {five}만 나누고 4★ 이하는 양쪽에 모두 '
             '넣었습니다. 이 구분은 앱의 해석이라 게임과 다를 수 있습니다.',
     'gacha.help.sources': '수치의 출처',
     'gacha.help.sources.text':
@@ -138,7 +138,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.kind.returning': '归航寻访',
     'gacha.kind.celebration': '庆典寻访',
     'gacha.kind.kernelCelebration': '庆典寻访·中坚',
-    'gacha.kind.other': '其他（{type}）',
+    'gacha.kind.other': '其他寻访',
     'gacha.dates.from': '{date} 起',
     'gacha.dates.source': '{source} 服 {dates}',
     'gacha.estimate': '预计 {month}（估算）',
@@ -153,10 +153,10 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.ahead': '未实装 {count}',
     'gacha.pools.group.past': '已结束 {count}',
     'gacha.pools.ahead.note':
-        '这些是本地区尚未开放的国服卡池。名称与日期以国服为准，预计时间根据近期限定与联动卡池的服务器间隔估算。列表按日期比较得出，可'
-            '能包含本地区已开放的复刻卡池。',
+        '这些是本服务器尚未开放的国服卡池。名称与日期以国服为准，预计时间根据近期活动在两个服务器之间的间隔估算。列表按日期比较得出，可'
+            '能包含本服务器已开放的复刻卡池。',
     'gacha.pool.leave': '取消选择卡池',
-    'gacha.pool.unknown': '在该地区的数据中找不到链接指向的卡池。',
+    'gacha.pool.unknown': '在该服务器的数据中找不到链接指向的卡池。',
     'gacha.pool.free': '提供免费寻访 · {dates}',
     'gacha.pool.tickets': '专用凭证：{names}',
     'gacha.rule.guarantee.once': '{pulls} 次内必得{name}（仅一次）',
@@ -212,7 +212,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.help.featured.guarantee':
         '限定卡池的 300 次与联动卡池的 120 次保底，在从列表中选择该卡池时生效。数据中没有保底规则的卡池则不适用。',
     'gacha.help.pools': '当前可出现的干员数',
-    'gacha.help.pools.note': '根据本地区的数据统计。标准与中坚仅区分 {six} 和 {five}，4★ '
+    'gacha.help.pools.note': '根据本服务器的数据统计。标准与中坚仅区分 {six} 和 {five}，4★ '
         '及以下两边都会出现。这是本应用的理解，可能与游戏不同。',
     'gacha.help.sources': '数值来源',
     'gacha.help.sources.text': '基础概率、前 10 次规则、各卡池的保底次数以及定向甄选的占比来自游戏数据。50 '
@@ -245,7 +245,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.kind.returning': '帰航スカウト',
     'gacha.kind.celebration': 'スペシャルスカウト',
     'gacha.kind.kernelCelebration': 'スペシャルスカウト・中堅',
-    'gacha.kind.other': 'その他（{type}）',
+    'gacha.kind.other': 'その他のスカウト',
     'gacha.dates.from': '{date}から',
     'gacha.dates.source': '{source}版 {dates}',
     'gacha.estimate': '{month}頃（推定）',
@@ -260,10 +260,10 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.ahead': '未実装 {count}',
     'gacha.pools.group.past': '終了 {count}',
     'gacha.pools.ahead.note':
-        'この地域でまだ開催されていない中国版のスカウトです。名称と日付は中国版のもので、時期は最近の限定・コラボスカウトのサーバー間'
-            'の差から推定しています。日付で比べた一覧のため、すでに開催された復刻スカウトが混ざることがあります。',
+        'このサーバーでまだ開催されていない中国版のスカウトです。名称と日付は中国版のもので、時期は最近のイベントのサーバー間の差から'
+            '推定しています。日付で比べた一覧のため、すでに開催された復刻スカウトが混ざることがあります。',
     'gacha.pool.leave': 'スカウトの選択を解除',
-    'gacha.pool.unknown': 'リンク先のスカウトはこの地域のデータにありません。',
+    'gacha.pool.unknown': 'リンク先のスカウトはこのサーバーのデータにありません。',
     'gacha.pool.free': '無料スカウトあり · {dates}',
     'gacha.pool.tickets': '専用スカウト券：{names}',
     'gacha.rule.guarantee.once': '{pulls}回以内に{name}が確定（1回のみ）',
@@ -323,7 +323,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
             'ウトにはありません。',
     'gacha.help.pools': '現在の出現オペレーター数',
     'gacha.help.pools.note':
-        'この地域のデータから数えた人数です。スタンダードと中堅で分けるのは{six}と{five}だけで、★4以下は両方に入れていま'
+        'このサーバーのデータから数えた人数です。スタンダードと中堅で分けるのは{six}と{five}だけで、★4以下は両方に入れていま'
             'す。この分け方はアプリの解釈で、ゲームと異なる場合があります。',
     'gacha.help.sources': '数値の出典',
     'gacha.help.sources.text':
@@ -360,7 +360,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.kind.returning': '歸航尋訪',
     'gacha.kind.celebration': '羅德島歡慶',
     'gacha.kind.kernelCelebration': '羅德島歡慶·中堅',
-    'gacha.kind.other': '其他（{type}）',
+    'gacha.kind.other': '其他尋訪',
     'gacha.dates.from': '{date} 起',
     'gacha.dates.source': '{source} 伺服器 {dates}',
     'gacha.estimate': '預計 {month}（估算）',
@@ -374,10 +374,10 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.group.upcoming': '即將開始 {count}',
     'gacha.pools.group.ahead': '未實裝 {count}',
     'gacha.pools.group.past': '已結束 {count}',
-    'gacha.pools.ahead.note': '這些是本地區尚未開放的 CN 伺服器卡池。名稱與日期以 CN '
-        '伺服器為準，預計時間依近期限定與聯動卡池的伺服器間隔估算。清單依日期比較得出，可能包含本地區已開放的復刻卡池。',
+    'gacha.pools.ahead.note': '這些是本伺服器尚未開放的 CN 伺服器卡池。名稱與日期以 CN '
+        '伺服器為準，預計時間依近期活動在兩個伺服器之間的間隔估算。清單依日期比較得出，可能包含本伺服器已開放的復刻卡池。',
     'gacha.pool.leave': '取消選擇卡池',
-    'gacha.pool.unknown': '在此地區的資料中找不到連結所指的卡池。',
+    'gacha.pool.unknown': '在此伺服器的資料中找不到連結所指的卡池。',
     'gacha.pool.free': '提供免費尋訪 · {dates}',
     'gacha.pool.tickets': '專用憑證：{names}',
     'gacha.rule.guarantee.once': '{pulls} 次內必得{name}（僅一次）',
@@ -433,7 +433,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.help.featured.guarantee':
         '限定卡池的 300 次與聯動卡池的 120 次保底，在從列表中選擇該卡池時生效。資料中沒有保底規則的卡池則不適用。',
     'gacha.help.pools': '目前可出現的幹員數',
-    'gacha.help.pools.note': '依本地區的資料統計。標準與中堅僅區分 {six} 和 {five}，4★ '
+    'gacha.help.pools.note': '依本伺服器的資料統計。標準與中堅僅區分 {six} 和 {five}，4★ '
         '及以下兩邊都會出現。這是本應用的理解，可能與遊戲不同。',
     'gacha.help.sources': '數值來源',
     'gacha.help.sources.text': '基礎機率、前 10 次規則、各卡池的保底次數以及定向甄選的佔比來自遊戲資料。50 '
@@ -466,7 +466,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.kind.returning': 'Returning Headhunting',
     'gacha.kind.celebration': 'Special Headhunting',
     'gacha.kind.kernelCelebration': 'Celebration - Kernel',
-    'gacha.kind.other': 'Other ({type})',
+    'gacha.kind.other': 'Other Headhunting',
     'gacha.dates.from': 'From {date}',
     'gacha.dates.source': '{source} server {dates}',
     'gacha.estimate': 'Around {month} (estimate)',
@@ -483,11 +483,10 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
     'gacha.pools.ahead.note':
         'Banners of the CN server that have not opened here yet. Names '
             'and dates are those of the CN server; the expected month is '
-            'estimated from the gap between the servers in recent limited '
-            'and collaboration banners. The list compares dates, so a '
+            'estimated from the gap between the servers in recent events. The list compares dates, so a '
             'rerun that has already opened here may be in it.',
     'gacha.pool.leave': 'Stop using this banner',
-    'gacha.pool.unknown': 'The linked banner is not in this region’s data.',
+    'gacha.pool.unknown': 'The linked banner is not in this server’s data.',
     'gacha.pool.free': 'Free headhunting · {dates}',
     'gacha.pool.tickets': 'Banner permits: {names}',
     'gacha.rule.guarantee.once':
@@ -563,7 +562,7 @@ const Map<String, Map<String, String>> gachaExtraMessages = {
             'list. Banners without one in the data have none.',
     'gacha.help.pools': 'Operators in the pools today',
     'gacha.help.pools.note':
-        'Counted from this region’s data. Standard and kernel differ '
+        'Counted from this server’s data. Standard and kernel differ '
             'in {six} and {five} only; 4★ and below are in both. That '
             'split is this app’s reading and may differ from the game.',
     'gacha.help.sources': 'Where the numbers come from',

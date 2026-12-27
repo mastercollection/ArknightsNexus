@@ -28,8 +28,9 @@ final class RoguePackSpec extends PackSpec<RogueIndex> {
   int get formatVersion => 1;
 
   // 2: growth per floor, pictures and what the regions ahead add.
+  // 3: texts without space around them.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   @override
   List<String> get tables => const [rogueTopicTable];
@@ -99,8 +100,9 @@ final class RogueGuidePackSpec extends PackSpec<RogueGuide> {
   int get formatVersion => 1;
 
   // 2: growth per floor, pictures and what the regions ahead add.
+  // 3: texts without space around them and new levels of known squads.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   @override
   List<String> get tables => const [rogueTopicTable];
@@ -135,8 +137,9 @@ final class RogueEventsPackSpec extends PackSpec<RogueEvents> {
   int get formatVersion => 1;
 
   // 2: growth per floor, pictures and what the regions ahead add.
+  // 3: texts without space around them.
   @override
-  int get buildRevision => 2;
+  int get buildRevision => 3;
 
   @override
   List<String> get tables => const [rogueTopicTable];

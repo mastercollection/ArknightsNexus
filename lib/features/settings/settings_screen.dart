@@ -105,8 +105,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       return;
     }
     if (error != null) {
-      setState(() => _errorMessage = '$error');
-      showNexusMessage(context, '$error', type: NexusMessageType.error);
+      final text = failureText(ref.read(i18nProvider), error);
+      setState(() => _errorMessage = text);
+      showNexusMessage(context, text, type: NexusMessageType.error);
       return;
     }
     await _loadSettings();
@@ -264,7 +265,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final errorMessage = _errorMessage.isNotEmpty
         ? _errorMessage
         : statusAsync.hasError
-            ? '${statusAsync.error}'
+            ? failureText(i18n, statusAsync.error!)
             : '';
 
     final left = [

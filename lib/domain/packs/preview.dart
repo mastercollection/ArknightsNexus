@@ -14,8 +14,17 @@ abstract final class PreviewShard {
 
   /// [PreviewContent.terms], for the texts of all the other shards.
   static const terms = 'terms';
+  static const devices = 'devices';
 
-  static const all = [enemies, stages, items, modules, recruit, terms];
+  static const all = [
+    enemies,
+    stages,
+    items,
+    modules,
+    recruit,
+    terms,
+    devices,
+  ];
 }
 
 /// What the regions ahead have and this one does not have yet, in the
@@ -51,6 +60,16 @@ final class PreviewData {
     return null;
   }
 
+  /// The device [id] of the first source that has it, and that source.
+  (String, PreviewDevice)? device(String id) {
+    for (final MapEntry(key: source, value: content) in bySource.entries) {
+      if (content.devices[id] case final device?) {
+        return (source, device);
+      }
+    }
+    return null;
+  }
+
   factory PreviewData.fromJson(Map<String, Object?> json) {
     return PreviewData(
       bySource: {
@@ -71,6 +90,9 @@ final class PreviewData {
       };
 }
 
+/// The game's name of a level's device and its text, which most lack.
+typedef PreviewDevice = ({String name, String description});
+
 /// What one region ahead adds.
 final class PreviewContent {
   const PreviewContent({
@@ -80,6 +102,7 @@ final class PreviewContent {
     this.modules = const {},
     this.recruitAdded = const [],
     this.terms = const {},
+    this.devices = const {},
   });
 
   /// Hidden ones ([EnemyEntry.hideInHandbook]) included, as in the snapshot.
@@ -107,6 +130,9 @@ final class PreviewContent {
   /// lacks them. The snapshot may have one of them, as with [items].
   final Map<String, String> terms;
 
+  /// By the id a level places them under (`trap_323_shsbox`).
+  final Map<String, PreviewDevice> devices;
+
   factory PreviewContent.fromJson(Map<String, Object?> json) {
     return PreviewContent(
       enemies: _list(json['enemies'], EnemyEntry.fromJson),
@@ -122,6 +148,19 @@ final class PreviewContent {
         if (json['terms'] case final Map<Object?, Object?> terms)
           for (final MapEntry(:key, :value) in terms.entries)
             if (key is String && value is String) key: value,
+      },
+      devices: {
+        if (json['devices'] case final Map<Object?, Object?> devices)
+          for (final MapEntry(:key, :value) in devices.entries)
+            if ((key, value)
+                case (final String id, {'name': final String name}))
+              id: (
+                name: name,
+                description: switch (value) {
+                  {'description': final String text} => text,
+                  _ => '',
+                },
+              ),
       },
     );
   }
@@ -142,6 +181,15 @@ final class PreviewContent {
         if (recruitAdded.isNotEmpty)
           'recruitAdded': [for (final entry in recruitAdded) entry.toJson()],
         if (terms.isNotEmpty) 'terms': terms,
+        if (devices.isNotEmpty)
+          'devices': {
+            for (final MapEntry(:key, :value) in devices.entries)
+              key: {
+                'name': value.name,
+                if (value.description.isNotEmpty)
+                  'description': value.description,
+              },
+          },
       };
 }
 

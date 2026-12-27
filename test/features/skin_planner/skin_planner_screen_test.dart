@@ -436,6 +436,21 @@ void main() {
     expect((_saved!['wanted']! as Map)['char_0_none@x#1'], 50);
   });
 
+  testWidgets('the cards grow with large text', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester, _phone);
+    expect(tester.takeException(), isNull);
+    final card = find.byType(PlannerCard).first;
+    expect(tester.getSize(card).height, greaterThan(124));
+    final name = tester.widget<PlannerCard>(card).entry.outfit.name;
+    final text = find.descendant(
+      of: find.descendant(of: card, matching: find.text(name)),
+      matching: find.byType(RichText),
+    );
+    expect(tester.widget<RichText>(text).textScaler.scale(10), 20);
+  });
+
   testWidgets('an import replaces what is shown', (tester) async {
     await _pump(tester, _pc);
     _repository.data = const UserData(
@@ -450,7 +465,7 @@ void main() {
       tester.element(find.byType(Scaffold).first),
       listen: false,
     );
-    container.read(dataRevisionProvider.notifier).state++;
+    container.read(userDataRevisionProvider.notifier).state++;
     await tester.pumpAndSettle();
     expect(_step(onSaleId), findsOneWidget);
     expect(_sum(tester, 'left'), '1');
@@ -469,6 +484,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_t('section.linked')), findsNothing);
     expect(_card(pastId), findsNothing);
+  });
+
+  testWidgets('a link to an unknown outfit says so', (tester) async {
+    await _pump(tester, _phone, location: skinPlannerOutfitPath('nope'));
+    expect(find.text(_t('unknown')), findsOneWidget);
+    expect(find.text(_t('section.linked')), findsNothing);
   });
 
   testWidgets('the bar under the calendar opens the list', (tester) async {

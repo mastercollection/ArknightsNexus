@@ -1,14 +1,17 @@
 import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/search/search_recents.dart';
 import 'package:arknight_nexus/features/search/sources/search_source.dart';
+import 'package:arknight_nexus/features/search/sources/search_sources.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -226,6 +229,30 @@ void main() {
     expect(await shown(odd), isEmpty);
   });
 
+  test('one that cannot be looked up does not hide the others', () async {
+    final it = container(
+      userData: UserData(
+        toolState: {
+          'search': {
+            'recent': [
+              for (final id in ['a', 'b'])
+                {'source': id, 'id': id, 'region': 'cn', 'title': 'stored $id'},
+            ],
+          },
+        },
+      ),
+      overrides: [
+        searchSourcesProvider.overrideWithValue(
+          const [_LookupSource('a', fails: true), _LookupSource('b')],
+        ),
+      ],
+    );
+    expect(
+      [for (final hit in await shown(it)) hit.title],
+      ['stored a', 'found b'],
+    );
+  });
+
   test('clear removes the stored list', () async {
     final it = container();
     await it.read(recentSearchesProvider.notifier).add(_hit(1));
@@ -248,4 +275,32 @@ void main() {
     }
     expect(repository.data.toolState['search']!['recent'], hasLength(10));
   });
+}
+
+class _LookupSource extends SearchSource {
+  const _LookupSource(this.id, {this.fails = false});
+
+  @override
+  final String id;
+  final bool fails;
+
+  @override
+  String get titleKey => 'lookup.title';
+
+  @override
+  IconData get icon => Icons.circle_outlined;
+
+  @override
+  bool available(Ref ref) => true;
+
+  @override
+  Future<List<SearchHit>> search(Ref ref, String needle) async => const [];
+
+  @override
+  Future<SearchHit?> find(Ref ref, String hitId) async => fails
+      ? throw const NetworkFailure('offline')
+      : SearchHit(sourceId: id, id: hitId, title: 'found $hitId');
+
+  @override
+  String locationOf(String hitId) => '/tools';
 }

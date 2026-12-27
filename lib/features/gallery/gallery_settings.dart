@@ -14,11 +14,12 @@ class GallerySettings extends ChangeNotifier {
       service: _ref.read(userDataServiceProvider),
       toolId: galleryTool.id,
       snapshot: () => {'hideSpoilers': _hideSpoilers},
+      onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => _ref
           .read(appLoggerProvider)
           .warning('gallery: saving the settings failed', error, stackTrace),
     );
-    _ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+    _ref.listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
     unawaited(_load());
   }
 

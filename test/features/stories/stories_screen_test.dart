@@ -34,7 +34,7 @@ void main() {
         await harness.pump(tester, size: size);
 
         expect(set('main_1'), findsOneWidget);
-        expect(find.text('EPISODE 01'), findsOneWidget);
+        expect(find.text('에피소드 1'), findsOneWidget);
         expect(set('act9d0'), findsNothing);
 
         await tap(tester, 'stories-tab-event');

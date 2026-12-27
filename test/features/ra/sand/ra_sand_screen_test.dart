@@ -62,7 +62,7 @@ void main() {
       // The search goes along to the other tabs.
       await tester.tap(raSandKey('ra-sand-tab-dishes'));
       await tester.pumpAndSettle();
-      expect(find.text(raSandT('ra_sand.elsewhere')), findsOneWidget);
+      expect(find.text(raSandT('ra.elsewhere')), findsOneWidget);
       await tester.tap(raSandKey('ra-sand-elsewhere-sites'));
       await tester.pumpAndSettle();
       expect(toolLocation(tester), raSandPath(RaSandTab.sites));
@@ -102,8 +102,8 @@ void main() {
     await pumpRaSand(tester, raSandPath());
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text(raSandT('ra_sand.empty')), findsOneWidget);
-    expect(find.text(raSandT('ra_sand.elsewhere')), findsNothing);
+    expect(find.text(raSandT('ra.empty')), findsOneWidget);
+    expect(find.text(raSandT('ra.elsewhere')), findsNothing);
   });
 
   testWidgets('the type chips filter and stay while the tabs change',

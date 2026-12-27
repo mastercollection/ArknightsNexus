@@ -23,7 +23,10 @@ class ArknightNexusApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => LateFontLayout(
         child: _GlobalBackHandler(
-          onBack: () => ref.read(routerProvider).routerDelegate.popRoute(),
+          // Through the dispatcher, like the system's own back button.
+          onBack: () => (ref.read(routerProvider).backButtonDispatcher
+                  as RootBackButtonDispatcher)
+              .didPopRoute(),
           onSearch: ref.watch(searchEnabledProvider) ? _openSearch : null,
           child: child!,
         ),

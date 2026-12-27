@@ -4,9 +4,9 @@ import 'raw_helpers.dart';
 /// One row of a section of `sandbox_perm_table.json`. The season has some
 /// forty kinds of rows of a few fields each, so they are read by name here
 /// instead of having a class each; a missing or odd field reads as empty.
-/// Texts have their real line breaks.
+/// Texts have their real line breaks and no space around them.
 extension type RawSandRow(Map<String, Object?> json) {
-  String text(String key) => gameText(rawString(json, key));
+  String text(String key) => gameText(rawString(json, key)).trim();
 
   int number(String key, {int orElse = 0}) =>
       rawInt(json, key, defaultValue: orElse);
@@ -43,7 +43,7 @@ extension type RawSandRow(Map<String, Object?> json) {
   /// A map of texts.
   Map<String, String> texts(String key) => {
         for (final MapEntry(:key, :value) in rawMap(json[key]).entries)
-          if (value != null) key: gameText('$value'),
+          if (value != null) key: gameText('$value').trim(),
       };
 }
 

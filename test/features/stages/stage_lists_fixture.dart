@@ -68,11 +68,13 @@ class StageListsFixture {
   StageSummary stage(String stageId) =>
       stages.singleWhere((stage) => stage.stageId == stageId);
 
-  FarmingTable table({bool withMatrix = true}) => FarmingTable(
+  FarmingTable table({bool withMatrix = true, EventsData? events}) =>
+      FarmingTable(
         region: RegionCode.kr,
         items: items,
         stages: stages,
         matrix: withMatrix ? matrix : null,
+        events: events ?? this.events,
         now: now,
       );
 }

@@ -326,7 +326,7 @@ class _SaleCalendar extends StatelessWidget {
                       crossAxisCount: columns,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
-                      mainAxisExtent: PlannerCard.height,
+                      mainAxisExtent: PlannerCard.heightOf(context),
                     ),
                     itemCount: outfits.length,
                     itemBuilder: (context, index) =>
@@ -343,6 +343,16 @@ class _SaleCalendar extends StatelessWidget {
                         child: _NoEstimates(
                           i18n: i18n,
                           regions: page.estimatesFailed,
+                        ),
+                      ),
+                    ),
+                  if (linkedId != null && linkedEntry == null)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: RdNotice(
+                          text: i18n.t('skin_planner.unknown'),
+                          tone: RdNoticeTone.warn,
                         ),
                       ),
                     ),

@@ -10,6 +10,7 @@ import '../../../raw_models/events_names.dart';
 import '../../../raw_models/events_retro_table.dart';
 import '../../../raw_models/events_stage_table.dart';
 import '../../../raw_models/events_zone_table.dart';
+import 'events_delay.dart';
 
 /// The event index of a region; see [EventsData].
 const eventsPack = EventsPackSpec();
@@ -38,9 +39,10 @@ final class EventsPackSpec extends PackSpec<EventsData> {
   int get formatVersion => 1;
 
   /// 2: [EventsData.modeWindows]. 3: [EventsData.recordCosts],
-  /// [EventsData.recordRewards] and [UpcomingEvent.farmStages].
+  /// [EventsData.recordRewards] and [UpcomingEvent.farmStages]. 4: H14-1 to
+  /// H14-4 in the zones of `act1mainss`.
   @override
-  int get buildRevision => 3;
+  int get buildRevision => 4;
 
   @override
   List<String> get tables => const [
@@ -493,10 +495,19 @@ final class _EventsNormalizer {
     };
   }
 
+  /// The stages a player picks from each zone's map. Four of chapter 14
+  /// (H14-1 to H14-4) exist in the Adverse Environment only: no other stage
+  /// of the zone has their code, so they are no copy.
   Map<String, List<RawEventsStage>> _byZone(Iterable<RawEventsStage> all) {
     final byZone = <String, List<RawEventsStage>>{};
+    final base = {
+      for (final stage in all)
+        if (stage.isBaseStage) (stage.zoneId, stage.code),
+    };
     for (final stage in all) {
-      if (stage.isBaseStage && stage.zoneId.isNotEmpty) {
+      final isPicked = stage.isBaseStage ||
+          stage.isAdverse && !base.contains((stage.zoneId, stage.code));
+      if (isPicked && stage.zoneId.isNotEmpty) {
         (byZone[stage.zoneId] ??= []).add(stage);
       }
     }
@@ -976,20 +987,14 @@ final class _EventsNormalizer {
       final table = RawEventsActivityTable.fromJson(json);
       final shared = [
         for (final info in table.basicInfo.values)
-          if (infos[info.id] case final own?) (source: info, own: own),
-      ]..sort((a, b) => a.source.startTime.compareTo(b.source.startTime));
+          if (infos.containsKey(info.id)) info.startTime,
+      ]..sort();
       if (shared.isEmpty) {
         continue;
       }
-      final frontier = shared[shared.length > _overtakenBy
-              ? shared.length - 1 - _overtakenBy
-              : 0]
-          .source
-          .startTime;
-      final delay = _usualDelay([
-        for (final pair in shared)
-          if (pair.source.hasStage) pair.own.startTime - pair.source.startTime,
-      ]);
+      final frontier = shared[
+          shared.length > _overtakenBy ? shared.length - 1 - _overtakenBy : 0];
+      final delay = usualEventDelay(activity, table);
       final farmStagesOf = _farmStagesByEvent(
         table,
         source.tables[_stageTable] ?? const {},
@@ -1075,24 +1080,6 @@ final class _EventsNormalizer {
       }
     }
     return byEvent;
-  }
-
-  /// The median delay of the newest stage events both regions had; null
-  /// with fewer than three to go by.
-  int? _usualDelay(List<int> delaysOldestFirst) {
-    const sample = 12;
-    if (delaysOldestFirst.length < 3) {
-      return null;
-    }
-    final recent = delaysOldestFirst.length > sample
-        ? delaysOldestFirst.sublist(delaysOldestFirst.length - sample)
-        : [...delaysOldestFirst];
-    recent.sort();
-    final middle = recent.length ~/ 2;
-    final median = recent.length.isOdd
-        ? recent[middle]
-        : (recent[middle - 1] + recent[middle]) ~/ 2;
-    return median < 0 ? null : median;
   }
 
   static const _modeKinds = {

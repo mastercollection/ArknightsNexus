@@ -64,3 +64,20 @@ final previewEnemiesOfProvider =
 /// [previewEnemiesOfProvider] of the selected region.
 final previewEnemiesProvider =
     ofSelectedRegionAutoDispose(previewEnemiesOfProvider);
+
+/// The names of the devices only the regions ahead have. Fails with a
+/// `PackUnavailableFailure`.
+final previewDevicesOfProvider =
+    FutureProvider.autoDispose.family<PreviewData, RegionCode>((ref, region) {
+  ref.watch(dataRevisionProvider);
+  final service = ref.watch(packServiceProvider);
+  return retriedOnReturn(
+    ref,
+    region,
+    () => service.load(region, previewPack, shard: PreviewShard.devices),
+  );
+});
+
+/// [previewDevicesOfProvider] of the selected region.
+final previewDevicesProvider =
+    ofSelectedRegionAutoDispose(previewDevicesOfProvider);

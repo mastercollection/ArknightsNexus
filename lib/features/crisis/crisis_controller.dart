@@ -40,6 +40,7 @@ class CrisisController extends Notifier<CrisisState> {
       service: ref.read(userDataServiceProvider),
       toolId: crisisTool.id,
       snapshot: () => {'stages': state.chosen},
+      onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => ref
           .read(appLoggerProvider)
           .warning('matrix state save failed', error, stackTrace),
@@ -47,7 +48,7 @@ class CrisisController extends Notifier<CrisisState> {
     ref
       ..onDispose(persister.dispose)
       // An import of user data replaces what is stored.
-      ..listen(dataRevisionProvider, (_, __) => unawaited(_load()));
+      ..listen(userDataRevisionProvider, (_, __) => unawaited(_load()));
     unawaited(_load());
     return const CrisisState();
   }

@@ -344,8 +344,10 @@ class _OperationRowState extends ConsumerState<_OperationRow> {
                       [
                         place,
                         rogueEnemyCountText(i18n, spots, emergency: emergency),
-                        if (spots.any((spot) => spot.isChanged))
-                          i18n.t('rogue.enemy.changed'),
+                        if (spots.any((spot) => spot.changesStats))
+                          i18n.t('rogue.enemy.changed')
+                        else if (spots.any((spot) => spot.isChanged))
+                          i18n.t('rogue.enemy.changedOther'),
                       ].join(' · '),
                       style: RdText.small,
                     ),

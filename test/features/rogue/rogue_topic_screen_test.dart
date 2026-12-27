@@ -2,10 +2,13 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/rogue_guide.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
+import 'package:arknight_nexus/features/rogue/rogue_topic_screen.dart';
 import 'package:arknight_nexus/features/rogue/rogue_widgets.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/rogue_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fixtures/packs/rogue/rogue_fixture.dart';
@@ -306,4 +309,91 @@ void main() {
     expect(toolLocation(tester), '/tools/rogue');
     expect(_key('rogue-topic-rogue_1'), findsOneWidget);
   });
+
+  group('a linked collectible', () {
+    final packs = withRogueLevels(rogueFixturePacks());
+    for (final MapEntry(:key, :value) in rogueFixtureGuides.entries) {
+      packs.put(RegionCode.cn, rogueGuidePack, value, shard: key);
+    }
+    packs.put(RegionCode.cn, roguePack, rogueFixtureIndex);
+    final relic = rogueFixtureGuides['rogue_1']!.relics.first;
+    final sheet = find.byWidgetPredicate(
+      (widget) => '${widget.runtimeType}' == '_RelicSheet',
+    );
+
+    Future<void> select(WidgetTester tester, RegionCode region) async {
+      ProviderScope.containerOf(
+        tester.element(find.byType(RogueTopicScreen)),
+        listen: false,
+      ).read(regionProvider.notifier).state = region;
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('stays closed when the server changes', (tester) async {
+      await pumpRogue(
+        tester,
+        location: rogueRelicPath('rogue_1', relic.id),
+        packs: packs,
+      );
+      expect(sheet, findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+      for (final region in [RegionCode.cn, RegionCode.kr]) {
+        await select(tester, region);
+        expect(sheet, findsNothing);
+      }
+    });
+
+    testWidgets('does not open twice when the server changes', (tester) async {
+      await pumpRogue(
+        tester,
+        location: rogueRelicPath('rogue_1', relic.id),
+        packs: packs,
+      );
+      for (final region in [RegionCode.cn, RegionCode.kr]) {
+        await select(tester, region);
+        expect(sheet, findsOneWidget);
+      }
+    });
+
+    testWidgets('that does not exist is reported', (tester) async {
+      await pumpRogue(tester, location: rogueRelicPath('rogue_1', 'nope'));
+      expect(find.text(_t('rogue.relic.unknown')), findsOneWidget);
+      expect(sheet, findsNothing);
+    });
+  });
+
+  for (final path in [
+    roguePath('rogue_99'),
+    rogueOperationPath('rogue_99', 'ro1_n_1_1'),
+    rogueEventPath('rogue_99', 'scene'),
+  ]) {
+    testWidgets('$path says the theme is not there', (tester) async {
+      await pumpRogue(tester, location: path);
+      expect(find.text(_t('rogue.topic.missing')), findsOneWidget);
+      expect(find.byType(ToolFailureView), findsNothing);
+      await tester.tap(find.text(_t('rogue.topic.toList')));
+      await tester.pumpAndSettle();
+      expect(toolLocation(tester), '/tools/rogue');
+    });
+  }
+
+  for (final (path, tab) in [
+    (rogueOperationPath('rogue_1', 'nope'), RogueTab.operations),
+    (rogueEventPath('rogue_1', 'nope'), RogueTab.events),
+  ]) {
+    testWidgets('$path leads back to its tab', (tester) async {
+      await pumpRogue(tester, location: path);
+      await tester.tap(find.text(_t('kit.toList')));
+      await tester.pumpAndSettle();
+      expect(toolLocation(tester), roguePath('rogue_1', tab: tab));
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpRogue(tester, location: path);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(toolLocation(tester), roguePath('rogue_1', tab: tab));
+    });
+  }
 }

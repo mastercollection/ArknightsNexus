@@ -104,9 +104,12 @@ final class RogueEnemySpot {
   bool isOnlyAtOtherThan({required bool emergency}) =>
       !enemy.isOnlyNamed && !mayHaveMore && countAt(emergency: emergency) == 0;
 
-  /// Whether the level changes the enemy: its numbers, abilities or name. The
-  /// index does not say which, so its numbers may not be the table's.
+  /// Whether the level changes the enemy: its numbers, abilities or name.
   bool get isChanged => enemy.overridden || enemy.ownData;
+
+  /// Whether that changes HP, ATK, DEF or RES: the enemy table's do not hold
+  /// here.
+  bool get changesStats => enemy.changesStats;
 
   static String _difficulty(bool emergency) =>
       emergency ? 'FOUR_STAR' : 'NORMAL';
@@ -283,14 +286,14 @@ List<RogueEnemyAppearance> rogueAppearancesOf(
 /// For how many of an enemy's operations the numbers of the enemy table are
 /// the right ones.
 enum RogueTableNumbers {
-  /// No operation changes the enemy.
+  /// No operation changes them.
   all,
 
-  /// Some operations change it, see [RogueEnemySpot.isChanged].
+  /// Some operations change them, see [RogueEnemySpot.changesStats].
   some,
 
-  /// Every operation changes it: the table's numbers, and an estimate made
-  /// from them, may be right in none of them.
+  /// Every operation changes them: the table's numbers, and an estimate made
+  /// from them, are right in none of them.
   none,
 }
 
@@ -303,7 +306,7 @@ RogueTableNumbers rogueTableNumbersOf(
     for (final appearance in appearances)
       ...appearance.spotsAt(emergency: emergency),
   ];
-  final changed = spots.where((spot) => spot.isChanged).length;
+  final changed = spots.where((spot) => spot.changesStats).length;
   return switch (changed) {
     0 => RogueTableNumbers.all,
     _ when changed == spots.length => RogueTableNumbers.none,

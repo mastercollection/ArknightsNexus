@@ -262,7 +262,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
       }
       setState(() {
         _operator = null;
-        _errorMessage = '$error';
+        _errorMessage = failureText(ref.read(i18nProvider), error);
       });
     } finally {
       if (mounted && token == _loadToken) {

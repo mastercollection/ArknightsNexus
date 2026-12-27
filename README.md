@@ -168,7 +168,8 @@ side lacks.
 
 Level index. The pack `level_index` lists, for every level file of a region,
 the enemies the level names (`enemyDbRefs`), each with its reinforcement
-level, whether the level changes it or defines it whole, and its spawns in
+level, whether the level changes it (and with that its main stats) or defines
+it whole, the enemy a harder difficulty swaps it for, and its spawns in
 four counts: fixed (every run), per hidden group (with the difficulties the
 level's own rules turn the group on in), random (an upper bound over random
 groups and the packs they draw) and branch (summons, boss phases). Spawns of
@@ -189,6 +190,14 @@ the pack through `levelIndexServiceProvider` (`LevelIndexService.level`,
 serves what it stored: single levels from their shard, the whole index once
 every shard was loaded. Upstream has no level file for some old events and for
 the story environment stages of the main story.
+
+Regions ahead. The pack `preview` holds the enemies, stages, items, modules,
+recruitment additions, terms and level devices a region ahead already has and
+this one lacks, in the language of the region they come from. Nothing of it is
+in the snapshot's lists, so no count or plan meets it by accident; CN has no
+such pack. The pack `operator_forms` holds what is no operator of the list:
+alternate forms, reserve operators, and the groups of operators that are
+versions of one character.
 
 ### Building snapshots locally
 
@@ -256,7 +265,9 @@ home sidebar, and the phone tab bar becomes Home, Operators, Plan, Items,
 More: More opens the hub, which on phones also links to Stages, Account and
 Settings. Back climbs tool page, tool, hub, home. Other features link to a
 tool only through its link function (`enemyPath`, `eventPath`,
-`recruitLookupPath`, `farmItemPath`) and only while the tool is available.
+`recruitLookupPath`, `farmItemPath`, `storySetPath`, `gachaPlannerPoolPath`,
+...) and only while the tool is available (`nexusToolsProvider` and
+`offers(tool)`) and the region has the target.
 
 The widget kit holds the pieces every tool page uses. `RdToolPage` is the
 page frame (header with a back button that pops or falls back to the hub
@@ -387,8 +398,11 @@ anything the app does not read is listed as written. Where one rule adds to a
 stat and another multiplies it, the page says that the order is assumed. The
 header shows the EXP and LMD of a clear, the map marks and names its special
 tiles and devices (tap a tile to see what it is), and enemies link to the
-enemy codex. A six-star stage's selectable conditions are listed as the game's
-texts and are not applied to the numbers.
+enemy codex. Where Record Restoration costs another amount of sanity than the
+event did, the page and the stage lists show the record's cost, and its EXP
+and LMD are worked out from it (10 per sanity) and marked as estimates. A
+stage with a story links to the episode. A six-star stage's selectable
+conditions are listed as the game's texts and are not applied to the numbers.
 
 Plan: skill levels 2-7 are charged once per operator and masteries per skill;
 the editor has one shared skill level (1-7) and a mastery picker per skill,
@@ -477,10 +491,11 @@ and Stationary Security Service, each with the number the fixed waves spawn
 and a mark for reinforced levels. "+" and "May appear" mark random or
 conditional spawns, and "Not in waves" an enemy the stage data only names. "*"
 marks Challenge Mode, six-star and co-op stages whose rules may swap one enemy
-for another, which the list does not apply. Maps outside the stage list
-(Integrated Strategies, Paradox Simulation, ...) are counted per mode. The
-list needs the published `level_index` pack, and some old events have no level
-files upstream.
+for another, where the level data does not tell the two apart. Maps outside
+the stage list are counted per mode; those of Integrated Strategies,
+Reclamation Algorithm and the Holographic Combat Matrix link to where it
+appears. The list needs the published `level_index` pack, and some old events
+have no level files upstream.
 
 Recruitment calculator (Tools > Recruitment, `/tools/recruit`): mark up to
 five tags of a recruitment slot, by tap or by typing the start of their names,
@@ -514,9 +529,16 @@ lowered. Weekly stages show their weekdays and whether they are open on the
 server's current game day, craftable materials show their workshop or factory
 recipe with the base by-product chance, and materials nobody has reported yet
 fall back to the stages the game data lists. All efficiency figures are
-estimates from player reports and are labelled as such; for the permanent copy
-of a past event stage they rest on the event stage's sanity cost, which the
-page says too.
+estimates from player reports and are labelled as such; the permanent copy of
+a past event stage is rated with the sanity cost of Record Restoration, or
+where that is not known with the event's, which the page then says.
+
+The farming helper's events view (`farmEventsPath`) shows the running,
+announced and upcoming events whose stages drop tier 3 or higher materials,
+each compared with the best permanent stage. Where the chosen server has too
+few reports, or the event has not started there, the rates measured on the CN
+server stand in and are marked as an estimate. Both views can be narrowed to
+what the plan lacks, and the filtered material table can be saved as an image.
 
 Events (More > Events) lists every event of the selected region, newest first,
 with search over event, currency and reward operator names and filters for
@@ -526,7 +548,11 @@ date, the opening schedule, zones and stages (stages open their own page),
 tier 3+ material drops, missions, sign-in totals and reward operators. Events
 that only a server ahead has are listed as upcoming with that server's
 official name and an estimated month, unless unreleased content is turned off.
-The data comes from the published `events` and `events_missions` packs.
+The page also lists the enemies of the event's stages, Adverse Environment
+included, and the modules and outfits released while the event ran; that list
+compares dates only and claims no connection. It links to the event's story
+and, while the event can be farmed, to the farming helper. The data comes from
+the published `events` and `events_missions` packs.
 
 Module missions (Tools > Module missions, `/tools/modules`) plans the missions
 that unlock operator modules. By stage, it groups the missions of a stage into
@@ -545,8 +571,8 @@ six-star and the chance of the next one, keeps a collection for the session
 that links to the operator pages, and saves the results as an image.
 `gachaPoolPath(id)` (`/tools/gacha?pool=<id>`) opens it on one banner, also a
 past or unreleased one. Banners only the CN server has had are listed with a
-month estimated from the delay of the last five shared limited and
-collaboration banners. Rate-ups the tables do not name are inferred from the
+month estimated like that of an upcoming event, from the usual delay of recent
+events. Rate-ups the tables do not name are inferred from the
 operators who joined on the opening day and marked as such; where a limited
 banner still lacks one of its two six-stars, the known one gets its own share
 only and the page says so. The help sheet tells the game's numbers from the
@@ -576,6 +602,11 @@ and ranges follow the game's data and texts, including modules that expand the
 attack range and skills that reach a straight line or the whole map; elite
 phase, skill and module start from your imported account or fully trained. No
 combat is calculated, and ranges that depend on a condition are not covered.
+Arrows and short labels can be drawn on the map, layouts can be saved under a
+name, and one can be shared as a link (`/tools/sim?layout=<code>`) or a code,
+which opens as a preview and names what the region's data does not allow. The
+limits are the app's own: 20 layouts, 40 drawings per map, 24 characters per
+label. Operators can be placed with the keyboard alone.
 
 Integrated Strategies (Tools > Integrated Strategies, `/tools/rogue`) is a
 guide to every theme released in the selected region: floors and node types,
@@ -586,7 +617,14 @@ their upgrades, difficulty grades with starting resources, and endings with
 their story hints. Everything comes from the game's own tables. The node type
 of an event is inferred from its id and marked so, as is the cause of a boss
 swap that no collectible explains; floors and odds of events are not in the
-data and are not shown.
+data and are not shown. The Enemies tab estimates HP and ATK for a chosen
+grade and floor. The data does not say how the growth per floor adds up, so a
+range between both readings is shown; enemies an operation gives numbers of
+its own are marked and shown per operation. The Mechanics tab has what only
+one theme has (foldartals, thoughts, Tongbao, ...) with its vouchers, battle
+tools and monthly squads. Collectibles can be marked as held, which shows the
+boss operations they change. What only CN has is shown in its original text
+with the unreleased badge.
 
 Stationary Security Service (`/tools/sss`): the running season with its
 countdown, areas, EC Units and missions; every area with both versions of its
@@ -603,6 +641,65 @@ release date, the sale periods left in the game data and the game's own texts;
 its full illustration loads only when it is opened. The same information is in
 the Outfits section of an operator's page. Outfits that only a region ahead
 has are shown in that region's language with the unreleased badge.
+
+Outfit planner (Tools > Outfit planner, `/tools/skin-planner`): which outfits
+the store sells now, which are announced, and the month in which outfits and
+reruns a server ahead already had are likely to come, always marked as an
+estimate. Outfits on the buy list are counted against the Originite Prime in
+the depot and a monthly income, and the first one it does not cover is named.
+The game data contains no prices, so every price is the one you enter.
+
+Headhunting planner (Tools > Headhunting planner, `/tools/gacha-planner`):
+enter Orundum, permits and Originite Prime (an imported account fills in the
+first and the last), choose the income that counts and set the pulls for each
+open, announced or coming banner. It goes down the schedule and shows the
+pulls you will have, what is left for the next banner and the exact chance of
+at least one copy of each target. Costs and regular income come from the
+game's tables; shops and events have no total there, so those fields start at
+0. The app's own assumptions, also listed on its help sheet: income counts by
+full days, full weeks and the first day of a month; free pulls are one a day
+while a banner is open, of which only the days left count; on a banner with
+one rate-up the next six-star after 150 pulls is the rate-up (can be turned
+off); standard banners share one pity count and kernel banners another; and
+unreleased banners open on the 1st of a month estimated from the CN dates.
+
+Stories (Tools > Stories, `/tools/stories`): a reader for the game's story
+archive of main chapters, events, short-story collections and operator
+records, with a search over titles, episode codes and operators. The
+Storylines tab follows the game's own reading order, which is no timeline of
+the world. A set shows the official synopsis of each episode and links to its
+event and its pictures. The reader shows a script as text with every branch of
+a choice, loads pictures only after a tap and reopens where you left off (the
+place in the last 200 sets is kept). The index is the `stories` pack; scripts
+and synopses are fetched from the game data one at a time, and the last 60
+scripts stay on the device.
+
+Gallery (Tools > Gallery, `/tools/gallery`): the story illustrations of the
+game's own gallery by story, with title, caption and episode. Captions and
+pictures stay covered until tapped while "Hide spoilers" is on, the default.
+There are no thumbnails upstream, so a picture is downloaded only after a tap,
+one at a time or all of a story; the size named before that counts 1.3 MB per
+picture, a round figure of the app's own.
+
+Holographic Combat Matrix (`/tools/crisis`): the seasons of the mode with
+their stages, contracts and medals. Seasons a region lacks are shown in CN's
+text, with the unreleased badge unless the region's medals know the season.
+Pick contracts under the game's rules and see the score, the limits on your
+side, which enemies come and how many, and their stats. The game data does not
+say how contracts combine, so the stats are an estimate: `(base + adds) x
+factors x (1 + sum of parts)`. Effects on skills, talents, devices and your
+own units are shown as text only.
+
+Reclamation Algorithm (`/tools/ra`) has a guide per season behind one search
+box each. Tales Within the Sand (`/tools/ra/sand`): items and where they come
+from, dishes with a picker that names the result, constructs, nodes with map
+and enemies, raids, weather, encounters, the tech tree, Strange Territory and
+prices. Relaunch Anchor (`/tools/ra/anchor`): items, recipes, blueprints,
+buildings, scenarios and Undeveloped Areas with maps, targets, rewards and
+enemies, Plans, missions and the storyline; names come from the region's own
+tables, but most other texts exist only in CN and TW, and the other regions
+show them in Chinese with a notice. What is inferred is labelled. The data
+comes from the `ra_sand` and `ra_anchor` packs.
 
 Shared parts for the tools: share codes that fit in a link or a chat message,
 saving a card as a PNG, an operator picker with search, class, rarity and

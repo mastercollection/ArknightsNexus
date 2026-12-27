@@ -241,14 +241,12 @@ class AccountTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         color: enabled ? RdColors.field : RdColors.surface2,
         borderRadius: BorderRadius.circular(RdRadii.control),
         border: Border.all(color: RdColors.border),
       ),
-      child: Semantics(
+      child: RdFieldSemantics(
         label: semanticLabel,
         child: TextField(
           controller: controller,
@@ -259,11 +257,12 @@ class AccountTextField extends StatelessWidget {
           onSubmitted: onSubmitted,
           style: const TextStyle(fontSize: 15, color: RdColors.text),
           cursorColor: RdColors.accent,
-          decoration: InputDecoration(
-            isCollapsed: true,
-            border: InputBorder.none,
+          textAlignVertical: TextAlignVertical.center,
+          decoration: rdBoxedInput(
+            height: height,
+            left: 14,
+            right: 14,
             hintText: hint,
-            hintMaxLines: 1,
             hintStyle: const TextStyle(fontSize: 15, color: RdColors.text3),
           ),
         ),

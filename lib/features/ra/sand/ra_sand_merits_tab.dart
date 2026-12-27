@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/packs/ra_sand.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../ra_browse.dart';
 import 'ra_sand_providers.dart';
 import 'ra_sand_widgets.dart';
 
@@ -23,8 +24,8 @@ class RaSandMeritsTab extends ConsumerWidget {
     ];
     return RaSandTabBody(
       filters: [
-        RaSandChipBar<String>(
-          name: 'merit',
+        RaChipBar<String>(
+          name: 'sand-merit',
           selected: types,
           onChanged: (types) =>
               ref.read(raSandMeritTypesProvider.notifier).state = types,

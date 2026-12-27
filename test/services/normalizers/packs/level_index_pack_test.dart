@@ -127,7 +127,7 @@ void main() {
       expect(levelIndexPack.tables, isEmpty);
       expect(levelIndexPack.sourceRegions(_kr), isEmpty);
       expect(levelIndexPack.formatVersion, 1);
-      expect(levelIndexPack.buildRevision, 2);
+      expect(levelIndexPack.buildRevision, 3);
     });
 
     test('puts every level in the shard of its folder group', () {
@@ -383,6 +383,8 @@ void main() {
       expect(normal.ownData, isFalse);
       expect(challenge.ownData, isTrue);
       expect(challenge.overridden, isTrue);
+      expect(challenge.changesStats, isTrue);
+      expect(normal.changesStats, isFalse);
       // Each also comes out of a branch.
       expect(normal.branchCount, 1);
       expect(level.enemy('enemy_10040_cnvbln')!.branchCount, 2);
@@ -489,6 +491,7 @@ void main() {
       expect(caves.enemy('enemy_7064_xbostrch')!.overridden, isFalse);
       // One defined field (`viewRadius`).
       expect(caves.enemy('enemy_2003_rockman')!.overridden, isTrue);
+      expect(caves.enemy('enemy_2003_rockman')!.changesStats, isFalse);
       expect(caves.enemy('enemy_7063_xbchpy')!.overridden, isFalse);
     });
 
@@ -838,6 +841,56 @@ void main() {
           ...untouched,
           'spData': {'spType': 'INCREASE_WITH_TIME', 'maxSp': 10, 'initSp': 0},
         }),
+        isTrue,
+      );
+    });
+
+    test('says whether an override changes HP, ATK, DEF or RES', () {
+      LevelIndexEnemy enemy(List<Map<String, Object?>> refs) {
+        final enemy = indexLevel('obt/main/level_x', _level(refs: refs))
+            .enemies
+            .singleWhere((enemy) => enemy.enemyId == 'enemy_a');
+        // And the pack keeps it.
+        return LevelIndexEnemy.fromJson(enemy.toJson());
+      }
+
+      Map<String, Object?> attribute(String name, {bool defined = true}) => {
+            'attributes': {
+              name: {'m_defined': defined, 'm_value': 1},
+            },
+          };
+      for (final stat in ['maxHp', 'atk', 'def', 'magicResistance']) {
+        final data = attribute(stat);
+        expect(
+          enemy([_ref('enemy_a', overwrittenData: data)]).changesStats,
+          isTrue,
+          reason: stat,
+        );
+        expect(
+          enemy([
+            _ref('enemy_a', overwrittenData: attribute(stat, defined: false)),
+          ]).changesStats,
+          isFalse,
+          reason: stat,
+        );
+      }
+      final speed = enemy([
+        _ref('enemy_a', overwrittenData: attribute('moveSpeed')),
+      ]);
+      expect(speed.overridden, isTrue);
+      expect(speed.changesStats, isFalse);
+      // A second enemy under an alias, and one the level defines whole.
+      expect(
+        enemy([
+          _ref('enemy_a'),
+          _ref('enemy_a#1', overwrittenData: attribute('atk')),
+        ]).changesStats,
+        isTrue,
+      );
+      expect(
+        enemy([
+          {..._ref('enemy_a'), 'useDb': false},
+        ]).changesStats,
         isTrue,
       );
     });

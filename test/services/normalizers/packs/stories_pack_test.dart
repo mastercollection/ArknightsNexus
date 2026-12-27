@@ -132,6 +132,14 @@ void main() {
       expect(episode.name, '절해고도');
       expect(episode.tag, '작전 전');
       expect(episode.stageId, 'main_01-01');
+      expect(
+        data.episodesAt('main_01-01').map((at) => (at.$1.id, at.$2.id)),
+        [
+          ('main_1', 'level_main_01-01_beg'),
+          ('main_1', 'level_main_01-01_end'),
+        ],
+      );
+      expect(data.episodesAt('none'), isEmpty);
       expect(episode.info, 'info/obt/main/level_main_01-01_beg');
     });
 

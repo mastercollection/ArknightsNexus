@@ -215,7 +215,11 @@ void main() {
         );
 
         expect(find.text(_i18n.t('stages.levelFailed')), findsOneWidget);
-        expect(find.textContaining('level server down'), findsOneWidget);
+        expect(
+          find.text(_i18n.t('kit.error.server', {'status': 500})),
+          findsOneWidget,
+        );
+        expect(find.textContaining('level server down'), findsNothing);
         expect(find.byType(StagePlayer), findsNothing);
         expect(failing.requests, 1);
 
@@ -249,7 +253,7 @@ void main() {
           stageId: 'no_such_stage',
         );
 
-        expect(find.text(_i18n.t('stages.empty')), findsOneWidget);
+        expect(find.text(_i18n.t('stages.missing')), findsOneWidget);
         await tester.tap(find.text(_i18n.t('stages.backToList')));
         await tester.pumpAndSettle();
         expect(_location(router), '/stages');

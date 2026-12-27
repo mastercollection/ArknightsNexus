@@ -16,11 +16,12 @@ class StoriesController extends ChangeNotifier {
       service: _ref.read(userDataServiceProvider),
       toolId: storiesTool.id,
       snapshot: () => _state.toJson(),
+      onReplaced: () => unawaited(load()),
       onError: (error, stackTrace) => _ref
           .read(appLoggerProvider)
           .warning('stories: saving the place failed', error, stackTrace),
     );
-    _ref.listen(dataRevisionProvider, (_, __) => unawaited(load()));
+    _ref.listen(userDataRevisionProvider, (_, __) => unawaited(load()));
     unawaited(load());
   }
 

@@ -188,43 +188,49 @@ class RaSandLinkChip extends StatelessWidget {
     final trailing = this.trailing;
     return Semantics(
       button: onTap != null,
-      child: Material(
-        color: RdColors.surface3,
-        borderRadius: BorderRadius.circular(RdRadii.chip),
-        child: InkWell(
+      child: RdTapTarget(
+        child: Material(
+          color: RdColors.surface3,
           borderRadius: BorderRadius.circular(RdRadii.chip),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 36),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(leading == null ? 10 : 5, 4, 10, 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (leading != null) ...[leading!, const SizedBox(width: 7)],
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.25,
-                        color: onTap == null ? RdColors.text2 : RdColors.text,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(RdRadii.chip),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Padding(
+                padding:
+                    EdgeInsets.fromLTRB(leading == null ? 10 : 5, 4, 10, 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (leading != null) ...[
+                      leading!,
+                      const SizedBox(width: 7)
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.25,
+                          color: onTap == null ? RdColors.text2 : RdColors.text,
+                        ),
                       ),
                     ),
-                  ),
-                  if (trailing != null) ...[
-                    const SizedBox(width: 6),
-                    Text(
-                      trailing,
-                      style: RdText.mono(
-                        fontSize: 12.5,
-                        color: RdColors.accentText,
+                    if (trailing != null) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        trailing,
+                        style: RdText.mono(
+                          fontSize: 12.5,
+                          color: RdColors.accentText,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -457,60 +463,6 @@ class RaSandFacts extends StatelessWidget {
       );
 }
 
-/// One choice of a [RaSandChipBar].
-typedef RaSandOption<T> = ({T value, String label, int count});
-
-/// Filter chips in one row: scrolling on a phone, on as many lines as they
-/// need where there is room. Any number can be on; none means all.
-class RaSandChipBar<T> extends StatelessWidget {
-  const RaSandChipBar({
-    required this.name,
-    required this.options,
-    required this.selected,
-    required this.onChanged,
-    super.key,
-  });
-
-  /// For the keys of the chips: `ra-sand-<name>-<value>`.
-  final String name;
-  final List<RaSandOption<T>> options;
-  final Set<T> selected;
-  final ValueChanged<Set<T>> onChanged;
-
-  static String _keyOf(Object? value) => value is Enum ? value.name : '$value';
-
-  @override
-  Widget build(BuildContext context) {
-    final chips = [
-      for (final (:value, :label, :count) in options)
-        RdChip(
-          key: ValueKey('ra-sand-$name-${_keyOf(value)}'),
-          label: '$label $count',
-          selected: selected.contains(value),
-          onPressed: () => onChanged(
-            selected.contains(value)
-                ? ({...selected}..remove(value))
-                : {...selected, value},
-          ),
-        ),
-    ];
-    if (context.rdLayout != RdLayout.compact) {
-      return Wrap(spacing: 6, runSpacing: 6, children: chips);
-    }
-    return RdScrollStrip(
-      background: RdColors.bg,
-      child: Row(
-        children: [
-          for (final (index, chip) in chips.indexed) ...[
-            if (index > 0) const SizedBox(width: 6),
-            chip,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// A group of cards of a [RaSandList]. Without [count] it is [child] alone,
 /// over the whole width.
 final class RaSandGroup {
@@ -651,7 +603,7 @@ class RaSandNothing extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: RdStatePanel(
           kind: RdStateKind.empty,
-          title: i18n.t('ra_sand.empty'),
+          title: i18n.t('ra.empty'),
         ),
       );
 }
@@ -660,3 +612,10 @@ class RaSandNothing extends StatelessWidget {
 String raSandRaidName(RaSandNumberedRaid entry) => entry.raid.name.isNotEmpty
     ? entry.raid.name
     : '${entry.type.name} ${entry.number}';
+
+/// `6 days`; an effect without an end has null [days].
+String raSandDays(NexusI18n i18n, int? days) => days == null
+    ? i18n.t('ra_sand.dish.forever')
+    : days == 1
+        ? i18n.t('ra_sand.day')
+        : i18n.t('ra_sand.days', {'count': days});

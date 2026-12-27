@@ -17,6 +17,7 @@ import 'stories_providers.dart';
 import 'stories_state.dart';
 import 'stories_tool.dart';
 import 'stories_widgets.dart';
+import 'story_links.dart';
 import 'story_synopsis.dart';
 
 /// `/tools/stories/:setId`: what the game says about a set, its place on the
@@ -190,15 +191,11 @@ class _About extends ConsumerWidget {
         .watch(nexusToolsProvider)
         .any((tool) => tool.id == toolId && tool.available);
 
-    final isEvent = set.kind == StoryKind.event || set.kind == StoryKind.mini;
     // Some old collections have no event entry; a link to nothing helps no
     // one.
-    final eventId = isEvent &&
-            has(eventsTool.id) &&
-            (ref.watch(eventsDataProvider).valueOrNull?.events ?? const [])
-                .any((event) => event.id == set.id)
-        ? set.id
-        : null;
+    final events =
+        has(eventsTool.id) ? ref.watch(eventsDataProvider).valueOrNull : null;
+    final eventId = events == null ? null : eventOfStorySet(events, set)?.id;
     final galleryId = has(galleryTool.id) ? set.galleryId : null;
     final operator = operators.byId[set.operatorId];
     final entry = storyEntryOf(set, place);

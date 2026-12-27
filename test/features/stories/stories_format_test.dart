@@ -1,9 +1,12 @@
 import 'dart:ui';
 
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/stories.dart';
+import 'package:arknight_nexus/features/shared/chapter_label.dart';
 import 'package:arknight_nexus/features/stories/stories_filter.dart';
 import 'package:arknight_nexus/features/stories/stories_format.dart';
 import 'package:arknight_nexus/features/stories/stories_state.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fixtures/packs/stories/stories_fixture.dart';
@@ -101,14 +104,20 @@ void main() {
 
   group('the search', () {
     Map<String, List<String>> search(String query) => {
-          for (final (:set, :episodes)
-              in searchStories(data.sets, query, storyTestOperators))
+          for (final (:set, :episodes) in searchStories(
+            data.sets,
+            query,
+            storyTestOperators,
+            chapterNames: (chapter) =>
+                chapterNames(const NexusI18n(RegionCode.kr), chapter),
+          ))
             set.id: [for (final episode in episodes) episode.id],
         };
 
     test('finds sets by name, chapter and operator', () {
       expect(search('자비의'), {'main_14': isEmpty});
       expect(search('episode 07'), {'main_7': isEmpty});
+      expect(search('에피소드 7'), {'main_7': isEmpty});
       expect(search('로프'), {'story_rope_set_1': isEmpty});
       expect(search(' '), isEmpty);
       expect(search('없는 말'), isEmpty);

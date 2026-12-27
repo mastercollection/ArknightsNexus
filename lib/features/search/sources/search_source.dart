@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../data_sources/region_code.dart';
+import '../../shared/region_snapshot_providers.dart';
 import '../search_match.dart';
 
 /// The picture a hit's row starts with.
@@ -91,6 +93,12 @@ abstract class SearchSource {
   /// The entry [hitId] of an earlier hit in the current region; null when it
   /// has none.
   Future<SearchHit?> find(Ref ref, String hitId);
+
+  /// What the hits are made of, as [region]'s entries: what failed of it is
+  /// loaded again when the user asks for it. Leaves unread what no search
+  /// has asked for.
+  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
+      [regionSnapshotOfProvider(region)];
 
   /// Whether [find] needs the region's data. While that is not loaded, a
   /// recent hit of the same region is shown as it was stored instead.

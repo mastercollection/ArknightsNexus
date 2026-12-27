@@ -5,10 +5,17 @@ import 'package:go_router/go_router.dart';
 import '../../domain/packs/events.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../farm/farm_event_plan.dart';
+import '../farm/farm_tool.dart';
 import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_async.dart';
+import '../stories/stories_providers.dart';
+import '../stories/stories_tool.dart';
+import '../stories/story_links.dart';
+import '../tools/nexus_tool.dart';
+import '../tools/tool_registry.dart';
 import 'event_enemies.dart';
 import 'event_enemies_section.dart';
 import 'event_releases.dart';
@@ -204,7 +211,8 @@ class _Fact extends StatelessWidget {
   }
 }
 
-Widget _factText(String text) => Text(text, style: RdText.body);
+Widget _factText(String text, {Color? color}) =>
+    Text(text, style: RdText.body.copyWith(color: color));
 
 /// A line that opens another event's page.
 class _EventLink extends StatelessWidget {
@@ -219,21 +227,23 @@ class _EventLink extends StatelessWidget {
     return Semantics(
       link: true,
       label: i18n.t('events.open', {'name': target.name}),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(RdRadii.chip),
-        onTap: () => context.push(eventPath(target.id)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Text.rich(
-            TextSpan(
-              text: target.name,
-              style: const TextStyle(fontSize: 14, color: RdColors.link),
-              children: [
-                TextSpan(
-                  text: '  ${formatEventDates(i18n, target)}',
-                  style: RdText.small,
-                ),
-              ],
+      child: RdTapTarget(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(RdRadii.chip),
+          onTap: () => context.push(eventPath(target.id)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Text.rich(
+              TextSpan(
+                text: target.name,
+                style: const TextStyle(fontSize: 14, color: RdColors.link),
+                children: [
+                  TextSpan(
+                    text: '  ${formatEventDates(i18n, target)}',
+                    style: RdText.small,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -265,6 +275,7 @@ class _Overview extends ConsumerWidget {
     final retro = data.retros[event.retroId];
     // The archive files the blurb under the first run.
     final description = event.description ?? original?.description;
+    final stories = ref.watch(storiesDataProvider).valueOrNull;
 
     final badges = Wrap(
       spacing: 6,
@@ -360,6 +371,61 @@ class _Overview extends ConsumerWidget {
               ),
             ),
           ],
+          _ToolLinks(
+            storySetId:
+                stories == null ? null : storySetOfEvent(stories, event)?.id,
+            isFarmed: farmListsEvent(event, clock()),
+            i18n: i18n,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The ways from an event to the tools that know more of it; nothing without
+/// one.
+class _ToolLinks extends ConsumerWidget {
+  const _ToolLinks({
+    required this.isFarmed,
+    required this.i18n,
+    this.storySetId,
+  });
+
+  final String? storySetId;
+
+  /// Whether the farming planner lists the event.
+  final bool isFarmed;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tools = ref.watch(nexusToolsProvider);
+    final setId = tools.offers(storiesTool) ? storySetId : null;
+    final farms = isFarmed && tools.offers(farmTool);
+    if (setId == null && !farms) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          if (setId != null)
+            RdButton(
+              key: const Key('event-story'),
+              label: i18n.t(storiesTool.titleKey),
+              icon: storiesTool.icon,
+              onPressed: () => context.push(storySetPath(setId)),
+            ),
+          if (farms)
+            RdButton(
+              key: const Key('event-farm'),
+              label: i18n.t(farmTool.titleKey),
+              icon: farmTool.icon,
+              onPressed: () => context.push(farmEventsPath),
+            ),
         ],
       ),
     );
@@ -972,6 +1038,7 @@ class _UpcomingBody extends ConsumerWidget {
                   'events.upcoming.estimate',
                   {'month': formatEventMonth(i18n, estimate)},
                 ),
+          color: estimate == null ? null : RdColors.estimate,
         ),
       ),
       _Fact(
@@ -1013,6 +1080,7 @@ class _UpcomingBody extends ConsumerWidget {
                 if (index > 0) SizedBox(height: compact ? 10 : 6),
                 fact,
               ],
+              _ToolLinks(isFarmed: event.farmStages.isNotEmpty, i18n: i18n),
             ],
           ),
         ),

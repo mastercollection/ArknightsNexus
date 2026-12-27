@@ -283,7 +283,10 @@ void main() {
         // "2027년 1월 예상 (추정)" and the operator it gives.
         final estimate = _within(tile, find.textContaining('(추정)'));
         expect(estimate, findsOneWidget);
-        expect(tester.widget<Text>(estimate).data, contains('时隙'));
+        expect(
+          tester.widget<Text>(estimate).textSpan?.toPlainText(),
+          contains('时隙'),
+        );
 
         await tester.tap(tile);
         await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/shell.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
+import '../../../ui/redesign/rd_widgets.dart' show failureText;
 import '../../shared/region_sync.dart';
 import '../../tools/tool_registry.dart';
 import '../search_match.dart';
@@ -115,7 +116,11 @@ class ActionsSearchSource extends SearchSource {
         type: NexusMessageType.success,
       );
     } else {
-      showNexusMessage(context, '$error', type: NexusMessageType.error);
+      showNexusMessage(
+        context,
+        failureText(i18n, error),
+        type: NexusMessageType.error,
+      );
     }
   }
 }

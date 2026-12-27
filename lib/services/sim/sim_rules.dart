@@ -40,22 +40,6 @@ const _range3x1 = SimReach({
   (row: -1, col: 1),
   (row: -1, col: 2),
 });
-const _range3x18 = SimReach({
-  (row: 2, col: 0),
-  (row: 2, col: 1),
-  (row: 1, col: 0),
-  (row: 1, col: 1),
-  (row: 1, col: 2),
-  (row: 0, col: 0),
-  (row: 0, col: 1),
-  (row: 0, col: 2),
-  (row: 0, col: 3),
-  (row: -1, col: 0),
-  (row: -1, col: 1),
-  (row: -1, col: 2),
-  (row: -2, col: 0),
-  (row: -2, col: 1),
-});
 const _rangeYx3 = SimReach({
   (row: 1, col: -1),
   (row: 1, col: 0),
@@ -105,24 +89,6 @@ const simSkillReaches = {
   ),
 };
 
-/// Modules whose own text is "Attack Range expands", from their first stage
-/// on, by module id. `battle_equip_table` has the new range on a talent
-/// entry without a text (marked `displayRangeId`), which the snapshot leaves
-/// out.
-const simModuleRanges = {
-  'uniequip_002_cgbird': _rangeYx3, // Nightingale
-  'uniequip_002_breeze': _rangeYx3, // Breeze
-  'uniequip_002_plosis': _rangeYx3, // Ptilopsis
-  'uniequip_002_rosesa': _rangeYx3, // Rose Salt
-  'uniequip_002_dusk': _range3x1, // Dusk
-  'uniequip_002_lava2': _range3x1, // Lava the Purgatory
-  'uniequip_002_lionhd': _range3x1, // Leonhardt
-  'uniequip_002_fmout': _range3x1, // Gitano
-  'uniequip_002_accast': _range3x1, // Pith
-  'uniequip_003_mostma': _range3x1, // Mostima
-  'uniequip_002_tecno': _range3x18, // Tecno
-};
-
 /// A talent that gives its operator another attack range. The snapshot has
 /// no range of a talent, so the tiles are here, as `range_table` lists them.
 class SimTalentRange {
@@ -149,8 +115,8 @@ class SimTalentRange {
 
 /// By operator id. The other ranges of talents in the tables, and those of
 /// module talents that have a text, are the area a talent works in (the
-/// eight tiles around the unit, ...), not where the operator attacks. For
-/// modules that change the attack range see [simModuleRanges].
+/// eight tiles around the unit, ...), not where the operator attacks. A
+/// module that changes the attack range says so in its `attackRange`.
 const simTalentRanges = {
   // Frostleaf: "attack range is enlarged" (3-1).
   'char_193_frostl': SimTalentRange(

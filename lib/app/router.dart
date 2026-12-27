@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'logging_navigator_observer.dart';
+import 'not_found_screen.dart';
 import 'page_transitions.dart';
 import 'providers.dart';
 import 'shell.dart';
@@ -72,6 +73,17 @@ GoRouter createRouter({
     navigatorKey: rootNavigatorKey,
     initialLocation: '/',
     observers: observers?.call(),
+    errorPageBuilder: (context, state) {
+      final location = state.uri.toString();
+      return page(
+        state,
+        NexusShell(
+          location: location,
+          sectionSwitch: sectionSwitch,
+          child: NotFoundScreen(location: location),
+        ),
+      );
+    },
     routes: [
       ShellRoute(
         navigatorKey: shellNavigatorKey,

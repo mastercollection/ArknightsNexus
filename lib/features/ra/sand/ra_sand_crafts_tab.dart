@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/packs/ra_sand.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../ra_browse.dart';
 import 'ra_sand_providers.dart';
 import 'ra_sand_routes.dart';
 import 'ra_sand_widgets.dart';
@@ -35,8 +36,8 @@ class RaSandCraftsTab extends ConsumerWidget {
         : const <RaSandAlchemy>[];
     return RaSandTabBody(
       filters: [
-        RaSandChipBar<RaSandCraftKind>(
-          name: 'kind',
+        RaChipBar<RaSandCraftKind>(
+          name: 'sand-kind',
           selected: kinds,
           onChanged: (kinds) =>
               ref.read(raSandCraftKindsProvider.notifier).state = kinds,
@@ -52,8 +53,8 @@ class RaSandCraftsTab extends ConsumerWidget {
               ),
           ],
         ),
-        RaSandChipBar<String>(
-          name: 'tag',
+        RaChipBar<String>(
+          name: 'sand-tag',
           selected: tags,
           onChanged: (tags) =>
               ref.read(raSandCraftTagsProvider.notifier).state = tags,

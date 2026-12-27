@@ -15,14 +15,16 @@ import 'rogue_overview_tab.dart';
 import 'rogue_providers.dart';
 import 'rogue_relics_tab.dart';
 import 'rogue_runs_tabs.dart';
+import 'rogue_theme_gate.dart';
 import 'rogue_tool.dart';
 
 /// `/tools/rogue/:topicId?tab=`: the guide of one theme.
-class RogueTopicScreen extends ConsumerWidget {
+class RogueTopicScreen extends ConsumerStatefulWidget {
   const RogueTopicScreen({
     required this.topicId,
     this.tab = RogueTab.overview,
     this.relicId,
+    this.enemyId,
     super.key,
   });
 
@@ -37,8 +39,32 @@ class RogueTopicScreen extends ConsumerWidget {
   /// The collectible a link opens over [RogueTab.relics].
   final String? relicId;
 
+  /// The enemy a link opens over [RogueTab.enemies].
+  final String? enemyId;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RogueTopicScreen> createState() => _RogueTopicScreenState();
+}
+
+class _RogueTopicScreenState extends ConsumerState<RogueTopicScreen> {
+  /// The collectible or enemy of the address once its sheet was opened. The
+  /// tab is built anew whenever another region's guide loads and must not
+  /// open it again.
+  String? _opened;
+
+  @override
+  void didUpdateWidget(RogueTopicScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.topicId != widget.topicId ||
+        oldWidget.relicId != widget.relicId ||
+        oldWidget.enemyId != widget.enemyId) {
+      _opened = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final RogueTopicScreen(:topicId, :tab, :relicId, :enemyId) = widget;
     final i18n = ref.watch(i18nProvider);
     final guide = ref.watch(visibleRogueGuideProvider(topicId));
     final topic = ref.watch(rogueIndexProvider).valueOrNull?.topic(topicId);
@@ -54,39 +80,52 @@ class RogueTopicScreen extends ConsumerWidget {
       backTooltip: i18n.t('kit.back'),
       backFallback: rogueTool.path,
       scrollable: false,
-      headerBottom: _TabBar(topicId: topicId, selected: tab, i18n: i18n),
-      child: guide.orLoading.when(
-        skipLoadingOnReload: true,
-        loading: () => Align(
-          alignment: Alignment.topCenter,
-          child: RdToolLoading(i18n: i18n),
-        ),
-        error: (error, _) => Align(
-          alignment: Alignment.topCenter,
-          child: ToolFailureView(
-            i18n: i18n,
-            error: error,
-            onRetry: () => ref.invalidate(rogueGuideOfProvider),
+      headerBottom: isRogueThemeMissing(ref, topicId)
+          ? null
+          : _TabBar(topicId: topicId, selected: tab, i18n: i18n),
+      child: RogueThemeGate(
+        topicId: topicId,
+        child: guide.orLoading.when(
+          skipLoadingOnReload: true,
+          loading: () => Align(
+            alignment: Alignment.topCenter,
+            child: RdToolLoading(i18n: i18n),
           ),
-        ),
-        data: (guide) => switch (tab) {
-          RogueTab.overview => RogueOverviewTab(guide: guide, i18n: i18n),
-          RogueTab.operations =>
-            RogueOperationsTab(topicId: topicId, guide: guide, i18n: i18n),
-          RogueTab.enemies => RogueEnemiesTab(topicId: topicId, guide: guide),
-          RogueTab.relics => RogueRelicsTab(
-              topicId: topicId,
-              guide: guide,
-              openRelicId: relicId,
+          error: (error, _) => Align(
+            alignment: Alignment.topCenter,
+            child: ToolFailureView(
+              i18n: i18n,
+              error: error,
+              onRetry: () => ref.invalidate(rogueGuideOfProvider),
             ),
-          RogueTab.events => RogueEventsTab(topicId: topicId, guide: guide),
-          RogueTab.mechanics =>
-            RogueMechanicsTab(topicId: topicId, guide: guide),
-          RogueTab.squads => RogueSquadsTab(guide: guide, i18n: i18n),
-          RogueTab.difficulty => RogueDifficultyTab(guide: guide, i18n: i18n),
-          RogueTab.endings =>
-            RogueEndingsTab(topicId: topicId, guide: guide, i18n: i18n),
-        },
+          ),
+          data: (guide) => switch (tab) {
+            RogueTab.overview => RogueOverviewTab(guide: guide, i18n: i18n),
+            RogueTab.operations =>
+              RogueOperationsTab(topicId: topicId, guide: guide, i18n: i18n),
+            RogueTab.enemies => RogueEnemiesTab(
+                topicId: topicId,
+                guide: guide,
+                linkedEnemyId: enemyId,
+                isLinkOpened: enemyId == _opened,
+                onLinkOpened: () => _opened = enemyId,
+              ),
+            RogueTab.relics => RogueRelicsTab(
+                topicId: topicId,
+                guide: guide,
+                linkedRelicId: relicId,
+                isLinkOpened: relicId == _opened,
+                onLinkOpened: () => _opened = relicId,
+              ),
+            RogueTab.events => RogueEventsTab(topicId: topicId, guide: guide),
+            RogueTab.mechanics =>
+              RogueMechanicsTab(topicId: topicId, guide: guide),
+            RogueTab.squads => RogueSquadsTab(guide: guide, i18n: i18n),
+            RogueTab.difficulty => RogueDifficultyTab(guide: guide, i18n: i18n),
+            RogueTab.endings =>
+              RogueEndingsTab(topicId: topicId, guide: guide, i18n: i18n),
+          },
+        ),
       ),
     );
   }

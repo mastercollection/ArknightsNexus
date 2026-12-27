@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/packs/stories.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/chapter_label.dart';
 import '../shared/region_async.dart';
 import 'stories_controller.dart';
 import 'stories_filter.dart';
@@ -160,6 +161,7 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
         storySetsOf(data, kind, operators),
         _query.text,
         operators,
+        chapterNames: (chapter) => chapterNames(i18n, chapter),
       );
       if (found.isEmpty) {
         continue;

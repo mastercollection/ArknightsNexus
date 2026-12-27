@@ -95,7 +95,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
       setState(() {
         _stages = const [];
         _names = null;
-        _errorMessage = '$error';
+        _errorMessage = failureText(ref.read(i18nProvider), error);
       });
     } finally {
       if (mounted && token == _loadToken) {
@@ -219,6 +219,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
         i18n: i18n,
         groups: groups,
         group: group,
+        names: names,
         difficulty: _difficulty,
         notice: notice,
         onGroup: _selectGroup,
@@ -245,6 +246,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
             child: _GroupStages(
               i18n: i18n,
               group: group,
+              names: names,
               difficulty: _difficulty,
               onEvent: onEvent,
               onDifficulty: (difficulty) =>
@@ -628,6 +630,7 @@ class _GroupStages extends StatelessWidget {
   const _GroupStages({
     required this.i18n,
     required this.group,
+    required this.names,
     required this.difficulty,
     required this.onDifficulty,
     required this.onEvent,
@@ -636,6 +639,7 @@ class _GroupStages extends StatelessWidget {
 
   final NexusI18n i18n;
   final StageGroup? group;
+  final StageZoneNames names;
   final StageDifficulty difficulty;
   final ValueChanged<StageDifficulty> onDifficulty;
   final VoidCallback? onEvent;
@@ -700,7 +704,12 @@ class _GroupStages extends StatelessWidget {
             equalHeight: true,
             children: [
               for (final stage in stages)
-                _StageTile(i18n: i18n, stage: stage, onOpen: onOpen),
+                _StageTile(
+                  i18n: i18n,
+                  stage: stage,
+                  names: names,
+                  onOpen: onOpen,
+                ),
             ],
           ),
         ],
@@ -714,6 +723,7 @@ class _CompactGroupBody extends StatelessWidget {
     required this.i18n,
     required this.groups,
     required this.group,
+    required this.names,
     required this.difficulty,
     required this.notice,
     required this.onGroup,
@@ -725,6 +735,7 @@ class _CompactGroupBody extends StatelessWidget {
   final NexusI18n i18n;
   final List<StageGroup> groups;
   final StageGroup? group;
+  final StageZoneNames names;
   final StageDifficulty difficulty;
   final Widget? notice;
   final ValueChanged<StageGroup> onGroup;
@@ -791,7 +802,12 @@ class _CompactGroupBody extends StatelessWidget {
               child: RdHeading(zone.name, fontSize: 14),
             ),
           for (final stage in stages)
-            _StageRow(i18n: i18n, stage: stage, onOpen: onOpen),
+            _StageRow(
+              i18n: i18n,
+              stage: stage,
+              names: names,
+              onOpen: onOpen,
+            ),
         ],
       ],
     );
@@ -837,6 +853,7 @@ class _SearchResults extends StatelessWidget {
         return _StageRow(
           i18n: i18n,
           stage: stage,
+          names: names,
           // Several events share a name and their stages a code: the month
           // tells them apart.
           zone: [
@@ -851,12 +868,16 @@ class _SearchResults extends StatelessWidget {
   }
 }
 
-List<Widget> _stageChips(NexusI18n i18n, StageSummary stage) {
+List<Widget> _stageChips(
+  NexusI18n i18n,
+  StageSummary stage,
+  StageZoneNames names,
+) {
   return [
     if (stage.levelId == null)
       RdPill(label: i18n.t('stages.story'), textColor: RdColors.muted)
-    else if (stage.apCost > 0)
-      RdPill(label: i18n.t('stages.ap', {'ap': stage.apCost})),
+    else if (names.costOf(stage) case final cost?)
+      RdPill(label: i18n.t('stages.ap', {'ap': cost})),
     if (stage.bossMark)
       RdPill(
         label: i18n.t('stages.boss'),
@@ -870,16 +891,18 @@ class _StageTile extends StatelessWidget {
   const _StageTile({
     required this.i18n,
     required this.stage,
+    required this.names,
     required this.onOpen,
   });
 
   final NexusI18n i18n;
   final StageSummary stage;
+  final StageZoneNames names;
   final ValueChanged<StageSummary> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final chips = _stageChips(i18n, stage);
+    final chips = _stageChips(i18n, stage, names);
     return Semantics(
       button: true,
       label: i18n.t('stages.openStage', {
@@ -943,12 +966,14 @@ class _StageRow extends StatelessWidget {
   const _StageRow({
     required this.i18n,
     required this.stage,
+    required this.names,
     required this.onOpen,
     this.zone,
   });
 
   final NexusI18n i18n;
   final StageSummary stage;
+  final StageZoneNames names;
 
   /// The zone's name, for a list of stages from several zones; such a list
   /// also says which variant the stage is.
@@ -1032,7 +1057,7 @@ class _StageRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              ..._stageChips(i18n, stage)
+              ..._stageChips(i18n, stage, names)
                   .expand((chip) => [chip, const SizedBox(width: 6)]),
             ],
           ),

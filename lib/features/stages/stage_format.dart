@@ -299,6 +299,17 @@ class StageZoneNames {
     return running ? null : StageRecord.of(stage, events);
   }
 
+  /// The sanity cost a list shows for [stage], the same number as on its
+  /// page: the record's once only that is played and its cost is another
+  /// one, 0 included. Null for a stage without a cost (story, tickets).
+  int? costOf(StageSummary stage) {
+    final record = recordOf(stage);
+    if (record != null && record.ownCost) {
+      return record.stage.apCost;
+    }
+    return stage.apCost > 0 ? stage.apCost : null;
+  }
+
   /// The zone where it stands alone (a search result, the stage's page):
   /// with its event in front.
   String labelOf(StageSummary stage) {

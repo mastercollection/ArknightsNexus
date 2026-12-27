@@ -115,13 +115,21 @@ final farmDataOfProvider = FutureProvider.autoDispose
   }
   PenguinMatrix? matrix;
   Object? matrixError;
+  StackTrace? matrixTrace;
   try {
     matrix = await service.matrix(ref.read(penguinServerProvider));
-  } catch (error) {
+  } catch (error, stackTrace) {
     matrixError = error;
+    matrixTrace = stackTrace;
   }
   if (over) {
     return null;
+  }
+  if (matrixError != null) {
+    // The page says it in the user's words only.
+    ref
+        .read(appLoggerProvider)
+        .warning('farm: no drop matrix', matrixError, matrixTrace);
   }
   final now = clock();
   final table = FarmingTable(

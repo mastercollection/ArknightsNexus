@@ -4,6 +4,7 @@ import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../domain/packs/stories.dart';
+import '../../domain/stage.dart';
 import '../../domain/story_script.dart';
 import '../../services/story_service.dart';
 import '../shared/region_async.dart';
@@ -74,6 +75,20 @@ class StoryOperators {
 
   static final empty = StoryOperators(const []);
 }
+
+/// The stages of a region by id: where an episode plays.
+final storyStagesOfProvider =
+    FutureProvider.family<Map<String, StageSummary>, RegionCode>(
+        (ref, region) async {
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
+  return {
+    for (final stage in snapshot?.stages ?? const <StageSummary>[])
+      stage.stageId: stage,
+  };
+});
+
+/// [storyStagesOfProvider] of the selected region.
+final storyStagesProvider = ofSelectedRegion(storyStagesOfProvider);
 
 final storyOperatorsOfProvider =
     FutureProvider.family<StoryOperators, RegionCode>((ref, region) async {
