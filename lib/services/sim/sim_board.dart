@@ -33,6 +33,26 @@ class SimPlacement {
   final GridPosition tile;
   final SimFacing facing;
 
+  /// `[operator id, row, column, quarter turns]`.
+  List<Object> toJson() => [operatorId, tile.row, tile.col, facing.turns];
+
+  /// Null for anything that is no placement.
+  static SimPlacement? tryParse(Object? json) => switch (json) {
+        [
+          final String id,
+          final int row,
+          final int col,
+          final int turns,
+        ]
+            when turns >= 0 && turns < SimFacing.values.length =>
+          SimPlacement(
+            operatorId: id,
+            tile: GridPosition(row: row, col: col),
+            facing: SimFacing.values[turns],
+          ),
+        _ => null,
+      };
+
   @override
   bool operator ==(Object other) =>
       other is SimPlacement &&

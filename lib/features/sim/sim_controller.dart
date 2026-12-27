@@ -6,10 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/errors/app_failure.dart';
 import '../../data_sources/region_code.dart';
+import '../../domain/account_profile.dart';
+import '../../domain/operator.dart';
 import '../../domain/packs/level_index.dart';
 import '../../domain/stage.dart';
+import '../../i18n/nexus_i18n.dart';
 import '../../services/level_index_service.dart';
 import '../../services/sim/sim_board.dart';
+import '../../services/sim/sim_drawing.dart';
+import '../../services/sim/sim_layout.dart';
 import '../../services/sim/sim_loadout.dart';
 import '../../services/sim/sim_squad.dart';
 import '../shared/region_async.dart';
@@ -24,29 +29,41 @@ class SimState {
     this.loaded = false,
     this.squad = const SimSquad(),
     this.lastStageId,
+    this.lastBoard,
     this.boards = const {},
+    this.drawings = const {},
   });
 
   /// False until the stored squad has been read.
   final bool loaded;
 
-  /// Stored in the user data, with [lastStageId].
+  /// Stored in the user data, with [lastStageId] and what is on
+  /// [lastBoard].
   final SimSquad squad;
   final String? lastStageId;
 
-  /// Who stands where, by [simBoardKey]; for this session only.
+  /// The [simBoardKey] of the board that was opened last.
+  final String? lastBoard;
+
+  /// Who stands where and what is drawn, by [simBoardKey]. All but
+  /// [lastBoard] are for this session only.
   final Map<String, List<SimPlacement>> boards;
+  final Map<String, List<SimDrawing>> drawings;
 
   SimState copyWith({
     SimSquad? squad,
     String? lastStageId,
+    String? lastBoard,
     Map<String, List<SimPlacement>>? boards,
+    Map<String, List<SimDrawing>>? drawings,
   }) =>
       SimState(
         loaded: loaded,
         squad: squad ?? this.squad,
         lastStageId: lastStageId ?? this.lastStageId,
+        lastBoard: lastBoard ?? this.lastBoard,
         boards: boards ?? this.boards,
+        drawings: drawings ?? this.drawings,
       );
 }
 
@@ -68,6 +85,7 @@ class SimController extends Notifier<SimState> {
       snapshot: () => {
         'squad': state.squad.toJson(),
         if (state.lastStageId != null) 'stage': state.lastStageId,
+        if (_boardJson() case final board?) 'board': board,
       },
       onError: (error, stackTrace) => ref
           .read(appLoggerProvider)
@@ -78,6 +96,20 @@ class SimController extends Notifier<SimState> {
     ref.listen(dataRevisionProvider, (_, __) => unawaited(_load()));
     unawaited(_load());
     return const SimState();
+  }
+
+  /// What is on the last board; null when it is empty.
+  Map<String, Object?>? _boardJson() {
+    final key = state.lastBoard;
+    final placements = state.boards[key] ?? const [];
+    final drawings = state.drawings[key] ?? const [];
+    return placements.isEmpty && drawings.isEmpty
+        ? null
+        : {
+            'key': key,
+            'units': [for (final placement in placements) placement.toJson()],
+            'drawings': [for (final drawing in drawings) drawing.toJson()],
+          };
   }
 
   Future<void> _load() async {
@@ -94,11 +126,33 @@ class SimController extends Notifier<SimState> {
       return;
     }
     final stage = stored?['stage'];
+    var boards = state.boards;
+    var drawings = state.drawings;
+    String? lastBoard;
+    if (stored?['board'] case {'key': final String key} && final Map board) {
+      List<T> read<T extends Object>(Object? list, T? Function(Object?) parse) {
+        return list is List
+            ? list.map(parse).whereType<T>().toList()
+            : const [];
+      }
+
+      lastBoard = key;
+      boards = {...boards, key: read(board['units'], SimPlacement.tryParse)};
+      drawings = {
+        ...drawings,
+        key: read(board['drawings'], SimDrawing.tryParse)
+            .take(simMaxDrawings)
+            .toList(),
+      };
+    }
     state = SimState(
       loaded: true,
       squad: SimSquad.fromJson(stored?['squad']),
       lastStageId: stage is String && stage.isNotEmpty ? stage : null,
-      boards: state.boards,
+      // A page may be open already.
+      lastBoard: state.lastBoard ?? lastBoard,
+      boards: boards,
+      drawings: drawings,
     );
   }
 
@@ -124,15 +178,61 @@ class SimController extends Notifier<SimState> {
       _changeSquad(state.squad.withLoadout(operatorId, loadout));
 
   void openedStage(String stageId) {
-    if (state.lastStageId != stageId) {
-      state = state.copyWith(lastStageId: stageId);
+    final board = simBoardKey(ref.read(regionProvider).value, stageId);
+    if (state.lastStageId != stageId || state.lastBoard != board) {
+      state = state.copyWith(lastStageId: stageId, lastBoard: board);
       _persister.notifyChanged();
     }
   }
 
   void setBoard(String key, List<SimPlacement> placements) {
     state = state.copyWith(boards: {...state.boards, key: placements});
+    _persister.notifyChanged();
   }
+
+  void setDrawings(String key, List<SimDrawing> drawings) {
+    state = state.copyWith(drawings: {...state.drawings, key: drawings});
+    _persister.notifyChanged();
+  }
+
+  /// Puts a layout in place of the squad and of its stage's board. A member
+  /// trained the way it would start here anyway goes on following the
+  /// account.
+  void openLayout(SimLayoutFit fit) {
+    final layout = fit.layout;
+    final account = ref.read(accountProfileProvider).valueOrNull;
+    final support = layout.squad.support?.operatorId;
+    final key = simBoardKey(ref.read(regionProvider).value, layout.stageId);
+    state = state.copyWith(
+      squad: layout.squad.mapped((member) {
+        final id = member.operatorId;
+        final start = simStartLoadout(
+          fit.units[id]!.operator,
+          account,
+          support: id == support,
+        );
+        return member.loadout == start ? SimMember(id) : member;
+      }),
+      lastStageId: layout.stageId,
+      lastBoard: key,
+      boards: {...state.boards, key: layout.placements},
+      drawings: {...state.drawings, key: layout.drawings},
+    );
+    _persister.notifyChanged();
+  }
+}
+
+/// The training a member without one of its own has: the account's, else the
+/// maximum. A [support] unit is a friend's: the account says nothing of it.
+SimLoadout simStartLoadout(
+  OperatorDetail operator,
+  AccountProfile? account, {
+  required bool support,
+}) {
+  final owned = support ? null : account?.operator(operator.id);
+  return owned == null
+      ? SimLoadout.max(operator)
+      : SimLoadout.owned(operator, owned);
 }
 
 /// Where a member's training comes from.
@@ -157,18 +257,14 @@ final simUnitsProvider = Provider<Map<String, SimUnit>>((ref) {
     if (operator == null) {
       continue;
     }
-    final own = member.loadout;
-    // A support unit is a friend's: the account says nothing of it.
-    final trained = identical(member, squad.support)
-        ? null
-        : account?.operator(operator.id);
     units[operator.id] = SimUnit(
       operator: operator,
-      loadout: own != null
-          ? own.fitted(operator)
-          : trained != null
-              ? SimLoadout.owned(operator, trained)
-              : SimLoadout.max(operator),
+      loadout: member.loadout?.fitted(operator) ??
+          simStartLoadout(
+            operator,
+            account,
+            support: identical(member, squad.support),
+          ),
     );
   }
   return units;
