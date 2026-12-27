@@ -401,6 +401,126 @@
    "itemUsage": "Used to upgrade the Plans",
    "itemDesc": "Unlocks corresponding bonuses in the Plans.",
    "obtainApproach": "From field mission region"
+  },
+  "sandbox_2_guarantee_1": {
+   "itemName": "Lost Coin Bag",
+   "itemUsage": "Randomly obtain 1-20 Crystalline Shards",
+   "itemDesc": "Finding it means good luck for the rest of the day.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_tactical_1": {
+   "itemName": "Wasteland Cache: Custom Floating Platform",
+   "itemUsage": "Allows Operators to be deployed on water terrain",
+   "itemDesc": "Item discovered in the wastelands. Constructs a platform on the water upon which any unit can be deployed.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_tactical_3": {
+   "itemName": "Wasteland Cache: Hypnotic Censer",
+   "itemUsage": "Inflicts Sleep on enemies in the 8 surrounding tiles for a period of time; special effect on beasts",
+   "itemDesc": "Originally used by hunters to put wild animals to sleep.\nIt has found use as a sleeping aid as well, though proper dosage must be observed.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_tactical_4": {
+   "itemName": "Wasteland Cache: Camouflage Device",
+   "itemUsage": "Can be deployed on high and low ground. All friendly units in the surrounding 8 tiles gain Camouflage and are immune to Stun",
+   "itemDesc": "Sunvalley Industries equipment developed to investigate Acidic Originium Slug habitats, camouflaging the user while providing defensive support.\nIt will at least help you keep your clothes on in a corrosive environment.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_tactical_7": {
+   "itemName": "Wasteland Cache: Support Escape Crane",
+   "itemUsage": "Immediately retreats the Operator in front and greatly reduces their Redeployment Time",
+   "itemDesc": "Item discovered in the wastelands, enabling quick movement of Operators.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_animal_7": {
+   "itemName": "'Consortium of Pincers'",
+   "itemUsage": "Can be reared in a Corral to produce even more <Crabshell Fragment>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_s_7": {
+   "itemName": "Shiny 'Consortium of Pincers'",
+   "itemUsage": "Can be reared in a Corral to produce a monumental amount of <Crabshell Fragment>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_11": {
+   "itemName": "Sandfall Crystalhoof",
+   "itemUsage": "Can be reared in a Large Corral to produce <Marrow Fungus>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_s_11": {
+   "itemName": "Shiny Sandfall Crystalhoof",
+   "itemUsage": "Can be reared in a Large Corral to produce a large amount of <Marrow Fungus>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_base_1": {
+   "itemName": "Leporibeast Shorthorn",
+   "itemUsage": "Can be reared in a Corral to give 10 Construct Score",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_animal_base_s_1": {
+   "itemName": "Shiny Leporibeast Shorthorn",
+   "itemUsage": "Can be reared in a Corral to give 30 Construct Score",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_animal_base_11": {
+   "itemName": "Sandfall Crystalhoof",
+   "itemUsage": "Can be reared in a Large Corral to give 290 Construct Score",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_pdline_6": {
+   "itemName": "Wood Process Center",
+   "itemUsage": "Required to activate Refiner",
+   "itemDesc": "A facility that provides wood for Rhodes Island's Energy Production System. Beanstalk occasionally takes scraps from it to build nests for her metal crabs.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_pdline_8": {
+   "itemName": "Iron Ore Process Center",
+   "itemUsage": "Required to activate Refiner",
+   "itemDesc": "A facility that provides iron ore for Rhodes Island's Energy Production System. Few people come to this place, but Chiave occasionally takes the scraps for his own eccentric projects.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_pdline_39": {
+   "itemName": "Energy Amp",
+   "itemUsage": "Doubles Energy from activated Refiners within range",
+   "itemDesc": "A device that increases energy production. Engineering operators dream of having an Energy Amp like this in every factory.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_decoration_7": {
+   "itemName": "'Base Expert'",
+   "itemUsage": "A Rhodes Island 'Base Expert' that gives 300 Construct Score",
+   "itemDesc": "You have completed construction of part of the new base. The first steps are always the hardest, but you have pulled through.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_producer_6": {
+   "itemName": "Nutrient Fluid Sprinkler",
+   "itemUsage": "Rice Planting Troughs and Flax Planting Troughs within range give 1.5x drops (stacks)",
+   "itemDesc": "Sprays a nutrient solution that improves crop growth. Does not help you grow taller or make your hair or horns any shinier.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_building_producer_1": {
+   "itemName": "Thicket Spawner",
+   "itemUsage": "When skill is activated, all tiles within Attack Range have a chance to generate 1 <Thicket>",
+   "itemDesc": "A resource spawner that stimulates tree growth using Originium Arts. Do not use on household potted plants. Read the manual carefully to prevent your balcony from becoming overgrown.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_supermeat": {
+   "itemName": "Marrow Fungus",
+   "itemUsage": "Rare ingredient that has a chance to drop when hunting rare beasts.",
+   "itemDesc": "It is highly sought-after by premium restaurants for its silky texture and rich taste.",
+   "obtainApproach": "Dropped by enemies; purchased from shop; from Plans"
+  },
+  "sandbox_2_food_20": {
+   "itemName": "Yanese Shanshui Essence Recipe",
+   "itemUsage": "Can be cooked at the food cart during the Rest Phase.\nATK +35%; when dealing Physical damage, deals extra True damage equal to 2% of ATK.",
+   "itemDesc": "A dream in the cloudy mountains.\nTea, wine, wind, snow—you can taste it all.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
   }
  },
  "detail": {

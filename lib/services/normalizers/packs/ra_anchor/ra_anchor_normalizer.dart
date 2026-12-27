@@ -19,6 +19,13 @@ RaAnchorGuide normalizeRaAnchor(
       key: _draw(value.rows('normalItemList')),
   };
   final tasks = _tasks(block, rewardPools);
+  final coins = {
+    for (final MapEntry(:key, :value)
+        in block.table('shopCoinTypeData').entries)
+      key: value.string('itemId'),
+  };
+  final shops = _shops(block);
+  final shopPools = _shopPools(block, shops);
   return RaAnchorGuide(
     textRegion: textRegion,
     items: _items(block, items, sourceItems),
@@ -50,7 +57,7 @@ RaAnchorGuide normalizeRaAnchor(
         ),
     ],
     fieldBuildings: _fieldBuildings(block),
-    baseBuildings: _baseBuildings(block),
+    baseBuildings: _baseBuildings(block, coins),
     baseLevels: _baseLevels(block, {
       for (final stage in stages) stage.id: stage.code,
     }),
@@ -149,6 +156,29 @@ RaAnchorGuide normalizeRaAnchor(
       for (final MapEntry(:key, :value) in rewardPools.entries)
         if (tasks.any((task) => task.rewards.contains(key))) key: value,
     },
+    shops: shops,
+    shopPools: shopPools,
+    shopGoods: _shopGoods(block, shopPools, coins),
+    sellPrices: _sellPrices(block, 'shopSellData', coins),
+    baseGoods: _baseGoods(block, coins),
+    baseSellPrices: _sellPrices(block, 'baseShopSellData', coins),
+    animals: [
+      for (final row in block.table('livestockData').values)
+        RaAnchorAnimal(
+          enemyId: row.string('enemyId'),
+          itemId: row.string('livestockItemId'),
+          shinyItemId: row.string('shinyLivestockItemId'),
+          shinyChance: row.decimal('shinyRate'),
+        ),
+    ],
+    baseAnimals: [
+      for (final row in block.table('buildAnimalData').values)
+        RaAnchorBaseAnimal(
+          itemId: row.string('itemId'),
+          isShiny: row.flag('isShiny'),
+        ),
+    ],
+    energy: _energy(block),
   );
 }
 
@@ -275,14 +305,12 @@ List<RaAnchorFieldBuilding> _fieldBuildings(RawRaAnchorBlock block) {
   );
 }
 
-List<RaAnchorBaseBuilding> _baseBuildings(RawRaAnchorBlock block) {
+List<RaAnchorBaseBuilding> _baseBuildings(
+  RawRaAnchorBlock block,
+  Map<String, String> coins,
+) {
   final upgrades = block.table('baseTrapUpgradeData');
   final limits = block.rowsById('baseTrapDeployMap');
-  final coins = {
-    for (final MapEntry(:key, :value)
-        in block.table('shopCoinTypeData').entries)
-      key: value.string('itemId'),
-  };
   final previous = {
     for (final row in upgrades.values)
       row.string('upgradeItemId'): row.string('itemId'),
@@ -692,3 +720,189 @@ List<RaAnchorQuestLine> _quests(RawRaAnchorBlock block) {
         ),
   ];
 }
+
+/// The shops in the order the stages first name them.
+List<RaAnchorShop> _shops(RawRaAnchorBlock block) {
+  final slots = block.table('shopDetailData');
+  final kinds = <String, String>{};
+  final stages = <String, List<RaAnchorShopStage>>{};
+  for (final MapEntry(key: stageId, value: rows)
+      in block.rowsById('stageShopListData').entries) {
+    for (final row in rows) {
+      final id = row.string('shopId');
+      kinds[id] = row.string('shopType');
+      (stages[id] ??= []).add(
+        RaAnchorShopStage(
+          stageId: stageId,
+          shown: row.integer('displaySlot'),
+          canRefresh: row.flag('canRefresh'),
+        ),
+      );
+    }
+  }
+  return [
+    for (final MapEntry(key: id, value: kind) in kinds.entries)
+      if (slots[id] case final shop?)
+        RaAnchorShop(
+          id: id,
+          kind: kind,
+          slots: [
+            for (final slot in _sortedBy(
+              shop.rows('slotDataList'),
+              (row) => row.integer('sortId'),
+            ))
+              RaAnchorShopSlot(
+                slot.string('itemPoolId'),
+                slot.decimal('priceModifier'),
+              ),
+          ],
+          stages: stages[id]!,
+        ),
+  ];
+}
+
+/// The pools the slots of [shops] draw from. The table has a few more that no
+/// shop uses.
+Map<String, RaAnchorShopPool> _shopPools(
+  RawRaAnchorBlock block,
+  List<RaAnchorShop> shops,
+) {
+  final used = {
+    for (final shop in shops)
+      for (final slot in shop.slots) slot.poolId,
+  };
+  return {
+    for (final MapEntry(:key, :value)
+        in block.table('shopGoodPoolData').entries)
+      if (used.contains(key))
+        key: RaAnchorShopPool(
+          weights: {
+            for (final row in value.rows('normalItemList'))
+              row.string('goodId'): row.integer('weight'),
+          },
+          guaranteed: [
+            for (final row in value.rows('guaranteeItemList'))
+              row.string('goodId'),
+          ],
+        ),
+  };
+}
+
+List<RaAnchorGood> _shopGoods(
+  RawRaAnchorBlock block,
+  Map<String, RaAnchorShopPool> pools,
+  Map<String, String> coins,
+) {
+  final used = {
+    for (final pool in pools.values) ...[
+      ...pool.weights.keys,
+      ...pool.guaranteed,
+    ],
+  };
+  return [
+    for (final MapEntry(:key, :value) in block.table('shopGoodData').entries)
+      if (used.contains(key)) _good(value, coins),
+  ];
+}
+
+List<RaAnchorGood> _baseGoods(
+  RawRaAnchorBlock block,
+  Map<String, String> coins,
+) {
+  final extras = block.table('baseShopGoodExtraData');
+  return [
+    for (final MapEntry(:key, :value)
+        in block.table('baseShopGoodData').entries)
+      _good(
+        value,
+        coins,
+        unlock: switch (extras[key]) {
+          final extra? => _unlock(_text(extra, 'unlockDesc')),
+          null => null,
+        },
+      ),
+  ];
+}
+
+RaAnchorGood _good(
+  RawRaAnchorRow row,
+  Map<String, String> coins, {
+  RaAnchorGoodUnlock? unlock,
+}) =>
+    RaAnchorGood(
+      id: row.string('goodId'),
+      itemId: row.string('itemId'),
+      coinId: coins[row.string('coinType')] ?? row.string('coinType'),
+      price: row.integer('value'),
+      count: row.integer('count'),
+      // -1 is how the table writes "no limit".
+      stock: switch (row.integer('stock')) {
+        < 0 => null,
+        final stock => stock,
+      },
+      unlock: unlock,
+    );
+
+final _clearedStage = RegExp(r'^通[关關](RA-[A-Z0-9-]+)$');
+final _baseLevel = RegExp(r'^基地等[级級](\d+)$');
+final _meritCount = RegExp(r'^完成(\d+)[个個]成就$');
+
+/// The table says what opens a good only in words; these are the three
+/// sentences it has (CN, TW).
+RaAnchorGoodUnlock? _unlock(String text) => text.isEmpty
+    ? null
+    : RaAnchorGoodUnlock(
+        text: text,
+        stageCode: _clearedStage.firstMatch(text)?[1],
+        baseLevel: int.tryParse(_baseLevel.firstMatch(text)?[1] ?? ''),
+        merits: int.tryParse(_meritCount.firstMatch(text)?[1] ?? ''),
+      );
+
+List<RaAnchorSellPrice> _sellPrices(
+  RawRaAnchorBlock block,
+  String table,
+  Map<String, String> coins,
+) =>
+    [
+      for (final row in block.table(table).values)
+        RaAnchorSellPrice(
+          itemId: row.string('itemId'),
+          coinId:
+              coins[row.string('sellCoinType')] ?? row.string('sellCoinType'),
+          price: row.integer('sellVal'),
+          count: row.integer('countInUnit'),
+        ),
+    ];
+
+List<RaAnchorEnergy> _energy(RawRaAnchorBlock block) => [
+      for (final row in block.table('electricTransferData').values)
+        if (_energyRoles[row.string('calType')] case final role?)
+          RaAnchorEnergy(
+            itemId: row.string('itemId'),
+            role: role,
+            energy: role == RaAnchorEnergyRole.refiner
+                ? num.tryParse(row.string('skillParam'))?.toInt() ?? 0
+                : 0,
+            factor: role == RaAnchorEnergyRole.amplifier
+                ? double.tryParse(row.string('skillParam')) ?? 0
+                : 0,
+            materials: row.strings('supplyType'),
+            rangeId: row.string('attackRange'),
+            range: [
+              for (final cell in row.row('attackRangeData').rows('grids'))
+                (cell.integer('row'), cell.integer('col')),
+            ],
+            outputs: [
+              for (final MapEntry(:key, :value)
+                  in row.numbers('powerOutput').entries)
+                RaAnchorFactor(key, value.toDouble()),
+            ],
+          ),
+    ];
+
+const _energyRoles = {
+  'FUNCTION': RaAnchorEnergyRole.station,
+  'SUPPLY': RaAnchorEnergyRole.supply,
+  'ADDITION': RaAnchorEnergyRole.refiner,
+  'AMPLIFY': RaAnchorEnergyRole.amplifier,
+};

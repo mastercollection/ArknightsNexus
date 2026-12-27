@@ -19,6 +19,10 @@ final class RaAnchorPackSpec extends PackSpec<RaAnchorGuide> {
   @override
   int get formatVersion => 1;
 
+  // 2: shops, animals and the energy of the production line.
+  @override
+  int get buildRevision => 2;
+
   @override
   List<String> get tables => const [_table];
 

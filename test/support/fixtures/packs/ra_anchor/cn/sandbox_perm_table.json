@@ -401,6 +401,126 @@
    "itemUsage": "可用于升级统筹系统",
    "itemDesc": "可在统筹系统中解锁对应的项目。",
    "obtainApproach": "外勤区获得"
+  },
+  "sandbox_2_guarantee_1": {
+   "itemName": "遗落钱袋",
+   "itemUsage": "随机获得1~20晶莹碎片",
+   "itemDesc": "捡到这个，说明你今天的运气很不错。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_tactical_1": {
+   "itemName": "荒地秘匣：特制水上平台",
+   "itemUsage": "部署在水上后允许干员部署在其上",
+   "itemDesc": "在荒地中发现的便携式道具，能够在水上建立可以部署任意单位的平台。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_tactical_3": {
+   "itemName": "荒地秘匣：安眠迷香",
+   "itemUsage": "使周围八格范围内敌人沉睡一段时间，对动物有特殊效果",
+   "itemDesc": "原本是猎人们专门为狩猎而制作的迷香，对野兽有奇效，令狩猎变得更加轻松。\n 点燃后香气扑鼻，现在被普遍用于助眠，不过需要控制用量。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_tactical_4": {
+   "itemName": "荒地秘匣：反侦察藏匿机",
+   "itemUsage": "可部署在低地与高台地块，周围八格范围内所有友方单位获得迷彩效果并免疫晕眩",
+   "itemDesc": "太阳谷机械工业最初为探查酸性源石虫栖息的矿洞而开发的辅助装置，在隐藏身姿的同时，还有特定的防御效果。\n 有了这个，至少不用担心在腐蚀环境中陷入衣不蔽体的窘境了。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_tactical_7": {
+   "itemName": "荒地秘匣：支援起重机",
+   "itemUsage": "立即撤退面前干员，并减少大量再部署时间",
+   "itemDesc": "在荒地中发现的便携式道具，能够将干员快速转移。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_animal_7": {
+   "itemName": "“钳钳生风”",
+   "itemUsage": "可以圈养在兽栏内；被圈养时产出更多<蟹壳碎片>",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "捕捉获得、商店购买"
+  },
+  "sandbox_2_animal_s_7": {
+   "itemName": "闪光“钳钳生风”",
+   "itemUsage": "可以圈养在兽栏内；被圈养时产出超量<蟹壳碎片>",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "捕捉获得、商店购买"
+  },
+  "sandbox_2_animal_11": {
+   "itemName": "落沙晶蹄兽",
+   "itemUsage": "可以圈养在大型兽栏内；被圈养时产出<晶肝茸髓>",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "捕捉获得、商店购买"
+  },
+  "sandbox_2_animal_s_11": {
+   "itemName": "闪光落沙晶蹄兽",
+   "itemUsage": "可以圈养在大型兽栏内；被圈养时产出大量<晶肝茸髓>",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "捕捉获得、商店购买"
+  },
+  "sandbox_2_animal_base_1": {
+   "itemName": "小角跳兽",
+   "itemUsage": "可以圈养在兽栏内；被圈养时为基地提供10建造评分",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_animal_base_s_1": {
+   "itemName": "闪光小角跳兽",
+   "itemUsage": "可以圈养在兽栏内；被圈养时为基地提供30建造评分",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_animal_base_11": {
+   "itemName": "落沙晶蹄兽",
+   "itemUsage": "可以圈养在大型兽栏内；被圈养时为基地提供290建造评分",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_building_base_pdline_6": {
+   "itemName": "木材处理中心",
+   "itemUsage": "激活能源转化装置的必要建筑",
+   "itemDesc": "为罗德岛基地能源产线系统提供木材原料的设施。豆苗偶尔会从这里带走一些废料，给小磐蟹们做窝。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_building_base_pdline_8": {
+   "itemName": "铁矿石处理中心",
+   "itemUsage": "激活能源转化装置的必要建筑",
+   "itemDesc": "为罗德岛基地能源产线系统提供铁矿石原料的设施。贾维经常来这里拿废料，用来完成他的一些奇思妙想，其他人很少会跑到这里来。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_building_base_pdline_39": {
+   "itemName": "能源增幅装置",
+   "itemUsage": "使范围内被激活的能源转化装置提供的能源值倍增",
+   "itemDesc": "能使能源产量增加的装置。工程部干员曾幻想过每一个工厂能有一套对应的增幅装置，这样产量能提升好多倍！",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_building_base_decoration_7": {
+   "itemName": "“基建能手”",
+   "itemUsage": "建设在罗德岛的“基建能手”，提供300建造评分",
+   "itemDesc": "您已经完成了部分新基地的建设。最开始的道路总是艰难的，但您坚持了下来。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_building_producer_6": {
+   "itemName": "营养液喷洒器",
+   "itemUsage": "范围内所有稻谷种植槽和亚麻种植槽的掉落提升至1.5倍（可叠加）",
+   "itemDesc": "喷洒营养液，让作物生长得更好，但人站在下面既不会长高也不会让毛发或角部变得更有光泽。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_building_producer_1": {
+   "itemName": "杂木林再生站",
+   "itemUsage": "技能触发时，攻击范围内每个地块有概率生成1个<杂木林>",
+   "itemDesc": "利用源石技艺，可以促进树木生长的资源再生站。并不适用于家庭盆栽，请仔细阅读产品说明书，避免出现植物疯长填满阳台的情况。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_supermeat": {
+   "itemName": "晶肝茸髓",
+   "itemUsage": "狩猎珍稀野兽时有机会获得的梦幻食材。",
+   "itemDesc": "口感柔滑细腻，滋味醇和浓郁，十分受高档餐厅追捧。",
+   "obtainApproach": "敌人掉落、商店购买、统筹系统获得"
+  },
+  "sandbox_2_food_20": {
+   "itemName": "炎国山水原液食谱",
+   "itemUsage": "用于休整期在移动餐车烹调。\n攻击力+35%，造成物理伤害时附带自身攻击力2%的真实伤害。",
+   "itemDesc": "云山衔一梦。\n呼......酽茶醇酒，斜风细雪，似乎都能在这之中体味到。",
+   "obtainApproach": "基地后勤部商店购买"
   }
  },
  "detail": {
@@ -2632,6 +2752,48 @@
       "itemId": "sandbox_2_building_base_pdline_9",
       "trapType": "PDLINE",
       "buildScore": 20
+     },
+     "trap_635_xb2owdp_1": {
+      "trapId": "trap_635_xb2owdp",
+      "itemId": "sandbox_2_building_base_pdline_6",
+      "trapType": "PDLINE",
+      "buildScore": 10
+     },
+     "trap_637_xb2oirnp_1": {
+      "trapId": "trap_637_xb2oirnp",
+      "itemId": "sandbox_2_building_base_pdline_8",
+      "trapType": "PDLINE",
+      "buildScore": 10
+     },
+     "trap_609_xb2opwr_1": {
+      "trapId": "trap_609_xb2opwr",
+      "itemId": "sandbox_2_building_base_pdline_39",
+      "trapType": "PDLINE",
+      "buildScore": 35
+     },
+     "trap_595_xb2otph_1": {
+      "trapId": "trap_595_xb2otph",
+      "itemId": "sandbox_2_building_base_decoration_7",
+      "trapType": "DECORATION",
+      "buildScore": 300
+     },
+     "trap_640_xbcbag2_1": {
+      "trapId": "trap_640_xbcbag2",
+      "itemId": "sandbox_2_animal_base_1",
+      "trapType": "OTHER",
+      "buildScore": 10
+     },
+     "trap_640_xbcbag2_26": {
+      "trapId": "trap_640_xbcbag2",
+      "itemId": "sandbox_2_animal_base_11",
+      "trapType": "OTHER",
+      "buildScore": 290
+     },
+     "trap_640_xbcbag2_11": {
+      "trapId": "trap_640_xbcbag2",
+      "itemId": "sandbox_2_animal_base_s_1",
+      "trapType": "OTHER",
+      "buildScore": 30
      }
     },
     "baseTrapUpgradeData": {
@@ -4208,6 +4370,166 @@
       "itemRarity": 0,
       "itemSortId1": 950,
       "itemSortId2": 996
+     },
+     "sandbox_2_guarantee_1": {
+      "itemId": "sandbox_2_guarantee_1",
+      "itemType": "TOOLKIT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 161
+     },
+     "sandbox_2_tactical_1": {
+      "itemId": "sandbox_2_tactical_1",
+      "itemType": "TACTICAL",
+      "trapCfgId": "trap_478_xbcanoe",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 52
+     },
+     "sandbox_2_tactical_3": {
+      "itemId": "sandbox_2_tactical_3",
+      "itemType": "TACTICAL",
+      "trapCfgId": "trap_418_smokebomb",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 54
+     },
+     "sandbox_2_tactical_4": {
+      "itemId": "sandbox_2_tactical_4",
+      "itemType": "TACTICAL",
+      "trapCfgId": "trap_420_umbrella",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 55
+     },
+     "sandbox_2_tactical_7": {
+      "itemId": "sandbox_2_tactical_7",
+      "itemType": "TACTICAL",
+      "trapCfgId": "trap_031_sleep",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 58
+     },
+     "sandbox_2_animal_7": {
+      "itemId": "sandbox_2_animal_7",
+      "itemType": "ANIMAL",
+      "trapCfgId": "trap_475_xbcbag_7",
+      "itemRarity": 2,
+      "itemSortId1": 450,
+      "itemSortId2": 7
+     },
+     "sandbox_2_animal_s_7": {
+      "itemId": "sandbox_2_animal_s_7",
+      "itemType": "ANIMAL",
+      "trapCfgId": "trap_475_xbcbag_17",
+      "itemRarity": 2,
+      "itemSortId1": 450,
+      "itemSortId2": 19
+     },
+     "sandbox_2_animal_11": {
+      "itemId": "sandbox_2_animal_11",
+      "itemType": "ANIMAL",
+      "trapCfgId": "trap_475_xbcbag_26",
+      "itemRarity": 2,
+      "itemSortId1": 450,
+      "itemSortId2": 11
+     },
+     "sandbox_2_animal_s_11": {
+      "itemId": "sandbox_2_animal_s_11",
+      "itemType": "ANIMAL",
+      "trapCfgId": "trap_475_xbcbag_36",
+      "itemRarity": 2,
+      "itemSortId1": 450,
+      "itemSortId2": 23
+     },
+     "sandbox_2_animal_base_1": {
+      "itemId": "sandbox_2_animal_base_1",
+      "itemType": "BASEANIMAL",
+      "trapCfgId": "trap_640_xbcbag2_1",
+      "itemRarity": 0,
+      "itemSortId1": 805,
+      "itemSortId2": 24
+     },
+     "sandbox_2_animal_base_s_1": {
+      "itemId": "sandbox_2_animal_base_s_1",
+      "itemType": "BASEANIMAL",
+      "trapCfgId": "trap_640_xbcbag2_11",
+      "itemRarity": 0,
+      "itemSortId1": 805,
+      "itemSortId2": 12
+     },
+     "sandbox_2_animal_base_11": {
+      "itemId": "sandbox_2_animal_base_11",
+      "itemType": "BASEANIMAL",
+      "trapCfgId": "trap_640_xbcbag2_26",
+      "itemRarity": 2,
+      "itemSortId1": 805,
+      "itemSortId2": 14
+     },
+     "sandbox_2_building_base_pdline_6": {
+      "itemId": "sandbox_2_building_base_pdline_6",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_635_xb2owdp_1",
+      "itemRarity": 0,
+      "itemSortId1": 800,
+      "itemSortId2": 7
+     },
+     "sandbox_2_building_base_pdline_8": {
+      "itemId": "sandbox_2_building_base_pdline_8",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_637_xb2oirnp_1",
+      "itemRarity": 0,
+      "itemSortId1": 800,
+      "itemSortId2": 9
+     },
+     "sandbox_2_building_base_pdline_39": {
+      "itemId": "sandbox_2_building_base_pdline_39",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_609_xb2opwr_1",
+      "itemRarity": 2,
+      "itemSortId1": 800,
+      "itemSortId2": 44
+     },
+     "sandbox_2_building_base_decoration_7": {
+      "itemId": "sandbox_2_building_base_decoration_7",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_595_xb2otph_1",
+      "itemRarity": 1,
+      "itemSortId1": 804,
+      "itemSortId2": 20
+     },
+     "sandbox_2_building_producer_6": {
+      "itemId": "sandbox_2_building_producer_6",
+      "itemType": "BUILDING",
+      "trapCfgId": "trap_548_xb2spk",
+      "itemRarity": 2,
+      "itemSortId1": 500,
+      "itemSortId2": 37
+     },
+     "sandbox_2_building_producer_1": {
+      "itemId": "sandbox_2_building_producer_1",
+      "itemType": "BUILDING",
+      "trapCfgId": "trap_541_xb2rgw",
+      "itemRarity": 2,
+      "itemSortId1": 500,
+      "itemSortId2": 32
+     },
+     "sandbox_2_supermeat": {
+      "itemId": "sandbox_2_supermeat",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 5
+     },
+     "sandbox_2_food_20": {
+      "itemId": "sandbox_2_food_20",
+      "itemType": "COOKBOOK",
+      "trapCfgId": "",
+      "itemRarity": 2,
+      "itemSortId1": 700,
+      "itemSortId2": 20
      }
     },
     "basementPreviewDatas": {
@@ -4255,6 +4577,1261 @@
       "desc": "驻扎点解锁新栏位",
       "sortId": 32,
       "displayType": "NEW"
+     }
+    },
+    "stageShopListData": {
+     "sandbox_2_03": [
+      {
+       "shopId": "shop_battle_03_1",
+       "stageId": "sandbox_2_03",
+       "shopType": "BATTLE",
+       "canRefresh": false,
+       "displaySlot": 4
+      },
+      {
+       "shopId": "shop_rest_01_1",
+       "stageId": "sandbox_2_03",
+       "shopType": "REST",
+       "canRefresh": true,
+       "displaySlot": 9
+      }
+     ],
+     "sandbox_2_05": [
+      {
+       "shopId": "shop_battle_05_1",
+       "stageId": "sandbox_2_05",
+       "shopType": "BATTLE",
+       "canRefresh": true,
+       "displaySlot": 6
+      },
+      {
+       "shopId": "shop_rest_01_1",
+       "stageId": "sandbox_2_05",
+       "shopType": "REST",
+       "canRefresh": true,
+       "displaySlot": 9
+      }
+     ],
+     "sandbox_2_20": [
+      {
+       "shopId": "shop_rest_01_1",
+       "stageId": "sandbox_2_20",
+       "shopType": "REST",
+       "canRefresh": true,
+       "displaySlot": 9
+      }
+     ]
+    },
+    "shopDetailData": {
+     "shop_battle_03_1": {
+      "slotDataList": [
+       {
+        "slotId": 1,
+        "sortId": 1,
+        "itemPoolId": "campaign_03_wheat",
+        "priceModifier": 0.5
+       },
+       {
+        "slotId": 2,
+        "sortId": 2,
+        "itemPoolId": "campaign_03_producer_1",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 3,
+        "sortId": 3,
+        "itemPoolId": "campaign_03_producer_2",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 4,
+        "sortId": 4,
+        "itemPoolId": "campaign_03_producer_3",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 5,
+        "sortId": 5,
+        "itemPoolId": "gold_tactical_recipe",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 6,
+        "sortId": 6,
+        "itemPoolId": "gold_tactical_recipe",
+        "priceModifier": 1.0
+       }
+      ]
+     },
+     "shop_battle_05_1": {
+      "slotDataList": [
+       {
+        "slotId": 1,
+        "sortId": 1,
+        "itemPoolId": "campaign_tactical",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 2,
+        "sortId": 2,
+        "itemPoolId": "campaign_tactical",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 3,
+        "sortId": 3,
+        "itemPoolId": "campaign_tactical",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 4,
+        "sortId": 4,
+        "itemPoolId": "campaign_tactical",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 5,
+        "sortId": 5,
+        "itemPoolId": "campaign_tactical",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 6,
+        "sortId": 6,
+        "itemPoolId": "campaign_tactical",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 7,
+        "sortId": 7,
+        "itemPoolId": "gold_basic_building_material",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 8,
+        "sortId": 8,
+        "itemPoolId": "gold_basic_building_material",
+        "priceModifier": 1.0
+       }
+      ]
+     },
+     "shop_rest_01_1": {
+      "slotDataList": [
+       {
+        "slotId": 1,
+        "sortId": 1,
+        "itemPoolId": "dimension_zone_1_relic",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 2,
+        "sortId": 2,
+        "itemPoolId": "dimension_zone_1_relic",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 3,
+        "sortId": 5,
+        "itemPoolId": "gold_wood_building_material",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 4,
+        "sortId": 6,
+        "itemPoolId": "gold_stone_building_material",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 5,
+        "sortId": 7,
+        "itemPoolId": "gold_iron_building_material",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 6,
+        "sortId": 8,
+        "itemPoolId": "gold_food_water",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 7,
+        "sortId": 9,
+        "itemPoolId": "gold_normal_food_material_15",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 8,
+        "sortId": 10,
+        "itemPoolId": "gold_all_food_material_15",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 9,
+        "sortId": 11,
+        "itemPoolId": "gold_all_food_material_15",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 10,
+        "sortId": 3,
+        "itemPoolId": "dimension_zone_1_relic",
+        "priceModifier": 1.0
+       },
+       {
+        "slotId": 11,
+        "sortId": 4,
+        "itemPoolId": "dimension_zone_1_relic",
+        "priceModifier": 1.0
+       }
+      ]
+     }
+    },
+    "shopGoodPoolData": {
+     "gold_wood_building_material": {
+      "itemPoolId": "gold_wood_building_material",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_wood_10",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "gold_stone_building_material": {
+      "itemPoolId": "gold_stone_building_material",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_stone_10",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "gold_iron_building_material": {
+      "itemPoolId": "gold_iron_building_material",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_iron_10",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "gold_basic_building_material": {
+      "itemPoolId": "gold_basic_building_material",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_wood_10",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_stone_10",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_iron_10",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "gold_all_food_material_15": {
+      "itemPoolId": "gold_all_food_material_15",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_wheat_9",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_venison_9",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_beef_6",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_supermeat_3",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_water_15",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "gold_food_crab": {
+      "itemPoolId": "gold_food_crab",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_crab_9",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "gold_food_water": {
+      "itemPoolId": "gold_food_water",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_supermeat_3",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "gold_normal_food_material_15": {
+      "itemPoolId": "gold_normal_food_material_15",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_wheat_9",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_venison_9",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_beef_6",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "dimension_zone_1_relic": {
+      "itemPoolId": "dimension_zone_1_relic",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_relic_2_1",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_relic_7_1",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_relic_8_1",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_relic_11_1",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": [
+       {
+        "goodId": "sandbox_2_good_guarantee_1_1",
+        "weight": 0
+       }
+      ]
+     },
+     "campaign_03_wheat": {
+      "itemPoolId": "campaign_03_wheat",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_wheat_3",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "campaign_03_producer_1": {
+      "itemPoolId": "campaign_03_producer_1",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_building_producer_1_1",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "campaign_03_producer_2": {
+      "itemPoolId": "campaign_03_producer_2",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_building_producer_4_1",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "campaign_03_producer_3": {
+      "itemPoolId": "campaign_03_producer_3",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_building_producer_6_1",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": {}
+     },
+     "gold_tactical_recipe": {
+      "itemPoolId": "gold_tactical_recipe",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_recipe_tactical_2_1",
+        "weight": 10
+       },
+       {
+        "goodId": "sandbox_2_good_recipe_tactical_6_1",
+        "weight": 10
+       }
+      ],
+      "guaranteeItemList": [
+       {
+        "goodId": "sandbox_2_good_guarantee_1_1",
+        "weight": 0
+       }
+      ]
+     },
+     "campaign_tactical": {
+      "itemPoolId": "campaign_tactical",
+      "normalItemList": [
+       {
+        "goodId": "sandbox_2_good_tactical_1_10",
+        "weight": 5
+       },
+       {
+        "goodId": "sandbox_2_good_tactical_2_10",
+        "weight": 5
+       },
+       {
+        "goodId": "sandbox_2_good_tactical_3_10",
+        "weight": 5
+       },
+       {
+        "goodId": "sandbox_2_good_tactical_7_10",
+        "weight": 1
+       }
+      ],
+      "guaranteeItemList": [
+       {
+        "goodId": "sandbox_2_good_tactical_4_10",
+        "weight": 5
+       }
+      ]
+     }
+    },
+    "shopGoodData": {
+     "sandbox_2_good_wood_10": {
+      "goodId": "sandbox_2_good_wood_10",
+      "itemId": "sandbox_2_wood",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 5,
+      "stock": 10
+     },
+     "sandbox_2_good_stone_10": {
+      "goodId": "sandbox_2_good_stone_10",
+      "itemId": "sandbox_2_stone",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 10,
+      "stock": 10
+     },
+     "sandbox_2_good_iron_10": {
+      "goodId": "sandbox_2_good_iron_10",
+      "itemId": "sandbox_2_iron",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 20,
+      "stock": 10
+     },
+     "sandbox_2_good_crab_9": {
+      "goodId": "sandbox_2_good_crab_9",
+      "itemId": "sandbox_2_crab",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 5,
+      "stock": 9
+     },
+     "sandbox_2_good_wheat_9": {
+      "goodId": "sandbox_2_good_wheat_9",
+      "itemId": "sandbox_2_wheat",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 5,
+      "stock": 9
+     },
+     "sandbox_2_good_venison_9": {
+      "goodId": "sandbox_2_good_venison_9",
+      "itemId": "sandbox_2_venison",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 5,
+      "stock": 9
+     },
+     "sandbox_2_good_beef_6": {
+      "goodId": "sandbox_2_good_beef_6",
+      "itemId": "sandbox_2_beef",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 30,
+      "stock": 6
+     },
+     "sandbox_2_good_supermeat_3": {
+      "goodId": "sandbox_2_good_supermeat_3",
+      "itemId": "sandbox_2_supermeat",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 60,
+      "stock": 3
+     },
+     "sandbox_2_good_water_15": {
+      "goodId": "sandbox_2_good_water_15",
+      "itemId": "sandbox_2_water",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 4,
+      "stock": 15
+     },
+     "sandbox_2_good_relic_2_1": {
+      "goodId": "sandbox_2_good_relic_2_1",
+      "itemId": "sandbox_2_relic_2",
+      "count": 1,
+      "coinType": "DIMENSION_COIN",
+      "value": 20,
+      "stock": 1
+     },
+     "sandbox_2_good_relic_7_1": {
+      "goodId": "sandbox_2_good_relic_7_1",
+      "itemId": "sandbox_2_relic_7",
+      "count": 1,
+      "coinType": "DIMENSION_COIN",
+      "value": 20,
+      "stock": 1
+     },
+     "sandbox_2_good_relic_8_1": {
+      "goodId": "sandbox_2_good_relic_8_1",
+      "itemId": "sandbox_2_relic_8",
+      "count": 1,
+      "coinType": "DIMENSION_COIN",
+      "value": 20,
+      "stock": 1
+     },
+     "sandbox_2_good_relic_11_1": {
+      "goodId": "sandbox_2_good_relic_11_1",
+      "itemId": "sandbox_2_relic_11",
+      "count": 1,
+      "coinType": "DIMENSION_COIN",
+      "value": 20,
+      "stock": 1
+     },
+     "sandbox_2_good_guarantee_1_1": {
+      "goodId": "sandbox_2_good_guarantee_1_1",
+      "itemId": "sandbox_2_guarantee_1",
+      "count": 1,
+      "coinType": "DIMENSION_COIN",
+      "value": 5,
+      "stock": 1
+     },
+     "sandbox_2_good_wheat_3": {
+      "goodId": "sandbox_2_good_wheat_3",
+      "itemId": "sandbox_2_wheat",
+      "count": 20,
+      "coinType": "GOLD",
+      "value": 100,
+      "stock": 1
+     },
+     "sandbox_2_good_building_producer_1_1": {
+      "goodId": "sandbox_2_good_building_producer_1_1",
+      "itemId": "sandbox_2_building_producer_1",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 80,
+      "stock": 5
+     },
+     "sandbox_2_good_building_producer_4_1": {
+      "goodId": "sandbox_2_good_building_producer_4_1",
+      "itemId": "sandbox_2_building_producer_4",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 80,
+      "stock": 5
+     },
+     "sandbox_2_good_building_producer_6_1": {
+      "goodId": "sandbox_2_good_building_producer_6_1",
+      "itemId": "sandbox_2_building_producer_6",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 80,
+      "stock": 5
+     },
+     "sandbox_2_good_recipe_tactical_2_1": {
+      "goodId": "sandbox_2_good_recipe_tactical_2_1",
+      "itemId": "sandbox_2_recipe_tactical_2",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 50,
+      "stock": 1
+     },
+     "sandbox_2_good_recipe_tactical_6_1": {
+      "goodId": "sandbox_2_good_recipe_tactical_6_1",
+      "itemId": "sandbox_2_recipe_tactical_6",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 50,
+      "stock": 1
+     },
+     "sandbox_2_good_tactical_1_10": {
+      "goodId": "sandbox_2_good_tactical_1_10",
+      "itemId": "sandbox_2_tactical_1",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 10,
+      "stock": 10
+     },
+     "sandbox_2_good_tactical_2_10": {
+      "goodId": "sandbox_2_good_tactical_2_10",
+      "itemId": "sandbox_2_tactical_2",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 10,
+      "stock": 10
+     },
+     "sandbox_2_good_tactical_3_10": {
+      "goodId": "sandbox_2_good_tactical_3_10",
+      "itemId": "sandbox_2_tactical_3",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 10,
+      "stock": 10
+     },
+     "sandbox_2_good_tactical_4_10": {
+      "goodId": "sandbox_2_good_tactical_4_10",
+      "itemId": "sandbox_2_tactical_4",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 10,
+      "stock": 10
+     },
+     "sandbox_2_good_tactical_7_10": {
+      "goodId": "sandbox_2_good_tactical_7_10",
+      "itemId": "sandbox_2_tactical_7",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 10,
+      "stock": 10
+     }
+    },
+    "shopSellData": {
+     "sandbox_2_wood": {
+      "itemId": "sandbox_2_wood",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 3
+     },
+     "sandbox_2_stone": {
+      "itemId": "sandbox_2_stone",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 5
+     },
+     "sandbox_2_iron": {
+      "itemId": "sandbox_2_iron",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_plank": {
+      "itemId": "sandbox_2_plank",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 15
+     },
+     "sandbox_2_brick": {
+      "itemId": "sandbox_2_brick",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 30
+     },
+     "sandbox_2_steel": {
+      "itemId": "sandbox_2_steel",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 60
+     },
+     "sandbox_2_wool": {
+      "itemId": "sandbox_2_wool",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 2
+     },
+     "sandbox_2_rice": {
+      "itemId": "sandbox_2_rice",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 30
+     },
+     "sandbox_2_rations": {
+      "itemId": "sandbox_2_rations",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 75
+     },
+     "sandbox_2_wine": {
+      "itemId": "sandbox_2_wine",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 75
+     },
+     "sandbox_2_water": {
+      "itemId": "sandbox_2_water",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 1
+     },
+     "sandbox_2_wheat": {
+      "itemId": "sandbox_2_wheat",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 3
+     },
+     "sandbox_2_venison": {
+      "itemId": "sandbox_2_venison",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 3
+     },
+     "sandbox_2_beef": {
+      "itemId": "sandbox_2_beef",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 15
+     },
+     "sandbox_2_supermeat": {
+      "itemId": "sandbox_2_supermeat",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 30
+     },
+     "sandbox_2_mushroom": {
+      "itemId": "sandbox_2_mushroom",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_peper": {
+      "itemId": "sandbox_2_peper",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_sugar": {
+      "itemId": "sandbox_2_sugar",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_horn": {
+      "itemId": "sandbox_2_horn",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_salt": {
+      "itemId": "sandbox_2_salt",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_wings": {
+      "itemId": "sandbox_2_wings",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_puree": {
+      "itemId": "sandbox_2_puree",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_mud": {
+      "itemId": "sandbox_2_mud",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 10
+     },
+     "sandbox_2_animal_1": {
+      "itemId": "sandbox_2_animal_1",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 8
+     },
+     "sandbox_2_animal_7": {
+      "itemId": "sandbox_2_animal_7",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 89
+     },
+     "sandbox_2_animal_11": {
+      "itemId": "sandbox_2_animal_11",
+      "countInUnit": 1,
+      "sellCoinType": "GOLD",
+      "sellVal": 45
+     }
+    },
+    "baseShopGoodData": {
+     "sandbox_2_good_base_path_1_1": {
+      "goodId": "sandbox_2_good_base_path_1_1",
+      "itemId": "sandbox_2_building_base_path_1",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 40,
+      "stock": -1
+     },
+     "sandbox_2_good_base_agriculture_4_1": {
+      "goodId": "sandbox_2_good_base_agriculture_4_1",
+      "itemId": "sandbox_2_building_base_agriculture_4",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 200,
+      "stock": -1
+     },
+     "sandbox_2_good_base_agriculture_6_1": {
+      "goodId": "sandbox_2_good_base_agriculture_6_1",
+      "itemId": "sandbox_2_building_base_agriculture_6",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 3000,
+      "stock": -1
+     },
+     "sandbox_2_good_base_pdline_6_1": {
+      "goodId": "sandbox_2_good_base_pdline_6_1",
+      "itemId": "sandbox_2_building_base_pdline_6",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 80,
+      "stock": -1
+     },
+     "sandbox_2_good_base_pdline_8_1": {
+      "goodId": "sandbox_2_good_base_pdline_8_1",
+      "itemId": "sandbox_2_building_base_pdline_8",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 80,
+      "stock": -1
+     },
+     "sandbox_2_good_base_pdline_9_1": {
+      "goodId": "sandbox_2_good_base_pdline_9_1",
+      "itemId": "sandbox_2_building_base_pdline_9",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 160,
+      "stock": -1
+     },
+     "sandbox_2_good_base_pdline_39_1": {
+      "goodId": "sandbox_2_good_base_pdline_39_1",
+      "itemId": "sandbox_2_building_base_pdline_39",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 320,
+      "stock": -1
+     },
+     "sandbox_2_good_base_decoration_7_1": {
+      "goodId": "sandbox_2_good_base_decoration_7_1",
+      "itemId": "sandbox_2_building_base_decoration_7",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 3000,
+      "stock": -1
+     },
+     "sandbox_2_good_animal_base_1_1": {
+      "goodId": "sandbox_2_good_animal_base_1_1",
+      "itemId": "sandbox_2_animal_base_1",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 200,
+      "stock": -1
+     },
+     "sandbox_2_good_animal_base_11_1": {
+      "goodId": "sandbox_2_good_animal_base_11_1",
+      "itemId": "sandbox_2_animal_base_11",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 9600,
+      "stock": -1
+     },
+     "sandbox_2_good_animal_base_s_1_1": {
+      "goodId": "sandbox_2_good_animal_base_s_1_1",
+      "itemId": "sandbox_2_animal_base_s_1",
+      "count": 1,
+      "coinType": "BASE_GOLDEX",
+      "value": 6,
+      "stock": -1
+     },
+     "sandbox_2_food_20_1": {
+      "goodId": "sandbox_2_food_20_1",
+      "itemId": "sandbox_2_food_20",
+      "count": 1,
+      "coinType": "BASE_GOLD",
+      "value": 5000,
+      "stock": 1
+     }
+    },
+    "baseShopGoodExtraData": {
+     "sandbox_2_good_base_path_1_1": {
+      "unlockDesc": "通关RA-2"
+     },
+     "sandbox_2_good_base_agriculture_4_1": {
+      "unlockDesc": "通关RA-4"
+     },
+     "sandbox_2_good_base_agriculture_6_1": {
+      "unlockDesc": "通关RA-9"
+     },
+     "sandbox_2_good_base_pdline_6_1": {
+      "unlockDesc": "通关RA-3"
+     },
+     "sandbox_2_good_base_pdline_8_1": {
+      "unlockDesc": "基地等级5"
+     },
+     "sandbox_2_good_base_pdline_9_1": {
+      "unlockDesc": "通关RA-3"
+     },
+     "sandbox_2_good_base_pdline_39_1": {
+      "unlockDesc": "通关RA-8"
+     },
+     "sandbox_2_good_base_decoration_7_1": {
+      "unlockDesc": "完成10个成就"
+     },
+     "sandbox_2_good_animal_base_1_1": {
+      "unlockDesc": "通关RA-5"
+     },
+     "sandbox_2_good_animal_base_11_1": {
+      "unlockDesc": "通关RA-15"
+     },
+     "sandbox_2_good_animal_base_s_1_1": {
+      "unlockDesc": "通关RA-13"
+     },
+     "sandbox_2_food_20_1": {
+      "unlockDesc": "通关RA-EX-3"
+     }
+    },
+    "baseShopSellData": {
+     "sandbox_2_building_base_path_1": {
+      "itemId": "sandbox_2_building_base_path_1",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 40
+     },
+     "sandbox_2_building_base_agriculture_4": {
+      "itemId": "sandbox_2_building_base_agriculture_4",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 200
+     },
+     "sandbox_2_building_base_agriculture_6": {
+      "itemId": "sandbox_2_building_base_agriculture_6",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 3000
+     },
+     "sandbox_2_building_base_pdline_6": {
+      "itemId": "sandbox_2_building_base_pdline_6",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 80
+     },
+     "sandbox_2_building_base_pdline_8": {
+      "itemId": "sandbox_2_building_base_pdline_8",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 80
+     },
+     "sandbox_2_building_base_pdline_9": {
+      "itemId": "sandbox_2_building_base_pdline_9",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 160
+     },
+     "sandbox_2_building_base_pdline_10": {
+      "itemId": "sandbox_2_building_base_pdline_10",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 290
+     },
+     "sandbox_2_building_base_pdline_39": {
+      "itemId": "sandbox_2_building_base_pdline_39",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 320
+     },
+     "sandbox_2_building_base_decoration_7": {
+      "itemId": "sandbox_2_building_base_decoration_7",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 3000
+     },
+     "sandbox_2_animal_base_1": {
+      "itemId": "sandbox_2_animal_base_1",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 200
+     },
+     "sandbox_2_animal_base_11": {
+      "itemId": "sandbox_2_animal_base_11",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLD",
+      "sellVal": 9600
+     },
+     "sandbox_2_animal_base_s_1": {
+      "itemId": "sandbox_2_animal_base_s_1",
+      "countInUnit": 1,
+      "sellCoinType": "BASE_GOLDEX",
+      "sellVal": 6
+     }
+    },
+    "livestockData": {
+     "enemy_7004_xbdeer": {
+      "enemyId": "enemy_7004_xbdeer",
+      "livestockItemId": "sandbox_2_animal_1",
+      "shinyLivestockItemId": "sandbox_2_animal_s_1",
+      "shinyRate": 0.1,
+      "isLegend": false
+     },
+     "enemy_7015_xbcrab2": {
+      "enemyId": "enemy_7015_xbcrab2",
+      "livestockItemId": "sandbox_2_animal_7",
+      "shinyLivestockItemId": "sandbox_2_animal_s_7",
+      "shinyRate": 0.1,
+      "isLegend": false
+     },
+     "enemy_7007_xbbird": {
+      "enemyId": "enemy_7007_xbbird",
+      "livestockItemId": "sandbox_2_animal_11",
+      "shinyLivestockItemId": "sandbox_2_animal_s_11",
+      "shinyRate": 0.1,
+      "isLegend": true
+     }
+    },
+    "buildAnimalData": {
+     "sandbox_2_animal_base_1": {
+      "itemId": "sandbox_2_animal_base_1",
+      "enemyId": "enemy_7096_xb2deero",
+      "isLegend": false,
+      "isShiny": false
+     },
+     "sandbox_2_animal_base_11": {
+      "itemId": "sandbox_2_animal_base_11",
+      "enemyId": "enemy_7099_xb2birdo",
+      "isLegend": true,
+      "isShiny": false
+     },
+     "sandbox_2_animal_base_s_1": {
+      "itemId": "sandbox_2_animal_base_s_1",
+      "enemyId": "enemy_7096_xb2deero_2",
+      "isLegend": false,
+      "isShiny": true
+     }
+    },
+    "electricTransferData": {
+     "sandbox_2_building_base_pdline_1": {
+      "itemId": "sandbox_2_building_base_pdline_1",
+      "calType": "FUNCTION",
+      "attackRange": null,
+      "attackRangeData": null,
+      "skillParam": "1000",
+      "supplyType": {},
+      "powerOutput": {
+       "sandbox_2_basegold": 0.1
+      }
+     },
+     "sandbox_2_building_base_pdline_2": {
+      "itemId": "sandbox_2_building_base_pdline_2",
+      "calType": "FUNCTION",
+      "attackRange": null,
+      "attackRangeData": null,
+      "skillParam": "1000",
+      "supplyType": {},
+      "powerOutput": {
+       "sandbox_2_basegold": 0.12
+      }
+     },
+     "sandbox_2_building_base_pdline_3": {
+      "itemId": "sandbox_2_building_base_pdline_3",
+      "calType": "FUNCTION",
+      "attackRange": null,
+      "attackRangeData": null,
+      "skillParam": "1000",
+      "supplyType": {},
+      "powerOutput": {
+       "sandbox_2_basegold": 0.14,
+       "sandbox_2_basegoldEx": 0.01
+      }
+     },
+     "sandbox_2_building_base_pdline_4": {
+      "itemId": "sandbox_2_building_base_pdline_4",
+      "calType": "FUNCTION",
+      "attackRange": null,
+      "attackRangeData": null,
+      "skillParam": "1000",
+      "supplyType": {},
+      "powerOutput": {
+       "sandbox_2_basegold": 0.15,
+       "sandbox_2_basegoldEx": 0.02
+      }
+     },
+     "sandbox_2_building_base_pdline_6": {
+      "itemId": "sandbox_2_building_base_pdline_6",
+      "calType": "SUPPLY",
+      "attackRange": null,
+      "attackRangeData": null,
+      "skillParam": null,
+      "supplyType": [
+       "WOOD"
+      ],
+      "powerOutput": {}
+     },
+     "sandbox_2_building_base_pdline_8": {
+      "itemId": "sandbox_2_building_base_pdline_8",
+      "calType": "SUPPLY",
+      "attackRange": null,
+      "attackRangeData": null,
+      "skillParam": null,
+      "supplyType": [
+       "IRON"
+      ],
+      "powerOutput": {}
+     },
+     "sandbox_2_building_base_pdline_9": {
+      "itemId": "sandbox_2_building_base_pdline_9",
+      "calType": "ADDITION",
+      "attackRange": "x-5",
+      "attackRangeData": {
+       "id": "x-5",
+       "direction": "RIGHT",
+       "grids": [
+        {
+         "row": 1,
+         "col": 0
+        },
+        {
+         "row": 0,
+         "col": -1
+        },
+        {
+         "row": 0,
+         "col": 0
+        },
+        {
+         "row": 0,
+         "col": 1
+        },
+        {
+         "row": -1,
+         "col": 0
+        }
+       ]
+      },
+      "skillParam": "15",
+      "supplyType": [
+       "WOOD"
+      ],
+      "powerOutput": {}
+     },
+     "sandbox_2_building_base_pdline_10": {
+      "itemId": "sandbox_2_building_base_pdline_10",
+      "calType": "ADDITION",
+      "attackRange": "x-5",
+      "attackRangeData": {
+       "id": "x-5",
+       "direction": "RIGHT",
+       "grids": [
+        {
+         "row": 1,
+         "col": 0
+        },
+        {
+         "row": 0,
+         "col": -1
+        },
+        {
+         "row": 0,
+         "col": 0
+        },
+        {
+         "row": 0,
+         "col": 1
+        },
+        {
+         "row": -1,
+         "col": 0
+        }
+       ]
+      },
+      "skillParam": "18",
+      "supplyType": [
+       "WOOD"
+      ],
+      "powerOutput": {}
+     },
+     "sandbox_2_building_base_pdline_39": {
+      "itemId": "sandbox_2_building_base_pdline_39",
+      "calType": "AMPLIFY",
+      "attackRange": "x-1",
+      "attackRangeData": {
+       "id": "x-1",
+       "direction": "RIGHT",
+       "grids": [
+        {
+         "row": 2,
+         "col": 0
+        },
+        {
+         "row": 1,
+         "col": -1
+        },
+        {
+         "row": 1,
+         "col": 0
+        },
+        {
+         "row": 1,
+         "col": 1
+        },
+        {
+         "row": 0,
+         "col": -2
+        },
+        {
+         "row": 0,
+         "col": -1
+        },
+        {
+         "row": 0,
+         "col": 0
+        },
+        {
+         "row": 0,
+         "col": 1
+        },
+        {
+         "row": 0,
+         "col": 2
+        },
+        {
+         "row": -1,
+         "col": -1
+        },
+        {
+         "row": -1,
+         "col": 0
+        },
+        {
+         "row": -1,
+         "col": 1
+        },
+        {
+         "row": -2,
+         "col": 0
+        }
+       ]
+      },
+      "skillParam": "1.2",
+      "supplyType": {},
+      "powerOutput": {}
      }
     }
    }
