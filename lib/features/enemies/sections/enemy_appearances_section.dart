@@ -9,6 +9,7 @@ import '../../events/events_providers.dart';
 import '../../shared/region_async.dart';
 import '../../stages/stages_screen.dart';
 import '../enemy_appearances.dart';
+import '../enemy_mode_links.dart';
 import 'enemy_section.dart';
 
 /// The stages an enemy appears in, from the level index joined with the
@@ -80,9 +81,24 @@ class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
 
   Widget _content(EnemyAppearanceIndex index, EnemyAppearances appearances) {
     final i18n = widget.i18n;
+    final links = ref.watch(enemyModeLinksProvider(widget.enemyId));
+    final modes = appearances.modes;
+    String modeLabel(AppearanceMode mode) {
+      final name = i18n.t('enemies.stages.mode.${mode.name}');
+      final count = modes[mode];
+      // Some only come where no level names them.
+      return count == null
+          ? name
+          : i18n.t('enemies.stages.modeCount', {'mode': name, 'count': count});
+    }
+
+    final unlinked = [
+      for (final mode in modes.keys)
+        if (!links.containsKey(mode)) mode,
+    ];
     final summary = appearances.count > 0
         ? i18n.t('enemies.stages.summary', {'count': appearances.count})
-        : appearances.modes.isNotEmpty
+        : modes.isNotEmpty || links.isNotEmpty
             ? i18n.t('enemies.stages.none')
             : i18n.t('enemies.stages.nowhere');
     return Column(
@@ -104,25 +120,41 @@ class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
               }),
             ),
           ),
-        if (appearances.modes.isNotEmpty) ...[
+        if (modes.isNotEmpty || links.isNotEmpty) ...[
           const SizedBox(height: 18),
           RdHeading(i18n.t('enemies.stages.modes'), fontSize: 14),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final MapEntry(key: mode, value: count)
-                  in appearances.modes.entries)
-                RdPill(
-                  key: Key('enemy-stages-mode-${mode.name}'),
-                  label: i18n.t('enemies.stages.modeCount', {
-                    'mode': i18n.t('enemies.stages.mode.${mode.name}'),
-                    'count': count,
-                  }),
-                ),
-            ],
-          ),
+          for (final MapEntry(key: mode, value: found) in links.entries) ...[
+            const SizedBox(height: 10),
+            Text(modeLabel(mode), style: RdText.small),
+            const SizedBox(height: 6),
+            Wrap(
+              key: Key('enemy-stages-links-${mode.name}'),
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final link in found)
+                  RdChip(
+                    label: link.label,
+                    height: 40,
+                    onPressed: () => context.push(link.path),
+                  ),
+              ],
+            ),
+          ],
+          if (unlinked.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final mode in unlinked)
+                  RdPill(
+                    key: Key('enemy-stages-mode-${mode.name}'),
+                    label: modeLabel(mode),
+                  ),
+              ],
+            ),
+          ],
         ],
         const SizedBox(height: 14),
         for (final (i, note) in _notes(index, appearances).indexed)

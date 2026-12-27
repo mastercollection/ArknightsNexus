@@ -238,14 +238,20 @@ class AppearanceGroup {
 
 /// Where one enemy appears.
 class EnemyAppearances {
-  const EnemyAppearances({this.groups = const [], this.modes = const {}});
+  const EnemyAppearances({this.groups = const [], this.modeLevels = const {}});
 
   /// Without the empty ones.
   final List<AppearanceGroup> groups;
 
-  /// The levels no stage of the table plays, counted per mode in the order
-  /// of [AppearanceMode].
-  final Map<AppearanceMode, int> modes;
+  /// The levels no stage of the table plays, by their `levelIndexKey`, per
+  /// mode in the order of [AppearanceMode].
+  final Map<AppearanceMode, List<String>> modeLevels;
+
+  /// How many [modeLevels] each mode has.
+  Map<AppearanceMode, int> get modes => {
+        for (final MapEntry(key: mode, value: levels) in modeLevels.entries)
+          mode: levels.length,
+      };
 
   int get count => groups.fold(0, (sum, group) => sum + group.count);
 
@@ -328,15 +334,15 @@ class EnemyAppearanceIndex {
 
   EnemyAppearances _appearances(String enemyId) {
     final rows = <_LevelRow>[];
-    final modeCounts = <AppearanceMode, int>{};
+    final modeLevels = <AppearanceMode, List<String>>{};
     void add(LevelIndexEntry level, LevelIndexEnemy? enemy) {
       if (_notMaps.contains(level.levelId)) {
         return;
       }
       final stages = _byLevel[level.levelId];
       if (stages == null) {
-        final mode = AppearanceMode.of(level.levelId);
-        modeCounts[mode] = (modeCounts[mode] ?? 0) + 1;
+        (modeLevels[AppearanceMode.of(level.levelId)] ??= [])
+            .add(level.levelId);
         return;
       }
       final variants = _levelVariants(level, enemy, stages);
@@ -355,9 +361,9 @@ class EnemyAppearanceIndex {
 
     return EnemyAppearances(
       groups: _groups(_operations(rows)),
-      modes: {
+      modeLevels: {
         for (final mode in AppearanceMode.values)
-          if (modeCounts[mode] case final count?) mode: count,
+          if (modeLevels[mode] case final levels?) mode: levels,
       },
     );
   }

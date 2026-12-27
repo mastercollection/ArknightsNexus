@@ -49,3 +49,10 @@ final class NexusTool {
   String get titleKey => '$id.tool.title';
   String get summaryKey => '$id.tool.summary';
 }
+
+extension NexusToolList on Iterable<NexusTool> {
+  /// Whether [tool] is registered and can be opened: a link to it leads
+  /// somewhere.
+  bool offers(NexusTool tool) =>
+      any((known) => known.id == tool.id && known.available);
+}

@@ -317,6 +317,31 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('a link opens an enemy over the list, once', (tester) async {
+        await pump(
+          tester,
+          location: rogueEnemyPath('rogue_6', 'enemy_2147_shophm'),
+        );
+        final name = _enemy('rogue_6', 'enemy_2147_shophm|0').name;
+        expect(find.text(name), findsWidgets);
+        final close = find.byTooltip('닫기');
+        expect(close, findsOneWidget);
+        await tester.tap(close);
+        await tester.pumpAndSettle();
+        // Typing builds the list again; the sheet stays closed.
+        await tester.enterText(find.byType(EditableText).first, name);
+        await tester.pumpAndSettle();
+        expect(close, findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('a link to an enemy the theme lacks shows the list',
+          (tester) async {
+        await pump(tester, location: rogueEnemyPath('rogue_6', 'enemy_none'));
+        expect(find.byTooltip('닫기'), findsNothing);
+        expect(find.byType(RogueEnemiesTab), findsOneWidget);
+      });
+
       testWidgets('shows no numbers of an enemy every operation changes',
           (tester) async {
         await pump(

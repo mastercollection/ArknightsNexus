@@ -23,6 +23,7 @@ class RogueTopicScreen extends ConsumerWidget {
     required this.topicId,
     this.tab = RogueTab.overview,
     this.relicId,
+    this.enemyId,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class RogueTopicScreen extends ConsumerWidget {
 
   /// The collectible a link opens over [RogueTab.relics].
   final String? relicId;
+
+  /// The enemy a link opens over [RogueTab.enemies].
+  final String? enemyId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,7 +77,11 @@ class RogueTopicScreen extends ConsumerWidget {
           RogueTab.overview => RogueOverviewTab(guide: guide, i18n: i18n),
           RogueTab.operations =>
             RogueOperationsTab(topicId: topicId, guide: guide, i18n: i18n),
-          RogueTab.enemies => RogueEnemiesTab(topicId: topicId, guide: guide),
+          RogueTab.enemies => RogueEnemiesTab(
+              topicId: topicId,
+              guide: guide,
+              openEnemyId: enemyId,
+            ),
           RogueTab.relics => RogueRelicsTab(
               topicId: topicId,
               guide: guide,

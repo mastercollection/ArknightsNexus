@@ -27,11 +27,16 @@ class RogueEnemiesTab extends ConsumerStatefulWidget {
   const RogueEnemiesTab({
     required this.topicId,
     required this.guide,
+    this.openEnemyId,
     super.key,
   });
 
   final String topicId;
   final RogueGuide guide;
+
+  /// Opened once when the enemies are there, whether or not the list shows
+  /// it.
+  final String? openEnemyId;
 
   @override
   ConsumerState<RogueEnemiesTab> createState() => _RogueEnemiesTabState();
@@ -39,6 +44,9 @@ class RogueEnemiesTab extends ConsumerStatefulWidget {
 
 class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
   late final TextEditingController _search;
+
+  /// The link that has been followed.
+  String? _opened;
 
   AutoDisposeStateProvider<RogueEnemyFilter> get _provider =>
       rogueEnemyFilterProvider(widget.topicId);
@@ -53,6 +61,28 @@ class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  void _openLinked(List<RogueEnemy> enemies) {
+    final id = widget.openEnemyId;
+    if (id == null || id == _opened) {
+      return;
+    }
+    _opened = id;
+    final enemy = enemies.where((enemy) => enemy.enemyId == id).firstOrNull;
+    if (enemy == null) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        showRogueEnemySheet(
+          context,
+          topicId: widget.topicId,
+          guide: widget.guide,
+          enemy: enemy,
+        );
+      }
+    });
   }
 
   void _set(RogueEnemyFilter filter) =>
@@ -83,6 +113,7 @@ class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
   }
 
   Widget _list(NexusI18n i18n, List<RogueEnemy> enemies) {
+    _openLinked(enemies);
     final filter = ref.watch(_provider);
     final guide = widget.guide;
     final shown = applyRogueEnemyFilter(enemies, filter);
