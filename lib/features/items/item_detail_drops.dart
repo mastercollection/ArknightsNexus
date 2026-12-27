@@ -126,7 +126,7 @@ class _ItemPenguinSectionState extends ConsumerState<ItemPenguinSection> {
           layout: RdStateLayout.left,
           surface: RdStateSurface.inner,
           title: i18n.t('itemsDetail.states.penguinError'),
-          message: '${value?.matrixError ?? data.error}',
+          message: failureText(i18n, value?.matrixError ?? data.error!),
           action: RdButton(
             label: i18n.t('kit.retry'),
             variant: RdButtonVariant.tonal,

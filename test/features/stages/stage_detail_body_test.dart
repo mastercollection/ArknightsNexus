@@ -284,7 +284,11 @@ void main() {
         );
 
         expect(find.text(_i18n.t('stages.levelFailed')), findsOneWidget);
-        expect(find.textContaining('level server down'), findsOneWidget);
+        expect(
+          find.text(_i18n.t('kit.error.server', {'status': 500})),
+          findsOneWidget,
+        );
+        expect(find.textContaining('level server down'), findsNothing);
         expect(failing.requests, 1);
 
         await tester.tap(find.text(_i18n.t('stages.retry')));

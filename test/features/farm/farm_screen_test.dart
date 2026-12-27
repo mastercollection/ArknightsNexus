@@ -335,7 +335,8 @@ void main() {
         await open(tester, size: size);
 
         expect(find.byKey(const Key('farm-matrix-error')), findsOneWidget);
-        expect(find.textContaining('offline'), findsOneWidget);
+        expect(find.textContaining('인터넷에 연결되어 있지 않습니다.'), findsOneWidget);
+        expect(find.textContaining('offline'), findsNothing);
         expect(inCard('4001', find.text('CE-6')), findsOneWidget);
         expect(find.textContaining('Penguin Statistics'), findsNothing);
         expect(tester.takeException(), isNull);

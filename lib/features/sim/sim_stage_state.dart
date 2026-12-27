@@ -38,7 +38,7 @@ SimStageState watchSimStage(
       _failed(
         i18n,
         title: i18n.t('stages.loadFailed'),
-        error: stages.error,
+        error: stages.error!,
         onRetry: () => ref.invalidate(simStagesOfProvider),
       ),
     );
@@ -60,7 +60,7 @@ SimStageState watchSimStage(
           : _failed(
               i18n,
               title: i18n.t('stages.levelFailed'),
-              error: battle.error,
+              error: battle.error!,
               onRetry: () => ref.invalidate(simStageOfProvider),
             ),
     );
@@ -74,13 +74,13 @@ SimStageState watchSimStage(
 Widget _failed(
   NexusI18n i18n, {
   required String title,
-  required Object? error,
+  required Object error,
   required VoidCallback onRetry,
 }) =>
     RdStatePanel(
       kind: RdStateKind.error,
       layout: RdStateLayout.left,
       title: title,
-      message: '$error',
+      message: failureText(i18n, error),
       action: RdButton(label: i18n.t('stages.retry'), onPressed: onRetry),
     );

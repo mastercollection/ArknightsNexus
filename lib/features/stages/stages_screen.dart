@@ -95,7 +95,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
       setState(() {
         _stages = const [];
         _names = null;
-        _errorMessage = '$error';
+        _errorMessage = failureText(ref.read(i18nProvider), error);
       });
     } finally {
       if (mounted && token == _loadToken) {

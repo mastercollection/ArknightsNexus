@@ -424,7 +424,7 @@ void main() {
     farming.matrices[PenguinServer.kr] =
         farmMatrixWithEvent(times: 200, quantity: 150);
     await refresh();
-    expect(find.textContaining('CN: No fake matrix'), findsOneWidget);
+    expect(find.textContaining('CN: 인터넷에 연결되어 있지 않습니다.'), findsOneWidget);
     expect(inEvent('act12d0', find.textContaining('표본 200')), findsOneWidget);
     expect(inEvent('act12d0', find.text('CN 통계 · 추정')), findsNothing);
     await clearMessage();
@@ -449,7 +449,7 @@ void main() {
     );
     farming.matrices.remove(PenguinServer.kr);
     await refresh();
-    expect(find.textContaining('KR: No fake matrix'), findsOneWidget);
+    expect(find.textContaining('KR: 인터넷에 연결되어 있지 않습니다.'), findsOneWidget);
     await reveal(tester, eventCard('act55side'));
     expect(
       inEvent('act55side', find.textContaining('표본 777')),

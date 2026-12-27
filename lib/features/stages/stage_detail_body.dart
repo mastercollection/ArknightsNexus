@@ -174,7 +174,9 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
               .read(appLoggerProvider)
               .warning('stage load failed', error, stackTrace);
           if (mounted && token == _loadToken) {
-            setState(() => _errorMessage = '$error');
+            setState(
+              () => _errorMessage = failureText(ref.read(i18nProvider), error),
+            );
           }
         } finally {
           if (mounted && token == _loadToken) {
@@ -214,7 +216,9 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           .read(appLoggerProvider)
           .warning('stage level load failed', error, stackTrace);
       if (mounted && token == _loadToken) {
-        setState(() => _levelError = '$error');
+        setState(
+          () => _levelError = failureText(ref.read(i18nProvider), error),
+        );
       }
     }
   }

@@ -128,10 +128,23 @@ class RdToolLoading extends StatelessWidget {
   }
 }
 
-/// Failure state with a retry button; knows `PackUnavailableFailure`.
+/// What to tell the user about [error].
 ///
-/// A pack failure shows the `kit.pack.<reason>` string, any other
-/// [AppFailure] its own message and anything else its `toString()`.
+/// Failed downloads and unreadable data have a sentence in the user's
+/// language: their messages name addresses and codes and are for the log.
+/// Any other error shows its own text.
+String failureText(NexusI18n i18n, Object error) => switch (error) {
+      PackUnavailableFailure(:final reason) =>
+        i18n.t('kit.pack.${reason.name}'),
+      NetworkFailure(statusCode: null) => i18n.t('kit.pack.network'),
+      NetworkFailure(statusCode: 404) => i18n.t('kit.error.notFound'),
+      NetworkFailure(:final statusCode?) =>
+        i18n.t('kit.error.server', {'status': statusCode}),
+      ParseFailure() => i18n.t('kit.pack.invalid'),
+      _ => error.toString(),
+    };
+
+/// Failure state with a retry button; says what [failureText] does.
 class ToolFailureView extends StatelessWidget {
   const ToolFailureView({
     required this.i18n,
@@ -153,19 +166,12 @@ class ToolFailureView extends StatelessWidget {
     final error = this.error;
     final String? message;
     String? detail;
-    switch (error) {
-      case PackUnavailableFailure(:final reason):
-        message = i18n.t('kit.pack.${reason.name}');
-      case AppFailure():
-        message = error.message;
-      default:
-        // Only the left layout of the panel has the monospace detail line.
-        if (layout == RdStateLayout.left) {
-          message = null;
-          detail = error.toString();
-        } else {
-          message = error.toString();
-        }
+    // Only the left layout of the panel has the monospace detail line.
+    if (error is! AppFailure && layout == RdStateLayout.left) {
+      message = null;
+      detail = error.toString();
+    } else {
+      message = failureText(i18n, error);
     }
     final onRetry = this.onRetry;
     return RdStatePanel(

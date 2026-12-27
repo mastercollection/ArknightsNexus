@@ -408,6 +408,7 @@ void main() {
     harness.http.failure = const NetworkFailure('offline');
     await pump(tester);
     expect(find.byType(ToolFailureView), findsOneWidget);
+    expect(find.text(t('kit.pack.network')), findsOneWidget);
     harness.http.failure = null;
     await tester.tap(find.text(t('kit.retry')).last);
     await tester.pumpAndSettle();
