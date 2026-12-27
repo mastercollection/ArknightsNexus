@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui show Image;
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,7 +33,7 @@ const _pillWidth = 80.0;
 /// Wheel distance that zooms by a factor of e, as `InteractiveViewer` has it.
 const _wheelToZoom = 200.0;
 
-/// One image of [showRdImageGallery].
+/// One picture of [showRdImageGallery]: an image, or several joined to one.
 final class RdViewerImage {
   const RdViewerImage({
     required this.kind,
@@ -40,10 +43,23 @@ final class RdViewerImage {
     this.previewId,
     this.fallbackPreviewKind,
     this.fallbackPreviewId,
+    this.furtherParts = const [],
+    this.partsAxis = Axis.vertical,
   });
 
   final CachedImageKind kind;
   final String id;
+
+  /// More images of [kind] that go on where this one ends, below it or to
+  /// the right of it by [partsAxis]. The viewer shows them joined, as one
+  /// picture; when one of them is not there, the others one by one.
+  final List<String> furtherParts;
+  final Axis partsAxis;
+
+  List<String> get _ids => [id, ...furtherParts];
+
+  RdViewerImage _alone(String id) =>
+      RdViewerImage(kind: kind, id: id, title: title);
 
   /// Shown beside the close button; names the image for screen readers.
   final String? title;
@@ -250,11 +266,16 @@ class _RdImageGallery extends ConsumerStatefulWidget {
 class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
     with SingleTickerProviderStateMixin {
   final _view = _ImageView();
+
+  /// A joined picture gives its place to its parts when one is missing.
+  late List<RdViewerImage> _images = widget.images;
   late final AnimationController _motion = AnimationController(vsync: this)
     ..addListener(_applyMotion);
 
   late int _index = widget.initialIndex;
-  late Future<ResolvedImage> _image;
+
+  /// The image, or its parts in order.
+  late Future<List<ResolvedImage>> _image;
 
   // The motion under way.
   Animation<double>? _progress;
@@ -288,14 +309,49 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
   }
 
   void _load() {
-    final image = widget.images[_index];
-    _image = ref
-        .read(imageCacheServiceProvider)
-        .resolve(ImageRequest(kind: image.kind, id: image.id));
+    final image = _images[_index];
+    final loading =
+        _image = _resolveParts(ref, kind: image.kind, ids: image._ids);
+    if (image.furtherParts.isEmpty) {
+      return;
+    }
+    unawaited(
+      loading.then((parts) {
+        if (!mounted || !identical(loading, _image)) {
+          return;
+        }
+        final missing = {
+          for (final (index, part) in parts.indexed)
+            if (!part.isReady) index,
+        };
+        // With none of them the picture is missing, like any other.
+        if (missing.isNotEmpty && missing.length < parts.length) {
+          _takeApart(missing);
+        }
+      }),
+    );
   }
 
-  bool _has(int step) =>
-      _index + step >= 0 && _index + step < widget.images.length;
+  /// Puts the parts of the picture shown in its place, without the [missing]
+  /// ones.
+  void _takeApart(Set<int> missing) {
+    final image = _images[_index];
+    _motion.stop();
+    setState(() {
+      _images = [
+        ..._images.take(_index),
+        for (final (index, id) in image._ids.indexed)
+          if (!missing.contains(index)) image._alone(id),
+        ..._images.skip(_index + 1),
+      ];
+      _view
+        ..swipe = 0
+        ..image = null;
+      _load();
+    });
+  }
+
+  bool _has(int step) => _index + step >= 0 && _index + step < _images.length;
 
   void _go(int step) {
     if (!_has(step)) {
@@ -422,7 +478,7 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
   void _onScaleStart(ScaleStartDetails details) {
     _motion.stop();
     _measureFrom(_fromCentre(details.localFocalPoint), 1);
-    _swiping = widget.images.length > 1 && _view.isAtMostFit;
+    _swiping = _images.length > 1 && _view.isAtMostFit;
   }
 
   /// Makes the image as it lies now the start of what the fingers do.
@@ -501,29 +557,29 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
   // -------------------------------------------------------------------------
 
   Widget _picture(RdViewerImage image) {
-    return FutureBuilder<ResolvedImage>(
+    return FutureBuilder<List<ResolvedImage>>(
       key: ValueKey(_index),
       future: _image,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return _ViewerLoading(image: image);
         }
-        final resolved = snapshot.data;
-        final provider =
-            resolved == null ? null : resolvedImageProvider(resolved);
-        if (provider == null) {
+        final providers = _decodedProviders(snapshot.data ?? const []);
+        if (providers.length < image._ids.length) {
           return const _ViewerMissing();
         }
-        return _ViewerPicture(
-          provider: ResizeImage(
-            provider,
-            width: _maxDecodedSide,
-            height: _maxDecodedSide,
-            policy: ResizeImagePolicy.fit,
-          ),
-          image: image,
-          view: _view,
-        );
+        return providers.length == 1
+            ? _ViewerPicture(
+                provider: providers.single,
+                image: image,
+                view: _view,
+              )
+            : _ViewerJoined(
+                providers: providers,
+                image: image,
+                view: _view,
+                onLost: (index) => _takeApart({index}),
+              );
       },
     );
   }
@@ -542,7 +598,7 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
   /// around them on a phone. On wider windows those stand at the sides, off
   /// the art, which is square or upright.
   Widget _bottomBar({required bool compact}) {
-    final count = widget.images.length;
+    final count = _images.length;
     final steps = compact && count > 1;
     return Align(
       alignment: steps ? Alignment.bottomCenter : Alignment.bottomRight,
@@ -615,7 +671,7 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
 
   @override
   Widget build(BuildContext context) {
-    final image = widget.images[_index];
+    final image = _images[_index];
     final compact = context.rdLayout == RdLayout.compact;
     return Material(
       type: MaterialType.transparency,
@@ -676,7 +732,7 @@ class _RdImageGalleryState extends ConsumerState<_RdImageGallery>
                         child: _topBar(image.title),
                       ),
                     ),
-                    if (!compact && widget.images.length > 1)
+                    if (!compact && _images.length > 1)
                       for (final step in const [-1, 1])
                         Positioned(
                           top: 0,
@@ -932,4 +988,352 @@ class _ViewerPictureState extends State<_ViewerPicture> {
       },
     );
   }
+}
+
+/// The joined parts of a picture where [view] puts them, once all of them
+/// are decoded.
+class _ViewerJoined extends StatefulWidget {
+  const _ViewerJoined({
+    required this.providers,
+    required this.image,
+    required this.view,
+    required this.onLost,
+  });
+
+  final List<ImageProvider> providers;
+  final RdViewerImage image;
+  final _ImageView view;
+
+  /// Called with the place of a part that does not decode.
+  final ValueChanged<int> onLost;
+
+  @override
+  State<_ViewerJoined> createState() => _ViewerJoinedState();
+}
+
+class _ViewerJoinedState extends State<_ViewerJoined> {
+  late final _DecodedParts _parts = _DecodedParts(
+    widget.providers,
+    onReady: () {
+      if (mounted) {
+        widget.view.image = _joinedSize(_parts.images, widget.image.partsAxis);
+      }
+    },
+    onLost: (index) {
+      if (mounted) {
+        widget.onLost(index);
+      }
+    },
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _parts.listen(createLocalImageConfiguration(context));
+  }
+
+  @override
+  void dispose() {
+    _parts.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: widget.view,
+        builder: (context, _) => widget.view.image == null
+            ? _ViewerLoading(image: widget.image, spinner: false)
+            : Stack(
+                children: [
+                  Positioned.fromRect(
+                    rect: widget.view.rect,
+                    child: _JoinedPicture(
+                      images: _parts.images,
+                      axis: widget.image.partsAxis,
+                      semanticLabel: widget.image.title,
+                    ),
+                  ),
+                ],
+              ),
+      );
+}
+
+/// Several images shown as the one picture they are the parts of: without a
+/// gap, scaled to the same width (or height), as large as fits. Without a
+/// limit to its height it is as wide as it may be.
+///
+/// Decodes the images as the viewer does, so opening it there decodes
+/// nothing again.
+class RdJoinedImage extends ConsumerStatefulWidget {
+  const RdJoinedImage({
+    required this.kind,
+    required this.ids,
+    required this.axis,
+    required this.onLost,
+    this.loading = const SizedBox.shrink(),
+    super.key,
+  });
+
+  final CachedImageKind kind;
+
+  /// From top to bottom, or from left to right.
+  final List<String> ids;
+  final Axis axis;
+
+  /// Called with the id of a part that cannot be shown. The picture is not
+  /// shown then: whoever uses this shows something else.
+  final ValueChanged<String> onLost;
+
+  /// Stands in its place until all parts are there.
+  final Widget loading;
+
+  @override
+  ConsumerState<RdJoinedImage> createState() => _RdJoinedImageState();
+}
+
+class _RdJoinedImageState extends ConsumerState<RdJoinedImage> {
+  _DecodedParts? _parts;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
+  void didUpdateWidget(RdJoinedImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kind != widget.kind ||
+        !listEquals(oldWidget.ids, widget.ids)) {
+      _parts?.dispose();
+      _parts = null;
+      unawaited(_load());
+    }
+  }
+
+  @override
+  void dispose() {
+    _parts?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final ids = widget.ids;
+    final resolved = await _resolveParts(ref, kind: widget.kind, ids: ids);
+    if (!mounted || !listEquals(ids, widget.ids)) {
+      return;
+    }
+    for (final (index, part) in resolved.indexed) {
+      if (!part.isReady) {
+        widget.onLost(ids[index]);
+        return;
+      }
+    }
+    setState(() {
+      _parts = _DecodedParts(
+        _decodedProviders(resolved),
+        onReady: () {
+          if (mounted) {
+            setState(() {});
+          }
+        },
+        onLost: (index) {
+          if (mounted) {
+            widget.onLost(ids[index]);
+          }
+        },
+      )..listen(createLocalImageConfiguration(context));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final images = _parts?.images ?? const [];
+    if (images.isEmpty) {
+      return widget.loading;
+    }
+    final size = _joinedSize(images, widget.axis);
+    return Center(
+      child: AspectRatio(
+        aspectRatio: size.aspectRatio,
+        child: _JoinedPicture(images: images, axis: widget.axis),
+      ),
+    );
+  }
+}
+
+Future<List<ResolvedImage>> _resolveParts(
+  WidgetRef ref, {
+  required CachedImageKind kind,
+  required List<String> ids,
+}) {
+  final service = ref.read(imageCacheServiceProvider);
+  return Future.wait([
+    for (final id in ids)
+      service
+          .resolve(ImageRequest(kind: kind, id: id))
+          // One that fails must not hide the others.
+          .onError((_, __) => const ResolvedImage.missing()),
+  ]);
+}
+
+/// Of the images that are there.
+List<ImageProvider> _decodedProviders(List<ResolvedImage> images) => [
+      for (final image in images)
+        if (resolvedImageProvider(image) case final provider?)
+          ResizeImage(
+            provider,
+            width: _maxDecodedSide,
+            height: _maxDecodedSide,
+            policy: ResizeImagePolicy.fit,
+          ),
+    ];
+
+/// Decodes [providers] and keeps their images until it is disposed of.
+///
+/// Neither callback comes while a widget is being built, and the last one
+/// may come after [dispose].
+class _DecodedParts {
+  _DecodedParts(
+    List<ImageProvider> providers, {
+    required this.onReady,
+    required this.onLost,
+  })  : _providers = providers,
+        _infos = List.filled(providers.length, null);
+
+  /// All of them are decoded.
+  final VoidCallback onReady;
+
+  /// The one at this place does not decode. Called once, for the first.
+  final ValueChanged<int> onLost;
+
+  final List<ImageProvider> _providers;
+  final List<ImageInfo?> _infos;
+  final _streams = <(ImageStream, ImageStreamListener)>[];
+  bool _failed = false;
+
+  /// Empty until all of them are decoded.
+  List<ui.Image> get images => _infos.contains(null)
+      ? const []
+      : [for (final info in _infos) info!.image];
+
+  /// Starts decoding. Another call does nothing.
+  void listen(ImageConfiguration configuration) {
+    if (_streams.isNotEmpty) {
+      return;
+    }
+    for (final (index, provider) in _providers.indexed) {
+      final stream = provider.resolve(configuration);
+      final listener = ImageStreamListener(
+        (info, _) {
+          _infos[index]?.dispose();
+          _infos[index] = info;
+          if (!_infos.contains(null)) {
+            // One decoded before arrives while the widget is being built.
+            scheduleMicrotask(onReady);
+          }
+        },
+        onError: (_, __) {
+          if (!_failed) {
+            _failed = true;
+            scheduleMicrotask(() => onLost(index));
+          }
+        },
+      );
+      _streams.add((stream, listener));
+      stream.addListener(listener);
+    }
+  }
+
+  void dispose() {
+    for (final (stream, listener) in _streams) {
+      stream.removeListener(listener);
+    }
+    for (final info in _infos) {
+      info?.dispose();
+    }
+  }
+}
+
+/// The size of [images] one after another along [axis], in pixels: all of
+/// them as wide (or high) as the largest.
+Size _joinedSize(List<ui.Image> images, Axis axis) {
+  final across = images.map((image) => _across(image, axis)).reduce(math.max);
+  final along = images.fold(
+    0.0,
+    (sum, image) => sum + _along(image, axis) * across / _across(image, axis),
+  );
+  return axis == Axis.vertical ? Size(across, along) : Size(along, across);
+}
+
+double _across(ui.Image image, Axis axis) =>
+    (axis == Axis.vertical ? image.width : image.height).toDouble();
+
+double _along(ui.Image image, Axis axis) =>
+    (axis == Axis.vertical ? image.height : image.width).toDouble();
+
+/// Fills its box, which has the proportions of [_joinedSize].
+class _JoinedPicture extends StatelessWidget {
+  const _JoinedPicture({
+    required this.images,
+    required this.axis,
+    this.semanticLabel,
+  });
+
+  final List<ui.Image> images;
+  final Axis axis;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final picture = CustomPaint(
+      key: const ValueKey('rd-joined-picture'),
+      size: Size.infinite,
+      painter: _JoinedPainter(images, axis),
+    );
+    return semanticLabel == null
+        ? picture
+        : Semantics(image: true, label: semanticLabel, child: picture);
+  }
+}
+
+class _JoinedPainter extends CustomPainter {
+  const _JoinedPainter(this.images, this.axis);
+
+  final List<ui.Image> images;
+  final Axis axis;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final upright = axis == Axis.vertical;
+    final whole = _joinedSize(images, axis);
+    final paint = Paint()
+      ..filterQuality = FilterQuality.medium
+      // Two parts share an edge that lies between two pixels of the screen
+      // more often than not. Smoothed, both would let what is behind them
+      // shine through there.
+      ..isAntiAlias = false;
+    var start = 0.0;
+    for (final image in images) {
+      final end = start +
+          _along(image, axis) /
+              _across(image, axis) *
+              (upright
+                  ? size.height * whole.width / whole.height
+                  : size.width * whole.height / whole.width);
+      canvas.drawImageRect(
+        image,
+        Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+        upright
+            ? Rect.fromLTRB(0, start, size.width, end)
+            : Rect.fromLTRB(start, 0, end, size.height),
+        paint,
+      );
+      start = end;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_JoinedPainter oldDelegate) =>
+      oldDelegate.axis != axis || !listEquals(oldDelegate.images, images);
 }

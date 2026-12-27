@@ -27,9 +27,17 @@ const _area = ValueKey('rd-image-viewer-area');
 /// Resolves every image to [png], at once or when [gate] completes; ids in
 /// [missing] do not exist.
 class _ReadyImageCacheService implements ImageCacheService {
-  _ReadyImageCacheService(this.png, {this.gate, this.missing = const {}});
+  _ReadyImageCacheService(
+    this.png, {
+    this.gate,
+    this.missing = const {},
+    this.byId = const {},
+  });
 
   final Uint8List png;
+
+  /// Images that are not [png].
+  final Map<String, Uint8List> byId;
   final Completer<void>? gate;
   final Set<String> missing;
   final requests = <ImageRequest>[];
@@ -45,7 +53,7 @@ class _ReadyImageCacheService implements ImageCacheService {
     }
     return missing.contains(request.id)
         ? const ResolvedImage.missing()
-        : ResolvedImage.bytes(png);
+        : ResolvedImage.bytes(byId[request.id] ?? png);
   }
 
   @override
@@ -107,11 +115,37 @@ class _Opener extends StatelessWidget {
   }
 }
 
-/// A blank PNG of [width] by [height] pixels.
-Future<Uint8List> _png(WidgetTester tester, int width, int height) async {
+/// A page with one button that opens the viewer on [image].
+class _PartsOpener extends StatelessWidget {
+  const _PartsOpener(this.image);
+
+  final RdViewerImage image;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: TextButton(
+          onPressed: () => showRdImageGallery(
+            context,
+            images: [image],
+            closeLabel: 'Close',
+            previousLabel: 'Previous',
+            nextLabel: 'Next',
+          ),
+          child: const Text('open'),
+        ),
+      );
+}
+
+/// A PNG of [width] by [height] pixels in one [color].
+Future<Uint8List> _png(
+  WidgetTester tester,
+  int width,
+  int height, {
+  Color color = const Color(0xFF336699),
+}) async {
   return (await tester.runAsync(() async {
     final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawPaint(Paint()..color = const Color(0xFF336699));
+    Canvas(recorder).drawPaint(Paint()..color = color);
     final picture = recorder.endRecording();
     final image = await picture.toImage(width, height);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -927,5 +961,292 @@ void main() {
     await _decoded(tester);
     expect(find.text('2 / 2'), findsOneWidget);
     expect(find.byKey(_missing), findsNothing);
+  });
+
+  group('a picture of several parts', () {
+    const joined = ValueKey('rd-joined-picture');
+    const red = Color(0xFFCC0000);
+    const green = Color(0xFF00CC00);
+    const blue = Color(0xFF0000CC);
+
+    RdViewerImage picture({Axis axis = Axis.vertical}) => RdViewerImage(
+          kind: CachedImageKind.fullArt,
+          id: 'a',
+          title: 'Joined',
+          furtherParts: const ['b', 'c'],
+          partsAxis: axis,
+        );
+
+    Future<_ReadyImageCacheService> open(
+      WidgetTester tester, {
+      required RdViewerImage image,
+      required Map<String, (int, int, Color)> parts,
+      Set<String> missing = const {},
+      Set<String> broken = const {},
+      Size size = _desktop,
+    }) async {
+      final service = _ReadyImageCacheService(
+        Uint8List(0),
+        missing: missing,
+        byId: {
+          for (final MapEntry(:key, value: (width, height, color))
+              in parts.entries)
+            key: broken.contains(key)
+                ? Uint8List.fromList([1, 2, 3])
+                : await _png(tester, width, height, color: color),
+        },
+      );
+      await _tapOpen(tester, service, opener: _PartsOpener(image), size: size);
+      await _decoded(tester);
+      return service;
+    }
+
+    /// The colors of the picture along its middle, every [step] pixels.
+    Future<List<Color>> colors(
+      WidgetTester tester,
+      Axis axis, {
+      required double step,
+    }) async {
+      final box = tester.renderObject<RenderBox>(find.byKey(joined));
+      final painter = tester.widget<CustomPaint>(find.byKey(joined)).painter!;
+      final size = box.size;
+      return (await tester.runAsync(() async {
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder)
+          ..drawPaint(Paint()..color = const Color(0xFFFFFFFF));
+        painter.paint(canvas, size);
+        final image = await recorder
+            .endRecording()
+            .toImage(size.width.floor(), size.height.floor());
+        final data = (await image.toByteData())!;
+        Color at(int x, int y) {
+          final offset = (y * image.width + x) * 4;
+          return Color.fromARGB(
+            data.getUint8(offset + 3),
+            data.getUint8(offset),
+            data.getUint8(offset + 1),
+            data.getUint8(offset + 2),
+          );
+        }
+
+        return axis == Axis.vertical
+            ? [
+                for (var y = 0.0; y < image.height; y += step)
+                  at(image.width ~/ 2, y.floor()),
+              ]
+            : [
+                for (var x = 0.0; x < image.width; x += step)
+                  at(x.floor(), image.height ~/ 2),
+              ];
+      }))!;
+    }
+
+    testWidgets('shows them below one another without a gap', (tester) async {
+      final service = await open(
+        tester,
+        image: picture(),
+        // The second is half as wide: scaled up it counts twice its height.
+        parts: {
+          'a': (100, 150, red),
+          'b': (50, 50, green),
+          'c': (100, 50, blue),
+        },
+      );
+
+      expect(service.ids, ['a', 'b', 'c']);
+      expect(find.byType(Image), findsNothing);
+      expect(find.byKey(_position), findsNothing);
+      expect(find.byKey(_next), findsNothing);
+      // 100 by 300 in a window of 1440 by 900.
+      expect(
+        tester.getRect(find.byKey(joined)),
+        const Rect.fromLTWH(570, 0, 300, 900),
+      );
+      expect(_percent(tester), '300%');
+      expect(find.bySemanticsLabel('Joined'), findsWidgets);
+      expect(await colors(tester, Axis.vertical, step: 1), [
+        for (var y = 0; y < 900; y++)
+          y < 450
+              ? red
+              : y < 750
+                  ? green
+                  : blue,
+      ]);
+    });
+
+    testWidgets('has no gap where parts meet between two pixels',
+        (tester) async {
+      await open(
+        tester,
+        image: picture(),
+        parts: {
+          'a': (97, 101, red),
+          'b': (97, 103, red),
+          'c': (97, 107, red),
+        },
+      );
+      expect(
+        (await colors(tester, Axis.vertical, step: 1)).toSet(),
+        {red},
+      );
+    });
+
+    testWidgets('shows them side by side', (tester) async {
+      await open(
+        tester,
+        image: picture(axis: Axis.horizontal),
+        parts: {
+          'a': (100, 100, red),
+          'b': (100, 50, green),
+          'c': (100, 100, blue),
+        },
+      );
+      expect(
+        tester.getRect(find.byKey(joined)),
+        const Rect.fromLTWH(0, 270, 1440, 360),
+      );
+      expect(await colors(tester, Axis.horizontal, step: 360), [
+        red,
+        green,
+        green,
+        blue,
+      ]);
+    });
+
+    testWidgets('zooms and moves as one', (tester) async {
+      await open(
+        tester,
+        image: picture(),
+        size: _phone,
+        parts: {
+          'a': (390, 700, red),
+          'b': (390, 700, green),
+          'c': (390, 700, blue),
+        },
+      );
+      final fitted = tester.getRect(find.byKey(joined));
+      expect(fitted.height, 844);
+      await _doubleTapAt(tester, _phone.center(Offset.zero));
+      final zoomed = tester.getRect(find.byKey(joined));
+      expect(zoomed.height, moreOrLessEquals(844 * 2.5));
+      await tester.dragFrom(const Offset(190, 400), const Offset(0, 200));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byKey(joined)).top, greaterThan(zoomed.top));
+    });
+
+    testWidgets('gives way to the other parts when one is missing',
+        (tester) async {
+      await open(
+        tester,
+        image: picture(),
+        missing: {'b'},
+        parts: {'a': (100, 100, red), 'c': (100, 200, blue)},
+      );
+      expect(find.byKey(joined), findsNothing);
+      expect(find.text('1 / 2'), findsOneWidget);
+      expect(_rect(tester).size, const Size(900, 900));
+
+      await tester.tap(find.byKey(_next));
+      await tester.pump();
+      await _decoded(tester);
+      expect(find.text('2 / 2'), findsOneWidget);
+      expect(_rect(tester).size, const Size(450, 900));
+    });
+
+    testWidgets('gives way when one does not decode', (tester) async {
+      await open(
+        tester,
+        image: picture(),
+        broken: {'c'},
+        parts: {
+          'a': (100, 100, red),
+          'b': (100, 100, green),
+          'c': (100, 100, blue),
+        },
+      );
+      expect(find.byKey(joined), findsNothing);
+      expect(find.text('1 / 2'), findsOneWidget);
+    });
+
+    testWidgets('is missing when none of them is there', (tester) async {
+      final service = _ReadyImageCacheService(
+        Uint8List(0),
+        missing: {'a', 'b', 'c'},
+      );
+      await _tapOpen(tester, service, opener: _PartsOpener(picture()));
+      expect(find.byKey(_missing), findsOneWidget);
+      expect(find.byKey(_position), findsNothing);
+    });
+  });
+
+  group('RdJoinedImage', () {
+    Future<List<String>> pump(
+      WidgetTester tester, {
+      Set<String> missing = const {},
+      required Widget Function(Widget child) around,
+    }) async {
+      final lost = <String>[];
+      final service = _ReadyImageCacheService(
+        await _png(tester, 100, 100),
+        missing: missing,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [imageCacheServiceProvider.overrideWithValue(service)],
+          child: MaterialApp(
+            home: around(
+              RdJoinedImage(
+                kind: CachedImageKind.storyImage,
+                ids: const ['a', 'b'],
+                axis: Axis.vertical,
+                loading: const Text('loading'),
+                onLost: lost.add,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('loading'), findsOneWidget);
+      for (var turn = 0; turn < 50 && lost.isEmpty; turn++) {
+        if (find.text('loading').evaluate().isEmpty) {
+          break;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
+      return lost;
+    }
+
+    const joined = ValueKey('rd-joined-picture');
+
+    testWidgets('stands whole in a box', (tester) async {
+      await pump(
+        tester,
+        around: (child) => Center(
+          child: SizedBox(width: 320, height: 180, child: child),
+        ),
+      );
+      expect(tester.getSize(find.byKey(joined)), const Size(90, 180));
+    });
+
+    testWidgets('is as wide as a list lets it', (tester) async {
+      await pump(
+        tester,
+        around: (child) => ListView(children: [child]),
+      );
+      expect(tester.getSize(find.byKey(joined)), const Size(800, 1600));
+    });
+
+    testWidgets('tells which part is missing', (tester) async {
+      final lost = await pump(
+        tester,
+        missing: {'b'},
+        around: (child) => ListView(children: [child]),
+      );
+      expect(lost, ['b']);
+      expect(find.byKey(joined), findsNothing);
+    });
   });
 }
