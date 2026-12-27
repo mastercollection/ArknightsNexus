@@ -11,7 +11,7 @@ const autochessDeckParameter = 'code';
 const _kind = 'd';
 const _version = 1;
 
-/// More than any season allows; a code with more is not ours.
+/// More than board and bench of any season hold; a code with more is not ours.
 const _maxPieces = 30;
 const _maxItems = 12;
 final _idPattern = RegExp(r'^[A-Za-z0-9_]{1,64}$');

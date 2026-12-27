@@ -10,7 +10,15 @@ import '../../../ui/redesign/rd_widgets.dart';
 /// What the builder counts by the season's tables and what is our own
 /// reading or limit.
 void openAutochessDeckHelp(BuildContext context, NexusI18n i18n) {
-  const topics = ['build', 'count', 'harmony', 'slots', 'damazti', 'saved'];
+  const topics = [
+    'build',
+    'count',
+    'harmony',
+    'slots',
+    'damazti',
+    'effects',
+    'saved',
+  ];
   const numbers = {
     'slots': autochessAssumedEquipSlots,
     'decks': autochessMaxDecks,

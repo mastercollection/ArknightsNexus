@@ -173,7 +173,10 @@ void main() {
         findsOneWidget,
       );
       await tap(tester, 'autochess-pick-sample_yan_2_a');
-      expect(find.text('2/10'), findsOneWidget);
+      expect(
+        tester.widget<Text>(key('autochess-pick-places')).data,
+        '전장 2/8 · 정비 구역 0/10',
+      );
       await close(tester);
 
       expect(inside('autochess-deck-piece-0', '쿠오라'), findsOneWidget);
@@ -232,14 +235,8 @@ void main() {
         ),
       );
       expect(find.text('8/8'), findsOneWidget);
-      expect(
-        find.textContaining(_text('count.pieces', {'count': 10, 'max': 10})),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining(_text('count.equipment', {'count': 2, 'max': 5})),
-        findsOneWidget,
-      );
+      expect(find.text('2/10'), findsOneWidget);
+      expect(find.text('전장 8/8 · 정비 구역 2/10'), findsOneWidget);
       expect(find.text('염국의 벗'), findsOneWidget);
       // Harmony adds one to the four on the board.
       expect(inside('autochess-bond-$sampleCoreBond', '5/6'), findsOneWidget);
@@ -252,15 +249,17 @@ void main() {
     });
   }
 
-  testWidgets('a full deck, a full board and own-choice limits say so',
-      (tester) async {
+  testWidgets('full places and own-choice limits say so', (tester) async {
     await open(
       tester,
-      deck: _deck([for (var i = 0; i < 8; i++) _piece('sample_yan_1_a')]),
+      deck: _deck([
+        for (var i = 0; i < 8; i++) _piece('sample_yan_1_a'),
+        for (var i = 0; i < 8; i++) _piece('sample_yan_1_a', onBoard: false),
+      ]),
     );
     await tap(tester, 'autochess-add');
     await tap(tester, 'autochess-pick-sample_diy_a');
-    // The board is full: the ninth goes to the bench.
+    // The board is full: the next goes to the bench.
     expect(current(tester).pieces.last.onBoard, isFalse);
     await tap(tester, 'autochess-pick-sample_diy_a');
     expect(
@@ -271,10 +270,10 @@ void main() {
     await tap(tester, 'autochess-pick-sample_yan_2_a');
     await tap(tester, 'autochess-pick-sample_yan_2_a');
     expect(
-      find.text(_text('problem.deckFull', {'deck': 10})),
+      find.text(_text('problem.deckFull', {'board': 8, 'bench': 10})),
       findsOneWidget,
     );
-    expect(current(tester).pieces, hasLength(10));
+    expect(current(tester).pieces, hasLength(18));
     await letMessagePass(tester);
     await close(tester);
 
@@ -286,6 +285,32 @@ void main() {
     );
     expect(current(tester).pieces[8].onBoard, isFalse);
     await letMessagePass(tester);
+    await close(tester);
+
+    await tap(tester, 'autochess-deck-piece-0');
+    await tap(tester, 'autochess-place-bench');
+    expect(
+      find.text(_text('problem.benchFull', {'bench': 10})),
+      findsOneWidget,
+    );
+    expect(current(tester).pieces.first.onBoard, isTrue);
+    await letMessagePass(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Harmony brings the first operator of a core bond one more',
+      (tester) async {
+    await open(tester, deck: _deck([_piece('sample_mani_a')]));
+    await tap(tester, 'autochess-bonds-all');
+    const bond = 'autochess-bond-$sampleCoreBond';
+    expect(inside(bond, '0/3'), findsOneWidget);
+    expect(inside(bond, _text('bond.missing', {'count': 2})), findsOneWidget);
+    await tester.ensureVisible(inside(bond, '염국').first);
+    await tester.pumpAndSettle();
+    await tester.tap(inside(bond, '염국').first);
+    await tester.pumpAndSettle();
+    expect(inside(bond, _text('bond.harmonyAhead')), findsOneWidget);
+    expect(inside(bond, _text('bond.harmony')), findsNothing);
   });
 
   testWidgets('the picker filters by name, tier and bond', (tester) async {
@@ -356,8 +381,7 @@ void main() {
     expect(find.textContaining('가정'), findsNothing);
   });
 
-  testWidgets('the season limits the equipment of the whole deck',
-      (tester) async {
+  testWidgets('only the slots of a piece limit its equipment', (tester) async {
     await open(
       tester,
       deck: _deck([
@@ -374,12 +398,11 @@ void main() {
     await tap(tester, 'autochess-deck-piece-1');
     await tap(tester, 'autochess-equip');
     await tap(tester, 'autochess-item-$samplePlainItem');
+    // The season's 5 are those nobody wears.
     expect(
-      find.text(_text('problem.equipmentFull', {'equipment': 5})),
-      findsOneWidget,
+      [for (final piece in current(tester).pieces) piece.itemIds.length],
+      [4, 2],
     );
-    expect(current(tester).equipmentCount, 5);
-    await letMessagePass(tester);
   });
 
   testWidgets('the page of a piece is linked only when it is there',
@@ -547,7 +570,13 @@ void main() {
         find.text(_text('help.saved', {'decks': 30})),
         findsOneWidget,
       );
-      for (final topic in ['build', 'count', 'harmony', 'damazti']) {
+      for (final topic in [
+        'build',
+        'count',
+        'harmony',
+        'damazti',
+        'effects',
+      ]) {
         expect(find.text(_text('help.$topic')), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
@@ -585,6 +614,17 @@ void main() {
       await tap(tester, 'autochess-decks');
       await tester.tap(find.text('염국 덱'));
       await tester.pumpAndSettle();
+      // The one being built is not saved.
+      expect(find.text(_text('replace.ask', {'count': 1})), findsOneWidget);
+      await tester.tap(find.text(_text('shared.keep')));
+      await tester.pumpAndSettle();
+      expect(current(tester).pieces, hasLength(2));
+
+      await tap(tester, 'autochess-decks');
+      await tester.tap(find.text('염국 덱'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_text('shared.replace')));
+      await tester.pumpAndSettle();
       expect(current(tester).pieces.single.pieceId, 'sample_yan_1_a');
       await letMessagePass(tester);
 
@@ -598,6 +638,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a saved deck gives way to another without a question',
+      (tester) async {
+    final first = _deck([_piece('sample_yan_1_a')]);
+    final second = _deck([_piece('sample_yan_2_a')]);
+    await UserDataService(repository).writeToolState(
+      autochessDecksToolId,
+      autochessDecksToJson([
+        for (final (name, deck) in [('하나', first), ('둘', second)])
+          AutochessSavedDeck(
+            seasonId: _season,
+            name: name,
+            savedAt: 1,
+            code: encodeAutochessDeck(deck),
+          ),
+      ]),
+    );
+    await open(tester, deck: first);
+    await tap(tester, 'autochess-decks');
+    await tester.tap(find.text('둘'));
+    await tester.pumpAndSettle();
+    expect(find.text(_text('replace.ask', {'count': 1})), findsNothing);
+    expect(current(tester).pieces.single.pieceId, 'sample_yan_2_a');
+    await letMessagePass(tester);
+  });
 
   testWidgets('no more than thirty decks over all seasons', (tester) async {
     final code = encodeAutochessDeck(

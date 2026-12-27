@@ -30,9 +30,8 @@ void showAutochessDeckProblem(
     showNexusMessage(
       context,
       i18n.t('autochess_deck.problem.${problem.name}', {
-        'deck': rules.season.rules.maxDeck,
-        'board': rules.season.rules.maxBoard,
-        'equipment': rules.season.rules.maxEquipment ?? 0,
+        'board': rules.maxBoard,
+        'bench': rules.maxBench,
         'diy': rules.season.rules.diyLimits[tier] ?? 0,
         'tier': tier,
       }),
@@ -43,6 +42,17 @@ void showAutochessDeckProblem(
 /// come from another region.
 AutochessDeck watchAutochessDeck(WidgetRef ref, AutochessDeckRules rules) =>
     rules.fit(ref.watch(autochessDeckProvider(rules.season.info.id))).$1;
+
+/// How full the board and the bench of [deck] are.
+String autochessDeckPlaces(
+  NexusI18n i18n,
+  AutochessDeckRules rules,
+  AutochessDeck deck,
+) =>
+    [
+      '${i18n.t('autochess_deck.board')} ${deck.boardCount}/${rules.maxBoard}',
+      '${i18n.t('autochess_deck.bench')} ${deck.benchCount}/${rules.maxBench}',
+    ].join(' · ');
 
 /// The picture of a piece, marked when it is golden. An own-choice piece and
 /// one whose picture is missing show a letter in a box of the same size.
@@ -113,9 +123,7 @@ class AutochessDeckPlace extends StatelessWidget {
               style: RdText.sectionTitle,
             ),
             Text(
-              board
-                  ? '${indexes.length}/${rules.season.rules.maxBoard}'
-                  : '${indexes.length}',
+              '${indexes.length}/${board ? rules.maxBoard : rules.maxBench}',
               style: RdText.mono(fontSize: 13, color: RdColors.muted),
             ),
           ],
@@ -746,29 +754,23 @@ class _PiecePickerState extends ConsumerState<_PiecePicker> {
                 onChanged: (tiers) => setState(() => _tiers = tiers),
               ),
             ),
-            Row(
-              spacing: 10,
-              children: [
-                Expanded(
-                  child: RdSelect<String>(
-                    key: const ValueKey('autochess-pick-bond'),
-                    label: i18n.t('autochess.page.bonds'),
-                    value: _bondId,
-                    height: 40,
-                    options: [
-                      RdSelectOption('', i18n.t('autochess_deck.bonds.any')),
-                      for (final bond in season.bonds)
-                        if (bond.pieceIds.isNotEmpty)
-                          RdSelectOption(bond.id, bond.name),
-                    ],
-                    onChanged: (id) => setState(() => _bondId = id),
-                  ),
-                ),
-                Text(
-                  '${deck.pieces.length}/${season.rules.maxDeck}',
-                  style: RdText.mono(fontSize: 14, color: RdColors.text2),
-                ),
+            RdSelect<String>(
+              key: const ValueKey('autochess-pick-bond'),
+              label: i18n.t('autochess.page.bonds'),
+              value: _bondId,
+              height: 40,
+              options: [
+                RdSelectOption('', i18n.t('autochess_deck.bonds.any')),
+                for (final bond in season.bonds)
+                  if (bond.pieceIds.isNotEmpty)
+                    RdSelectOption(bond.id, bond.name),
               ],
+              onChanged: (id) => setState(() => _bondId = id),
+            ),
+            Text(
+              autochessDeckPlaces(i18n, rules, deck),
+              key: const ValueKey('autochess-pick-places'),
+              style: RdText.secondary,
             ),
             Expanded(
               child: pieces.isEmpty

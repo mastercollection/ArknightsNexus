@@ -70,8 +70,7 @@ final class AutochessDeck {
 
   int get boardCount => pieces.where((piece) => piece.onBoard).length;
 
-  int get equipmentCount =>
-      pieces.fold(0, (sum, piece) => sum + piece.itemIds.length);
+  int get benchCount => pieces.length - boardCount;
 
   AutochessDeck withBand(String? bandId) =>
       AutochessDeck(seasonId: seasonId, pieces: pieces, bandId: bandId);
@@ -85,17 +84,16 @@ final class AutochessDeck {
 
 /// Why a change of a deck is refused.
 enum AutochessDeckProblem {
+  /// Neither the board nor the bench has a place left.
   deckFull,
   boardFull,
+  benchFull,
 
   /// The season allows no more own-choice pieces of the tier.
   diyFull,
 
   /// The piece wears all it can.
   slotsFull,
-
-  /// The deck has all the equipment the season allows.
-  equipmentFull,
 }
 
 /// How a bond stands in a deck.
@@ -113,6 +111,7 @@ final class AutochessBondState {
     required this.count,
     required this.status,
     this.harmony = false,
+    this.harmonyAhead = false,
     this.missing = 0,
     this.surplus = 0,
     this.nextStep,
@@ -128,6 +127,10 @@ final class AutochessBondState {
 
   /// Whether one of [count] comes from Harmony.
   final bool harmony;
+
+  /// Whether Harmony will add one as soon as the bond has a piece on the
+  /// board; [missing] allows for it.
+  final bool harmonyAhead;
 
   /// How many more turn an off bond on.
   final int missing;
@@ -148,7 +151,14 @@ final class AutochessBondState {
 
 /// The rules of a season for the decks built from its pieces.
 ///
-/// The limits are the season's; three readings of the texts are ours: two
+/// The limits are the season's. [AutochessRules.maxDeck] is the size of the
+/// bench, which comes on top of the board: the tables call the bench "deck"
+/// (`isActiveInDeck` marks the bonds whose text says that operators on the
+/// bench count), and every field of the maps has that many places for it.
+/// [AutochessRules.maxEquipment] is in the same way the room for equipment
+/// nobody wears, which a deck does not hold.
+///
+/// Three readings of the texts are ours: two
 /// copies of a piece are one operator in every count of a bond (the texts
 /// say "different" only for the steps and for the bond that works alone),
 /// Harmony adds one to every core bond with a piece on the board, and a
@@ -169,7 +179,11 @@ final class AutochessDeckRules {
   final Map<String, AutochessItem> items;
   final Map<String, AutochessBand> bands;
 
-  AutochessRules get _limits => season.rules;
+  /// The places on the board.
+  int get maxBoard => season.rules.maxBoard;
+
+  /// The places on the bench.
+  int get maxBench => season.rules.maxDeck;
 
   int slotsOf(AutochessDeckPiece piece) {
     final data = pieces[piece.pieceId];
@@ -181,16 +195,17 @@ final class AutochessDeckRules {
     AutochessDeck deck,
     AutochessPiece piece,
   ) {
-    if (deck.pieces.length >= _limits.maxDeck) {
+    if (deck.boardCount >= maxBoard && deck.benchCount >= maxBench) {
       return AutochessDeckProblem.deckFull;
     }
-    final limit = _limits.diyLimits[piece.tier];
-    if (piece.kind == AutochessPieceKind.diy &&
+    return _diyFull(deck, piece) ? AutochessDeckProblem.diyFull : null;
+  }
+
+  bool _diyFull(AutochessDeck deck, AutochessPiece piece) {
+    final limit = season.rules.diyLimits[piece.tier];
+    return piece.kind == AutochessPieceKind.diy &&
         limit != null &&
-        diyCount(deck, piece.tier) >= limit) {
-      return AutochessDeckProblem.diyFull;
-    }
-    return null;
+        diyCount(deck, piece.tier) >= limit;
   }
 
   /// The own-choice pieces of [tier] in [deck].
@@ -213,7 +228,7 @@ final class AutochessDeckRules {
         ...deck.pieces,
         AutochessDeckPiece(
           pieceId: piece.id,
-          onBoard: deck.boardCount < _limits.maxBoard,
+          onBoard: deck.boardCount < maxBoard,
         ),
       ]),
       null,
@@ -230,10 +245,14 @@ final class AutochessDeckRules {
     int index, {
     required bool onBoard,
   }) {
-    if (onBoard &&
-        !deck.pieces[index].onBoard &&
-        deck.boardCount >= _limits.maxBoard) {
+    if (onBoard == deck.pieces[index].onBoard) {
+      return (deck, null);
+    }
+    if (onBoard && deck.boardCount >= maxBoard) {
       return (deck, AutochessDeckProblem.boardFull);
+    }
+    if (!onBoard && deck.benchCount >= maxBench) {
+      return (deck, AutochessDeckProblem.benchFull);
     }
     return (
       _replace(deck, index, deck.pieces[index].copyWith(onBoard: onBoard)),
@@ -261,10 +280,6 @@ final class AutochessDeckRules {
     final piece = deck.pieces[index];
     if (piece.itemIds.length >= slotsOf(piece)) {
       return AutochessDeckProblem.slotsFull;
-    }
-    final limit = _limits.maxEquipment;
-    if (limit != null && deck.equipmentCount >= limit) {
-      return AutochessDeckProblem.equipmentFull;
     }
     return null;
   }
@@ -322,7 +337,10 @@ final class AutochessDeckRules {
     var fitted = AutochessDeck(seasonId: season.info.id);
     for (final entry in deck.pieces) {
       final piece = pieces[entry.pieceId];
-      if (piece == null || problemOfAdding(fitted, piece) != null) {
+      final onBoard = entry.onBoard && fitted.boardCount < maxBoard;
+      if (piece == null ||
+          _diyFull(fitted, piece) ||
+          !onBoard && fitted.benchCount >= maxBench) {
         dropped += 1 + entry.itemIds.length;
         continue;
       }
@@ -332,7 +350,7 @@ final class AutochessDeckRules {
         AutochessDeckPiece(
           pieceId: piece.id,
           golden: entry.golden,
-          onBoard: entry.onBoard && fitted.boardCount < _limits.maxBoard,
+          onBoard: onBoard,
         ),
       ]);
       for (final id in entry.itemIds) {
@@ -424,9 +442,8 @@ final class AutochessDeckRules {
     final own = golden
         ? counted.where((piece) => piece.golden).length
         : {for (final piece in counted) piece.pieceId}.length;
-    final raised = harmony &&
-        bond.kind == AutochessBondKind.core &&
-        counted.any((piece) => piece.onBoard);
+    final harmonic = harmony && bond.kind == AutochessBondKind.core;
+    final raised = harmonic && counted.any((piece) => piece.onBoard);
     final count = own + (raised ? 1 : 0);
 
     final first = bond.counts.firstOrNull;
@@ -442,13 +459,20 @@ final class AutochessDeckRules {
       _ => AutochessBondStatus.unknown,
     };
     final off = status == AutochessBondStatus.off;
+    final ahead = harmonic && !raised && off;
     final phases = bond.phases;
     return AutochessBondState(
       bond: bond,
       count: count,
       status: status,
       harmony: raised,
-      missing: off ? math.max(0, first! - count) : 0,
+      harmonyAhead: ahead,
+      missing: !off
+          ? 0
+          : ahead
+              // The first piece on the board brings one more with it.
+              ? math.max(1, first! - count - 1)
+              : math.max(0, first! - count),
       surplus: off && bond.rule == AutochessBondRule.below
           ? math.max(0, count - end! + 1)
           : 0,

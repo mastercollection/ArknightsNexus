@@ -58,7 +58,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.piece.add': '오퍼레이터 추가',
     'autochess_deck.piece.search': '오퍼레이터 이름',
     'autochess_deck.piece.inDeck': '{count}명 추가됨',
-    'autochess_deck.piece.diy': '자유 선택',
+    'autochess_deck.piece.diy': '선발 오퍼레이터',
     'autochess_deck.piece.diy.note':
         '보유한 오퍼레이터 중에서 직접 고르는 자리입니다. 데이터에 맹약이 없어 맹약 수에는 넣지 않습니다.',
     'autochess_deck.piece.noBond': '맹약 없음',
@@ -96,6 +96,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.bond.scope.deck': '정비 구역의 오퍼레이터도 셉니다.',
     'autochess_deck.bond.scope.all': '소속과 관계없이 전장의 정예화 오퍼레이터를 셉니다.',
     'autochess_deck.bond.harmony': '[조화] 효과로 1명을 더해 셌습니다.',
+    'autochess_deck.bond.harmonyAhead':
+        '[조화] 효과로 첫 오퍼레이터를 전장에 놓으면 1명을 더해 셉니다. 필요한 인원은 이를 반영한 수입니다.',
     'autochess_deck.bond.steps': '단계: {steps}명',
     'autochess_deck.bond.stackSteps': '중첩 수에 따른 단계: {steps}',
     'autochess_deck.bond.textSteps': '추가 단계가 있다면 설명에만 나옵니다. 데이터에는 숫자가 따로 없습니다.',
@@ -105,13 +107,12 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.tiers': '티어별 구성',
     'autochess_deck.tiers.row': '{tier}티어 {count}명, 전장 {board}명',
     'autochess_deck.tiers.note': '흐린 칸은 정비 구역입니다.',
-    'autochess_deck.count.pieces': '오퍼레이터 {count}/{max}',
-    'autochess_deck.count.equipment': '장비 {count}/{max}',
-    'autochess_deck.problem.deckFull': '덱에는 {deck}명까지 넣을 수 있습니다.',
+    'autochess_deck.problem.deckFull':
+        '전장({board}명)과 정비 구역({bench}명)이 모두 찼습니다.',
     'autochess_deck.problem.boardFull': '전장에는 {board}명까지 놓을 수 있습니다.',
-    'autochess_deck.problem.diyFull': '{tier}티어 자유 선택은 {diy}명까지 넣을 수 있습니다.',
+    'autochess_deck.problem.benchFull': '정비 구역에는 {bench}명까지 놓을 수 있습니다.',
+    'autochess_deck.problem.diyFull': '{tier}티어 선발 오퍼레이터는 {diy}명까지 넣을 수 있습니다.',
     'autochess_deck.problem.slotsFull': '이 오퍼레이터는 장비를 더 장착할 수 없습니다.',
-    'autochess_deck.problem.equipmentFull': '덱 전체의 장비는 {equipment}개까지입니다.',
     'autochess_deck.saved': '저장·공유',
     'autochess_deck.saved.current': '현재 덱',
     'autochess_deck.saved.nothing': '덱이 비어 있어 저장하거나 공유할 수 없습니다.',
@@ -132,6 +133,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.paste': '공유받은 덱 열기',
     'autochess_deck.open': '열기',
     'autochess_deck.opened': '덱을 열었습니다.',
+    'autochess_deck.replace': '덱 열기',
+    'autochess_deck.replace.ask':
+        '지금 구성 중인 덱은 저장되지 않았습니다. 이 덱(오퍼레이터 {count}명)으로 바꿀까요?',
     'autochess_deck.code.malformed': '올바른 덱 코드가 아니거나 일부가 빠졌습니다.',
     'autochess_deck.code.wrongKind': '다른 도구의 코드입니다.',
     'autochess_deck.code.newerVersion': '더 새로운 버전의 앱에서 만든 코드입니다. 앱을 업데이트하세요.',
@@ -148,7 +152,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help': '덱 구성 도움말',
     'autochess_deck.help.build.title': '덱 구성',
     'autochess_deck.help.build':
-        '오퍼레이터를 추가하면 전장에, 전장이 차면 정비 구역에 놓입니다. 카드를 누르면 정예화, 배치, 장비를 바꿀 수 있습니다. 최대 수는 시즌 데이터의 값입니다. 덱을 평가하거나 추천하지는 않습니다.',
+        "오퍼레이터를 추가하면 전장에, 전장이 차면 정비 구역에 놓입니다. 카드를 누르면 정예화, 배치, 장비를 바꿀 수 있습니다. 전장과 정비 구역의 최대 인원은 시즌 데이터의 값이며 따로 셉니다. 데이터에서 '덱'이라고 부르는 인원을 정비 구역의 자리로 본 것은 저희의 해석입니다. 덱을 평가하거나 추천하지는 않습니다.",
     'autochess_deck.help.count.title': '맹약 인원',
     'autochess_deck.help.count':
         "같은 오퍼레이터를 둘 넣거나 정예화해도 맹약에서는 1명으로 셉니다. 게임 설명은 다음 단계에서만 '서로 다른' 오퍼레이터라고 밝히며, 첫 활성화 조건과 [독행]도 같다고 본 것은 저희의 해석입니다. [궁극기]는 정예화 오퍼레이터를 한 명씩 셉니다.",
@@ -161,6 +165,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help.damazti.title': '장비로 얻는 맹약',
     'autochess_deck.help.damazti':
         '변형 구조체를 장착한 오퍼레이터는 함께 장착한 다른 장비가 가리키는 맹약도 얻습니다. 다른 장비만으로는 맹약이 늘지 않습니다.',
+    'autochess_deck.help.effects.title': '계산하지 않는 효과',
+    'autochess_deck.help.effects':
+        '장착하면 바로 파기되는 장비나 최대 배치 인원을 바꾸는 장비처럼, 효과가 칸 수와 인원 제한에 영향을 주는 경우는 반영하지 않습니다. 특정 오퍼레이터가 장착할 수 없다는 조건도 확인하지 않으니 장비 설명을 참고하세요. 장착하지 않고 놓아둔 장비는 덱에 담지 않습니다.',
     'autochess_deck.help.saved.title': '저장과 공유',
     'autochess_deck.help.saved':
         '구성 중인 덱은 앱을 닫으면 사라지므로 저장해 두세요. 모든 시즌을 합쳐 {decks}개까지 저장할 수 있습니다. 링크와 코드에는 시즌, 오퍼레이터, 장비, 전략만 들어갑니다.',
@@ -179,6 +186,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.enemies.rounds.note':
         '展开回合即可读取数据中列出的敌人。“可替换位置”中的一部分会被特训敌人及其一同出现的敌人替换，而不是额外增加。各位置由谁替换，是我们根据游戏数据作出的理解。',
     'autochess_deck.enemies.bosses.note': '生命值为所选模拟中的数值。一个回合有多名候选领袖时，只会出现其中一名。',
+    'autochess_deck.enemies.hpInferred':
+        '该赛季的数据没有写明哪个数值是最低难度模拟的生命值。这里把未标注难度的数值视为该生命值，属于推测。',
     'autochess_deck.enemies.bosses.none': '该模拟中没有领袖。',
     'autochess_deck.enemies.firstHalf': '前半段',
     'autochess_deck.enemies.secondHalf': '后半段',
@@ -186,17 +195,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.enemies.eliteEscorts': '以精英形式一同出现：{names}',
     'autochess_deck.enemies.hidden': '隐藏领袖',
     'autochess_deck.enemies.oneOf': '{count}种中的一种',
-    'autochess_deck.enemies.hpInferred':
-        '该赛季的数据没有写明哪个数值是最低难度模拟的生命值。这里把未标注难度的数值视为该生命值，属于推测。',
     'autochess_deck.enemies.round.none': '数据中没有该回合的敌人。',
     'autochess_deck.enemies.round.variable': '部分敌人随机或按条件出现，数量可能与实际不同。',
-    'autochess_deck.round': '第{number}回合',
-    'autochess_deck.map': '地图{number}',
-    'autochess_deck.maps.none': '没有该赛季的地图数据。',
-    'autochess_deck.maps.allModes': '所有模拟中均会出现。',
-    'autochess_deck.maps.modes': '出现于：{modes}',
-    'autochess_deck.maps.modeCount': '{all}种模拟中的{count}种会出现。',
-    'autochess_deck.maps.zoomIn': '放大查看',
     'autochess_deck.enemies.round.fixed': '固定敌人',
     'autochess_deck.enemies.round.slots': '可替换位置',
     'autochess_deck.enemies.slot.normal': '普通敌人',
@@ -205,6 +205,13 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.enemies.slot.ground': '地面',
     'autochess_deck.enemies.slot.air': '空中',
     'autochess_deck.enemies.slot.default': '数据中列出的敌人：{name}',
+    'autochess_deck.round': '第{number}回合',
+    'autochess_deck.map': '地图{number}',
+    'autochess_deck.maps.none': '没有该赛季的地图数据。',
+    'autochess_deck.maps.allModes': '所有模拟中均会出现。',
+    'autochess_deck.maps.modes': '出现于：{modes}',
+    'autochess_deck.maps.modeCount': '{all}种模拟中的{count}种会出现。',
+    'autochess_deck.maps.zoomIn': '放大查看',
     'autochess_deck.maps.zoomOut': '查看全图',
     'autochess_deck.maps.noText': '游戏数据中没有说明。',
     'autochess_deck.tier': '{tier}阶',
@@ -219,8 +226,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.piece.add': '添加干员',
     'autochess_deck.piece.search': '干员名称',
     'autochess_deck.piece.inDeck': '已添加{count}名',
-    'autochess_deck.piece.diy': '自选干员',
-    'autochess_deck.piece.diy.note': '由玩家自选干员的位置。数据中没有标明盟约，因此不计入盟约人数。',
+    'autochess_deck.piece.diy': '自编干员',
+    'autochess_deck.piece.diy.note': '由玩家自行选择干员的位置。数据中没有标明盟约，因此不计入盟约人数。',
     'autochess_deck.piece.noBond': '无盟约',
     'autochess_deck.piece.open': '查看详情',
     'autochess_deck.piece.remove': '移出卡组',
@@ -255,6 +262,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.bond.scope.deck': '整备区的干员也计入。',
     'autochess_deck.bond.scope.all': '计入场上所有精锐干员，不限所属盟约。',
     'autochess_deck.bond.harmony': '已计入【调和】带来的+1。',
+    'autochess_deck.bond.harmonyAhead': '受【调和】影响，首名干员上场时人数会额外+1，所需人数已将其计算在内。',
     'autochess_deck.bond.steps': '阶段：{steps}名',
     'autochess_deck.bond.stackSteps': '按层数划分的阶段：{steps}',
     'autochess_deck.bond.textSteps': '如有更多阶段，仅见于说明文字，数据中没有单独的数值。',
@@ -264,13 +272,11 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.tiers': '各阶构成',
     'autochess_deck.tiers.row': '{tier}阶{count}名，场上{board}名',
     'autochess_deck.tiers.note': '较浅的格子为整备区。',
-    'autochess_deck.count.pieces': '干员 {count}/{max}',
-    'autochess_deck.count.equipment': '装备 {count}/{max}',
-    'autochess_deck.problem.deckFull': '卡组最多可有{deck}名干员。',
+    'autochess_deck.problem.deckFull': '场上（{board}名）和整备区（{bench}名）都已满。',
     'autochess_deck.problem.boardFull': '场上最多可有{board}名干员。',
-    'autochess_deck.problem.diyFull': '{tier}阶自选干员最多{diy}名。',
+    'autochess_deck.problem.benchFull': '整备区最多可有{bench}名干员。',
+    'autochess_deck.problem.diyFull': '{tier}阶自编干员最多{diy}名。',
     'autochess_deck.problem.slotsFull': '该干员无法再装备更多装备。',
-    'autochess_deck.problem.equipmentFull': '整个卡组最多可有{equipment}件装备。',
     'autochess_deck.saved': '保存与分享',
     'autochess_deck.saved.current': '当前卡组',
     'autochess_deck.saved.nothing': '卡组为空，无法保存或分享。',
@@ -291,6 +297,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.paste': '打开他人分享的卡组',
     'autochess_deck.open': '打开',
     'autochess_deck.opened': '已打开卡组。',
+    'autochess_deck.replace': '打开卡组',
+    'autochess_deck.replace.ask': '当前卡组尚未保存。要替换为这个卡组（{count}名干员）吗？',
     'autochess_deck.code.malformed': '不是有效的卡组代码，或内容不完整。',
     'autochess_deck.code.wrongKind': '这是其他工具的代码。',
     'autochess_deck.code.newerVersion': '该代码由更新版本的应用生成，请更新应用。',
@@ -306,7 +314,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help': '卡组搭配说明',
     'autochess_deck.help.build.title': '搭配卡组',
     'autochess_deck.help.build':
-        '添加的干员会放到场上，场上已满时放入整备区。点按卡片可更改精锐状态、位置和装备。上限取自赛季数据。本工具不评价也不推荐卡组。',
+        '添加的干员会放到场上，场上已满时放入整备区。点按卡片可更改精锐状态、位置和装备。场上与整备区的人数上限取自赛季数据，两者分开计算。把数据中的“卡组”人数视为整备区的位置数，是我们的理解。本工具不评价也不推荐卡组。',
     'autochess_deck.help.count.title': '盟约人数',
     'autochess_deck.help.count':
         '相同干员放入两名或处于精锐状态时，在盟约中都只算1名。游戏说明仅在后续阶段写明需要“不同的”干员，首次激活条件和【独行】也按此计算是我们的理解。【绝技】则逐名计算精锐干员。',
@@ -319,6 +327,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help.damazti.title': '由装备获得的盟约',
     'autochess_deck.help.damazti':
         '装备变形同构体的干员，还会获得其另一件装备所对应的盟约。仅有另一件装备时不会增加盟约。',
+    'autochess_deck.help.effects.title': '未计算的效果',
+    'autochess_deck.help.effects':
+        '装备时即销毁的装备、改变最大可部署人数的装备等，其效果对装备栏和人数上限的影响不予计算。也不检查某些干员无法装备的限制，请以装备说明为准。未装备而闲置的装备不计入卡组。',
     'autochess_deck.help.saved.title': '保存与分享',
     'autochess_deck.help.saved':
         '搭配中的卡组会在关闭应用后消失，请及时保存。所有赛季合计最多可保存{decks}个。链接和代码只包含赛季、干员、装备和策略。',
@@ -338,6 +349,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
         'ラウンドを開くと、データに記載された敵を読み込みます。「入れ替わる枠」の一部は訓練用仮想敵と同時に出現する敵に置き換わり、敵が追加されるわけではありません。どの枠に何が入るかは、ゲームデータに基づく当アプリの解釈です。',
     'autochess_deck.enemies.bosses.note':
         'HPは選択中のシミュレーションでの値です。1ラウンドに複数のボス候補がいる場合、そのうち1体が出現します。',
+    'autochess_deck.enemies.hpInferred':
+        'このシーズンのデータには、最も易しいシミュレーションのHPと明記された値がありません。難易度の表記がない値をそのHPと見なした推定値です。',
     'autochess_deck.enemies.bosses.none': 'このシミュレーションにボスはいません。',
     'autochess_deck.enemies.firstHalf': '前半',
     'autochess_deck.enemies.secondHalf': '後半',
@@ -348,9 +361,15 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.enemies.round.none': 'データにこのラウンドの敵がありません。',
     'autochess_deck.enemies.round.variable':
         '一部の敵はランダムまたは条件付きで出現するため、実際の数と異なる場合があります。',
+    'autochess_deck.enemies.round.fixed': '固定の敵',
+    'autochess_deck.enemies.round.slots': '入れ替わる枠',
+    'autochess_deck.enemies.slot.normal': '通常の敵',
+    'autochess_deck.enemies.slot.elite': '精鋭の敵',
+    'autochess_deck.enemies.slot.special': '訓練用仮想敵',
+    'autochess_deck.enemies.slot.ground': '地上',
+    'autochess_deck.enemies.slot.air': '空中',
+    'autochess_deck.enemies.slot.default': 'データ上の敵：{name}',
     'autochess_deck.round': 'ラウンド{number}',
-    'autochess_deck.enemies.hpInferred':
-        'このシーズンのデータには、最も易しいシミュレーションのHPと明記された値がありません。難易度の表記がない値をそのHPと見なした推定値です。',
     'autochess_deck.map': 'マップ{number}',
     'autochess_deck.maps.none': 'このシーズンのマップデータがありません。',
     'autochess_deck.maps.allModes': 'すべてのシミュレーションで使われます。',
@@ -361,14 +380,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.maps.noText': 'ゲームデータに説明がありません。',
     'autochess_deck.tier': '等級{tier}',
     'autochess_deck.board': '戦場',
-    'autochess_deck.enemies.round.fixed': '固定の敵',
-    'autochess_deck.enemies.round.slots': '入れ替わる枠',
-    'autochess_deck.enemies.slot.normal': '通常の敵',
-    'autochess_deck.enemies.slot.elite': '精鋭の敵',
-    'autochess_deck.enemies.slot.special': '訓練用仮想敵',
-    'autochess_deck.enemies.slot.ground': '地上',
-    'autochess_deck.enemies.slot.air': '空中',
-    'autochess_deck.enemies.slot.default': 'データ上の敵：{name}',
     'autochess_deck.board.empty': '戦場にオペレーターがいません。',
     'autochess_deck.bench': '整備エリア',
     'autochess_deck.bench.empty': '整備エリアは空です。',
@@ -379,7 +390,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.piece.add': 'オペレーターを追加',
     'autochess_deck.piece.search': 'オペレーター名',
     'autochess_deck.piece.inDeck': '{count}名追加済み',
-    'autochess_deck.piece.diy': '自由選択',
+    'autochess_deck.piece.diy': '自由編成オペレーター',
     'autochess_deck.piece.diy.note':
         'プレイヤーがオペレーターを選ぶ枠です。データに盟約の記載がないため、盟約の人数には数えません。',
     'autochess_deck.piece.noBond': '盟約なし',
@@ -417,6 +428,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.bond.scope.deck': '整備エリアのオペレーターも数えます。',
     'autochess_deck.bond.scope.all': '所属に関係なく、戦場の精鋭状態のオペレーターを数えます。',
     'autochess_deck.bond.harmony': '【調和】の効果で1名多く数えています。',
+    'autochess_deck.bond.harmonyAhead':
+        '【調和】の効果で、最初の1名を戦場に置くと1名多く数えます。必要な人数はこれを含めた数です。',
     'autochess_deck.bond.steps': '段階：{steps}名',
     'autochess_deck.bond.stackSteps': '加算数による段階：{steps}',
     'autochess_deck.bond.textSteps': 'さらに段階がある場合は説明文にのみ記載されています。データに数値はありません。',
@@ -426,13 +439,12 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.tiers': '等級別の構成',
     'autochess_deck.tiers.row': '等級{tier}：{count}名、戦場{board}名',
     'autochess_deck.tiers.note': '薄いマスは整備エリアです。',
-    'autochess_deck.count.pieces': 'オペレーター {count}/{max}',
-    'autochess_deck.count.equipment': '装備品 {count}/{max}',
-    'autochess_deck.problem.deckFull': 'デッキに入れられるのは{deck}名までです。',
+    'autochess_deck.problem.deckFull':
+        '戦場（{board}名）と整備エリア（{bench}名）がどちらも埋まっています。',
     'autochess_deck.problem.boardFull': '戦場に配置できるのは{board}名までです。',
-    'autochess_deck.problem.diyFull': '等級{tier}の自由選択は{diy}名までです。',
+    'autochess_deck.problem.benchFull': '整備エリアに置けるのは{bench}名までです。',
+    'autochess_deck.problem.diyFull': '等級{tier}の自由編成オペレーターは{diy}名までです。',
     'autochess_deck.problem.slotsFull': 'このオペレーターはこれ以上装備できません。',
-    'autochess_deck.problem.equipmentFull': 'デッキ全体の装備品は{equipment}個までです。',
     'autochess_deck.saved': '保存・共有',
     'autochess_deck.saved.current': '現在のデッキ',
     'autochess_deck.saved.nothing': 'デッキが空のため、保存・共有できません。',
@@ -453,6 +465,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.paste': '共有されたデッキを開く',
     'autochess_deck.open': '開く',
     'autochess_deck.opened': 'デッキを開きました。',
+    'autochess_deck.replace': 'デッキを開く',
+    'autochess_deck.replace.ask':
+        '現在のデッキは保存されていません。このデッキ（オペレーター{count}名）と置き換えますか？',
     'autochess_deck.code.malformed': '正しいデッキコードではないか、一部が欠けています。',
     'autochess_deck.code.wrongKind': '別のツールのコードです。',
     'autochess_deck.code.newerVersion':
@@ -469,7 +484,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help': 'デッキ編成のヘルプ',
     'autochess_deck.help.build.title': 'デッキ編成',
     'autochess_deck.help.build':
-        '追加したオペレーターは戦場に、戦場が埋まっている場合は整備エリアに入ります。カードを押すと精鋭状態、配置、装備品を変更できます。上限はシーズンデータの値です。デッキの評価や推薦は行いません。',
+        '追加したオペレーターは戦場に、戦場が埋まっている場合は整備エリアに入ります。カードを押すと精鋭状態、配置、装備品を変更できます。戦場と整備エリアの上限はシーズンデータの値で、別々に数えます。データ上の「デッキ」の人数を整備エリアの枠と見なしたのは当アプリの解釈です。デッキの評価や推薦は行いません。',
     'autochess_deck.help.count.title': '盟約の人数',
     'autochess_deck.help.count':
         '同じオペレーターを2名入れても、精鋭状態にしても、盟約では1名と数えます。ゲームの説明は次の段階と【孤高】で「異なる」所属者と明記しており、最初の有効化条件も同じと見なしたのは当アプリの解釈です。【秘技】は精鋭状態のオペレーターを1名ずつ数えます。',
@@ -482,6 +497,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help.damazti.title': '装備品で得る盟約',
     'autochess_deck.help.damazti':
         '変形同位体を装備したオペレーターは、一緒に装備したほかの装備品に対応する盟約も得ます。ほかの装備品だけでは盟約は増えません。',
+    'autochess_deck.help.effects.title': '計算しない効果',
+    'autochess_deck.help.effects':
+        '装備時に破棄される装備品や、最大配置可能人数を変える装備品など、装備枠や人数の上限に関わる効果は反映しません。特定のオペレーターが装備できないという条件も確認しないため、装備品の説明を参照してください。装備せずに置いてある装備品はデッキに含めません。',
     'autochess_deck.help.saved.title': '保存と共有',
     'autochess_deck.help.saved':
         '編成中のデッキはアプリを閉じると消えるため、保存してください。全シーズン合わせて{decks}個まで保存できます。リンクとコードに含まれるのは、シーズン、オペレーター、装備品、戦術だけです。',
@@ -500,6 +518,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.enemies.rounds.note':
         '展開回合即可讀取資料中列出的敵人。「可替換位置」中的一部分會被特訓敵人及其一同出現的敵人替換，而不是額外增加。各位置由誰替換，是我們根據遊戲資料作出的理解。',
     'autochess_deck.enemies.bosses.note': '生命值為所選模擬中的數值。一個回合有多名候選領袖時，只會出現其中一名。',
+    'autochess_deck.enemies.hpInferred':
+        '該賽季的資料沒有寫明哪個數值是最低難度模擬的生命值。這裡把未標註難度的數值視為該生命值，屬於推測。',
     'autochess_deck.enemies.bosses.none': '該模擬中沒有領袖。',
     'autochess_deck.enemies.firstHalf': '前半段',
     'autochess_deck.enemies.secondHalf': '後半段',
@@ -509,6 +529,14 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.enemies.oneOf': '{count}種中的一種',
     'autochess_deck.enemies.round.none': '資料中沒有該回合的敵人。',
     'autochess_deck.enemies.round.variable': '部分敵人隨機或依條件出現，數量可能與實際不同。',
+    'autochess_deck.enemies.round.fixed': '固定敵人',
+    'autochess_deck.enemies.round.slots': '可替換位置',
+    'autochess_deck.enemies.slot.normal': '普通敵人',
+    'autochess_deck.enemies.slot.elite': '精英敵人',
+    'autochess_deck.enemies.slot.special': '特訓敵人',
+    'autochess_deck.enemies.slot.ground': '地面',
+    'autochess_deck.enemies.slot.air': '空中',
+    'autochess_deck.enemies.slot.default': '資料中列出的敵人：{name}',
     'autochess_deck.round': '第{number}回合',
     'autochess_deck.map': '地圖{number}',
     'autochess_deck.maps.none': '沒有該賽季的地圖資料。',
@@ -518,8 +546,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.maps.zoomIn': '放大查看',
     'autochess_deck.maps.zoomOut': '查看全圖',
     'autochess_deck.maps.noText': '遊戲資料中沒有說明。',
-    'autochess_deck.enemies.hpInferred':
-        '該賽季的資料沒有寫明哪個數值是最低難度模擬的生命值。這裡把未標註難度的數值視為該生命值，屬於推測。',
     'autochess_deck.tier': '{tier}階',
     'autochess_deck.board': '場上',
     'autochess_deck.board.empty': '場上沒有幹員。',
@@ -529,14 +555,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.normal': '普通',
     'autochess_deck.golden': '精銳',
     'autochess_deck.place': '位置',
-    'autochess_deck.enemies.round.fixed': '固定敵人',
-    'autochess_deck.enemies.round.slots': '可替換位置',
-    'autochess_deck.enemies.slot.normal': '普通敵人',
-    'autochess_deck.enemies.slot.elite': '精英敵人',
-    'autochess_deck.enemies.slot.special': '特訓敵人',
-    'autochess_deck.enemies.slot.ground': '地面',
-    'autochess_deck.enemies.slot.air': '空中',
-    'autochess_deck.enemies.slot.default': '資料中列出的敵人：{name}',
     'autochess_deck.piece.add': '新增幹員',
     'autochess_deck.piece.search': '幹員名稱',
     'autochess_deck.piece.inDeck': '已新增{count}名',
@@ -576,6 +594,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.bond.scope.deck': '整備區的幹員也計入。',
     'autochess_deck.bond.scope.all': '計入場上所有精銳幹員，不限所屬盟約。',
     'autochess_deck.bond.harmony': '已計入【調和】帶來的+1。',
+    'autochess_deck.bond.harmonyAhead': '受【調和】影響，首名幹員上場時人數會額外+1，所需人數已將其計算在內。',
     'autochess_deck.bond.steps': '階段：{steps}名',
     'autochess_deck.bond.stackSteps': '依層數劃分的階段：{steps}',
     'autochess_deck.bond.textSteps': '如有更多階段，僅見於說明文字，資料中沒有單獨的數值。',
@@ -585,13 +604,11 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.tiers': '各階構成',
     'autochess_deck.tiers.row': '{tier}階{count}名，場上{board}名',
     'autochess_deck.tiers.note': '較淺的格子為整備區。',
-    'autochess_deck.count.pieces': '幹員 {count}/{max}',
-    'autochess_deck.count.equipment': '裝備 {count}/{max}',
-    'autochess_deck.problem.deckFull': '卡組最多可有{deck}名幹員。',
+    'autochess_deck.problem.deckFull': '場上（{board}名）與整備區（{bench}名）都已滿。',
     'autochess_deck.problem.boardFull': '場上最多可有{board}名幹員。',
+    'autochess_deck.problem.benchFull': '整備區最多可有{bench}名幹員。',
     'autochess_deck.problem.diyFull': '{tier}階自選幹員最多{diy}名。',
     'autochess_deck.problem.slotsFull': '該幹員無法再裝備更多裝備。',
-    'autochess_deck.problem.equipmentFull': '整個卡組最多可有{equipment}件裝備。',
     'autochess_deck.saved': '儲存與分享',
     'autochess_deck.saved.current': '目前卡組',
     'autochess_deck.saved.nothing': '卡組為空，無法儲存或分享。',
@@ -612,6 +629,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.paste': '開啟他人分享的卡組',
     'autochess_deck.open': '開啟',
     'autochess_deck.opened': '已開啟卡組。',
+    'autochess_deck.replace': '開啟卡組',
+    'autochess_deck.replace.ask': '目前的卡組尚未儲存。要取代為這個卡組（{count}名幹員）嗎？',
     'autochess_deck.code.malformed': '不是有效的卡組代碼，或內容不完整。',
     'autochess_deck.code.wrongKind': '這是其他工具的代碼。',
     'autochess_deck.code.newerVersion': '該代碼由更新版本的應用程式產生，請更新應用程式。',
@@ -627,7 +646,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help': '卡組搭配說明',
     'autochess_deck.help.build.title': '搭配卡組',
     'autochess_deck.help.build':
-        '新增的幹員會放到場上，場上已滿時放入整備區。點按卡片可更改精銳狀態、位置與裝備。上限取自賽季資料。本工具不評價也不推薦卡組。',
+        '新增的幹員會放到場上，場上已滿時放入整備區。點按卡片可更改精銳狀態、位置與裝備。場上與整備區的人數上限取自賽季資料，兩者分開計算。把資料中的「卡組」人數視為整備區的位置數，是我們的理解。本工具不評價也不推薦卡組。',
     'autochess_deck.help.count.title': '盟約人數',
     'autochess_deck.help.count':
         '相同幹員放入兩名或處於精銳狀態時，在盟約中都只算1名。遊戲說明僅在後續階段寫明需要「不同的」幹員，首次啟動條件與【獨行】也依此計算是我們的理解。【絕技】則逐名計算精銳幹員。',
@@ -640,6 +659,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help.damazti.title': '由裝備獲得的盟約',
     'autochess_deck.help.damazti':
         '裝備變形同構體的幹員，還會獲得其另一件裝備所對應的盟約。僅有另一件裝備時不會增加盟約。',
+    'autochess_deck.help.effects.title': '未計算的效果',
+    'autochess_deck.help.effects':
+        '裝備時即銷毀的裝備、改變最大可部署人數的裝備等，其效果對裝備欄與人數上限的影響不予計算。也不檢查某些幹員無法裝備的限制，請以裝備說明為準。未裝備而閒置的裝備不計入卡組。',
     'autochess_deck.help.saved.title': '儲存與分享',
     'autochess_deck.help.saved':
         '搭配中的卡組會在關閉應用程式後消失，請記得儲存。所有賽季合計最多可儲存{decks}個。連結與代碼只包含賽季、幹員、裝備與策略。',
@@ -661,6 +683,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
         'Open a round to load the enemies its data lists. Some of the “Replaceable” ones give way to training enemies and those they come with; nothing is added on top. Which of them stands in for what is our reading of the game data.',
     'autochess_deck.enemies.bosses.note':
         'HP is that of the chosen simulation. Where a round has several possible bosses, one of them comes.',
+    'autochess_deck.enemies.hpInferred':
+        "This season's data does not say which HP belongs to the easiest simulations. We take the value without a difficulty to be theirs, so it is an estimate.",
     'autochess_deck.enemies.bosses.none':
         'There is no boss in this simulation.',
     'autochess_deck.enemies.firstHalf': 'First half',
@@ -673,6 +697,14 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
         'The data lists no enemies for this round.',
     'autochess_deck.enemies.round.variable':
         'Some enemies come at random or under a condition, so the real numbers can differ.',
+    'autochess_deck.enemies.round.fixed': 'Fixed enemies',
+    'autochess_deck.enemies.round.slots': 'Replaceable',
+    'autochess_deck.enemies.slot.normal': 'Normal enemy',
+    'autochess_deck.enemies.slot.elite': 'Elite enemy',
+    'autochess_deck.enemies.slot.special': 'Training enemy',
+    'autochess_deck.enemies.slot.ground': 'Ground',
+    'autochess_deck.enemies.slot.air': 'Air',
+    'autochess_deck.enemies.slot.default': 'Listed in the data: {name}',
     'autochess_deck.round': 'Round {number}',
     'autochess_deck.map': 'Map {number}',
     'autochess_deck.maps.none': 'There is no map data for this season.',
@@ -683,8 +715,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.maps.zoomOut': 'Show the whole map',
     'autochess_deck.maps.noText': 'The game data has no description.',
     'autochess_deck.tier': 'Tier {tier}',
-    'autochess_deck.enemies.hpInferred':
-        "This season's data does not say which HP belongs to the easiest simulations. We take the value without a difficulty to be theirs, so it is an estimate.",
     'autochess_deck.board': 'On field',
     'autochess_deck.board.empty': 'No Operators on the field.',
     'autochess_deck.bench': 'Bench',
@@ -696,17 +726,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.piece.add': 'Add Operators',
     'autochess_deck.piece.search': 'Operator name',
     'autochess_deck.piece.inDeck': '{count} in deck',
-    'autochess_deck.piece.diy': 'Your choice',
-    'autochess_deck.enemies.round.fixed': 'Fixed enemies',
-    'autochess_deck.enemies.round.slots': 'Replaceable',
-    'autochess_deck.enemies.slot.normal': 'Normal enemy',
-    'autochess_deck.enemies.slot.elite': 'Elite enemy',
-    'autochess_deck.enemies.slot.special': 'Training enemy',
-    'autochess_deck.enemies.slot.ground': 'Ground',
-    'autochess_deck.enemies.slot.air': 'Air',
-    'autochess_deck.enemies.slot.default': 'Listed in the data: {name}',
+    'autochess_deck.piece.diy': 'Custom Operator',
     'autochess_deck.piece.diy.note':
-        'A slot for an Operator of your choice. The data names no Alliance for it, so it counts for none.',
+        'A slot for an Operator of your own choice. The data names no Alliance for it, so it counts for none.',
     'autochess_deck.piece.noBond': 'No Alliance',
     'autochess_deck.piece.open': 'Details',
     'autochess_deck.piece.remove': 'Remove',
@@ -746,6 +768,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.bond.scope.all':
         'Counts every Elite Operator on the field, whatever their Alliances.',
     'autochess_deck.bond.harmony': 'Includes +1 from [Harmony].',
+    'autochess_deck.bond.harmonyAhead':
+        'With [Harmony], the first Operator on the field counts one more. The number needed allows for that.',
     'autochess_deck.bond.steps': 'Steps: {steps} Operators',
     'autochess_deck.bond.stackSteps': 'Steps by stacks: {steps}',
     'autochess_deck.bond.textSteps':
@@ -756,17 +780,16 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.tiers': 'By tier',
     'autochess_deck.tiers.row': 'Tier {tier}: {count}, {board} on field',
     'autochess_deck.tiers.note': 'Fainter marks are on the Bench.',
-    'autochess_deck.count.pieces': 'Operators {count}/{max}',
-    'autochess_deck.count.equipment': 'Equipment {count}/{max}',
-    'autochess_deck.problem.deckFull': 'A deck has up to {deck} Operators.',
+    'autochess_deck.problem.deckFull':
+        'The field ({board}) and the Bench ({bench}) are both full.',
     'autochess_deck.problem.boardFull':
         'Up to {board} Operators fit on the field.',
+    'autochess_deck.problem.benchFull':
+        'Up to {bench} Operators fit on the Bench.',
     'autochess_deck.problem.diyFull':
-        'A deck has up to {diy} Tier {tier} Operators of your choice.',
+        'A deck has up to {diy} Tier {tier} Custom Operators.',
     'autochess_deck.problem.slotsFull':
         'This Operator cannot wear more equipment.',
-    'autochess_deck.problem.equipmentFull':
-        'The whole deck has up to {equipment} pieces of equipment.',
     'autochess_deck.saved': 'Save & share',
     'autochess_deck.saved.current': 'This deck',
     'autochess_deck.saved.nothing':
@@ -790,6 +813,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.paste': 'Open a shared deck',
     'autochess_deck.open': 'Open',
     'autochess_deck.opened': 'Deck opened.',
+    'autochess_deck.replace': 'Open deck',
+    'autochess_deck.replace.ask':
+        'The deck you are building is not saved. Replace it with this one ({count} Operators)?',
     'autochess_deck.code.malformed':
         'This is no valid deck code, or part of it is missing.',
     'autochess_deck.code.wrongKind': 'This code belongs to another tool.',
@@ -812,7 +838,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help': 'About the deck builder',
     'autochess_deck.help.build.title': 'Building a deck',
     'autochess_deck.help.build':
-        "An added Operator goes on the field, or on the Bench once the field is full. Tap a card to change its form, place and equipment. The limits are those of the season's data. Decks are neither rated nor recommended.",
+        "An added Operator goes on the field, or on the Bench once the field is full. Tap a card to change its form, place and equipment. The limits of the field and of the Bench are those of the season's data and count separately; taking what the data calls the “deck” for the Bench is our reading. Decks are neither rated nor recommended.",
     'autochess_deck.help.count.title': 'Counting for an Alliance',
     'autochess_deck.help.count':
         "Two copies of an Operator, or an Elite one, count as one for an Alliance. The game's texts say “different” Operators for the further steps and for [Solo]; that the first threshold counts the same way is our reading. [Elite] counts each Elite Operator.",
@@ -825,6 +851,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.help.damazti.title': 'Alliances from equipment',
     'autochess_deck.help.damazti':
         'An Operator with Damazti Isomorph also gets the Alliance its other equipment stands for. Other equipment alone adds none.',
+    'autochess_deck.help.effects.title': 'Effects left out',
+    'autochess_deck.help.effects':
+        'What equipment does to slots and limits is not worked out: some is destroyed when equipped, some raises the Deployment Limit. Nor is it checked whether a certain Operator can wear it, so read its text. Equipment that nobody wears is not part of a deck.',
     'autochess_deck.help.saved.title': 'Saving and sharing',
     'autochess_deck.help.saved':
         'The deck you are building is gone once the app closes, so save it. Up to {decks} decks can be saved, all seasons together. Links and codes carry only the season, Operators, equipment and Strategy.',

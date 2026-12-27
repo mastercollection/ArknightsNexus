@@ -272,6 +272,7 @@ class _BondRowState extends State<_BondRow> {
       if (bond.scope == AutochessBondScope.boardAllPieces)
         i18n.t('autochess_deck.bond.scope.all'),
       if (state.harmony) i18n.t('autochess_deck.bond.harmony'),
+      if (state.harmonyAhead) i18n.t('autochess_deck.bond.harmonyAhead'),
       if (phases?.kind == AutochessPhaseKind.people)
         i18n.t(
           'autochess_deck.bond.steps',
@@ -392,7 +393,7 @@ class AutochessDeckTiers extends StatelessWidget {
                   child: _TierBar(
                     all: tiers[tier]?.all ?? 0,
                     board: tiers[tier]?.board ?? 0,
-                    max: rules.season.rules.maxDeck,
+                    max: rules.maxBoard + rules.maxBench,
                   ),
                 ),
                 SizedBox(

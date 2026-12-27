@@ -20,8 +20,9 @@ import 'deck_pieces.dart';
 import 'deck_providers.dart';
 import 'deck_saved_sheet.dart';
 
-/// Builds a deck of a season: up to the season's number of pieces with their
-/// equipment and a strategy, and beside it what the bonds make of it.
+/// Builds a deck of a season: as many pieces as its board and its bench hold,
+/// with their equipment and a strategy, and beside it what the bonds make of
+/// it.
 class AutochessDeckPage extends StatelessWidget {
   const AutochessDeckPage({required this.seasonId, this.code, super.key});
 
@@ -134,12 +135,42 @@ class _DeckState extends ConsumerState<_Deck> {
       );
       return;
     }
+    if (!_kept(picked)) {
+      final i18n = ref.read(i18nProvider);
+      final confirmed = await showSettingsConfirm(
+        context: context,
+        title: i18n.t('autochess_deck.replace'),
+        message: i18n.t('autochess_deck.replace.ask', {
+          'count': picked.pieces.length,
+        }),
+        confirmText: i18n.t('autochess_deck.shared.replace'),
+        cancelText: i18n.t('autochess_deck.shared.keep'),
+      );
+      if (!confirmed || !mounted) {
+        return;
+      }
+    }
     _open(picked);
     showNexusMessage(
       context,
       ref.read(i18nProvider).t('autochess_deck.opened'),
       type: NexusMessageType.success,
     );
+  }
+
+  /// Whether opening [next] loses nothing: the deck that is open is empty,
+  /// saved, or the same.
+  bool _kept(AutochessDeck next) {
+    final open = ref.read(autochessDeckProvider(_seasonId));
+    if (open.isEmpty) {
+      return true;
+    }
+    final code = encodeAutochessDeck(open);
+    return code == encodeAutochessDeck(next) ||
+        ref
+            .read(autochessDecksProvider)
+            .of(_seasonId)
+            .any((saved) => saved.code == code);
   }
 
   Future<void> _clear(NexusI18n i18n) async {
@@ -211,70 +242,58 @@ class _DeckState extends ConsumerState<_Deck> {
     );
   }
 
-  Widget _tools(NexusI18n i18n, AutochessDeck deck) {
-    final rules = widget.season.rules;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            RdButton(
-              key: const ValueKey('autochess-add'),
-              label: i18n.t('autochess_deck.piece.add'),
-              icon: Icons.add,
-              variant: RdButtonVariant.primary,
-              onPressed: () =>
-                  unawaited(openAutochessPiecePicker(context, _rules)),
-            ),
-            RdButton(
-              key: const ValueKey('autochess-decks'),
-              label: i18n.t('autochess_deck.saved'),
-              icon: Icons.folder_outlined,
-              onPressed: () => unawaited(_decks(deck)),
-            ),
-            if (!deck.isEmpty)
+  Widget _tools(NexusI18n i18n, AutochessDeck deck) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              RdButton(
+                key: const ValueKey('autochess-add'),
+                label: i18n.t('autochess_deck.piece.add'),
+                icon: Icons.add,
+                variant: RdButtonVariant.primary,
+                onPressed: () =>
+                    unawaited(openAutochessPiecePicker(context, _rules)),
+              ),
+              RdButton(
+                key: const ValueKey('autochess-decks'),
+                label: i18n.t('autochess_deck.saved'),
+                icon: Icons.folder_outlined,
+                onPressed: () => unawaited(_decks(deck)),
+              ),
+              if (!deck.isEmpty)
+                RdIconButton(
+                  key: const ValueKey('autochess-clear'),
+                  icon: Icons.delete_outline,
+                  tooltip: i18n.t('autochess_deck.clear'),
+                  onPressed: () => unawaited(_clear(i18n)),
+                ),
+            ],
+          ),
+          Row(
+            spacing: 8,
+            children: [
+              Flexible(
+                child: Text(
+                  autochessDeckPlaces(i18n, _rules, deck),
+                  key: const ValueKey('autochess-deck-places'),
+                  style: RdText.secondary,
+                ),
+              ),
               RdIconButton(
-                key: const ValueKey('autochess-clear'),
-                icon: Icons.delete_outline,
-                tooltip: i18n.t('autochess_deck.clear'),
-                onPressed: () => unawaited(_clear(i18n)),
+                key: const ValueKey('autochess-deck-help'),
+                icon: Icons.help_outline,
+                tooltip: i18n.t('autochess_deck.help'),
+                filled: false,
+                onPressed: () => openAutochessDeckHelp(context, i18n),
               ),
-          ],
-        ),
-        Row(
-          spacing: 8,
-          children: [
-            Flexible(
-              child: Text(
-                [
-                  i18n.t('autochess_deck.count.pieces', {
-                    'count': deck.pieces.length,
-                    'max': rules.maxDeck,
-                  }),
-                  if (rules.maxEquipment case final max?)
-                    i18n.t('autochess_deck.count.equipment', {
-                      'count': deck.equipmentCount,
-                      'max': max,
-                    }),
-                ].join(' · '),
-                style: RdText.secondary,
-              ),
-            ),
-            RdIconButton(
-              key: const ValueKey('autochess-deck-help'),
-              icon: Icons.help_outline,
-              tooltip: i18n.t('autochess_deck.help'),
-              filled: false,
-              onPressed: () => openAutochessDeckHelp(context, i18n),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+            ],
+          ),
+        ],
+      );
 
   List<Widget> _notices(NexusI18n i18n) => [
         if (_codeProblem?.call(i18n) case final problem?)

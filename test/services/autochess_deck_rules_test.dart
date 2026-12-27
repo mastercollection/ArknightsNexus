@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/domain/packs/autochess.dart';
+import 'package:arknight_nexus/services/autochess_deck_code.dart';
 import 'package:arknight_nexus/services/autochess_deck_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -160,6 +161,31 @@ void main() {
       expect(_bond(sampleCoreBond, [_on('yan_1'), _bench('mani')]).count, 1);
     });
 
+    test('what a core bond lacks allows for what Harmony will add', () {
+      AutochessBondState core(int yan, {bool harmony = true}) =>
+          _bond(sampleCoreBond, [
+            if (harmony) _on('mani'),
+            for (var i = 1; i <= yan; i++) _on('yan_$i'),
+          ]);
+      // Two operators are enough for the three it takes.
+      final none = core(0);
+      expect((none.count, none.missing, none.harmonyAhead), (0, 2, true));
+      final one = core(1);
+      expect((one.count, one.missing, one.harmonyAhead), (2, 1, false));
+      final two = core(2);
+      expect((two.count, two.missing), (3, 0));
+      expect(two.status, AutochessBondStatus.on);
+
+      expect(core(0, harmony: false).missing, 3);
+      expect(core(0, harmony: false).harmonyAhead, isFalse);
+      // A piece on the bench brings nothing yet.
+      final bench = _bond(sampleCoreBond, [_on('mani'), _bench('yan_1')]);
+      expect((bench.count, bench.missing), (0, 2));
+      // Harmony does not touch the regular bonds.
+      final regular = _bond(sampleDeckBond, [_on('mani')]);
+      expect((regular.missing, regular.harmonyAhead), (2, false));
+    });
+
     test('Harmony counts for the next step', () {
       final state = _bond(sampleCoreBond, [
         for (var i = 1; i <= 5; i++) _on('yan_$i'),
@@ -231,25 +257,49 @@ void main() {
   group('limits', () {
     AutochessPiece piece(String name) => _rules.pieces['sample_${name}_a']!;
 
-    test('ten pieces, eight of them on the board', () {
+    test('eight pieces on the board and ten more on the bench', () {
       var deck = _deck(const []);
-      for (var i = 0; i < 10; i++) {
+      for (var i = 0; i < 18; i++) {
         final (next, problem) = _rules.add(deck, piece('yan_1'));
         expect(problem, isNull);
         deck = next;
       }
-      expect((deck.pieces.length, deck.boardCount), (10, 8));
+      expect((deck.boardCount, deck.benchCount), (8, 10));
       expect(
         _rules.add(deck, piece('yan_1')).$2,
         AutochessDeckProblem.deckFull,
       );
+      // Neither has room for one of the other.
       expect(
         _rules.moveAt(deck, 9, onBoard: true).$2,
         AutochessDeckProblem.boardFull,
       );
-      final (benched, _) = _rules.moveAt(deck, 0, onBoard: false);
-      expect(_rules.moveAt(benched, 9, onBoard: true).$2, isNull);
-      expect(_rules.removeAt(deck, 0).pieces, hasLength(9));
+      expect(
+        _rules.moveAt(deck, 0, onBoard: false).$2,
+        AutochessDeckProblem.benchFull,
+      );
+      // Where it is already it can stay.
+      expect(_rules.moveAt(deck, 0, onBoard: true).$2, isNull);
+      expect(_rules.moveAt(deck, 9, onBoard: false).$2, isNull);
+
+      final room = _rules.removeAt(deck, 17);
+      final (benched, problem) = _rules.moveAt(room, 0, onBoard: false);
+      expect(problem, isNull);
+      expect((benched.boardCount, benched.benchCount), (7, 10));
+      // The next one goes to the board, with the bench full.
+      final (added, _) = _rules.add(benched, piece('yan_1'));
+      expect((added.boardCount, added.benchCount), (8, 10));
+    });
+
+    test('a full deck passes through a code unchanged', () {
+      final deck = _deck([
+        for (var i = 0; i < 8; i++) _on('yan_1'),
+        for (var i = 0; i < 10; i++) _bench('yan_2'),
+      ]);
+      final (fitted, dropped) =
+          _rules.fit(decodeAutochessDeck(encodeAutochessDeck(deck)));
+      expect(dropped, 0);
+      expect((fitted.boardCount, fitted.benchCount), (8, 10));
     });
 
     test('own-choice pieces up to the limit of their tier', () {
@@ -267,11 +317,9 @@ void main() {
         }
         expect(
           _rules.equipAt(deck, 0, item).$2,
-          deck.equipmentCount == 5
-              ? AutochessDeckProblem.equipmentFull
-              : AutochessDeckProblem.slotsFull,
+          AutochessDeckProblem.slotsFull,
         );
-        return deck.equipmentCount;
+        return deck.pieces.single.itemIds.length;
       }
 
       expect(worn('yan_1', golden: false), 2);
@@ -281,23 +329,27 @@ void main() {
       expect(autochessEquipSlotsAssumed(piece('yan_2'), golden: true), isTrue);
     });
 
-    test('equipment of the whole deck, where the season has a limit', () {
-      const two = [samplePlainItem, samplePlainItem];
-      final deck = _deck([
-        _on('yan_1', items: two),
-        _on('yan_2', items: two),
-        _on('yan_3', items: const [samplePlainItem]),
-      ]);
+    test("the season's number for loose equipment limits nobody's own", () {
+      expect(autochessSampleSeason.rules.maxEquipment, 5);
       final item = _rules.items[samplePlainItem]!;
+      var deck = _deck([for (var i = 0; i < 8; i++) _on('yan_1')]);
+      for (var index = 0; index < 8; index++) {
+        for (var slot = 0; slot < 2; slot++) {
+          final (next, problem) = _rules.equipAt(deck, index, item);
+          expect(problem, isNull);
+          deck = next;
+        }
+      }
+      final (fitted, dropped) = _rules.fit(deck);
+      expect(dropped, 0);
       expect(
-        _rules.equipAt(deck, 2, item).$2,
-        AutochessDeckProblem.equipmentFull,
+        [for (final piece in fitted.pieces) piece.itemIds.length],
+        everyElement(2),
       );
-      final json = autochessSampleSeason.toJson();
-      json['rules'] = {...json['rules']! as Map}..remove('equipment');
-      final free = AutochessDeckRules(AutochessSeason.fromJson(json));
-      expect(free.equipAt(deck, 2, item).$2, isNull);
-      expect(_rules.unequipAt(deck, 0, 0).equipmentCount, 4);
+      expect(
+        _rules.unequipAt(deck, 0, 0).pieces.first.itemIds,
+        [samplePlainItem],
+      );
     });
 
     test('a piece made normal takes off what it has no slot for', () {
@@ -347,5 +399,16 @@ void main() {
     // The unknown piece with its hammer, the second own-choice piece, two
     // items and the strategy.
     expect(dropped, 6);
+  });
+
+  test('a foreign deck with too many pieces loses the last ones', () {
+    final (deck, dropped) = _rules.fit(
+      _deck([
+        for (var i = 0; i < 11; i++) _bench('yan_1'),
+        for (var i = 0; i < 9; i++) _on('yan_2'),
+      ]),
+    );
+    expect((deck.boardCount, deck.benchCount), (8, 10));
+    expect(dropped, 2);
   });
 }
