@@ -1,0 +1,4055 @@
+{
+ "basicInfo": {
+  "act3autochess": {
+   "name": "卫戍协议:规程",
+   "startTime": 1794124800,
+   "endTime": 4092580799
+  },
+  "act2autochess": {
+   "name": "卫戍协议:盟约",
+   "startTime": 1773475200,
+   "endTime": 1777060799
+  },
+  "act1autochess": {
+   "name": "卫戍协议:盟约",
+   "startTime": 1763107200,
+   "endTime": 1765483199
+  },
+  "act1vautochess": {
+   "name": "卫戍协议",
+   "startTime": 1731657600,
+   "endTime": 1732823999
+  }
+ },
+ "autoChessData": {
+  "versionInfoDict": {
+   "V3_1": {
+    "activityId": "act3autochess",
+    "startTime": 1794124800,
+    "endTime": 1796165999
+   },
+   "V3_1_1": {
+    "activityId": "act3autochess",
+    "startTime": 1796166000,
+    "endTime": 4092580799
+   }
+  },
+  "bandDataDict": {
+   "band_amiya": {
+    "bandName": "阿米娅"
+   },
+   "band_rich": {
+    "bandName": "琳琅诗怀雅"
+   },
+   "band_yan2": {
+    "bandName": "望"
+   },
+   "band_mlynar": {
+    "bandName": "玛恩纳"
+   }
+  },
+  "bondInfoDict": {
+   "yanShip": {
+    "bondType": "SEASON",
+    "isPower": true,
+    "bondOrder": 2
+   },
+   "sargonShip": {
+    "bondType": "SEASON",
+    "isPower": true,
+    "bondOrder": 2
+   },
+   "visiShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "maniShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 1
+   },
+   "swiftShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "emptyShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "soloShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "suntShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "arcaneShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "docShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   }
+  },
+  "bossInfoDict": {
+   "boss_1": {
+    "enemyId": "enemy_9013_acstmk",
+    "handbookEnemyId": "enemy_9013_acstmk"
+   },
+   "boss_6": {
+    "enemyId": "enemy_9032_aclionk",
+    "handbookEnemyId": "enemy_1559_vtlionk"
+   },
+   "boss_8": {
+    "enemyId": "enemy_9013_acstmk_2",
+    "handbookEnemyId": "enemy_9013_acstmk_2"
+   }
+  },
+  "enemyTypeDatas": {
+   "SPECIAL": {
+    "type": "SPECIAL",
+    "sortId": 1,
+    "name": "特训敌人·特异",
+    "description": "此类敌人拥有优秀的造成伤害和承受伤害能力"
+   },
+   "FLY": {
+    "type": "FLY",
+    "sortId": 2,
+    "name": "特训敌人·飞行",
+    "description": "此类敌人包含大量空中单位"
+   },
+   "TIMES": {
+    "type": "TIMES",
+    "sortId": 3,
+    "name": "特训敌人·频次",
+    "description": "此类敌人需要一定攻击次数击破"
+   },
+   "ELEMENT": {
+    "type": "ELEMENT",
+    "sortId": 4,
+    "name": "特训敌人·元素",
+    "description": "此类敌人拥有造成元素损伤的能力"
+   },
+   "DOT": {
+    "type": "DOT",
+    "sortId": 5,
+    "name": "特训敌人·持续",
+    "description": "此类敌人擅长造成持续性伤害"
+   },
+   "INVISIBLE": {
+    "type": "INVISIBLE",
+    "sortId": 6,
+    "name": "特训敌人·隐匿",
+    "description": "此类敌人拥有隐匿"
+   },
+   "REFLECTION": {
+    "type": "REFLECTION",
+    "sortId": 7,
+    "name": "特训敌人·折射",
+    "description": "此类敌人拥有折射"
+   },
+   "CRITIC": {
+    "type": "CRITIC",
+    "sortId": 7,
+    "name": "特训敌人·致命",
+    "description": "此类敌人在特定条件下造成高额伤害"
+   },
+   "REBORN": {
+    "type": "REBORN",
+    "sortId": 7,
+    "name": "特训敌人·复苏",
+    "description": "此类敌人首次被击倒后会重生"
+   }
+  },
+  "gameTipsList": [
+   {
+    "tip": "只有在联合模拟中才能获得奖杯",
+    "weight": 50
+   },
+   {
+    "tip": "联合模拟在选择策略时可以进行一次跳过",
+    "weight": 50
+   },
+   {
+    "tip": "归属于特定盟约的干员只有部分会出现在调度中心内",
+    "weight": 50
+   },
+   {
+    "tip": "干员晋级后已配发装备会回收至整备区，需要重新配置\n",
+    "weight": 50
+   }
+  ]
+ },
+ "activity": {
+  "AUTOCHESS": {
+   "act3autochess": {
+    "V3_1_1": {
+     "modeDataDict": {
+      "mode_training_2": {
+       "modeId": "mode_training_2",
+       "name": "入门协议",
+       "code": "AC-TR-1",
+       "sortId": 1,
+       "desc": "用以熟悉协议内容的模式",
+       "unlockText": null,
+       "modeType": "LOCAL",
+       "modeDifficulty": "TRAINING",
+       "activeBondIdList": [
+        "yanShip",
+        "sargonShip",
+        "swiftShip",
+        "visiShip",
+        "emptyShip",
+        "soloShip",
+        "suntShip",
+        "arcaneShip",
+        "maniShip"
+       ],
+       "inactiveEnemyKey": {},
+       "difficultyDesc": "0",
+       "factor": 0.0
+      },
+      "mode_multi_hard": {
+       "modeId": "mode_multi_hard",
+       "name": "绝境模拟",
+       "code": "AC-MP-3",
+       "sortId": 102,
+       "desc": "追加更多敌人，解锁时可开放至【规程等级7】",
+       "unlockText": "通关【险境模拟】或解锁【规程等级15】后开放",
+       "modeType": "MULTI",
+       "modeDifficulty": "HARD",
+       "activeBondIdList": [
+        "yanShip",
+        "sargonShip",
+        "swiftShip",
+        "visiShip",
+        "maniShip",
+        "emptyShip",
+        "soloShip",
+        "suntShip",
+        "docShip",
+        "arcaneShip"
+       ],
+       "inactiveEnemyKey": {},
+       "difficultyDesc": "+19",
+       "factor": 1.35
+      },
+      "mode_single_funny": {
+       "modeId": "mode_single_funny",
+       "name": "极速模拟",
+       "code": "AC-TB-1",
+       "sortId": 10,
+       "desc": "时长较短的模拟训练",
+       "unlockText": null,
+       "modeType": "SINGLE",
+       "modeDifficulty": "FAST",
+       "activeBondIdList": [
+        "yanShip",
+        "sargonShip",
+        "swiftShip",
+        "visiShip",
+        "maniShip",
+        "emptyShip",
+        "docShip",
+        "arcaneShip"
+       ],
+       "inactiveEnemyKey": [
+        "enemy_1112_emppnt"
+       ],
+       "difficultyDesc": "0",
+       "factor": 1.0
+      },
+      "mode_single_1": {
+       "modeId": "mode_single_1",
+       "name": "规程等级1",
+       "code": "AC-SP-1",
+       "sortId": 11,
+       "desc": null,
+       "unlockText": null,
+       "modeType": "SINGLE",
+       "modeDifficulty": "FUNNY",
+       "activeBondIdList": [
+        "yanShip",
+        "sargonShip",
+        "swiftShip",
+        "visiShip",
+        "maniShip",
+        "emptyShip",
+        "docShip",
+        "arcaneShip"
+       ],
+       "inactiveEnemyKey": [
+        "enemy_1112_emppnt"
+       ],
+       "difficultyDesc": "0",
+       "factor": 1.0
+      },
+      "mode_single_12": {
+       "modeId": "mode_single_12",
+       "name": "规程等级12",
+       "code": "AC-SP-12",
+       "sortId": 22,
+       "desc": null,
+       "unlockText": "通关【规程等级11】或解锁【终极模拟】后开放",
+       "modeType": "SINGLE",
+       "modeDifficulty": "HARD",
+       "activeBondIdList": [
+        "yanShip",
+        "sargonShip",
+        "swiftShip",
+        "visiShip",
+        "maniShip",
+        "emptyShip",
+        "soloShip",
+        "suntShip",
+        "docShip",
+        "arcaneShip"
+       ],
+       "inactiveEnemyKey": {},
+       "difficultyDesc": "+11",
+       "factor": 1.4
+      }
+     },
+     "shopLevelDataDict": {
+      "mode_single_funny": {
+       "1": {
+        "shopLevel": 1,
+        "initialUpgradePrice": 1,
+        "charChessCount": 3,
+        "itemCount": 1
+       },
+       "2": {
+        "shopLevel": 2,
+        "initialUpgradePrice": 1,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "3": {
+        "shopLevel": 3,
+        "initialUpgradePrice": 5,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "4": {
+        "shopLevel": 4,
+        "initialUpgradePrice": 8,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "5": {
+        "shopLevel": 5,
+        "initialUpgradePrice": 10,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "6": {
+        "shopLevel": 6,
+        "initialUpgradePrice": 11,
+        "charChessCount": 5,
+        "itemCount": 1
+       }
+      },
+      "mode_single_1": {
+       "1": {
+        "shopLevel": 1,
+        "initialUpgradePrice": 5,
+        "charChessCount": 3,
+        "itemCount": 1
+       },
+       "2": {
+        "shopLevel": 2,
+        "initialUpgradePrice": 8,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "3": {
+        "shopLevel": 3,
+        "initialUpgradePrice": 11,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "4": {
+        "shopLevel": 4,
+        "initialUpgradePrice": 12,
+        "charChessCount": 5,
+        "itemCount": 1
+       },
+       "5": {
+        "shopLevel": 5,
+        "initialUpgradePrice": 13,
+        "charChessCount": 5,
+        "itemCount": 1
+       },
+       "6": {
+        "shopLevel": 6,
+        "initialUpgradePrice": 99,
+        "charChessCount": 5,
+        "itemCount": 1
+       }
+      },
+      "mode_single_12": {
+       "1": {
+        "shopLevel": 1,
+        "initialUpgradePrice": 5,
+        "charChessCount": 3,
+        "itemCount": 1
+       },
+       "2": {
+        "shopLevel": 2,
+        "initialUpgradePrice": 8,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "3": {
+        "shopLevel": 3,
+        "initialUpgradePrice": 11,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "4": {
+        "shopLevel": 4,
+        "initialUpgradePrice": 12,
+        "charChessCount": 5,
+        "itemCount": 1
+       },
+       "5": {
+        "shopLevel": 5,
+        "initialUpgradePrice": 13,
+        "charChessCount": 5,
+        "itemCount": 1
+       },
+       "6": {
+        "shopLevel": 6,
+        "initialUpgradePrice": 99,
+        "charChessCount": 5,
+        "itemCount": 1
+       }
+      },
+      "mode_multi_hard": {
+       "1": {
+        "shopLevel": 1,
+        "initialUpgradePrice": 5,
+        "charChessCount": 3,
+        "itemCount": 1
+       },
+       "2": {
+        "shopLevel": 2,
+        "initialUpgradePrice": 8,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "3": {
+        "shopLevel": 3,
+        "initialUpgradePrice": 11,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "4": {
+        "shopLevel": 4,
+        "initialUpgradePrice": 12,
+        "charChessCount": 5,
+        "itemCount": 1
+       },
+       "5": {
+        "shopLevel": 5,
+        "initialUpgradePrice": 13,
+        "charChessCount": 5,
+        "itemCount": 1
+       },
+       "6": {
+        "shopLevel": 6,
+        "initialUpgradePrice": 99,
+        "charChessCount": 5,
+        "itemCount": 1
+       }
+      }
+     },
+     "battleDataDict": {
+      "mode_training_2": {
+       "1": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr01"
+        }
+       ],
+       "2": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr02"
+        }
+       ],
+       "3": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr02"
+        }
+       ],
+       "4": [
+        {
+         "bossId": "boss_7",
+         "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr04"
+        }
+       ]
+      },
+      "mode_single_funny": {
+       "1": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_01"
+        }
+       ],
+       "2": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_02"
+        }
+       ],
+       "3": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_03"
+        }
+       ],
+       "4": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_04"
+        }
+       ],
+       "5": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_05"
+        }
+       ],
+       "6": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_06"
+        }
+       ],
+       "7": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_07"
+        }
+       ],
+       "8": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h01"
+        }
+       ],
+       "9": [
+        {
+         "bossId": "boss_1",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_01_S"
+        },
+        {
+         "bossId": "boss_6",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_06_S"
+        }
+       ]
+      },
+      "mode_single_1": {
+       "1": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_01"
+        }
+       ],
+       "2": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_02"
+        }
+       ],
+       "3": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_03"
+        }
+       ],
+       "4": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_04"
+        }
+       ],
+       "5": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_05"
+        }
+       ],
+       "6": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_06"
+        }
+       ],
+       "7": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_07"
+        }
+       ],
+       "8": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h01"
+        }
+       ],
+       "9": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h02"
+        }
+       ],
+       "10": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h03"
+        }
+       ],
+       "11": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h04"
+        }
+       ],
+       "12": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h05"
+        }
+       ],
+       "13": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h06"
+        }
+       ],
+       "14": [
+        {
+         "bossId": "boss_1",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_01_S"
+        },
+        {
+         "bossId": "boss_6",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_06_S"
+        }
+       ]
+      },
+      "mode_single_12": {
+       "1": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_01"
+        }
+       ],
+       "2": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_02"
+        }
+       ],
+       "3": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_03"
+        }
+       ],
+       "4": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_04"
+        }
+       ],
+       "5": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_05"
+        }
+       ],
+       "6": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_06"
+        }
+       ],
+       "7": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_07"
+        }
+       ],
+       "8": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h01"
+        }
+       ],
+       "9": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h02"
+        }
+       ],
+       "10": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h03"
+        }
+       ],
+       "11": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h04"
+        }
+       ],
+       "12": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h05"
+        }
+       ],
+       "13": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h06"
+        }
+       ],
+       "14": [
+        {
+         "bossId": "boss_1",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_01_S"
+        },
+        {
+         "bossId": "boss_6",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_06_S"
+        }
+       ],
+       "15": [
+        {
+         "bossId": "boss_8",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h08_01_S"
+        }
+       ]
+      },
+      "mode_multi_hard": {
+       "1": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_01"
+        }
+       ],
+       "2": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_02"
+        }
+       ],
+       "3": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_03"
+        }
+       ],
+       "4": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_04"
+        }
+       ],
+       "5": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_05"
+        }
+       ],
+       "6": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_06"
+        }
+       ],
+       "7": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_07"
+        }
+       ],
+       "8": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h01"
+        }
+       ],
+       "9": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h02"
+        }
+       ],
+       "10": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h03"
+        }
+       ],
+       "11": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h04"
+        }
+       ],
+       "12": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h05"
+        }
+       ],
+       "13": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h06"
+        }
+       ],
+       "14": [
+        {
+         "bossId": "boss_1",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_01"
+        },
+        {
+         "bossId": "boss_6",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_06"
+        }
+       ],
+       "15": [
+        {
+         "bossId": "boss_8",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h08_01"
+        }
+       ]
+      }
+     },
+     "stageDatasDict": {
+      "act3autochess_m01": {
+       "stageId": "act3autochess_m01",
+       "mode": [
+        "mode_training_2",
+        "mode_single_funny",
+        "mode_single_1"
+       ]
+      },
+      "act3autochess_m02": {
+       "stageId": "act3autochess_m02",
+       "mode": [
+        "mode_multi_hard",
+        "mode_single_12"
+       ]
+      },
+      "act3autochess_m12": {
+       "stageId": "act3autochess_m12",
+       "mode": [
+        "mode_multi_hard",
+        "mode_single_12"
+       ]
+      }
+     },
+     "charShopChessDatas": {
+      "chess_char_1_06_a": {
+       "chessId": "chess_char_1_06_a",
+       "goldenChessId": "chess_char_1_06_b",
+       "chessLevel": 1,
+       "shopLevelSortId": 6,
+       "chessType": "PRESET",
+       "charId": "char_199_yak",
+       "tmplId": null,
+       "defaultSkillIndex": 1,
+       "defaultUniEquipId": "uniequip_002_yak",
+       "backupCharId": "char_199_yak",
+       "isHidden": false
+      },
+      "chess_char_2_08_a": {
+       "chessId": "chess_char_2_08_a",
+       "goldenChessId": "chess_char_2_08_b",
+       "chessLevel": 2,
+       "shopLevelSortId": 8,
+       "chessType": "PRESET",
+       "charId": "char_346_aosta",
+       "tmplId": null,
+       "defaultSkillIndex": 1,
+       "defaultUniEquipId": "uniequip_002_aosta",
+       "backupCharId": "char_346_aosta",
+       "isHidden": false
+      },
+      "chess_char_3_06_a": {
+       "chessId": "chess_char_3_06_a",
+       "goldenChessId": "chess_char_3_06_b",
+       "chessLevel": 3,
+       "shopLevelSortId": 6,
+       "chessType": "PRESET",
+       "charId": "char_4222_taraxa",
+       "tmplId": null,
+       "defaultSkillIndex": 1,
+       "defaultUniEquipId": null,
+       "backupCharId": "char_4222_taraxa",
+       "isHidden": false
+      },
+      "chess_char_3_22_a": {
+       "chessId": "chess_char_3_22_a",
+       "goldenChessId": "chess_char_3_22_b",
+       "chessLevel": 3,
+       "shopLevelSortId": 22,
+       "chessType": "PRESET",
+       "charId": "char_616_pithst",
+       "tmplId": null,
+       "defaultSkillIndex": 0,
+       "defaultUniEquipId": "uniequip_002_pithst",
+       "backupCharId": "char_616_pithst",
+       "isHidden": true
+      },
+      "chess_char_4_25_a": {
+       "chessId": "chess_char_4_25_a",
+       "goldenChessId": "chess_char_4_25_b",
+       "chessLevel": 4,
+       "shopLevelSortId": 25,
+       "chessType": "NORMAL",
+       "charId": "char_291_aglina",
+       "tmplId": null,
+       "defaultSkillIndex": 2,
+       "defaultUniEquipId": "uniequip_002_aglina",
+       "backupCharId": "char_614_acsupo",
+       "isHidden": false
+      },
+      "chess_char_5_18_a": {
+       "chessId": "chess_char_5_18_a",
+       "goldenChessId": "chess_char_5_18_b",
+       "chessLevel": 5,
+       "shopLevelSortId": 18,
+       "chessType": "PRESET",
+       "charId": "char_1047_halo2",
+       "tmplId": null,
+       "defaultSkillIndex": 2,
+       "defaultUniEquipId": "uniequip_002_halo2",
+       "backupCharId": "char_1047_halo2",
+       "isHidden": false
+      },
+      "chess_char_5_26_a": {
+       "chessId": "chess_char_5_26_a",
+       "goldenChessId": "chess_char_5_26_b",
+       "chessLevel": 5,
+       "shopLevelSortId": 26,
+       "chessType": "PRESET",
+       "charId": "char_002_amiya",
+       "tmplId": "char_1037_amiya3",
+       "defaultSkillIndex": 1,
+       "defaultUniEquipId": "uniequip_002_amiya3",
+       "backupCharId": "char_002_amiya",
+       "isHidden": false
+      },
+      "chess_char_5_diy1_a": {
+       "chessId": "chess_char_5_diy1_a",
+       "goldenChessId": "chess_char_5_diy1_b",
+       "chessLevel": 5,
+       "shopLevelSortId": 27,
+       "chessType": "DIY",
+       "charId": null,
+       "tmplId": null,
+       "defaultSkillIndex": 0,
+       "defaultUniEquipId": null,
+       "backupCharId": null,
+       "isHidden": false
+      },
+      "chess_char_6_12_a": {
+       "chessId": "chess_char_6_12_a",
+       "goldenChessId": "chess_char_6_12_b",
+       "chessLevel": 6,
+       "shopLevelSortId": 12,
+       "chessType": "PRESET",
+       "charId": "char_4134_cetsyr",
+       "tmplId": null,
+       "defaultSkillIndex": 2,
+       "defaultUniEquipId": "uniequip_002_cetsyr",
+       "backupCharId": "char_4134_cetsyr",
+       "isHidden": false
+      }
+     },
+     "charChessDataDict": {
+      "chess_char_3_06_a": {
+       "chessId": "chess_char_3_06_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 1,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "yanShip",
+        "docShip"
+       ],
+       "garrisonIds": [
+        "garrison_36_a"
+       ]
+      },
+      "chess_char_3_06_b": {
+       "chessId": "chess_char_3_06_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 60,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "yanShip",
+        "docShip"
+       ],
+       "garrisonIds": [
+        "garrison_36_b"
+       ]
+      },
+      "chess_char_2_08_a": {
+       "chessId": "chess_char_2_08_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_1",
+        "charLevel": 60,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "siracusaShip"
+       ],
+       "garrisonIds": [
+        "garrison_74_a"
+       ]
+      },
+      "chess_char_2_08_b": {
+       "chessId": "chess_char_2_08_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 55,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "siracusaShip"
+       ],
+       "garrisonIds": [
+        "garrison_74_b"
+       ]
+      },
+      "chess_char_1_06_a": {
+       "chessId": "chess_char_1_06_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_1",
+        "charLevel": 55,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "kjeragShip",
+        "steadShip"
+       ],
+       "garrisonIds": [
+        "garrison_50_a"
+       ]
+      },
+      "chess_char_1_06_b": {
+       "chessId": "chess_char_1_06_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 50,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "kjeragShip",
+        "steadShip"
+       ],
+       "garrisonIds": [
+        "garrison_50_b"
+       ]
+      },
+      "chess_char_6_12_a": {
+       "chessId": "chess_char_6_12_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 1,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "maniShip"
+       ],
+       "garrisonIds": [
+        "garrison_230_a"
+       ]
+      },
+      "chess_char_6_12_b": {
+       "chessId": "chess_char_6_12_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 60,
+        "skillLevel": 7,
+        "equipLevel": 3
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "maniShip"
+       ],
+       "garrisonIds": [
+        "garrison_230_b"
+       ]
+      },
+      "chess_char_5_18_a": {
+       "chessId": "chess_char_5_18_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 1,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "arcaneShip",
+        "swiftShip"
+       ],
+       "garrisonIds": [
+        "garrison_121_a"
+       ]
+      },
+      "chess_char_5_18_b": {
+       "chessId": "chess_char_5_18_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 60,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "arcaneShip",
+        "swiftShip"
+       ],
+       "garrisonIds": [
+        "garrison_121_b"
+       ]
+      },
+      "chess_char_3_22_a": {
+       "chessId": "chess_char_3_22_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 1,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "maniShip"
+       ],
+       "garrisonIds": [
+        "garrison_149_a"
+       ]
+      },
+      "chess_char_3_22_b": {
+       "chessId": "chess_char_3_22_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 60,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "maniShip"
+       ],
+       "garrisonIds": [
+        "garrison_149_b"
+       ]
+      },
+      "chess_char_4_25_a": {
+       "chessId": "chess_char_4_25_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 1,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "siracusaShip",
+        "miraShip"
+       ],
+       "garrisonIds": [
+        "garrison_91_a",
+        "garrison_236_a"
+       ]
+      },
+      "chess_char_4_25_b": {
+       "chessId": "chess_char_4_25_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 60,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "siracusaShip",
+        "miraShip"
+       ],
+       "garrisonIds": [
+        "garrison_91_b",
+        "garrison_236_b"
+       ]
+      },
+      "chess_char_5_26_a": {
+       "chessId": "chess_char_5_26_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 1,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "miraShip"
+       ],
+       "garrisonIds": [
+        "garrison_114_a"
+       ]
+      },
+      "chess_char_5_26_b": {
+       "chessId": "chess_char_5_26_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 60,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "miraShip"
+       ],
+       "garrisonIds": [
+        "garrison_114_b"
+       ]
+      },
+      "chess_char_5_diy1_a": {
+       "chessId": "chess_char_5_diy1_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 1,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": {},
+       "garrisonIds": null
+      },
+      "chess_char_5_diy1_b": {
+       "chessId": "chess_char_5_diy1_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 60,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": {},
+       "garrisonIds": null
+      }
+     },
+     "garrisonDataDict": {
+      "garrison_114_a": {
+       "garrisonDesc": "<战斗中>身前一格干员提升盟约层数时，每次提升的层数额外<@ba.vup>+1</>（不受叠层上限影响）",
+       "eventType": "IN_BATTLE",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": []
+      },
+      "garrison_114_b": {
+       "garrisonDesc": "<战斗中>身前一格干员提升盟约层数时，每次提升的层数额外<@ba.vup>+2</>（不受叠层上限影响）",
+       "eventType": "IN_BATTLE",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": []
+      },
+      "garrison_121_a": {
+       "garrisonDesc": "<休整期结束时>本回合每消耗3资金<@ba.vup>(已消耗{showtag_value_1}资金)</>，使已激活的【奥术】层数<@ba.vup>+2</>（每回合至多叠加18层）",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 3.0,
+         "valueStr": null
+        },
+        {
+         "key": "max",
+         "value": 18.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_121_b": {
+       "garrisonDesc": "<休整期结束时>本回合每消耗3资金<@ba.vup>(已消耗{showtag_value_1}资金)</>，使已激活的【奥术】层数<@ba.vup>+4</>（每回合至多叠加36层）",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 3.0,
+         "valueStr": null
+        },
+        {
+         "key": "max",
+         "value": 36.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_149_a": {
+       "garrisonDesc": "<战斗中>攻击力和生命上限+<@ba.vup>20%</>",
+       "eventType": "IN_BATTLE",
+       "eventTypeDesc": "作战能力",
+       "blackboard": []
+      },
+      "garrison_149_b": {
+       "garrisonDesc": "<战斗中>攻击力和生命上限+<@ba.vup>40%</>",
+       "eventType": "IN_BATTLE",
+       "eventTypeDesc": "作战能力",
+       "blackboard": []
+      },
+      "garrison_230_a": {
+       "garrisonDesc": "<休整期结束时>使已激活的核心盟约层数<@ba.vup>+10</>",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 10.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_230_b": {
+       "garrisonDesc": "<休整期结束时>使已激活的核心盟约层数<@ba.vup>+20</>",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 20.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_236_a": {
+       "garrisonDesc": "<休整期结束时>本回合每进行过1次刷新<@ba.vup>(已刷新{showtag_value_1}次)</>，使已激活的【奇迹】层数<@ba.vup>+1</>（每回合至多叠加4层）",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": []
+      },
+      "garrison_236_b": {
+       "garrisonDesc": "<休整期结束时>本回合每进行过1次刷新<@ba.vup>(已刷新{showtag_value_1}次)</>，使已激活的【奇迹】层数<@ba.vup>+2</>（每回合至多叠加8层）",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": []
+      },
+      "garrison_36_a": {
+       "garrisonDesc": "<休整期结束时>本回合每获得过一名干员<@ba.vup>(已获得{showtag_value_1}名)</>，使已激活的【炎】【聚合】层数<@ba.vup>+2</>（每回合至多叠加16层）",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": [
+        {
+         "key": "max",
+         "value": 16.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_36_b": {
+       "garrisonDesc": "<休整期结束时>本回合每获得过一名干员<@ba.vup>(已获得{showtag_value_1}名)</>，使已激活的【炎】【聚合】层数<@ba.vup>+4</>（每回合至多叠加32层）",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": [
+        {
+         "key": "max",
+         "value": 32.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_50_a": {
+       "garrisonDesc": "<获得时>【谢拉格】层数<@ba.vup>+{showtag_value_1}</>（每次触发后升级，至多叠加8层）",
+       "eventType": "SERVER_GAIN",
+       "eventTypeDesc": "单次叠加",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 1.0,
+         "valueStr": null
+        },
+        {
+         "key": "max_count",
+         "value": 7.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_50_b": {
+       "garrisonDesc": "<获得时>【谢拉格】层数<@ba.vup>+{showtag_value_1}</>（每次触发后升级，至多叠加8层）",
+       "eventType": "SERVER_GAIN",
+       "eventTypeDesc": "单次叠加",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 1.0,
+         "valueStr": null
+        },
+        {
+         "key": "max_count",
+         "value": 7.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_74_a": {
+       "garrisonDesc": "<获得时>获得<@ba.vup>{showtag_value_1}</>次免费刷新（触发2次后升级，至多获得3次免费刷新）",
+       "eventType": "SERVER_GAIN",
+       "eventTypeDesc": "整备能力",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 1.0,
+         "valueStr": null
+        },
+        {
+         "key": "max_count",
+         "value": 2.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_74_b": {
+       "garrisonDesc": "<获得时>获得<@ba.vup>{showtag_value_1}</>次免费刷新（触发2次后升级，至多获得3次免费刷新）",
+       "eventType": "SERVER_GAIN",
+       "eventTypeDesc": "整备能力",
+       "blackboard": [
+        {
+         "key": "count",
+         "value": 1.0,
+         "valueStr": null
+        },
+        {
+         "key": "max_count",
+         "value": 2.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "garrison_91_a": {
+       "garrisonDesc": "<休整期结束时>本回合每进行过1次刷新<@ba.vup>(已刷新{showtag_value_1}次)</>，使已激活的【叙拉古】层数<@ba.vup>+2</>（每回合至多叠加8层），【奇迹】层数<@ba.vup>+1</>（每回合至多叠加4层）",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": []
+      },
+      "garrison_91_b": {
+       "garrisonDesc": "<休整期结束时>本回合每进行过1次刷新<@ba.vup>(已刷新{showtag_value_1}次)</>，使已激活的【叙拉古】层数<@ba.vup>+4</>（每回合至多叠加16层），【奇迹】层数<@ba.vup>+2</>（每回合至多叠加8层）",
+       "eventType": "SERVER_PREP_FIN",
+       "eventTypeDesc": "持续叠加",
+       "blackboard": []
+      }
+     },
+     "bondInfoDict": {
+      "yanShip": {
+       "bondId": "yanShip",
+       "name": "炎",
+       "activeCount": 3,
+       "activeCondition": "BOARD",
+       "activeConditionTemplate": "count_threshold_upward",
+       "activeParamList": [
+        "3"
+       ],
+       "effectId": "bondeffect_yan_2",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": [
+        "chess_char_3_06_a",
+        "chess_char_3_06_b"
+       ]
+      },
+      "sargonShip": {
+       "bondId": "sargonShip",
+       "name": "萨尔贡",
+       "activeCount": 3,
+       "activeCondition": "BOARD",
+       "activeConditionTemplate": "count_threshold_upward",
+       "activeParamList": [
+        "3"
+       ],
+       "effectId": "bondeffect_sargon_2",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": []
+      },
+      "swiftShip": {
+       "bondId": "swiftShip",
+       "name": "迅捷",
+       "activeCount": 2,
+       "activeCondition": "BOARD",
+       "activeConditionTemplate": "count_threshold_upward",
+       "activeParamList": [
+        "2"
+       ],
+       "effectId": "bondeffect_swift",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": [
+        "chess_char_5_18_a",
+        "chess_char_5_18_b"
+       ]
+      },
+      "visiShip": {
+       "bondId": "visiShip",
+       "name": "远见",
+       "activeCount": 2,
+       "activeCondition": "BOARD_AND_DECK",
+       "activeConditionTemplate": "count_threshold_upward",
+       "activeParamList": [
+        "2"
+       ],
+       "effectId": "bondeffect_visi",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": []
+      },
+      "maniShip": {
+       "bondId": "maniShip",
+       "name": "调和",
+       "activeCount": 1,
+       "activeCondition": "BOARD",
+       "activeConditionTemplate": "count_threshold_upward",
+       "activeParamList": [
+        "1"
+       ],
+       "effectId": "bondeffect_mani",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": [
+        "chess_char_6_12_a",
+        "chess_char_6_12_b",
+        "chess_char_3_22_a",
+        "chess_char_3_22_b"
+       ]
+      },
+      "emptyShip": {
+       "bondId": "emptyShip",
+       "name": "协防干员",
+       "activeCount": 2,
+       "activeCondition": "BOARD",
+       "activeConditionTemplate": "count_threshold_upward",
+       "activeParamList": [
+        "2"
+       ],
+       "effectId": "bondeffect_empty",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": []
+      },
+      "soloShip": {
+       "bondId": "soloShip",
+       "name": "独行",
+       "activeCount": 1,
+       "activeCondition": "BOARD",
+       "activeConditionTemplate": "count_threshold_downward",
+       "activeParamList": [
+        "1",
+        "2"
+       ],
+       "effectId": "bondeffect_solo",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": []
+      },
+      "suntShip": {
+       "bondId": "suntShip",
+       "name": "绝技",
+       "activeCount": 2,
+       "activeCondition": "BOARD_ALL_CHESS",
+       "activeConditionTemplate": "count_threshold_upward_golden",
+       "activeParamList": [
+        "2"
+       ],
+       "effectId": "bondeffect_sunt",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": []
+      },
+      "docShip": {
+       "bondId": "docShip",
+       "name": "聚合",
+       "activeCount": 2,
+       "activeCondition": "BOARD",
+       "activeConditionTemplate": "count_threshold_upward",
+       "activeParamList": [
+        "2"
+       ],
+       "effectId": "bondeffect_doc",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": [
+        "chess_char_3_06_a",
+        "chess_char_3_06_b"
+       ]
+      },
+      "arcaneShip": {
+       "bondId": "arcaneShip",
+       "name": "奥术",
+       "activeCount": 2,
+       "activeCondition": "BOARD",
+       "activeConditionTemplate": "count_threshold_upward",
+       "activeParamList": [
+        "2"
+       ],
+       "effectId": "bondeffect_arcane",
+       "isActiveInDeck": false,
+       "maxInactiveBondCount": -1,
+       "chessIdList": [
+        "chess_char_5_18_a",
+        "chess_char_5_18_b"
+       ]
+      }
+     },
+     "trapShopChessDatas": {
+      "chess_item_3_03_e_a": {
+       "itemId": "chess_item_3_03_e_a",
+       "goldenItemId": "chess_item_3_03_e_b",
+       "hideInShop": false,
+       "itemLevel": 3,
+       "shopLevelSortId": 3,
+       "itemType": "EQUIP",
+       "trapId": "trap_1040_acarm040"
+      },
+      "chess_item_3_15_e_a": {
+       "itemId": "chess_item_3_15_e_a",
+       "goldenItemId": null,
+       "hideInShop": false,
+       "itemLevel": 3,
+       "shopLevelSortId": 15,
+       "itemType": "EQUIP",
+       "trapId": "trap_1129_acarm129"
+      },
+      "chess_item_3_16_e_a": {
+       "itemId": "chess_item_3_16_e_a",
+       "goldenItemId": null,
+       "hideInShop": false,
+       "itemLevel": 3,
+       "shopLevelSortId": 16,
+       "itemType": "EQUIP",
+       "trapId": "trap_1146_acarm146"
+      },
+      "chess_item_5_11_e_a": {
+       "itemId": "chess_item_5_11_e_a",
+       "goldenItemId": null,
+       "hideInShop": false,
+       "itemLevel": 5,
+       "shopLevelSortId": 10,
+       "itemType": "EQUIP",
+       "trapId": "trap_1147_acarm147"
+      },
+      "chess_item_6_03_e_a": {
+       "itemId": "chess_item_6_03_e_a",
+       "goldenItemId": null,
+       "hideInShop": false,
+       "itemLevel": 6,
+       "shopLevelSortId": 3,
+       "itemType": "EQUIP",
+       "trapId": "trap_1073_acarm073"
+      },
+      "chess_item_6_06_e_a": {
+       "itemId": "chess_item_6_06_e_a",
+       "goldenItemId": null,
+       "hideInShop": false,
+       "itemLevel": 6,
+       "shopLevelSortId": 7,
+       "itemType": "EQUIP",
+       "trapId": "trap_1148_acarm148"
+      }
+     },
+     "trapChessDataDict": {
+      "chess_item_3_03_e_a": {
+       "chessId": "chess_item_3_03_e_a",
+       "purchasePrice": 2,
+       "effectId": "eff_acarm040",
+       "giveBondId": "yanShip",
+       "canGiveBond": false,
+       "fuseWith": null,
+       "fuseResult": null,
+       "itemType": "EQUIP"
+      },
+      "chess_item_6_03_e_a": {
+       "chessId": "chess_item_6_03_e_a",
+       "purchasePrice": 3,
+       "effectId": "eff_acarm073",
+       "giveBondId": null,
+       "canGiveBond": true,
+       "fuseWith": null,
+       "fuseResult": null,
+       "itemType": "EQUIP"
+      },
+      "chess_item_3_03_e_b": {
+       "chessId": "chess_item_3_03_e_b",
+       "purchasePrice": 5,
+       "effectId": "eff_acgarm040",
+       "giveBondId": "yanShip",
+       "canGiveBond": false,
+       "fuseWith": null,
+       "fuseResult": null,
+       "itemType": "EQUIP"
+      },
+      "chess_item_3_15_e_a": {
+       "chessId": "chess_item_3_15_e_a",
+       "purchasePrice": 2,
+       "effectId": "eff_acarm129",
+       "giveBondId": null,
+       "canGiveBond": false,
+       "fuseWith": null,
+       "fuseResult": null,
+       "itemType": "EQUIP"
+      },
+      "chess_item_3_16_e_a": {
+       "chessId": "chess_item_3_16_e_a",
+       "purchasePrice": 2,
+       "effectId": "eff_acarm146",
+       "giveBondId": null,
+       "canGiveBond": false,
+       "fuseWith": "chess_item_5_11_e_a",
+       "fuseResult": "chess_item_6_06_e_a",
+       "itemType": "EQUIP"
+      },
+      "chess_item_5_11_e_a": {
+       "chessId": "chess_item_5_11_e_a",
+       "purchasePrice": 3,
+       "effectId": "eff_acarm147",
+       "giveBondId": null,
+       "canGiveBond": false,
+       "fuseWith": "chess_item_3_16_e_a",
+       "fuseResult": "chess_item_6_06_e_a",
+       "itemType": "EQUIP"
+      },
+      "chess_item_6_06_e_a": {
+       "chessId": "chess_item_6_06_e_a",
+       "purchasePrice": 6,
+       "effectId": "eff_acarm148",
+       "giveBondId": null,
+       "canGiveBond": false,
+       "fuseWith": null,
+       "fuseResult": null,
+       "itemType": "EQUIP"
+      }
+     },
+     "bandDataListDict": {
+      "band_amiya": {
+       "bandId": "band_amiya",
+       "sortId": 1,
+       "bandType": "GENERAL",
+       "inactiveModeIdList": {},
+       "bandDesc": "【众志合一】\\n<@autochess.dgreen>被动效果</>：场上存在3、4或5种以上激活盟约时，所有干员攻击力、生命上限分别<@ba.vup>+20%</>/<@ba.vup>30%</>/<@ba.vup>40%</>",
+       "totalHp": 25,
+       "effectId": "aceffect_band_22",
+       "relateBondList": null
+      },
+      "band_rich": {
+       "bandId": "band_rich",
+       "sortId": 34,
+       "bandType": "GENERAL",
+       "inactiveModeIdList": [
+        "mode_single_funny"
+       ],
+       "bandDesc": "【最佳品味】\\n<@autochess.dgreen>消耗资金达到60时解锁</>\\n<@autochess.dgreen>点击使用（消耗0）</>：随机获取当前调度中心内的1名干员\\n<@autochess.dgreen>消耗资金达到120时升级为获取2名</>",
+       "totalHp": 24,
+       "effectId": "aceffect_band_53",
+       "relateBondList": null
+      },
+      "band_yan2": {
+       "bandId": "band_yan2",
+       "sortId": 45,
+       "bandType": "BONDRELEVANT",
+       "inactiveModeIdList": [
+        "mode_single_funny"
+       ],
+       "bandDesc": "【黑白相易】\\n<@autochess.dgreen>拖拽使用（消耗1）</>：选择一名我方干员移除，获得1名不高于该干员等阶的【炎】干员\\n<@ba.vdown><在场6名不同【炎】干员> 效果替换为战斗开始时收集【炎】干员部分属性召唤“炎佑”</>\\n<@ba.vdown><在场9名不同【炎】干员> 效果改为召唤两只“炎佑”</>",
+       "totalHp": 23,
+       "effectId": "aceffect_band_83",
+       "relateBondList": [
+        "yanShip"
+       ]
+      },
+      "band_mlynar": {
+       "bandId": "band_mlynar",
+       "sortId": 54,
+       "bandType": "BONDRELEVANT",
+       "inactiveModeIdList": {},
+       "bandDesc": "【业务指标】\\n<@autochess.dgreen>被动效果</>：每购买1名【卡西米尔】干员，下回合开始时资金<@ba.vup>+1</>，每回合至多<@ba.vup>3</>资金",
+       "totalHp": 28,
+       "effectId": "aceffect_band_20",
+       "relateBondList": [
+        "kazimierzShip"
+       ]
+      }
+     },
+     "skillInfoDataDict": {
+      "aceffect_band_20": {
+       "effectId": "aceffect_band_20",
+       "skillDesc": "【业务指标】\\n<@autochess.dgreen>被动效果</>：每购买1名【卡西米尔】干员，下回合开始时资金<@ba.vup>+1</>，每回合至多<@ba.vup>3</>资金{@tag}",
+       "skillType": "PASSIVE",
+       "skillCost": 0,
+       "skillAvailType": "DEFAULT",
+       "skillAvailCount": 0,
+       "unlockEffectId": null,
+       "bandId": "band_mlynar"
+      },
+      "aceffect_band_22": {
+       "effectId": "aceffect_band_22",
+       "skillDesc": "【众志合一】\\n<@autochess.dgreen>被动效果</>：场上存在3、4或5种以上激活盟约时，所有干员攻击力、生命上限分别<@ba.vup>+20%</>/<@ba.vup>30%</>/<@ba.vup>40%</>",
+       "skillType": "PASSIVE",
+       "skillCost": 0,
+       "skillAvailType": "DEFAULT",
+       "skillAvailCount": 0,
+       "unlockEffectId": null,
+       "bandId": "band_amiya"
+      },
+      "aceffect_band_53": {
+       "effectId": "aceffect_band_53",
+       "skillDesc": "【最佳品味-未解锁】\\n<@autochess.dgreen>消耗资金达到60时解锁{@unlock}</>\\n<@autochess.dgreen>点击使用</>：随机获取当前调度中心内的1名干员",
+       "skillType": "NONE",
+       "skillCost": 0,
+       "skillAvailType": "DEFAULT",
+       "skillAvailCount": 0,
+       "unlockEffectId": "aceffect_band_54",
+       "bandId": "band_rich"
+      },
+      "aceffect_band_54": {
+       "effectId": "aceffect_band_54",
+       "skillDesc": "【最佳品味-1级】\\n<@autochess.dgreen>点击使用</>：随机获取当前调度中心内的1名干员\\n<@autochess.dgreen>消耗资金达到120时升级为获取2名{@unlock}</>",
+       "skillType": "ACTIVE",
+       "skillCost": 0,
+       "skillAvailType": "ROUND_RESET",
+       "skillAvailCount": 1,
+       "unlockEffectId": "aceffect_band_55",
+       "bandId": "band_rich"
+      },
+      "aceffect_band_55": {
+       "effectId": "aceffect_band_55",
+       "skillDesc": "【最佳品味-2级】\\n<@autochess.dgreen>点击使用</>：随机获取当前调度中心内的2名干员",
+       "skillType": "ACTIVE",
+       "skillCost": 0,
+       "skillAvailType": "ROUND_RESET",
+       "skillAvailCount": 1,
+       "unlockEffectId": null,
+       "bandId": "band_rich"
+      },
+      "aceffect_band_83": {
+       "effectId": "aceffect_band_83",
+       "skillDesc": "【黑白相易】\\n<@autochess.dgreen>拖拽使用</>：选择一名我方干员移除，获得1名不高于该干员等阶的【炎】干员",
+       "skillType": "ACTIVE",
+       "skillCost": 1,
+       "skillAvailType": "ROUND_RESET",
+       "skillAvailCount": 1,
+       "unlockEffectId": null,
+       "bandId": "band_yan2"
+      }
+     },
+     "effectDescParamDataDict": {
+      "bondeffect_yan_2": {
+       "descParamInfos": [
+        {
+         "descParamBase": "atk_base",
+         "descParamPerStack": "atk_per_stack",
+         "descParamMax": 0.0
+        },
+        {
+         "descParamBase": "ep_break_recover_speed_base",
+         "descParamPerStack": "ep_break_recover_speed_per_stack",
+         "descParamMax": 0.0
+        }
+       ],
+       "phaseType": "PEOPLE_COUNT",
+       "bondPhaseCountList": [
+        3,
+        6
+       ]
+      },
+      "bondeffect_sargon_2": {
+       "descParamInfos": [
+        {
+         "descParamBase": "base_time",
+         "descParamPerStack": "time_per_stack",
+         "descParamMax": 0.0
+        },
+        {
+         "descParamBase": "act3autochess_bond_eff_sargon_power[tile_buff][slow].slow_base",
+         "descParamPerStack": "act3autochess_bond_eff_sargon_power[tile_buff][slow].slow_per_stack",
+         "descParamMax": 0.6
+        },
+        {
+         "descParamBase": "act3autochess_bond_eff_sargon_power[tile_buff][mag_damage].magic_damage_base",
+         "descParamPerStack": "act3autochess_bond_eff_sargon_power[tile_buff][mag_damage].magic_damage_per_stack",
+         "descParamMax": 0.0
+        },
+        {
+         "descParamBase": "act3autochess_bond_eff_sargon_power[tile_buff][mag_damage_2].magic_damage_base",
+         "descParamPerStack": "act3autochess_bond_eff_sargon_power[tile_buff][mag_damage_2].magic_damage_per_stack",
+         "descParamMax": 0.0
+        }
+       ],
+       "phaseType": "PEOPLE_COUNT",
+       "bondPhaseCountList": [
+        3,
+        6
+       ]
+      },
+      "bondeffect_swift": {
+       "descParamInfos": [
+        {
+         "descParamBase": "base_prob",
+         "descParamPerStack": "prob_per_stack",
+         "descParamMax": 1.0
+        }
+       ],
+       "phaseType": "STACK_COUNT",
+       "bondPhaseCountList": [
+        0,
+        40
+       ]
+      },
+      "bondeffect_visi": {
+       "descParamInfos": {},
+       "phaseType": "STACK_COUNT",
+       "bondPhaseCountList": [
+        80,
+        150
+       ]
+      },
+      "bondeffect_mani": {
+       "descParamInfos": {},
+       "phaseType": "NONE",
+       "bondPhaseCountList": {}
+      },
+      "bondeffect_empty": {
+       "descParamInfos": {},
+       "phaseType": "NONE",
+       "bondPhaseCountList": {}
+      },
+      "bondeffect_solo": {
+       "descParamInfos": {},
+       "phaseType": "NONE",
+       "bondPhaseCountList": {}
+      },
+      "bondeffect_sunt": {
+       "descParamInfos": {},
+       "phaseType": "PEOPLE_COUNT",
+       "bondPhaseCountList": [
+        2,
+        5
+       ]
+      },
+      "bondeffect_doc": {
+       "descParamInfos": [
+        {
+         "descParamBase": "heal_base",
+         "descParamPerStack": "heal_per_stack",
+         "descParamMax": 0.0
+        },
+        {
+         "descParamBase": "ep_heal_base",
+         "descParamPerStack": "ep_heal_per_stack",
+         "descParamMax": 0.0
+        },
+        {
+         "descParamBase": "damage_res_base",
+         "descParamPerStack": "damage_res_per_stack",
+         "descParamMax": 0.0
+        }
+       ],
+       "phaseType": "PEOPLE_COUNT",
+       "bondPhaseCountList": [
+        2,
+        3
+       ]
+      },
+      "bondeffect_arcane": {
+       "descParamInfos": [
+        {
+         "descParamBase": "atk_base",
+         "descParamPerStack": "atk_per_stack",
+         "descParamMax": 0.0
+        },
+        {
+         "descParamBase": "magic_res_max_base",
+         "descParamPerStack": "magic_res_max_per_stack",
+         "descParamMax": 0.0
+        }
+       ],
+       "phaseType": "PEOPLE_COUNT",
+       "bondPhaseCountList": [
+        2,
+        3
+       ]
+      },
+      "bondeffect_yan": {
+       "descParamInfos": [
+        {
+         "descParamBase": "base_atk",
+         "descParamPerStack": "atk_per_stack",
+         "descParamMax": 0.0
+        }
+       ],
+       "phaseType": "PEOPLE_COUNT",
+       "bondPhaseCountList": [
+        3,
+        6,
+        9
+       ]
+      }
+     },
+     "effectInfoDataDict": {
+      "bondeffect_yan": {
+       "effectName": "炎",
+       "effectDesc": "【炎】干员攻击力<@ba.vup>+{0:0%}</><@ba.acrem>（受层数影响）</>\n<在场<@ba.vup>6</>名不同【炎】干员>战斗开始时收集【炎】干员部分属性召唤“炎佑”（其攻击力和生命值为【炎】干员攻击力和生命值总和的30%）；“炎佑”同时攻击3个目标，攻击附带20%<@ba.vup>攻击力</>的<@ba.vup>灼燃损伤</>，周围敌人受到20%的<@ba.vup>元素脆弱</>，周期性使用“祛恶之焰”\n<在场<@ba.vup>9</>名不同【炎】干员>改为召唤2只“炎佑”；“炎佑”攻击力提升至1.5倍，受到的伤害-90%"
+      },
+      "bondeffect_yan_2": {
+       "effectName": "炎-第二方向",
+       "effectDesc": "【炎】干员攻击力<@ba.vup>+{0:0%}</><@ba.acrem>（受层数影响）</>\n<在场<@ba.vup>6</>名不同的【炎】干员>战斗开始时，【炎】干员每次攻击时造成攻击力20%的随机元素损伤；全场敌人元素损伤恢复速度增加<@ba.vup>{1:0%}</><@ba.acrem>（受层数影响）</>"
+      },
+      "bondeffect_sargon_2": {
+       "effectName": "萨尔贡-第二方向",
+       "effectDesc": "【萨尔贡】干员开启技能时，所有【萨尔贡】干员攻击速度+12（至多<@ba.vup>+300</>），持续<@ba.vup>{0:0}</>秒<@ba.acrem>（受层数影响）</>\n<在场<@ba.vup>6</>名不同的【萨尔贡】干员>【萨尔贡】干员每次开启技能时，在攻击范围内制造一个流沙地面。位于流沙地面上的敌人受到<@ba.vup>{1:0%}</><@ba.acrem>（受层数影响）</>的<$ba.slowdown>迟钝</>效果，每5秒造成一次<@ba.vup>{2:0}</>点<@ba.acrem>（受层数影响）</>法术伤害并束缚1秒；【萨尔贡】干员技能持续期间，攻击范围内的流沙地面使敌人的<$ba.slowdown>迟钝</>效果变为2倍，每秒受到<@ba.vup>{3:0}</>点<@ba.acrem>（受层数影响）</>法术伤害"
+      },
+      "bondeffect_mani": {
+       "effectName": "调和",
+       "effectDesc": "激活时可以使场上核心盟约的<@ba.vup>激活人数+1</>，【调和】干员<@ba.vup>享受</>已激活的核心盟约的效果"
+      },
+      "bondeffect_visi": {
+       "effectName": "远见",
+       "effectDesc": "<每叠加<@ba.vup>10</>层>获得一次<@ba.vup>2</>资金\n<首次到达<@ba.vup>80</>层>所有【远见】干员购买价格永久-1资金\n<首次到达<@ba.vup>150</>层>所有【远见】干员购买价格额外永久-1资金\n整备区的【远见】干员也可用于激活盟约"
+      },
+      "bondeffect_swift": {
+       "effectName": "迅捷",
+       "effectDesc": "【迅捷】干员技能结束时有<@ba.vup>{0:0%}</>概率<@ba.acrem>（受层数影响）</>立刻回复<@ba.vup>12</>点技力\n<达到<@ba.vup>40</>层>所有干员技能结束时有等概率额外回复<@ba.vup>15</>点技力"
+      },
+      "bondeffect_empty": {
+       "effectName": "协防干员",
+       "effectDesc": "所有干员受到的物理和法术伤害<@ba.vup>-20%</>；【协防干员】伤害提升至<@ba.vup>120%</>，精锐【协防干员】造成伤害提升至<@ba.vup>140%</>"
+      },
+      "bondeffect_solo": {
+       "effectName": "独行",
+       "effectDesc": "<在场<@ba.vup>1</>名【独行】干员>【独行】干员攻击力和生命值<@ba.vup>+60%</>，初始技力<@ba.vup>+15</><@ba.acrem>（在场2名及以上【独行】干员时失效）</>"
+      },
+      "bondeffect_sunt": {
+       "effectName": "绝技",
+       "effectDesc": "<在场<@ba.vup>2</>名精锐状态的干员>精锐状态的干员攻击力<@ba.vup>+30%</>\n<在场<@ba.vup>5</>名精锐状态的干员>精锐状态的干员技力消耗<@ba.vup>-30%</>\n<@ba.acrem>（所有干员的精锐状态均可激活盟约）</>"
+      },
+      "bondeffect_doc": {
+       "effectName": "聚合",
+       "effectDesc": "【聚合】干员攻击范围内的我方单位每秒回复攻击力<@ba.vup>{0:0.0%}</><@ba.acrem>（受层数影响）</>的生命值和攻击力<@ba.vup>{1:0.0%}</><@ba.acrem>（受层数影响）</>的元素损伤\n<在场<@ba.vup>3</>名【聚合】干员>【聚合】干员攻击范围内的所有干员获得<@ba.vup>{2:0.0%}</><@ba.acrem>（受层数影响）</>的庇护"
+      },
+      "bondeffect_arcane": {
+       "effectName": "奥术",
+       "effectDesc": "【奥术】干员造成伤害时额外附加一次<@ba.vup>{0:0%}</><@ba.acrem>（受层数影响）</>攻击力的法术伤害\n<在场<@ba.vup>3</>名不同【奥术】干员>场上所有敌人每次受到伤害时法术抗性-1（至多<@ba.vup>{1:0}</>）<@ba.acrem>（受层数影响）</>；【奥术】干员攻击范围内的敌人<$ba.invisible>隐匿</>效果失效"
+      },
+      "eff_acarm040": {
+       "effectName": "炎国短刀",
+       "effectDesc": "每开启一次技能，获得<@ba.vup>5%</>的攻击力加成（最多叠加<@ba.vup>10</>次）"
+      },
+      "eff_acgarm040": {
+       "effectName": "炎国短刀",
+       "effectDesc": "每开启一次技能，获得<@ba.vup>8%</>的攻击力加成（最多叠加<@ba.vup>10</>次）"
+      },
+      "eff_acarm073": {
+       "effectName": "变形同构体",
+       "effectDesc": "携带者获得额外盟约（由另一件携带装备而定）\\n<@ba.acrem>具体对应关系可在模拟中查看本装备天赋栏</>"
+      },
+      "eff_acarm129": {
+       "effectName": "定期存折",
+       "effectDesc": "<@ba.vdown>装备时销毁</>，获得{showtag_value_1}资金（持有时每回合<@ba.vup>+1</>）"
+      },
+      "eff_acarm146": {
+       "effectName": "不退者之盾",
+       "effectDesc": "免疫<$ba.stun>晕眩</>、<$ba.frozen>冻结</>等特殊状态，<@ba.rem>若与“不退者力场”同时持有则组合为“不退者卫护系统”</>"
+      },
+      "eff_acarm147": {
+       "effectName": "不退者力场",
+       "effectDesc": "阻挡数<@ba.vup>+2</>，每阻挡一个单位自身生命上限和防御力提升<@ba.vup>20%</>，<@ba.rem>若与“不退者之盾”同时持有则组合为“不退者卫护系统”</>"
+      },
+      "eff_acarm148": {
+       "effectName": "不退者卫护系统",
+       "effectDesc": "免疫<$ba.stun>晕眩</>、<$ba.frozen>冻结</>等特殊状态，阻挡数<@ba.vup>+2</>，每阻挡一个单位自身生命上限和防御力提升<@ba.vup>20%</>；<@ba.rem>携带者开启技能时对自身周围范围内敌人产生一次<$ba.attract>诱导</>，持续<@ba.vup>3</>秒</>"
+      }
+     },
+     "effectBuffInfoDataDict": {
+      "bondeffect_yan": [
+       {
+        "blackboard": [
+         {
+          "key": "base_atk",
+          "value": 0.23,
+          "valueStr": null
+         },
+         {
+          "key": "atk_per_stack",
+          "value": 0.009,
+          "valueStr": null
+         }
+        ]
+       },
+       {
+        "blackboard": []
+       }
+      ],
+      "bondeffect_yan_2": [
+       {
+        "blackboard": [
+         {
+          "key": "atk_base",
+          "value": 0.23,
+          "valueStr": null
+         },
+         {
+          "key": "atk_per_stack",
+          "value": 0.009,
+          "valueStr": null
+         }
+        ]
+       },
+       {
+        "blackboard": [
+         {
+          "key": "ep_break_recover_speed_base",
+          "value": 0.8,
+          "valueStr": null
+         },
+         {
+          "key": "ep_break_recover_speed_per_stack",
+          "value": 0.015,
+          "valueStr": null
+         }
+        ]
+       }
+      ],
+      "bondeffect_sargon_2": [
+       {
+        "blackboard": [
+         {
+          "key": "base_time",
+          "value": 5.0,
+          "valueStr": null
+         },
+         {
+          "key": "time_per_stack",
+          "value": 0.22,
+          "valueStr": null
+         }
+        ]
+       },
+       {
+        "blackboard": []
+       },
+       {
+        "blackboard": [
+         {
+          "key": "act3autochess_bond_eff_sargon_power[tile_buff][slow].slow_base",
+          "value": 0.2,
+          "valueStr": null
+         },
+         {
+          "key": "act3autochess_bond_eff_sargon_power[tile_buff][slow].slow_per_stack",
+          "value": 0.00025,
+          "valueStr": null
+         },
+         {
+          "key": "act3autochess_bond_eff_sargon_power[tile_buff][mag_damage].magic_damage_base",
+          "value": 5000.0,
+          "valueStr": null
+         },
+         {
+          "key": "act3autochess_bond_eff_sargon_power[tile_buff][mag_damage].magic_damage_per_stack",
+          "value": 25.0,
+          "valueStr": null
+         },
+         {
+          "key": "act3autochess_bond_eff_sargon_power[tile_buff][mag_damage_2].magic_damage_base",
+          "value": 1200.0,
+          "valueStr": null
+         },
+         {
+          "key": "act3autochess_bond_eff_sargon_power[tile_buff][mag_damage_2].magic_damage_per_stack",
+          "value": 8.0,
+          "valueStr": null
+         }
+        ]
+       }
+      ],
+      "bondeffect_visi": [
+       {
+        "blackboard": []
+       },
+       {
+        "blackboard": []
+       }
+      ],
+      "bondeffect_swift": [
+       {
+        "blackboard": [
+         {
+          "key": "base_prob",
+          "value": 0.2,
+          "valueStr": null
+         },
+         {
+          "key": "prob_per_stack",
+          "value": 0.0035,
+          "valueStr": null
+         }
+        ]
+       }
+      ],
+      "bondeffect_mani": [
+       {
+        "blackboard": []
+       }
+      ],
+      "bondeffect_empty": [
+       {
+        "blackboard": []
+       }
+      ],
+      "bondeffect_solo": [
+       {
+        "blackboard": []
+       }
+      ],
+      "bondeffect_sunt": [
+       {
+        "blackboard": []
+       }
+      ],
+      "bondeffect_arcane": [
+       {
+        "blackboard": [
+         {
+          "key": "atk_per_stack",
+          "value": 0.004,
+          "valueStr": null
+         },
+         {
+          "key": "atk_base",
+          "value": 0.2,
+          "valueStr": null
+         }
+        ]
+       },
+       {
+        "blackboard": [
+         {
+          "key": "magic_res_max_per_stack",
+          "value": -0.05,
+          "valueStr": null
+         },
+         {
+          "key": "magic_res_max_base",
+          "value": -30.0,
+          "valueStr": null
+         }
+        ]
+       }
+      ],
+      "bondeffect_doc": [
+       {
+        "blackboard": [
+         {
+          "key": "heal_per_stack",
+          "value": 0.0012,
+          "valueStr": null
+         },
+         {
+          "key": "heal_base",
+          "value": 0.16,
+          "valueStr": null
+         },
+         {
+          "key": "damage_res_per_stack",
+          "value": 0.0008,
+          "valueStr": null
+         },
+         {
+          "key": "damage_res_base",
+          "value": 0.15,
+          "valueStr": null
+         },
+         {
+          "key": "ep_heal_per_stack",
+          "value": 0.0006,
+          "valueStr": null
+         },
+         {
+          "key": "ep_heal_base",
+          "value": 0.08,
+          "valueStr": null
+         }
+        ]
+       }
+      ],
+      "eff_acarm040": [
+       {
+        "blackboard": []
+       }
+      ],
+      "eff_acgarm040": [
+       {
+        "blackboard": []
+       }
+      ],
+      "eff_acarm129": [
+       {
+        "blackboard": [
+         {
+          "key": "value",
+          "value": 1.0,
+          "valueStr": null
+         }
+        ]
+       }
+      ],
+      "eff_acarm146": [
+       {
+        "blackboard": []
+       }
+      ],
+      "eff_acarm147": [
+       {
+        "blackboard": []
+       }
+      ],
+      "eff_acarm148": [
+       {
+        "blackboard": []
+       },
+       {
+        "blackboard": []
+       },
+       {
+        "blackboard": []
+       },
+       {
+        "blackboard": []
+       }
+      ],
+      "eff_acarm073": []
+     },
+     "effectChoiceInfoDict": {
+      "equip_free_1_tr": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "equip_free_1": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "enemy_initial_1": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_2": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_3": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_4": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_5": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_6": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_7": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_8": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_9": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_10": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "equip_free_2": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "equip_free_3": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "buff_select_1": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "artifact_paid_1": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "bossInitial_1": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_2": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_3": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_4": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_5": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_6": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_1": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_2": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_3": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_4": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_5": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_6": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_7": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "equip_free_4": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "buff_select_2": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "buff_select_3": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "artifact_paid_2": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_3": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_4": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_5": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "bounty_hunter_8": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_9": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_10": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_11": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_12": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_13": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_14": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_15": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "hardbuff_select_1": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hardbuff_select_2": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hardbuff_select_3": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hunter_band_1": {
+       "choiceType": "PERSONAL_CHOOSE",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_1_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_2_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_3_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_4_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_5_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_6_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_7_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_8_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_9_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_10_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "equip_free_2_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "equip_free_3_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "buff_select_1_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "artifact_paid_1_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "bossInitial_1_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_2_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_3_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_4_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_5_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_6_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_1_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_2_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_3_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_4_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_5_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_6_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_7_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "equip_free_4_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "buff_select_2_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "buff_select_3_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "artifact_paid_2_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_3_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_4_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_5_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "bounty_hunter_8_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_9_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_10_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_11_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_12_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_13_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_14_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_15_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "hardbuff_select_1_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hardbuff_select_2_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hardbuff_select_3_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "skill_change_1": {
+       "choiceType": "SKILL_CHANGE",
+       "name": "更换指令",
+       "desc": "更换指令。"
+      },
+      "skill_change_2": {
+       "choiceType": "SKILL_CHANGE",
+       "name": "更换指令",
+       "desc": "更换指令。"
+      }
+     },
+     "bossInfoDict": {
+      "boss_1": {
+       "bossId": "boss_1",
+       "sortId": 1,
+       "bloodDataDict": {
+        "mode_single_funny": 249638,
+        "mode_single_1": 312048,
+        "mode_single_12": 2080320,
+        "mode_multi_hard": 2600400
+       },
+       "isHidingBoss": false
+      },
+      "boss_6": {
+       "bossId": "boss_6",
+       "sortId": 5,
+       "bloodDataDict": {
+        "mode_single_funny": 223776,
+        "mode_single_1": 279720,
+        "mode_single_12": 1864800,
+        "mode_multi_hard": 2331000
+       },
+       "isHidingBoss": false
+      },
+      "boss_8": {
+       "bossId": "boss_8",
+       "sortId": 7,
+       "bloodDataDict": {
+        "mode_single_funny": 413683,
+        "mode_single_1": 517104,
+        "mode_single_12": 3447360,
+        "mode_multi_hard": 4309200
+       },
+       "isHidingBoss": true
+      }
+     },
+     "specialEnemyInfoDict": {
+      "enemy_1041_lazerd": {
+       "type": "FLY",
+       "specialEnemyKey": "enemy_1041_lazerd",
+       "isInFirstHalf": true,
+       "attachedNormalEnemyKeys": [
+        "enemy_10083_hlbird"
+       ],
+       "attachedEliteEnemyKeys": [
+        "enemy_1005_yokai_2"
+       ]
+      },
+      "enemy_1005_yokai_3": {
+       "type": "FLY",
+       "specialEnemyKey": "enemy_1005_yokai_3",
+       "isInFirstHalf": false,
+       "attachedNormalEnemyKeys": [
+        "enemy_1005_yokai"
+       ],
+       "attachedEliteEnemyKeys": [
+        "enemy_1005_yokai_2"
+       ]
+      },
+      "enemy_1112_emppnt": {
+       "type": "FLY",
+       "specialEnemyKey": "enemy_1112_emppnt",
+       "isInFirstHalf": false,
+       "attachedNormalEnemyKeys": [
+        "enemy_1005_yokai"
+       ],
+       "attachedEliteEnemyKeys": [
+        "enemy_1005_yokai_2"
+       ]
+      },
+      "enemy_1299_ymkilr": {
+       "type": "INVISIBLE",
+       "specialEnemyKey": "enemy_1299_ymkilr",
+       "isInFirstHalf": true,
+       "attachedNormalEnemyKeys": [
+        "enemy_1043_zomsbr"
+       ],
+       "attachedEliteEnemyKeys": [
+        "enemy_1019_jshoot"
+       ]
+      },
+      "enemy_1389_winbab_2": {
+       "type": "INVISIBLE",
+       "specialEnemyKey": "enemy_1389_winbab_2",
+       "isInFirstHalf": false,
+       "attachedNormalEnemyKeys": [
+        "enemy_1381_winman"
+       ],
+       "attachedEliteEnemyKeys": [
+        "enemy_1019_jshoot_2"
+       ]
+      },
+      "enemy_1406_chghmr": {
+       "type": "CRITIC",
+       "specialEnemyKey": "enemy_1406_chghmr",
+       "isInFirstHalf": false,
+       "attachedNormalEnemyKeys": [
+        "enemy_1403_gunsho"
+       ],
+       "attachedEliteEnemyKeys": [
+        "enemy_1404_msnip"
+       ]
+      },
+      "enemy_1375_ltnclr": {
+       "type": "CRITIC",
+       "specialEnemyKey": "enemy_1375_ltnclr",
+       "isInFirstHalf": true,
+       "attachedNormalEnemyKeys": [
+        "enemy_1373_ltnhor"
+       ],
+       "attachedEliteEnemyKeys": [
+        "enemy_1376_ltndru"
+       ]
+      }
+     },
+     "milestoneList": {},
+     "periodicalRewards": {
+      "reward_3autochess_3": {
+       "periodicalPointCost": 2,
+       "sortIndex": 3,
+       "rewards": [
+        {
+         "type": "ACTIVITY_ITEM",
+         "id": "act3autochess_token_chess",
+         "count": 150
+        }
+       ]
+      },
+      "reward_3autochess_2": {
+       "periodicalPointCost": 2,
+       "sortIndex": 2,
+       "rewards": [
+        {
+         "type": "ACTIVITY_ITEM",
+         "id": "act3autochess_token_chess",
+         "count": 150
+        }
+       ]
+      },
+      "reward_3autochess_1": {
+       "periodicalPointCost": 2,
+       "sortIndex": 1,
+       "rewards": [
+        {
+         "type": "ACTIVITY_ITEM",
+         "id": "act3autochess_token_chess",
+         "count": 150
+        }
+       ]
+      }
+     },
+     "seasonShop": {
+      "price": {
+       "id": "act3autochess_token_chess",
+       "count": 1,
+       "type": "ACTIVITY_ITEM"
+      },
+      "shopGroup": {
+       "act3autochess_tag_1": {
+        "sortId": 1,
+        "shopGood": {
+         "act3autochess_1": {
+          "displayName": null,
+          "sortId": 1,
+          "item": {
+           "id": "30145",
+           "count": 1,
+           "type": "MATERIAL"
+          },
+          "price": 600,
+          "availCount": 2
+         },
+         "act3autochess_2": {
+          "displayName": null,
+          "sortId": 2,
+          "item": {
+           "id": "mod_unlock_token",
+           "count": 1,
+           "type": "MATERIAL"
+          },
+          "price": 300,
+          "availCount": 3
+         },
+         "act3autochess_3": {
+          "displayName": null,
+          "sortId": 3,
+          "item": {
+           "id": "31054",
+           "count": 1,
+           "type": "MATERIAL"
+          },
+          "price": 200,
+          "availCount": 2
+         },
+         "act3autochess_4": {
+          "displayName": null,
+          "sortId": 4,
+          "item": {
+           "id": "31074",
+           "count": 1,
+           "type": "MATERIAL"
+          },
+          "price": 200,
+          "availCount": 2
+         }
+        }
+       }
+      },
+      "accumulativePrizeGoods": {
+       "act3autochess_prize_1": {
+        "itemId": "ac_n_iron",
+        "itemType": "AUTOCHESS_SKIN",
+        "count": 1,
+        "costTotal": 3000,
+        "displayName": "乌萨斯齐心团"
+       },
+       "act3autochess_prize_2": {
+        "itemId": "furni_act3autochess_moneyToy_01",
+        "itemType": "FURN",
+        "count": 1,
+        "costTotal": 6000,
+        "displayName": "“卫戍之光”投币玩偶"
+       }
+      }
+     },
+     "shopCharChessInfoData": {
+      "1": [
+       {
+        "isGolden": false,
+        "purchasePrice": 2
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 2
+       }
+      ],
+      "2": [
+       {
+        "isGolden": false,
+        "purchasePrice": 3
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 3
+       }
+      ],
+      "3": [
+       {
+        "isGolden": false,
+        "purchasePrice": 3
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 3
+       }
+      ],
+      "4": [
+       {
+        "isGolden": false,
+        "purchasePrice": 3
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 3
+       }
+      ],
+      "5": [
+       {
+        "isGolden": false,
+        "purchasePrice": 4
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 4
+       }
+      ],
+      "6": [
+       {
+        "isGolden": false,
+        "purchasePrice": 4
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 4
+       }
+      ]
+     },
+     "constData": {
+      "shopRefreshPrice": 1,
+      "maxDeckChessCnt": 10,
+      "maxBattleChessCnt": 8,
+      "storeCntMax": 6,
+      "maxDeckEquipmentChessCnt": 5,
+      "diyCharLimitForLevels": {
+       "5": 2,
+       "6": 2
+      },
+      "milestoneId": "act3autochess_token_chess"
+     }
+    },
+    "V3_1": {
+     "modeDataDict": {
+      "mode_single_funny": {
+       "modeId": "mode_single_funny",
+       "name": "极速模拟",
+       "code": "AC-TB-1",
+       "sortId": 10,
+       "desc": "时长较短的模拟训练",
+       "unlockText": null,
+       "modeType": "SINGLE",
+       "modeDifficulty": "FAST",
+       "activeBondIdList": [],
+       "inactiveEnemyKey": {},
+       "difficultyDesc": "0",
+       "factor": 1.0
+      }
+     },
+     "shopLevelDataDict": {
+      "mode_single_funny": {
+       "1": {
+        "shopLevel": 1,
+        "initialUpgradePrice": 1,
+        "charChessCount": 3,
+        "itemCount": 1
+       },
+       "2": {
+        "shopLevel": 2,
+        "initialUpgradePrice": 1,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "3": {
+        "shopLevel": 3,
+        "initialUpgradePrice": 5,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "4": {
+        "shopLevel": 4,
+        "initialUpgradePrice": 8,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "5": {
+        "shopLevel": 5,
+        "initialUpgradePrice": 10,
+        "charChessCount": 4,
+        "itemCount": 1
+       },
+       "6": {
+        "shopLevel": 6,
+        "initialUpgradePrice": 11,
+        "charChessCount": 5,
+        "itemCount": 1
+       }
+      }
+     },
+     "battleDataDict": {
+      "mode_single_funny": {
+       "1": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_01"
+        }
+       ],
+       "2": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_02"
+        }
+       ],
+       "3": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_03"
+        }
+       ],
+       "4": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_04"
+        }
+       ],
+       "5": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_05"
+        }
+       ],
+       "6": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_06"
+        }
+       ],
+       "7": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_07"
+        }
+       ],
+       "8": [
+        {
+         "bossId": null,
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h01"
+        }
+       ],
+       "9": [
+        {
+         "bossId": "boss_1",
+         "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_h07_01_S"
+        }
+       ]
+      }
+     },
+     "stageDatasDict": {
+      "act3autochess_m01": {
+       "stageId": "act3autochess_m01",
+       "mode": [
+        "mode_single_funny"
+       ]
+      },
+      "act3autochess_m02": {
+       "stageId": "act3autochess_m02",
+       "mode": []
+      },
+      "act3autochess_m12": {
+       "stageId": "act3autochess_m12",
+       "mode": []
+      }
+     },
+     "charShopChessDatas": {
+      "chess_char_1_06_a": {
+       "chessId": "chess_char_1_06_a",
+       "goldenChessId": "chess_char_1_06_b",
+       "chessLevel": 1,
+       "shopLevelSortId": 6,
+       "chessType": "PRESET",
+       "charId": "char_199_yak",
+       "tmplId": null,
+       "defaultSkillIndex": 1,
+       "defaultUniEquipId": "uniequip_002_yak",
+       "backupCharId": "char_199_yak",
+       "isHidden": false
+      }
+     },
+     "charChessDataDict": {
+      "chess_char_1_06_a": {
+       "chessId": "chess_char_1_06_a",
+       "isGolden": false,
+       "status": {
+        "evolvePhase": "PHASE_1",
+        "charLevel": 55,
+        "skillLevel": 4,
+        "equipLevel": 0
+       },
+       "upgradeNum": 3,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "kjeragShip",
+        "steadShip"
+       ],
+       "garrisonIds": [
+        "garrison_88_a"
+       ]
+      },
+      "chess_char_1_06_b": {
+       "chessId": "chess_char_1_06_b",
+       "isGolden": true,
+       "status": {
+        "evolvePhase": "PHASE_2",
+        "charLevel": 50,
+        "skillLevel": 7,
+        "equipLevel": 1
+       },
+       "upgradeNum": 0,
+       "equipSlotNum": 2,
+       "bondIds": [
+        "kjeragShip",
+        "steadShip"
+       ],
+       "garrisonIds": [
+        "garrison_88_b"
+       ]
+      }
+     },
+     "garrisonDataDict": {
+      "garrison_88_a": {
+       "garrisonDesc": "<战斗中>对每名敌人首次造成伤害时使目标陷入<@ba.vup>2秒</>寒冷",
+       "eventType": "IN_BATTLE",
+       "eventTypeDesc": "作战能力",
+       "blackboard": []
+      },
+      "garrison_88_b": {
+       "garrisonDesc": "<战斗中>对每名敌人首次造成伤害时使目标陷入<@ba.vup>4秒</>寒冷",
+       "eventType": "IN_BATTLE",
+       "eventTypeDesc": "作战能力",
+       "blackboard": []
+      }
+     },
+     "bondInfoDict": {},
+     "trapShopChessDatas": {},
+     "trapChessDataDict": {},
+     "bandDataListDict": {},
+     "skillInfoDataDict": {},
+     "effectDescParamDataDict": {},
+     "effectInfoDataDict": {},
+     "effectBuffInfoDataDict": {},
+     "effectChoiceInfoDict": {
+      "equip_free_1_tr": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "equip_free_1": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "enemy_initial_1": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_2": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_3": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_4": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_5": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_6": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_7": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_8": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_9": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_10": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "equip_free_2": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "equip_free_3": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "buff_select_1": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "artifact_paid_1": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "bossInitial_1": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_2": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_3": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_4": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_5": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_6": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_1": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_2": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_3": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_4": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_5": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_6": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_7": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "equip_free_4": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "buff_select_2": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "buff_select_3": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "artifact_paid_2": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_3": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_4": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_5": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "bounty_hunter_8": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_9": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_10": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_11": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_12": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_13": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_14": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_15": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "hardbuff_select_1": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hardbuff_select_2": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hardbuff_select_3": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hunter_band_1": {
+       "choiceType": "PERSONAL_CHOOSE",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_1_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_2_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_3_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_4_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_5_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_6_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_7_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_8_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_9_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "enemy_initial_10_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "equip_free_2_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "equip_free_3_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "buff_select_1_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "artifact_paid_1_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "bossInitial_1_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_2_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_3_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_4_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_5_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bossInitial_6_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_1_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_2_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_3_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_4_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_5_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_6_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_7_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "equip_free_4_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "道具补给",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "buff_select_2_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "buff_select_3_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "artifact_paid_2_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_3_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_4_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "artifact_paid_5_s": {
+       "choiceType": "EQUIP_FREE",
+       "name": "机密商店",
+       "desc": "无需消耗资金，获得装备补给。"
+      },
+      "bounty_hunter_8_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_9_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_10_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_11_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_12_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_13_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_14_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "bounty_hunter_15_s": {
+       "choiceType": "BOUNTY_HUNT",
+       "name": "悬赏决策",
+       "desc": "选定悬赏目标，获取额外奖励。"
+      },
+      "hardbuff_select_1_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hardbuff_select_2_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "hardbuff_select_3_s": {
+       "choiceType": "BUFF_SELECT",
+       "name": "战术决策",
+       "desc": "进行协同调整，做好迎战准备。"
+      },
+      "skill_change_1": {
+       "choiceType": "SKILL_CHANGE",
+       "name": "更换指令",
+       "desc": "更换指令。"
+      },
+      "skill_change_2": {
+       "choiceType": "SKILL_CHANGE",
+       "name": "更换指令",
+       "desc": "更换指令。"
+      }
+     },
+     "bossInfoDict": {},
+     "specialEnemyInfoDict": {},
+     "milestoneList": {},
+     "periodicalRewards": {
+      "reward_3autochess_3": {
+       "periodicalPointCost": 2,
+       "sortIndex": 3,
+       "rewards": [
+        {
+         "type": "ACTIVITY_ITEM",
+         "id": "act3autochess_token_chess",
+         "count": 150
+        }
+       ]
+      },
+      "reward_3autochess_2": {
+       "periodicalPointCost": 2,
+       "sortIndex": 2,
+       "rewards": [
+        {
+         "type": "ACTIVITY_ITEM",
+         "id": "act3autochess_token_chess",
+         "count": 150
+        }
+       ]
+      },
+      "reward_3autochess_1": {
+       "periodicalPointCost": 2,
+       "sortIndex": 1,
+       "rewards": [
+        {
+         "type": "ACTIVITY_ITEM",
+         "id": "act3autochess_token_chess",
+         "count": 150
+        }
+       ]
+      }
+     },
+     "seasonShop": {
+      "price": {
+       "id": "act3autochess_token_chess",
+       "count": 1,
+       "type": "ACTIVITY_ITEM"
+      },
+      "shopGroup": {
+       "act3autochess_tag_1": {
+        "sortId": 1,
+        "shopGood": {
+         "act3autochess_1": {
+          "displayName": null,
+          "sortId": 1,
+          "item": {
+           "id": "30145",
+           "count": 1,
+           "type": "MATERIAL"
+          },
+          "price": 600,
+          "availCount": 2
+         },
+         "act3autochess_2": {
+          "displayName": null,
+          "sortId": 2,
+          "item": {
+           "id": "mod_unlock_token",
+           "count": 1,
+           "type": "MATERIAL"
+          },
+          "price": 300,
+          "availCount": 3
+         },
+         "act3autochess_3": {
+          "displayName": null,
+          "sortId": 3,
+          "item": {
+           "id": "31054",
+           "count": 1,
+           "type": "MATERIAL"
+          },
+          "price": 200,
+          "availCount": 2
+         },
+         "act3autochess_4": {
+          "displayName": null,
+          "sortId": 4,
+          "item": {
+           "id": "31074",
+           "count": 1,
+           "type": "MATERIAL"
+          },
+          "price": 200,
+          "availCount": 2
+         }
+        }
+       }
+      },
+      "accumulativePrizeGoods": {
+       "act3autochess_prize_1": {
+        "itemId": "ac_n_iron",
+        "itemType": "AUTOCHESS_SKIN",
+        "count": 1,
+        "costTotal": 3000,
+        "displayName": "乌萨斯齐心团"
+       },
+       "act3autochess_prize_2": {
+        "itemId": "furni_act3autochess_moneyToy_01",
+        "itemType": "FURN",
+        "count": 1,
+        "costTotal": 6000,
+        "displayName": "“卫戍之光”投币玩偶"
+       }
+      }
+     },
+     "shopCharChessInfoData": {
+      "1": [
+       {
+        "isGolden": false,
+        "purchasePrice": 2
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 2
+       }
+      ],
+      "2": [
+       {
+        "isGolden": false,
+        "purchasePrice": 3
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 3
+       }
+      ],
+      "3": [
+       {
+        "isGolden": false,
+        "purchasePrice": 3
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 3
+       }
+      ],
+      "4": [
+       {
+        "isGolden": false,
+        "purchasePrice": 3
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 3
+       }
+      ],
+      "5": [
+       {
+        "isGolden": false,
+        "purchasePrice": 4
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 4
+       }
+      ],
+      "6": [
+       {
+        "isGolden": false,
+        "purchasePrice": 4
+       },
+       {
+        "isGolden": true,
+        "purchasePrice": 4
+       }
+      ]
+     },
+     "constData": {
+      "shopRefreshPrice": 1,
+      "maxDeckChessCnt": 10,
+      "maxBattleChessCnt": 8,
+      "storeCntMax": 6,
+      "maxDeckEquipmentChessCnt": 5,
+      "diyCharLimitForLevels": {
+       "5": 2,
+       "6": 2
+      },
+      "milestoneId": "act3autochess_token_chess"
+     }
+    }
+   }
+  }
+ }
+}

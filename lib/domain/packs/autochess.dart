@@ -113,6 +113,10 @@ final class AutochessSeason {
     this.rewardsRenew = false,
     this.shop = const [],
     this.shopPrizes = const [],
+    this.tokenId,
+    this.tokenName = '',
+    this.pointName = '',
+    this.tips = const [],
   });
 
   final AutochessSeasonInfo info;
@@ -150,6 +154,18 @@ final class AutochessSeason {
   /// ([AutochessReward.points]); empty where the tables have none.
   final List<AutochessReward> shopPrizes;
 
+  /// What [shop] is paid in, and in the seasons without one what [rewards]
+  /// count: its item id and its name.
+  final String? tokenId;
+  final String tokenName;
+
+  /// What [AutochessReward.points] of [rewards] count, in the game's words;
+  /// empty where no table names it.
+  final String pointName;
+
+  /// The game's own hints about the rules, from its loading screens.
+  final List<String> tips;
+
   factory AutochessSeason.fromJson(Map<String, Object?> json) {
     final enemies = json['enemies'];
     return AutochessSeason(
@@ -173,6 +189,10 @@ final class AutochessSeason {
       rewardsRenew: json['rewardsRenew'] == true,
       shop: _list(json['shop'], AutochessShopGood.fromJson),
       shopPrizes: _list(json['shopPrizes'], AutochessReward.fromJson),
+      tokenId: _optString(json['token']),
+      tokenName: _string(json['tokenName']),
+      pointName: _string(json['pointName']),
+      tips: _strings(json['tips']),
     );
   }
 
@@ -201,6 +221,10 @@ final class AutochessSeason {
         if (shop.isNotEmpty) 'shop': [for (final e in shop) e.toJson()],
         if (shopPrizes.isNotEmpty)
           'shopPrizes': [for (final e in shopPrizes) e.toJson()],
+        if (tokenId != null) 'token': tokenId,
+        if (tokenName.isNotEmpty) 'tokenName': tokenName,
+        if (pointName.isNotEmpty) 'pointName': pointName,
+        if (tips.isNotEmpty) 'tips': tips,
       };
 }
 
@@ -213,6 +237,7 @@ final class AutochessRules {
     required this.refreshPrice,
     this.maxEquipment,
     this.diyLimits = const {},
+    this.piecePrices = const {},
   });
 
   /// Pieces in the whole deck (`maxDeckChessCnt`).
@@ -234,16 +259,17 @@ final class AutochessRules {
   /// the season sets no limit.
   final Map<int, int> diyLimits;
 
+  /// Tier to what an operator of it costs in the shop of a run.
+  final Map<int, int> piecePrices;
+
   factory AutochessRules.fromJson(Map<String, Object?> json) => AutochessRules(
         maxDeck: _int(json['deck']),
         maxBoard: _int(json['board']),
         storeSize: _int(json['store']),
         refreshPrice: _int(json['refresh']),
         maxEquipment: _optInt(json['equipment']),
-        diyLimits: {
-          for (final MapEntry(:key, :value) in _map(json['diy']).entries)
-            if (int.tryParse(key) case final tier?) tier: _int(value),
-        },
+        diyLimits: _intsByTier(json['diy']),
+        piecePrices: _intsByTier(json['prices']),
       );
 
   Map<String, Object?> toJson() => {
@@ -254,6 +280,8 @@ final class AutochessRules {
         if (maxEquipment != null) 'equipment': maxEquipment,
         if (diyLimits.isNotEmpty)
           'diy': diyLimits.map((tier, count) => MapEntry('$tier', count)),
+        if (piecePrices.isNotEmpty)
+          'prices': piecePrices.map((tier, price) => MapEntry('$tier', price)),
       };
 }
 
@@ -280,6 +308,7 @@ final class AutochessMode {
     this.inactiveEnemyIds = const [],
     this.rounds = const [],
     this.shopLevels = const [],
+    this.unlockText = '',
   });
 
   /// `mode_single_funny`.
@@ -315,6 +344,10 @@ final class AutochessMode {
   final List<AutochessRound> rounds;
   final List<AutochessShopLevel> shopLevels;
 
+  /// What it takes to play it, in the game's words; empty for one that is
+  /// open from the start.
+  final String unlockText;
+
   factory AutochessMode.fromJson(Map<String, Object?> json) => AutochessMode(
         id: _string(json['id']),
         name: _string(json['name']),
@@ -337,6 +370,7 @@ final class AutochessMode {
         inactiveEnemyIds: _strings(json['inactiveEnemies']),
         rounds: _list(json['rounds'], AutochessRound.fromJson),
         shopLevels: _list(json['shopLevels'], AutochessShopLevel.fromJson),
+        unlockText: _string(json['unlock']),
       );
 
   Map<String, Object?> toJson() => {
@@ -354,6 +388,7 @@ final class AutochessMode {
         if (rounds.isNotEmpty) 'rounds': [for (final e in rounds) e.toJson()],
         if (shopLevels.isNotEmpty)
           'shopLevels': [for (final e in shopLevels) e.toJson()],
+        if (unlockText.isNotEmpty) 'unlock': unlockText,
       };
 }
 
@@ -455,6 +490,8 @@ final class AutochessPiece {
     this.skillIndex = 0,
     this.bondIds = const [],
     this.upgradeCount = 0,
+    this.profession,
+    this.backupName = '',
   });
 
   /// `chess_char_1_01_a`: the id of the normal form, which stands for the
@@ -473,7 +510,8 @@ final class AutochessPiece {
   final String? tmplId;
   final String? moduleId;
 
-  /// Who stands in for a player without [charId].
+  /// Who stands in for a player without [charId]; null when nobody else
+  /// does.
   final String? backupCharId;
 
   /// The operator's name; empty for a [AutochessPieceKind.diy] slot.
@@ -487,6 +525,13 @@ final class AutochessPiece {
 
   /// How many normal ones make a golden one.
   final int upgradeCount;
+
+  /// The class, by the app's name for it (`Vanguard`); null for a
+  /// [AutochessPieceKind.diy] slot.
+  final String? profession;
+
+  /// The name of [backupCharId].
+  final String backupName;
 
   factory AutochessPiece.fromJson(Map<String, Object?> json) => AutochessPiece(
         id: _string(json['id']),
@@ -507,6 +552,8 @@ final class AutochessPiece {
         golden: AutochessPieceForm.fromJson(_map(json['golden'])),
         bondIds: _strings(json['bonds']),
         upgradeCount: _int(json['upgradeCount']),
+        profession: _optString(json['class']),
+        backupName: _string(json['backupName']),
       );
 
   Map<String, Object?> toJson() => {
@@ -524,6 +571,8 @@ final class AutochessPiece {
         'golden': golden.toJson(),
         if (bondIds.isNotEmpty) 'bonds': bondIds,
         if (upgradeCount != 0) 'upgradeCount': upgradeCount,
+        if (profession != null) 'class': profession,
+        if (backupName.isNotEmpty) 'backupName': backupName,
       };
 }
 
@@ -1245,6 +1294,11 @@ List<int> _ints(Object? value) => value is List
           if (entry is num) entry.toInt(),
       ]
     : const [];
+
+Map<int, int> _intsByTier(Object? value) => {
+      for (final MapEntry(:key, :value) in _map(value).entries)
+        if (int.tryParse(key) case final tier?) tier: _int(value),
+    };
 
 Map<String, Object?> _map(Object? value) =>
     value is Map ? Map<String, Object?>.from(value) : const {};

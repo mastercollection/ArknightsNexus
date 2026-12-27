@@ -117,6 +117,52 @@ void main() {
       expect(season.shop.single.name, 'X');
     });
 
+    test('of the fields a guide shows beside the numbers', () {
+      final json = _json(
+        const AutochessData(
+          season: AutochessSeason(
+            info: autochessSampleInfo,
+            rules: AutochessRules(
+              maxDeck: 10,
+              maxBoard: 8,
+              storeSize: 6,
+              refreshPrice: 1,
+              piecePrices: {1: 2, 6: 4},
+            ),
+            modes: [AutochessMode(id: 'x', name: 'x', unlockText: 'y')],
+            pieces: [
+              AutochessPiece(
+                id: 'x_a',
+                goldenId: 'x_b',
+                kind: AutochessPieceKind.normal,
+                tier: 1,
+                name: 'X',
+                normal: AutochessPieceForm(),
+                golden: AutochessPieceForm(),
+                backupCharId: 'char_z',
+                backupName: 'Z',
+                profession: 'Medic',
+              ),
+            ],
+            tokenId: 'token',
+            tokenName: 'Token',
+            pointName: 'Point',
+            tips: ['One', 'Two'],
+          ),
+        ),
+      );
+      final season = autochessPack.decode(json).season!;
+      expect(_json(AutochessData(season: season)), json);
+      expect(season.rules.piecePrices, {1: 2, 6: 4});
+      expect(season.modes.single.unlockText, 'y');
+      expect(season.pieces.single.profession, 'Medic');
+      expect(season.pieces.single.backupName, 'Z');
+      expect(season.tokenId, 'token');
+      expect(season.tokenName, 'Token');
+      expect(season.pointName, 'Point');
+      expect(season.tips, ['One', 'Two']);
+    });
+
     test('leaves out what a season does not have', () {
       const mode = AutochessMode(id: 'x', name: 'x');
       expect(mode.toJson().keys, ['id', 'name', 'type', 'difficulty']);

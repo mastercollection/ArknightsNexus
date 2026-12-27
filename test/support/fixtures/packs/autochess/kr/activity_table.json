@@ -1,0 +1,4344 @@
+{
+ "basicInfo": {
+  "act2autochess": {
+   "name": "위수 협의: 맹약",
+   "startTime": 1787209200,
+   "endTime": 1790794799
+  },
+  "act1autochess": {
+   "name": "위수 협의: 맹약",
+   "startTime": 1777359600,
+   "endTime": 1779735599
+  },
+  "act1vautochess": {
+   "name": "위수 협의",
+   "startTime": 1746687600,
+   "endTime": 1747853999
+  }
+ },
+ "autoChessData": {
+  "versionInfoDict": {
+   "V1_1": {
+    "activityId": "act1autochess",
+    "startTime": 1777359600
+   },
+   "V1_2": {
+    "activityId": "act1autochess",
+    "startTime": 1778223600
+   },
+   "V2_1": {
+    "activityId": "act2autochess",
+    "startTime": 1787209200
+   },
+   "V2_2": {
+    "activityId": "act2autochess",
+    "startTime": 1788332400
+   }
+  },
+  "bandDataDict": {
+   "band_bldsk": {
+    "bandName": "와파린"
+   },
+   "band_amiya": {
+    "bandName": "아미야"
+   },
+   "band_orchid": {
+    "bandName": "오키드"
+   }
+  },
+  "bondInfoDict": {
+   "yanShip": {
+    "bondType": "SEASON",
+    "isPower": true,
+    "bondOrder": 2
+   },
+   "kjeragShip": {
+    "bondType": "SEASON",
+    "isPower": true,
+    "bondOrder": 2
+   },
+   "lateranoShip": {
+    "bondType": "SEASON",
+    "isPower": true,
+    "bondOrder": 2
+   },
+   "siracusaShip": {
+    "bondType": "SEASON",
+    "isPower": true,
+    "bondOrder": 2
+   },
+   "visiShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "maniShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 1
+   },
+   "emptyShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "soloShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   },
+   "suntShip": {
+    "bondType": "REGULAR",
+    "isPower": false,
+    "bondOrder": 2
+   }
+  },
+  "bossInfoDict": {
+   "boss_1": {
+    "enemyId": "enemy_9013_acstmk",
+    "handbookEnemyId": "enemy_9013_acstmk"
+   },
+   "boss_6": {
+    "enemyId": "enemy_9032_aclionk",
+    "handbookEnemyId": "enemy_1559_vtlionk"
+   },
+   "boss_8": {
+    "enemyId": "enemy_9013_acstmk_2",
+    "handbookEnemyId": "enemy_9013_acstmk_2"
+   }
+  },
+  "enemyTypeDatas": {
+   "SPECIAL": {
+    "type": "SPECIAL",
+    "sortId": 1,
+    "name": "특훈 적 - 특이",
+    "description": "이 적들은 대미지를 입히거나 감내하는 데 뛰어나다"
+   },
+   "FLY": {
+    "type": "FLY",
+    "sortId": 2,
+    "name": "특훈 적 - 비행",
+    "description": "이 적들은 대량의 공중 유닛을 포함하고 있다"
+   },
+   "TIMES": {
+    "type": "TIMES",
+    "sortId": 3,
+    "name": "특훈 적 - 빈도",
+    "description": "이 적들은 일정 횟수 공격해야 격파할 수 있다"
+   },
+   "ELEMENT": {
+    "type": "ELEMENT",
+    "sortId": 4,
+    "name": "특훈 적 - 원소",
+    "description": "이 적들은 원소 손상을 입히는 능력이 있다"
+   },
+   "DOT": {
+    "type": "DOT",
+    "sortId": 5,
+    "name": "특훈 적 - 지속",
+    "description": "이 적들은 지속적인 대미지를 입히는 데 뛰어나다"
+   },
+   "INVISIBLE": {
+    "type": "INVISIBLE",
+    "sortId": 6,
+    "name": "특훈 적 - 은신",
+    "description": "이 적들은 은신 능력이 있다"
+   },
+   "REFLECTION": {
+    "type": "REFLECTION",
+    "sortId": 7,
+    "name": "특훈 적 - 굴절",
+    "description": "이 적들은 대미지 굴절 능력이 있다"
+   }
+  },
+  "gameTipsList": [
+   {
+    "tip": "트로피는 연합 시뮬레이션에서만 획득할 수 있습니다",
+    "weight": 50
+   },
+   {
+    "tip": "연합 시뮬레이션에서 전략 선택 시 건너뛰기를 1회 할 수 있습니다",
+    "weight": 50
+   },
+   {
+    "tip": "특정 맹약은 일부 오퍼레이터만 보급센터에 등장합니다",
+    "weight": 50
+   }
+  ]
+ },
+ "activity": {
+  "AUTOCHESS_SEASON": {
+   "act1autochess": {
+    "modeDataDict": {
+     "mode_training_1": {
+      "modeId": "mode_training_1",
+      "name": "입문 협의",
+      "code": "AC-TR-1",
+      "sortId": 1,
+      "desc": "협의 내용을 숙지하기 위한 모드",
+      "effectDescList": [
+       "·설정된 오퍼레이터만 사용 가능",
+       "·보상 없음",
+       "·전략 개방 불가"
+      ],
+      "unlockText": null,
+      "modeType": "LOCAL",
+      "modeDifficulty": "TRAINING",
+      "activeBondIdList": [
+       "yanShip",
+       "lateranoShip",
+       "maniShip",
+       "visiShip",
+       "emptyShip"
+      ],
+      "inactiveEnemyKey": {}
+     },
+     "mode_single_funny": {
+      "modeId": "mode_single_funny",
+      "name": "표준 시뮬레이션",
+      "code": "AC-1",
+      "sortId": 2,
+      "desc": "적의 공격 강도가 비교적 낮은 시뮬레이션",
+      "effectDescList": [
+       "·비교적 온화한 작전 환경",
+       "·일반적인 보상"
+      ],
+      "unlockText": "[입문 협의] 클리어 후 개방",
+      "modeType": "SINGLE",
+      "modeDifficulty": "FUNNY",
+      "activeBondIdList": [
+       "yanShip",
+       "maniShip",
+       "visiShip",
+       "emptyShip"
+      ],
+      "inactiveEnemyKey": {}
+     },
+     "mode_multi_normal": {
+      "modeId": "mode_multi_normal",
+      "name": "험지 시뮬레이션",
+      "code": "AC-2",
+      "sortId": 3,
+      "desc": "적의 공격 강도가 비교적 높은 시뮬레이션",
+      "effectDescList": [
+       "·사용 가능한 맹약 수량 증가",
+       "·보상 대폭 증가"
+      ],
+      "unlockText": "동맹 시뮬레이션의 [표준 시뮬레이션] 클리어 후 개방",
+      "modeType": "MULTI",
+      "modeDifficulty": "NORMAL",
+      "activeBondIdList": [
+       "yanShip",
+       "lateranoShip",
+       "maniShip",
+       "visiShip",
+       "emptyShip"
+      ],
+      "inactiveEnemyKey": {}
+     }
+    },
+    "shopLevelDataDict": {
+     "mode_training_1": {
+      "1": {
+       "shopLevel": 1,
+       "initialUpgradePrice": 4,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "2": {
+       "shopLevel": 2,
+       "initialUpgradePrice": 4,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "3": {
+       "shopLevel": 3,
+       "initialUpgradePrice": 6,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "4": {
+       "shopLevel": 4,
+       "initialUpgradePrice": 9,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "5": {
+       "shopLevel": 5,
+       "initialUpgradePrice": 12,
+       "charChessCount": 3,
+       "itemCount": 1
+      },
+      "6": {
+       "shopLevel": 6,
+       "initialUpgradePrice": 99,
+       "charChessCount": 3,
+       "itemCount": 1
+      }
+     },
+     "mode_single_funny": {
+      "1": {
+       "shopLevel": 1,
+       "initialUpgradePrice": 5,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "2": {
+       "shopLevel": 2,
+       "initialUpgradePrice": 8,
+       "charChessCount": 4,
+       "itemCount": 0
+      },
+      "3": {
+       "shopLevel": 3,
+       "initialUpgradePrice": 10,
+       "charChessCount": 4,
+       "itemCount": 0
+      },
+      "4": {
+       "shopLevel": 4,
+       "initialUpgradePrice": 11,
+       "charChessCount": 4,
+       "itemCount": 0
+      },
+      "5": {
+       "shopLevel": 5,
+       "initialUpgradePrice": 11,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "6": {
+       "shopLevel": 6,
+       "initialUpgradePrice": 99,
+       "charChessCount": 5,
+       "itemCount": 1
+      }
+     },
+     "mode_multi_normal": {
+      "1": {
+       "shopLevel": 1,
+       "initialUpgradePrice": 5,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "2": {
+       "shopLevel": 2,
+       "initialUpgradePrice": 8,
+       "charChessCount": 4,
+       "itemCount": 0
+      },
+      "3": {
+       "shopLevel": 3,
+       "initialUpgradePrice": 11,
+       "charChessCount": 4,
+       "itemCount": 0
+      },
+      "4": {
+       "shopLevel": 4,
+       "initialUpgradePrice": 12,
+       "charChessCount": 5,
+       "itemCount": 0
+      },
+      "5": {
+       "shopLevel": 5,
+       "initialUpgradePrice": 13,
+       "charChessCount": 5,
+       "itemCount": 1
+      },
+      "6": {
+       "shopLevel": 6,
+       "initialUpgradePrice": 99,
+       "charChessCount": 5,
+       "itemCount": 1
+      }
+     }
+    },
+    "battleDataDict": {
+     "mode_training_1": {
+      "1": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr01"
+       }
+      ],
+      "2": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr02"
+       }
+      ],
+      "3": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr02"
+       }
+      ],
+      "4": [
+       {
+        "bossId": "boss_7",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr04"
+       }
+      ]
+     },
+     "mode_single_funny": {
+      "1": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_01"
+       }
+      ],
+      "2": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_02"
+       }
+      ],
+      "3": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_03"
+       }
+      ],
+      "4": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_04"
+       }
+      ],
+      "5": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_05"
+       }
+      ],
+      "6": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_06"
+       }
+      ],
+      "7": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_07"
+       }
+      ],
+      "8": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h01"
+       }
+      ],
+      "9": [
+       {
+        "bossId": "boss_1",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_01_S"
+       },
+       {
+        "bossId": "boss_6",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_06_S"
+       }
+      ]
+     },
+     "mode_multi_normal": {
+      "1": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_01"
+       }
+      ],
+      "2": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_02"
+       }
+      ],
+      "3": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_03"
+       }
+      ],
+      "4": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_04"
+       }
+      ],
+      "5": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_05"
+       }
+      ],
+      "6": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_06"
+       }
+      ],
+      "7": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_07"
+       }
+      ],
+      "8": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h01"
+       }
+      ],
+      "9": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h02"
+       }
+      ],
+      "10": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h03"
+       }
+      ],
+      "11": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h04"
+       }
+      ],
+      "12": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h05"
+       }
+      ],
+      "13": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h06"
+       }
+      ],
+      "14": [
+       {
+        "bossId": "boss_1",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_01"
+       },
+       {
+        "bossId": "boss_6",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_06"
+       }
+      ],
+      "15": [
+       {
+        "bossId": "boss_8",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h08_01"
+       }
+      ]
+     }
+    },
+    "stageDatasDict": {
+     "act1autochess_m01": {
+      "stageId": "act1autochess_m01",
+      "mode": [
+       "mode_training_1",
+       "mode_single_funny",
+       "mode_multi_normal"
+      ]
+     },
+     "act1autochess_m02": {
+      "stageId": "act1autochess_m02",
+      "mode": [
+       "mode_single_funny",
+       "mode_multi_normal"
+      ]
+     },
+     "act1autochess_m07": {
+      "stageId": "act1autochess_m07",
+      "mode": []
+     }
+    },
+    "charShopChessDatas": {
+     "chess_char_1_01_a": {
+      "chessId": "chess_char_1_01_a",
+      "goldenChessId": "chess_char_1_01_b",
+      "chessLevel": 1,
+      "shopLevelSortId": 1,
+      "chessType": "PRESET",
+      "charId": "char_498_inside",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_inside",
+      "backupCharId": "char_498_inside",
+      "isHidden": false
+     },
+     "chess_char_1_03_a": {
+      "chessId": "chess_char_1_03_a",
+      "goldenChessId": "chess_char_1_03_b",
+      "chessLevel": 1,
+      "shopLevelSortId": 3,
+      "chessType": "NORMAL",
+      "charId": "char_306_leizi",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_leizi",
+      "backupCharId": "char_604_ccast",
+      "isHidden": false
+     },
+     "chess_char_1_15_a": {
+      "chessId": "chess_char_1_15_a",
+      "goldenChessId": "chess_char_1_15_b",
+      "chessLevel": 1,
+      "shopLevelSortId": 15,
+      "chessType": "NORMAL",
+      "charId": "char_616_pithst",
+      "tmplId": null,
+      "defaultSkillIndex": 0,
+      "defaultUniEquipId": "uniequip_002_pithst",
+      "backupCharId": "char_616_pithst",
+      "isHidden": true
+     },
+     "chess_char_3_06_a": {
+      "chessId": "chess_char_3_06_a",
+      "goldenChessId": "chess_char_3_06_b",
+      "chessLevel": 3,
+      "shopLevelSortId": 6,
+      "chessType": "PRESET",
+      "charId": "char_4148_philae",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": null,
+      "backupCharId": "char_4148_philae",
+      "isHidden": false
+     },
+     "chess_char_5_diy1_a": {
+      "chessId": "chess_char_5_diy1_a",
+      "goldenChessId": "chess_char_5_diy1_b",
+      "chessLevel": 5,
+      "shopLevelSortId": 19,
+      "chessType": "DIY",
+      "charId": null,
+      "tmplId": null,
+      "defaultSkillIndex": 0,
+      "defaultUniEquipId": null,
+      "backupCharId": null,
+      "isHidden": false
+     },
+     "chess_char_6_03_a": {
+      "chessId": "chess_char_6_03_a",
+      "goldenChessId": "chess_char_6_03_b",
+      "chessLevel": 6,
+      "shopLevelSortId": 3,
+      "chessType": "NORMAL",
+      "charId": "char_2026_yu",
+      "tmplId": null,
+      "defaultSkillIndex": 2,
+      "defaultUniEquipId": null,
+      "backupCharId": "char_610_acfend",
+      "isHidden": false
+     },
+     "chess_char_6_11_a": {
+      "chessId": "chess_char_6_11_a",
+      "goldenChessId": "chess_char_6_11_b",
+      "chessLevel": 6,
+      "shopLevelSortId": 11,
+      "chessType": "NORMAL",
+      "charId": "char_249_mlyss",
+      "tmplId": null,
+      "defaultSkillIndex": 2,
+      "defaultUniEquipId": "uniequip_002_mlyss",
+      "backupCharId": "char_608_acpion",
+      "isHidden": false
+     }
+    },
+    "charChessDataDict": {
+     "chess_char_1_01_a": {
+      "chessId": "chess_char_1_01_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_1",
+       "charLevel": 55,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "lateranoShip"
+      ],
+      "garrisonIds": [
+       "garrison_16_a"
+      ]
+     },
+     "chess_char_1_03_a": {
+      "chessId": "chess_char_1_03_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_1",
+       "charLevel": 55,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "yanShip"
+      ],
+      "garrisonIds": [
+       "garrison_30_a"
+      ]
+     },
+     "chess_char_1_15_a": {
+      "chessId": "chess_char_1_15_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_1",
+       "charLevel": 55,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "maniShip",
+       "emptyShip"
+      ],
+      "garrisonIds": [
+       "garrison_03_a"
+      ]
+     },
+     "chess_char_3_06_a": {
+      "chessId": "chess_char_3_06_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "sargonShip"
+      ],
+      "garrisonIds": [
+       "garrison_43_a"
+      ]
+     },
+     "chess_char_6_03_a": {
+      "chessId": "chess_char_6_03_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "yanShip",
+       "steadShip"
+      ],
+      "garrisonIds": [
+       "garrison_37_a"
+      ]
+     },
+     "chess_char_6_11_a": {
+      "chessId": "chess_char_6_11_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "maniShip"
+      ],
+      "garrisonIds": [
+       "garrison_76_a"
+      ]
+     },
+     "chess_char_5_diy1_a": {
+      "chessId": "chess_char_5_diy1_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": {},
+      "garrisonIds": null
+     },
+     "chess_char_1_01_b": {
+      "chessId": "chess_char_1_01_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 50,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "lateranoShip"
+      ],
+      "garrisonIds": [
+       "garrison_16_b"
+      ]
+     },
+     "chess_char_1_03_b": {
+      "chessId": "chess_char_1_03_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 50,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "yanShip"
+      ],
+      "garrisonIds": [
+       "garrison_30_b"
+      ]
+     },
+     "chess_char_1_15_b": {
+      "chessId": "chess_char_1_15_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 50,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "maniShip",
+       "emptyShip"
+      ],
+      "garrisonIds": [
+       "garrison_03_b"
+      ]
+     },
+     "chess_char_3_06_b": {
+      "chessId": "chess_char_3_06_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "sargonShip"
+      ],
+      "garrisonIds": [
+       "garrison_43_b"
+      ]
+     },
+     "chess_char_6_03_b": {
+      "chessId": "chess_char_6_03_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 2
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "yanShip",
+       "steadShip"
+      ],
+      "garrisonIds": [
+       "garrison_37_b"
+      ]
+     },
+     "chess_char_6_11_b": {
+      "chessId": "chess_char_6_11_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 2
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "maniShip"
+      ],
+      "garrisonIds": [
+       "garrison_76_b"
+      ]
+     },
+     "chess_char_5_diy1_b": {
+      "chessId": "chess_char_5_diy1_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": {},
+      "garrisonIds": null
+     }
+    },
+    "garrisonDataDict": {
+     "garrison_03_a": {
+      "garrisonDesc": "공격력, HP <@ba.vup>+20%</>",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "작전 능력",
+      "blackboard": []
+     },
+     "garrison_16_a": {
+      "garrisonDesc": "[라테라노] 맹약이 5회 중첩할 때마다 공격 속도 <@ba.vup>+1</>",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "작전 능력",
+      "blackboard": []
+     },
+     "garrison_30_a": {
+      "garrisonDesc": "<획득 시> '현재 보급센터 레벨'과 같은 수치의 [염국] 맹약의 중첩 수 획득 (맹약 활성화 불필요)",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "1회 중첩",
+      "blackboard": []
+     },
+     "garrison_37_a": {
+      "garrisonDesc": "<휴식 기간 진입 시> 같은 행에 오퍼레이터가 3명 있을 경우, 현재 인원수가 가장 많은 맹약의 오퍼레이터 1명 획득",
+      "eventType": "SERVER_PREP_START",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": []
+     },
+     "garrison_43_a": {
+      "garrisonDesc": "<전투 중> 스킬 발동 시 활성화된 [사르곤] 맹약의 중첩 수 <@ba.vup>+4</>",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "지속 중첩",
+      "blackboard": []
+     },
+     "garrison_76_a": {
+      "garrisonDesc": "<획득 시> '변형 구조체' 1개 획득",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 1.0,
+        "valueStr": null
+       }
+      ]
+     },
+     "garrison_03_b": {
+      "garrisonDesc": "공격력, HP <@ba.vup>+40%</>",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "작전 능력",
+      "blackboard": []
+     },
+     "garrison_16_b": {
+      "garrisonDesc": "[라테라노] 맹약이 5회 중첩할 때마다 공격 속도 <@ba.vup>+2</>",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "작전 능력",
+      "blackboard": []
+     },
+     "garrison_30_b": {
+      "garrisonDesc": "<획득 시> '현재 보급센터 레벨' 2배 수치의 [염국] 맹약의 중첩 수 획득 (맹약 활성화 불필요)",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "1회 중첩",
+      "blackboard": []
+     },
+     "garrison_37_b": {
+      "garrisonDesc": "<휴식 기간 진입 시> 현재 인원수가 가장 많은 맹약의 오퍼레이터 1명 획득",
+      "eventType": "SERVER_PREP_START",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": []
+     },
+     "garrison_43_b": {
+      "garrisonDesc": "<전투 중> 스킬 발동 시 활성화된 [사르곤] 맹약의 중첩 수 <@ba.vup>+8</>",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "지속 중첩",
+      "blackboard": []
+     },
+     "garrison_76_b": {
+      "garrisonDesc": "<획득 시> '변형 구조체' 2개 획득",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 2.0,
+        "valueStr": null
+       }
+      ]
+     }
+    },
+    "bondInfoDict": {
+     "yanShip": {
+      "bondId": "yanShip",
+      "name": "염국",
+      "activeCount": 3,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": null,
+      "activeParamList": {},
+      "effectId": "bondeffect_yan",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [
+       "chess_char_1_03_a",
+       "chess_char_6_03_a",
+       "chess_char_1_03_b",
+       "chess_char_6_03_b"
+      ],
+      "descParamBaseList": [
+       "base_atk"
+      ],
+      "descParamPerStackList": [
+       "atk_per_stack"
+      ]
+     },
+     "lateranoShip": {
+      "bondId": "lateranoShip",
+      "name": "라테라노",
+      "activeCount": 3,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": null,
+      "activeParamList": {},
+      "effectId": "bondeffect_laterano",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [
+       "chess_char_1_01_a",
+       "chess_char_1_01_b"
+      ],
+      "descParamBaseList": [
+       "base_ammo_percent"
+      ],
+      "descParamPerStackList": [
+       "ammo_percent_per_stack"
+      ]
+     },
+     "maniShip": {
+      "bondId": "maniShip",
+      "name": "조화",
+      "activeCount": 1,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": null,
+      "activeParamList": {},
+      "effectId": "bondeffect_mani",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [
+       "chess_char_1_15_a",
+       "chess_char_6_11_a",
+       "chess_char_1_15_b",
+       "chess_char_6_11_b"
+      ],
+      "descParamBaseList": {},
+      "descParamPerStackList": {}
+     },
+     "visiShip": {
+      "bondId": "visiShip",
+      "name": "예견",
+      "activeCount": 2,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": null,
+      "activeParamList": {},
+      "effectId": "bondeffect_visi",
+      "isActiveInDeck": true,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [],
+      "descParamBaseList": {},
+      "descParamPerStackList": {}
+     },
+     "emptyShip": {
+      "bondId": "emptyShip",
+      "name": "협동방어",
+      "activeCount": 3,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": null,
+      "activeParamList": {},
+      "effectId": "bondeffect_empty",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [
+       "chess_char_1_15_a",
+       "chess_char_1_15_b"
+      ],
+      "descParamBaseList": {},
+      "descParamPerStackList": {}
+     }
+    },
+    "trapShopChessDatas": {
+     "chess_item_2_02_e_a": {
+      "itemId": "chess_item_2_02_e_a",
+      "goldenItemId": "chess_item_2_02_e_b",
+      "hideInShop": false,
+      "itemLevel": 2,
+      "shopLevelSortId": 2,
+      "itemType": "EQUIP",
+      "trapId": "trap_1040_acarm040"
+     },
+     "chess_item_6_01_m": {
+      "itemId": "chess_item_6_01_m",
+      "goldenItemId": null,
+      "hideInShop": true,
+      "itemLevel": 6,
+      "shopLevelSortId": 1,
+      "itemType": "MAGIC",
+      "trapId": "trap_1108_acdisney"
+     },
+     "chess_item_6_09_e_a": {
+      "itemId": "chess_item_6_09_e_a",
+      "goldenItemId": "chess_item_6_09_e_b",
+      "hideInShop": false,
+      "itemLevel": 6,
+      "shopLevelSortId": 9,
+      "itemType": "EQUIP",
+      "trapId": "trap_1073_acarm073"
+     }
+    },
+    "trapChessDataDict": {
+     "chess_item_2_02_e_a": {
+      "chessId": "chess_item_2_02_e_a",
+      "purchasePrice": 1,
+      "effectId": "eff_acarm040",
+      "giveBondId": "yanShip",
+      "canGiveBond": false,
+      "itemType": "EQUIP"
+     },
+     "chess_item_6_09_e_a": {
+      "chessId": "chess_item_6_09_e_a",
+      "purchasePrice": 4,
+      "effectId": "eff_acarm073",
+      "giveBondId": null,
+      "canGiveBond": true,
+      "itemType": "EQUIP"
+     },
+     "chess_item_6_01_m": {
+      "chessId": "chess_item_6_01_m",
+      "purchasePrice": 2,
+      "effectId": "eff_acdisney",
+      "giveBondId": null,
+      "canGiveBond": false,
+      "itemType": "MAGIC"
+     },
+     "chess_item_2_02_e_b": {
+      "chessId": "chess_item_2_02_e_b",
+      "purchasePrice": 5,
+      "effectId": "eff_acgarm040",
+      "giveBondId": "yanShip",
+      "canGiveBond": false,
+      "itemType": "EQUIP"
+     },
+     "chess_item_6_09_e_b": {
+      "chessId": "chess_item_6_09_e_b",
+      "purchasePrice": 5,
+      "effectId": "eff_acgarm073",
+      "giveBondId": null,
+      "canGiveBond": true,
+      "itemType": "EQUIP"
+     }
+    },
+    "bandDataListDict": {
+     "band_amiya": {
+      "bandId": "band_amiya",
+      "sortId": 2,
+      "modeTypeList": [
+       "LOCAL",
+       "SINGLE",
+       "MULTI"
+      ],
+      "bandDesc": "[일치단결] 맹약이 2종/3종/4종 이상 활성화 시 모든 오퍼레이터의 공격력, HP +15%/30%/50%\n<표준 시뮬레이션>의 경우, 모든 오퍼레이터의 공격력, 방어력, HP +30%",
+      "totalHp": 30,
+      "effectId": "aceffect_band_22"
+     },
+     "band_orchid": {
+      "bandId": "band_orchid",
+      "sortId": 5,
+      "modeTypeList": [
+       "SINGLE",
+       "MULTI"
+      ],
+      "bandDesc": "[헤드헌터] 모든 수동 갱신을 특별 갱신으로 간주, 동명 오퍼레이터 2명 등장, 그중 1명을 동결. 10라운드에서 <호출 모듈> 1개 획득: 장착할 경우, 갱신할 시 목표 오퍼레이터와 같은 맹약의 오퍼레이터 등장",
+      "totalHp": 27,
+      "effectId": "aceffect_band_23"
+     }
+    },
+    "effectInfoDataDict": {
+     "bondeffect_yan": {
+      "effectName": "염국",
+      "effectDesc": "[염국] 오퍼레이터의 공격력 <@ba.vup>+{0:0%}</> <@ba.acrem>(중첩 수에 따라 변경)</>\n<전장에 서로 다른 [염국] 오퍼레이터 <@ba.vup>6</>명 배치> 전투 시작 후, 자율적으로 행동하는 '염의 가호' 소환 (공격력과 HP는 [염국] 오퍼레이터의 공격력 및 HP 총합의 30%). '염의 가호'는 공격 시 대미지의 20%에 해당하는 <@ba.vup>소각 손상</>을 입히며, 주변 적에게 20%의 <@ba.vup>원소 취약</> 효과 부여, 주기적으로 '악을 쫓는 불꽃' 사용"
+     },
+     "bondeffect_laterano": {
+      "effectName": "라테라노",
+      "effectDesc": "[라테라노] 오퍼레이터가 스킬 발동 시 획득하는 탄약 <@ba.vup>+{0:0%}</> <@ba.acrem>(중첩 수에 따라 변경)</>\n<전장에 서로 다른 [라테라노] 오퍼레이터 <@ba.vup>6</>명 배치> [라테라노] 오퍼레이터가 소모하는 탄약 1발당 모든 [라테라노] 오퍼레이터의 공격력 +4%, 최대 <@ba.vup>+180%</>"
+     },
+     "bondeffect_mani": {
+      "effectName": "조화",
+      "effectDesc": "[조화] 활성화 시 전장에 있는 핵심 맹약의 <@ba.vup>활성화 인원 수 +1</>, [조화] 오퍼레이터는 상기 활성화된 맹약의 효과 <@ba.vup>획득</>\n<@ba.acrem>(핵심 맹약: [염국], [사르곤], [빅토리아], [쉐라그], [라테라노], [에기르])</>"
+     },
+     "bondeffect_visi": {
+      "effectName": "예견",
+      "effectDesc": "<중첩 수 <@ba.vup>10</>회당> 자금 <@ba.vup>2</> 획득\n<최초로 <@ba.vup>100</>회 중첩> 보급센터 내 모든 오퍼레이터의 구매 가격 <@ba.vup>-1</>\n정비 구역의 [예견] 오퍼레이터도 맹약 활성화 가능"
+     },
+     "bondeffect_empty": {
+      "effectName": "협동방어",
+      "effectDesc": "모든 오퍼레이터가 받는 물리 및 마법 대미지 <@ba.vup>-20%</>, 입히는 대미지가 <@ba.vup>120%</>로 증가, 정예화 상태인 경우 입히는 대미지가 <@ba.vup>140%</>로 증가"
+     },
+     "eff_acarm040": {
+      "effectName": "염국 단검",
+      "effectDesc": "스킬을 발동할 때마다 공격력 +5% (최대 10회 중첩)"
+     },
+     "eff_acgarm040": {
+      "effectName": "염국 단검",
+      "effectDesc": "스킬을 발동할 때마다 공격력 +8% (최대 10회 중첩)"
+     },
+     "eff_acarm073": {
+      "effectName": "변형 구조체",
+      "effectDesc": "착용자가 추가 맹약 획득 (장착한 다른 장비에 따라 결정)\n<@ba.acrem>상세 대응 관계는 해당 장비의 재능에서 확인</>"
+     },
+     "eff_acgarm073": {
+      "effectName": "변형 구조체",
+      "effectDesc": "착용자가 추가 맹약 획득 (장착한 다른 장비에 따라 결정)\n<@ba.acrem>상세 대응 관계는 해당 장비의 재능에서 확인</>"
+     },
+     "eff_acdisney": {
+      "effectName": "'신비한 고객'",
+      "effectDesc": "전장에 드래그해 사용 시 특별 수배 임무 1개 선택 가능, 수동 파기 시 자금 1 획득, 동시에 '신비한 고객'을 다음 플레이어에게 전달"
+     }
+    },
+    "effectBuffInfoDataDict": {
+     "bondeffect_yan": [
+      {
+       "blackboard": [
+        {
+         "key": "base_atk",
+         "value": 0.23,
+         "valueStr": null
+        },
+        {
+         "key": "atk_per_stack",
+         "value": 0.009,
+         "valueStr": null
+        }
+       ]
+      }
+     ],
+     "bondeffect_laterano": [
+      {
+       "blackboard": [
+        {
+         "key": "base_ammo_percent",
+         "value": 0.05,
+         "valueStr": null
+        },
+        {
+         "key": "ammo_percent_per_stack",
+         "value": 0.015,
+         "valueStr": null
+        }
+       ]
+      }
+     ],
+     "bondeffect_visi": [
+      {
+       "blackboard": []
+      },
+      {
+       "blackboard": []
+      }
+     ],
+     "bondeffect_mani": [
+      {
+       "blackboard": []
+      }
+     ],
+     "bondeffect_empty": [
+      {
+       "blackboard": []
+      }
+     ],
+     "eff_acarm040": [
+      {
+       "blackboard": []
+      }
+     ],
+     "eff_acgarm040": [
+      {
+       "blackboard": []
+      }
+     ],
+     "eff_acdisney": [
+      {
+       "blackboard": []
+      },
+      {
+       "blackboard": []
+      }
+     ],
+     "eff_acarm073": [],
+     "eff_acgarm073": []
+    },
+    "effectChoiceInfoDict": {
+     "equip_free_1_tr": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "equip_free_1": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "enemy_initial_1": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_2": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_3": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_4": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_5": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_6": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_7": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "equip_free_2": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "equip_free_3": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "buff_select_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_1": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "bossInitial_1": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_2": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_3": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_4": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_1": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_2": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_3": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_4": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_5": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_6": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_7": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "equip_free_4": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "buff_select_2": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "buff_select_3": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "buff_select_4": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_2": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "artifact_paid_3": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "terrain_m01_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m02_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m02_2": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m03_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m04_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m06_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m07_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_4": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "artifact_paid_5": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "bounty_hunter_8": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_9": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_10": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_11": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_12": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_13": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "hunter_band_1": {
+      "choiceType": "PERSONAL_CHOOSE",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_1_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_2_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_3_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_4_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_5_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_6_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_7_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "equip_free_2_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "equip_free_3_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "buff_select_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_1_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "bossInitial_1_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_2_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_3_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_4_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_1_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_2_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_3_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_4_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_5_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_6_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_7_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "equip_free_4_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "buff_select_2_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "buff_select_3_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "buff_select_4_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_2_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "artifact_paid_3_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "terrain_m01_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m02_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m02_2_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m03_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m04_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m06_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m07_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_4_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "artifact_paid_5_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "bounty_hunter_8_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_9_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_10_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_11_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_12_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_13_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     }
+    },
+    "bossInfoDict": {
+     "boss_1": {
+      "bossId": "boss_1",
+      "sortId": 1,
+      "bloodPoint": 247500,
+      "bloodPointNormal": 675000,
+      "bloodPointHard": 1800000,
+      "bloodPointAbyss": 0,
+      "isHidingBoss": false
+     },
+     "boss_6": {
+      "bossId": "boss_6",
+      "sortId": 6,
+      "bloodPoint": 285000,
+      "bloodPointNormal": 705000,
+      "bloodPointHard": 1990000,
+      "bloodPointAbyss": 0,
+      "isHidingBoss": false
+     }
+    },
+    "specialEnemyInfoDict": {
+     "enemy_1041_lazerd": {
+      "type": "FLY",
+      "specialEnemyKey": "enemy_1041_lazerd",
+      "isInFirstHalf": true,
+      "attachedNormalEnemyKeys": [
+       "enemy_10083_hlbird"
+      ],
+      "attachedEliteEnemyKeys": [
+       "enemy_1005_yokai_2"
+      ]
+     },
+     "enemy_1005_yokai_3": {
+      "type": "FLY",
+      "specialEnemyKey": "enemy_1005_yokai_3",
+      "isInFirstHalf": false,
+      "attachedNormalEnemyKeys": [
+       "enemy_1005_yokai"
+      ],
+      "attachedEliteEnemyKeys": [
+       "enemy_1005_yokai_2"
+      ]
+     },
+     "enemy_1299_ymkilr": {
+      "type": "INVISIBLE",
+      "specialEnemyKey": "enemy_1299_ymkilr",
+      "isInFirstHalf": true,
+      "attachedNormalEnemyKeys": [
+       "enemy_1043_zomsbr"
+      ],
+      "attachedEliteEnemyKeys": [
+       "enemy_1019_jshoot"
+      ]
+     },
+     "enemy_1299_ymkilr_2": {
+      "type": "INVISIBLE",
+      "specialEnemyKey": "enemy_1299_ymkilr_2",
+      "isInFirstHalf": false,
+      "attachedNormalEnemyKeys": [
+       "enemy_1422_lrsldr_2"
+      ],
+      "attachedEliteEnemyKeys": [
+       "enemy_1019_jshoot_2"
+      ]
+     }
+    },
+    "milestoneList": [
+     {
+      "milestoneLvl": 1,
+      "tokenNum": 100,
+      "rewardItem": {
+       "id": "4001",
+       "count": 10000,
+       "type": "GOLD"
+      }
+     },
+     {
+      "milestoneLvl": 2,
+      "tokenNum": 200,
+      "rewardItem": {
+       "id": "30013",
+       "count": 2,
+       "type": "MATERIAL"
+      }
+     },
+     {
+      "milestoneLvl": 3,
+      "tokenNum": 350,
+      "rewardItem": {
+       "id": "2003",
+       "count": 15,
+       "type": "CARD_EXP"
+      }
+     },
+     {
+      "milestoneLvl": 30,
+      "tokenNum": 5500,
+      "rewardItem": {
+       "id": "char_491_humus@marthe#10",
+       "count": 1,
+       "type": "CHAR_SKIN"
+      }
+     },
+     {
+      "milestoneLvl": 55,
+      "tokenNum": 10500,
+      "rewardItem": {
+       "id": "avatar_activity_AC_1",
+       "count": 1,
+       "type": "PLAYER_AVATAR"
+      }
+     }
+    ],
+    "shopCharChessInfoData": {
+     "1": [
+      {
+       "isGolden": false,
+       "purchasePrice": 2
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 2
+      }
+     ],
+     "2": [
+      {
+       "isGolden": false,
+       "purchasePrice": 3
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 3
+      }
+     ],
+     "3": [
+      {
+       "isGolden": false,
+       "purchasePrice": 3
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 3
+      }
+     ],
+     "4": [
+      {
+       "isGolden": false,
+       "purchasePrice": 3
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 3
+      }
+     ],
+     "5": [
+      {
+       "isGolden": false,
+       "purchasePrice": 4
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 4
+      }
+     ],
+     "6": [
+      {
+       "isGolden": false,
+       "purchasePrice": 4
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 4
+      }
+     ]
+    },
+    "constData": {
+     "shopRefreshPrice": 1,
+     "maxDeckChessCnt": 10,
+     "maxBattleChessCnt": 8,
+     "storeCntMax": 6,
+     "milestoneId": "act1autochess_token_chess"
+    }
+   },
+   "act2autochess": {
+    "modeDataDict": {
+     "mode_training_1": {
+      "modeId": "mode_training_1",
+      "name": "입문 협의",
+      "code": "AC-TR-1",
+      "sortId": 1,
+      "desc": "협의 내용을 숙지하기 위한 모드",
+      "effectDescList": [
+       "·설정된 오퍼레이터만 사용 가능",
+       "·보상 없음",
+       "·전략 개방 불가"
+      ],
+      "unlockText": null,
+      "modeType": "LOCAL",
+      "modeDifficulty": "TRAINING",
+      "activeBondIdList": [
+       "yanShip",
+       "kjeragShip",
+       "siracusaShip",
+       "visiShip",
+       "maniShip",
+       "soloShip",
+       "suntShip"
+      ],
+      "inactiveEnemyKey": {}
+     },
+     "mode_single_funny": {
+      "modeId": "mode_single_funny",
+      "name": "표준 시뮬레이션",
+      "code": "AC-1",
+      "sortId": 2,
+      "desc": "비교적 짧은 시뮬레이션",
+      "effectDescList": [
+       "·작전을 빨리 완수 가능",
+       "·일반적인 보상"
+      ],
+      "unlockText": "[입문 협의] 클리어 후 개방",
+      "modeType": "SINGLE",
+      "modeDifficulty": "FUNNY",
+      "activeBondIdList": [
+       "yanShip",
+       "kjeragShip",
+       "siracusaShip",
+       "visiShip",
+       "maniShip"
+      ],
+      "inactiveEnemyKey": {}
+     },
+     "mode_single_normal": {
+      "modeId": "mode_single_normal",
+      "name": "험지 시뮬레이션",
+      "code": "AC-2",
+      "sortId": 3,
+      "desc": "적의 공격 강도가 비교적 높은 시뮬레이션",
+      "effectDescList": [
+       "·사용 가능한 맹약 수량 증가",
+       "·보상 대폭 증가"
+      ],
+      "unlockText": "[표준 시뮬레이션] 클리어 후 개방",
+      "modeType": "SINGLE",
+      "modeDifficulty": "NORMAL",
+      "activeBondIdList": [
+       "yanShip",
+       "kjeragShip",
+       "siracusaShip",
+       "visiShip",
+       "maniShip",
+       "soloShip",
+       "suntShip"
+      ],
+      "inactiveEnemyKey": {}
+     },
+     "mode_multi_abyss": {
+      "modeId": "mode_multi_abyss",
+      "name": "초월 시뮬레이션",
+      "code": "AC-4",
+      "sortId": 5,
+      "desc": "적의 공격 강도가 한계를 뛰어넘은 시뮬레이션",
+      "effectDescList": [
+       "·극도로 험난한 작전 환경",
+       "·극도로 위험한 적 등장"
+      ],
+      "unlockText": "[극한 시뮬레이션] 2회 클리어 후 개방",
+      "modeType": "MULTI",
+      "modeDifficulty": "ABYSS",
+      "activeBondIdList": [
+       "yanShip",
+       "kjeragShip",
+       "siracusaShip",
+       "visiShip",
+       "maniShip",
+       "soloShip",
+       "suntShip"
+      ],
+      "inactiveEnemyKey": {}
+     }
+    },
+    "shopLevelDataDict": {
+     "mode_training_1": {
+      "1": {
+       "shopLevel": 1,
+       "initialUpgradePrice": 4,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "2": {
+       "shopLevel": 2,
+       "initialUpgradePrice": 4,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "3": {
+       "shopLevel": 3,
+       "initialUpgradePrice": 6,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "4": {
+       "shopLevel": 4,
+       "initialUpgradePrice": 9,
+       "charChessCount": 3,
+       "itemCount": 0
+      },
+      "5": {
+       "shopLevel": 5,
+       "initialUpgradePrice": 12,
+       "charChessCount": 3,
+       "itemCount": 1
+      },
+      "6": {
+       "shopLevel": 6,
+       "initialUpgradePrice": 99,
+       "charChessCount": 3,
+       "itemCount": 1
+      }
+     },
+     "mode_single_funny": {
+      "1": {
+       "shopLevel": 1,
+       "initialUpgradePrice": 1,
+       "charChessCount": 3,
+       "itemCount": 1
+      },
+      "2": {
+       "shopLevel": 2,
+       "initialUpgradePrice": 1,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "3": {
+       "shopLevel": 3,
+       "initialUpgradePrice": 5,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "4": {
+       "shopLevel": 4,
+       "initialUpgradePrice": 8,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "5": {
+       "shopLevel": 5,
+       "initialUpgradePrice": 10,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "6": {
+       "shopLevel": 6,
+       "initialUpgradePrice": 11,
+       "charChessCount": 5,
+       "itemCount": 1
+      }
+     },
+     "mode_single_normal": {
+      "1": {
+       "shopLevel": 1,
+       "initialUpgradePrice": 5,
+       "charChessCount": 3,
+       "itemCount": 1
+      },
+      "2": {
+       "shopLevel": 2,
+       "initialUpgradePrice": 8,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "3": {
+       "shopLevel": 3,
+       "initialUpgradePrice": 11,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "4": {
+       "shopLevel": 4,
+       "initialUpgradePrice": 12,
+       "charChessCount": 5,
+       "itemCount": 1
+      },
+      "5": {
+       "shopLevel": 5,
+       "initialUpgradePrice": 13,
+       "charChessCount": 5,
+       "itemCount": 1
+      },
+      "6": {
+       "shopLevel": 6,
+       "initialUpgradePrice": 99,
+       "charChessCount": 5,
+       "itemCount": 1
+      }
+     },
+     "mode_multi_abyss": {
+      "1": {
+       "shopLevel": 1,
+       "initialUpgradePrice": 5,
+       "charChessCount": 3,
+       "itemCount": 1
+      },
+      "2": {
+       "shopLevel": 2,
+       "initialUpgradePrice": 8,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "3": {
+       "shopLevel": 3,
+       "initialUpgradePrice": 11,
+       "charChessCount": 4,
+       "itemCount": 1
+      },
+      "4": {
+       "shopLevel": 4,
+       "initialUpgradePrice": 12,
+       "charChessCount": 5,
+       "itemCount": 1
+      },
+      "5": {
+       "shopLevel": 5,
+       "initialUpgradePrice": 13,
+       "charChessCount": 5,
+       "itemCount": 1
+      },
+      "6": {
+       "shopLevel": 6,
+       "initialUpgradePrice": 99,
+       "charChessCount": 5,
+       "itemCount": 1
+      }
+     }
+    },
+    "battleDataDict": {
+     "mode_training_1": {
+      "1": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr01"
+       }
+      ],
+      "2": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr02"
+       }
+      ],
+      "3": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr02"
+       }
+      ],
+      "4": [
+       {
+        "bossId": "boss_7",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_tr04"
+       }
+      ]
+     },
+     "mode_single_funny": {
+      "1": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_01"
+       }
+      ],
+      "2": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_02"
+       }
+      ],
+      "3": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_03"
+       }
+      ],
+      "4": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_04"
+       }
+      ],
+      "5": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_05"
+       }
+      ],
+      "6": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_06"
+       }
+      ],
+      "7": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_07"
+       }
+      ],
+      "8": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h01"
+       }
+      ],
+      "9": [
+       {
+        "bossId": "boss_1",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_01_S"
+       },
+       {
+        "bossId": "boss_6",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_06_S"
+       }
+      ]
+     },
+     "mode_single_normal": {
+      "1": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_01"
+       }
+      ],
+      "2": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_02"
+       }
+      ],
+      "3": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_03"
+       }
+      ],
+      "4": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_04"
+       }
+      ],
+      "5": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_05"
+       }
+      ],
+      "6": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_06"
+       }
+      ],
+      "7": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_07"
+       }
+      ],
+      "8": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h01"
+       }
+      ],
+      "9": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h02"
+       }
+      ],
+      "10": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h03"
+       }
+      ],
+      "11": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h04"
+       }
+      ],
+      "12": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h05"
+       }
+      ],
+      "13": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h06"
+       }
+      ],
+      "14": [
+       {
+        "bossId": "boss_1",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_01_S"
+       },
+       {
+        "bossId": "boss_6",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_06_S"
+       }
+      ],
+      "15": [
+       {
+        "bossId": "boss_8",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h08_01_S"
+       }
+      ]
+     },
+     "mode_multi_abyss": {
+      "1": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_01"
+       }
+      ],
+      "2": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_02"
+       }
+      ],
+      "3": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_03"
+       }
+      ],
+      "4": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_04"
+       }
+      ],
+      "5": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_05"
+       }
+      ],
+      "6": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_06"
+       }
+      ],
+      "7": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_07"
+       }
+      ],
+      "8": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h01"
+       }
+      ],
+      "9": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h02"
+       }
+      ],
+      "10": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h03"
+       }
+      ],
+      "11": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h04"
+       }
+      ],
+      "12": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h05"
+       }
+      ],
+      "13": [
+       {
+        "bossId": null,
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h06"
+       }
+      ],
+      "14": [
+       {
+        "bossId": "boss_1",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_01"
+       },
+       {
+        "bossId": "boss_6",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h07_06"
+       }
+      ],
+      "15": [
+       {
+        "bossId": "boss_8",
+        "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_h08_01"
+       }
+      ]
+     }
+    },
+    "stageDatasDict": {
+     "act1autochess_m01": {
+      "stageId": "act1autochess_m01",
+      "mode": [
+       "mode_training_1",
+       "mode_single_normal",
+       "mode_single_funny"
+      ]
+     },
+     "act1autochess_m02": {
+      "stageId": "act1autochess_m02",
+      "mode": [
+       "mode_single_normal",
+       "mode_multi_abyss"
+      ]
+     },
+     "act2autochess_m04": {
+      "stageId": "act2autochess_m04",
+      "mode": [
+       "mode_single_normal",
+       "mode_multi_abyss"
+      ]
+     }
+    },
+    "charShopChessDatas": {
+     "chess_char_1_01_a": {
+      "chessId": "chess_char_1_01_a",
+      "goldenChessId": "chess_char_1_01_b",
+      "chessLevel": 1,
+      "shopLevelSortId": 1,
+      "chessType": "PRESET",
+      "charId": "char_498_inside",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_inside",
+      "backupCharId": "char_498_inside",
+      "isHidden": false
+     },
+     "chess_char_1_03_a": {
+      "chessId": "chess_char_1_03_a",
+      "goldenChessId": "chess_char_1_03_b",
+      "chessLevel": 1,
+      "shopLevelSortId": 3,
+      "chessType": "PRESET",
+      "charId": "char_306_leizi",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_leizi",
+      "backupCharId": "char_306_leizi",
+      "isHidden": false
+     },
+     "chess_char_1_05_a": {
+      "chessId": "chess_char_1_05_a",
+      "goldenChessId": "chess_char_1_05_b",
+      "chessLevel": 1,
+      "shopLevelSortId": 5,
+      "chessType": "PRESET",
+      "charId": "char_290_vigna",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_vigna",
+      "backupCharId": "char_290_vigna",
+      "isHidden": true
+     },
+     "chess_char_2_11_a": {
+      "chessId": "chess_char_2_11_a",
+      "goldenChessId": "chess_char_2_11_b",
+      "chessLevel": 2,
+      "shopLevelSortId": 11,
+      "chessType": "PRESET",
+      "charId": "char_4016_kazema",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_kazema",
+      "backupCharId": "char_4016_kazema",
+      "isHidden": false
+     },
+     "chess_char_2_13_a": {
+      "chessId": "chess_char_2_13_a",
+      "goldenChessId": "chess_char_2_13_b",
+      "chessLevel": 2,
+      "shopLevelSortId": 13,
+      "chessType": "PRESET",
+      "charId": "char_4191_tippi",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": null,
+      "backupCharId": "char_4191_tippi",
+      "isHidden": false
+     },
+     "chess_char_3_04_a": {
+      "chessId": "chess_char_3_04_a",
+      "goldenChessId": "chess_char_3_04_b",
+      "chessLevel": 3,
+      "shopLevelSortId": 4,
+      "chessType": "NORMAL",
+      "charId": "char_1033_swire2",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_swire2",
+      "backupCharId": "char_605_cmedic",
+      "isHidden": false
+     },
+     "chess_char_4_15_a": {
+      "chessId": "chess_char_4_15_a",
+      "goldenChessId": "chess_char_4_15_b",
+      "chessLevel": 4,
+      "shopLevelSortId": 15,
+      "chessType": "PRESET",
+      "charId": "char_4196_reckpr",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_reckpr",
+      "backupCharId": "char_4196_reckpr",
+      "isHidden": true
+     },
+     "chess_char_5_23_a": {
+      "chessId": "chess_char_5_23_a",
+      "goldenChessId": "chess_char_5_23_b",
+      "chessLevel": 5,
+      "shopLevelSortId": 23,
+      "chessType": "PRESET",
+      "charId": "char_4196_reckpr",
+      "tmplId": null,
+      "defaultSkillIndex": 1,
+      "defaultUniEquipId": "uniequip_002_reckpr",
+      "backupCharId": "char_4196_reckpr",
+      "isHidden": false
+     },
+     "chess_char_5_diy1_a": {
+      "chessId": "chess_char_5_diy1_a",
+      "goldenChessId": "chess_char_5_diy1_b",
+      "chessLevel": 5,
+      "shopLevelSortId": 24,
+      "chessType": "DIY",
+      "charId": null,
+      "tmplId": null,
+      "defaultSkillIndex": 0,
+      "defaultUniEquipId": null,
+      "backupCharId": null,
+      "isHidden": false
+     },
+     "chess_char_6_03_a": {
+      "chessId": "chess_char_6_03_a",
+      "goldenChessId": "chess_char_6_03_b",
+      "chessLevel": 6,
+      "shopLevelSortId": 3,
+      "chessType": "NORMAL",
+      "charId": "char_2026_yu",
+      "tmplId": null,
+      "defaultSkillIndex": 2,
+      "defaultUniEquipId": "uniequip_002_yu",
+      "backupCharId": "char_610_acfend",
+      "isHidden": false
+     },
+     "chess_char_6_11_a": {
+      "chessId": "chess_char_6_11_a",
+      "goldenChessId": "chess_char_6_11_b",
+      "chessLevel": 6,
+      "shopLevelSortId": 11,
+      "chessType": "NORMAL",
+      "charId": "char_249_mlyss",
+      "tmplId": null,
+      "defaultSkillIndex": 2,
+      "defaultUniEquipId": "uniequip_002_mlyss",
+      "backupCharId": "char_608_acpion",
+      "isHidden": false
+     }
+    },
+    "charChessDataDict": {
+     "chess_char_1_01_a": {
+      "chessId": "chess_char_1_01_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_1",
+       "charLevel": 55,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "lateranoShip",
+       "swiftShip"
+      ],
+      "garrisonIds": [
+       "garrison_16_a"
+      ]
+     },
+     "chess_char_1_03_a": {
+      "chessId": "chess_char_1_03_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_1",
+       "charLevel": 55,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "yanShip"
+      ],
+      "garrisonIds": [
+       "garrison_30_a"
+      ]
+     },
+     "chess_char_1_05_a": {
+      "chessId": "chess_char_1_05_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_1",
+       "charLevel": 55,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "indomShip"
+      ],
+      "garrisonIds": [
+       "garrison_04_a"
+      ]
+     },
+     "chess_char_2_11_a": {
+      "chessId": "chess_char_2_11_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_1",
+       "charLevel": 60,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 2,
+      "bondIds": [
+       "miraShip"
+      ],
+      "garrisonIds": [
+       "garrison_93_a"
+      ]
+     },
+     "chess_char_2_13_a": {
+      "chessId": "chess_char_2_13_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_1",
+       "charLevel": 60,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "swiftShip",
+       "skillfulShip"
+      ],
+      "garrisonIds": [
+       "garrison_80_a"
+      ]
+     },
+     "chess_char_3_04_a": {
+      "chessId": "chess_char_3_04_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "yanShip",
+       "investShip"
+      ],
+      "garrisonIds": [
+       "garrison_98_a"
+      ]
+     },
+     "chess_char_4_15_a": {
+      "chessId": "chess_char_4_15_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "yanShip",
+       "miraShip"
+      ],
+      "garrisonIds": [
+       "garrison_156_a",
+       "garrison_157_a"
+      ]
+     },
+     "chess_char_5_23_a": {
+      "chessId": "chess_char_5_23_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "yanShip",
+       "miraShip"
+      ],
+      "garrisonIds": [
+       "garrison_156_a"
+      ]
+     },
+     "chess_char_6_03_a": {
+      "chessId": "chess_char_6_03_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "yanShip",
+       "steadShip"
+      ],
+      "garrisonIds": [
+       "garrison_37_a"
+      ]
+     },
+     "chess_char_6_11_a": {
+      "chessId": "chess_char_6_11_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": [
+       "maniShip"
+      ],
+      "garrisonIds": [
+       "garrison_76_a"
+      ]
+     },
+     "chess_char_5_diy1_a": {
+      "chessId": "chess_char_5_diy1_a",
+      "isGolden": false,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 1,
+       "skillLevel": 4,
+       "equipLevel": 0
+      },
+      "upgradeNum": 3,
+      "bondIds": {},
+      "garrisonIds": null
+     },
+     "chess_char_1_01_b": {
+      "chessId": "chess_char_1_01_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 50,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "lateranoShip",
+       "swiftShip"
+      ],
+      "garrisonIds": [
+       "garrison_16_b"
+      ]
+     },
+     "chess_char_1_03_b": {
+      "chessId": "chess_char_1_03_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 50,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "yanShip"
+      ],
+      "garrisonIds": [
+       "garrison_30_b"
+      ]
+     },
+     "chess_char_1_05_b": {
+      "chessId": "chess_char_1_05_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 50,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "indomShip"
+      ],
+      "garrisonIds": [
+       "garrison_04_b"
+      ]
+     },
+     "chess_char_2_11_b": {
+      "chessId": "chess_char_2_11_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 55,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "miraShip"
+      ],
+      "garrisonIds": [
+       "garrison_93_b"
+      ]
+     },
+     "chess_char_2_13_b": {
+      "chessId": "chess_char_2_13_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 55,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "swiftShip",
+       "skillfulShip"
+      ],
+      "garrisonIds": [
+       "garrison_80_b"
+      ]
+     },
+     "chess_char_3_04_b": {
+      "chessId": "chess_char_3_04_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "yanShip",
+       "investShip"
+      ],
+      "garrisonIds": [
+       "garrison_98_b"
+      ]
+     },
+     "chess_char_4_15_b": {
+      "chessId": "chess_char_4_15_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "yanShip",
+       "miraShip"
+      ],
+      "garrisonIds": [
+       "garrison_156_b",
+       "garrison_157_b"
+      ]
+     },
+     "chess_char_5_23_b": {
+      "chessId": "chess_char_5_23_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "yanShip",
+       "miraShip"
+      ],
+      "garrisonIds": [
+       "garrison_156_b"
+      ]
+     },
+     "chess_char_6_03_b": {
+      "chessId": "chess_char_6_03_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 3
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "yanShip",
+       "steadShip"
+      ],
+      "garrisonIds": [
+       "garrison_37_b"
+      ]
+     },
+     "chess_char_6_11_b": {
+      "chessId": "chess_char_6_11_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 3
+      },
+      "upgradeNum": 0,
+      "bondIds": [
+       "maniShip"
+      ],
+      "garrisonIds": [
+       "garrison_76_b"
+      ]
+     },
+     "chess_char_5_diy1_b": {
+      "chessId": "chess_char_5_diy1_b",
+      "isGolden": true,
+      "status": {
+       "evolvePhase": "PHASE_2",
+       "charLevel": 60,
+       "skillLevel": 7,
+       "equipLevel": 1
+      },
+      "upgradeNum": 0,
+      "bondIds": {},
+      "garrisonIds": null
+     }
+    },
+    "garrisonDataDict": {
+     "garrison_04_a": {
+      "garrisonDesc": "구매 가격이 <@ba.vup>1</>로 변경",
+      "eventType": "SERVER_PRICE",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": []
+     },
+     "garrison_16_a": {
+      "garrisonDesc": "[라테라노] 맹약이 5회 중첩할 때마다 공격 속도 <@ba.vup>+1</>",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "작전 능력",
+      "blackboard": []
+     },
+     "garrison_30_a": {
+      "garrisonDesc": "<획득 시> 현재 보급센터 레벨과 같은 수치의 [염국] 맹약의 중첩 수 획득 (맹약 활성화 불필요)",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "1회 중첩",
+      "blackboard": []
+     },
+     "garrison_37_a": {
+      "garrisonDesc": "<휴식 기간 진입 시> 같은 행에 오퍼레이터가 3명 있을 경우, 현재 인원수가 가장 많은 맹약의 오퍼레이터 1명 획득",
+      "eventType": "SERVER_PREP_START",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": []
+     },
+     "garrison_76_a": {
+      "garrisonDesc": "<획득 시> '변형 구조체' 1개 획득",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 1.0,
+        "valueStr": null
+       }
+      ]
+     },
+     "garrison_80_a": {
+      "garrisonDesc": "<휴식 기간 진입 시> 자신의 활성화된 맹약 중첩 수 <@ba.vup>+2</>",
+      "eventType": "SERVER_PREP_START",
+      "eventTypeDesc": "지속 중첩",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 2.0,
+        "valueStr": null
+       }
+      ]
+     },
+     "garrison_93_a": {
+      "garrisonDesc": "동명 오퍼레이터 2명만으로도 정예화 가능",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "작전 능력",
+      "blackboard": []
+     },
+     "garrison_98_a": {
+      "garrisonDesc": "<휴식 기간 종료 시> 다음 휴식 기간에 자금 <@ba.vup>1</> 추가 획득 ([염국]/[투자자] 활성화 시 정비 구역에 있어도 특질 효과 적용)",
+      "eventType": "SERVER_PREP_FIN",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 1.0,
+        "valueStr": null
+       }
+      ]
+     },
+     "garrison_156_a": {
+      "garrisonDesc": "<획득 시> [염국] 맹약의 중첩 수 <@ba.vup>+6</>, [기적] 맹약의 중첩 수 <@ba.vup>+3</> (맹약 활성화 불필요)",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "1회 중첩",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 0.0,
+        "valueStr": "6,3"
+       }
+      ]
+     },
+     "garrison_157_a": {
+      "garrisonDesc": "<획득 시> [염국] 맹약의 중첩 수 <@ba.vup>+6</>, [기적] 맹약의 중첩 수 <@ba.vup>+3</> (맹약 활성화 불필요)",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "1회 중첩",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 3.0,
+        "valueStr": null
+       }
+      ]
+     },
+     "garrison_04_b": {
+      "garrisonDesc": "구매 가격이 <@ba.vup>1</>로 변경",
+      "eventType": "SERVER_PRICE",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": []
+     },
+     "garrison_16_b": {
+      "garrisonDesc": "[라테라노] 맹약이 5회 중첩할 때마다 공격 속도 <@ba.vup>+2</>",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "작전 능력",
+      "blackboard": []
+     },
+     "garrison_30_b": {
+      "garrisonDesc": "<획득 시> 현재 보급센터 레벨 2배 수치의 [염국] 맹약의 중첩 수 획득 (맹약 활성화 불필요)",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "1회 중첩",
+      "blackboard": []
+     },
+     "garrison_37_b": {
+      "garrisonDesc": "<휴식 기간 진입 시> 현재 인원수가 가장 많은 맹약의 오퍼레이터 1명 획득",
+      "eventType": "SERVER_PREP_START",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": []
+     },
+     "garrison_76_b": {
+      "garrisonDesc": "<획득 시> '변형 구조체' 2개 획득",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 2.0,
+        "valueStr": null
+       }
+      ]
+     },
+     "garrison_80_b": {
+      "garrisonDesc": "<휴식 기간 진입 시> 자신의 활성화된 맹약 중첩 수 <@ba.vup>+4</>",
+      "eventType": "SERVER_PREP_START",
+      "eventTypeDesc": "지속 중첩",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 4.0,
+        "valueStr": null
+       }
+      ]
+     },
+     "garrison_93_b": {
+      "garrisonDesc": "동명 오퍼레이터 2명만으로도 정예화 가능",
+      "eventType": "IN_BATTLE",
+      "eventTypeDesc": "작전 능력",
+      "blackboard": []
+     },
+     "garrison_98_b": {
+      "garrisonDesc": "<휴식 기간 종료 시> 다음 휴식 기간에 자금 <@ba.vup>2</> 추가 획득 ([염국]/[투자자] 활성화 시 정비 구역에 있어도 특질 효과 적용)",
+      "eventType": "SERVER_PREP_FIN",
+      "eventTypeDesc": "정비 능력",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 2.0,
+        "valueStr": null
+       }
+      ]
+     },
+     "garrison_156_b": {
+      "garrisonDesc": "<획득 시> [염국] 맹약의 중첩 수 <@ba.vup>+12</>, [기적] 맹약의 중첩 수 <@ba.vup>+6</> (맹약 활성화 불필요)",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "1회 중첩",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 0.0,
+        "valueStr": "12,6"
+       }
+      ]
+     },
+     "garrison_157_b": {
+      "garrisonDesc": "<획득 시> [염국] 맹약의 중첩 수 <@ba.vup>+12</>, [기적] 맹약의 중첩 수 <@ba.vup>+6</> (맹약 활성화 불필요)",
+      "eventType": "SERVER_GAIN",
+      "eventTypeDesc": "1회 중첩",
+      "blackboard": [
+       {
+        "key": "count",
+        "value": 6.0,
+        "valueStr": null
+       }
+      ]
+     }
+    },
+    "bondInfoDict": {
+     "yanShip": {
+      "bondId": "yanShip",
+      "name": "염국",
+      "activeCount": 3,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": "count_threshold_upward",
+      "activeParamList": [
+       "3"
+      ],
+      "effectId": "bondeffect_yan",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [
+       "chess_char_1_03_a",
+       "chess_char_3_04_a",
+       "chess_char_4_15_a",
+       "chess_char_5_23_a",
+       "chess_char_6_03_a",
+       "chess_char_1_03_b",
+       "chess_char_3_04_b",
+       "chess_char_4_15_b",
+       "chess_char_5_23_b",
+       "chess_char_6_03_b"
+      ],
+      "descParamBaseList": [
+       "base_atk"
+      ],
+      "descParamPerStackList": [
+       "atk_per_stack"
+      ]
+     },
+     "kjeragShip": {
+      "bondId": "kjeragShip",
+      "name": "쉐라그",
+      "activeCount": 3,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": "count_threshold_upward",
+      "activeParamList": [
+       "3"
+      ],
+      "effectId": "bondeffect_kjerag",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [],
+      "descParamBaseList": [
+       "base_ex_damage_scale",
+       "bond_eff_kjerag[storm].base_time"
+      ],
+      "descParamPerStackList": [
+       "ex_damage_scale_per_stack",
+       "bond_eff_kjerag[storm].time_per_stack"
+      ]
+     },
+     "siracusaShip": {
+      "bondId": "siracusaShip",
+      "name": "시라쿠사",
+      "desc": "[에기르] 오퍼레이터의 <@ba.vup>HP</> 증가 <@autochess.gray>(중첩 수에 따라 변경)</>\n전투 시작 후, [에기르] 오퍼레이터가 전방 1칸의 오퍼레이터를 <@ba.vup>포식</>해 <@ba.vdown>5000</> 물리 대미지를 입히고, 상대의 <@ba.vup>기본 공격력</>과 <@ba.vup>저지 가능 수</> 획득, 포식당한 오퍼레이터의 티어만큼 [에기르]의 <@ba.vup>맹약 중첩 수</> 증가 <@autochess.gray>([에기르] 사이에는 아래와 왼쪽의 오퍼레이터를 우선으로 포식)</>\n<전장에 서로 다른 [에기르] 오퍼레이터 <@autochess.dgreen>5</>명 배치> 최초로 쓰러진 [에기르] 오퍼레이터 3명 <@ba.vup>즉시 부활</>",
+      "activeCount": 3,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": "count_threshold_upward",
+      "activeParamList": [
+       "3"
+      ],
+      "effectId": "bondeffect_siracusa",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [],
+      "descParamBaseList": [
+       "base_attack_speed",
+       "base_duration",
+       "base_damage"
+      ],
+      "descParamPerStackList": [
+       "attack_speed_per_stack",
+       "duration_per_stack",
+       "damage_per_stack"
+      ]
+     },
+     "visiShip": {
+      "bondId": "visiShip",
+      "name": "예견",
+      "activeCount": 2,
+      "activeCondition": "BOARD_AND_DECK",
+      "activeConditionTemplate": "count_threshold_upward",
+      "activeParamList": [
+       "2"
+      ],
+      "effectId": "bondeffect_visi",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [],
+      "descParamBaseList": {},
+      "descParamPerStackList": {}
+     },
+     "maniShip": {
+      "bondId": "maniShip",
+      "name": "조화",
+      "activeCount": 1,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": "count_threshold_upward",
+      "activeParamList": [
+       "1"
+      ],
+      "effectId": "bondeffect_mani",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [
+       "chess_char_6_11_a",
+       "chess_char_6_11_b"
+      ],
+      "descParamBaseList": {},
+      "descParamPerStackList": {}
+     },
+     "soloShip": {
+      "bondId": "soloShip",
+      "name": "독행",
+      "activeCount": 1,
+      "activeCondition": "BOARD",
+      "activeConditionTemplate": "count_threshold_downward",
+      "activeParamList": [
+       "1",
+       "2"
+      ],
+      "effectId": "bondeffect_solo",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [],
+      "descParamBaseList": {},
+      "descParamPerStackList": {}
+     },
+     "suntShip": {
+      "bondId": "suntShip",
+      "name": "궁극기",
+      "activeCount": 2,
+      "activeCondition": "BOARD_ALL_CHESS",
+      "activeConditionTemplate": "count_threshold_upward_golden",
+      "activeParamList": [
+       "2"
+      ],
+      "effectId": "bondeffect_sunt",
+      "isActiveInDeck": false,
+      "maxInactiveBondCount": -1,
+      "chessIdList": [],
+      "descParamBaseList": {},
+      "descParamPerStackList": {}
+     }
+    },
+    "trapShopChessDatas": {
+     "chess_item_3_04_e_a": {
+      "itemId": "chess_item_3_04_e_a",
+      "goldenItemId": "chess_item_3_04_e_b",
+      "hideInShop": false,
+      "itemLevel": 3,
+      "shopLevelSortId": 4,
+      "itemType": "EQUIP",
+      "trapId": "trap_1040_acarm040"
+     },
+     "chess_item_6_02_m": {
+      "itemId": "chess_item_6_02_m",
+      "goldenItemId": null,
+      "hideInShop": true,
+      "itemLevel": 6,
+      "shopLevelSortId": 2,
+      "itemType": "MAGIC",
+      "trapId": "trap_1110_accopy"
+     },
+     "chess_item_6_09_e_a": {
+      "itemId": "chess_item_6_09_e_a",
+      "goldenItemId": "chess_item_6_09_e_b",
+      "hideInShop": false,
+      "itemLevel": 6,
+      "shopLevelSortId": 9,
+      "itemType": "EQUIP",
+      "trapId": "trap_1073_acarm073"
+     }
+    },
+    "trapChessDataDict": {
+     "chess_item_3_04_e_a": {
+      "chessId": "chess_item_3_04_e_a",
+      "purchasePrice": 2,
+      "effectId": "eff_acarm040",
+      "giveBondId": "yanShip",
+      "canGiveBond": false,
+      "itemType": "EQUIP"
+     },
+     "chess_item_6_09_e_a": {
+      "chessId": "chess_item_6_09_e_a",
+      "purchasePrice": 3,
+      "effectId": "eff_acarm073",
+      "giveBondId": null,
+      "canGiveBond": true,
+      "itemType": "EQUIP"
+     },
+     "chess_item_6_02_m": {
+      "chessId": "chess_item_6_02_m",
+      "purchasePrice": 2,
+      "effectId": "eff_accopy",
+      "giveBondId": null,
+      "canGiveBond": false,
+      "itemType": "MAGIC"
+     },
+     "chess_item_3_04_e_b": {
+      "chessId": "chess_item_3_04_e_b",
+      "purchasePrice": 5,
+      "effectId": "eff_acgarm040",
+      "giveBondId": "yanShip",
+      "canGiveBond": false,
+      "itemType": "EQUIP"
+     },
+     "chess_item_6_09_e_b": {
+      "chessId": "chess_item_6_09_e_b",
+      "purchasePrice": 5,
+      "effectId": "eff_acgarm073",
+      "giveBondId": null,
+      "canGiveBond": true,
+      "itemType": "EQUIP"
+     }
+    },
+    "bandDataListDict": {
+     "band_bldsk": {
+      "bandId": "band_bldsk",
+      "sortId": 1,
+      "modeTypeList": [
+       "LOCAL",
+       "SINGLE",
+       "MULTI"
+      ],
+      "bandDesc": "[집중 케어] 전투 시작 후, 전장 내 티어별 랜덤 1명 오퍼레이터의 맹약 중첩 수 +2",
+      "totalHp": 28,
+      "effectId": "aceffect_band_21"
+     },
+     "band_amiya": {
+      "bandId": "band_amiya",
+      "sortId": 2,
+      "modeTypeList": [
+       "LOCAL",
+       "SINGLE",
+       "MULTI"
+      ],
+      "bandDesc": "[일치단결] 맹약이 3종/4종/5종 이상 활성화 시 모든 오퍼레이터의 공격력, HP +20%/30%/40%",
+      "totalHp": 25,
+      "effectId": "aceffect_band_22"
+     },
+     "band_orchid": {
+      "bandId": "band_orchid",
+      "sortId": 5,
+      "modeTypeList": [
+       "SINGLE",
+       "MULTI"
+      ],
+      "bandDesc": "[헤드헌터] 모든 수동 갱신을 특별 갱신으로 간주, 동명 오퍼레이터 2명 등장, 그중 1명을 동결. 10라운드에서 <호출 모듈> 1개 획득\n<@ba.acrem><호출 모듈>: 장착 즉시 파기, 보급센터에 같은 맹약의 오퍼레이터 3명 갱신, 그중 1명 무료 획득 (현재 보급센터 레벨 이하의 오퍼레이터)</>",
+      "totalHp": 30,
+      "effectId": "aceffect_band_23"
+     }
+    },
+    "effectInfoDataDict": {
+     "bondeffect_yan": {
+      "effectName": "염국",
+      "effectDesc": "[염국] 오퍼레이터의 공격력 <@ba.vup>+{0:0%}</> <@ba.acrem>(중첩 수에 따라 변경)</>\n<전장에 서로 다른 [염국] 오퍼레이터 <@ba.vup>6</>명 배치> 전투 시작 후, 자율적으로 행동하는 '염의 가호' 소환 (공격력과 HP는 [염국] 오퍼레이터의 공격력 및 HP 총합의 30%). '염의 가호'는 동시에 목표 3명 공격, 공격 시 <@ba.vup>공격력</>의 20%에 해당하는 <@ba.vup>소각 손상</>을 입히며, 주변 적에게 20%의 <@ba.vup>원소 취약</> 효과 부여, 주기적으로 '악을 쫓는 불꽃' 사용\n<전장에 서로 다른 [염국] 오퍼레이터 <@ba.vup>9</>명 배치> '염의 가호' 2개 소환, '염의 가호'의 공격력이 1.5배로 증가, 받는 대미지 -90%"
+     },
+     "bondeffect_kjerag": {
+      "effectName": "쉐라그",
+      "effectDesc": "[쉐라그] 오퍼레이터가 입히는 대미지가 <@ba.vup>125%</>로 증가, 냉기 및 빙결 상태의 적에게 추가로 <@ba.vup>{0:0%}</>로 증가 <@ba.acrem>(중첩 수에 따라 변경)</>\n<전장에 서로 다른 [쉐라그] 오퍼레이터 <@ba.vup>6</>명 배치> 25초마다 전장에 찬바람이 불어 적에게 <@ba.vup>{1:0}</>초간 냉기 효과 부여 <@ba.acrem>(중첩 수에 따라 변경)</>"
+     },
+     "bondeffect_siracusa": {
+      "effectName": "시라쿠사",
+      "effectDesc": "[시라쿠사] 오퍼레이터가 배치 후 공격 속도 <@ba.vup>+{0:0}</>, <@ba.vup>{1:0}</>초간 지속 <@ba.acrem>(중첩 수에 따라 변경)</>\n<전장에 서로 다른 [시라쿠사] 오퍼레이터 <@ba.vup>6</>명 배치> [시라쿠사] 오퍼레이터가 배치 후 같은 시간 동안 은신 효과 획득, [시라쿠사] 오퍼레이터가 은신 효과 획득 또는 해제 후 10초간 3% 확률로 적에게 <@ba.vup>{2:0}</>의 트루 대미지를 입히며<@ba.acrem>(중첩 수에 따라 변경)</>, 3초간 <@ba.vup>공포</> 효과 부여"
+     },
+     "bondeffect_mani": {
+      "effectName": "조화",
+      "effectDesc": "활성화 시 전장에 있는 핵심 맹약의 <@ba.vup>활성화 인원 수 +1</>, [조화] 오퍼레이터는 상기 활성화된 핵심 맹약의 효과 <@ba.vup>획득</>"
+     },
+     "bondeffect_visi": {
+      "effectName": "예견",
+      "effectDesc": "<중첩 수 <@ba.vup>10</>회당> 자금 <@ba.vup>2</> 획득\n<최초로 <@ba.vup>80</>회 중첩> [예견] 오퍼레이터의 구매 가격 영구 -1\n<최초로 <@ba.vup>150</>회 중첩> 상기 효과가 모든 오퍼레이터의 구매 가격 영구 -1로 변경\n정비 구역의 [예견] 오퍼레이터도 맹약 활성화 가능"
+     },
+     "bondeffect_solo": {
+      "effectName": "독행",
+      "effectDesc": "<전장에 [독행] 오퍼레이터 <@ba.vup>1</>명 배치> [독행] 오퍼레이터의 공격력 및 HP <@ba.vup>+60%</>, 초기 sp <@ba.vup>+15</> <@ba.acrem>([독행] 오퍼레이터 <@ba.vup>2</>명 이상 배치 시 무효)</>"
+     },
+     "bondeffect_sunt": {
+      "effectName": "궁극기",
+      "effectDesc": "<전장에 정예화 오퍼레이터 <@ba.vup>2</>명 배치> 정예화 오퍼레이터의 공격력 <@ba.vup>+30%</>\n<전장에 정예화 오퍼레이터 <@ba.vup>5</>명 배치> 정예화 오퍼레이터의 SP 소모 <@ba.vup>-30%</>\n<@ba.acrem>(모든 정예화 오퍼레이터가 본 맹약 활성화 가능)</>"
+     },
+     "eff_acarm040": {
+      "effectName": "염국 단검",
+      "effectDesc": "스킬을 발동할 때마다 공격력 <@ba.vup>+5%</> (최대 10회 중첩)"
+     },
+     "eff_acgarm040": {
+      "effectName": "염국 단검",
+      "effectDesc": "스킬을 발동할 때마다 공격력 <@ba.vup>+8%</> (최대 10회 중첩)"
+     },
+     "eff_acarm073": {
+      "effectName": "변형 구조체",
+      "effectDesc": "착용자가 추가 맹약 획득 (장착한 다른 장비에 따라 결정)\n<@ba.acrem>상세 대응 관계는 해당 장비의 재능에서 확인</>"
+     },
+     "eff_acgarm073": {
+      "effectName": "변형 구조체",
+      "effectDesc": "착용자가 추가 맹약 획득 (장착한 다른 장비에 따라 결정)\n<@ba.acrem>상세 대응 관계는 해당 장비의 재능에서 확인</>"
+     },
+     "eff_accopy": {
+      "effectName": "두루마리",
+      "effectDesc": "전장에 드래그해 사용 시 범위 내 오퍼레이터 획득 (정예화 상태 및 장비 포함!)"
+     }
+    },
+    "effectBuffInfoDataDict": {
+     "bondeffect_yan": [
+      {
+       "blackboard": [
+        {
+         "key": "base_atk",
+         "value": 0.23,
+         "valueStr": null
+        },
+        {
+         "key": "atk_per_stack",
+         "value": 0.009,
+         "valueStr": null
+        }
+       ]
+      }
+     ],
+     "bondeffect_kjerag": [
+      {
+       "blackboard": [
+        {
+         "key": "base_ex_damage_scale",
+         "value": 1.35,
+         "valueStr": null
+        },
+        {
+         "key": "ex_damage_scale_per_stack",
+         "value": 0.01,
+         "valueStr": null
+        },
+        {
+         "key": "bond_eff_kjerag[storm].base_time",
+         "value": 20.0,
+         "valueStr": null
+        },
+        {
+         "key": "bond_eff_kjerag[storm].time_per_stack",
+         "value": 0.1,
+         "valueStr": null
+        }
+       ]
+      }
+     ],
+     "bondeffect_siracusa": [
+      {
+       "blackboard": [
+        {
+         "key": "base_duration",
+         "value": 32.0,
+         "valueStr": null
+        },
+        {
+         "key": "duration_per_stack",
+         "value": 0.4,
+         "valueStr": null
+        },
+        {
+         "key": "base_attack_speed",
+         "value": 25.0,
+         "valueStr": null
+        },
+        {
+         "key": "attack_speed_per_stack",
+         "value": 0.8,
+         "valueStr": null
+        },
+        {
+         "key": "base_damage",
+         "value": 5000.0,
+         "valueStr": null
+        },
+        {
+         "key": "damage_per_stack",
+         "value": 50.0,
+         "valueStr": null
+        }
+       ]
+      }
+     ],
+     "bondeffect_visi": [
+      {
+       "blackboard": []
+      },
+      {
+       "blackboard": []
+      }
+     ],
+     "bondeffect_mani": [
+      {
+       "blackboard": []
+      }
+     ],
+     "bondeffect_solo": [
+      {
+       "blackboard": []
+      }
+     ],
+     "bondeffect_sunt": [
+      {
+       "blackboard": []
+      }
+     ],
+     "eff_acarm040": [
+      {
+       "blackboard": []
+      }
+     ],
+     "eff_acgarm040": [
+      {
+       "blackboard": []
+      }
+     ],
+     "eff_accopy": [
+      {
+       "blackboard": []
+      }
+     ],
+     "eff_acarm073": [],
+     "eff_acgarm073": []
+    },
+    "effectChoiceInfoDict": {
+     "equip_free_1_tr": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "equip_free_1": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "enemy_initial_1": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_2": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_3": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_4": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_5": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_6": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_7": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_8": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_9": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_10": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "equip_free_2": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "equip_free_3": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "buff_select_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_1": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "bossInitial_1": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_2": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_3": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_4": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_5": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_6": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_1": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_2": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_3": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_4": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_5": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_6": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_7": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "equip_free_4": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "buff_select_2": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "buff_select_3": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "buff_select_4": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_2": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "artifact_paid_3": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "terrain_m01_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m02_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m02_2": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m03_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m04_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m06_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m07_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_4": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "artifact_paid_5": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "bounty_hunter_8": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_9": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_10": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_11": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_12": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_13": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_14": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_15": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "hardbuff_select_1": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "hardbuff_select_2": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "hardbuff_select_3": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "hunter_band_1": {
+      "choiceType": "PERSONAL_CHOOSE",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_1_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_2_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_3_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_4_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_5_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_6_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_7_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_8_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_9_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "enemy_initial_10_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "equip_free_2_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "equip_free_3_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "buff_select_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_1_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "bossInitial_1_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_2_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_3_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_4_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_5_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bossInitial_6_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_1_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_2_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_3_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_4_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_5_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_6_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_7_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "equip_free_4_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "물자 보급",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "buff_select_2_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "buff_select_3_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "buff_select_4_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_2_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "artifact_paid_3_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "terrain_m01_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m02_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m02_2_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m03_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m04_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m06_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "terrain_m07_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "artifact_paid_4_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "artifact_paid_5_s": {
+      "choiceType": "EQUIP_FREE",
+      "name": "비밀 상점",
+      "desc": "자금 소모 없이 장비를 획득할 수 있습니다."
+     },
+     "bounty_hunter_8_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_9_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_10_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_11_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_12_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_13_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_14_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "bounty_hunter_15_s": {
+      "choiceType": "BOUNTY_HUNT",
+      "name": "현상 수배",
+      "desc": "수배 목표를 선택하고 추가 보상을 받으십시오."
+     },
+     "hardbuff_select_1_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "hardbuff_select_2_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     },
+     "hardbuff_select_3_s": {
+      "choiceType": "BUFF_SELECT",
+      "name": "전략 전술",
+      "desc": "전략을 조절하여 전투에 철저히 대비하십시오."
+     }
+    },
+    "bossInfoDict": {
+     "boss_1": {
+      "bossId": "boss_1",
+      "sortId": 1,
+      "bloodPoint": 247500,
+      "bloodPointNormal": 675000,
+      "bloodPointHard": 1800000,
+      "bloodPointAbyss": 3600000,
+      "isHidingBoss": false
+     },
+     "boss_6": {
+      "bossId": "boss_6",
+      "sortId": 6,
+      "bloodPoint": 285000,
+      "bloodPointNormal": 705000,
+      "bloodPointHard": 1990000,
+      "bloodPointAbyss": 3980000,
+      "isHidingBoss": false
+     },
+     "boss_8": {
+      "bossId": "boss_8",
+      "sortId": 8,
+      "bloodPoint": 750000,
+      "bloodPointNormal": 937500,
+      "bloodPointHard": 3600000,
+      "bloodPointAbyss": 7200000,
+      "isHidingBoss": true
+     }
+    },
+    "specialEnemyInfoDict": {
+     "enemy_1041_lazerd": {
+      "type": "FLY",
+      "specialEnemyKey": "enemy_1041_lazerd",
+      "isInFirstHalf": true,
+      "attachedNormalEnemyKeys": [
+       "enemy_10083_hlbird"
+      ],
+      "attachedEliteEnemyKeys": [
+       "enemy_1005_yokai_2"
+      ]
+     },
+     "enemy_1005_yokai_3": {
+      "type": "FLY",
+      "specialEnemyKey": "enemy_1005_yokai_3",
+      "isInFirstHalf": false,
+      "attachedNormalEnemyKeys": [
+       "enemy_1005_yokai"
+      ],
+      "attachedEliteEnemyKeys": [
+       "enemy_1005_yokai_2"
+      ]
+     },
+     "enemy_1299_ymkilr": {
+      "type": "INVISIBLE",
+      "specialEnemyKey": "enemy_1299_ymkilr",
+      "isInFirstHalf": true,
+      "attachedNormalEnemyKeys": [
+       "enemy_1043_zomsbr"
+      ],
+      "attachedEliteEnemyKeys": [
+       "enemy_1019_jshoot"
+      ]
+     },
+     "enemy_1389_winbab_2": {
+      "type": "INVISIBLE",
+      "specialEnemyKey": "enemy_1389_winbab_2",
+      "isInFirstHalf": false,
+      "attachedNormalEnemyKeys": [
+       "enemy_1381_winman"
+      ],
+      "attachedEliteEnemyKeys": [
+       "enemy_1019_jshoot_2"
+      ]
+     }
+    },
+    "milestoneList": [
+     {
+      "milestoneLvl": 1,
+      "tokenNum": 100,
+      "rewardItem": {
+       "id": "4001",
+       "count": 10000,
+       "type": "GOLD"
+      }
+     },
+     {
+      "milestoneLvl": 2,
+      "tokenNum": 200,
+      "rewardItem": {
+       "id": "30013",
+       "count": 2,
+       "type": "MATERIAL"
+      }
+     },
+     {
+      "milestoneLvl": 3,
+      "tokenNum": 350,
+      "rewardItem": {
+       "id": "2003",
+       "count": 15,
+       "type": "CARD_EXP"
+      }
+     },
+     {
+      "milestoneLvl": 30,
+      "tokenNum": 5500,
+      "rewardItem": {
+       "id": "char_185_frncat@marthe#12",
+       "count": 1,
+       "type": "CHAR_SKIN"
+      }
+     },
+     {
+      "milestoneLvl": 55,
+      "tokenNum": 10500,
+      "rewardItem": {
+       "id": "avatar_activity_AC_2",
+       "count": 1,
+       "type": "PLAYER_AVATAR"
+      }
+     }
+    ],
+    "shopCharChessInfoData": {
+     "1": [
+      {
+       "isGolden": false,
+       "purchasePrice": 2
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 2
+      }
+     ],
+     "2": [
+      {
+       "isGolden": false,
+       "purchasePrice": 3
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 3
+      }
+     ],
+     "3": [
+      {
+       "isGolden": false,
+       "purchasePrice": 3
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 3
+      }
+     ],
+     "4": [
+      {
+       "isGolden": false,
+       "purchasePrice": 3
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 3
+      }
+     ],
+     "5": [
+      {
+       "isGolden": false,
+       "purchasePrice": 4
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 4
+      }
+     ],
+     "6": [
+      {
+       "isGolden": false,
+       "purchasePrice": 4
+      },
+      {
+       "isGolden": true,
+       "purchasePrice": 4
+      }
+     ]
+    },
+    "constData": {
+     "shopRefreshPrice": 1,
+     "maxDeckChessCnt": 10,
+     "maxBattleChessCnt": 8,
+     "storeCntMax": 6,
+     "milestoneId": "act2autochess_token_chess"
+    }
+   }
+  }
+ }
+}

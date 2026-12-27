@@ -1,0 +1,40 @@
+{
+ "items": {
+  "4001": {
+   "itemId": "4001",
+   "name": "용문폐"
+  },
+  "2003": {
+   "itemId": "2003",
+   "name": "중급작전기록"
+  },
+  "mod_unlock_token": {
+   "itemId": "mod_unlock_token",
+   "name": "모듈 데이터 칩"
+  },
+  "30013": {
+   "itemId": "30013",
+   "name": "원암 큐브 번들"
+  },
+  "31054": {
+   "itemId": "31054",
+   "name": "절삭유 원액"
+  },
+  "31074": {
+   "itemId": "31074",
+   "name": "경화 섬유판"
+  },
+  "30145": {
+   "itemId": "30145",
+   "name": "결정 전자 장치"
+  },
+  "act1autochess_token_chess": {
+   "itemId": "act1autochess_token_chess",
+   "name": "위수 인증"
+  },
+  "act2autochess_token_chess": {
+   "itemId": "act2autochess_token_chess",
+   "name": "위수 인증"
+  }
+ }
+}
