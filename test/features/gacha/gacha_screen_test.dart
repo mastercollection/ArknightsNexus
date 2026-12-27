@@ -483,6 +483,53 @@ void main() {
       expect((await repository.read()).toolState['gacha'], isNull);
     });
 
+    testWidgets('of an imported file replace the ones of this session',
+        (tester) async {
+      final repository = await _pump(tester, _phone);
+      await _tap(tester, _key('gacha-type-kernel'));
+
+      Future<void> import(String type) async {
+        final container = _container(tester);
+        await repository.write(
+          UserData(
+            toolState: {
+              'gacha': {'type': type},
+            },
+          ),
+        );
+        container.read(userDataRevisionProvider.notifier).state++;
+        container.read(dataRevisionProvider.notifier).state++;
+        await tester.pumpAndSettle();
+      }
+
+      // With the page open, and after it was closed.
+      await import('limited');
+      expect(_play(tester).setup.type, GachaBannerType.limited);
+      await _tap(tester, _key('gacha-type-kernel'));
+      final container = _container(tester);
+      toolRouter(tester).go('/tools/other');
+      await tester.pumpAndSettle();
+      await repository.write(
+        const UserData(
+          toolState: {
+            'gacha': {'type': 'limited'},
+          },
+        ),
+      );
+      container.read(userDataRevisionProvider.notifier).state++;
+      await tester.pumpAndSettle();
+      toolRouter(tester).go(gachaTool.path);
+      await tester.pumpAndSettle();
+      expect(_play(tester).setup.type, GachaBannerType.limited);
+
+      toolRouter(tester).go('/tools/other');
+      await tester.pumpAndSettle();
+      expect(
+        (await repository.read()).toolState['gacha'],
+        {'type': 'limited'},
+      );
+    });
+
     testWidgets('come back, without what the region does not know',
         (tester) async {
       await _pump(

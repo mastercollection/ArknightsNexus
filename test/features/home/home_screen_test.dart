@@ -17,6 +17,7 @@ import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -212,6 +213,60 @@ void main() {
       await tester.tap(find.byKey(const Key('home-new-releases-all')));
       await tester.pumpAndSettle();
       expect(find.text('stub operators:'), findsOneWidget);
+    });
+
+    testWidgets('no unreleased preview when the user leaves them out',
+        (tester) async {
+      await pumpHomeArea(
+        tester,
+        size: phoneSize,
+        operators: HomeFakeOperatorService(summaries: summaries),
+        userData: HomeMemoryUserDataRepository(
+          const UserData(prefs: UserPrefs(includeUnreleased: false)),
+        ),
+      );
+      expect(find.byKey(const Key('home-new-char_0')), findsOneWidget);
+      expect(find.byKey(const Key('home-unreleased-preview')), findsNothing);
+    });
+
+    testWidgets('phone: large text keeps every star and the badge whole',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpHomeArea(
+        tester,
+        size: phoneSize,
+        operators: HomeFakeOperatorService(summaries: summaries),
+      );
+      final tile = find.byKey(const Key('home-new-char_0'));
+      final stars = find.descendant(of: tile, matching: find.text('★★★★★★'));
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: stars, matching: find.byType(RichText)),
+      );
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(
+        tester.getRect(stars).width,
+        lessThanOrEqualTo(tester.getSize(tile).width),
+      );
+      final unreleased = find.byKey(const Key('home-unreleased-char_u1'));
+      await tester.scrollUntilVisible(
+        unreleased,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      final badge = find.descendant(
+        of: unreleased,
+        matching: find.text('미실장 · CN'),
+      );
+      expect(
+        tester
+            .renderObject<RenderParagraph>(
+              find.descendant(of: badge, matching: find.byType(RichText)),
+            )
+            .didExceedMaxLines,
+        isFalse,
+      );
+      expectNoErrors(tester);
     });
 
     testWidgets('no unreleased preview when the region has none',

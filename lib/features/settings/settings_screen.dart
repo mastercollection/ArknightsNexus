@@ -163,6 +163,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return;
       }
       await ref.read(userDataServiceProvider).importUserData(content);
+      ref.read(userDataRevisionProvider.notifier).state++;
       ref.read(dataRevisionProvider.notifier).state++;
       if (mounted) {
         showNexusMessage(

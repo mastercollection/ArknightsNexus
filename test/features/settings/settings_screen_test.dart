@@ -144,6 +144,11 @@ void main() {
       expect((await userDataRepository.read()).favorites, ['char_003_kalts']);
       expect(userDataRepository.backupData?.favorites, ['char_002_amiya']);
       expect(find.text('UserData를 가져왔습니다.'), findsOneWidget);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byKey(const Key('import-user-data-button'))),
+      );
+      expect(container.read(dataRevisionProvider), greaterThan(0));
+      expect(container.read(userDataRevisionProvider), 1);
       await flushMessages(tester);
     });
 

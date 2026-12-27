@@ -156,6 +156,8 @@ class GachaPlayNotifier extends Notifier<GachaPlay> {
   @override
   GachaPlay build() {
     ref.watch(regionProvider);
+    // An import replaces the settings this session started from.
+    ref.watch(userDataRevisionProvider);
     return const GachaPlay();
   }
 

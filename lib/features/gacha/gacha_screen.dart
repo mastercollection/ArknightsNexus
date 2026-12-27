@@ -142,6 +142,14 @@ class _GachaScreenState extends ConsumerState<GachaScreen> {
         setState(() => _unknownPool = false);
       }
     });
+    ref.listen(userDataRevisionProvider, (_, __) {
+      // Opens again, with the imported settings.
+      setState(() {
+        _opened = null;
+        _opening = null;
+        _stored = null;
+      });
+    });
     final value = view.valueOrNull;
     if (value != null) {
       unawaited(Future.microtask(() => mounted ? _open(value) : null));
