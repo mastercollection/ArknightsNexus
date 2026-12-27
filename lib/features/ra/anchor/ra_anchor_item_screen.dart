@@ -395,7 +395,7 @@ class _ItemView extends StatelessWidget {
   }
 
   /// The prices of the item in the shops of the stages, each with the shops
-  /// that can offer it at that price.
+  /// that can offer it at that price and the factor their slots put on it.
   Widget _offers(BuildContext context, List<RaAnchorOffer> offers) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -406,6 +406,8 @@ class _ItemView extends StatelessWidget {
                 if (offer.good.count > 1) '×${offer.good.count}',
                 raAnchorPrice(index, offer.good.price, offer.good.coinId),
                 raAnchorStock(i18n, offer.good),
+                if (offer.priceFactor != 1)
+                  raAnchorPriceFactor(i18n, offer.priceFactor),
               ].join(' · '),
               style: RdText.caption,
             ),
@@ -419,6 +421,13 @@ class _ItemView extends StatelessWidget {
                     onPressed: () => context.push(raAnchorShopPath(shop.id)),
                   ),
               ],
+            ),
+          ],
+          if (offers.any((offer) => offer.priceFactor != 1)) ...[
+            const SizedBox(height: 8),
+            Text(
+              i18n.t('ra_anchor.shops.priceNote'),
+              style: RdText.small.copyWith(height: 1.5),
             ),
           ],
         ],

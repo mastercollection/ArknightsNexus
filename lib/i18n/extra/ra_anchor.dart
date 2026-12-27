@@ -224,7 +224,7 @@ const Map<String, Map<String, String>> raAnchorExtraMessages = {
     'ra_anchor.energy.stationNote':
         '에너지를 자원으로 바꿉니다. 배율은 데이터의 값으로, 에너지 1당 얻는 양으로 해석했습니다.',
     'ra_anchor.energy.supply': '원료 공급',
-    'ra_anchor.energy.supplyNote': '범위 안에 둔 에너지 전환 장치를 활성화합니다.',
+    'ra_anchor.energy.supplyNote': '이 시설을 범위 안에 둔 에너지 전환 장치를 활성화합니다.',
     'ra_anchor.energy.refiner': '에너지 생산',
     'ra_anchor.energy.refinerNote':
         '필요한 처리 센터가 모두 범위 안에 있으면 표시된 만큼 에너지를 제공합니다.',
@@ -449,7 +449,7 @@ const Map<String, Map<String, String>> raAnchorExtraMessages = {
     'ra_anchor.energy.station': '能源转化',
     'ra_anchor.energy.stationNote': '将能源值转化为资源。倍率为数据中的数值，此处理解为每 1 点能源值获得的数量。',
     'ra_anchor.energy.supply': '原料供应',
-    'ra_anchor.energy.supplyNote': '激活范围内的能源转化装置。',
+    'ra_anchor.energy.supplyNote': '激活范围内有该设施的能源转化装置。',
     'ra_anchor.energy.refiner': '能源生产',
     'ra_anchor.energy.refinerNote': '所需的处理中心全部位于范围内时，提供所示的能源值。',
     'ra_anchor.energy.amplifier': '能源增幅',
@@ -674,7 +674,7 @@ const Map<String, Map<String, String>> raAnchorExtraMessages = {
     'ra_anchor.energy.stationNote':
         'エネルギーを資源に変えます。倍率はデータの値で、エネルギー1あたりの獲得量と解釈しています。',
     'ra_anchor.energy.supply': '原料の供給',
-    'ra_anchor.energy.supplyNote': '範囲内のエネルギー変換装置を稼働させます。',
+    'ra_anchor.energy.supplyNote': 'この設備を範囲内に含むエネルギー変換装置を起動させます。',
     'ra_anchor.energy.refiner': 'エネルギーの生産',
     'ra_anchor.energy.refinerNote': '必要な処理センターがすべて範囲内にあると、表示されたエネルギーを提供します。',
     'ra_anchor.energy.amplifier': 'エネルギーの増幅',
@@ -898,7 +898,7 @@ const Map<String, Map<String, String>> raAnchorExtraMessages = {
     'ra_anchor.energy.station': '能源轉化',
     'ra_anchor.energy.stationNote': '將能源值轉化為資源。倍率為資料中的數值，此處理解為每 1 點能源值獲得的數量。',
     'ra_anchor.energy.supply': '原料供應',
-    'ra_anchor.energy.supplyNote': '啟動範圍內的能源轉化裝置。',
+    'ra_anchor.energy.supplyNote': '啟動範圍內有該設施的能源轉化裝置。',
     'ra_anchor.energy.refiner': '能源生產',
     'ra_anchor.energy.refinerNote': '所需的處理中心全部位於範圍內時，提供所示的能源值。',
     'ra_anchor.energy.amplifier': '能源增幅',

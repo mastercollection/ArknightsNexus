@@ -139,6 +139,12 @@ String raAnchorShopShown(
 String raAnchorPrice(RaAnchorIndex index, int price, String coinId) =>
     '${formatPlanNumber(price)} ${index.nameOf(coinId)}';
 
+/// `Price modifier ×0.5`: what a slot puts on the prices of its goods.
+String raAnchorPriceFactor(NexusI18n i18n, double factor) => i18n.t(
+      'ra_anchor.shops.priceFactor',
+      {'factor': formatPlanNumber(factor)},
+    );
+
 /// What opens a good, in the region's language where its text is one the app
 /// understands.
 String raAnchorUnlockText(NexusI18n i18n, RaAnchorGoodUnlock unlock) {

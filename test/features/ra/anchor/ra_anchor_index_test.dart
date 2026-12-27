@@ -250,12 +250,20 @@ void main() {
           shopPools: {
             'a': RaAnchorShopPool(weights: {'good': 1}),
           },
+          shopGoods: [
+            RaAnchorGood(id: 'good', itemId: 'item', price: 20, coinId: 'gold'),
+          ],
         ),
       );
       expect(
         index.slotsOf(shop).map((group) => group.priceFactor),
         [1, 0.5],
       );
+      expect(
+        index.offersOf('item').map((offer) => offer.priceFactor),
+        [1, 0.5],
+      );
+      expect(index.itemCountOf(shop), 1);
     });
 
     test('are found from an item, price by price', () {
@@ -263,11 +271,13 @@ void main() {
       expect(
         {
           for (final offer in offers)
-            offer.good.price: [for (final shop in offer.shops) shop.id],
+            (offer.good.price, offer.priceFactor): [
+              for (final shop in offer.shops) shop.id,
+            ],
         },
         {
-          5: ['shop_rest_01_1'],
-          100: ['shop_battle_03_1'],
+          (5, 1): ['shop_rest_01_1'],
+          (100, 0.5): ['shop_battle_03_1'],
         },
       );
       // Only as the guaranteed good.

@@ -172,13 +172,32 @@ void main() {
     expect(find.text('100 순금 원석 · 재고 1'), findsOneWidget);
   });
 
+  testWidgets('lists of the same kinds of goods are numbered', (tester) async {
+    await pumpAnchor(tester, raAnchorShopPath('shop_battle_03_1'));
+    final devices = t('ra_anchor.type.BUILDING');
+    for (var number = 1; number <= 3; number++) {
+      expect(find.text('$devices $number'), findsOneWidget);
+    }
+    expect(find.text(devices), findsNothing);
+    expect(find.text(t('ra_anchor.type.RECIPE')), findsOneWidget);
+  });
+
   testWidgets('an item says where it is sold and what it is sold for', (
     tester,
   ) async {
     await pumpAnchor(tester, raAnchorItemPath('sandbox_2_wheat'));
     expect(find.text('5 순금 원석 · 재고 9'), findsOneWidget);
-    expect(find.text('×20 · 100 순금 원석 · 재고 1'), findsOneWidget);
+    // Only the slot of RA-3 changes its price.
+    final factor = t('ra_anchor.shops.priceFactor', {'factor': '0.5'});
+    expect(
+      find.text('×20 · 100 순금 원석 · 재고 1 · $factor'),
+      findsOneWidget,
+    );
+    expect(find.text(t('ra_anchor.shops.priceNote')), findsOneWidget);
     expect(find.text(t('ra_anchor.shops.sellField')), findsOneWidget);
+    await pumpAnchor(tester, raAnchorItemPath('sandbox_2_tactical_4'));
+    expect(find.text(t('ra_anchor.shops.field')), findsOneWidget);
+    expect(find.text(t('ra_anchor.shops.priceNote')), findsNothing);
     await pumpAnchor(tester, raAnchorItemPath('sandbox_2_animal_base_1'));
     expect(
       find.text('200 건설 부품 · 재고 무제한 · RA-5 클리어'),

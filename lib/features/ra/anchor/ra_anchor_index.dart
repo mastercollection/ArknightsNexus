@@ -23,8 +23,13 @@ typedef RaAnchorSlotGroup = ({
   RaAnchorShopPool pool,
 });
 
-/// A good with the shops of the stages that can have it.
-typedef RaAnchorOffer = ({RaAnchorGood good, List<RaAnchorShop> shops});
+/// A good with the shops of the stages that can have it at the same price
+/// factor.
+typedef RaAnchorOffer = ({
+  RaAnchorGood good,
+  double priceFactor,
+  List<RaAnchorShop> shops,
+});
 
 /// The guide with its cross-references: what an item is made from, used for
 /// and dropped by, which tasks take it, and what a search finds.
@@ -99,32 +104,49 @@ class RaAnchorIndex {
     ];
   }
 
-  /// The goods of the stages' shops that are the item [itemId].
-  List<RaAnchorOffer> offersOf(String itemId) => [
-        for (final good in guide.shopGoods)
-          if (good.itemId == itemId)
-            (
-              good: good,
-              shops: [
-                for (final shop in guide.shops)
-                  if (_goodsOf(shop).contains(good.id)) shop,
-              ],
-            ),
-      ];
+  /// The goods of the stages' shops that are the item [itemId], each once
+  /// per price factor of the slots that can have it.
+  List<RaAnchorOffer> offersOf(String itemId) {
+    final offers = <RaAnchorOffer>[];
+    for (final good in guide.shopGoods) {
+      if (good.itemId != itemId) {
+        continue;
+      }
+      final shops = <double, List<RaAnchorShop>>{};
+      for (final shop in guide.shops) {
+        for (final factor in _goodsOf(shop)[good.id] ?? const <double>{}) {
+          (shops[factor] ??= []).add(shop);
+        }
+      }
+      for (final MapEntry(key: priceFactor, value: shops) in shops.entries) {
+        offers.add((good: good, priceFactor: priceFactor, shops: shops));
+      }
+    }
+    return offers;
+  }
 
-  Set<String> _goodsOf(RaAnchorShop shop) => _shopGoods[shop.id] ??= {
-        for (final slot in shop.slots)
-          if (guide.shopPools[slot.poolId] case final pool?) ...[
-            ...pool.weights.keys,
-            ...pool.guaranteed,
-          ],
-      };
+  /// What [shop] can offer, each good with the price factors of its slots.
+  Map<String, Set<double>> _goodsOf(RaAnchorShop shop) {
+    final known = _shopGoods[shop.id];
+    if (known != null) {
+      return known;
+    }
+    final goods = <String, Set<double>>{};
+    for (final slot in shop.slots) {
+      if (guide.shopPools[slot.poolId] case final pool?) {
+        for (final id in [...pool.weights.keys, ...pool.guaranteed]) {
+          (goods[id] ??= {}).add(slot.priceFactor);
+        }
+      }
+    }
+    return _shopGoods[shop.id] = goods;
+  }
 
-  final _shopGoods = <String, Set<String>>{};
+  final _shopGoods = <String, Map<String, Set<double>>>{};
 
   /// How many different items [shop] can offer.
   int itemCountOf(RaAnchorShop shop) => {
-        for (final id in _goodsOf(shop))
+        for (final id in _goodsOf(shop).keys)
           if (good(id) case final good?) good.itemId,
       }.length;
 
@@ -510,7 +532,7 @@ class RaAnchorIndex {
             for (final stage in entry.stages)
               if (this.stage(stage.stageId) case final stage?)
                 '${stage.code} ${stage.name}',
-            for (final id in _goodsOf(entry))
+            for (final id in _goodsOf(entry).keys)
               if (good(id) case final good?) nameOf(good.itemId),
           ].join(' '),
         RaAnchorGood() => '${nameOf(entry.itemId)} '

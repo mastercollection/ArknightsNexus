@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/packs/ra_anchor.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
-import '../../shared/number_format.dart';
 import 'ra_anchor_index.dart';
 import 'ra_anchor_paths.dart';
 import 'ra_anchor_shops_tab.dart';
@@ -51,8 +50,10 @@ class _ShopView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final groups = index.slotsOf(shop);
+    final titles = _titles(groups);
     final sections = [
-      for (final group in groups) _SlotSection(index, group, i18n),
+      for (final (place, group) in groups.indexed)
+        _SlotSection(index, group, titles[place], i18n),
     ];
     // The overview stands above the first half of the slots.
     final cut = sections.length ~/ 2;
@@ -60,6 +61,26 @@ class _ShopView extends StatelessWidget {
       left: [_overview(context), ...sections.take(cut)],
       right: sections.skip(cut).toList(),
     );
+  }
+
+  /// The table names no list; the kinds of its goods say what it is, and a
+  /// number tells those of the same kinds apart.
+  List<String> _titles(List<RaAnchorSlotGroup> groups) {
+    final titles = [
+      for (final group in groups)
+        {
+          for (final id in group.pool.weights.keys)
+            if (index.good(id) case final good?)
+              raAnchorLabel(i18n, 'type', index.item(good.itemId)?.type ?? ''),
+        }.join(' · '),
+    ];
+    final seen = <String, int>{};
+    return [
+      for (final title in titles)
+        titles.where((other) => other == title).length == 1
+            ? title
+            : '$title ${seen.update(title, (n) => n + 1, ifAbsent: () => 1)}',
+    ];
   }
 
   Widget _overview(BuildContext context) {
@@ -121,10 +142,11 @@ class _ShopView extends StatelessWidget {
 
 /// The slots that draw from one pool, with its goods.
 class _SlotSection extends StatefulWidget {
-  const _SlotSection(this.index, this.group, this.i18n);
+  const _SlotSection(this.index, this.group, this.title, this.i18n);
 
   final RaAnchorIndex index;
   final RaAnchorSlotGroup group;
+  final String title;
   final NexusI18n i18n;
 
   @override
@@ -150,11 +172,7 @@ class _SlotSectionState extends State<_SlotSection> {
     ];
     final folds = goods.length > _limit + 2;
     return RaAnchorSection(
-      // The table names no list; the kinds of its goods say what it is.
-      title: {
-        for (final good in goods)
-          raAnchorLabel(i18n, 'type', index.item(good.itemId)?.type ?? ''),
-      }.join(' · '),
+      title: widget.title,
       note:
           guaranteed.isEmpty ? null : i18n.t('ra_anchor.shops.guaranteedNote'),
       child: Column(
@@ -172,10 +190,7 @@ class _SlotSectionState extends State<_SlotSection> {
               ),
               if (priceFactor != 1)
                 RdPill(
-                  label: i18n.t(
-                    'ra_anchor.shops.priceFactor',
-                    {'factor': formatPlanNumber(priceFactor)},
-                  ),
+                  label: raAnchorPriceFactor(i18n, priceFactor),
                   color: RdColors.accentSoft,
                   textColor: RdColors.accentText,
                 ),
