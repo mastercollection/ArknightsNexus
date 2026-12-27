@@ -117,21 +117,12 @@ class RaSearchSource extends SearchSource {
     final container = ProviderScope.containerOf(context, listen: false);
     final query = container.listen(raAnchorQueryProvider, (_, __) {});
     final section = container.listen(_anchorEventsSection, (_, __) {});
+    final router = GoRouter.of(context);
     // A page of the season below keeps its own search when this one closes.
-    final before = (query.read(), section.read());
-    void set(String text, int index) {
-      container.read(raAnchorQueryProvider.notifier).state = text;
-      container.read(_anchorEventsSection.notifier).state = index;
-    }
-
-    set(hit.title, _anchorScenes);
-    unawaited(
-      GoRouter.of(context).push(locationOf(hit.id)).then((_) {
-        if (container.exists(raAnchorQueryProvider)) {
-          set(before.$1, before.$2);
-        }
-      }),
-    );
+    container.read(_openScenesProvider).add(router.routerDelegate);
+    container.read(raAnchorQueryProvider.notifier).state = hit.title;
+    container.read(_anchorEventsSection.notifier).state = _anchorScenes;
+    unawaited(router.push(locationOf(hit.id)));
     // From its first frame on the page holds them itself.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       query.close();
@@ -147,6 +138,102 @@ final _anchorEventsSection = raAnchorSectionProvider(RaAnchorTab.events);
 
 /// The place of the scenes among the parts of the events tab.
 const _anchorScenes = 1;
+
+final _openScenesProvider = Provider<_OpenScenes>((ref) {
+  final scenes = _OpenScenes(ref);
+  ref.onDispose(scenes.dispose);
+  return scenes;
+});
+
+/// The scenes opened from the search whose pages have not closed. The pages
+/// of Relaunch Anchor share one search: when a scene's page closes, what was
+/// there before it comes back.
+///
+/// The stack of pages says when that is. The future of the push does not: it
+/// never completes once the page has changed its tab, which replaces its
+/// address but keeps its page key.
+class _OpenScenes {
+  _OpenScenes(this._ref);
+
+  final Ref _ref;
+  GoRouterDelegate? _router;
+
+  /// The lowest page first.
+  final _scenes = <_OpenScene>[];
+
+  /// Call before a scene is typed into the search and its page pushed.
+  void add(GoRouterDelegate router) {
+    if (router != _router) {
+      dispose();
+      _router = router..addListener(_follow);
+    }
+    _scenes.add(
+      _OpenScene(
+        below: _pagesOf(router.currentConfiguration.matches).toSet(),
+        query: _ref.read(raAnchorQueryProvider),
+        section: _ref.read(_anchorEventsSection),
+      ),
+    );
+  }
+
+  void dispose() {
+    _router?.removeListener(_follow);
+    _router = null;
+    _scenes.clear();
+  }
+
+  static Iterable<LocalKey> _pagesOf(List<RouteMatchBase> matches) sync* {
+    for (final match in matches) {
+      if (match is ShellRouteMatch) {
+        yield* _pagesOf(match.matches);
+      } else {
+        yield match.pageKey;
+      }
+    }
+  }
+
+  void _follow() {
+    final pages = _pagesOf(_router!.currentConfiguration.matches).toSet();
+    for (final (index, scene) in _scenes.indexed) {
+      final page = scene.page ??= pages.difference(scene.below).firstOrNull;
+      if (page != null && !pages.contains(page)) {
+        // Those above it are gone with it.
+        _scenes.removeRange(index, _scenes.length);
+        if (_scenes.isEmpty) {
+          dispose();
+        }
+        // The router can say so while it builds.
+        scheduleMicrotask(() => _restore(scene));
+        return;
+      }
+    }
+  }
+
+  void _restore(_OpenScene scene) {
+    if (_ref.exists(raAnchorQueryProvider)) {
+      _ref.read(raAnchorQueryProvider.notifier).state = scene.query;
+      _ref.read(_anchorEventsSection.notifier).state = scene.section;
+    }
+  }
+}
+
+class _OpenScene {
+  _OpenScene({
+    required this.below,
+    required this.query,
+    required this.section,
+  });
+
+  /// The pages there were before its own.
+  final Set<LocalKey> below;
+
+  /// Its own page, once the router has it.
+  LocalKey? page;
+
+  /// What the search and the events tab were at.
+  final String query;
+  final int section;
+}
 
 /// What of the seasons is loaded; a null part could not be.
 class RaSearchData {

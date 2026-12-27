@@ -8,8 +8,11 @@ import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
 import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
 import 'package:arknight_nexus/features/operators/operators_common.dart';
+import 'package:arknight_nexus/features/ra/anchor/ra_anchor_items_tab.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_paths.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_providers.dart';
+import 'package:arknight_nexus/features/ra/anchor/ra_anchor_season.dart';
+import 'package:arknight_nexus/features/ra/ra_browse.dart';
 import 'package:arknight_nexus/features/ra/ra_tool.dart';
 import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/search/search_palette.dart';
@@ -228,34 +231,140 @@ void main() {
     });
   }
 
-  testWidgets("a scene leaves the season's page below as it was", (
-    tester,
-  ) async {
-    await _open(
-      tester,
-      _packs(),
-      location: raAnchorTabPath(RaAnchorTab.items),
+  group("a scene leaves the season's page below as it was", () {
+    const scene = Key('search-hit-ra-anchor/event/scene_afterparty_1_enter');
+    final pageField = find.descendant(
+      of: find.byKey(const ValueKey('ra-anchor-search')),
+      matching: find.byType(EditableText),
     );
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(Navigator).first),
-    );
-    container.read(raAnchorQueryProvider.notifier).state = '목재';
-    await _type(tester, '战后');
-    await tester.tap(
-      find.byKey(
-        const Key('search-hit-ra-anchor/event/scene_afterparty_1_enter'),
-      ),
-    );
-    await pumpToolFrames(tester);
-    expect(container.read(raAnchorQueryProvider), '战后的欢庆');
+    String shownQuery(WidgetTester tester) =>
+        tester.widget<EditableText>(pageField).controller.text;
 
-    await tester.binding.handlePopRoute();
-    await pumpToolFrames(tester);
-    expect(container.read(raAnchorQueryProvider), '목재');
-    expect(
-      container.read(raAnchorSectionProvider(RaAnchorTab.events)),
-      0,
-    );
+    /// The season's items with [query] typed in, then the scene over them.
+    Future<ProviderContainer> openScene(
+      WidgetTester tester, {
+      String query = '',
+    }) async {
+      await _open(
+        tester,
+        _packs(),
+        location: raAnchorTabPath(RaAnchorTab.items),
+      );
+      if (query.isNotEmpty) {
+        Navigator.of(tester.element(_field)).pop();
+        await tester.pumpAndSettle();
+        await tester.enterText(pageField, query);
+        unawaited(openSearch(tester.element(find.byType(Navigator).last)));
+        await tester.pumpAndSettle();
+      }
+      await _type(tester, '战后');
+      await tester.tap(find.byKey(scene));
+      await pumpToolFrames(tester);
+      return ProviderScope.containerOf(
+        tester.element(find.byType(Navigator).first),
+      );
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await pumpToolFrames(tester);
+      expect(tester.takeException(), isNull);
+    }
+
+    void expectItems(
+      WidgetTester tester,
+      ProviderContainer container, {
+      String query = '',
+    }) {
+      expect(_topAddress(tester), raAnchorTabPath(RaAnchorTab.items));
+      expect(container.read(raAnchorQueryProvider), query);
+      expect(
+        container.read(raAnchorSectionProvider(RaAnchorTab.events)),
+        0,
+      );
+      expect(shownQuery(tester), query);
+      expect(find.byType(RaNoMatches), findsNothing);
+      expect(find.byType(RaAnchorItemsTab), findsOneWidget);
+    }
+
+    for (final query in ['', '목재']) {
+      final what = query.isEmpty ? 'nothing typed' : 'its own search';
+
+      testWidgets('with $what', (tester) async {
+        final container = await openScene(tester, query: query);
+        expect(shownQuery(tester), '战后的欢庆');
+        await back(tester);
+        expectItems(tester, container, query: query);
+      });
+
+      testWidgets('with $what, after other tabs', (tester) async {
+        final container = await openScene(tester, query: query);
+        for (final tab in [RaAnchorTab.stages, RaAnchorTab.plans]) {
+          await tester.tap(
+            find.byKey(ValueKey('ra-${raAnchorSeason.id}-tab-${tab.name}')),
+          );
+          await pumpToolFrames(tester);
+          expect(_topAddress(tester), raAnchorTabPath(tab));
+          expect(container.read(raAnchorQueryProvider), '战后的欢庆');
+        }
+        await back(tester);
+        expectItems(tester, container, query: query);
+      });
+    }
+
+    testWidgets('after an item opened from the scene', (tester) async {
+      final container = await openScene(tester);
+      unawaited(
+        toolRouter(tester).push<void>(raAnchorItemPath('sandbox_2_gold')),
+      );
+      await pumpToolFrames(tester);
+      await back(tester);
+      expect(_topAddress(tester), raAnchorTabPath(RaAnchorTab.events));
+      expect(shownQuery(tester), '战后的欢庆');
+      expect(container.read(raAnchorQueryProvider), '战后的欢庆');
+      await back(tester);
+      expectItems(tester, container);
+    });
+
+    Future<ProviderContainer> openTwo(WidgetTester tester) async {
+      final container = await openScene(tester, query: '목재');
+      // The pictures of the page never stop loading.
+      unawaited(openSearch(tester.element(find.byType(Navigator).last)));
+      await pumpToolFrames(tester);
+      await tester.enterText(
+        find.descendant(of: _field, matching: find.byType(EditableText)),
+        '树？虫！',
+      );
+      await pumpToolFrames(tester);
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => switch (widget.key) {
+            ValueKey(:final String value) =>
+              value.startsWith('search-hit-ra-anchor/event/'),
+            _ => false,
+          },
+        ),
+      );
+      await pumpToolFrames(tester);
+      expect(container.read(raAnchorQueryProvider), '树？虫！');
+      return container;
+    }
+
+    testWidgets('one page at a time from a second scene', (tester) async {
+      final container = await openTwo(tester);
+      await back(tester);
+      expect(container.read(raAnchorQueryProvider), '战后的欢庆');
+      expect(shownQuery(tester), '战后的欢庆');
+      await back(tester);
+      expectItems(tester, container, query: '목재');
+    });
+
+    testWidgets('with two scenes gone at once', (tester) async {
+      final container = await openTwo(tester);
+      toolRouter(tester).go(raAnchorTabPath(RaAnchorTab.items));
+      await pumpToolFrames(tester);
+      expectItems(tester, container, query: '목재');
+    });
   });
 
   testWidgets('a search opened from a scene leaves nothing behind', (
