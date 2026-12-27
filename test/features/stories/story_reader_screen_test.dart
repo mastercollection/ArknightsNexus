@@ -232,6 +232,85 @@ void main() {
     );
   });
 
+  /// Opens the picture of [ids] in the text and gives the places of its
+  /// parts, once there are [count].
+  Future<List<Rect>> openGrid(
+    WidgetTester tester,
+    List<String> ids, {
+    required int count,
+    Size size = storiesPhone,
+  }) async {
+    harness.http.script(
+      'obt/main/$_first',
+      '글\n[gridbg(imagegroup="${ids.join('/')}", x=-640, fadetime=1)]',
+    );
+    await pump(tester, size: size);
+    expect(
+      find.text(t('stories.picture.load', {'size': '2.0'})),
+      findsOneWidget,
+    );
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(ValueKey('story-picture-${ids.join('/')}')));
+      while (find.byType(RawImage).evaluate().length < count) {
+        await tester.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(images.requests, ids);
+    return [
+      for (var i = 0; i < count; i++)
+        tester.getRect(find.byType(RawImage).at(i)),
+    ];
+  }
+
+  for (final size in [storiesPhone, storiesDesktop]) {
+    testWidgets('shows a picture of two by two parts at ${size.width.toInt()}',
+        (tester) async {
+      const ids = [
+        '53_g16_sunnyday_L1',
+        '53_g16_sunnyday_R1',
+        '53_g16_sunnyday_L2',
+        '53_g16_sunnyday_R2',
+      ];
+      final [l1, r1, l2, r2] =
+          await openGrid(tester, ids, count: 4, size: size);
+      expect(l1.topRight, r1.topLeft);
+      expect(l1.bottomLeft, l2.topLeft);
+      expect(l1.bottomRight, r2.topLeft);
+      expect(r2.width, moreOrLessEquals(l1.width));
+
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(RawImage).first);
+        while (find
+            .byKey(const ValueKey('rd-joined-picture'))
+            .evaluate()
+            .isEmpty) {
+          await tester.pump();
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await pumpToolFrames(tester);
+      expect(find.byKey(const ValueKey('rd-image-viewer-next')), findsNothing);
+      // Parts of one pixel: a strip of them would be four times as wide.
+      final whole =
+          tester.getSize(find.byKey(const ValueKey('rd-joined-picture')));
+      expect(whole.aspectRatio, 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('keeps the parts of a grid in place when one is missing',
+      (tester) async {
+    final [l1, l2, r2] = await openGrid(
+      tester,
+      ['44_g14_1', 'avg_missing', '44_g14_3', '44_g14_4'],
+      count: 3,
+    );
+    expect(l1.bottomLeft, l2.topLeft);
+    expect(l1.bottomRight, r2.topLeft);
+  });
+
   testWidgets('loads a picture after a tap', (tester) async {
     await pump(tester);
     await show(tester, find.byKey(const ValueKey('story-picture-avg_1_1')));

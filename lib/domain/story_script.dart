@@ -93,14 +93,25 @@ final class StoryCaption extends StoryBlock {
   final StoryText text;
 }
 
+/// How the parts of a [StoryPicture] make one picture.
+enum StoryPictureLayout {
+  /// From left to right.
+  row,
+
+  /// From top to bottom.
+  column,
+
+  /// In two columns, line by line.
+  grid,
+}
+
 /// An illustration, by the ids of its parts (usually one).
 final class StoryPicture extends StoryBlock {
-  const StoryPicture(this.ids, {this.vertical = false});
+  const StoryPicture(this.ids, {this.layout = StoryPictureLayout.row});
 
   final List<String> ids;
 
-  /// Whether the parts go on below one another instead of side by side.
-  final bool vertical;
+  final StoryPictureLayout layout;
 }
 
 /// The scene changes to another background.

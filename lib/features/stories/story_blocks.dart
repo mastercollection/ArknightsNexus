@@ -107,11 +107,11 @@ class StoryBlockView extends StatelessWidget {
             ),
           ),
         ),
-      StoryPicture(:final ids, :final vertical) => Padding(
+      StoryPicture(:final ids, :final layout) => Padding(
           padding: const EdgeInsets.only(top: 18),
           child: StoryPictureView(
             ids: ids,
-            vertical: vertical,
+            layout: layout,
             opened: style.openPictures,
           ),
         ),
