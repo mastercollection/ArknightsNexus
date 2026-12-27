@@ -1,0 +1,4263 @@
+{
+ "itemData": {
+  "sandbox_2_gold": {
+   "itemName": "粗制赤金",
+   "itemUsage": "作为货币用于交易。",
+   "itemDesc": "尚未进行加工的赤金，价值与流通性都不太高。不过在这里，它们就是金灿灿的好东西，一定要好好收起来才行！",
+   "obtainApproach": "战斗概率掉落、统筹系统获得"
+  },
+  "sandbox_2_dimensioncoin": {
+   "itemName": "晶莹碎片",
+   "itemUsage": "作为货币用于交易。",
+   "itemDesc": "矿脉中产出的稀有金属，脆弱易碎。因为它晶莹的光泽在宝石届深受富人们的喜爱，在某些地方也可以直接作为货币使用。",
+   "obtainApproach": "战斗概率掉落"
+  },
+  "sandbox_2_wood": {
+   "itemName": "木材",
+   "itemUsage": "最基础的建筑材料，广泛应用于建筑建造。",
+   "itemDesc": "之前有人把未脱水的木材当柴火烧，浓烟环绕了整个部落，白天犹如黑夜。",
+   "obtainApproach": "采集获得、商店购买"
+  },
+  "sandbox_2_stone": {
+   "itemName": "石材",
+   "itemUsage": "更为常用的建筑材料，广泛应用于建筑建造。",
+   "itemDesc": "搬运石材可是项体力活，小心别闪了腰。",
+   "obtainApproach": "采集获得、商店购买"
+  },
+  "sandbox_2_iron": {
+   "itemName": "铁矿石",
+   "itemUsage": "高强度的建筑材料，广泛应用于建筑建造。",
+   "itemDesc": "采矿时一定要注意避免吸入粉尘和有害气体，确保自身安全。",
+   "obtainApproach": "采集获得、商店购买"
+  },
+  "sandbox_2_wheat": {
+   "itemName": "稻谷",
+   "itemUsage": "常见的食材。",
+   "itemDesc": "几种常见主食中的一种，生存必不可少的物资。",
+   "obtainApproach": "生产产物、敌人掉落、商店购买、统筹系统获得"
+  },
+  "sandbox_2_venison": {
+   "itemName": "圆圆肉片",
+   "itemUsage": "狩猎野兽时有机会获得的食材。",
+   "itemDesc": "圆圆的肉片鲜美细嫩，可以很好地与多种食材搭配。",
+   "obtainApproach": "敌人掉落、商店购买、统筹系统获得"
+  },
+  "sandbox_2_beef": {
+   "itemName": "带骨腿肉",
+   "itemUsage": "狩猎野兽时有机会获得的食材。",
+   "itemDesc": "紧实的腿肉连带着坚硬的骨头，自带一股草木香味。",
+   "obtainApproach": "敌人掉落、商店购买、统筹系统获得"
+  },
+  "sandbox_2_water": {
+   "itemName": "清水",
+   "itemUsage": "关乎求生与建设的必要自然资源。可通过在“清澈水域”部署“蟹蟹抽水泵”采集。",
+   "itemDesc": "净化后可以作为饮用水直接饮用，也能在设施建设中发挥作用。",
+   "obtainApproach": "采集获得、敌人掉落、商店购买、统筹系统获得"
+  },
+  "sandbox_2_mushroom": {
+   "itemName": "木屑菌",
+   "itemUsage": "采集可获得的食材之一。",
+   "itemDesc": "菜肴提鲜的最好选择，本身的鲜味也不容小觑。小心毒蘑菇。",
+   "obtainApproach": "敌人掉落、商店购买"
+  },
+  "sandbox_2_peper": {
+   "itemName": "野红角",
+   "itemUsage": "采集可获得的食材之一。",
+   "itemDesc": "味道有些刺激的野山椒，其中偶尔有超级辣的个体，需要小心。",
+   "obtainApproach": "敌人掉落、商店购买"
+  },
+  "sandbox_2_sugar": {
+   "itemName": "魔甘草",
+   "itemUsage": "采集可获得的食材之一。",
+   "itemDesc": "汁液甘甜的野菜，据说最早由萨卡兹当做调味食材使用，因此被称为魔甘草。",
+   "obtainApproach": "敌人掉落、商店购买"
+  },
+  "sandbox_2_horn": {
+   "itemName": "乳香腺",
+   "itemUsage": "有机会获得的烹饪佐料。",
+   "itemDesc": "只需要加入少量，独特的香味就能够为菜肴提供别样的风情。",
+   "obtainApproach": "敌人掉落、商店购买"
+  },
+  "sandbox_2_salt": {
+   "itemName": "调味料",
+   "itemUsage": "有机会获得的烹饪佐料。",
+   "itemDesc": "一种加入烹制可以让食材滋味大大提升的佐料，在民间十分抢手。",
+   "obtainApproach": "敌人掉落、商店购买"
+  },
+  "sandbox_2_wings": {
+   "itemName": "鲜羽末",
+   "itemUsage": "有机会获得的烹饪佐料。",
+   "itemDesc": "当万物复苏，一些野兽会主动将羽兽巢穴中一种特有的分泌物取出，这才有了广受欢迎的提味剂。",
+   "obtainApproach": "敌人掉落、商店购买"
+  },
+  "sandbox_2_puree": {
+   "itemName": "冽原浆",
+   "itemUsage": "有机会获得的烹饪佐料。",
+   "itemDesc": "在烹饪的时候只需要加入一滴，食物的香气便会萦绕于房梁之上。",
+   "obtainApproach": "敌人掉落、商店购买"
+  },
+  "sandbox_2_mud": {
+   "itemName": "匀花泥",
+   "itemUsage": "有机会获得的烹饪佐料。",
+   "itemDesc": "对所有爱好甜食的干员来说，如此甘甜可口的辅料，自然是多多益善。",
+   "obtainApproach": "敌人掉落、商店购买"
+  },
+  "sandbox_2_plank": {
+   "itemName": "木板",
+   "itemUsage": "经过加工的建筑材料，广泛应用于建筑建造。",
+   "itemDesc": "由木材加工而成的木板。\n质量非常好，不论正着还是反着摸，都不会被木刺扎到手！",
+   "obtainApproach": "加工产物、商店购买"
+  },
+  "sandbox_2_brick": {
+   "itemName": "石板",
+   "itemUsage": "经过加工的建筑材料，广泛应用于建筑建造。",
+   "itemDesc": "由石材加工而成的石板。\n相当沉重，搬运时闪到腰的几率更大了。",
+   "obtainApproach": "加工产物、商店购买"
+  },
+  "sandbox_2_steel": {
+   "itemName": "金属板",
+   "itemUsage": "经过加工的建筑材料，广泛应用于建筑建造。",
+   "itemDesc": "由铁矿石加工而成的金属板。\n从它面前经过时会看到自己倒映其中、或扁或圆的奇妙身形。",
+   "obtainApproach": "加工产物、商店购买"
+  },
+  "sandbox_2_wool": {
+   "itemName": "毛线",
+   "itemUsage": "可用于加工或交易。",
+   "itemDesc": "圈养或击倒角跳兽获得的毛线。\n剃毛的时候可能会被不太高兴的角跳兽狠狠踢上一脚。",
+   "obtainApproach": "野生动物掉落、圈养产物、商店购买"
+  },
+  "sandbox_2_rice": {
+   "itemName": "大米",
+   "itemUsage": "可用于加工或交易。",
+   "itemDesc": "由稻谷加工而成的大米。\n清香扑鼻，不敢想象蒸熟了之后会有多好吃。",
+   "obtainApproach": "加工产物、商店购买"
+  },
+  "sandbox_2_rations": {
+   "itemName": "整箱的口粮",
+   "itemUsage": "可用于交付任务或交易。",
+   "itemDesc": "加工大量的大米和木板获得的口粮。\n很是方便携带，但是味道......",
+   "obtainApproach": "加工产物、商店购买"
+  },
+  "sandbox_2_wine": {
+   "itemName": "整箱的饮料",
+   "itemUsage": "可用于交付任务或交易。",
+   "itemDesc": "加工大量的稻谷和清水获得的饮料。\n喝饮料时咀嚼里面的米粒是一大乐趣。",
+   "obtainApproach": "加工产物、商店购买"
+  },
+  "sandbox_2_building_infrastructure_1": {
+   "itemName": "临时采集基站",
+   "itemUsage": "生产<采集专员>来采集<杂木林>、<巨大岩石>、<奇异矿脉>等资源，最多生产3台<采集专员>，部署上限5个",
+   "itemDesc": "为了扩大采集范围而设立的临时采集基站。个头小小，却很能干。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_building_infrastructure_2": {
+   "itemName": "通讯基站",
+   "itemUsage": "可以侦查范围内的视野，攻击范围视作采集基站范围的延伸",
+   "itemDesc": "建得越多，看得越远。有了它，之前没人去过的地方也可以安心前往了。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_building_infrastructure_9": {
+   "itemName": "补给车直行轨道",
+   "itemUsage": "补给车可沿其前进",
+   "itemDesc": "工程部为保证新基地建设平稳推进所设计的综合维护补给车的直行轨道。 铺得越多，走得越远。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_building_process_1": {
+   "itemName": "建材加工台",
+   "itemUsage": "[lv1]木材→木板\n[lv1]石材→石板\n[lv1]铁矿石→金属板",
+   "itemDesc": "可以将石材、木材、铁矿石加工成产品的加工台。只具备最基础的功能，但不可或缺。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_building_producer_4": {
+   "itemName": "稻谷幼苗",
+   "itemUsage": "产出稻谷；可被治疗，生命值满时可被收割",
+   "itemDesc": "稻谷的幼苗，请小心呵护，别让路过的驮兽牧兽鼷兽瘤兽云兽循兽等等等等给啃了！",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_tactical_2": {
+   "itemName": "荒地秘匣：支援轰隆隆",
+   "itemUsage": "使周围四格范围的敌人晕眩一段时间",
+   "itemDesc": "在荒地中发现的便携式道具，能够让敌人陷入眩晕。",
+   "obtainApproach": "制作获得"
+  },
+  "sandbox_2_recipe_infrastructure_1": {
+   "itemName": "临时采集基站图纸",
+   "itemUsage": "解锁【临时采集基站】：释放<采集专员>采集范围内资源",
+   "itemDesc": "为了扩大采集范围而设立的临时采集基站。个头小小，却很能干。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_infrastructure_2": {
+   "itemName": "通讯基站图纸",
+   "itemUsage": "解锁【通讯基站】：可以侦查范围内的视野，攻击范围视作采集基站范围的延伸",
+   "itemDesc": "建得越多，看得越远。有了它，之前没人去过的地方也可以安心前往了。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_infrastructure_3": {
+   "itemName": "高台工事图纸",
+   "itemUsage": "解锁【高台工事】：可以将远程位干员部署在上面",
+   "itemDesc": "一种最常见的防御设施，只要垫得足够高，站在上面的干员就会拥有足够的作战优势。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_infrastructure_9": {
+   "itemName": "补给车直行轨道图纸",
+   "itemUsage": "解锁【补给车直行轨道】：补给车可沿其前进",
+   "itemDesc": "工程部为保证新基地建设平稳推进所设计的综合维护补给车的直行轨道。 铺得越多，走得越远。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_infrastructure_10": {
+   "itemName": "补给车转角轨道图纸",
+   "itemUsage": "解锁【补给车转角轨道】：补给车可沿其前进",
+   "itemDesc": "工程部为保证新基地建设平稳推进所设计的综合维护补给车的转角轨道。 转得越多，范围越广。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_process_1": {
+   "itemName": "建材加工台图纸",
+   "itemUsage": "解锁【建材加工台】\n[lv1]木材→木板\n[lv1]石材→石板\n[lv1]铁矿石→金属板",
+   "itemDesc": "可以将石材、木材、铁矿石加工成产品的加工台。只具备最基础的功能，但不可或缺。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_process_2": {
+   "itemName": "稻谷加工台图纸",
+   "itemUsage": "解锁【稻谷加工台】\n[lv2]稻谷→大米\n[lv1]稻谷→粘合剂",
+   "itemDesc": "可以将稻谷加工成产品的加工台。太阳谷工业特别提供了农忙季节免费维修服务。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_process_3": {
+   "itemName": "干亚麻加工台图纸",
+   "itemUsage": "解锁【干亚麻加工台】\n[lv2]干亚麻→布匹\n[lv1]干亚麻→营养浓缩液",
+   "itemDesc": "可以将干亚麻加工成产品的加工台。有了它，一根普通的麻绳、一粒小小的干亚麻籽都会有意想不到的能量。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_producer_1": {
+   "itemName": "杂木林再生站图纸",
+   "itemUsage": "解锁【杂木林再生站】：技能触发时，攻击范围内每个地块有概率生成1个<杂木林>",
+   "itemDesc": "利用源石技艺，可以促进树木生长的资源再生站。并不适用于家庭盆栽，请仔细阅读产品说明书，避免出现植物疯长填满阳台的情况。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_producer_2": {
+   "itemName": "巨大岩石再生站图纸",
+   "itemUsage": "解锁【巨大岩石再生站】：技能触发，攻击范围内每个地块有的概率生成1个<巨大岩石>",
+   "itemDesc": "利用高压高温技术，可以促进石材形成的资源再生站。这不是变魔术！",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_producer_3": {
+   "itemName": "奇异矿脉再生站图纸",
+   "itemUsage": "解锁【奇异矿脉再生站】：技能触发，攻击范围内每个地块有的概率生成1个<奇异矿脉>",
+   "itemDesc": "利用高压高温技术，可以促进铁矿石形成的资源再生站。请合理规划、利用资源。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_producer_4": {
+   "itemName": "稻谷幼苗图纸",
+   "itemUsage": "解锁【稻谷幼苗】：产出稻谷；可被治疗，生命值满时可被收割",
+   "itemDesc": "稻谷的幼苗，请小心呵护，别让路过的驮兽牧兽鼷兽瘤兽云兽循兽等等等等给啃了！",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_producer_5": {
+   "itemName": "亚麻幼苗图纸",
+   "itemUsage": "解锁【亚麻幼苗】：产出干亚麻；可被治疗，生命值满时可被收割",
+   "itemDesc": "亚麻的幼苗，请小心呵护，别让路过的驮兽牧兽鼷兽瘤兽云兽循兽等等等等给啃了！",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_producer_7": {
+   "itemName": "蟹蟹抽水泵图纸",
+   "itemUsage": "解锁【蟹蟹抽水泵】：可以采集清澈水域上的清水，攻击范围内每有一个干员或召唤物技力自然恢复速度提升",
+   "itemDesc": "一款高效的全自动抽水设备，只要将其部署于水源附近，便可轻松获取水资源。\n据说初版外型的设计灵感来自磐蟹，由于其多次被野生磐蟹视作族群竞争者而遭受攻击，于是改成了如今的模样。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_tactical_2": {
+   "itemName": "支援轰隆隆图纸",
+   "itemUsage": "解锁【荒地秘匣：支援轰隆隆】：使周围四格范围的敌人晕眩一段时间",
+   "itemDesc": "在荒地中发现的便携式道具，能够让敌人陷入眩晕。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_recipe_tactical_6": {
+   "itemName": "冰爆罐Ⅱ图纸",
+   "itemUsage": "解锁【冰爆罐Ⅱ】：对范围内敌人造成一段时间的冻结",
+   "itemDesc": "在罐头里塞满了人工冰雪的奇妙物件。\n 曾经，这种罐头是在电影中制造雪景的必备道具，直到有一天，某个道具师往里面多塞了一些......",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_relic_2": {
+   "itemName": "破旧榔头",
+   "itemUsage": "罗德岛采集基站与临时采集基站的最大技力消耗-30%",
+   "itemDesc": "很称手的榔头，狠狠敲一下不太好用的机器，很快它就能恢复如初。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_relic_7": {
+   "itemName": "工程部零件",
+   "itemUsage": "所有加工场所的最大技力消耗-15%",
+   "itemDesc": "别看它小小一个，作用可完全不小。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_relic_8": {
+   "itemName": "智能控制面板",
+   "itemUsage": "干员攻击范围内的建筑数量大于等于3时，技能可以自动开启",
+   "itemDesc": "可露希尔一直致力于实现罗德岛控制系统的全自动化，这是她迈出的第一步。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_relic_11": {
+   "itemName": "水力发电机",
+   "itemUsage": "水地形上及周围4格内的生产设施与加工场所技力自然恢复速度+0.2/秒",
+   "itemDesc": "学会借助自然的力量。",
+   "obtainApproach": "商店购买、奖励发放"
+  },
+  "sandbox_2_animal_1": {
+   "itemName": "小角跳兽",
+   "itemUsage": "可以圈养在兽栏内；被圈养时产出<毛线>",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "捕捉获得、商店购买"
+  },
+  "sandbox_2_animal_s_1": {
+   "itemName": "闪光小角跳兽",
+   "itemUsage": "可以圈养在兽栏内；被圈养时产出大量<毛线>",
+   "itemDesc": "它左看看右看看，似乎对新家既好奇又满意。",
+   "obtainApproach": "捕捉获得、商店购买"
+  },
+  "sandbox_2_food_1": {
+   "itemName": "卡西米尔骑士补充剂食谱",
+   "itemUsage": "用于休整期在移动餐车烹调。\n技能技力消耗-20%。",
+   "itemDesc": "光看颜色就能让人兴奋起来，并涌出了拥有它的欲望，哪怕已经走过，也想回过头来再看看。\n喝下去以后感觉精神百倍。之前有商家说这就是耀骑士赛前喝的东西，人们蜂拥而上。",
+   "obtainApproach": "默认解锁"
+  },
+  "sandbox_2_food_2": {
+   "itemName": "碳水脂肪聚块食谱",
+   "itemUsage": "用于休整期在移动餐车烹调。\n每释放过一次技能，攻击速度+5，最多叠加6层。",
+   "itemDesc": "将人体所需的蛋白质、脂肪、碳水按照比例调配而成，也可以根据食用者所需自由搭配，制作简单，方便易携。\n探险者的背包中常见的食物。",
+   "obtainApproach": "默认解锁"
+  },
+  "sandbox_2_building_base_pdline_1": {
+   "itemName": "核心能源基站",
+   "itemUsage": "以一定效率将能源值转化为建设元件",
+   "itemDesc": "罗德岛基地能源产线系统的核心。可露希尔曾想过卖门票来展出她这个得意之作，但最后这项企划还是不了了之。",
+   "obtainApproach": "剧情获得"
+  },
+  "sandbox_2_building_base_pdline_2": {
+   "itemName": "核心能源基站",
+   "itemUsage": "以一定效率将能源值转化为建设元件",
+   "itemDesc": "罗德岛基地能源产线系统的核心。可露希尔曾想过卖门票来展出她这个得意之作，但最后这项企划还是不了了之。",
+   "obtainApproach": "升级建筑获得"
+  },
+  "sandbox_2_building_base_pdline_3": {
+   "itemName": "核心能源基站",
+   "itemUsage": "以一定效率将能源值转化为建设元件和建设装置",
+   "itemDesc": "罗德岛基地能源产线系统的核心。可露希尔曾想过卖门票来展出她这个得意之作，但最后这项企划还是不了了之。",
+   "obtainApproach": "升级建筑获得"
+  },
+  "sandbox_2_building_base_pdline_4": {
+   "itemName": "核心能源基站",
+   "itemUsage": "以一定效率将能源值转化为建设元件和建设装置",
+   "itemDesc": "罗德岛基地能源产线系统的核心。可露希尔曾想过卖门票来展出她这个得意之作，但最后这项企划还是不了了之。",
+   "obtainApproach": "升级建筑获得"
+  },
+  "sandbox_2_building_base_pdline_9": {
+   "itemName": "木材能源转化装置",
+   "itemUsage": "范围内有<木材处理中心>时激活，激活后提供15能源值",
+   "itemDesc": "能将木材原料转化为能源的装置。THRM-EX对这种功能很先进的装置表达了一些类似“羡慕”的情绪，并希望自己看上去也能像它一样强大。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_building_base_pdline_10": {
+   "itemName": "木材能源转化装置",
+   "itemUsage": "范围内有<木材处理中心>时激活，激活后提供18能源值",
+   "itemDesc": "能将木材原料转化为能源的装置。THRM-EX对这种功能很先进的装置表达了一些类似“羡慕”的情绪，并希望自己看上去也能像它一样强大。",
+   "obtainApproach": "升级建筑获得"
+  },
+  "sandbox_2_building_base_path_1": {
+   "itemName": "道路",
+   "itemUsage": "铺设在罗德岛的道路，提供5建造评分",
+   "itemDesc": "修整好的路面，光滑平整，界限清晰，走在上面让人觉得很踏实。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_building_base_agriculture_4": {
+   "itemName": "亚麻种植槽",
+   "itemUsage": "提供20建造评分\n罗德岛新基地中每部署1个<亚麻种植槽>或<亚麻幼苗>，关卡中每个<亚麻幼苗>每秒额外回复5点生命值，最多25点/秒",
+   "itemDesc": "亚麻专用种植槽，选用精品营养土，让亚麻生长更迅速，更高效。\n尽管以这种方式种植出的作物已经被专家证实是安全健康的，但仍有不少保守民众对此持怀疑态度。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_building_base_agriculture_6": {
+   "itemName": "大型兽栏",
+   "itemUsage": "可畜养大型野生动物，提供240建造评分\n罗德岛新基地中每摆放1个<大型兽栏>或9个<小型兽栏>，关卡中初始获得<高级捕猎笼>，最多2个",
+   "itemDesc": "实用的大型畜牧业设施，可以在其中圈养各种捕捉而来的动物。",
+   "obtainApproach": "基地后勤部商店购买"
+  },
+  "sandbox_2_basegold": {
+   "itemName": "建设元件",
+   "itemUsage": "可用于基地中建造节点建筑、清理待清理地块、购买基地装扮等",
+   "itemDesc": "工程部生产的建设元件，是建设基地不可或缺的资源。",
+   "obtainApproach": "外勤区获得、基地能源生成"
+  },
+  "sandbox_2_basegoldEx": {
+   "itemName": "建设装置",
+   "itemUsage": "可用于在罗德岛后勤部商店购买动物、升级基地建筑",
+   "itemDesc": "工程部生产的建设装置，能更好地满足基地建设的需求。\n",
+   "obtainApproach": "外勤区获得、基地能源生成"
+  },
+  "sandbox_2_currency": {
+   "itemName": "任务验收单",
+   "itemUsage": "可用于在罗德岛采购平台购买物资",
+   "itemDesc": "完成新基地建设任务，就能获得这样的验收单，可露希尔现在最喜欢的东西就是它们了。",
+   "obtainApproach": "外勤区获得"
+  },
+  "sandbox_2_techPoint": {
+   "itemName": "统筹点数",
+   "itemUsage": "可用于升级统筹系统",
+   "itemDesc": "可在统筹系统中解锁对应的项目。",
+   "obtainApproach": "外勤区获得"
+  }
+ },
+ "detail": {
+  "SANDBOX_V3": {
+   "sandbox_2": {
+    "stageData": {
+     "sandbox_2_01": {
+      "stageId": "sandbox_2_01",
+      "code": "RA-1",
+      "name": "起点",
+      "description": "<@lv.sand2desc>绿茵山谷</>\\n<@lv.sand2desc>资源的最大生命值降低30%</>\\n从最基础的地块开始，从完成第一个任务开始，我们还有很长的路要走。",
+      "maxDay": 1,
+      "maxPlayTime": 480.0,
+      "targetPowerValue": 10,
+      "dayTargetValues": [
+       10
+      ],
+      "taskPool": [
+       "quest_pool_1"
+      ],
+      "milestones": {
+       "milestone_lvl1_1": {
+        "milestoneId": "milestone_lvl1_1",
+        "targetPowerValue": 3,
+        "choiceSlotCnt": 1,
+        "defaultPool": "recipePool_stage01_1",
+        "allowRefresh": false,
+        "refreshPool": "recipePool_stage01_2"
+       },
+       "milestone_lvl1_2": {
+        "milestoneId": "milestone_lvl1_2",
+        "targetPowerValue": 6,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipePool_stage01_2",
+        "allowRefresh": true,
+        "refreshPool": "recipePool_stage01_2"
+       }
+      },
+      "taskSlots": [
+       "questslots_1_1",
+       "questslots_1_2",
+       "questslots_1_3"
+      ],
+      "initialItemData": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_2",
+        "count": 1
+       }
+      ],
+      "squadMax": 5,
+      "initialRecruitNum": 5,
+      "dayPassRecruitNum": 3,
+      "firstDayDescription": "招募首批作战小队"
+     },
+     "sandbox_2_02": {
+      "stageId": "sandbox_2_02",
+      "code": "RA-2",
+      "name": "满载",
+      "description": "<@lv.sand2desc>绿茵山谷</>\\n<@lv.sand2desc>资源的最大生命值降低30%</>\\n有时候做出一些新尝试，可能会收获意想不到的结果。",
+      "maxDay": 1,
+      "maxPlayTime": 480.0,
+      "targetPowerValue": 10,
+      "dayTargetValues": [
+       10
+      ],
+      "taskPool": [
+       "quest_pool_2"
+      ],
+      "milestones": {
+       "milestone_lvl2_1": {
+        "milestoneId": "milestone_lvl2_1",
+        "targetPowerValue": 5,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipePool_stage02_1",
+        "allowRefresh": false,
+        "refreshPool": "recipePool_stage02_1"
+       },
+       "milestone_lvl2_2": {
+        "milestoneId": "milestone_lvl2_2",
+        "targetPowerValue": 10,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipePool_stage02_1",
+        "allowRefresh": false,
+        "refreshPool": "recipePool_stage02_1"
+       }
+      },
+      "taskSlots": [
+       "questslots_2_1",
+       "questslots_2_2"
+      ],
+      "initialItemData": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_2",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_3",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_producer_7",
+        "count": 1
+       }
+      ],
+      "squadMax": 6,
+      "initialRecruitNum": 6,
+      "dayPassRecruitNum": 3,
+      "firstDayDescription": "推荐招募拥有治疗能力的干员"
+     },
+     "sandbox_2_05": {
+      "stageId": "sandbox_2_05",
+      "code": "RA-5",
+      "name": "守护",
+      "description": "<@lv.sand2desc>绿茵山谷</>\\n<@lv.sand2desc>资源的最大生命值降低30%</>\\n要想在野外生存，总要付出一些代价。",
+      "maxDay": 2,
+      "maxPlayTime": 480.0,
+      "targetPowerValue": 30,
+      "dayTargetValues": [
+       10,
+       30
+      ],
+      "taskPool": [
+       "quest_pool_5"
+      ],
+      "milestones": {},
+      "taskSlots": [
+       "questslots_5_1",
+       "questslots_5_2"
+      ],
+      "initialItemData": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_2",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_3",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_producer_7",
+        "count": 1
+       }
+      ],
+      "squadMax": 12,
+      "initialRecruitNum": 6,
+      "dayPassRecruitNum": 3,
+      "firstDayDescription": "寻找并击败领袖敌人"
+     },
+     "sandbox_2_20": {
+      "stageId": "sandbox_2_20",
+      "code": "RA-EX-1",
+      "name": "待开发区Ⅰ",
+      "description": "生机沼泽与待采矿区交界处的待开发区，地形未经过前期勘探，情况未明，请务必小心。",
+      "maxDay": 3,
+      "maxPlayTime": 480.0,
+      "targetPowerValue": 55,
+      "dayTargetValues": [
+       10,
+       20,
+       55
+      ],
+      "taskPool": [
+       "quest_pool_20",
+       "quest_pool_20_h"
+      ],
+      "milestones": {
+       "milestone_lvl20_1": {
+        "milestoneId": "milestone_lvl20_1",
+        "targetPowerValue": 0,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipe_pool_produce_matonly_20",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_produce_matonly_20"
+       },
+       "milestone_lvl20_2": {
+        "milestoneId": "milestone_lvl20_2",
+        "targetPowerValue": 0,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipe_pool_early_20",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_early_20"
+       },
+       "milestone_lvl20_3": {
+        "milestoneId": "milestone_lvl20_3",
+        "targetPowerValue": 5,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipe_pool_process_20",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_all_20"
+       }
+      },
+      "taskSlots": [
+       "questslots_20_1",
+       "questslots_20_2",
+       "questslots_20_3",
+       "questslots_20_4"
+      ],
+      "initialItemData": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_1",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_2",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_3",
+        "count": 1
+       }
+      ],
+      "squadMax": 12,
+      "initialRecruitNum": 6,
+      "dayPassRecruitNum": 3,
+      "firstDayDescription": "招募首批作战小队"
+     },
+     "sandbox_2_23": {
+      "stageId": "sandbox_2_23",
+      "code": "RA-SUB-1",
+      "name": "高危待开发区",
+      "description": "绿茵山谷与废弃地块交界处的待开发区，地形未经过前期勘探，情况未明，请务必小心。",
+      "maxDay": 7,
+      "maxPlayTime": 480.0,
+      "targetPowerValue": 350,
+      "dayTargetValues": [
+       10,
+       30,
+       60,
+       100,
+       150,
+       220,
+       350
+      ],
+      "taskPool": [
+       "quest_pool_23",
+       "quest_pool_23_h"
+      ],
+      "milestones": {
+       "milestone_lvl23_1": {
+        "milestoneId": "milestone_lvl23_1",
+        "targetPowerValue": 0,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipe_pool_produce_matonly",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_produce_matonly"
+       },
+       "milestone_lvl23_2": {
+        "milestoneId": "milestone_lvl23_2",
+        "targetPowerValue": 0,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipe_pool_early",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_early"
+       },
+       "milestone_lvl23_3": {
+        "milestoneId": "milestone_lvl23_3",
+        "targetPowerValue": 10,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipe_pool_tech",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_tech"
+       }
+      },
+      "taskSlots": [
+       "questslots_23_1",
+       "questslots_23_2",
+       "questslots_23_3",
+       "questslots_23_4"
+      ],
+      "initialItemData": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_1",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_2",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_3",
+        "count": 1
+       }
+      ],
+      "squadMax": 12,
+      "initialRecruitNum": 6,
+      "dayPassRecruitNum": 1,
+      "firstDayDescription": "招募首批作战小队"
+     },
+     "sandbox_2_24": {
+      "stageId": "sandbox_2_24",
+      "code": "RA-A-1",
+      "name": "试探",
+      "description": "一支箭，试探是敌是友，是好意还是私心。",
+      "maxDay": 1,
+      "maxPlayTime": 200.0,
+      "targetPowerValue": 10,
+      "dayTargetValues": [
+       10
+      ],
+      "taskPool": [
+       "quest_pool_24"
+      ],
+      "milestones": {
+       "milestone_lvl24_1": {
+        "milestoneId": "milestone_lvl24_1",
+        "targetPowerValue": 5,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipe_pool_all",
+        "allowRefresh": true,
+        "refreshPool": "recipe_pool_all"
+       }
+      },
+      "taskSlots": [
+       "questslots_24_1"
+      ],
+      "initialItemData": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_1",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_2",
+        "count": 1
+       },
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_3",
+        "count": 1
+       }
+      ],
+      "squadMax": 6,
+      "initialRecruitNum": 6,
+      "dayPassRecruitNum": 3,
+      "firstDayDescription": "招募首批作战小队"
+     }
+    },
+    "storyStageData": {
+     "sandbox_2_01": {
+      "stageId": "sandbox_2_01",
+      "subStageIdList": [
+       "",
+       "",
+       "",
+       "s2_tr01",
+       "s2_tr02",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "initialSubStageIndexList": [
+       3
+      ]
+     },
+     "sandbox_2_02": {
+      "stageId": "sandbox_2_02",
+      "subStageIdList": [
+       "",
+       "",
+       "",
+       "",
+       "s2_0201",
+       "",
+       "",
+       "s2_0202",
+       ""
+      ],
+      "initialSubStageIndexList": [
+       4
+      ]
+     },
+     "sandbox_2_05": {
+      "stageId": "sandbox_2_05",
+      "subStageIdList": [
+       "s2_0502",
+       "s2_0505",
+       "",
+       "s2_10",
+       "s2_0503",
+       "",
+       "s2_0504",
+       "s2_0501",
+       ""
+      ],
+      "initialSubStageIndexList": [
+       6
+      ]
+     },
+     "sandbox_2_24": {
+      "stageId": "sandbox_2_24",
+      "subStageIdList": [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "s2_2401",
+       "s2_2402",
+       ""
+      ],
+      "initialSubStageIndexList": [
+       6
+      ]
+     }
+    },
+    "exploreStageData": {
+     "sandbox_2_20": {
+      "stageId": "sandbox_2_20",
+      "subStagePoolId": "subStagePool_forest",
+      "stageDifficultyMax": 2,
+      "displayEnemyIdList": [
+       "enemy_7063_xbchpy",
+       "enemy_7064_xbostrch",
+       "enemy_7065_xbpnst"
+      ]
+     },
+     "sandbox_2_23": {
+      "stageId": "sandbox_2_23",
+      "subStagePoolId": "subStagePool_all",
+      "stageDifficultyMax": 5,
+      "displayEnemyIdList": [
+       "enemy_7063_xbchpy",
+       "enemy_7064_xbostrch",
+       "enemy_7065_xbpnst"
+      ]
+     }
+    },
+    "stageDropData": {
+     "sandbox_2_01": {
+      "stageId": "sandbox_2_01",
+      "rewardFirstItems": {
+       "sandbox_2_currency": 1500,
+       "sandbox_2_basegold": 500
+      },
+      "rewardNormalItems": {
+       "sandbox_2_basegold": 0.6,
+       "sandbox_2_techPoint": 0.002,
+       "sandbox_2_currency": 0.15
+      },
+      "rewardHardItems": {
+       "sandbox_2_basegoldEx": 0.0
+      }
+     },
+     "sandbox_2_02": {
+      "stageId": "sandbox_2_02",
+      "rewardFirstItems": {
+       "sandbox_2_currency": 1500,
+       "sandbox_2_basegold": 2000
+      },
+      "rewardNormalItems": {
+       "sandbox_2_basegold": 0.6,
+       "sandbox_2_techPoint": 0.002,
+       "sandbox_2_currency": 0.15
+      },
+      "rewardHardItems": {
+       "sandbox_2_basegoldEx": 0.0
+      }
+     },
+     "sandbox_2_05": {
+      "stageId": "sandbox_2_05",
+      "rewardFirstItems": {
+       "sandbox_2_currency": 1500,
+       "sandbox_2_basegold": 4000
+      },
+      "rewardNormalItems": {
+       "sandbox_2_basegold": 0.6,
+       "sandbox_2_techPoint": 0.002,
+       "sandbox_2_currency": 0.15
+      },
+      "rewardHardItems": {
+       "sandbox_2_basegoldEx": 0.0
+      }
+     },
+     "sandbox_2_20": {
+      "stageId": "sandbox_2_20",
+      "rewardFirstItems": {},
+      "rewardNormalItems": {
+       "sandbox_2_basegold": 0.6,
+       "sandbox_2_techPoint": 0.002,
+       "sandbox_2_currency": 0.15
+      },
+      "rewardHardItems": {
+       "sandbox_2_basegoldEx": 0.006
+      }
+     },
+     "sandbox_2_23": {
+      "stageId": "sandbox_2_23",
+      "rewardFirstItems": {},
+      "rewardNormalItems": {
+       "sandbox_2_basegold": 0.6,
+       "sandbox_2_techPoint": 0.002,
+       "sandbox_2_currency": 0.15
+      },
+      "rewardHardItems": {
+       "sandbox_2_basegoldEx": 0.006
+      }
+     },
+     "sandbox_2_24": {
+      "stageId": "sandbox_2_24",
+      "rewardFirstItems": {
+       "sandbox_2_currency": 1500
+      },
+      "rewardNormalItems": {
+       "sandbox_2_basegold": 0.6,
+       "sandbox_2_techPoint": 0.002,
+       "sandbox_2_currency": 0.15
+      },
+      "rewardHardItems": {
+       "sandbox_2_basegoldEx": 0.0
+      }
+     }
+    },
+    "taskSlotData": {
+     "questslots_1_1": {
+      "slotId": "questslots_1_1",
+      "stageId": "sandbox_2_01",
+      "unlockDay": 1,
+      "isFixed": true,
+      "fixedTasks": [
+       "quest_stage01_1"
+      ],
+      "taskLevel": 1
+     },
+     "questslots_1_2": {
+      "slotId": "questslots_1_2",
+      "stageId": "sandbox_2_01",
+      "unlockDay": 1,
+      "isFixed": true,
+      "fixedTasks": [
+       "quest_stage01_2"
+      ],
+      "taskLevel": 1
+     },
+     "questslots_1_3": {
+      "slotId": "questslots_1_3",
+      "stageId": "sandbox_2_01",
+      "unlockDay": 1,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 1
+     },
+     "questslots_2_1": {
+      "slotId": "questslots_2_1",
+      "stageId": "sandbox_2_02",
+      "unlockDay": 1,
+      "isFixed": true,
+      "fixedTasks": [
+       "quest_stage02_1"
+      ],
+      "taskLevel": 1
+     },
+     "questslots_2_2": {
+      "slotId": "questslots_2_2",
+      "stageId": "sandbox_2_02",
+      "unlockDay": 1,
+      "isFixed": true,
+      "fixedTasks": [
+       "quest_stage02_2"
+      ],
+      "taskLevel": 1
+     },
+     "questslots_5_1": {
+      "slotId": "questslots_5_1",
+      "stageId": "sandbox_2_05",
+      "unlockDay": 1,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 1
+     },
+     "questslots_5_2": {
+      "slotId": "questslots_5_2",
+      "stageId": "sandbox_2_05",
+      "unlockDay": 1,
+      "isFixed": true,
+      "fixedTasks": [
+       "quest_stage05_2"
+      ],
+      "taskLevel": 1
+     },
+     "questslots_20_1": {
+      "slotId": "questslots_20_1",
+      "stageId": "sandbox_2_20",
+      "unlockDay": 1,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 1
+     },
+     "questslots_20_2": {
+      "slotId": "questslots_20_2",
+      "stageId": "sandbox_2_20",
+      "unlockDay": 1,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 2
+     },
+     "questslots_20_3": {
+      "slotId": "questslots_20_3",
+      "stageId": "sandbox_2_20",
+      "unlockDay": 2,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 3
+     },
+     "questslots_20_4": {
+      "slotId": "questslots_20_4",
+      "stageId": "sandbox_2_20",
+      "unlockDay": 2,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 4
+     },
+     "questslots_23_1": {
+      "slotId": "questslots_23_1",
+      "stageId": "sandbox_2_23",
+      "unlockDay": 1,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 1
+     },
+     "questslots_23_2": {
+      "slotId": "questslots_23_2",
+      "stageId": "sandbox_2_23",
+      "unlockDay": 1,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 1
+     },
+     "questslots_23_3": {
+      "slotId": "questslots_23_3",
+      "stageId": "sandbox_2_23",
+      "unlockDay": 1,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 2
+     },
+     "questslots_23_4": {
+      "slotId": "questslots_23_4",
+      "stageId": "sandbox_2_23",
+      "unlockDay": 2,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 3
+     },
+     "questslots_24_1": {
+      "slotId": "questslots_24_1",
+      "stageId": "sandbox_2_24",
+      "unlockDay": 1,
+      "isFixed": true,
+      "fixedTasks": [
+       "quest_stage24_1"
+      ],
+      "taskLevel": 1
+     }
+    },
+    "taskPoolData": {
+     "quest_pool_1": {
+      "poolId": "quest_pool_1",
+      "taskWeights": [
+       {
+        "taskId": "quest_stage01_3",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_stage01_4",
+        "weight": 10
+       }
+      ]
+     },
+     "quest_pool_2": {
+      "poolId": "quest_pool_2",
+      "taskWeights": [
+       {
+        "taskId": "quest_stage02_1",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_stage02_2",
+        "weight": 10
+       }
+      ]
+     },
+     "quest_pool_5": {
+      "poolId": "quest_pool_5",
+      "taskWeights": [
+       {
+        "taskId": "quest_stage05_1",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_stage05_2",
+        "weight": 10
+       }
+      ]
+     },
+     "quest_pool_20": {
+      "poolId": "quest_pool_20",
+      "taskWeights": [
+       {
+        "taskId": "quest_resource_1",
+        "weight": 20
+       },
+       {
+        "taskId": "quest_resource_2",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_resource_3",
+        "weight": 10
+       }
+      ]
+     },
+     "quest_pool_20_h": {
+      "poolId": "quest_pool_20_h",
+      "taskWeights": [
+       {
+        "taskId": "quest_resource_1",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_resource_2",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_resource_3",
+        "weight": 20
+       }
+      ]
+     },
+     "quest_pool_23": {
+      "poolId": "quest_pool_23",
+      "taskWeights": [
+       {
+        "taskId": "quest_resource_1",
+        "weight": 20
+       },
+       {
+        "taskId": "quest_resource_2",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_resource_3",
+        "weight": 10
+       }
+      ]
+     },
+     "quest_pool_23_h": {
+      "poolId": "quest_pool_23_h",
+      "taskWeights": [
+       {
+        "taskId": "quest_resource_1",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_resource_2",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_resource_3",
+        "weight": 20
+       }
+      ]
+     },
+     "quest_pool_24": {
+      "poolId": "quest_pool_24",
+      "taskWeights": [
+       {
+        "taskId": "quest_stage24_1",
+        "weight": 10
+       }
+      ]
+     }
+    },
+    "taskData": {
+     "quest_stage01_1": {
+      "taskId": "quest_stage01_1",
+      "taskBaseDesc": "交付5份木材",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "ITEM_DELIVERY",
+      "taskTypeDesc": "资源收集",
+      "strParams": [
+       "sandbox_2_wood"
+      ],
+      "intParams": [
+       5
+      ],
+      "powerValue": 3,
+      "rewards": [
+       "quest_stage01_pool1"
+      ]
+     },
+     "quest_stage01_2": {
+      "taskId": "quest_stage01_2",
+      "taskBaseDesc": "制作并拥有1个通讯基站",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "OWN_TRAP_BY_GROUP",
+      "taskTypeDesc": "建造发展",
+      "strParams": [
+       "xb2cmu"
+      ],
+      "intParams": [
+       1
+      ],
+      "powerValue": 3,
+      "rewards": [
+       "quest_stage01_pool1"
+      ]
+     },
+     "quest_stage01_3": {
+      "taskId": "quest_stage01_3",
+      "taskBaseDesc": "交付10份石材",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "ITEM_DELIVERY",
+      "taskTypeDesc": "资源收集",
+      "strParams": [
+       "sandbox_2_stone"
+      ],
+      "intParams": [
+       10
+      ],
+      "powerValue": 4,
+      "rewards": [
+       "quest_stage01_pool2",
+       "quest_stage01_pool3"
+      ]
+     },
+     "quest_stage01_4": {
+      "taskId": "quest_stage01_4",
+      "taskBaseDesc": "拥有至少2个蟹蟹抽水泵，并交付6份清水",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "OWN_TRAP_AND_DELIVER",
+      "taskTypeDesc": "建造发展",
+      "strParams": [
+       "xb2wfty",
+       "sandbox_2_water"
+      ],
+      "intParams": [
+       2,
+       6
+      ],
+      "powerValue": 5,
+      "rewards": [
+       "quest_stage01_pool2",
+       "quest_stage01_pool3"
+      ]
+     },
+     "quest_stage02_1": {
+      "taskId": "quest_stage02_1",
+      "taskBaseDesc": "交付5份<color=#{0}>稻谷</color>",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "ITEM_DELIVERY",
+      "taskTypeDesc": "资源收集",
+      "strParams": [
+       "sandbox_2_wheat"
+      ],
+      "intParams": [
+       5
+      ],
+      "powerValue": 5,
+      "rewards": [
+       "quest_stage02_pool2"
+      ]
+     },
+     "quest_stage02_2": {
+      "taskId": "quest_stage02_2",
+      "taskBaseDesc": "拥有至少2个稻谷幼苗或稻谷种植槽，并交付20份<color=#{0}>稻谷</color>",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "OWN_TRAP_AND_DELIVER",
+      "taskTypeDesc": "建造发展",
+      "strParams": [
+       "xb2fmr",
+       "sandbox_2_wheat"
+      ],
+      "intParams": [
+       2,
+       20
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_stage02_pool2"
+      ]
+     },
+     "quest_stage04_1": {
+      "taskId": "quest_stage04_1",
+      "taskBaseDesc": "累计解锁1个全新区域",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "UNLOCK_ROOM_CULMULATIVE",
+      "taskTypeDesc": "探索挑战",
+      "strParams": {},
+      "intParams": [
+       1
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_resource_pool1"
+      ]
+     },
+     "quest_stage04_2": {
+      "taskId": "quest_stage04_2",
+      "taskBaseDesc": "探索地图，发现铁矿石",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "UNLOCK_ROOM_BY_MASK",
+      "taskTypeDesc": "探索挑战",
+      "strParams": [
+       "IRON"
+      ],
+      "intParams": [
+       1
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_resource_pool1"
+      ]
+     },
+     "quest_stage04_4": {
+      "taskId": "quest_stage04_4",
+      "taskBaseDesc": "探索地图，击败10个敌人",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "KILL_ENEMY",
+      "taskTypeDesc": "探索挑战",
+      "strParams": {},
+      "intParams": [
+       10
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_resource_pool1"
+      ]
+     },
+     "quest_stage04_5": {
+      "taskId": "quest_stage04_5",
+      "taskBaseDesc": "累计击败至少1个领袖敌人",
+      "taskLevel": 2,
+      "difficulty": "NORMAL",
+      "taskType": "KILL_ENEMY_FILTER_BY_LEVELTYPE",
+      "taskTypeDesc": "探索挑战",
+      "strParams": {},
+      "intParams": [
+       2,
+       1
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_resource_pool1"
+      ]
+     },
+     "quest_stage05_1": {
+      "taskId": "quest_stage05_1",
+      "taskBaseDesc": "探索地图，找到巨型拟树虫",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "UNLOCK_ROOM_BY_MASK",
+      "taskTypeDesc": "探索挑战",
+      "strParams": [
+       "BOSS"
+      ],
+      "intParams": [
+       1
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_resource_pool1"
+      ]
+     },
+     "quest_stage05_2": {
+      "taskId": "quest_stage05_2",
+      "taskBaseDesc": "累计击败1个领袖敌人",
+      "taskLevel": 2,
+      "difficulty": "HARD",
+      "taskType": "KILL_ENEMY_FILTER_BY_LEVELTYPE",
+      "taskTypeDesc": "探索挑战",
+      "strParams": {},
+      "intParams": [
+       2,
+       1
+      ],
+      "powerValue": 20,
+      "rewards": [
+       "quest_resource_pool1",
+       "quest_resource_pool1",
+       "quest_resource_pool1"
+      ]
+     },
+     "quest_stage09_3": {
+      "taskId": "quest_stage09_3",
+      "taskBaseDesc": "拥有至少2个景观建筑",
+      "taskLevel": 2,
+      "difficulty": "EASY",
+      "taskType": "OWN_TRAP_BY_TYPE",
+      "taskTypeDesc": "建造发展",
+      "strParams": [
+       "AESTHETICS"
+      ],
+      "intParams": [
+       2
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "common_resource_pool_low_build_mat"
+      ]
+     },
+     "quest_stage09_7": {
+      "taskId": "quest_stage09_7",
+      "taskBaseDesc": "美观度达到25",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "AESTHETICS_REACH",
+      "taskTypeDesc": "繁荣美观",
+      "strParams": {},
+      "intParams": [
+       25
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "common_resource_pool_low_build_mat"
+      ]
+     },
+     "quest_stage12_1": {
+      "taskId": "quest_stage12_1",
+      "taskBaseDesc": "捕捉至少10只任意野生动物",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "CATCH_ANIMAL",
+      "taskTypeDesc": "探索挑战",
+      "strParams": {},
+      "intParams": [
+       10
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_resource_pool1",
+       "quest_resource_pool1",
+       "quest_resource_pool1"
+      ]
+     },
+     "quest_stage13_4": {
+      "taskId": "quest_stage13_4",
+      "taskBaseDesc": "维持繁荣度在30秒内不低于50",
+      "taskLevel": 2,
+      "difficulty": "EASY",
+      "taskType": "PROSPERITY_KEEP",
+      "taskTypeDesc": "繁荣美观",
+      "strParams": {},
+      "intParams": [
+       50,
+       30
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "common_resource_pool_low_build_mat",
+       "common_resource_pool_adv_build_mat"
+      ]
+     },
+     "quest_campaign_15_1a": {
+      "taskId": "quest_campaign_15_1a",
+      "taskBaseDesc": "制作至少4个支援轰隆隆",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "CONSTRUCT_TRAP_BY_GROUP",
+      "taskTypeDesc": "建造发展",
+      "strParams": [
+       "bomb"
+      ],
+      "intParams": [
+       4
+      ],
+      "powerValue": 20,
+      "rewards": [
+       "quest_stage15_pool_11",
+       "quest_stage15_pool_12",
+       "quest_stage15_pool_13"
+      ]
+     },
+     "quest_stage16_1": {
+      "taskId": "quest_stage16_1",
+      "taskBaseDesc": "拥有1条运转中的补给车轨道",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "RAILWAY_CHECK",
+      "taskTypeDesc": "资源收集",
+      "strParams": {},
+      "intParams": [
+       1,
+       1
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_stage16_pool1",
+       "quest_stage16_pool2"
+      ]
+     },
+     "quest_stage24_1": {
+      "taskId": "quest_stage24_1",
+      "taskBaseDesc": "击败30个敌人",
+      "taskLevel": 2,
+      "difficulty": "EASY",
+      "taskType": "KILL_ENEMY",
+      "taskTypeDesc": "探索挑战",
+      "strParams": {},
+      "intParams": [
+       30
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_stage26_pool_1"
+      ]
+     },
+     "quest_resource_1": {
+      "taskId": "quest_resource_1",
+      "taskBaseDesc": "交付2份<color=#{0}>木板</color>",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "ITEM_DELIVERY",
+      "taskTypeDesc": "资源收集",
+      "strParams": [
+       "sandbox_2_plank"
+      ],
+      "intParams": [
+       2
+      ],
+      "powerValue": 5,
+      "rewards": [
+       "quest_mat_build_lv1"
+      ]
+     },
+     "quest_resource_2": {
+      "taskId": "quest_resource_2",
+      "taskBaseDesc": "交付4份<color=#{0}>木板</color>",
+      "taskLevel": 1,
+      "difficulty": "NORMAL",
+      "taskType": "ITEM_DELIVERY",
+      "taskTypeDesc": "资源收集",
+      "strParams": [
+       "sandbox_2_plank"
+      ],
+      "intParams": [
+       4
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_mat_processed_all_lv1",
+       "quest_mat_build_lv1"
+      ]
+     },
+     "quest_resource_3": {
+      "taskId": "quest_resource_3",
+      "taskBaseDesc": "交付5份<color=#{0}>木板</color>",
+      "taskLevel": 1,
+      "difficulty": "HARD",
+      "taskType": "ITEM_DELIVERY",
+      "taskTypeDesc": "资源收集",
+      "strParams": [
+       "sandbox_2_plank"
+      ],
+      "intParams": [
+       5
+      ],
+      "powerValue": 15,
+      "rewards": [
+       "relic_process_all_pool",
+       "quest_mat_processed_all_lv1",
+       "quest_mat_build_lv1"
+      ]
+     },
+     "quest_trade_1": {
+      "taskId": "quest_trade_1",
+      "taskBaseDesc": "向太阳谷联络员或太阳谷售货部出售价值200粗制赤金的任意物品",
+      "taskLevel": 3,
+      "difficulty": "EASY",
+      "taskType": "TRADE_IN_SALE",
+      "taskTypeDesc": "商业贸易",
+      "strParams": [
+       "sandbox_2_gold"
+      ],
+      "intParams": [
+       200
+      ],
+      "powerValue": 15,
+      "rewards": [
+       "quest_mat_build_lv3"
+      ]
+     },
+     "quest_prosperity_1": {
+      "taskId": "quest_prosperity_1",
+      "taskBaseDesc": "繁荣度达到10",
+      "taskLevel": 2,
+      "difficulty": "EASY",
+      "taskType": "PROSPERITY_REACH",
+      "taskTypeDesc": "繁荣美观",
+      "strParams": {},
+      "intParams": [
+       10
+      ],
+      "powerValue": 10,
+      "rewards": [
+       "quest_mat_build_lv2"
+      ]
+     }
+    },
+    "itemRandomPoolData": {
+     "relic_process_all_pool": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_relic_7",
+        "count": 1,
+        "weight": 50
+       },
+       {
+        "itemId": "sandbox_2_relic_8",
+        "count": 1,
+        "weight": 50
+       },
+       {
+        "itemId": "sandbox_2_relic_11",
+        "count": 1,
+        "weight": 50
+       }
+      ]
+     },
+     "common_resource_pool_low_build_mat": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 24,
+        "weight": 10
+       },
+       {
+        "itemId": "sandbox_2_stone",
+        "count": 16,
+        "weight": 10
+       },
+       {
+        "itemId": "sandbox_2_iron",
+        "count": 8,
+        "weight": 10
+       }
+      ]
+     },
+     "common_resource_pool_adv_build_mat": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_plank",
+        "count": 20,
+        "weight": 10
+       },
+       {
+        "itemId": "sandbox_2_brick",
+        "count": 10,
+        "weight": 10
+       },
+       {
+        "itemId": "sandbox_2_steel",
+        "count": 5,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_resource_pool1": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 10,
+        "weight": 10
+       },
+       {
+        "itemId": "sandbox_2_stone",
+        "count": 5,
+        "weight": 10
+       },
+       {
+        "itemId": "sandbox_2_iron",
+        "count": 2,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage01_pool1": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_gold",
+        "count": 3,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage01_pool2": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_gold",
+        "count": 10,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage01_pool3": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_stone",
+        "count": 2,
+        "weight": 10
+       },
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 5,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage02_pool2": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_gold",
+        "count": 10,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage15_pool_11": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 40,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage15_pool_12": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_stone",
+        "count": 30,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage15_pool_13": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_iron",
+        "count": 20,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage16_pool1": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_9",
+        "count": 1,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage16_pool2": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_10",
+        "count": 1,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage26_pool_1": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_recipe_tactical_6",
+        "count": 1,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_mat_build_lv1": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 19,
+        "weight": 1387
+       },
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 27,
+        "weight": 325
+       },
+       {
+        "itemId": "sandbox_2_stone",
+        "count": 9,
+        "weight": 1464
+       }
+      ]
+     },
+     "quest_mat_build_lv2": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 29,
+        "weight": 1306
+       },
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 42,
+        "weight": 301
+       },
+       {
+        "itemId": "sandbox_2_stone",
+        "count": 15,
+        "weight": 1263
+       }
+      ]
+     },
+     "quest_mat_build_lv3": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 41,
+        "weight": 1352
+       },
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 60,
+        "weight": 308
+       },
+       {
+        "itemId": "sandbox_2_stone",
+        "count": 21,
+        "weight": 1320
+       }
+      ]
+     },
+     "quest_mat_processed_all_lv1": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_gold",
+        "count": 94,
+        "weight": 1010
+       },
+       {
+        "itemId": "sandbox_2_gold",
+        "count": 135,
+        "weight": 235
+       },
+       {
+        "itemId": "sandbox_2_water",
+        "count": 23,
+        "weight": 1032
+       }
+      ]
+     }
+    },
+    "milestoneRewardPools": {
+     "recipe_pool_produce_matonly": [
+      "sandbox_2_recipe_producer_4",
+      "sandbox_2_recipe_producer_5",
+      "sandbox_2_recipe_producer_7"
+     ],
+     "recipe_pool_tech": [
+      "sandbox_2_recipe_producer_1",
+      "sandbox_2_recipe_producer_2",
+      "sandbox_2_recipe_producer_3"
+     ],
+     "recipe_pool_early": [
+      "sandbox_2_recipe_process_1",
+      "sandbox_2_recipe_process_2",
+      "sandbox_2_recipe_process_3"
+     ],
+     "recipe_pool_all": [
+      "sandbox_2_recipe_infrastructure_1",
+      "sandbox_2_recipe_infrastructure_2",
+      "sandbox_2_recipe_infrastructure_3"
+     ],
+     "recipePool_stage01_1": [
+      "sandbox_2_recipe_producer_7"
+     ],
+     "recipePool_stage01_2": [
+      "sandbox_2_recipe_infrastructure_3"
+     ],
+     "recipePool_stage02_1": [
+      "sandbox_2_recipe_producer_4"
+     ],
+     "recipe_pool_produce_matonly_20": [
+      "sandbox_2_recipe_producer_4",
+      "sandbox_2_recipe_producer_5",
+      "sandbox_2_recipe_producer_7"
+     ],
+     "recipe_pool_early_20": [
+      "sandbox_2_recipe_process_1",
+      "sandbox_2_recipe_process_2",
+      "sandbox_2_recipe_process_3"
+     ],
+     "recipe_pool_process_20": [
+      "sandbox_2_recipe_process_1",
+      "sandbox_2_recipe_process_2",
+      "sandbox_2_recipe_process_3"
+     ],
+     "recipe_pool_all_20": [
+      "sandbox_2_recipe_process_1",
+      "sandbox_2_recipe_process_2",
+      "sandbox_2_recipe_process_3",
+      "sandbox_2_recipe_tactical_2",
+      "sandbox_2_recipe_tactical_6"
+     ]
+    },
+    "randomMapPool": {
+     "subStagePool_forest": {
+      "elements": {
+       "s2_06": {},
+       "s2_07": {},
+       "s2_08": {}
+      }
+     },
+     "subStagePool_mine": {
+      "elements": {
+       "s2_29": {},
+       "s2_30": {},
+       "s2_31": {}
+      }
+     },
+     "subStagePool_mine_without_train": {
+      "elements": {
+       "s2_29": {},
+       "s2_30": {},
+       "s2_31": {}
+      }
+     }
+    },
+    "subStageData": {
+     "s2_tr01": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_tr01"
+     },
+     "s2_tr02": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_tr02"
+     },
+     "s2_0201": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_02_01"
+     },
+     "s2_0202": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_02_02"
+     },
+     "s2_0501": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_05_01"
+     },
+     "s2_0502": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_05_02"
+     },
+     "s2_0503": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_05_03"
+     },
+     "s2_0504": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_05_04"
+     },
+     "s2_0505": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_05_05"
+     },
+     "s2_2401": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_24_01"
+     },
+     "s2_2402": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_24_02"
+     },
+     "s2_06": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_06"
+     },
+     "s2_07": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_07"
+     },
+     "s2_08": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_08"
+     },
+     "s2_10": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_10"
+     },
+     "s2_29": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_29"
+     },
+     "s2_30": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_30"
+     },
+     "s2_31": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_31"
+     }
+    },
+    "mainMapData": {
+     "nodes": {
+      "sandbox_2_node_01": {
+       "nodeId": "sandbox_2_node_01",
+       "stageId": "sandbox_2_01",
+       "zoneId": "z_2_1",
+       "frontNodeId": ""
+      },
+      "sandbox_2_node_02": {
+       "nodeId": "sandbox_2_node_02",
+       "stageId": "sandbox_2_02",
+       "zoneId": "z_2_1",
+       "frontNodeId": "sandbox_2_node_01"
+      },
+      "sandbox_2_node_03": {
+       "nodeId": "sandbox_2_node_03",
+       "stageId": "sandbox_2_03",
+       "zoneId": "z_2_1",
+       "frontNodeId": "sandbox_2_node_02"
+      },
+      "sandbox_2_node_04": {
+       "nodeId": "sandbox_2_node_04",
+       "stageId": "sandbox_2_04",
+       "zoneId": "z_2_1",
+       "frontNodeId": "sandbox_2_node_03"
+      },
+      "sandbox_2_node_05": {
+       "nodeId": "sandbox_2_node_05",
+       "stageId": "sandbox_2_05",
+       "zoneId": "z_2_1",
+       "frontNodeId": "sandbox_2_node_04"
+      },
+      "sandbox_2_node_06": {
+       "nodeId": "sandbox_2_node_06",
+       "stageId": "sandbox_2_06",
+       "zoneId": "z_2_2",
+       "frontNodeId": "sandbox_2_node_05"
+      },
+      "sandbox_2_node_07": {
+       "nodeId": "sandbox_2_node_07",
+       "stageId": "sandbox_2_07",
+       "zoneId": "z_2_2",
+       "frontNodeId": "sandbox_2_node_06"
+      },
+      "sandbox_2_node_08": {
+       "nodeId": "sandbox_2_node_08",
+       "stageId": "sandbox_2_08",
+       "zoneId": "z_2_2",
+       "frontNodeId": "sandbox_2_node_07"
+      },
+      "sandbox_2_node_09": {
+       "nodeId": "sandbox_2_node_09",
+       "stageId": "sandbox_2_09",
+       "zoneId": "z_2_2",
+       "frontNodeId": "sandbox_2_node_08"
+      },
+      "sandbox_2_node_10": {
+       "nodeId": "sandbox_2_node_10",
+       "stageId": "sandbox_2_10",
+       "zoneId": "z_2_2",
+       "frontNodeId": "sandbox_2_node_09"
+      },
+      "sandbox_2_node_11": {
+       "nodeId": "sandbox_2_node_11",
+       "stageId": "sandbox_2_11",
+       "zoneId": "z_2_3",
+       "frontNodeId": "sandbox_2_node_10"
+      },
+      "sandbox_2_node_12": {
+       "nodeId": "sandbox_2_node_12",
+       "stageId": "sandbox_2_12",
+       "zoneId": "z_2_3",
+       "frontNodeId": "sandbox_2_node_11"
+      },
+      "sandbox_2_node_13": {
+       "nodeId": "sandbox_2_node_13",
+       "stageId": "sandbox_2_13",
+       "zoneId": "z_2_3",
+       "frontNodeId": "sandbox_2_node_12"
+      },
+      "sandbox_2_node_14": {
+       "nodeId": "sandbox_2_node_14",
+       "stageId": "sandbox_2_14",
+       "zoneId": "z_2_3",
+       "frontNodeId": "sandbox_2_node_13"
+      },
+      "sandbox_2_node_15": {
+       "nodeId": "sandbox_2_node_15",
+       "stageId": "sandbox_2_15",
+       "zoneId": "z_2_3",
+       "frontNodeId": "sandbox_2_node_14"
+      },
+      "sandbox_2_node_16": {
+       "nodeId": "sandbox_2_node_16",
+       "stageId": "sandbox_2_16",
+       "zoneId": "z_2_4",
+       "frontNodeId": "sandbox_2_node_15"
+      },
+      "sandbox_2_node_17": {
+       "nodeId": "sandbox_2_node_17",
+       "stageId": "sandbox_2_17",
+       "zoneId": "z_2_4",
+       "frontNodeId": "sandbox_2_node_16"
+      },
+      "sandbox_2_node_18": {
+       "nodeId": "sandbox_2_node_18",
+       "stageId": "sandbox_2_18",
+       "zoneId": "z_2_4",
+       "frontNodeId": "sandbox_2_node_17"
+      },
+      "sandbox_2_node_19": {
+       "nodeId": "sandbox_2_node_19",
+       "stageId": "sandbox_2_19",
+       "zoneId": "z_2_4",
+       "frontNodeId": "sandbox_2_node_18"
+      },
+      "sandbox_2_node_20": {
+       "nodeId": "sandbox_2_node_20",
+       "stageId": "sandbox_2_20",
+       "zoneId": "z_2_5",
+       "frontNodeId": "sandbox_2_node_09"
+      },
+      "sandbox_2_node_21": {
+       "nodeId": "sandbox_2_node_21",
+       "stageId": "sandbox_2_21",
+       "zoneId": "z_2_5",
+       "frontNodeId": "sandbox_2_node_14"
+      },
+      "sandbox_2_node_22": {
+       "nodeId": "sandbox_2_node_22",
+       "stageId": "sandbox_2_22",
+       "zoneId": "z_2_5",
+       "frontNodeId": "sandbox_2_node_18"
+      },
+      "sandbox_2_node_23": {
+       "nodeId": "sandbox_2_node_23",
+       "stageId": "sandbox_2_23",
+       "zoneId": "z_2_5",
+       "frontNodeId": "sandbox_2_node_19"
+      },
+      "sandbox_2_node_24": {
+       "nodeId": "sandbox_2_node_24",
+       "stageId": "sandbox_2_24",
+       "zoneId": "z_2_1",
+       "frontNodeId": "sandbox_2_node_08"
+      },
+      "sandbox_2_node_25": {
+       "nodeId": "sandbox_2_node_25",
+       "stageId": "sandbox_2_25",
+       "zoneId": "z_2_1",
+       "frontNodeId": "sandbox_2_node_24"
+      },
+      "sandbox_2_node_26": {
+       "nodeId": "sandbox_2_node_26",
+       "stageId": "sandbox_2_26",
+       "zoneId": "z_2_3",
+       "frontNodeId": "sandbox_2_node_13"
+      },
+      "sandbox_2_node_27": {
+       "nodeId": "sandbox_2_node_27",
+       "stageId": "sandbox_2_27",
+       "zoneId": "z_2_3",
+       "frontNodeId": "sandbox_2_node_26"
+      },
+      "sandbox_2_node_28": {
+       "nodeId": "sandbox_2_node_28",
+       "stageId": "sandbox_2_28",
+       "zoneId": "z_2_4",
+       "frontNodeId": "sandbox_2_node_19"
+      },
+      "sandbox_2_node_29": {
+       "nodeId": "sandbox_2_node_29",
+       "stageId": "sandbox_2_29",
+       "zoneId": "z_2_4",
+       "frontNodeId": "sandbox_2_node_28"
+      },
+      "sandbox_2_node_home": {
+       "nodeId": "sandbox_2_node_home",
+       "stageId": "",
+       "zoneId": "z_2_0",
+       "frontNodeId": ""
+      }
+     },
+     "zones": {
+      "z_2_0": {
+       "zoneId": "z_2_0",
+       "name": "罗德岛新基地",
+       "sortId": 1,
+       "appellation": null
+      },
+      "z_2_1": {
+       "zoneId": "z_2_1",
+       "name": "绿茵山谷",
+       "sortId": 2,
+       "appellation": "Green\nValley"
+      },
+      "z_2_2": {
+       "zoneId": "z_2_2",
+       "name": "生机沼泽",
+       "sortId": 3,
+       "appellation": "Vibrant\nSwamp"
+      },
+      "z_2_3": {
+       "zoneId": "z_2_3",
+       "name": "待采矿区",
+       "sortId": 4,
+       "appellation": "Unexploited\nMine"
+      },
+      "z_2_4": {
+       "zoneId": "z_2_4",
+       "name": "废弃地块",
+       "sortId": 5,
+       "appellation": "Abandoned\nPlate"
+      },
+      "z_2_5": {
+       "zoneId": "z_2_5",
+       "name": "待开发区",
+       "sortId": 6,
+       "appellation": null
+      }
+     }
+    },
+    "processRecipeData": {
+     "sandbox_2_p_plank_wood_1": {
+      "recipeCfgId": "sandbox_2_p_plank_wood_1",
+      "recipeLevel": 1,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wood": 8
+      },
+      "outputItemId": "sandbox_2_plank",
+      "outputCnt": 2,
+      "outputProsperity": 0,
+      "recipeName": "木板的配方",
+      "outputSkillIcon": "sandbox_2_plank"
+     },
+     "sandbox_2_p_plank_wood_2": {
+      "recipeCfgId": "sandbox_2_p_plank_wood_2",
+      "recipeLevel": 2,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wood": 6
+      },
+      "outputItemId": "sandbox_2_plank",
+      "outputCnt": 2,
+      "outputProsperity": 0,
+      "recipeName": "木板的配方",
+      "outputSkillIcon": "sandbox_2_plank"
+     },
+     "sandbox_2_p_plank_wood_3": {
+      "recipeCfgId": "sandbox_2_p_plank_wood_3",
+      "recipeLevel": 3,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wood": 5
+      },
+      "outputItemId": "sandbox_2_plank",
+      "outputCnt": 2,
+      "outputProsperity": 0,
+      "recipeName": "木板的配方",
+      "outputSkillIcon": "sandbox_2_plank"
+     },
+     "sandbox_2_p_rice_wheat_1": {
+      "recipeCfgId": "sandbox_2_p_rice_wheat_1",
+      "recipeLevel": 1,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wheat": 8
+      },
+      "outputItemId": "sandbox_2_rice",
+      "outputCnt": 1,
+      "outputProsperity": 0,
+      "recipeName": "大米的配方",
+      "outputSkillIcon": "sandbox_2_rice"
+     },
+     "sandbox_2_p_rice_wheat_2": {
+      "recipeCfgId": "sandbox_2_p_rice_wheat_2",
+      "recipeLevel": 2,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wheat": 6
+      },
+      "outputItemId": "sandbox_2_rice",
+      "outputCnt": 1,
+      "outputProsperity": 0,
+      "recipeName": "大米的配方",
+      "outputSkillIcon": "sandbox_2_rice"
+     },
+     "sandbox_2_p_rice_wheat_3": {
+      "recipeCfgId": "sandbox_2_p_rice_wheat_3",
+      "recipeLevel": 3,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wheat": 5
+      },
+      "outputItemId": "sandbox_2_rice",
+      "outputCnt": 1,
+      "outputProsperity": 0,
+      "recipeName": "大米的配方",
+      "outputSkillIcon": "sandbox_2_rice"
+     },
+     "sandbox_2_p_rations_rice_1": {
+      "recipeCfgId": "sandbox_2_p_rations_rice_1",
+      "recipeLevel": 1,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_rice": 2,
+       "sandbox_2_plank": 4
+      },
+      "outputItemId": "sandbox_2_rations",
+      "outputCnt": 2,
+      "outputProsperity": 0,
+      "recipeName": "整箱的口粮的配方",
+      "outputSkillIcon": "sandbox_2_rations"
+     },
+     "sandbox_2_p_rations_rice_2": {
+      "recipeCfgId": "sandbox_2_p_rations_rice_2",
+      "recipeLevel": 2,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_rice": 2,
+       "sandbox_2_plank": 4
+      },
+      "outputItemId": "sandbox_2_rations",
+      "outputCnt": 3,
+      "outputProsperity": 0,
+      "recipeName": "整箱的口粮的配方",
+      "outputSkillIcon": "sandbox_2_rations"
+     },
+     "sandbox_2_p_rations_rice_3": {
+      "recipeCfgId": "sandbox_2_p_rations_rice_3",
+      "recipeLevel": 3,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_rice": 2,
+       "sandbox_2_plank": 4
+      },
+      "outputItemId": "sandbox_2_rations",
+      "outputCnt": 4,
+      "outputProsperity": 0,
+      "recipeName": "整箱的口粮的配方",
+      "outputSkillIcon": "sandbox_2_rations"
+     },
+     "sandbox_2_prosperity_wine_3": {
+      "recipeCfgId": "sandbox_2_prosperity_wine_3",
+      "recipeLevel": 3,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wine": 1
+      },
+      "outputItemId": null,
+      "outputCnt": 0,
+      "outputProsperity": 50,
+      "recipeName": "消耗整箱的饮料的配方",
+      "outputSkillIcon": null
+     },
+     "sandbox_2_prosperity_wine_2": {
+      "recipeCfgId": "sandbox_2_prosperity_wine_2",
+      "recipeLevel": 2,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wine": 2
+      },
+      "outputItemId": null,
+      "outputCnt": 0,
+      "outputProsperity": 50,
+      "recipeName": "消耗整箱的饮料的配方",
+      "outputSkillIcon": null
+     },
+     "sandbox_2_prosperity_wine_1": {
+      "recipeCfgId": "sandbox_2_prosperity_wine_1",
+      "recipeLevel": 1,
+      "recipeItemId": null,
+      "materials": {
+       "sandbox_2_wine": 3
+      },
+      "outputItemId": null,
+      "outputCnt": 0,
+      "outputProsperity": 50,
+      "recipeName": "消耗整箱的饮料的配方",
+      "outputSkillIcon": null
+     }
+    },
+    "buildRecipeData": {
+     "sandbox_2_recipe_infrastructure_1": {
+      "recipeCfgId": "sandbox_2_recipe_infrastructure_1",
+      "recipeItemId": "sandbox_2_recipe_infrastructure_1",
+      "materials": {
+       "sandbox_2_plank": 2
+      },
+      "outputItemId": "sandbox_2_building_infrastructure_1",
+      "outputTrapType": "INFRASTRUCTURE",
+      "withdrawRatio": 90,
+      "outputCnt": 1
+     },
+     "sandbox_2_recipe_infrastructure_2": {
+      "recipeCfgId": "sandbox_2_recipe_infrastructure_2",
+      "recipeItemId": "sandbox_2_recipe_infrastructure_2",
+      "materials": {
+       "sandbox_2_wood": 3
+      },
+      "outputItemId": "sandbox_2_building_infrastructure_2",
+      "outputTrapType": "INFRASTRUCTURE",
+      "withdrawRatio": 90,
+      "outputCnt": 1
+     },
+     "sandbox_2_recipe_producer_4": {
+      "recipeCfgId": "sandbox_2_recipe_producer_4",
+      "recipeItemId": "sandbox_2_recipe_producer_4",
+      "materials": {
+       "sandbox_2_wood": 4,
+       "sandbox_2_water": 5
+      },
+      "outputItemId": "sandbox_2_building_producer_4",
+      "outputTrapType": "PRODUCER",
+      "withdrawRatio": 90,
+      "outputCnt": 1
+     },
+     "sandbox_2_recipe_process_1": {
+      "recipeCfgId": "sandbox_2_recipe_process_1",
+      "recipeItemId": "sandbox_2_recipe_process_1",
+      "materials": {
+       "sandbox_2_wood": 4
+      },
+      "outputItemId": "sandbox_2_building_process_1",
+      "outputTrapType": "PROCESSOR",
+      "withdrawRatio": 90,
+      "outputCnt": 1
+     },
+     "sandbox_2_recipe_tactical_2": {
+      "recipeCfgId": "sandbox_2_recipe_tactical_2",
+      "recipeItemId": "sandbox_2_recipe_tactical_2",
+      "materials": {
+       "sandbox_2_stone": 8
+      },
+      "outputItemId": "sandbox_2_tactical_2",
+      "outputTrapType": "TACTICAL",
+      "withdrawRatio": 90,
+      "outputCnt": 1
+     },
+     "sandbox_2_recipe_infrastructure_9": {
+      "recipeCfgId": "sandbox_2_recipe_infrastructure_9",
+      "recipeItemId": "sandbox_2_recipe_infrastructure_9",
+      "materials": {
+       "sandbox_2_wood": 2,
+       "sandbox_2_iron": 1
+      },
+      "outputItemId": "sandbox_2_building_infrastructure_9",
+      "outputTrapType": "INFRASTRUCTURE",
+      "withdrawRatio": 20,
+      "outputCnt": 5
+     }
+    },
+    "cookbookData": {
+     "sandbox_2_food_1": {
+      "itemId": "sandbox_2_food_1",
+      "attrList": [
+       "SKILL_POINT"
+      ],
+      "mainMatList": [
+       "sandbox_2_venison",
+       "sandbox_2_venison",
+       "sandbox_2_venison"
+      ]
+     },
+     "sandbox_2_food_2": {
+      "itemId": "sandbox_2_food_2",
+      "attrList": [
+       "ATTACK"
+      ],
+      "mainMatList": [
+       "sandbox_2_beef",
+       "sandbox_2_beef",
+       "sandbox_2_beef"
+      ]
+     }
+    },
+    "cookSpiceData": {
+     "sandbox_2_salt": {
+      "itemId": "sandbox_2_salt",
+      "buffDesc": "防御力+10%",
+      "attrType": "SURVIVE"
+     },
+     "sandbox_2_peper": {
+      "itemId": "sandbox_2_peper",
+      "buffDesc": "法术抗性+5",
+      "attrType": "SURVIVE"
+     }
+    },
+    "trapData": {
+     "trap_513_xb2bas": {
+      "trapCfgId": "trap_513_xb2bas",
+      "trapId": "trap_513_xb2bas",
+      "itemId": null,
+      "trapType": "INFRASTRUCTURE",
+      "prosperity": 0,
+      "aesthetics": 0,
+      "overrideMaxDeployCnt": 0
+     },
+     "trap_544_xb2fmr": {
+      "trapCfgId": "trap_544_xb2fmr",
+      "trapId": "trap_544_xb2fmr",
+      "itemId": "sandbox_2_building_producer_4",
+      "trapType": "PRODUCER",
+      "prosperity": 0,
+      "aesthetics": 2,
+      "overrideMaxDeployCnt": 0
+     },
+     "trap_514_xb2brh": {
+      "trapCfgId": "trap_514_xb2brh",
+      "trapId": "trap_514_xb2brh",
+      "itemId": "sandbox_2_building_infrastructure_1",
+      "trapType": "INFRASTRUCTURE",
+      "prosperity": 5,
+      "aesthetics": 0,
+      "overrideMaxDeployCnt": 5
+     },
+     "trap_534_xb2cmu": {
+      "trapCfgId": "trap_534_xb2cmu",
+      "trapId": "trap_534_xb2cmu",
+      "itemId": "sandbox_2_building_infrastructure_2",
+      "trapType": "INFRASTRUCTURE",
+      "prosperity": 2,
+      "aesthetics": 0,
+      "overrideMaxDeployCnt": 99
+     },
+     "trap_529_xb2trk": {
+      "trapCfgId": "trap_529_xb2trk",
+      "trapId": "trap_529_xb2trk",
+      "itemId": "sandbox_2_building_infrastructure_9",
+      "trapType": "INFRASTRUCTURE",
+      "prosperity": 0,
+      "aesthetics": 0,
+      "overrideMaxDeployCnt": 99
+     },
+     "trap_535_xb2fbw": {
+      "trapCfgId": "trap_535_xb2fbw",
+      "trapId": "trap_535_xb2fbw",
+      "itemId": "sandbox_2_building_process_1",
+      "trapType": "PROCESSOR",
+      "prosperity": 4,
+      "aesthetics": 0,
+      "overrideMaxDeployCnt": 99
+     },
+     "trap_546_xb2fmr2": {
+      "trapCfgId": "trap_546_xb2fmr2",
+      "trapId": "trap_546_xb2fmr2",
+      "itemId": "sandbox_2_building_producer_4",
+      "trapType": "PRODUCER",
+      "prosperity": 0,
+      "aesthetics": 2,
+      "overrideMaxDeployCnt": 99
+     },
+     "trap_018_bomb": {
+      "trapCfgId": "trap_018_bomb",
+      "trapId": "trap_018_bomb",
+      "itemId": "sandbox_2_tactical_2",
+      "trapType": "TACTICAL",
+      "prosperity": 0,
+      "aesthetics": 0,
+      "overrideMaxDeployCnt": 99
+     },
+     "trap_475_xbcbag_1": {
+      "trapCfgId": "trap_475_xbcbag_1",
+      "trapId": "trap_475_xbcbag",
+      "itemId": "sandbox_2_animal_1",
+      "trapType": "TACTICAL",
+      "prosperity": 0,
+      "aesthetics": 0,
+      "overrideMaxDeployCnt": 99
+     },
+     "trap_475_xbcbag_11": {
+      "trapCfgId": "trap_475_xbcbag_11",
+      "trapId": "trap_475_xbcbag",
+      "itemId": "sandbox_2_animal_s_1",
+      "trapType": "TACTICAL",
+      "prosperity": 0,
+      "aesthetics": 0,
+      "overrideMaxDeployCnt": 99
+     }
+    },
+    "trapTypeData": {
+     "INFRASTRUCTURE": {
+      "trapType": "INFRASTRUCTURE",
+      "typeName": "基础设施",
+      "sortId": 1
+     },
+     "PRODUCER": {
+      "trapType": "PRODUCER",
+      "typeName": "生产设施",
+      "sortId": 2
+     },
+     "PROCESSOR": {
+      "trapType": "PROCESSOR",
+      "typeName": "加工场所",
+      "sortId": 3
+     },
+     "SERVICE": {
+      "trapType": "SERVICE",
+      "typeName": "服务设施",
+      "sortId": 4
+     },
+     "AESTHETICS": {
+      "trapType": "AESTHETICS",
+      "typeName": "景观建筑",
+      "sortId": 5
+     },
+     "TACTICAL": {
+      "trapType": "TACTICAL",
+      "typeName": "战斗工事",
+      "sortId": 6
+     }
+    },
+    "baseTrapData": {
+     "trap_588_xb2ord_1": {
+      "trapId": "trap_588_xb2ord",
+      "itemId": "sandbox_2_building_base_path_1",
+      "trapType": "PATH",
+      "buildScore": 5
+     },
+     "trap_638_xb2oafkp_1": {
+      "trapId": "trap_638_xb2oafkp",
+      "itemId": "sandbox_2_building_base_pdline_1",
+      "trapType": "PDLINE",
+      "buildScore": 40
+     },
+     "trap_638_xb2oafkp_2": {
+      "trapId": "trap_638_xb2oafkp",
+      "itemId": "sandbox_2_building_base_pdline_2",
+      "trapType": "PDLINE",
+      "buildScore": 60
+     },
+     "trap_638_xb2oafkp_3": {
+      "trapId": "trap_638_xb2oafkp",
+      "itemId": "sandbox_2_building_base_pdline_3",
+      "trapType": "PDLINE",
+      "buildScore": 80
+     },
+     "trap_604_xb2ofb2_1": {
+      "trapId": "trap_604_xb2ofb2",
+      "itemId": "sandbox_2_building_base_pdline_9",
+      "trapType": "PDLINE",
+      "buildScore": 20
+     }
+    },
+    "baseTrapUpgradeData": {
+     "sandbox_2_building_base_pdline_1": {
+      "itemId": "sandbox_2_building_base_pdline_1",
+      "upgradeItemId": "sandbox_2_building_base_pdline_2",
+      "costCoinList": [
+       {
+        "coinType": "BASE_GOLD",
+        "coinCount": 320
+       }
+      ],
+      "upgradeCondition": "BaseLevel",
+      "upgradeParamList": [
+       "4"
+      ]
+     },
+     "sandbox_2_building_base_pdline_2": {
+      "itemId": "sandbox_2_building_base_pdline_2",
+      "upgradeItemId": "sandbox_2_building_base_pdline_3",
+      "costCoinList": [
+       {
+        "coinType": "BASE_GOLD",
+        "coinCount": 400
+       }
+      ],
+      "upgradeCondition": "BaseLevel",
+      "upgradeParamList": [
+       "6"
+      ]
+     },
+     "sandbox_2_building_base_pdline_3": {
+      "itemId": "sandbox_2_building_base_pdline_3",
+      "upgradeItemId": "sandbox_2_building_base_pdline_4",
+      "costCoinList": [
+       {
+        "coinType": "BASE_GOLD",
+        "coinCount": 480
+       },
+       {
+        "coinType": "BASE_GOLDEX",
+        "coinCount": 4
+       }
+      ],
+      "upgradeCondition": "BaseLevel",
+      "upgradeParamList": [
+       "8"
+      ]
+     },
+     "sandbox_2_building_base_pdline_9": {
+      "itemId": "sandbox_2_building_base_pdline_9",
+      "upgradeItemId": "sandbox_2_building_base_pdline_10",
+      "costCoinList": [
+       {
+        "coinType": "BASE_GOLD",
+        "coinCount": 130
+       }
+      ],
+      "upgradeCondition": "BaseLevel",
+      "upgradeParamList": [
+       "4"
+      ]
+     }
+    },
+    "baseTrapDeployMap": {
+     "trap_638_xb2oafkp": [
+      {
+       "baseLevel": 2,
+       "maxDeployCnt": 1
+      }
+     ],
+     "trap_604_xb2ofb2": [
+      {
+       "baseLevel": 2,
+       "maxDeployCnt": 4
+      },
+      {
+       "baseLevel": 4,
+       "maxDeployCnt": 8
+      },
+      {
+       "baseLevel": 6,
+       "maxDeployCnt": 12
+      }
+     ]
+    },
+    "baseTrapTypeData": {
+     "PATH": {
+      "trapType": "PATH",
+      "typeName": "通路",
+      "sortId": 2
+     },
+     "AGRICULTURE": {
+      "trapType": "AGRICULTURE",
+      "typeName": "农牧",
+      "sortId": 3
+     },
+     "SETTLEMENT": {
+      "trapType": "SETTLEMENT",
+      "typeName": "生活",
+      "sortId": 4
+     },
+     "PDLINE": {
+      "trapType": "PDLINE",
+      "typeName": "产线",
+      "sortId": 1
+     },
+     "DECORATION": {
+      "trapType": "DECORATION",
+      "typeName": "装饰",
+      "sortId": 5
+     },
+     "OTHER": {
+      "trapType": "OTHER",
+      "typeName": "其他",
+      "sortId": 6
+     }
+    },
+    "shopCoinTypeData": {
+     "GOLD": {
+      "itemId": "sandbox_2_gold"
+     },
+     "DIMENSION_COIN": {
+      "itemId": "sandbox_2_dimensioncoin"
+     },
+     "BASE_GOLD": {
+      "itemId": "sandbox_2_basegold"
+     },
+     "BASE_GOLDEX": {
+      "itemId": "sandbox_2_basegoldEx"
+     }
+    },
+    "basementUpdateDatas": [
+     {
+      "baseLevel": 1,
+      "baseDesc": "一个仅仅完成了基础结构层建设的地块，这将会是我们新的家园。",
+      "wonderId": null,
+      "conditions": {},
+      "items": {},
+      "rewards": [
+       {
+        "id": "31013",
+        "count": 4,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       },
+       {
+        "id": "2003",
+        "count": 20,
+        "type": "CARD_EXP"
+       }
+      ],
+      "previewDatas": {}
+     },
+     {
+      "baseLevel": 3,
+      "baseDesc": "一个仅仅完成了基础结构层建设的地块，这将会是我们新的家园。",
+      "wonderId": null,
+      "conditions": [
+       {
+        "desc": "罗德岛新基地放置4个木材能源转化装置{0}",
+        "limitCond": "BaseHasTrap",
+        "param": [
+         "4",
+         "sandbox_2_building_base_pdline_9"
+        ]
+       }
+      ],
+      "items": {
+       "sandbox_2_basegold": 3000
+      },
+      "rewards": [
+       {
+        "id": "31033",
+        "count": 4,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       },
+       {
+        "id": "2003",
+        "count": 20,
+        "type": "CARD_EXP"
+       }
+      ],
+      "previewDatas": [
+       {
+        "previewId": "upgradepreview_9",
+        "previewValue": 0
+       }
+      ]
+     },
+     {
+      "baseLevel": 4,
+      "baseDesc": "偶尔抬头看到那个熟悉的天灾预警系统，干员们还是会恍惚一下，以为这是当初自己第一次登上罗德岛舰船时的光景。",
+      "wonderId": "wonder_1",
+      "conditions": [
+       {
+        "desc": "罗德岛新基地放置5个亚麻种植槽{0}",
+        "limitCond": "BaseHasTrap",
+        "param": [
+         "5",
+         "sandbox_2_building_base_agriculture_4"
+        ]
+       },
+       {
+        "desc": "通关RA-5{0}",
+        "limitCond": "FinishNode",
+        "param": [
+         "sandbox_2_node_05"
+        ]
+       }
+      ],
+      "items": {
+       "sandbox_2_basegold": 4000
+      },
+      "rewards": [
+       {
+        "id": "31054",
+        "count": 2,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       },
+       {
+        "id": "2003",
+        "count": 20,
+        "type": "CARD_EXP"
+       }
+      ],
+      "previewDatas": [
+       {
+        "previewId": "upgradepreview_2",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_3",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_5",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_4",
+        "previewValue": 2
+       },
+       {
+        "previewId": "upgradepreview_10",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_8",
+        "previewValue": 0
+       },
+       {
+        "previewId": "upgradepreview_6",
+        "previewValue": 0
+       }
+      ]
+     },
+     {
+      "baseLevel": 7,
+      "baseDesc": "后勤保障系统已经顺利建成，罗德岛做好了在这里安家的准备。尽管困难重重，我们仍要努力捍卫这平常的生活。也许当那些远行的干员归来，他们会为新家园中熟悉的日常细节而感动。",
+      "wonderId": null,
+      "conditions": [
+       {
+        "desc": "罗德岛新基地放置2个大型兽栏{0}",
+        "limitCond": "BaseHasTrap",
+        "param": [
+         "2",
+         "sandbox_2_building_base_agriculture_6"
+        ]
+       },
+       {
+        "desc": "罗德岛新基地建造评分达到1500{0}",
+        "limitCond": "BaseRating",
+        "param": [
+         "1500"
+        ]
+       }
+      ],
+      "items": {
+       "sandbox_2_basegold": 12000
+      },
+      "rewards": [
+       {
+        "id": "31104",
+        "count": 2,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       },
+       {
+        "id": "2003",
+        "count": 20,
+        "type": "CARD_EXP"
+       }
+      ],
+      "previewDatas": [
+       {
+        "previewId": "upgradepreview_7",
+        "previewValue": 17
+       },
+       {
+        "previewId": "upgradepreview_6",
+        "previewValue": 0
+       }
+      ]
+     }
+    ],
+    "wonderDatas": {
+     "wonder_1": {
+      "wonderId": "wonder_1",
+      "wonderName": "天灾预警系统",
+      "sortId": 1
+     },
+     "wonder_2": {
+      "wonderId": "wonder_2",
+      "wonderName": "后勤保障系统",
+      "sortId": 2
+     }
+    },
+    "buildScoreData": {
+     "wonder_1": {
+      "itemId": "wonder_1",
+      "paramType": "LEVEL",
+      "buildScore": 200,
+      "sortId": 1
+     },
+     "wonder_2": {
+      "itemId": "wonder_2",
+      "paramType": "LEVEL",
+      "buildScore": 300,
+      "sortId": 2
+     }
+    },
+    "buildRuleData": [
+     {
+      "buildType1": "ROAD",
+      "buildType2": [
+       "ROAD"
+      ],
+      "extraBuildScore": 5,
+      "extraScoreDesc": "道路相连",
+      "sortId": 1
+     },
+     {
+      "buildType1": "CANAL",
+      "buildType2": [
+       "CANAL"
+      ],
+      "extraBuildScore": 10,
+      "extraScoreDesc": "渠道相连",
+      "sortId": 2
+     }
+    ],
+    "enemyRewardData": {
+     "trap_532_xb2shb": {
+      "sourceId": null,
+      "slotDict": {
+       "0": [
+        {
+         "itemId": "sandbox_2_water",
+         "count": 2,
+         "rewardType": "ITEM",
+         "weight": 30
+        }
+       ],
+       "1": [
+        {
+         "itemId": "sandbox_2_mushroom",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 20
+        },
+        {
+         "itemId": "sandbox_2_peper",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 20
+        },
+        {
+         "itemId": "sandbox_2_sugar",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 20
+        },
+        {
+         "itemId": "sandbox_2_horn",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 10
+        },
+        {
+         "itemId": "sandbox_2_salt",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 10
+        },
+        {
+         "itemId": "sandbox_2_wings",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 10
+        },
+        {
+         "itemId": "sandbox_2_puree",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 10
+        },
+        {
+         "itemId": "sandbox_2_mud",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 10
+        }
+       ],
+       "2": [
+        {
+         "itemId": "sandbox_2_gold",
+         "count": 5,
+         "rewardType": "ITEM",
+         "weight": 100
+        }
+       ]
+      }
+     },
+     "enemy_7004_xbdeer": {
+      "sourceId": null,
+      "slotDict": {
+       "0": [
+        {
+         "itemId": "sandbox_2_venison",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 100
+        }
+       ],
+       "1": [
+        {
+         "itemId": "sandbox_2_wool",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 100
+        }
+       ]
+      }
+     },
+     "enemy_7067_xbcrag": {
+      "sourceId": null,
+      "slotDict": {
+       "0": [
+        {
+         "itemId": "sandbox_2_stone",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 100
+        }
+       ]
+      }
+     }
+    },
+    "enemyLevelRewardData": {
+     "BOSS": {
+      "enemyLevelType": null,
+      "slotDict": {
+       "0": [
+        {
+         "itemId": "sandbox_2_gold",
+         "count": 100,
+         "rewardType": "ITEM",
+         "weight": 100
+        }
+       ],
+       "1": [
+        {
+         "itemId": "sandbox_2_dimensioncoin",
+         "count": 100,
+         "rewardType": "ITEM",
+         "weight": 100
+        }
+       ],
+       "2": [
+        {
+         "itemId": null,
+         "count": 1,
+         "rewardType": "LUCKYDROP",
+         "weight": 100
+        }
+       ]
+      }
+     },
+     "ELITE": {
+      "enemyLevelType": null,
+      "slotDict": {
+       "0": [
+        {
+         "itemId": "sandbox_2_gold",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 100
+        }
+       ],
+       "1": [
+        {
+         "itemId": "sandbox_2_gold",
+         "count": 0,
+         "rewardType": "ITEM",
+         "weight": 500
+        },
+        {
+         "itemId": "sandbox_2_mushroom",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 50
+        },
+        {
+         "itemId": "sandbox_2_peper",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 50
+        },
+        {
+         "itemId": "sandbox_2_sugar",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 50
+        },
+        {
+         "itemId": "sandbox_2_horn",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 50
+        },
+        {
+         "itemId": "sandbox_2_salt",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 50
+        },
+        {
+         "itemId": "sandbox_2_wings",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 50
+        },
+        {
+         "itemId": "sandbox_2_puree",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 50
+        },
+        {
+         "itemId": "sandbox_2_mud",
+         "count": 1,
+         "rewardType": "ITEM",
+         "weight": 50
+        },
+        {
+         "itemId": null,
+         "count": 1,
+         "rewardType": "LUCKYDROP",
+         "weight": 10
+        }
+       ]
+      }
+     }
+    },
+    "exploreStageDifficultyData": {
+     "difficulty_0": {
+      "difficultyLevel": 0,
+      "unlockCondDescList": null,
+      "difficultyDesc": "当前无环境压力效果",
+      "difficultyFactor": 1.0
+     },
+     "difficulty_1": {
+      "difficultyLevel": 1,
+      "unlockCondDescList": [
+       "通过建设难度Lv.0",
+       "解锁区域-生机沼泽"
+      ],
+      "difficultyDesc": "资源的最大生命值+20%，且材料储量-1",
+      "difficultyFactor": 1.3
+     },
+     "difficulty_2": {
+      "difficultyLevel": 2,
+      "unlockCondDescList": [
+       "通过建设难度Lv.1",
+       "解锁区域-生机沼泽"
+      ],
+      "difficultyDesc": "所有敌人攻击力+50%，最大生命值+50%",
+      "difficultyFactor": 1.5
+     }
+    },
+    "modeDatas": {
+     "sandbox_2_mode_safe": {
+      "modeName": "辅助建设模式",
+      "sortId": 1,
+      "modeDescriptionDetail": "·轻松的建设体验，资源的最大生命值-40%\\n·我方单位攻击力+20%，最大生命值+20%，再部署时间-15%",
+      "difficultyFactor": 1.0
+     },
+     "sandbox_2_mode_normal": {
+      "modeName": "标准模式",
+      "sortId": 2,
+      "modeDescriptionDetail": "·平衡适中的建造挑战\\n·得分效率+30%",
+      "difficultyFactor": 1.3
+     }
+    },
+    "weatherData": {
+     "weather_normal": {
+      "name": "晴朗",
+      "funcDesc": "无特殊效果",
+      "desc": "风和日丽的好天气。"
+     },
+     "weather_rain": {
+      "name": "阴雨",
+      "funcDesc": "出现迷雾，位于其中的部分单位不可见",
+      "desc": "持续的阴雨天气。动植物倒是习以为常，但在外工作的人就不一定了。"
+     }
+    },
+    "bandDataMap": {
+     "band_farmer": {
+      "name": "精耕细作",
+      "sortId": 1,
+      "levelList": [
+       {
+        "level": 1,
+        "effectDesc": "·采集木材时有10%概率掉落随机食材",
+        "unlockCondDesc": null
+       },
+       {
+        "level": 2,
+        "effectDesc": "·采集木材时有10%概率掉落随机食材\\n·生产稻谷或干亚麻时有10%概率使其产量+1",
+        "unlockCondDesc": "在统筹系统中解锁"
+       },
+       {
+        "level": 3,
+        "effectDesc": "·采集木材时有10%概率掉落随机食材\\n·生产稻谷或干亚麻时有10%概率使其产量+1\\n·初始携带辅助道具<灌溉装置>",
+        "unlockCondDesc": "在统筹系统中解锁"
+       }
+      ]
+     },
+     "band_merchant": {
+      "name": "筹划经营",
+      "sortId": 2,
+      "levelList": [
+       {
+        "level": 1,
+        "effectDesc": "·初始携带30赤金",
+        "unlockCondDesc": "任意关卡结算时，拥有的粗制赤金数量大于等于500"
+       },
+       {
+        "level": 2,
+        "effectDesc": "·初始携带30赤金\\n·太阳谷售货部与太阳谷联络员交易打折概率提升",
+        "unlockCondDesc": "在统筹系统中解锁"
+       },
+       {
+        "level": 3,
+        "effectDesc": "·初始携带30赤金\\n·太阳谷售货部与太阳谷联络员交易打折概率提升\\n·向太阳谷售货部与太阳谷联络员出售建筑材料的价格+3",
+        "unlockCondDesc": "在统筹系统中解锁"
+       }
+      ]
+     }
+    },
+    "developmentData": {
+     "sandbox_2_tech_explore_1": {
+      "techId": "sandbox_2_tech_explore_1",
+      "techType": "EXPLORE",
+      "positionX": 1,
+      "positionY": 3,
+      "frontNodeId": null,
+      "limitBaseLevel": 0,
+      "tokenCost": 1,
+      "techName": "采集移动技术",
+      "rawDesc": "<采集专员>移动速度+15%"
+     },
+     "sandbox_2_tech_explore_2": {
+      "techId": "sandbox_2_tech_explore_2",
+      "techType": "EXPLORE",
+      "positionX": 2,
+      "positionY": 3,
+      "frontNodeId": "sandbox_2_tech_explore_1",
+      "limitBaseLevel": 0,
+      "tokenCost": 1,
+      "techName": "采集提速技术",
+      "rawDesc": "<采集专员>攻击速度+10"
+     },
+     "sandbox_2_tech_explore_3": {
+      "techId": "sandbox_2_tech_explore_3",
+      "techType": "EXPLORE",
+      "positionX": 4,
+      "positionY": 3,
+      "frontNodeId": "sandbox_2_tech_explore_2",
+      "limitBaseLevel": 0,
+      "tokenCost": 2,
+      "techName": "基站修复技术",
+      "rawDesc": "<罗德岛采集基站>最近10秒未受伤害，则每秒恢复2%的最大生命值"
+     },
+     "sandbox_2_tech_explore_4": {
+      "techId": "sandbox_2_tech_explore_4",
+      "techType": "EXPLORE",
+      "positionX": 4,
+      "positionY": 5,
+      "frontNodeId": "sandbox_2_tech_explore_2",
+      "limitBaseLevel": 0,
+      "tokenCost": 2,
+      "techName": "阳光聚能技术",
+      "rawDesc": "酷暑时，所有可采集资源的最大生命值-20%"
+     },
+     "sandbox_2_tech_explore_11": {
+      "techId": "sandbox_2_tech_explore_11",
+      "techType": "EXPLORE",
+      "positionX": 10,
+      "positionY": 1,
+      "frontNodeId": "sandbox_2_tech_explore_9",
+      "limitBaseLevel": 7,
+      "tokenCost": 5,
+      "techName": "采集提速技术",
+      "rawDesc": "<采集专员>攻击速度+10"
+     },
+     "sandbox_2_tech_initial_1": {
+      "techId": "sandbox_2_tech_initial_1",
+      "techType": "INITIAL",
+      "positionX": 1,
+      "positionY": 3,
+      "frontNodeId": null,
+      "limitBaseLevel": 0,
+      "tokenCost": 3,
+      "techName": "食材携带策略A",
+      "rawDesc": "初始获得：\n<稻谷>3份\n<清水>3份"
+     }
+    },
+    "developmentLineSegmentDatas": [
+     {
+      "fromNodeId": "sandbox_2_tech_explore_1",
+      "fromAxisPosX": 1,
+      "fromAxisPosY": 3,
+      "toAxisPosX": 2,
+      "toAxisPosY": 3
+     },
+     {
+      "fromNodeId": "sandbox_2_tech_explore_2",
+      "fromAxisPosX": 2,
+      "fromAxisPosY": 3,
+      "toAxisPosX": 3,
+      "toAxisPosY": 3
+     },
+     {
+      "fromNodeId": "sandbox_2_tech_explore_2",
+      "fromAxisPosX": 3,
+      "fromAxisPosY": 3,
+      "toAxisPosX": 4,
+      "toAxisPosY": 3
+     },
+     {
+      "fromNodeId": "sandbox_2_tech_explore_2",
+      "fromAxisPosX": 3,
+      "fromAxisPosY": 3,
+      "toAxisPosX": 3,
+      "toAxisPosY": 5
+     },
+     {
+      "fromNodeId": "sandbox_2_tech_explore_2",
+      "fromAxisPosX": 3,
+      "fromAxisPosY": 5,
+      "toAxisPosX": 4,
+      "toAxisPosY": 5
+     }
+    ],
+    "achievementData": {
+     "achieve_1_1": {
+      "id": "achieve_1_1",
+      "achievementType": [
+       "STORY",
+       "ALL"
+      ],
+      "raritySortId": 3,
+      "sortId": 1,
+      "name": "第一步",
+      "desc": "完成主线篇章第一幕和第一阶段节点建筑建造"
+     },
+     "achieve_1_2": {
+      "id": "achieve_1_2",
+      "achievementType": [
+       "STORY",
+       "ALL"
+      ],
+      "raritySortId": 2,
+      "sortId": 2,
+      "name": "生活的小细节",
+      "desc": "完成主线篇章第二幕和第二阶段节点建筑建造"
+     },
+     "achieve_2_1": {
+      "id": "achieve_2_1",
+      "achievementType": [
+       "BUILD",
+       "ALL"
+      ],
+      "raritySortId": 2,
+      "sortId": 8,
+      "name": "干员的赞许",
+      "desc": "罗德岛新基地等级升级至8级"
+     },
+     "achieve_2_2": {
+      "id": "achieve_2_2",
+      "achievementType": [
+       "BUILD",
+       "ALL"
+      ],
+      "raritySortId": 1,
+      "sortId": 9,
+      "name": "干员的敬仰",
+      "desc": "罗德岛新基地等级升级至12级"
+     },
+     "achieve_3_1": {
+      "id": "achieve_3_1",
+      "achievementType": [
+       "EXPLORE",
+       "ALL"
+      ],
+      "raritySortId": 3,
+      "sortId": 25,
+      "name": "初探山谷",
+      "desc": "解锁【绿茵山谷】"
+     },
+     "achieve_3_2": {
+      "id": "achieve_3_2",
+      "achievementType": [
+       "EXPLORE",
+       "ALL"
+      ],
+      "raritySortId": 3,
+      "sortId": 26,
+      "name": "初探沼泽",
+      "desc": "解锁【生机沼泽】"
+     }
+    },
+    "achievementTypeData": {
+     "ALL": {
+      "achievementType": "ALL",
+      "name": "全部",
+      "sortId": 1
+     },
+     "STORY": {
+      "achievementType": "STORY",
+      "name": "往昔记录",
+      "sortId": 2
+     },
+     "EXPLORE": {
+      "achievementType": "EXPLORE",
+      "name": "探索发现",
+      "sortId": 4
+     },
+     "BUILD": {
+      "achievementType": "BUILD",
+      "name": "建设发展",
+      "sortId": 3
+     }
+    },
+    "eventSceneData": {
+     "scene_afterparty_1_enter": {
+      "sceneId": "scene_afterparty_1_enter",
+      "title": "战后的欢庆",
+      "desc": "为了庆祝战争结束，布查特的工人们每周末都会举办一次热闹的聚餐，并乐于邀请新老朋友一同参加。\n在和工厂谈完订单后，采购部的干员带来消息：工人们想要邀请我们参加聚餐。当然，要是能帮他们一起筹备就更好不过了。",
+      "choiceIdList": [
+       "choice_afterparty_1_1",
+       "choice_afterparty_1_2",
+       "choice_afterparty_1_leave"
+      ]
+     },
+     "scene_afterparty_2_enter": {
+      "sceneId": "scene_afterparty_2_enter",
+      "title": "战后的欢庆",
+      "desc": "为了庆祝战争结束，布查特的工人们每周末都会举办一次热闹的聚餐，并乐于邀请新老朋友一同参加。\n在和工厂谈完订单后，采购部的干员带来消息：工人们想要邀请我们参加聚餐。当然，要是能帮他们一起筹备就更好不过了。",
+      "choiceIdList": [
+       "choice_afterparty_2_1",
+       "choice_afterparty_2_2",
+       "choice_afterparty_2_leave"
+      ]
+     },
+     "scene_tree_insect_1_enter": {
+      "sceneId": "scene_tree_insect_1_enter",
+      "title": "树？虫！",
+      "desc": "侦察环境的外勤小队发现了一片资源丰富的森林，但同时发现那里的树不知为何似乎会对人发起攻击！部分干员回来时身上带着锯齿状的伤口，也许那些“树”是一群很会伪装的巨大虫子......？\n我们需要更多经验来区分它们和真正的树。",
+      "choiceIdList": [
+       "choice_tree_insect_1_1",
+       "choice_tree_insect_1_2",
+       "choice_tree_insect_1_leave"
+      ]
+     }
+    },
+    "eventChoiceData": {
+     "choice_afterparty_1_1": {
+      "title": "派出4名先锋干员",
+      "expeditionId": "mission_pioneer_noob_4"
+     },
+     "choice_afterparty_1_2": {
+      "title": "派出4名重装干员",
+      "expeditionId": "mission_tank_noob_4"
+     },
+     "choice_afterparty_1_leave": {
+      "title": "人手不够啊...",
+      "expeditionId": null
+     },
+     "choice_afterparty_2_1": {
+      "title": "派出4名先锋干员",
+      "expeditionId": "mission_pioneer_noob_4"
+     },
+     "choice_afterparty_2_2": {
+      "title": "派出4名重装干员",
+      "expeditionId": "mission_tank_noob_4"
+     },
+     "choice_afterparty_2_leave": {
+      "title": "人手不够啊...",
+      "expeditionId": null
+     },
+     "choice_tree_insect_1_1": {
+      "title": "派出4名狙击干员",
+      "expeditionId": "mission_sniper_noob_4"
+     },
+     "choice_tree_insect_1_2": {
+      "title": "派出4名术师干员",
+      "expeditionId": "mission_caster_noob_4"
+     },
+     "choice_tree_insect_1_leave": {
+      "title": "人手不够啊...",
+      "expeditionId": null
+     }
+    },
+    "eventExpeditionData": {
+     "mission_pioneer_noob_4": {
+      "expeditionId": "mission_pioneer_noob_4",
+      "charCount": 4,
+      "requiredProfession": "PIONEER",
+      "minEliteRank": 0
+     },
+     "mission_tank_noob_4": {
+      "expeditionId": "mission_tank_noob_4",
+      "charCount": 4,
+      "requiredProfession": "TANK",
+      "minEliteRank": 0
+     },
+     "mission_sniper_noob_4": {
+      "expeditionId": "mission_sniper_noob_4",
+      "charCount": 4,
+      "requiredProfession": "SNIPER",
+      "minEliteRank": 0
+     },
+     "mission_caster_noob_4": {
+      "expeditionId": "mission_caster_noob_4",
+      "charCount": 4,
+      "requiredProfession": "CASTER",
+      "minEliteRank": 0
+     }
+    },
+    "questLineData": {
+     "mainline1": {
+      "questLineId": "mainline1",
+      "questLineTitle": "第一幕 同心协力",
+      "questLineBadgeType": "MAIN",
+      "questLineDesc": "在维多利亚东南边境的一座移动地块旁，我们开始了新基地的建设。工程初期的任务十分繁重，好在干员们总能以出人意料的方式解决层出不穷的问题。",
+      "sortId": 1
+     },
+     "sideline_xb2smy": {
+      "questLineId": "sideline_xb2smy",
+      "questLineTitle": "狩猎之争",
+      "questLineBadgeType": "SIDE",
+      "questLineDesc": "Stormeye在与Sharp执行狩猎任务的途中，猎物屡次被神秘人的暗箭截胡。究竟是谁？",
+      "sortId": 5
+     },
+     "basenpcline": {
+      "questLineId": "basenpcline",
+      "questLineTitle": "基地NPC进驻",
+      "questLineBadgeType": "NONE",
+      "questLineDesc": "null",
+      "sortId": 999
+     }
+    },
+    "questData": {
+     "mainline1_1": {
+      "questLine": "mainline1",
+      "sortId": 1,
+      "questTitle": "伐木支援",
+      "questDesc": "探索RA-1，观看主线篇章剧情。",
+      "questTargetDesc": "通关RA-1",
+      "isDisplay": true,
+      "questRouteParam": "sandbox_2_node_01"
+     },
+     "mainline1_2": {
+      "questLine": "mainline1",
+      "sortId": 2,
+      "questTitle": "“攀比心”",
+      "questDesc": "探索RA-2，观看主线篇章剧情。",
+      "questTargetDesc": "通关RA-2",
+      "isDisplay": true,
+      "questRouteParam": "sandbox_2_node_02"
+     },
+     "mainline1_3a": {
+      "questLine": "mainline1",
+      "sortId": 3,
+      "questTitle": "联络员来访",
+      "questDesc": "前往罗德岛新基地，观看主线篇章剧情。",
+      "questTargetDesc": "完成基地内对话",
+      "isDisplay": true,
+      "questRouteParam": "sandbox_2_node_home"
+     },
+     "sideline_xb2smy_1": {
+      "questLine": "sideline_xb2smy",
+      "sortId": 30,
+      "questTitle": "暗箭",
+      "questDesc": "探索RA-A-1，观看支线篇章剧情。",
+      "questTargetDesc": "通关RA-A-1",
+      "isDisplay": true,
+      "questRouteParam": "sandbox_2_node_24"
+     },
+     "basenpcline_1": {
+      "questLine": "basenpcline",
+      "sortId": 100,
+      "questTitle": null,
+      "questDesc": null,
+      "questTargetDesc": null,
+      "isDisplay": false,
+      "questRouteParam": null
+     }
+    },
+    "itemExtraData": {
+     "sandbox_2_gold": {
+      "itemId": "sandbox_2_gold",
+      "itemType": "COIN",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 1,
+      "itemSortId2": 1
+     },
+     "sandbox_2_dimensioncoin": {
+      "itemId": "sandbox_2_dimensioncoin",
+      "itemType": "COIN",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 1,
+      "itemSortId2": 2
+     },
+     "sandbox_2_wood": {
+      "itemId": "sandbox_2_wood",
+      "itemType": "BUILDINGMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 100,
+      "itemSortId2": 1
+     },
+     "sandbox_2_stone": {
+      "itemId": "sandbox_2_stone",
+      "itemType": "BUILDINGMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 100,
+      "itemSortId2": 2
+     },
+     "sandbox_2_iron": {
+      "itemId": "sandbox_2_iron",
+      "itemType": "BUILDINGMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 100,
+      "itemSortId2": 3
+     },
+     "sandbox_2_wheat": {
+      "itemId": "sandbox_2_wheat",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 200,
+      "itemSortId2": 1
+     },
+     "sandbox_2_venison": {
+      "itemId": "sandbox_2_venison",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 2
+     },
+     "sandbox_2_beef": {
+      "itemId": "sandbox_2_beef",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 3
+     },
+     "sandbox_2_water": {
+      "itemId": "sandbox_2_water",
+      "itemType": "SPECIALMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 100,
+      "itemSortId2": 5
+     },
+     "sandbox_2_mushroom": {
+      "itemId": "sandbox_2_mushroom",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 6
+     },
+     "sandbox_2_peper": {
+      "itemId": "sandbox_2_peper",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 7
+     },
+     "sandbox_2_sugar": {
+      "itemId": "sandbox_2_sugar",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 8
+     },
+     "sandbox_2_horn": {
+      "itemId": "sandbox_2_horn",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 9
+     },
+     "sandbox_2_salt": {
+      "itemId": "sandbox_2_salt",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 10
+     },
+     "sandbox_2_wings": {
+      "itemId": "sandbox_2_wings",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 11
+     },
+     "sandbox_2_puree": {
+      "itemId": "sandbox_2_puree",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 12
+     },
+     "sandbox_2_mud": {
+      "itemId": "sandbox_2_mud",
+      "itemType": "FOODMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 400,
+      "itemSortId2": 13
+     },
+     "sandbox_2_plank": {
+      "itemId": "sandbox_2_plank",
+      "itemType": "BUILDINGMAT",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 100,
+      "itemSortId2": 6
+     },
+     "sandbox_2_brick": {
+      "itemId": "sandbox_2_brick",
+      "itemType": "BUILDINGMAT",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 100,
+      "itemSortId2": 7
+     },
+     "sandbox_2_steel": {
+      "itemId": "sandbox_2_steel",
+      "itemType": "BUILDINGMAT",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 100,
+      "itemSortId2": 8
+     },
+     "sandbox_2_wool": {
+      "itemId": "sandbox_2_wool",
+      "itemType": "PRODUCT",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 200,
+      "itemSortId2": 4
+     },
+     "sandbox_2_rice": {
+      "itemId": "sandbox_2_rice",
+      "itemType": "PRODUCT",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 300,
+      "itemSortId2": 1
+     },
+     "sandbox_2_rations": {
+      "itemId": "sandbox_2_rations",
+      "itemType": "PRODUCT",
+      "trapCfgId": "",
+      "itemRarity": 2,
+      "itemSortId1": 300,
+      "itemSortId2": 8
+     },
+     "sandbox_2_wine": {
+      "itemId": "sandbox_2_wine",
+      "itemType": "PRODUCT",
+      "trapCfgId": "",
+      "itemRarity": 2,
+      "itemSortId1": 300,
+      "itemSortId2": 15
+     },
+     "sandbox_2_building_infrastructure_1": {
+      "itemId": "sandbox_2_building_infrastructure_1",
+      "itemType": "BUILDING",
+      "trapCfgId": "trap_514_xb2brh",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 1
+     },
+     "sandbox_2_building_infrastructure_2": {
+      "itemId": "sandbox_2_building_infrastructure_2",
+      "itemType": "BUILDING",
+      "trapCfgId": "trap_534_xb2cmu",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 2
+     },
+     "sandbox_2_building_infrastructure_9": {
+      "itemId": "sandbox_2_building_infrastructure_9",
+      "itemType": "BUILDING",
+      "trapCfgId": "trap_529_xb2trk",
+      "itemRarity": 2,
+      "itemSortId1": 500,
+      "itemSortId2": 9
+     },
+     "sandbox_2_building_process_1": {
+      "itemId": "sandbox_2_building_process_1",
+      "itemType": "BUILDING",
+      "trapCfgId": "trap_535_xb2fbw",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 15
+     },
+     "sandbox_2_building_producer_4": {
+      "itemId": "sandbox_2_building_producer_4",
+      "itemType": "BUILDING",
+      "trapCfgId": "trap_546_xb2fmr2",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 35
+     },
+     "sandbox_2_tactical_2": {
+      "itemId": "sandbox_2_tactical_2",
+      "itemType": "TACTICAL",
+      "trapCfgId": "trap_018_bomb",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 53
+     },
+     "sandbox_2_recipe_infrastructure_1": {
+      "itemId": "sandbox_2_recipe_infrastructure_1",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 64
+     },
+     "sandbox_2_recipe_infrastructure_2": {
+      "itemId": "sandbox_2_recipe_infrastructure_2",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 65
+     },
+     "sandbox_2_recipe_infrastructure_3": {
+      "itemId": "sandbox_2_recipe_infrastructure_3",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 66
+     },
+     "sandbox_2_recipe_infrastructure_9": {
+      "itemId": "sandbox_2_recipe_infrastructure_9",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 2,
+      "itemSortId1": 500,
+      "itemSortId2": 72
+     },
+     "sandbox_2_recipe_infrastructure_10": {
+      "itemId": "sandbox_2_recipe_infrastructure_10",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 2,
+      "itemSortId1": 500,
+      "itemSortId2": 73
+     },
+     "sandbox_2_recipe_process_1": {
+      "itemId": "sandbox_2_recipe_process_1",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 78
+     },
+     "sandbox_2_recipe_process_2": {
+      "itemId": "sandbox_2_recipe_process_2",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 79
+     },
+     "sandbox_2_recipe_process_3": {
+      "itemId": "sandbox_2_recipe_process_3",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 80
+     },
+     "sandbox_2_recipe_producer_1": {
+      "itemId": "sandbox_2_recipe_producer_1",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 2,
+      "itemSortId1": 500,
+      "itemSortId2": 95
+     },
+     "sandbox_2_recipe_producer_2": {
+      "itemId": "sandbox_2_recipe_producer_2",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 2,
+      "itemSortId1": 500,
+      "itemSortId2": 96
+     },
+     "sandbox_2_recipe_producer_3": {
+      "itemId": "sandbox_2_recipe_producer_3",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 2,
+      "itemSortId1": 500,
+      "itemSortId2": 97
+     },
+     "sandbox_2_recipe_producer_4": {
+      "itemId": "sandbox_2_recipe_producer_4",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 98
+     },
+     "sandbox_2_recipe_producer_5": {
+      "itemId": "sandbox_2_recipe_producer_5",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 99
+     },
+     "sandbox_2_recipe_producer_7": {
+      "itemId": "sandbox_2_recipe_producer_7",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 101
+     },
+     "sandbox_2_recipe_tactical_2": {
+      "itemId": "sandbox_2_recipe_tactical_2",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 116
+     },
+     "sandbox_2_recipe_tactical_6": {
+      "itemId": "sandbox_2_recipe_tactical_6",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 120
+     },
+     "sandbox_2_relic_2": {
+      "itemId": "sandbox_2_relic_2",
+      "itemType": "RELIC",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 127
+     },
+     "sandbox_2_relic_7": {
+      "itemId": "sandbox_2_relic_7",
+      "itemType": "RELIC",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 132
+     },
+     "sandbox_2_relic_8": {
+      "itemId": "sandbox_2_relic_8",
+      "itemType": "RELIC",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 133
+     },
+     "sandbox_2_relic_11": {
+      "itemId": "sandbox_2_relic_11",
+      "itemType": "RELIC",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 136
+     },
+     "sandbox_2_animal_1": {
+      "itemId": "sandbox_2_animal_1",
+      "itemType": "ANIMAL",
+      "trapCfgId": "trap_475_xbcbag_1",
+      "itemRarity": 0,
+      "itemSortId1": 450,
+      "itemSortId2": 1
+     },
+     "sandbox_2_animal_s_1": {
+      "itemId": "sandbox_2_animal_s_1",
+      "itemType": "ANIMAL",
+      "trapCfgId": "trap_475_xbcbag_11",
+      "itemRarity": 1,
+      "itemSortId1": 450,
+      "itemSortId2": 13
+     },
+     "sandbox_2_food_1": {
+      "itemId": "sandbox_2_food_1",
+      "itemType": "COOKBOOK",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 700,
+      "itemSortId2": 1
+     },
+     "sandbox_2_food_2": {
+      "itemId": "sandbox_2_food_2",
+      "itemType": "COOKBOOK",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 700,
+      "itemSortId2": 2
+     },
+     "sandbox_2_building_base_pdline_1": {
+      "itemId": "sandbox_2_building_base_pdline_1",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_638_xb2oafkp_1",
+      "itemRarity": 2,
+      "itemSortId1": 800,
+      "itemSortId2": 6
+     },
+     "sandbox_2_building_base_pdline_2": {
+      "itemId": "sandbox_2_building_base_pdline_2",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_638_xb2oafkp_2",
+      "itemRarity": 2,
+      "itemSortId1": 800,
+      "itemSortId2": 5
+     },
+     "sandbox_2_building_base_pdline_3": {
+      "itemId": "sandbox_2_building_base_pdline_3",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_638_xb2oafkp_3",
+      "itemRarity": 2,
+      "itemSortId1": 800,
+      "itemSortId2": 4
+     },
+     "sandbox_2_building_base_pdline_4": {
+      "itemId": "sandbox_2_building_base_pdline_4",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_638_xb2oafkp_4",
+      "itemRarity": 2,
+      "itemSortId1": 800,
+      "itemSortId2": 3
+     },
+     "sandbox_2_building_base_pdline_9": {
+      "itemId": "sandbox_2_building_base_pdline_9",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_604_xb2ofb2_1",
+      "itemRarity": 0,
+      "itemSortId1": 800,
+      "itemSortId2": 14
+     },
+     "sandbox_2_building_base_pdline_10": {
+      "itemId": "sandbox_2_building_base_pdline_10",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_604_xb2ofb2_2",
+      "itemRarity": 0,
+      "itemSortId1": 800,
+      "itemSortId2": 13
+     },
+     "sandbox_2_building_base_path_1": {
+      "itemId": "sandbox_2_building_base_path_1",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_588_xb2ord_1",
+      "itemRarity": 0,
+      "itemSortId1": 801,
+      "itemSortId2": 1
+     },
+     "sandbox_2_building_base_agriculture_4": {
+      "itemId": "sandbox_2_building_base_agriculture_4",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_598_xb2ofmr2_1",
+      "itemRarity": 2,
+      "itemSortId1": 802,
+      "itemSortId2": 4
+     },
+     "sandbox_2_building_base_agriculture_6": {
+      "itemId": "sandbox_2_building_base_agriculture_6",
+      "itemType": "BASEBUILDING",
+      "trapCfgId": "trap_603_xb2ofnc2_1",
+      "itemRarity": 2,
+      "itemSortId1": 802,
+      "itemSortId2": 6
+     },
+     "sandbox_2_basegold": {
+      "itemId": "sandbox_2_basegold",
+      "itemType": "BASECOIN",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 950,
+      "itemSortId2": 998
+     },
+     "sandbox_2_basegoldEx": {
+      "itemId": "sandbox_2_basegoldEx",
+      "itemType": "BASECOIN",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 950,
+      "itemSortId2": 999
+     },
+     "sandbox_2_currency": {
+      "itemId": "sandbox_2_currency",
+      "itemType": "CURRENCY",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 950,
+      "itemSortId2": 997
+     },
+     "sandbox_2_techPoint": {
+      "itemId": "sandbox_2_techPoint",
+      "itemType": "TECHPOINT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 950,
+      "itemSortId2": 996
+     }
+    },
+    "basementPreviewDatas": {
+     "upgradepreview_2": {
+      "desc": "基地完成节点建筑建造",
+      "sortId": 2,
+      "displayType": "NEW"
+     },
+     "upgradepreview_3": {
+      "desc": "基地面积扩大",
+      "sortId": 3,
+      "displayType": "UPDATE"
+     },
+     "upgradepreview_4": {
+      "desc": "核心能源基站等级上限提升",
+      "sortId": 4,
+      "displayType": "UPDATE"
+     },
+     "upgradepreview_5": {
+      "desc": "建筑部署数量上限提升",
+      "sortId": 5,
+      "displayType": "UPDATE"
+     },
+     "upgradepreview_6": {
+      "desc": "罗德岛后勤部商店内容更新",
+      "sortId": 6,
+      "displayType": "NEW"
+     },
+     "upgradepreview_7": {
+      "desc": "统筹系统解锁新节点",
+      "sortId": 20,
+      "displayType": "NUMBER"
+     },
+     "upgradepreview_8": {
+      "desc": "新区块解锁",
+      "sortId": 30,
+      "displayType": "NEW"
+     },
+     "upgradepreview_9": {
+      "desc": "驻扎功能解锁",
+      "sortId": 31,
+      "displayType": "NEW"
+     },
+     "upgradepreview_10": {
+      "desc": "驻扎点解锁新栏位",
+      "sortId": 32,
+      "displayType": "NEW"
+     }
+    }
+   }
+  }
+ }
+}

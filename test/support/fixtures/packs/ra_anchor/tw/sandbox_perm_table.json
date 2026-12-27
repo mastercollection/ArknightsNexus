@@ -1,0 +1,476 @@
+{
+ "itemData": {
+  "sandbox_2_gold": {
+   "itemName": "粗製赤金",
+   "itemUsage": "作為貨幣用於交易。",
+   "itemDesc": "尚未進行加工的赤金，價值與流通性都不太高。不過在這裡，它們就是金燦燦的好東西，一定要好好收起來才行！",
+   "obtainApproach": "戰鬥機率掉落、統籌系統獲得"
+  },
+  "sandbox_2_wood": {
+   "itemName": "木材",
+   "itemUsage": "最基礎的建築材料，廣泛應用於建築建造。",
+   "itemDesc": "之前有人把未脫水的木材當柴火燒，濃煙環繞了整個部落，白天猶如黑夜。",
+   "obtainApproach": "採集獲得、商店購買"
+  },
+  "sandbox_2_stone": {
+   "itemName": "石材",
+   "itemUsage": "更為常用的建築材料，廣泛應用於建築建造。",
+   "itemDesc": "搬運石材可是項體力活，小心別閃了腰。",
+   "obtainApproach": "採集獲得、商店購買"
+  },
+  "sandbox_2_water": {
+   "itemName": "清水",
+   "itemUsage": "關乎求生與建設的必要自然資源。可透過在“清澈水域”部署“蟹蟹抽水泵”採集。",
+   "itemDesc": "淨化後可以直接作為飲用水飲用，也能在設施建設中發揮作用。",
+   "obtainApproach": "採集獲得、敵人掉落、商店購買、統籌系統獲得"
+  },
+  "sandbox_2_recipe_infrastructure_2": {
+   "itemName": "通訊基地台圖紙",
+   "itemUsage": "解鎖【通訊基地台】：可以偵察範圍內的視野，攻擊範圍視作採集基站範圍的延伸",
+   "itemDesc": "建得越多，看得越遠。有了它，之前沒人去過的地方也可以安心前往了。",
+   "obtainApproach": "商店購買、獎勵發放"
+  },
+  "sandbox_2_recipe_infrastructure_3": {
+   "itemName": "高台工事圖紙",
+   "itemUsage": "解鎖【高台工事】：可以將遠程位幹員部署在上面",
+   "itemDesc": "一種最常見的防禦設施，只要墊得足夠高，站在上面的幹員就會擁有足夠的作戰優勢。",
+   "obtainApproach": "商店購買、獎勵發放"
+  },
+  "sandbox_2_recipe_producer_7": {
+   "itemName": "蟹蟹抽水泵圖紙",
+   "itemUsage": "解鎖【蟹蟹抽水泵】：可以採集清澈水域上的清水，攻擊範圍內每有一個幹員或召喚物技力自然恢復速度提升",
+   "itemDesc": "一款高效的全自動抽水設備，只要將其部署於水源附近，便可輕鬆獲取水資源。\n據說初版外型的設計靈感來自磐蟹，由於其多次被野生磐蟹視作族群競爭者而遭受攻擊，於是改成了如今的模樣。",
+   "obtainApproach": "商店購買、獎勵發放"
+  },
+  "sandbox_2_basegold": {
+   "itemName": "建設元件",
+   "itemUsage": "可用於基地中建造節點建築、清理待清理地塊、購買基地裝扮等",
+   "itemDesc": "工程部生產的建設元件，是建設基地不可或缺的資源。",
+   "obtainApproach": "外勤區獲得、基地能源生成"
+  },
+  "sandbox_2_basegoldEx": {
+   "itemName": "建設裝置",
+   "itemUsage": "可用於在羅德島後勤部商店購買動物、升級基地建築",
+   "itemDesc": "工程部生產的建設裝置，能更好地滿足基地建設的需求。\n",
+   "obtainApproach": "外勤區獲得、基地能源生成"
+  },
+  "sandbox_2_currency": {
+   "itemName": "任務驗收單",
+   "itemUsage": "可用於在羅德島採購平台購買物資",
+   "itemDesc": "完成新基地建設任務，就能獲得這樣的驗收單，可露希爾現在最喜歡的東西就是它們了。",
+   "obtainApproach": "外勤區獲得"
+  },
+  "sandbox_2_techPoint": {
+   "itemName": "統籌點數",
+   "itemUsage": "可用於升級統籌系統",
+   "itemDesc": "可在統籌系統中解鎖對應的項目。",
+   "obtainApproach": "外勤區獲得"
+  }
+ },
+ "detail": {
+  "SANDBOX_V3": {
+   "sandbox_2": {
+    "stageData": {
+     "sandbox_2_01": {
+      "stageId": "sandbox_2_01",
+      "code": "RA-1",
+      "name": "起點",
+      "description": "<@lv.sand2desc>綠茵山谷</>\n<@lv.sand2desc>資源的最大生命值降低30%</>\n從最基礎的地塊開始，從完成第一個任務開始，我們還有很長的路要走。",
+      "maxDay": 1,
+      "maxPlayTime": 480.0,
+      "targetPowerValue": 10,
+      "dayTargetValues": [
+       10
+      ],
+      "taskPool": [
+       "quest_pool_1"
+      ],
+      "milestones": {
+       "milestone_lvl1_1": {
+        "milestoneId": "milestone_lvl1_1",
+        "targetPowerValue": 3,
+        "choiceSlotCnt": 1,
+        "defaultPool": "recipePool_stage01_1",
+        "allowRefresh": false,
+        "refreshPool": "recipePool_stage01_2"
+       },
+       "milestone_lvl1_2": {
+        "milestoneId": "milestone_lvl1_2",
+        "targetPowerValue": 6,
+        "choiceSlotCnt": 3,
+        "defaultPool": "recipePool_stage01_2",
+        "allowRefresh": true,
+        "refreshPool": "recipePool_stage01_2"
+       }
+      },
+      "taskSlots": [
+       "questslots_1_1",
+       "questslots_1_2",
+       "questslots_1_3"
+      ],
+      "initialItemData": [
+       {
+        "itemId": "sandbox_2_recipe_infrastructure_2",
+        "count": 1
+       }
+      ],
+      "squadMax": 5,
+      "initialRecruitNum": 5,
+      "dayPassRecruitNum": 3,
+      "firstDayDescription": "招募首批作戰小隊"
+     }
+    },
+    "storyStageData": {
+     "sandbox_2_01": {
+      "stageId": "sandbox_2_01",
+      "subStageIdList": [
+       "",
+       "",
+       "",
+       "s2_tr01",
+       "s2_tr02",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "initialSubStageIndexList": [
+       3
+      ]
+     }
+    },
+    "exploreStageData": {},
+    "stageDropData": {
+     "sandbox_2_01": {
+      "stageId": "sandbox_2_01",
+      "rewardFirstItems": {
+       "sandbox_2_currency": 1500,
+       "sandbox_2_basegold": 500
+      },
+      "rewardNormalItems": {
+       "sandbox_2_basegold": 0.6,
+       "sandbox_2_techPoint": 0.002,
+       "sandbox_2_currency": 0.15
+      },
+      "rewardHardItems": {
+       "sandbox_2_basegoldEx": 0.0
+      }
+     }
+    },
+    "taskSlotData": {
+     "questslots_1_1": {
+      "slotId": "questslots_1_1",
+      "stageId": "sandbox_2_01",
+      "unlockDay": 1,
+      "isFixed": true,
+      "fixedTasks": [
+       "quest_stage01_1"
+      ],
+      "taskLevel": 1
+     },
+     "questslots_1_2": {
+      "slotId": "questslots_1_2",
+      "stageId": "sandbox_2_01",
+      "unlockDay": 1,
+      "isFixed": true,
+      "fixedTasks": [
+       "quest_stage01_2"
+      ],
+      "taskLevel": 1
+     },
+     "questslots_1_3": {
+      "slotId": "questslots_1_3",
+      "stageId": "sandbox_2_01",
+      "unlockDay": 1,
+      "isFixed": false,
+      "fixedTasks": null,
+      "taskLevel": 1
+     }
+    },
+    "taskPoolData": {
+     "quest_pool_1": {
+      "poolId": "quest_pool_1",
+      "taskWeights": [
+       {
+        "taskId": "quest_stage01_3",
+        "weight": 10
+       },
+       {
+        "taskId": "quest_stage01_4",
+        "weight": 10
+       }
+      ]
+     }
+    },
+    "taskData": {
+     "quest_stage01_1": {
+      "taskId": "quest_stage01_1",
+      "taskBaseDesc": "交付5份木材",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "ITEM_DELIVERY",
+      "taskTypeDesc": "資源收集",
+      "strParams": [
+       "sandbox_2_wood"
+      ],
+      "intParams": [
+       5
+      ],
+      "powerValue": 3,
+      "rewards": [
+       "quest_stage01_pool1"
+      ]
+     },
+     "quest_stage01_2": {
+      "taskId": "quest_stage01_2",
+      "taskBaseDesc": "製作並擁有1個通訊基地台",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "OWN_TRAP_BY_GROUP",
+      "taskTypeDesc": "建造發展",
+      "strParams": [
+       "xb2cmu"
+      ],
+      "intParams": [
+       1
+      ],
+      "powerValue": 3,
+      "rewards": [
+       "quest_stage01_pool1"
+      ]
+     },
+     "quest_stage01_3": {
+      "taskId": "quest_stage01_3",
+      "taskBaseDesc": "交付10份石材",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "ITEM_DELIVERY",
+      "taskTypeDesc": "資源收集",
+      "strParams": [
+       "sandbox_2_stone"
+      ],
+      "intParams": [
+       10
+      ],
+      "powerValue": 4,
+      "rewards": [
+       "quest_stage01_pool2",
+       "quest_stage01_pool3"
+      ]
+     },
+     "quest_stage01_4": {
+      "taskId": "quest_stage01_4",
+      "taskBaseDesc": "擁有至少2個蟹蟹抽水泵，並交付6份清水",
+      "taskLevel": 1,
+      "difficulty": "EASY",
+      "taskType": "OWN_TRAP_AND_DELIVER",
+      "taskTypeDesc": "建造發展",
+      "strParams": [
+       "xb2wfty",
+       "sandbox_2_water"
+      ],
+      "intParams": [
+       2,
+       6
+      ],
+      "powerValue": 5,
+      "rewards": [
+       "quest_stage01_pool2",
+       "quest_stage01_pool3"
+      ]
+     }
+    },
+    "itemRandomPoolData": {
+     "quest_stage01_pool1": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_gold",
+        "count": 3,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage01_pool2": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_gold",
+        "count": 10,
+        "weight": 10
+       }
+      ]
+     },
+     "quest_stage01_pool3": {
+      "normalItemList": [
+       {
+        "itemId": "sandbox_2_stone",
+        "count": 2,
+        "weight": 10
+       },
+       {
+        "itemId": "sandbox_2_wood",
+        "count": 5,
+        "weight": 10
+       }
+      ]
+     }
+    },
+    "milestoneRewardPools": {
+     "recipePool_stage01_1": [
+      "sandbox_2_recipe_producer_7"
+     ],
+     "recipePool_stage01_2": [
+      "sandbox_2_recipe_infrastructure_3"
+     ]
+    },
+    "randomMapPool": {},
+    "subStageData": {
+     "s2_tr01": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_tr01"
+     },
+     "s2_tr02": {
+      "levelId": "Obt/Sandbox/sandbox_2/level_sandbox2_tr02"
+     }
+    },
+    "mainMapData": {
+     "nodes": {
+      "sandbox_2_node_01": {
+       "nodeId": "sandbox_2_node_01",
+       "stageId": "sandbox_2_01",
+       "zoneId": "z_2_1",
+       "frontNodeId": ""
+      }
+     },
+     "zones": {
+      "z_2_0": {
+       "zoneId": "z_2_0",
+       "name": "羅德島新基地",
+       "sortId": 1,
+       "appellation": null
+      },
+      "z_2_1": {
+       "zoneId": "z_2_1",
+       "name": "綠茵山谷",
+       "sortId": 2,
+       "appellation": "Green\nValley"
+      },
+      "z_2_2": {
+       "zoneId": "z_2_2",
+       "name": "生機沼澤",
+       "sortId": 3,
+       "appellation": "Vibrant\nSwamp"
+      },
+      "z_2_3": {
+       "zoneId": "z_2_3",
+       "name": "待採礦區",
+       "sortId": 4,
+       "appellation": "Unexploited\nMine"
+      },
+      "z_2_4": {
+       "zoneId": "z_2_4",
+       "name": "廢棄地塊",
+       "sortId": 5,
+       "appellation": "Abandoned\nPlate"
+      },
+      "z_2_5": {
+       "zoneId": "z_2_5",
+       "name": "待開發區",
+       "sortId": 6,
+       "appellation": null
+      }
+     }
+    },
+    "processRecipeData": {},
+    "itemExtraData": {
+     "sandbox_2_gold": {
+      "itemId": "sandbox_2_gold",
+      "itemType": "COIN",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 1,
+      "itemSortId2": 1
+     },
+     "sandbox_2_wood": {
+      "itemId": "sandbox_2_wood",
+      "itemType": "BUILDINGMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 100,
+      "itemSortId2": 1
+     },
+     "sandbox_2_stone": {
+      "itemId": "sandbox_2_stone",
+      "itemType": "BUILDINGMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 100,
+      "itemSortId2": 2
+     },
+     "sandbox_2_water": {
+      "itemId": "sandbox_2_water",
+      "itemType": "SPECIALMAT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 100,
+      "itemSortId2": 5
+     },
+     "sandbox_2_recipe_infrastructure_2": {
+      "itemId": "sandbox_2_recipe_infrastructure_2",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 65
+     },
+     "sandbox_2_recipe_infrastructure_3": {
+      "itemId": "sandbox_2_recipe_infrastructure_3",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 1,
+      "itemSortId1": 500,
+      "itemSortId2": 66
+     },
+     "sandbox_2_recipe_producer_7": {
+      "itemId": "sandbox_2_recipe_producer_7",
+      "itemType": "RECIPE",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 500,
+      "itemSortId2": 101
+     },
+     "sandbox_2_basegold": {
+      "itemId": "sandbox_2_basegold",
+      "itemType": "BASECOIN",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 950,
+      "itemSortId2": 998
+     },
+     "sandbox_2_basegoldEx": {
+      "itemId": "sandbox_2_basegoldEx",
+      "itemType": "BASECOIN",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 950,
+      "itemSortId2": 999
+     },
+     "sandbox_2_currency": {
+      "itemId": "sandbox_2_currency",
+      "itemType": "CURRENCY",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 950,
+      "itemSortId2": 997
+     },
+     "sandbox_2_techPoint": {
+      "itemId": "sandbox_2_techPoint",
+      "itemType": "TECHPOINT",
+      "trapCfgId": "",
+      "itemRarity": 0,
+      "itemSortId1": 950,
+      "itemSortId2": 996
+     }
+    }
+   }
+  }
+ }
+}
