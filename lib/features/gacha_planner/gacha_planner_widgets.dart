@@ -28,14 +28,16 @@ String gachaPlannerPercent(double chance) {
 
 /// `2026-12-26`.
 String gachaPlannerDate(int day) =>
-    formatEventDate(_noon(day).millisecondsSinceEpoch ~/ 1000);
+    formatEventDate(gachaPlannerNoon(day).millisecondsSinceEpoch ~/ 1000);
 
 /// `2027년 1월`.
-String gachaPlannerMonth(NexusI18n i18n, int day) =>
-    formatEventMonth(i18n, _noon(day).millisecondsSinceEpoch ~/ 1000);
+String gachaPlannerMonth(NexusI18n i18n, int day) => formatEventMonth(
+      i18n,
+      gachaPlannerNoon(day).millisecondsSinceEpoch ~/ 1000,
+    );
 
 /// [day] at noon on the device's clock.
-DateTime _noon(int day) {
+DateTime gachaPlannerNoon(int day) {
   final date = gachaDateOf(day);
   return DateTime(date.year, date.month, date.day, 12);
 }

@@ -11,9 +11,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../features/recruit/recruit_fixture.dart';
 
 // Tag ids of the fixture (the same on every server).
+const _guard = 1;
 const _sniper = 2;
 const _defender = 3;
 const _medic = 4;
+const _supporter = 5;
 const _specialist = 7;
 const _vanguard = 8;
 const _melee = 9;
@@ -35,6 +37,95 @@ void main() {
 
   List<String> ids(RecruitCombination? combination) =>
       [for (final entry in combination!.candidates) entry.operatorId];
+
+  group('coming operators', () {
+    final coming =
+        RecruitEngine(recruitFixture.withAdded(recruitComingFixture));
+    RecruitChange? change(List<int> tagIds) =>
+        coming.changeSince(engine, coming.evaluate(tagIds)!);
+
+    test('leave a combination of others as it is', () {
+      expect(change([_sniper]), isNull);
+      // La Pluma is a guard, but not a one-star one.
+      expect(change([_robot]), isNull);
+    });
+
+    test('are named with what the tags returned before', () {
+      final healing = change([_seniorOperator, _healing])!;
+      expect(ids(healing.before), ['char_128_plosis']);
+      expect(
+        [for (final entry in healing.added) entry.operatorId],
+        ['char_473_mberry'],
+      );
+    });
+
+    test('make tags match that nobody answered to', () {
+      final melee = change([_supporter, _melee])!;
+      expect(melee.before, isNull);
+      expect(coming.evaluate([_supporter, _melee])!.guaranteedRarity, 4);
+      // Two six-stars, which only come with the tag that forces them.
+      final forced = coming.evaluate([_topOperator, _specialist])!;
+      expect(ids(forced), ['char_437_mizuki']);
+      expect(coming.changeSince(engine, forced)!.before, isNull);
+      expect(change([_specialist]), isNull);
+    });
+
+    test('are compared at the same time and for the same operator', () {
+      final short = coming.bands.first;
+      // Roberta is a four-star: in the pool of the shortest time too, where
+      // La Pluma is not.
+      final support = coming.evaluate([_support], atMost: short)!;
+      final changed = coming.changeSince(engine, support, atMost: short)!.added;
+      expect([for (final entry in changed) entry.rarity], [4]);
+      final guards = coming.evaluate([_guard], atMost: short)!;
+      expect(coming.changeSince(engine, guards, atMost: short), isNull);
+      expect(coming.changeSince(engine, guards), isNotNull);
+
+      final castle = coming.evaluate([_guard], including: 'char_286_cast3')!;
+      expect(
+        coming.changeSince(engine, castle, including: 'char_286_cast3'),
+        isNull,
+      );
+    });
+
+    test('can move a result to a longer time', () {
+      // Starters come at 7:30 and below; a made-up five-star starter makes
+      // the nine hours return somebody.
+      final later = RecruitEngine(
+        recruitFixture.withAdded(const [
+          RecruitPoolEntry(operatorId: 'x', rarity: 5, tagIds: [_starter]),
+        ]),
+      );
+      final result = later.evaluate([_starter])!;
+      expect(result.shorterTime, isFalse);
+      final change = later.changeSince(engine, result)!;
+      expect(change.before!.shorterTime, isTrue);
+      expect([for (final entry in change.added) entry.operatorId], ['x']);
+    });
+
+    test('take a guarantee away', () {
+      expect(coming.lostGuarantees(engine, 4), isEmpty);
+      // A made-up four-star with the tag only five-stars have.
+      final lower = RecruitEngine(
+        recruitFixture.withAdded(const [
+          RecruitPoolEntry(
+            operatorId: 'x',
+            rarity: 4,
+            tagIds: [_crowdControl, _ranged],
+          ),
+        ]),
+      );
+      expect(engine.evaluate([_crowdControl])!.guaranteedRarity, 5);
+      final lost = lower.lostGuarantees(engine, 5);
+      expect([
+        for (final result in lost) result.tagIds,
+      ], [
+        [_crowdControl],
+      ]);
+      expect(lost.single.guaranteedRarity, 4);
+      expect(lower.lostGuarantees(engine, 4), isEmpty);
+    });
+  });
 
   group('evaluate', () {
     test('judges a combination at the longest recruitment', () {

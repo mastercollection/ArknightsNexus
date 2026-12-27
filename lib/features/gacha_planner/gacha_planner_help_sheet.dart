@@ -34,10 +34,20 @@ Future<void> showGachaPlannerHelpSheet(
                 ('tables', ['costs', 'income', 'signIn', 'tickets']),
                 (
                   'assumed',
-                  ['days', 'own', 'free', 'selection', 'pity', 'estimate']
+                  [
+                    'days',
+                    'own',
+                    'free',
+                    'selection',
+                    'pity',
+                    'carry',
+                    'records',
+                    'sixDay',
+                    'estimate',
+                  ]
                 ),
                 ('odds', ['exact', 'mean', 'left']),
-                ('missing', ['permits', 'results']),
+                ('missing', ['permits']),
               ].indexed) ...[
                 if (index > 0) const SizedBox(height: 18),
                 RdHeading(

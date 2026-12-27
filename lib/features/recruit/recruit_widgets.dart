@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/account_profile.dart';
 import '../../domain/recruit_data.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/recruit_engine.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart';
 import 'recruit_providers.dart';
 
 /// A recruitment time as the game's timer shows it: `9:00`, `3:50`.
@@ -65,6 +67,152 @@ class RecruitGuaranteeBadge extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The switch that counts the operators coming to the region's recruitment,
+/// with what that means while it is on. Nothing where there are none.
+class RecruitComingSwitch extends ConsumerWidget {
+  const RecruitComingSwitch({
+    required this.view,
+    required this.i18n,
+    this.padding = EdgeInsets.zero,
+    super.key,
+  });
+
+  final RecruitView view;
+  final NexusI18n i18n;
+
+  /// Around the switch when there is one.
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (view.coming.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final on = view.before != null;
+    final sources = {
+      for (final coming in view.coming.values) coming.source.toUpperCase(),
+    };
+    return Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RdChip(
+            key: const Key('recruit-coming'),
+            label: i18n.t(
+              'recruit.coming.switch',
+              {'count': view.coming.length},
+            ),
+            selected: on,
+            leading: Icon(
+              on ? Icons.check_box_outlined : Icons.check_box_outline_blank,
+              size: 16,
+              color: on ? RdColors.accentText : RdColors.text3,
+            ),
+            onPressed: () =>
+                ref.read(recruitSelectionProvider.notifier).setWithComing(!on),
+          ),
+          if (on) ...[
+            const SizedBox(height: 6),
+            Text(
+              i18n.t('recruit.coming.note', {'source': sources.join(' · ')}),
+              key: const Key('recruit-coming-note'),
+              style: RdText.caption,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Says that recruitment does not return [operatorId] yet; nothing for an
+/// operator it returns. Most are in the region already, only not in its
+/// recruitment: one that is not gets the badge every other page gives it.
+class RecruitComingBadge extends StatelessWidget {
+  const RecruitComingBadge({
+    required this.operatorId,
+    required this.view,
+    required this.i18n,
+    super.key,
+  });
+
+  final String operatorId;
+  final RecruitView view;
+  final NexusI18n i18n;
+
+  /// The badge's words; null for an operator recruitment returns.
+  static String? labelOf(NexusI18n i18n, RecruitView view, String operatorId) {
+    final source = view.coming[operatorId]?.source;
+    if (source == null) {
+      return null;
+    }
+    return switch (view.operators[operatorId]?.unreleasedSource) {
+      final unreleased? => unreleasedLabel(i18n, unreleased),
+      null => i18n.t('recruit.coming.badge', {'source': source.toUpperCase()}),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      switch (labelOf(i18n, view, operatorId)) {
+        final label? => UnreleasedBadge(
+            label: label,
+            tooltip: i18n.t('recruit.coming.badge.description', {
+              'source': view.coming[operatorId]!.source.toUpperCase(),
+            }),
+            small: true,
+          ),
+        null => const SizedBox.shrink(),
+      };
+}
+
+/// The mark of a combination the coming operators change, with what its
+/// tags return until then.
+class RecruitChangeNote extends StatelessWidget {
+  const RecruitChangeNote({
+    required this.change,
+    required this.i18n,
+    super.key,
+  });
+
+  final RecruitChange change;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) {
+    final before = change.before;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 1),
+          child:
+              Icon(Icons.compare_arrows, size: 16, color: RdColors.unreleased),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            before == null
+                ? i18n.t('recruit.coming.changed.new')
+                : i18n.t('recruit.coming.changed', {
+                    'guarantee': i18n.t(
+                      before.singleRarity
+                          ? 'recruit.guarantee.exact'
+                          : 'recruit.guarantee.atLeast',
+                      {'rarity': recruitStars(i18n, before.guaranteedRarity)},
+                    ),
+                    'count': before.candidates.length,
+                  }),
+            style: RdText.small.copyWith(color: RdColors.unreleased),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -258,6 +406,7 @@ class RecruitCandidateChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = view.nameOf(entry.operatorId);
+    final coming = RecruitComingBadge.labelOf(i18n, view, entry.operatorId);
     final account = this.account;
     final owned = account?.operator(entry.operatorId);
     final String? ownership = account == null
@@ -274,6 +423,7 @@ class RecruitCandidateChip extends StatelessWidget {
         name,
         recruitStars(i18n, entry.rarity),
         if (ownership != null) ownership,
+        if (coming != null) coming,
         if (favorite) i18n.t('rd.operators.detail.favorite'),
       ].join(', '),
       onTap: onTap,
@@ -317,27 +467,43 @@ class RecruitCandidateChip extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 1),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: recruitStars(i18n, entry.rarity),
-                              style: const TextStyle(color: RdColors.rarity),
-                            ),
-                            if (ownership != null)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text.rich(
                               TextSpan(
-                                text: ' · $ownership',
-                                style: TextStyle(
-                                  color: owned == null
-                                      ? RdColors.accentText
-                                      : RdColors.text3,
-                                ),
+                                children: [
+                                  TextSpan(
+                                    text: recruitStars(i18n, entry.rarity),
+                                    style:
+                                        const TextStyle(color: RdColors.rarity),
+                                  ),
+                                  if (ownership != null)
+                                    TextSpan(
+                                      text: ' · $ownership',
+                                      style: TextStyle(
+                                        color: owned == null
+                                            ? RdColors.accentText
+                                            : RdColors.text3,
+                                      ),
+                                    ),
+                                ],
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                          ),
+                          if (coming != null) ...[
+                            const SizedBox(width: 6),
+                            RecruitComingBadge(
+                              operatorId: entry.operatorId,
+                              view: view,
+                              i18n: i18n,
+                            ),
                           ],
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11),
+                        ],
                       ),
                     ],
                   ),
@@ -364,6 +530,7 @@ class RecruitCombinationCard extends StatefulWidget {
     required this.view,
     required this.i18n,
     required this.onOpenOperator,
+    this.change,
     this.account,
     this.favorites = const {},
     this.collapsedCount = 12,
@@ -374,6 +541,9 @@ class RecruitCombinationCard extends StatefulWidget {
   final RecruitView view;
   final NexusI18n i18n;
   final ValueChanged<String> onOpenOperator;
+
+  /// What the coming operators change; null for nothing.
+  final RecruitChange? change;
   final AccountProfile? account;
   final Set<String> favorites;
   final int collapsedCount;
@@ -393,13 +563,20 @@ class _RecruitCombinationCardState extends State<RecruitCombinationCard> {
     final candidates = combination.candidates;
     // One more than the limit is shown rather than hidden behind a button.
     final collapsible = candidates.length > widget.collapsedCount + 1;
+    final change = widget.change;
+    // The coming operators are what is new, so none hides behind the button.
     final shown = collapsible && !_expanded
-        ? candidates.take(widget.collapsedCount).toList()
+        ? [
+            ...candidates.take(widget.collapsedCount),
+            for (final entry in candidates.skip(widget.collapsedCount))
+              if (change?.added.contains(entry) ?? false) entry,
+          ]
         : candidates;
     final compact = context.rdLayout == RdLayout.compact;
 
     return RdCard.tile(
       padding: EdgeInsets.all(compact ? 12 : 14),
+      borderColor: change == null ? RdColors.hairline : RdColors.unreleasedLine,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -436,6 +613,10 @@ class _RecruitCombinationCardState extends State<RecruitCombinationCard> {
               ),
             ],
           ),
+          if (change != null) ...[
+            const SizedBox(height: 8),
+            RecruitChangeNote(change: change, i18n: i18n),
+          ],
           const SizedBox(height: 10),
           Wrap(
             spacing: 6,

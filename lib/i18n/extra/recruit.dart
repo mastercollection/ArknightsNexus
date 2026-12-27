@@ -43,6 +43,18 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.allHidden.title': '{rarity} 이상이 확정되는 조합이 없습니다',
     'recruit.results.allHidden.message': '숨기기를 끄면 나머지 조합이 보입니다.',
     'recruit.results.hidden': '{rarity} 미만 조합 {count}개를 숨겼습니다.',
+    'recruit.coming.switch': '추가 예정 오퍼레이터 {count}명 포함',
+    'recruit.coming.note':
+        '{source} 공개모집에 먼저 추가된 오퍼레이터를 넣어 계산한 추정입니다. 이 서버에 추가되는 시기와 대상은 다를 수 있습니다.',
+    'recruit.coming.badge': '추가 예정 · {source}',
+    'recruit.coming.badge.description':
+        '{source} 공개모집에는 이미 추가되었고, 이 서버의 공개모집에서는 아직 나오지 않습니다.',
+    'recruit.coming.changed': '결과가 바뀝니다. 지금은 {guarantee}, 후보 {count}명입니다.',
+    'recruit.coming.changed.new': '결과가 바뀝니다. 지금은 나오는 오퍼레이터가 없습니다.',
+    'recruit.coming.lost': '추가되면 {rarity} 이상이 확정되지 않는 조합 · {count}',
+    'recruit.coming.lookup.title': '아직 공개모집에 나오지 않는 오퍼레이터입니다',
+    'recruit.coming.lookup.message':
+        '{source} 공개모집에는 이미 추가되었습니다. 추가 예정 오퍼레이터를 포함하면 조합을 볼 수 있습니다.',
     'recruit.data.partial': '공개모집 데이터 일부를 읽지 못했습니다. 결과가 실제와 다를 수 있습니다.',
     'recruit.data.missing.title': '이 서버의 공개모집 데이터가 없습니다',
     'recruit.data.missing.message': '서버 데이터를 다시 확인해 보세요.',
@@ -140,6 +152,15 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.allHidden.title': '没有必得{rarity}及以上的组合',
     'recruit.results.allHidden.message': '关闭隐藏即可查看其余组合。',
     'recruit.results.hidden': '已隐藏 {count}个低于{rarity}的组合。',
+    'recruit.coming.switch': '包含即将加入的 {count}名干员',
+    'recruit.coming.note': '将已先加入 {source} 公开招募的干员计入后的推测结果。该区域实际加入的时间和干员可能不同。',
+    'recruit.coming.badge': '即将加入 · {source}',
+    'recruit.coming.badge.description': '已加入 {source} 的公开招募，但尚未加入该区域的公开招募。',
+    'recruit.coming.changed': '结果会变化。目前为{guarantee}，候选 {count}名。',
+    'recruit.coming.changed.new': '结果会变化。目前没有符合的干员。',
+    'recruit.coming.lost': '加入后不再必得{rarity}及以上的组合 · {count}',
+    'recruit.coming.lookup.title': '该干员尚未加入公开招募',
+    'recruit.coming.lookup.message': '已加入 {source} 的公开招募。包含即将加入的干员后即可查看标签组合。',
     'recruit.data.partial': '部分公开招募数据未能读取，结果可能与实际不符。',
     'recruit.data.missing.title': '该区域没有公开招募数据',
     'recruit.data.missing.message': '请重新检查区域数据。',
@@ -231,6 +252,18 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.allHidden.title': '{rarity}以上が確定する組み合わせはありません',
     'recruit.results.allHidden.message': '非表示をオフにすると残りの組み合わせが表示されます。',
     'recruit.results.hidden': '{rarity}未満の組み合わせ{count}件を非表示にしました。',
+    'recruit.coming.switch': '追加予定のオペレーター{count}名を含める',
+    'recruit.coming.note':
+        '{source}の公開求人に先に追加されたオペレーターを含めて計算した推定です。このサーバーで追加される時期や対象は異なる場合があります。',
+    'recruit.coming.badge': '追加予定 · {source}',
+    'recruit.coming.badge.description':
+        '{source}の公開求人には追加済みですが、このサーバーの公開求人にはまだ出現しません。',
+    'recruit.coming.changed': '結果が変わります。現在は{guarantee}、候補 {count}名です。',
+    'recruit.coming.changed.new': '結果が変わります。現在は該当するオペレーターがいません。',
+    'recruit.coming.lost': '追加されると{rarity}以上が確定しなくなる組み合わせ · {count}',
+    'recruit.coming.lookup.title': '公開求人にはまだ出現しないオペレーターです',
+    'recruit.coming.lookup.message':
+        '{source}の公開求人には追加済みです。追加予定のオペレーターを含めると組み合わせを確認できます。',
     'recruit.data.partial': '公開求人データの一部を読み込めませんでした。結果が実際と異なる場合があります。',
     'recruit.data.missing.title': 'このサーバーの公開求人データがありません',
     'recruit.data.missing.message': 'サーバーのデータをもう一度確認してください。',
@@ -328,6 +361,15 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
     'recruit.results.allHidden.title': '沒有必得{rarity}以上的組合',
     'recruit.results.allHidden.message': '關閉隱藏即可查看其餘組合。',
     'recruit.results.hidden': '已隱藏 {count}個低於{rarity}的組合。',
+    'recruit.coming.switch': '包含即將加入的 {count}名幹員',
+    'recruit.coming.note': '將已先加入 {source} 公開招募的幹員計入後的推測結果。此區域實際加入的時間和幹員可能不同。',
+    'recruit.coming.badge': '即將加入 · {source}',
+    'recruit.coming.badge.description': '已加入 {source} 的公開招募，但尚未加入此區域的公開招募。',
+    'recruit.coming.changed': '結果會改變。目前為{guarantee}，候選 {count}名。',
+    'recruit.coming.changed.new': '結果會改變。目前沒有符合的幹員。',
+    'recruit.coming.lost': '加入後不再必得{rarity}以上的組合 · {count}',
+    'recruit.coming.lookup.title': '此幹員尚未加入公開招募',
+    'recruit.coming.lookup.message': '已加入 {source} 的公開招募。包含即將加入的幹員後即可查看標籤組合。',
     'recruit.data.partial': '部分公開招募資料無法讀取，結果可能與實際不符。',
     'recruit.data.missing.title': '此區域沒有公開招募資料',
     'recruit.data.missing.message': '請重新檢查區域資料。',
@@ -422,6 +464,21 @@ const Map<String, Map<String, String>> recruitExtraMessages = {
         'No combination guarantees {rarity} or better',
     'recruit.results.allHidden.message': 'Turn the filter off to see the rest.',
     'recruit.results.hidden': 'Hidden below {rarity}: {count}.',
+    'recruit.coming.switch': 'Include {count} coming operators',
+    'recruit.coming.note':
+        'An estimate that counts the operators already added to Recruitment on {source}. When they arrive on this server, and which of them, may differ.',
+    'recruit.coming.badge': 'Coming · {source}',
+    'recruit.coming.badge.description':
+        'Already in Recruitment on {source}, but not yet on this server.',
+    'recruit.coming.changed':
+        'This result changes. Currently {guarantee}, candidates: {count}.',
+    'recruit.coming.changed.new':
+        'This result changes. Currently nobody matches these tags.',
+    'recruit.coming.lost':
+        'No longer guarantee {rarity} or better once they are added · {count}',
+    'recruit.coming.lookup.title': 'This operator is not in Recruitment yet',
+    'recruit.coming.lookup.message':
+        'They are already in Recruitment on {source}. Include the coming operators to see their combinations.',
     'recruit.data.partial':
         'Part of the recruitment data could not be read. Results may differ from the game.',
     'recruit.data.missing.title': 'No recruitment data for this server',

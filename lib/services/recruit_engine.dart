@@ -66,6 +66,19 @@ class RecruitCombination {
       candidates.any((entry) => entry.operatorId == operatorId);
 }
 
+/// How the operators coming to a region's recruitment change what a set of
+/// tags returns.
+class RecruitChange {
+  const RecruitChange({required this.before, required this.added});
+
+  /// What the tags return without the coming operators; null when they match
+  /// nobody.
+  final RecruitCombination? before;
+
+  /// The coming operators among the candidates.
+  final List<RecruitPoolEntry> added;
+}
+
 /// Works out what tag combinations of a region's public recruitment return.
 ///
 /// The rules, all read from the region's [RecruitData]:
@@ -267,6 +280,50 @@ class RecruitEngine {
     }
     return null;
   }
+
+  /// What sets [result], which this engine gave, apart from what [earlier]
+  /// (the same region's without the coming operators) gives for the same
+  /// tags; null when both give the same operators at the same times.
+  /// [including] and [atMost] are the ones [result] was asked for with.
+  RecruitChange? changeSince(
+    RecruitEngine earlier,
+    RecruitCombination result, {
+    String? including,
+    RecruitBand? atMost,
+  }) {
+    final before = earlier.evaluate(
+      result.tagIds,
+      including: including,
+      atMost: atMost,
+    );
+    final known = {
+      for (final entry in before?.candidates ?? const <RecruitPoolEntry>[])
+        entry.operatorId,
+    };
+    final added = [
+      for (final entry in result.candidates)
+        if (!known.contains(entry.operatorId)) entry,
+    ];
+    final same = before != null &&
+        added.isEmpty &&
+        before.candidates.length == result.candidates.length &&
+        before.minMinutes == result.minMinutes &&
+        before.maxMinutes == result.maxMinutes;
+    return same ? null : RecruitChange(before: before, added: added);
+  }
+
+  /// What is left of the combinations [earlier] lists in [guaranteed] for
+  /// [minRarity] and that no longer guarantee it, in the order of that list.
+  List<RecruitCombination> lostGuarantees(
+    RecruitEngine earlier,
+    int minRarity,
+  ) =>
+      [
+        for (final before in earlier.guaranteed(minRarity))
+          if (evaluate(before.tagIds) case final now?
+              when now.shorterTime || now.guaranteedRarity < minRarity)
+            now,
+      ];
 
   /// Every combination of one to [recruitCombinationSize] of the [selected]
   /// tags that matches someone: highest guarantee first, then the fewest

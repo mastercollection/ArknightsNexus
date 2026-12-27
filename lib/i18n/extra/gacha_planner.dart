@@ -19,6 +19,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         '계정에서 불러온 {date} 기준 값입니다. 그 뒤의 수입은 자동으로 더하며, 값을 고치면 그 값의 기준일만 오늘로 바뀝니다. 허가증은 계정 데이터에 없으니 직접 입력해 주세요.',
     'gacha_planner.holdings.entered': '{date}에 입력',
     'gacha_planner.holdings.kernel': '커널 배너에만 사용',
+    'gacha_planner.holdings.charged':
+        '기록한 횟수에 든 자원을 여기서 빼고 계산합니다: {amount}. 게임에 보이는 지금 값으로 고치면 그 자원에서는 더 빼지 않습니다.',
     'gacha_planner.holdings.use': '{date} 계정 값으로 되돌리기',
     'gacha_planner.convert': '순오리지늄도 사용',
     'gacha_planner.convert.note':
@@ -64,9 +66,17 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.unknown':
         '링크의 배너가 이 서버의 일정에 없습니다. 이미 끝났거나, 열리는 시기를 추정할 수 없거나, 미실장 콘텐츠가 숨겨져 있을 수 있습니다.',
     'gacha_planner.events.missing': '이벤트 데이터를 불러오지 못해 출석 보상과 이벤트 추정치가 빠져 있습니다.',
+    'gacha_planner.full':
+        '플래너의 저장 공간이 가득 차 방금 바꾼 내용을 적용하지 않았습니다. 끝난 배너나 필요 없는 기록을 지워 주세요. 저장 공간은 모든 서버가 함께 씁니다.',
     'gacha_planner.gone':
-        '횟수를 계획했던 배너가 끝났습니다: {names}. 쓴 자원은 보유 자원에 직접 반영해 주세요.',
-    'gacha_planner.gone.clear': '이 계획 지우기',
+        '횟수를 계획했던 배너가 끝났습니다. 배너를 눌러 실제로 뽑은 횟수를 기록하거나, 쓴 자원을 보유 자원에 반영한 뒤 지워 주세요.',
+    'gacha_planner.gone.clear': '끝난 배너 지우기',
+    'gacha_planner.gone.title': '끝난 배너',
+    'gacha_planner.gone.recorded':
+        '기록한 횟수는 마지막 6★ 이후 횟수에 계속 쓰입니다. 지워도 그 횟수는 이어집니다.',
+    'gacha_planner.gone.planned': '계획 {count}회',
+    'gacha_planner.gone.unpaid':
+        '이 가운데 {count}회는 아직 보유 자원에서 빼고 있습니다. 지우기 전에 보유 자원의 합성옥과 허가증을 고쳐 주세요.',
     'gacha_planner.row.open': '진행 중',
     'gacha_planner.row.available': '가능한 횟수',
     'gacha_planner.row.spend': '쓸 횟수',
@@ -80,6 +90,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.row.income.none': '이 배너까지 더해지는 수입이 없습니다.',
     'gacha_planner.row.signIn': '출석 이벤트 보상 포함',
     'gacha_planner.row.payment': '쓰는 자원',
+    'gacha_planner.row.payment.recorded': '뽑은 횟수에 쓴 자원 (추정)',
     'gacha_planner.row.after': '남는 자원',
     'gacha_planner.line.signIn': '{name} (출석 보상)',
     'gacha_planner.line.allowance': '{name} (내 추정치)',
@@ -91,6 +102,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.line.other': '그 밖의 횟수 {count}개월 (내 추정치)',
     'gacha_planner.odds.title': '획득 확률',
     'gacha_planner.odds.line': '{name} · {count}회 안에 1명 이상',
+    'gacha_planner.odds.line.more': '{name} · 앞으로 {count}회 안에 1명 이상',
+    'gacha_planner.odds.recorded': '{name} · 기록한 {count}회 안에',
+    'gacha_planner.odds.came': '획득',
+    'gacha_planner.odds.any': '누구든 6★을 1명 이상 얻을 확률은 {count}회에 {chance}입니다.',
     'gacha_planner.odds.anyone': '특정 픽업 6★ 1명',
     'gacha_planner.odds.oneOf': '대상 6★ {count}명 중 특정 1명',
     'gacha_planner.odds.choose': '목표 오퍼레이터 선택',
@@ -108,7 +123,16 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.pity.note.kernel': '커널 헤드헌팅 공통',
     'gacha_planner.pity.note.own': '이 배너에서만 계산',
     'gacha_planner.pity.carried':
-        '앞서 같은 횟수를 공유하는 배너에 횟수를 계획해 두어, 마지막 6★ 이후 0회에서 시작하는 것으로 계산합니다.',
+        '앞선 배너에 계획한 횟수를 이어서 계산합니다. 추정: 이 배너를 시작할 때 마지막 6★ 이후 평균 {mean}회입니다.',
+    'gacha_planner.pity.day.set': '마지막 6★을 얻은 날 입력',
+    'gacha_planner.pity.day': '마지막 6★: {date}',
+    'gacha_planner.pity.day.remove': '날짜 지우기',
+    'gacha_planner.pity.day.note':
+        '이 날짜 뒤에 기록한 횟수를 셉니다. 같은 날 6★을 얻은 뒤에 더 뽑았다면 위의 횟수를 고쳐 주세요.',
+    'gacha_planner.pity.impossible':
+        '6★ 없이 {count}회를 뽑은 것으로 되어 있지만 {max}회를 넘을 수는 없습니다. 마지막 6★을 얻은 날이나 횟수를 입력해 주세요. 그때까지는 평균 {mean}회로 추정합니다.',
+    'gacha_planner.pity.came':
+        '마지막 6★ 이후 횟수({count}회)에 목표를 얻은 기록까지 들어 있습니다. 그 6★을 얻은 날이나 그 뒤의 횟수를 입력해 주세요. 그때까지는 평균 {mean}회로 추정합니다.',
     'gacha_planner.selection': '{count}회 뒤 다음 6★을 픽업으로 확정',
     'gacha_planner.selection.note':
         '"{name}" 규칙을 이 앱이 정한 횟수로 계산합니다. 게임 테이블에는 횟수가 없습니다. 모든 단독 픽업 배너에 적용됩니다.',
@@ -119,8 +143,28 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.tickets': '전용 허가증',
     'gacha_planner.only.tickets.note': '출석 이벤트로 받는 전용 허가증 {count}회분',
     'gacha_planner.only.kernel': '커널 헤드헌팅 허가증 {count}회분을 쓸 수 있습니다.',
+    'gacha_planner.only.recorded':
+        '기록한 횟수에는 그날까지의 무료 헤드헌팅과 전용 허가증 {count}회분을 먼저 쓴 것으로 봅니다 (추정).',
+    'gacha_planner.record.title': '실제로 뽑은 횟수',
+    'gacha_planner.record.none':
+        '뽑은 횟수를 기록하면 계획한 횟수를 그만큼 대신하고, 뒤의 배너까지 다시 계산합니다.',
+    'gacha_planner.record.add': '뽑은 횟수 기록',
+    'gacha_planner.record.edit': '기록 수정',
+    'gacha_planner.record.remove': '{date} 기록 삭제',
+    'gacha_planner.record.date': '뽑은 날짜',
+    'gacha_planner.record.pulls': '횟수',
+    'gacha_planner.record.paid': '보유 자원에 이미 반영됨',
+    'gacha_planner.record.unpaid': '보유 자원에서 뺌',
+    'gacha_planner.record.partly': '이 가운데 {count}회분만 보유 자원에서 뺌',
+    'gacha_planner.record.paid.switch': '보유 자원에 이미 반영함',
+    'gacha_planner.record.paid.note': '끄면 이 횟수에 든 자원을 보유 자원에서 뺍니다.',
+    'gacha_planner.record.came': '{name} 획득',
+    'gacha_planner.record.full':
+        '기록은 서버마다 {count}개까지 둘 수 있습니다. 끝난 배너의 기록을 지워 주세요.',
     'gacha_planner.custom.add': '배너 직접 추가',
     'gacha_planner.custom.edit': '배너 수정',
+    'gacha_planner.custom.unpaid':
+        '기록한 횟수 가운데 {count}회는 아직 보유 자원에서 빼고 있습니다. 삭제하기 전에 보유 자원의 합성옥과 허가증을 고쳐 주세요.',
     'gacha_planner.custom.remove': '삭제',
     'gacha_planner.custom.tag': '직접 추가',
     'gacha_planner.custom.name': '이름',
@@ -151,6 +195,12 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         '픽업이 1명인 배너에서 {selection}회 뒤 다음 6★이 픽업으로 확정된다는 횟수는 이 앱이 정한 값입니다. 배너에서 끌 수 있습니다.',
     'gacha_planner.help.assumed.pity':
         '마지막 6★ 이후 횟수는 표준 계열끼리, 커널 계열끼리 이어지고 한정·콜라보 등은 배너마다 따로 센다고 봅니다.',
+    'gacha_planner.help.assumed.carry':
+        '횟수를 계획한 배너 다음에는 마지막 6★ 이후 횟수가 하나로 정해지지 않으므로, 가능한 모든 횟수의 확률을 이어서 계산합니다. 목표를 먼저 얻더라도 계획한 횟수는 모두 뽑는 것으로 봅니다.',
+    'gacha_planner.help.assumed.records':
+        '기록한 횟수에는 그날까지의 무료 헤드헌팅(하루 1회로 추정)과 전용 허가증을 먼저 쓴 것으로 보고, 나머지를 허가증, 합성옥 순서로 보유 자원에서 뺍니다. 자원마다 따로 보아, 기록한 날보다 뒤에 입력했거나 기록한 다음에 고친 자원은 그 자원으로 뽑은 횟수가 이미 반영된 것으로 봅니다.',
+    'gacha_planner.help.assumed.sixDay':
+        '마지막 6★을 얻은 날에 기록한 횟수는 그 6★보다 먼저 뽑은 것으로 봅니다. 목표를 얻었다고 표시했는데 그 날짜나 횟수가 없으면, 그 배너를 처음 기록한 날부터 뽑은 횟수 어딘가에서 6★이 나온 것으로 보고 추정합니다.',
     'gacha_planner.help.assumed.estimate':
         '미실장 배너는 다른 서버의 일정으로 추정한 달의 1일에 여는 것으로 계산합니다. 실제 날짜는 다를 수 있습니다.',
     'gacha_planner.help.odds': '확률',
@@ -162,8 +212,6 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.missing': '포함하지 않는 것',
     'gacha_planner.help.missing.permits':
         '허가증은 계정 데이터에 없어 직접 적어야 합니다. 상점과 이벤트 교환 횟수도 테이블에 총량이 없습니다.',
-    'gacha_planner.help.missing.results':
-        '실제로 뽑은 결과는 기록하지 않습니다. 헤드헌팅한 뒤에는 보유 자원과 6★ 이후 횟수를 고쳐 주세요.',
   },
   'cn': {
     'gacha_planner.tool.title': '寻访规划',
@@ -182,6 +230,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         '来自账号数据，以 {date} 为准，之后的收入会自动计入。修改数值后，仅该项的基准日变为今天。账号数据不含寻访凭证，请自行填写。',
     'gacha_planner.holdings.entered': '{date} 填写',
     'gacha_planner.holdings.kernel': '仅用于中坚卡池',
+    'gacha_planner.holdings.charged':
+        '已记录的寻访所消耗的资源会从这里扣除：{amount}。将数值改为游戏内的当前数量后，该资源不再重复扣除。',
     'gacha_planner.holdings.use': '恢复为 {date} 的账号数据',
     'gacha_planner.convert': '也使用至纯源石',
     'gacha_planner.convert.note': '合成玉不足时，每颗兑换为 {prime} 合成玉。每次寻访消耗 {pull} 合成玉。',
@@ -222,8 +272,14 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.schedule.empty': '没有符合条件的卡池',
     'gacha_planner.unknown': '链接中的卡池不在该服务器的日程中。它可能已结束、无法估算开放时间，或未实装内容已被隐藏。',
     'gacha_planner.events.missing': '无法加载活动数据，签到奖励与活动估算未计入。',
-    'gacha_planner.gone': '已规划的卡池已结束：{names}。请自行在持有资源中更新已消耗的数量。',
-    'gacha_planner.gone.clear': '清除这些规划',
+    'gacha_planner.full': '规划器的存储空间已满，刚才的更改未生效。请清除已结束的卡池或不需要的记录。所有服务器共用该存储空间。',
+    'gacha_planner.gone': '已规划的卡池已结束。请点击卡池记录实际寻访次数，或在持有资源中更新已消耗的数量后清除。',
+    'gacha_planner.gone.clear': '清除已结束的卡池',
+    'gacha_planner.gone.title': '已结束的卡池',
+    'gacha_planner.gone.recorded': '记录的次数会继续计入距上次 6★ 的次数，清除后仍会保留该次数。',
+    'gacha_planner.gone.planned': '规划 {count} 次',
+    'gacha_planner.gone.unpaid':
+        '其中 {count} 次仍在从持有资源中扣除。清除前请先更新持有资源中的合成玉与寻访凭证。',
     'gacha_planner.row.open': '进行中',
     'gacha_planner.row.available': '可用次数',
     'gacha_planner.row.spend': '使用次数',
@@ -236,6 +292,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.row.income.none': '到此卡池为止没有新增收入。',
     'gacha_planner.row.signIn': '计入签到活动奖励',
     'gacha_planner.row.payment': '消耗的资源',
+    'gacha_planner.row.payment.recorded': '已寻访次数消耗的资源（估算）',
     'gacha_planner.row.after': '剩余资源',
     'gacha_planner.line.signIn': '{name}（签到奖励）',
     'gacha_planner.line.allowance': '{name}（你的估算）',
@@ -247,6 +304,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.line.other': '其他寻访次数 {count} 个月（你的估算）',
     'gacha_planner.odds.title': '获得概率',
     'gacha_planner.odds.line': '{name} · {count} 次内至少 1 名',
+    'gacha_planner.odds.line.more': '{name} · 再寻访 {count} 次内至少 1 名',
+    'gacha_planner.odds.recorded': '{name} · 已记录的 {count} 次内',
+    'gacha_planner.odds.came': '已获得',
+    'gacha_planner.odds.any': '{count} 次内获得至少 1 名任意 6★ 的概率为 {chance}。',
     'gacha_planner.odds.anyone': '某一名概率提升的 6★',
     'gacha_planner.odds.oneOf': '{count} 名 6★ 中的某一名',
     'gacha_planner.odds.choose': '选择目标干员',
@@ -261,7 +322,16 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.pity.note.standard': '标准・定向寻访共用',
     'gacha_planner.pity.note.kernel': '中坚寻访共用',
     'gacha_planner.pity.note.own': '仅计算此卡池',
-    'gacha_planner.pity.carried': '之前共用计数的卡池已有规划，因此按距上次 6★ 为 0 次开始计算。',
+    'gacha_planner.pity.carried':
+        '延续之前卡池的规划次数计算。估算：此卡池开始时，距上次 6★ 平均为 {mean} 次。',
+    'gacha_planner.pity.day.set': '填写上次获得 6★ 的日期',
+    'gacha_planner.pity.day': '上次 6★：{date}',
+    'gacha_planner.pity.day.remove': '清除日期',
+    'gacha_planner.pity.day.note': '计入该日期之后记录的次数。如果当天获得 6★ 后又进行了寻访，请修改上方的次数。',
+    'gacha_planner.pity.impossible':
+        '目前显示连续 {count} 次未获得 6★，但最多不会超过 {max} 次。请填写上次获得 6★ 的日期或次数，在此之前按平均 {mean} 次估算。',
+    'gacha_planner.pity.came':
+        '距上次 6★ 的次数（{count} 次）中包含了获得目标干员的记录。请填写获得该 6★ 的日期或其后的次数，在此之前按平均 {mean} 次估算。',
     'gacha_planner.selection': '{count} 次后，下一名 6★ 必为概率提升干员',
     'gacha_planner.selection.note':
         '按本应用设定的次数计算“{name}”规则，游戏数据表中没有该次数。适用于所有单人概率提升卡池。',
@@ -272,8 +342,26 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.tickets': '专属凭证',
     'gacha_planner.only.tickets.note': '签到活动赠送的专属凭证，共 {count} 次',
     'gacha_planner.only.kernel': '可使用中坚寻访凭证 {count} 次。',
+    'gacha_planner.only.recorded':
+        '已记录的次数视为优先使用了截至当天的免费寻访与专属凭证，共 {count} 次（估算）。',
+    'gacha_planner.record.title': '实际寻访次数',
+    'gacha_planner.record.none': '记录实际寻访次数后，会抵扣相应的规划次数，并重新计算之后的卡池。',
+    'gacha_planner.record.add': '记录寻访次数',
+    'gacha_planner.record.edit': '编辑记录',
+    'gacha_planner.record.remove': '删除 {date} 的记录',
+    'gacha_planner.record.date': '寻访日期',
+    'gacha_planner.record.pulls': '次数',
+    'gacha_planner.record.paid': '已反映在持有资源中',
+    'gacha_planner.record.unpaid': '从持有资源中扣除',
+    'gacha_planner.record.partly': '仅从持有资源中扣除其中 {count} 次',
+    'gacha_planner.record.paid.switch': '已反映在持有资源中',
+    'gacha_planner.record.paid.note': '关闭后，会从持有资源中扣除这些次数消耗的资源。',
+    'gacha_planner.record.came': '已获得{name}',
+    'gacha_planner.record.full': '每个服务器最多保留 {count} 条记录。请清除已结束卡池的记录。',
     'gacha_planner.custom.add': '自行添加卡池',
     'gacha_planner.custom.edit': '编辑卡池',
+    'gacha_planner.custom.unpaid':
+        '已记录的次数中有 {count} 次仍在从持有资源中扣除。删除前请先更新持有资源中的合成玉与寻访凭证。',
     'gacha_planner.custom.remove': '删除',
     'gacha_planner.custom.tag': '自行添加',
     'gacha_planner.custom.name': '名称',
@@ -302,6 +390,12 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         '单人概率提升卡池在 {selection} 次后下一名 6★ 必为概率提升干员，该次数由本应用设定，可在卡池中关闭。',
     'gacha_planner.help.assumed.pity':
         '距上次 6★ 的次数在标准类之间、中坚类之间延续，限定、联动等卡池各自单独计算。',
+    'gacha_planner.help.assumed.carry':
+        '在已规划次数的卡池之后，距上次 6★ 的次数不再是一个确定的数字，因此会延续所有可能次数的概率进行计算。即使提前获得目标干员，也视为会用完规划的次数。',
+    'gacha_planner.help.assumed.records':
+        '已记录的次数视为优先使用截至当天的免费寻访（按每天 1 次估算）与专属凭证，其余依次从寻访凭证、合成玉中扣除。每种资源分别判断：如果是在记录日期之后填写，或在记录之后修改过，则用该资源进行的寻访视为已经反映。',
+    'gacha_planner.help.assumed.sixDay':
+        '在上次获得 6★ 当天记录的次数，视为在该 6★ 之前进行的寻访。如果已标记获得目标干员但没有填写日期或次数，则视为 6★ 出现在该卡池首次记录之后的某一次，并据此估算。',
     'gacha_planner.help.assumed.estimate':
         '未实装卡池按根据其他服务器日程估算的月份 1 日开放计算，实际日期可能不同。',
     'gacha_planner.help.odds': '概率',
@@ -313,7 +407,6 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.missing': '未包含的内容',
     'gacha_planner.help.missing.permits':
         '账号数据不含寻访凭证，需要自行填写。商店与活动兑换的次数在数据表中也没有总量。',
-    'gacha_planner.help.missing.results': '不会记录实际寻访结果。寻访后请更新持有资源与距上次 6★ 的次数。',
   },
   'jp': {
     'gacha_planner.tool.title': 'スカウトプランナー',
@@ -333,6 +426,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         'アカウントから読み込んだ{date}時点の数です。以降の収入は自動で加算されます。数値を変更すると、その項目の基準日だけが今日になります。スカウト券はアカウントデータに含まれないため、手動で入力してください。',
     'gacha_planner.holdings.entered': '{date}に入力',
     'gacha_planner.holdings.kernel': '中堅スカウト専用',
+    'gacha_planner.holdings.charged':
+        '記録した回数に使ったリソースをここから差し引いて計算します：{amount}。ゲーム内の現在の数に直すと、そのリソースからはもう差し引きません。',
     'gacha_planner.holdings.use': '{date}のアカウントの数に戻す',
     'gacha_planner.convert': '純正源石も使う',
     'gacha_planner.convert.note':
@@ -378,8 +473,17 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         'リンクのスカウトはこのサーバーの日程にありません。終了済みか、時期を推定できないか、未実装コンテンツが非表示の可能性があります。',
     'gacha_planner.events.missing':
         'イベントデータを読み込めないため、ログインボーナスとイベントの見込みは含まれていません。',
-    'gacha_planner.gone': '回数を計画していたスカウトが終了しました：{names}。使った分は所持リソースに反映してください。',
-    'gacha_planner.gone.clear': 'このプランを消す',
+    'gacha_planner.full':
+        'プランナーの保存容量がいっぱいのため、今の変更は反映されていません。終了したスカウトや不要な記録を消してください。保存容量は全サーバー共通です。',
+    'gacha_planner.gone':
+        '回数を計画していたスカウトが終了しました。タップして実際に引いた回数を記録するか、使った分を所持リソースに反映してから消してください。',
+    'gacha_planner.gone.clear': '終了したスカウトを消す',
+    'gacha_planner.gone.title': '終了したスカウト',
+    'gacha_planner.gone.recorded':
+        '記録した回数は、前回の★6からの回数に引き続き使われます。消してもその回数は引き継がれます。',
+    'gacha_planner.gone.planned': '計画 {count}回',
+    'gacha_planner.gone.unpaid':
+        'このうち{count}回分は、まだ所持リソースから差し引いています。消す前に所持リソースの合成玉とスカウト券を直してください。',
     'gacha_planner.row.open': '開催中',
     'gacha_planner.row.available': '可能な回数',
     'gacha_planner.row.spend': '使う回数',
@@ -392,6 +496,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.row.income.none': 'このスカウトまでに増える収入はありません。',
     'gacha_planner.row.signIn': 'ログインイベントの報酬を含める',
     'gacha_planner.row.payment': '使うリソース',
+    'gacha_planner.row.payment.recorded': '引いた分に使ったリソース（推定）',
     'gacha_planner.row.after': '残るリソース',
     'gacha_planner.line.signIn': '{name}（ログイン報酬）',
     'gacha_planner.line.allowance': '{name}（自分の見込み）',
@@ -403,6 +508,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.line.other': 'その他の回数 {count}か月（自分の見込み）',
     'gacha_planner.odds.title': '獲得確率',
     'gacha_planner.odds.line': '{name} · {count}回以内に1人以上',
+    'gacha_planner.odds.line.more': '{name} · あと{count}回以内に1人以上',
+    'gacha_planner.odds.recorded': '{name} · 記録した{count}回以内',
+    'gacha_planner.odds.came': '獲得',
+    'gacha_planner.odds.any': '★6を1人以上（誰でも）獲得する確率は、{count}回で{chance}です。',
     'gacha_planner.odds.anyone': 'ピックアップ★6のうち特定の1人',
     'gacha_planner.odds.oneOf': '対象の★6 {count}人のうち特定の1人',
     'gacha_planner.odds.choose': '目標のオペレーターを選ぶ',
@@ -419,7 +528,17 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.pity.note.standard': 'スタンダードスカウトで共通',
     'gacha_planner.pity.note.kernel': '中堅スカウトで共通',
     'gacha_planner.pity.note.own': 'このスカウトのみ',
-    'gacha_planner.pity.carried': '回数を共有する前のスカウトに計画があるため、前回の★6から0回として計算します。',
+    'gacha_planner.pity.carried':
+        '前のスカウトで計画した回数を引き継いで計算します。推定：このスカウトの開始時点で、前回の★6から平均{mean}回です。',
+    'gacha_planner.pity.day.set': '前回★6を獲得した日を入力',
+    'gacha_planner.pity.day': '前回の★6：{date}',
+    'gacha_planner.pity.day.remove': '日付を消す',
+    'gacha_planner.pity.day.note':
+        'この日より後に記録した回数を数えます。同じ日に★6の後でさらに引いた場合は、上の回数を直してください。',
+    'gacha_planner.pity.impossible':
+        '★6なしで{count}回引いたことになっていますが、{max}回を超えることはありません。前回★6を獲得した日か回数を入力してください。それまでは平均{mean}回と推定します。',
+    'gacha_planner.pity.came':
+        '前回の★6からの回数（{count}回）に、目標を獲得した記録まで含まれています。その★6を獲得した日か、その後の回数を入力してください。それまでは平均{mean}回と推定します。',
     'gacha_planner.selection': '{count}回以降、次の★6をピックアップ確定とする',
     'gacha_planner.selection.note':
         '「{name}」のルールをこのアプリが定めた回数で計算します。ゲームデータに回数はありません。1人ピックアップのスカウトすべてに適用されます。',
@@ -430,8 +549,27 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.tickets': '専用スカウト券',
     'gacha_planner.only.tickets.note': 'ログインイベントの専用スカウト券 {count}回分',
     'gacha_planner.only.kernel': '中堅スカウト券を{count}回分使えます。',
+    'gacha_planner.only.recorded':
+        '記録した回数には、その日までの無料スカウトと専用スカウト券{count}回分を先に使ったものとします（推定）。',
+    'gacha_planner.record.title': '実際に引いた回数',
+    'gacha_planner.record.none':
+        '引いた回数を記録すると、その分だけ計画した回数と置き換わり、後のスカウトまで計算し直します。',
+    'gacha_planner.record.add': '引いた回数を記録',
+    'gacha_planner.record.edit': '記録を編集',
+    'gacha_planner.record.remove': '{date}の記録を削除',
+    'gacha_planner.record.date': '引いた日',
+    'gacha_planner.record.pulls': '回数',
+    'gacha_planner.record.paid': '所持リソースに反映済み',
+    'gacha_planner.record.unpaid': '所持リソースから差し引き',
+    'gacha_planner.record.partly': 'このうち{count}回分だけ所持リソースから差し引き',
+    'gacha_planner.record.paid.switch': '所持リソースに反映済み',
+    'gacha_planner.record.paid.note': 'オフにすると、この回数に使ったリソースを所持リソースから差し引きます。',
+    'gacha_planner.record.came': '{name}を獲得',
+    'gacha_planner.record.full': '記録はサーバーごとに{count}件までです。終了したスカウトの記録を消してください。',
     'gacha_planner.custom.add': 'スカウトを手動で追加',
     'gacha_planner.custom.edit': 'スカウトを編集',
+    'gacha_planner.custom.unpaid':
+        '記録した回数のうち{count}回分は、まだ所持リソースから差し引いています。削除する前に所持リソースの合成玉とスカウト券を直してください。',
     'gacha_planner.custom.remove': '削除',
     'gacha_planner.custom.tag': '手動追加',
     'gacha_planner.custom.name': '名前',
@@ -460,6 +598,12 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         '1人ピックアップのスカウトで{selection}回以降の次の★6がピックアップ確定になるという回数は、このアプリが定めた値です。スカウトごとの詳細でオフにできます。',
     'gacha_planner.help.assumed.pity':
         '前回の★6からの回数は、スタンダードどうし・中堅どうしで引き継がれ、限定やコラボなどはスカウトごとに別に数えるものとします。',
+    'gacha_planner.help.assumed.carry':
+        '回数を計画したスカウトの後は、前回の★6からの回数が1つに決まらないため、あり得るすべての回数の確率を引き継いで計算します。目標を先に獲得しても、計画した回数はすべて引くものとします。',
+    'gacha_planner.help.assumed.records':
+        '記録した回数には、その日までの無料スカウト（1日1回と推定）と専用スカウト券を先に使ったものとし、残りをスカウト券、合成玉の順に所持リソースから差し引きます。リソースごとに判断し、記録した日より後に入力した場合や、記録した後に直した場合は、そのリソースで引いた分は反映済みとみなします。',
+    'gacha_planner.help.assumed.sixDay':
+        '前回★6を獲得した日に記録した回数は、その★6より前に引いたものとします。目標を獲得したと記録したのに日付も回数もない場合は、そのスカウトの最初の記録日以降のどこかで★6が出たものとして推定します。',
     'gacha_planner.help.assumed.estimate':
         '未実装のスカウトは、他サーバーの日程から推定した月の1日に始まるものとして計算します。実際の日付とは異なる場合があります。',
     'gacha_planner.help.odds': '確率',
@@ -471,8 +615,6 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.missing': '含まないもの',
     'gacha_planner.help.missing.permits':
         'スカウト券はアカウントデータにないため、手動で入力してください。購買部やイベントの交換分も、ゲームデータに合計はありません。',
-    'gacha_planner.help.missing.results':
-        '実際の結果は記録しません。スカウトした後は、所持リソースと★6からの回数を更新してください。',
   },
   'tw': {
     'gacha_planner.tool.title': '尋訪規劃',
@@ -491,6 +633,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         '來自帳號資料，以 {date} 為準，之後的收入會自動計入。修改數值後，僅該項的基準日變為今天。帳號資料不含尋訪憑證，請自行填寫。',
     'gacha_planner.holdings.entered': '{date} 填寫',
     'gacha_planner.holdings.kernel': '僅用於中堅卡池',
+    'gacha_planner.holdings.charged':
+        '已記錄的尋訪所消耗的資源會從這裡扣除：{amount}。將數值改為遊戲內的目前數量後，該資源不再重複扣除。',
     'gacha_planner.holdings.use': '恢復為 {date} 的帳號資料',
     'gacha_planner.convert': '也使用至純源石',
     'gacha_planner.convert.note': '合成玉不足時，每顆兌換為 {prime} 合成玉。每次尋訪消耗 {pull} 合成玉。',
@@ -531,8 +675,14 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.schedule.empty': '沒有符合條件的卡池',
     'gacha_planner.unknown': '連結中的卡池不在該伺服器的日程中。它可能已結束、無法估算開放時間，或未實裝內容已被隱藏。',
     'gacha_planner.events.missing': '無法載入活動資料，簽到獎勵與活動估算未計入。',
-    'gacha_planner.gone': '已規劃的卡池已結束：{names}。請自行在持有資源中更新已消耗的數量。',
-    'gacha_planner.gone.clear': '清除這些規劃',
+    'gacha_planner.full': '規劃器的儲存空間已滿，剛才的變更未生效。請清除已結束的卡池或不需要的記錄。所有伺服器共用該儲存空間。',
+    'gacha_planner.gone': '已規劃的卡池已結束。請點擊卡池記錄實際尋訪次數，或在持有資源中更新已消耗的數量後清除。',
+    'gacha_planner.gone.clear': '清除已結束的卡池',
+    'gacha_planner.gone.title': '已結束的卡池',
+    'gacha_planner.gone.recorded': '記錄的次數會繼續計入距上次 6★ 的次數，清除後仍會保留該次數。',
+    'gacha_planner.gone.planned': '規劃 {count} 次',
+    'gacha_planner.gone.unpaid':
+        '其中 {count} 次仍在從持有資源中扣除。清除前請先更新持有資源中的合成玉與尋訪憑證。',
     'gacha_planner.row.open': '進行中',
     'gacha_planner.row.available': '可用次數',
     'gacha_planner.row.spend': '使用次數',
@@ -545,6 +695,7 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.row.income.none': '到此卡池為止沒有新增收入。',
     'gacha_planner.row.signIn': '計入簽到活動獎勵',
     'gacha_planner.row.payment': '消耗的資源',
+    'gacha_planner.row.payment.recorded': '已尋訪次數消耗的資源（估算）',
     'gacha_planner.row.after': '剩餘資源',
     'gacha_planner.line.signIn': '{name}（簽到獎勵）',
     'gacha_planner.line.allowance': '{name}（你的估算）',
@@ -556,6 +707,10 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.line.other': '其他尋訪次數 {count} 個月（你的估算）',
     'gacha_planner.odds.title': '獲得機率',
     'gacha_planner.odds.line': '{name} · {count} 次內至少 1 名',
+    'gacha_planner.odds.line.more': '{name} · 再尋訪 {count} 次內至少 1 名',
+    'gacha_planner.odds.recorded': '{name} · 已記錄的 {count} 次內',
+    'gacha_planner.odds.came': '已獲得',
+    'gacha_planner.odds.any': '{count} 次內獲得至少 1 名任意 6★ 的機率為 {chance}。',
     'gacha_planner.odds.anyone': '某一名機率提升的 6★',
     'gacha_planner.odds.oneOf': '{count} 名 6★ 中的某一名',
     'gacha_planner.odds.choose': '選擇目標幹員',
@@ -570,7 +725,16 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.pity.note.standard': '標準・定向尋訪共用',
     'gacha_planner.pity.note.kernel': '中堅尋訪共用',
     'gacha_planner.pity.note.own': '僅計算此卡池',
-    'gacha_planner.pity.carried': '之前共用計數的卡池已有規劃，因此按距上次 6★ 為 0 次開始計算。',
+    'gacha_planner.pity.carried':
+        '延續之前卡池的規劃次數計算。估算：此卡池開始時，距上次 6★ 平均為 {mean} 次。',
+    'gacha_planner.pity.day.set': '填寫上次獲得 6★ 的日期',
+    'gacha_planner.pity.day': '上次 6★：{date}',
+    'gacha_planner.pity.day.remove': '清除日期',
+    'gacha_planner.pity.day.note': '計入該日期之後記錄的次數。如果當天獲得 6★ 後又進行了尋訪，請修改上方的次數。',
+    'gacha_planner.pity.impossible':
+        '目前顯示連續 {count} 次未獲得 6★，但最多不會超過 {max} 次。請填寫上次獲得 6★ 的日期或次數，在此之前按平均 {mean} 次估算。',
+    'gacha_planner.pity.came':
+        '距上次 6★ 的次數（{count} 次）中包含了獲得目標幹員的記錄。請填寫獲得該 6★ 的日期或其後的次數，在此之前按平均 {mean} 次估算。',
     'gacha_planner.selection': '{count} 次後，下一名 6★ 必為機率提升幹員',
     'gacha_planner.selection.note':
         '按本應用程式設定的次數計算「{name}」規則，遊戲資料表中沒有該次數。適用於所有單人機率提升卡池。',
@@ -581,8 +745,26 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.only.tickets': '專屬憑證',
     'gacha_planner.only.tickets.note': '簽到活動贈送的專屬憑證，共 {count} 次',
     'gacha_planner.only.kernel': '可使用中堅尋訪憑證 {count} 次。',
+    'gacha_planner.only.recorded':
+        '已記錄的次數視為優先使用了截至當天的免費尋訪與專屬憑證，共 {count} 次（估算）。',
+    'gacha_planner.record.title': '實際尋訪次數',
+    'gacha_planner.record.none': '記錄實際尋訪次數後，會抵扣相應的規劃次數，並重新計算之後的卡池。',
+    'gacha_planner.record.add': '記錄尋訪次數',
+    'gacha_planner.record.edit': '編輯記錄',
+    'gacha_planner.record.remove': '刪除 {date} 的記錄',
+    'gacha_planner.record.date': '尋訪日期',
+    'gacha_planner.record.pulls': '次數',
+    'gacha_planner.record.paid': '已反映在持有資源中',
+    'gacha_planner.record.unpaid': '從持有資源中扣除',
+    'gacha_planner.record.partly': '僅從持有資源中扣除其中 {count} 次',
+    'gacha_planner.record.paid.switch': '已反映在持有資源中',
+    'gacha_planner.record.paid.note': '關閉後，會從持有資源中扣除這些次數消耗的資源。',
+    'gacha_planner.record.came': '已獲得{name}',
+    'gacha_planner.record.full': '每個伺服器最多保留 {count} 筆記錄。請清除已結束卡池的記錄。',
     'gacha_planner.custom.add': '自行新增卡池',
     'gacha_planner.custom.edit': '編輯卡池',
+    'gacha_planner.custom.unpaid':
+        '已記錄的次數中有 {count} 次仍在從持有資源中扣除。刪除前請先更新持有資源中的合成玉與尋訪憑證。',
     'gacha_planner.custom.remove': '刪除',
     'gacha_planner.custom.tag': '自行新增',
     'gacha_planner.custom.name': '名稱',
@@ -611,6 +793,12 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         '單人機率提升卡池在 {selection} 次後下一名 6★ 必為機率提升幹員，該次數由本應用程式設定，可在卡池中關閉。',
     'gacha_planner.help.assumed.pity':
         '距上次 6★ 的次數在標準類之間、中堅類之間延續，限定、聯動等卡池各自單獨計算。',
+    'gacha_planner.help.assumed.carry':
+        '在已規劃次數的卡池之後，距上次 6★ 的次數不再是一個確定的數字，因此會延續所有可能次數的機率進行計算。即使提前獲得目標幹員，也視為會用完規劃的次數。',
+    'gacha_planner.help.assumed.records':
+        '已記錄的次數視為優先使用截至當天的免費尋訪（按每天 1 次估算）與專屬憑證，其餘依序從尋訪憑證、合成玉中扣除。每種資源分別判斷：如果是在記錄日期之後填寫，或在記錄之後修改過，則用該資源進行的尋訪視為已經反映。',
+    'gacha_planner.help.assumed.sixDay':
+        '在上次獲得 6★ 當天記錄的次數，視為在該 6★ 之前進行的尋訪。如果已標記獲得目標幹員但沒有填寫日期或次數，則視為 6★ 出現在該卡池首次記錄之後的某一次，並據此估算。',
     'gacha_planner.help.assumed.estimate':
         '未實裝卡池按根據其他伺服器日程估算的月份 1 日開放計算，實際日期可能不同。',
     'gacha_planner.help.odds': '機率',
@@ -622,7 +810,6 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.missing': '未包含的內容',
     'gacha_planner.help.missing.permits':
         '帳號資料不含尋訪憑證，需要自行填寫。商店與活動兌換的次數在資料表中也沒有總量。',
-    'gacha_planner.help.missing.results': '不會記錄實際尋訪結果。尋訪後請更新持有資源與距上次 6★ 的次數。',
   },
   'en': {
     'gacha_planner.tool.title': 'Headhunting planner',
@@ -648,6 +835,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
             'enter those yourself.',
     'gacha_planner.holdings.entered': 'Entered on {date}',
     'gacha_planner.holdings.kernel': 'Kernel banners only',
+    'gacha_planner.holdings.charged':
+        'Recorded pulls still come out of these numbers: {amount}. Once you change a number to what the game shows now, nothing more is taken out of it.',
     'gacha_planner.holdings.use': "Use the account's numbers of {date}",
     'gacha_planner.convert': 'Also spend Originite Prime',
     'gacha_planner.convert.note':
@@ -695,9 +884,17 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         "The linked banner is not in this server's schedule: it is over, has no estimated date, or unreleased content is hidden.",
     'gacha_planner.events.missing':
         'The event data could not be loaded: sign-in rewards and event estimates are left out.',
+    'gacha_planner.full':
+        'The planner has no room left, so your last change was not applied. Clear ended banners or records you no longer need. All servers share the same room.',
     'gacha_planner.gone':
-        'Banners you planned are over: {names}. Update what you have with what you spent.',
-    'gacha_planner.gone.clear': 'Clear these plans',
+        'Banners you planned pulls for are over. Tap one to record the pulls you made, or correct your numbers and clear it.',
+    'gacha_planner.gone.clear': 'Clear ended banners',
+    'gacha_planner.gone.title': 'Ended banners',
+    'gacha_planner.gone.recorded':
+        'Recorded pulls still count toward the pulls since your last 6★. Clearing a banner keeps that count.',
+    'gacha_planner.gone.planned': '{count} planned',
+    'gacha_planner.gone.unpaid':
+        '{count} of these pulls are still being taken out of your holdings. Correct your orundum and permits before you clear them.',
     'gacha_planner.row.open': 'Open',
     'gacha_planner.row.available': 'Available',
     'gacha_planner.row.spend': 'Pulls to spend',
@@ -711,6 +908,8 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.row.income.none': 'Nothing comes in before this banner.',
     'gacha_planner.row.signIn': 'Count the sign-in events',
     'gacha_planner.row.payment': 'What it takes',
+    'gacha_planner.row.payment.recorded':
+        'What the recorded pulls took (estimate)',
     'gacha_planner.row.after': 'What is left',
     'gacha_planner.line.signIn': '{name} (sign-in)',
     'gacha_planner.line.allowance': '{name} (your estimate)',
@@ -722,6 +921,12 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.line.other': 'Other pulls, months: {count} (your estimate)',
     'gacha_planner.odds.title': 'Odds',
     'gacha_planner.odds.line': '{name} · at least one in {count} pulls',
+    'gacha_planner.odds.line.more':
+        '{name} · at least one in {count} more pulls',
+    'gacha_planner.odds.recorded': '{name} · within the {count} recorded pulls',
+    'gacha_planner.odds.came': 'Obtained',
+    'gacha_planner.odds.any':
+        'The chance of at least one 6★ of any kind in {count} pulls is {chance}.',
     'gacha_planner.odds.anyone': 'A specific rate-up 6★',
     'gacha_planner.odds.oneOf': 'A specific one of the {count} listed 6★',
     'gacha_planner.odds.choose': 'Choose your targets',
@@ -742,7 +947,16 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.pity.note.kernel': 'Shared by kernel banners',
     'gacha_planner.pity.note.own': 'This banner only',
     'gacha_planner.pity.carried':
-        'Pulls are planned on an earlier banner that shares this count, so it is taken to start from 0 here.',
+        'Continues from the pulls planned on earlier banners. Estimate: {mean} pulls on average since your last 6★ when this banner starts.',
+    'gacha_planner.pity.day.set': 'Enter the day of your last 6★',
+    'gacha_planner.pity.day': 'Last 6★: {date}',
+    'gacha_planner.pity.day.remove': 'Remove the day',
+    'gacha_planner.pity.day.note':
+        'Counts the pulls recorded after this day. If you pulled again on the same day after the 6★, correct the number above.',
+    'gacha_planner.pity.impossible':
+        'This says {count} pulls without a 6★, but there can be no more than {max}. Enter the day of your last 6★ or the number of pulls since. Until then {mean} pulls are assumed on average.',
+    'gacha_planner.pity.came':
+        'Your count since the last 6★ ({count}) still includes the pulls that brought your target. Enter the day of that 6★ or the number of pulls since. Until then {mean} pulls are assumed on average.',
     'gacha_planner.selection': 'After {count} pulls the next 6★ is the rate-up',
     'gacha_planner.selection.note':
         "The \"{name}\" rule with a number this app assumes: the game's tables have none. Applies to every banner with one rate-up.",
@@ -757,8 +971,29 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         'Tickets from sign-in events: {count} pulls',
     'gacha_planner.only.kernel':
         'Kernel permits you can use here: {count} pulls.',
+    'gacha_planner.only.recorded':
+        'Recorded pulls are taken to have used the free pulls up to their day and banner tickets first: {count} (estimate).',
+    'gacha_planner.record.title': 'Pulls you made',
+    'gacha_planner.record.none':
+        'Pulls you record replace as many planned ones, and the banners after this one are worked out again.',
+    'gacha_planner.record.add': 'Record pulls',
+    'gacha_planner.record.edit': 'Edit record',
+    'gacha_planner.record.remove': 'Delete the record of {date}',
+    'gacha_planner.record.date': 'Day of the pulls',
+    'gacha_planner.record.pulls': 'Pulls',
+    'gacha_planner.record.paid': 'Already out of your holdings',
+    'gacha_planner.record.unpaid': 'Taken out of your holdings',
+    'gacha_planner.record.partly': '{count} of them taken out of your holdings',
+    'gacha_planner.record.paid.switch': 'Already out of my holdings',
+    'gacha_planner.record.paid.note':
+        'When off, the cost of these pulls is taken out of your holdings.',
+    'gacha_planner.record.came': 'Got {name}',
+    'gacha_planner.record.full':
+        'Each server keeps up to {count} records. Clear those of ended banners.',
     'gacha_planner.custom.add': 'Add a banner of your own',
     'gacha_planner.custom.edit': 'Edit banner',
+    'gacha_planner.custom.unpaid':
+        '{count} of the recorded pulls are still being taken out of your holdings. Correct your orundum and permits before you remove the banner.',
     'gacha_planner.custom.remove': 'Remove',
     'gacha_planner.custom.tag': 'Added by you',
     'gacha_planner.custom.name': 'Name',
@@ -796,6 +1031,12 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
         "That the next 6★ is the rate-up after {selection} pulls on a banner with one rate-up is this app's number. You can turn it off on such a banner.",
     'gacha_planner.help.assumed.pity':
         'The count since the last 6★ is taken to carry over among standard banners and among kernel banners, while limited, collaboration and other banners each have their own.',
+    'gacha_planner.help.assumed.carry':
+        'After a banner with planned pulls, the pulls since your last 6★ are no longer one number, so the chance of every possible number is carried on. All planned pulls are taken to be made, even if your target comes early.',
+    'gacha_planner.help.assumed.records':
+        'Recorded pulls are taken to have used the free pulls up to that day (one a day, an estimate) and banner tickets first; the rest comes out of your permits, then your orundum. This goes by currency: if you entered one on a later day than the record, or changed it after recording, the pulls it paid for count as already out of it.',
+    'gacha_planner.help.assumed.sixDay':
+        "Pulls recorded on the day of your last 6★ count as made before it. When you mark a target as obtained but enter neither day nor number, the 6★ is taken to have come somewhere in the pulls since that banner's first record, and the number is an estimate.",
     'gacha_planner.help.assumed.estimate':
         "Unreleased banners are taken to open on the 1st of a month estimated from another server's dates. The real date may differ.",
     'gacha_planner.help.odds': 'Odds',
@@ -807,7 +1048,5 @@ const Map<String, Map<String, String>> gachaPlannerExtraMessages = {
     'gacha_planner.help.missing': 'What is not in it',
     'gacha_planner.help.missing.permits':
         'Your account data has no permits, so you enter them. The tables have no total for shops and event stock either.',
-    'gacha_planner.help.missing.results':
-        'It does not record real results. After pulling, update what you have and the count since your last 6★.',
   },
 };

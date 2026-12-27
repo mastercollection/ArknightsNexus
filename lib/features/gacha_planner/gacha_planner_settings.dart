@@ -15,6 +15,8 @@ class GachaHoldingsCard extends StatelessWidget {
     required this.plan,
     required this.holdings,
     required this.account,
+    required this.charges,
+    required this.charged,
     required this.costs,
     required this.today,
     required this.i18n,
@@ -27,6 +29,11 @@ class GachaHoldingsCard extends StatelessWidget {
 
   /// The account's numbers; null without one on this server.
   final GachaHoldings? account;
+
+  /// The recorded pulls that still come out of [holdings], and what they
+  /// take together.
+  final List<GachaCharge> charges;
+  final GachaWallet charged;
   final GachaIncome costs;
   final int today;
   final NexusI18n i18n;
@@ -67,8 +74,14 @@ class GachaHoldingsCard extends StatelessWidget {
           value: holdings.amountOf(currency),
           step: currency == GachaCurrency.orundum ? costs.pullOrundum : 1,
           i18n: i18n,
-          onChanged: (value) =>
-              onEdit((plan) => plan.withEntered(currency, value, today)),
+          onChanged: (value) => onEdit(
+            (plan) => plan.withEntered(
+              currency,
+              value,
+              today,
+              charges: charges,
+            ),
+          ),
         ),
       );
     }
@@ -106,6 +119,14 @@ class GachaHoldingsCard extends StatelessWidget {
             style: gachaPlannerNote,
           ),
           for (final currency in GachaCurrency.values) amount(currency),
+          if (!charged.isEmpty)
+            Text(
+              i18n.t('gacha_planner.holdings.charged', {
+                'amount': gachaPlannerWallet(i18n, charged),
+              }),
+              key: const Key('gp-charged'),
+              style: gachaPlannerNote.copyWith(color: RdColors.warningText),
+            ),
           GachaPlannerSwitch(
             key: const Key('gp-convert'),
             label: i18n.t('gacha_planner.convert'),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -8,19 +9,28 @@ import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/account_profile.dart';
 import '../../services/gacha_planner_service.dart';
+import '../../services/user_data_service.dart';
 import '../shared/tool_state_persister.dart';
 import 'gacha_planner_tool.dart';
 
 /// The plans of all regions: each has its own banners and account.
 @immutable
 class GachaPlannerState {
-  const GachaPlannerState({this.loaded = false, this.plans = const {}});
+  const GachaPlannerState({
+    this.loaded = false,
+    this.plans = const {},
+    this.full = false,
+  });
 
   /// False until the stored plans have been read.
   final bool loaded;
 
   /// By `RegionCode.value`; a region without anything set is missing.
   final Map<String, GachaPlan> plans;
+
+  /// Whether the last change was refused: the plans would not have fitted
+  /// the document they are stored in.
+  final bool full;
 
   GachaPlan of(RegionCode region) => plans[region.value] ?? const GachaPlan();
 }
@@ -39,12 +49,7 @@ class GachaPlannerController extends Notifier<GachaPlannerState> {
     final persister = _persister = ToolStatePersister(
       service: ref.read(userDataServiceProvider),
       toolId: gachaPlannerTool.id,
-      snapshot: () => {
-        'regions': {
-          for (final MapEntry(key: region, value: plan) in state.plans.entries)
-            region: plan.toJson(),
-        },
-      },
+      snapshot: () => _document(state.plans),
       onReplaced: () => unawaited(_load()),
       onError: (error, stackTrace) => ref
           .read(appLoggerProvider)
@@ -82,17 +87,38 @@ class GachaPlannerController extends Notifier<GachaPlannerState> {
     );
   }
 
+  static Map<String, Object?> _document(Map<String, GachaPlan> plans) => {
+        'regions': {
+          for (final MapEntry(key: region, value: plan) in plans.entries)
+            region: plan.toJson(),
+        },
+      };
+
+  /// As `UserDataService.writeToolState` measures them: indented.
+  static int _bytes(Map<String, GachaPlan> plans) => utf8
+      .encode(const JsonEncoder.withIndent('  ').convert(_document(plans)))
+      .length;
+
   /// Saves a waiting change at once; called when the page closes.
   void flush() => unawaited(_persister.flush());
 
+  /// A change that makes the document too large to be stored is refused.
   void change(RegionCode region, GachaPlan Function(GachaPlan plan) edit) {
     final plan = edit(state.of(region));
-    state = GachaPlannerState(
-      loaded: state.loaded,
-      plans: {...state.plans}
-        ..remove(region.value)
-        ..addAll({if (plan.toJson().isNotEmpty) region.value: plan}),
-    );
+    final plans = {...state.plans}
+      ..remove(region.value)
+      ..addAll({if (plan.toJson().isNotEmpty) region.value: plan});
+    final bytes = _bytes(plans);
+    if (bytes > UserDataService.maxToolStateBytes &&
+        bytes >= _bytes(state.plans)) {
+      state = GachaPlannerState(
+        loaded: state.loaded,
+        plans: state.plans,
+        full: true,
+      );
+      return;
+    }
+    state = GachaPlannerState(loaded: state.loaded, plans: plans);
     _persister.notifyChanged();
   }
 }

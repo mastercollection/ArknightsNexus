@@ -115,7 +115,7 @@ String _applyHint(NexusI18n i18n, Iterable<RecruitCombination> results) {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
+  const _Section({required this.title, required this.children, super.key});
 
   final String title;
   final List<Widget> children;
@@ -324,6 +324,7 @@ class _CombinationRow extends ConsumerWidget {
     required this.i18n,
     required this.trailing,
     this.detail,
+    this.change,
     this.showTime = true,
     super.key,
   });
@@ -340,6 +341,9 @@ class _CombinationRow extends ConsumerWidget {
 
   /// A line under the tags (the candidates' names).
   final String? detail;
+
+  /// What the coming operators change; null for nothing.
+  final RecruitChange? change;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -391,6 +395,10 @@ class _CombinationRow extends ConsumerWidget {
                           style: RdText.small,
                         ),
                       ],
+                      if (change case final change?) ...[
+                        const SizedBox(height: 6),
+                        RecruitChangeNote(change: change, i18n: i18n),
+                      ],
                     ],
                   ),
                 ),
@@ -427,6 +435,10 @@ class _GuaranteedState extends State<_Guaranteed> {
     final view = widget.view;
     final engine = view.engine;
     final results = engine.guaranteed(_minRarity);
+    final lost = switch (view.before) {
+      final before? => engine.lostGuarantees(before, _minRarity),
+      null => const <RecruitCombination>[],
+    };
     final special = [for (final (tag, _) in engine.specialTags) tag.name];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -450,6 +462,11 @@ class _GuaranteedState extends State<_Guaranteed> {
               ),
           ],
         ),
+        RecruitComingSwitch(
+          view: view,
+          i18n: i18n,
+          padding: const EdgeInsets.only(top: 10),
+        ),
         const SizedBox(height: 10),
         Text(
           [
@@ -467,7 +484,7 @@ class _GuaranteedState extends State<_Guaranteed> {
                 'recruit.guaranteed.special',
                 {'tags': special.join(' · ')},
               ),
-            _applyHint(i18n, results),
+            _applyHint(i18n, [...results, ...lost]),
           ].join(' '),
           style: RdText.caption,
         ),
@@ -481,22 +498,44 @@ class _GuaranteedState extends State<_Guaranteed> {
           ),
         for (final (index, result) in results.indexed) ...[
           if (index > 0) const SizedBox(height: 6),
-          _CombinationRow(
-            key: Key('recruit-guaranteed-row-${result.tagIds.join('-')}'),
-            combination: result,
-            view: view,
-            i18n: i18n,
-            trailing: i18n.t(
-              'recruit.candidates.count',
-              {'count': result.candidates.length},
-            ),
-            detail: [
-              for (final entry in result.candidates)
-                view.nameOf(entry.operatorId),
-            ].join(' · '),
+          _row(result),
+        ],
+        if (lost.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          _Section(
+            key: const Key('recruit-guaranteed-lost'),
+            title: i18n.t('recruit.coming.lost', {
+              'rarity': recruitStars(i18n, _minRarity),
+              'count': lost.length,
+            }),
+            children: [
+              for (final (index, result) in lost.indexed) ...[
+                if (index > 0) const SizedBox(height: 6),
+                _row(result),
+              ],
+            ],
           ),
         ],
       ],
+    );
+  }
+
+  Widget _row(RecruitCombination result) {
+    final i18n = widget.i18n;
+    final view = widget.view;
+    return _CombinationRow(
+      key: Key('recruit-guaranteed-row-${result.tagIds.join('-')}'),
+      combination: result,
+      change: view.changeOf(result),
+      view: view,
+      i18n: i18n,
+      trailing: i18n.t(
+        'recruit.candidates.count',
+        {'count': result.candidates.length},
+      ),
+      detail: [
+        for (final entry in result.candidates) view.nameOf(entry.operatorId),
+      ].join(' · '),
     );
   }
 }
@@ -560,11 +599,16 @@ class _LookupState extends State<_Lookup> {
           hintText: i18n.t('recruit.lookup.search'),
           onChanged: (_) => setState(() {}),
         ),
+        RecruitComingSwitch(
+          view: view,
+          i18n: i18n,
+          padding: const EdgeInsets.only(top: 10),
+        ),
         const SizedBox(height: 10),
         Text(
           i18n.t(
             'recruit.lookup.pool',
-            {'count': view.engine.data.pool.length},
+            {'count': view.poolSize},
           ),
           style: RdText.caption,
         ),
@@ -586,12 +630,24 @@ class _LookupState extends State<_Lookup> {
                   key: Key('recruit-lookup-${entry.operatorId}'),
                   label: view.nameOf(entry.operatorId),
                   height: 34,
-                  trailing: Text(
-                    recruitStars(i18n, entry.rarity),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: RdColors.rarity,
-                    ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      Text(
+                        recruitStars(i18n, entry.rarity),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: RdColors.rarity,
+                        ),
+                      ),
+                      if (view.coming.containsKey(entry.operatorId))
+                        RecruitComingBadge(
+                          operatorId: entry.operatorId,
+                          view: view,
+                          i18n: i18n,
+                        ),
+                    ],
                   ),
                   onPressed: () =>
                       setState(() => _operatorId = entry.operatorId),
@@ -614,7 +670,8 @@ class _LookupState extends State<_Lookup> {
     final i18n = widget.i18n;
     final view = widget.view;
     final engine = view.engine;
-    final entry = engine.entry(operatorId);
+    final coming = view.coming[operatorId];
+    final entry = engine.entry(operatorId) ?? coming?.entry;
     final name = view.nameOf(operatorId);
     final results = engine.combinationsFor(operatorId);
 
@@ -633,9 +690,23 @@ class _LookupState extends State<_Lookup> {
                 style: RdText.sectionTitle,
               ),
               if (entry != null)
-                Text(
-                  recruitStars(i18n, entry.rarity),
-                  style: const TextStyle(fontSize: 12, color: RdColors.rarity),
+                Row(
+                  spacing: 6,
+                  children: [
+                    Text(
+                      recruitStars(i18n, entry.rarity),
+                      style:
+                          const TextStyle(fontSize: 12, color: RdColors.rarity),
+                    ),
+                    if (coming != null)
+                      Flexible(
+                        child: RecruitComingBadge(
+                          operatorId: operatorId,
+                          view: view,
+                          i18n: i18n,
+                        ),
+                      ),
+                  ],
                 ),
             ],
           ),
@@ -661,8 +732,22 @@ class _LookupState extends State<_Lookup> {
             kind: RdStateKind.empty,
             layout: RdStateLayout.left,
             surface: RdStateSurface.inner,
-            title: i18n.t('recruit.lookup.notInPool.title'),
-            message: i18n.t('recruit.lookup.notInPool.message'),
+            title: i18n.t(
+              coming == null
+                  ? 'recruit.lookup.notInPool.title'
+                  : 'recruit.coming.lookup.title',
+            ),
+            message: i18n.t(
+              coming == null
+                  ? 'recruit.lookup.notInPool.message'
+                  : 'recruit.coming.lookup.message',
+              {'source': coming?.source.toUpperCase() ?? ''},
+            ),
+          ),
+          RecruitComingSwitch(
+            view: view,
+            i18n: i18n,
+            padding: const EdgeInsets.only(top: 12),
           ),
         ],
       );
@@ -687,6 +772,11 @@ class _LookupState extends State<_Lookup> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
+        RecruitComingSwitch(
+          view: view,
+          i18n: i18n,
+          padding: const EdgeInsets.only(top: 12),
+        ),
         const SizedBox(height: 12),
         Text(
           [i18n.t('recruit.lookup.intro'), _applyHint(i18n, results)].join(' '),
@@ -702,6 +792,10 @@ class _LookupState extends State<_Lookup> {
           _CombinationRow(
             key: Key('recruit-lookup-row-${result.tagIds.join('-')}'),
             combination: result,
+            // Every one is new for a coming operator: the badge says so.
+            change: coming == null
+                ? view.changeOf(result, including: operatorId)
+                : null,
             view: view,
             i18n: i18n,
             showTime: !timeNote,
@@ -759,22 +853,33 @@ class _Watch extends ConsumerWidget {
           if (entry.rarity == rarity && favorites.contains(entry.operatorId))
             entry,
     ];
+    final comingSwitch = RecruitComingSwitch(
+      view: view,
+      i18n: i18n,
+      padding: const EdgeInsets.only(bottom: 12),
+    );
     if (watched.isEmpty) {
-      return RdStatePanel(
-        kind: RdStateKind.empty,
-        layout: RdStateLayout.left,
-        surface: RdStateSurface.inner,
-        title: i18n.t(
-          favorites.isEmpty
-              ? 'recruit.watch.empty.title'
-              : 'recruit.watch.none.title',
-        ),
-        message: i18n.t(
-          favorites.isEmpty
-              ? 'recruit.watch.empty.message'
-              : 'recruit.watch.none.message',
-          {'count': favorites.length},
-        ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (view.coming.keys.any(favorites.contains)) comingSwitch,
+          RdStatePanel(
+            kind: RdStateKind.empty,
+            layout: RdStateLayout.left,
+            surface: RdStateSurface.inner,
+            title: i18n.t(
+              favorites.isEmpty
+                  ? 'recruit.watch.empty.title'
+                  : 'recruit.watch.none.title',
+            ),
+            message: i18n.t(
+              favorites.isEmpty
+                  ? 'recruit.watch.empty.message'
+                  : 'recruit.watch.none.message',
+              {'count': favorites.length},
+            ),
+          ),
+        ],
       );
     }
     final results = {
@@ -784,6 +889,7 @@ class _Watch extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        comingSwitch,
         Text(
           [
             i18n.t('recruit.watch.intro', {
@@ -811,6 +917,7 @@ class _Watch extends ConsumerWidget {
   ) {
     final name = view.nameOf(entry.operatorId);
     final shown = results.take(_watchRows).toList();
+    final coming = view.coming.containsKey(entry.operatorId);
     return Column(
       key: Key('recruit-watch-${entry.operatorId}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -825,37 +932,52 @@ class _Watch extends ConsumerWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: name),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text.rich(
                     TextSpan(
-                      text: '  ${recruitStars(i18n, entry.rarity)}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        color: RdColors.rarity,
-                      ),
+                      children: [
+                        TextSpan(text: name),
+                        TextSpan(
+                          text: '  ${recruitStars(i18n, entry.rarity)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: RdColors.rarity,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: RdText.sectionTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: RdText.sectionTitle,
+                  ),
+                  if (coming)
+                    RecruitComingBadge(
+                      operatorId: entry.operatorId,
+                      view: view,
+                      i18n: i18n,
+                    ),
+                ],
               ),
             ),
             if (results.length > shown.length)
-              RdButton(
-                label: i18n.t(
-                  'recruit.watch.all',
-                  {'count': results.length},
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 200),
+                child: RdButton(
+                  label: i18n.t(
+                    'recruit.watch.all',
+                    {'count': results.length},
+                  ),
+                  variant: RdButtonVariant.ghost,
+                  height: 36,
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    onLookup(entry.operatorId);
+                  },
                 ),
-                variant: RdButtonVariant.ghost,
-                height: 36,
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  onLookup(entry.operatorId);
-                },
               ),
           ],
         ),
@@ -864,6 +986,9 @@ class _Watch extends ConsumerWidget {
           if (index > 0) const SizedBox(height: 6),
           _CombinationRow(
             combination: result,
+            change: coming
+                ? null
+                : view.changeOf(result, including: entry.operatorId),
             view: view,
             i18n: i18n,
             trailing: result.candidates.length == 1

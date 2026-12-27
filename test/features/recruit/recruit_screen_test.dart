@@ -1,14 +1,20 @@
 import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
+import 'package:arknight_nexus/domain/operator.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/recruit_data.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart';
 import 'package:arknight_nexus/features/recruit/recruit_providers.dart';
 import 'package:arknight_nexus/features/recruit/recruit_screen.dart';
 import 'package:arknight_nexus/features/recruit/recruit_tool.dart';
 import 'package:arknight_nexus/features/recruit/recruit_widgets.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/services/recruit_engine.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -16,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_pack_service.dart';
 import '../../support/tool_test_support.dart';
 import '../home/home_test_support.dart';
 import 'recruit_fixture.dart';
@@ -25,10 +32,16 @@ const _pc = Size(1440, 900);
 const _sizes = {'phone': _phone, 'PC': _pc};
 
 const _medic = 4;
+const _supporter = 5;
 const _specialist = 7;
 const _vanguard = 8;
 const _melee = 9;
+const _ranged = 10;
 const _topOperator = 11;
+const _crowdControl = 12;
+const _seniorOperator = 14;
+const _healing = 15;
+const _support = 16;
 const _starter = 17;
 const _robot = 28;
 
@@ -38,6 +51,7 @@ Future<void> _pump(
   String? location,
   RecruitData data = recruitFixture,
   UserData userData = const UserData(),
+  FakePackService? packs,
   List<Override> overrides = const [],
 }) {
   final repository = HomeMemoryUserDataRepository(userData);
@@ -48,6 +62,7 @@ Future<void> _pump(
     location: location,
     overrides: [
       recruitDataOfProvider.overrideWith((ref, _) async => data),
+      packServiceProvider.overrideWithValue(packs ?? FakePackService()),
       operatorServiceProvider.overrideWithValue(
         HomeFakeOperatorService(summaries: recruitFixtureOperators),
       ),
@@ -57,6 +72,27 @@ Future<void> _pump(
     ],
   );
 }
+
+/// The operators the CN server is ahead with, for every region.
+FakePackService _ahead() {
+  final packs = FakePackService();
+  for (final region in RegionCode.values) {
+    packs.put(
+      region,
+      previewPack,
+      const PreviewData(
+        bySource: {'cn': PreviewContent(recruitAdded: recruitComingFixture)},
+      ),
+      shard: PreviewShard.recruit,
+    );
+  }
+  return packs;
+}
+
+final _coming = find.byKey(const Key('recruit-coming'));
+
+Finder _within(Finder of, Finder matching) =>
+    find.descendant(of: of, matching: matching);
 
 ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(RecruitScreen)));
@@ -123,6 +159,35 @@ void main() {
     );
   });
 
+  test('only a region that is behind has coming operators', () async {
+    for (final region in RegionCode.values) {
+      final container = ProviderContainer(
+        overrides: [
+          recruitDataOfProvider.overrideWith((ref, _) async => recruitFixture),
+          packServiceProvider.overrideWithValue(_ahead()),
+          includeUnreleasedProvider.overrideWithValue(true),
+          operatorServiceProvider.overrideWithValue(
+            HomeFakeOperatorService(summaries: recruitFixtureOperators),
+          ),
+          regionProvider.overrideWith((ref) => region),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(recruitViewProvider, (_, __) {});
+      await pumpEventQueue();
+      final view = container.read(recruitViewProvider).requireValue;
+      expect(
+        view.coming.keys,
+        region == RegionCode.cn
+            ? isEmpty
+            : [for (final entry in recruitComingFixture) entry.operatorId],
+        reason: region.value,
+      );
+      expect(view.before, isNull);
+      expect(view.engine.data.pool, hasLength(recruitFixture.pool.length));
+    }
+  });
+
   group('selection', () {
     ProviderContainer container() {
       final container = ProviderContainer();
@@ -148,14 +213,18 @@ void main() {
       expect(box.read(recruitSelectionProvider).tagIds, [1, 2, 4, 5, 6]);
     });
 
-    test('replace and clear keep the switch that hides low results', () {
+    test('replace and clear keep the switches', () {
       final box = container();
       final notifier = box.read(recruitSelectionProvider.notifier)
         ..setHideLow(true)
+        ..setWithComing(true)
         ..replace([9, 9, 12, 1, 2, 3, 4]);
       expect(box.read(recruitSelectionProvider).tagIds, [9, 12, 1, 2, 3]);
       notifier.clear();
       expect(box.read(recruitSelectionProvider).tagIds, isEmpty);
+      expect(box.read(recruitSelectionProvider).hideLow, isTrue);
+      expect(box.read(recruitSelectionProvider).withComing, isTrue);
+      notifier.setWithComing(false);
       expect(box.read(recruitSelectionProvider).hideLow, isTrue);
     });
   });
@@ -888,6 +957,305 @@ void main() {
         expectNoErrors(tester);
       });
 
+      testWidgets('counts the coming operators on request and marks changes',
+          (tester) async {
+        await _pump(tester, size, packs: _ahead());
+        await _tap(tester, _tag(_medic));
+        await _tap(tester, _tag(_seniorOperator));
+        await _tap(tester, _tag(_healing));
+        await _tap(tester, _tag(_ranged));
+        await _reveal(tester, _coming);
+        expect(_within(_coming, find.text('추가 예정 오퍼레이터 5명 포함')), findsOne);
+        // Off by default: the region's own results, unmarked.
+        final senior = _card([_medic, _seniorOperator]);
+        await _reveal(tester, senior);
+        expect(_within(senior, find.text('멀베리')), findsNothing);
+        expect(find.byType(RecruitChangeNote), findsNothing);
+        expect(find.byType(UnreleasedBadge), findsNothing);
+        expect(find.byKey(const Key('recruit-coming-note')), findsNothing);
+
+        await tester.scrollUntilVisible(
+          _coming,
+          -200,
+          scrollable: _within(
+            find.byType(ListView).last,
+            find.byType(Scrollable),
+          ).first,
+        );
+        await _tap(tester, _coming);
+        expect(find.byKey(const Key('recruit-coming-note')), findsOneWidget);
+        await _reveal(tester, senior);
+        final added = find.ancestor(
+          of: _within(senior, find.text('멀베리')),
+          matching: find.byType(RecruitCandidateChip),
+        );
+        expect(_within(added, find.text('추가 예정 · CN')), findsOneWidget);
+        expect(
+          _within(senior, find.textContaining('5★ 확정, 후보 1명')),
+          findsOneWidget,
+        );
+        expect(_within(senior, find.byType(UnreleasedBadge)), findsOneWidget);
+        // The medics below keep their guarantee and get one more.
+        final medics = _card([_medic]);
+        await _reveal(tester, medics);
+        expect(
+          _within(medics, find.textContaining('3★ 이상 확정, 후보 3명')),
+          findsOneWidget,
+        );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the switch is still on after a visit to an operator',
+          (tester) async {
+        await _pump(tester, size, packs: _ahead());
+        await _tap(tester, _tag(_supporter));
+        await _tap(tester, _tag(_melee));
+        await _tap(tester, _tag(_robot));
+        expect(find.text('조합 5개'), findsOneWidget);
+        await _tap(tester, _coming);
+        // Nobody answered to both: Roberta is a melee supporter.
+        expect(find.text('조합 6개'), findsOneWidget);
+        await _reveal(tester, _card([_robot]));
+        expect(
+          _within(_card([_robot]), find.byType(RecruitChangeNote)),
+          findsNothing,
+        );
+        final both = _card([_supporter, _melee]);
+        await tester.scrollUntilVisible(
+          both,
+          -200,
+          scrollable: _within(
+            find.byType(ListView).last,
+            find.byType(Scrollable),
+          ).first,
+        );
+        expect(
+          _within(both, find.textContaining('지금은 나오는 오퍼레이터가 없습니다')),
+          findsOneWidget,
+        );
+        await _tap(tester, _within(both, find.text('로베르타')));
+        expect(find.byType(RecruitScreen), findsNothing);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(
+          _container(tester).read(recruitSelectionProvider).withComing,
+          isTrue,
+        );
+        expect(both, findsOneWidget);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the guaranteed list marks what the coming operators change',
+          (tester) async {
+        final before = RecruitEngine(recruitFixture);
+        final after =
+            RecruitEngine(recruitFixture.withAdded(recruitComingFixture));
+        await _pump(tester, size, packs: _ahead());
+        await _tap(tester, find.byKey(const Key('recruit-open-guaranteed')));
+        final sheet = find.byType(RdSheetFrame);
+        expect(
+          _within(
+            sheet,
+            find.text('4★ 이상 · ${before.guaranteed(4).length}'),
+          ),
+          findsOneWidget,
+        );
+        await _tap(tester, _within(sheet, _coming));
+        expect(
+          _within(sheet, find.text('4★ 이상 · ${after.guaranteed(4).length}')),
+          findsOneWidget,
+        );
+        final row = find.byKey(
+          const Key('recruit-guaranteed-row-$_supporter-$_melee'),
+        );
+        expect(_within(row, find.byType(RecruitChangeNote)), findsOneWidget);
+        expect(
+          _within(sheet, find.byType(RecruitChangeNote)),
+          findsNWidgets(
+            [
+              for (final result in after.guaranteed(4))
+                if (after.changeSince(before, result) != null) result,
+            ].length,
+          ),
+        );
+        expect(
+          find.byKey(const Key('recruit-guaranteed-lost')),
+          findsNothing,
+        );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('says which combinations lose their guarantee',
+          (tester) async {
+        // A made-up four-star with the tag only five-stars have here.
+        final packs = FakePackService()
+          ..put(
+            RegionCode.kr,
+            previewPack,
+            const PreviewData(
+              bySource: {
+                'cn': PreviewContent(
+                  recruitAdded: [
+                    RecruitPoolEntry(
+                      operatorId: 'char_484_robrta',
+                      rarity: 4,
+                      tagIds: [_crowdControl],
+                    ),
+                  ],
+                ),
+              },
+            ),
+            shard: PreviewShard.recruit,
+          );
+        await _pump(tester, size, packs: packs);
+        await _tap(tester, find.byKey(const Key('recruit-open-guaranteed')));
+        await _tap(tester, find.byKey(const Key('recruit-guaranteed-5')));
+        await _tap(
+          tester,
+          _within(find.byType(RdSheetFrame), _coming),
+        );
+        final lost = find.byKey(const Key('recruit-guaranteed-lost'));
+        expect(
+          _within(lost, find.text('추가되면 5★ 이상이 확정되지 않는 조합 · 1')),
+          findsOneWidget,
+        );
+        expect(
+          _within(lost, find.textContaining('지금은 5★ 확정, 후보 3명')),
+          findsOneWidget,
+        );
+        expect(_within(_badge(lost), find.text('4★+')), findsOneWidget);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('the lookup finds a coming operator with the switch',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          location: recruitLookupPath('char_437_mizuki'),
+          packs: _ahead(),
+        );
+        final sheet = find.byType(RdSheetFrame);
+        expect(find.text('아직 공개모집에 나오지 않는 오퍼레이터입니다'), findsOneWidget);
+        expect(_within(sheet, find.text('추가 예정 · CN')), findsOneWidget);
+        await _tap(tester, _within(sheet, _coming));
+        expect(find.text('고급 특별 채용 태그가 있어야만 나옵니다.'), findsOneWidget);
+        // The badge says it once: every row would be a change.
+        expect(find.byType(RecruitChangeNote), findsNothing);
+
+        await _tap(tester, find.text('다른 오퍼레이터'));
+        expect(
+          find.text('공개모집에 나오는 오퍼레이터 ${recruitFixture.pool.length}명'),
+          findsOneWidget,
+        );
+        expect(
+          _within(sheet, find.byType(UnreleasedBadge)),
+          findsNWidgets(recruitComingFixture.length),
+        );
+        // For an operator of the region the rows say what changes.
+        await _tap(
+          tester,
+          find.byKey(const Key('recruit-lookup-char_128_plosis')),
+        );
+        expect(
+          _within(
+            find.byKey(
+              const Key('recruit-lookup-row-$_medic-$_seniorOperator'),
+            ),
+            find.byType(RecruitChangeNote),
+          ),
+          findsOneWidget,
+        );
+        expectNoErrors(tester);
+      });
+
+      testWidgets('a coming favourite is watched with the switch',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          packs: _ahead(),
+          userData: const UserData(favorites: ['char_479_sleach']),
+        );
+        await _tap(tester, find.byKey(const Key('recruit-open-watch')));
+        expect(find.text('공개모집에 나오는 즐겨찾기가 없습니다'), findsOneWidget);
+        await _tap(tester, _within(find.byType(RdSheetFrame), _coming));
+        final watched = find.byKey(const Key('recruit-watch-char_479_sleach'));
+        expect(_within(watched, find.byType(UnreleasedBadge)), findsOneWidget);
+        expect(_within(watched, find.byType(RecruitChangeNote)), findsNothing);
+        expectNoErrors(tester);
+      });
+
+      testWidgets('shows no switch without coming operators', (tester) async {
+        // Not published, a failure, nothing new, and the preference off.
+        final cases = <(FakePackService, List<Override>)>[
+          (FakePackService(), []),
+          (
+            FakePackService()
+              ..fail(
+                RegionCode.kr,
+                previewPack.id,
+                PackUnavailableReason.network,
+              ),
+            []
+          ),
+          (
+            FakePackService()
+              ..put(
+                RegionCode.kr,
+                previewPack,
+                const PreviewData(bySource: {'cn': PreviewContent()}),
+                shard: PreviewShard.recruit,
+              ),
+            []
+          ),
+          (_ahead(), [includeUnreleasedProvider.overrideWithValue(false)]),
+        ];
+        for (final (packs, overrides) in cases) {
+          await tester.pumpWidget(const SizedBox());
+          await _pump(tester, size, packs: packs, overrides: overrides);
+          // On from before: nothing is counted that cannot be switched off.
+          _container(tester)
+              .read(recruitSelectionProvider.notifier)
+              .setWithComing(true);
+          await _tap(tester, _tag(_supporter));
+          await _tap(tester, _tag(_melee));
+          expect(find.text('조합 2개'), findsOneWidget);
+          expect(_coming, findsNothing);
+          expectNoErrors(tester);
+        }
+      });
+
+      testWidgets('an operator the region lacks keeps its unreleased badge',
+          (tester) async {
+        await _pump(
+          tester,
+          size,
+          location: recruitLookupPath('char_437_mizuki'),
+          packs: _ahead(),
+          overrides: [
+            operatorServiceProvider.overrideWithValue(
+              HomeFakeOperatorService(
+                summaries: const [
+                  OperatorSummary(
+                    id: 'char_437_mizuki',
+                    name: '水月',
+                    rarity: 6,
+                    profession: 'Specialist',
+                    branch: '',
+                    thumbnailHue: 0,
+                    unreleasedSource: 'cn',
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+        expect(find.text('水月'), findsOneWidget);
+        expect(find.text('미실장 · CN'), findsOneWidget);
+        expectNoErrors(tester);
+      });
+
       testWidgets('shows the failure when the data cannot be read',
           (tester) async {
         await _pump(
@@ -944,6 +1312,42 @@ void main() {
           ),
           findsOneWidget,
         );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+      expectNoErrors(tester);
+    });
+  }
+
+  for (final region in RegionCode.values) {
+    if (region == RegionCode.cn) {
+      continue;
+    }
+    testWidgets('the coming operators fit a phone 360 wide (${region.value})',
+        (tester) async {
+      await _pump(
+        tester,
+        const Size(360, 760),
+        packs: _ahead(),
+        userData: const UserData(
+          favorites: ['char_479_sleach', 'char_144_red'],
+        ),
+        overrides: [regionProvider.overrideWith((ref) => region)],
+      );
+      for (final tagId in [_supporter, _melee, _support, 1]) {
+        await _tap(tester, _tag(tagId));
+      }
+      await _tap(tester, _coming);
+      await _reveal(tester, _card([_supporter, _melee]));
+      for (final id in ['guaranteed', 'lookup', 'watch']) {
+        await tester.scrollUntilVisible(
+          find.byKey(Key('recruit-open-$id')),
+          -300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await _tap(tester, find.byKey(Key('recruit-open-$id')));
+        expect(find.textContaining('recruit.'), findsNothing);
+        expectNoErrors(tester);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
       }
