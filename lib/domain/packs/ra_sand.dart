@@ -61,7 +61,8 @@ enum RaSandItemType {
   other,
 }
 
-/// Items, crafting, dishes, prices, the tech tree and the merits.
+/// Items, crafting, dishes, prices, the tech tree, the merits, the races and
+/// the logistics.
 final class RaSandCatalogue extends RaSandPart {
   RaSandCatalogue({
     required this.items,
@@ -84,6 +85,8 @@ final class RaSandCatalogue extends RaSandPart {
     this.techPoints = 0,
     this.meritTypes = const [],
     this.merits = const [],
+    this.races = const RaSandRaces(),
+    this.logistics = const RaSandLogistics(),
   });
 
   /// In the game's order.
@@ -127,6 +130,8 @@ final class RaSandCatalogue extends RaSandPart {
   /// The kinds of merits, in the game's order.
   final List<RaSandNamed> meritTypes;
   final List<RaSandMerit> merits;
+  final RaSandRaces races;
+  final RaSandLogistics logistics;
 
   late final Map<String, RaSandItem> _items = {
     for (final item in items) item.id: item,
@@ -193,6 +198,8 @@ final class RaSandCatalogue extends RaSandPart {
         techPoints: _int(json['techPoints']),
         meritTypes: _listOf(json['meritTypes'], RaSandNamed.fromJson),
         merits: _listOf(json['merits'], RaSandMerit.fromJson),
+        races: RaSandRaces.fromJson(_mapOf(json['races'])),
+        logistics: RaSandLogistics.fromJson(_mapOf(json['logistics'])),
       );
 
   @override
@@ -217,6 +224,8 @@ final class RaSandCatalogue extends RaSandPart {
         'techPoints': techPoints,
         'meritTypes': [for (final entry in meritTypes) entry.toJson()],
         'merits': [for (final entry in merits) entry.toJson()],
+        'races': races.toJson(),
+        'logistics': logistics.toJson(),
       };
 }
 
@@ -229,6 +238,7 @@ final class RaSandItem {
     this.text = '',
     this.obtain = '',
     this.rarity = 0,
+    this.inBattle = '',
   });
 
   final String id;
@@ -247,6 +257,11 @@ final class RaSandItem {
   /// 0 (none) to 5.
   final int rarity;
 
+  /// The effect it has in battle as the game's rules word it, which can have
+  /// numbers [usage] leaves out. Only some buildings, tactical items and
+  /// keepsakes have one; the dishes have theirs in [RaSandVariant].
+  final String inBattle;
+
   factory RaSandItem.fromJson(Map<String, Object?> json) => RaSandItem(
         id: json['id']! as String,
         type: RaSandItemType.values.byName(json['type']! as String),
@@ -255,6 +270,7 @@ final class RaSandItem {
         text: _text(json['text']),
         obtain: _text(json['obtain']),
         rarity: _int(json['rarity']),
+        inBattle: _text(json['inBattle']),
       );
 
   Map<String, Object?> toJson() => {
@@ -265,6 +281,7 @@ final class RaSandItem {
         if (text.isNotEmpty) 'text': text,
         if (obtain.isNotEmpty) 'obtain': obtain,
         if (rarity != 0) 'rarity': rarity,
+        if (inBattle.isNotEmpty) 'inBattle': inBattle,
       };
 }
 
@@ -370,22 +387,29 @@ final class RaSandVariant {
     required this.kind,
     required this.name,
     required this.usage,
+    this.inBattle = '',
   });
 
   final RaSandVariantKind kind;
   final String name;
   final String usage;
 
+  /// [RaSandItem.inBattle] of the plain dish and of the one improved with β.
+  /// That the latter is `<dish>_x` is read from the ids.
+  final String inBattle;
+
   factory RaSandVariant.fromJson(Map<String, Object?> json) => RaSandVariant(
         kind: RaSandVariantKind.values.byName(json['kind']! as String),
         name: _text(json['name']),
         usage: _text(json['usage']),
+        inBattle: _text(json['inBattle']),
       );
 
   Map<String, Object?> toJson() => {
         'kind': kind.name,
         'name': name,
         'usage': usage,
+        if (inBattle.isNotEmpty) 'inBattle': inBattle,
       };
 }
 
@@ -776,6 +800,10 @@ final class RaSandRegions extends RaSandPart {
     this.upgrades = const [],
     this.raids = const [],
     this.bosses = const [],
+    this.zoneEffects = const [],
+    this.challenges = const [],
+    this.challengeText = '',
+    this.challengeCoins,
   });
 
   final List<RaSandSite> sites;
@@ -789,6 +817,19 @@ final class RaSandRegions extends RaSandPart {
 
   /// What the strongest enemies are shown to leave.
   final List<RaSandBossReward> bosses;
+
+  /// What lies over a whole zone until it is lifted.
+  final List<RaSandZoneEffect> zoneEffects;
+
+  /// The monthly challenges, in the game's order.
+  final List<RaSandChallenge> challenges;
+
+  /// How the game explains them.
+  final String challengeText;
+
+  /// The season's points for a challenge (the table's `monthlyCoin`): an
+  /// item of the game.
+  final RaSandCount? challengeCoins;
 
   late final Map<String, RaSandSite> _sites = {
     for (final site in sites) site.id: site,
@@ -805,6 +846,12 @@ final class RaSandRegions extends RaSandPart {
         upgrades: _listOf(json['upgrades'], RaSandSiteUpgrade.fromJson),
         raids: _listOf(json['raids'], RaSandRaidType.fromJson),
         bosses: _listOf(json['bosses'], RaSandBossReward.fromJson),
+        zoneEffects: _listOf(json['zoneEffects'], RaSandZoneEffect.fromJson),
+        challenges: _listOf(json['challenges'], RaSandChallenge.fromJson),
+        challengeText: _text(json['challengeText']),
+        challengeCoins: json['challengeCoins'] == null
+            ? null
+            : RaSandCount.fromJson(json['challengeCoins']),
       );
 
   @override
@@ -814,6 +861,10 @@ final class RaSandRegions extends RaSandPart {
         'upgrades': [for (final entry in upgrades) entry.toJson()],
         'raids': [for (final entry in raids) entry.toJson()],
         'bosses': [for (final entry in bosses) entry.toJson()],
+        'zoneEffects': [for (final entry in zoneEffects) entry.toJson()],
+        'challenges': [for (final entry in challenges) entry.toJson()],
+        if (challengeText.isNotEmpty) 'challengeText': challengeText,
+        if (challengeCoins != null) 'challengeCoins': challengeCoins!.toJson(),
       };
 }
 
@@ -880,23 +931,133 @@ final class RaSandSiteUpgrade {
     required this.name,
     required this.effect,
     required this.condition,
+    this.inBattle = '',
   });
 
   final String name;
   final String effect;
   final String condition;
 
+  /// See [RaSandItem.inBattle].
+  final String inBattle;
+
   factory RaSandSiteUpgrade.fromJson(Map<String, Object?> json) =>
       RaSandSiteUpgrade(
         name: json['name']! as String,
         effect: _text(json['effect']),
         condition: _text(json['condition']),
+        inBattle: _text(json['inBattle']),
       );
 
   Map<String, Object?> toJson() => {
         'name': name,
         'effect': effect,
         'condition': condition,
+        if (inBattle.isNotEmpty) 'inBattle': inBattle,
+      };
+}
+
+/// An effect of a zone; that it is this one's is read from the ids.
+final class RaSandZoneEffect {
+  const RaSandZoneEffect({
+    required this.name,
+    required this.effect,
+    this.zoneName = '',
+    this.text = '',
+  });
+
+  final String name;
+  final String effect;
+
+  /// Empty when no zone has a fitting id.
+  final String zoneName;
+  final String text;
+
+  factory RaSandZoneEffect.fromJson(Map<String, Object?> json) =>
+      RaSandZoneEffect(
+        name: json['name']! as String,
+        effect: _text(json['effect']),
+        zoneName: _text(json['zone']),
+        text: _text(json['text']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'name': name,
+        'effect': effect,
+        if (zoneName.isNotEmpty) 'zone': zoneName,
+        if (text.isNotEmpty) 'text': text,
+      };
+}
+
+/// A monthly challenge: one raid in one weather, with rules of its own.
+final class RaSandChallenge {
+  const RaSandChallenge({
+    required this.id,
+    required this.name,
+    required this.raidId,
+    this.text = '',
+    this.condition = '',
+    this.inBattle = '',
+    this.weatherId = '',
+    this.placeId = '',
+    this.start = 0,
+    this.end = 0,
+    this.rewards = const [],
+  });
+
+  final String id;
+  final String name;
+
+  /// The [RaSandRaid] that comes.
+  final String raidId;
+  final String text;
+
+  /// Its rules, a line each.
+  final String condition;
+
+  /// The same rules as the battle has them; see [RaSandItem.inBattle].
+  final String inBattle;
+
+  /// A [RaSandWeather].
+  final String weatherId;
+
+  /// The point of the map it is fought at, which has no name in the table.
+  final String placeId;
+
+  /// In seconds since 1970; [end] is its last second.
+  final int start;
+  final int end;
+
+  /// Items of the game, not of the season.
+  final List<RaSandCount> rewards;
+
+  factory RaSandChallenge.fromJson(Map<String, Object?> json) =>
+      RaSandChallenge(
+        id: json['id']! as String,
+        name: _text(json['name']),
+        raidId: _text(json['raid']),
+        text: _text(json['text']),
+        condition: _text(json['condition']),
+        inBattle: _text(json['inBattle']),
+        weatherId: _text(json['weather']),
+        placeId: _text(json['place']),
+        start: _int(json['start']),
+        end: _int(json['end']),
+        rewards: _counts(json['rewards']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'name': name,
+        'raid': raidId,
+        if (text.isNotEmpty) 'text': text,
+        if (condition.isNotEmpty) 'condition': condition,
+        if (inBattle.isNotEmpty) 'inBattle': inBattle,
+        if (weatherId.isNotEmpty) 'weather': weatherId,
+        if (placeId.isNotEmpty) 'place': placeId,
+        'start': start,
+        'end': end,
+        'rewards': [for (final entry in rewards) entry.toJson()],
       };
 }
 
@@ -980,6 +1141,291 @@ final class RaSandBossReward {
 }
 
 // ---------------------------------------------------------------------------
+// races and logistics, in the shard of the items
+
+/// The races of the caught originium slugs.
+final class RaSandRaces {
+  const RaSandRaces({
+    this.attributes = const [],
+    this.racers = const [],
+    this.bornName = '',
+    this.learnedName = '',
+    this.traits = const [],
+    this.items = const [],
+    this.medals = const [],
+  });
+
+  /// The game's names of the values of a racer with the most any has.
+  final List<(String, int)> attributes;
+
+  /// In the game's order.
+  final List<RaSandRacer> racers;
+
+  /// The game's names of the two kinds of [traits].
+  final String bornName;
+  final String learnedName;
+
+  /// The table does not say which racer can have which.
+  final List<RaSandRaceTrait> traits;
+  final List<RaSandRaceItem> items;
+  final List<RaSandMedal> medals;
+
+  RaSandRacer? racerOfItem(String itemId) =>
+      racers.where((racer) => racer.itemId == itemId).firstOrNull;
+
+  /// The racer the wild enemy [enemyId] becomes.
+  RaSandRacer? racerOfWild(String enemyId) =>
+      racers.where((racer) => racer.wildId == enemyId).firstOrNull;
+
+  factory RaSandRaces.fromJson(Map<String, Object?> json) => RaSandRaces(
+        attributes: [
+          for (final pair in json['attributes'] as List? ?? const [])
+            ((pair as List)[0] as String, _int(pair[1])),
+        ],
+        racers: _listOf(json['racers'], RaSandRacer.fromJson),
+        bornName: _text(json['born']),
+        learnedName: _text(json['learned']),
+        traits: _listOf(json['traits'], RaSandRaceTrait.fromJson),
+        items: _listOf(json['items'], RaSandRaceItem.fromJson),
+        medals: _listOf(json['medals'], RaSandMedal.fromJson),
+      );
+
+  Map<String, Object?> toJson() => {
+        'attributes': [
+          for (final (name, most) in attributes) [name, most],
+        ],
+        'racers': [for (final entry in racers) entry.toJson()],
+        'born': bornName,
+        'learned': learnedName,
+        'traits': [for (final entry in traits) entry.toJson()],
+        'items': [for (final entry in items) entry.toJson()],
+        'medals': [for (final entry in medals) entry.toJson()],
+      };
+}
+
+final class RaSandRacer {
+  const RaSandRacer({
+    required this.id,
+    required this.name,
+    required this.itemId,
+    required this.values,
+    this.wildId = '',
+  });
+
+  /// The enemy it is on the track.
+  final String id;
+  final String name;
+
+  /// What it is in the bag.
+  final String itemId;
+
+  /// The enemy it is before it is caught; empty when the table has none.
+  final String wildId;
+
+  /// The most it can have of each of [RaSandRaces.attributes].
+  final List<int> values;
+
+  factory RaSandRacer.fromJson(Map<String, Object?> json) => RaSandRacer(
+        id: json['id']! as String,
+        name: _text(json['name']),
+        itemId: _text(json['item']),
+        wildId: _text(json['wild']),
+        values: [
+          for (final value in json['values'] as List? ?? const []) _int(value),
+        ],
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'name': name,
+        'item': itemId,
+        if (wildId.isNotEmpty) 'wild': wildId,
+        'values': values,
+      };
+}
+
+final class RaSandRaceTrait {
+  const RaSandRaceTrait({required this.text, required this.isBorn});
+
+  final String text;
+
+  /// It has it from the start, else it learns it.
+  final bool isBorn;
+
+  factory RaSandRaceTrait.fromJson(Map<String, Object?> json) =>
+      RaSandRaceTrait(
+        text: _text(json['text']),
+        isBorn: json['born'] == true,
+      );
+
+  Map<String, Object?> toJson() => {'text': text, if (isBorn) 'born': true};
+}
+
+/// What a racer picks up on the track.
+final class RaSandRaceItem {
+  const RaSandRaceItem({required this.name, this.text = '', this.seconds = 0});
+
+  final String name;
+
+  /// What the sites with a race say of it.
+  final String text;
+
+  /// How long it works.
+  final num seconds;
+
+  factory RaSandRaceItem.fromJson(Map<String, Object?> json) => RaSandRaceItem(
+        name: _text(json['name']),
+        text: _text(json['text']),
+        seconds: json['seconds'] as num? ?? 0,
+      );
+
+  Map<String, Object?> toJson() => {
+        'name': name,
+        if (text.isNotEmpty) 'text': text,
+        if (seconds != 0) 'seconds': seconds,
+      };
+}
+
+/// What winning a race gives.
+final class RaSandMedal {
+  const RaSandMedal({required this.name, this.text = '', this.siteId = ''});
+
+  final String name;
+  final String text;
+
+  /// The site of the race: the one whose name [text] has. Empty when none
+  /// is.
+  final String siteId;
+
+  factory RaSandMedal.fromJson(Map<String, Object?> json) => RaSandMedal(
+        name: _text(json['name']),
+        text: _text(json['text']),
+        siteId: _text(json['site']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'name': name,
+        if (text.isNotEmpty) 'text': text,
+        if (siteId.isNotEmpty) 'site': siteId,
+      };
+}
+
+/// What operators at the base do for every battle.
+final class RaSandLogistics {
+  const RaSandLogistics({
+    this.baseLevel = 0,
+    this.places = 0,
+    this.drinks = 0,
+    this.effects = const [],
+    this.ranks = const [],
+  });
+
+  /// The level of the base that opens it.
+  final int baseLevel;
+
+  /// The table's `logisticsPosLimit`.
+  final int places;
+
+  /// The drinks a supply takes.
+  final int drinks;
+
+  /// One per class, in the game's order.
+  final List<RaSandLogisticsEffect> effects;
+  final List<RaSandLogisticsRank> ranks;
+
+  factory RaSandLogistics.fromJson(Map<String, Object?> json) =>
+      RaSandLogistics(
+        baseLevel: _int(json['baseLevel']),
+        places: _int(json['places']),
+        drinks: _int(json['drinks']),
+        effects: _listOf(json['effects'], RaSandLogisticsEffect.fromJson),
+        ranks: _listOf(json['ranks'], RaSandLogisticsRank.fromJson),
+      );
+
+  Map<String, Object?> toJson() => {
+        'baseLevel': baseLevel,
+        'places': places,
+        'drinks': drinks,
+        'effects': [for (final entry in effects) entry.toJson()],
+        'ranks': [for (final entry in ranks) entry.toJson()],
+      };
+}
+
+final class RaSandLogisticsEffect {
+  const RaSandLogisticsEffect({
+    required this.profession,
+    required this.text,
+    required this.values,
+    this.inBattle = const [],
+  });
+
+  /// `WARRIOR`, ...
+  final String profession;
+
+  /// With `{0}` where a level's value goes.
+  final String text;
+
+  /// The value of each level from 1.
+  final List<String> values;
+
+  /// [RaSandItem.inBattle] of each level. Which one is a level's is read
+  /// from the ids.
+  final List<String> inBattle;
+
+  /// [text] at [level], from 1.
+  String textAt(int level) => text.replaceAll('{0}', values[level - 1]);
+
+  factory RaSandLogisticsEffect.fromJson(Map<String, Object?> json) =>
+      RaSandLogisticsEffect(
+        profession: _text(json['profession']),
+        text: _text(json['text']),
+        values: _strings(json['values']),
+        inBattle: _strings(json['inBattle']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'profession': profession,
+        'text': text,
+        'values': values,
+        if (inBattle.isNotEmpty) 'inBattle': inBattle,
+      };
+}
+
+/// The number the table gives an operator for the logistics (its
+/// `charUpperLimit`); it does not say what it is for.
+final class RaSandLogisticsRank {
+  const RaSandLogisticsRank({
+    required this.stars,
+    required this.elite,
+    required this.maxLevel,
+    required this.value,
+  });
+
+  /// 1 to 6.
+  final int stars;
+  final int elite;
+
+  /// Up to this level, from the one after the rank before it.
+  final int maxLevel;
+  final int value;
+
+  factory RaSandLogisticsRank.fromJson(Map<String, Object?> json) =>
+      RaSandLogisticsRank(
+        stars: _int(json['stars']),
+        elite: _int(json['elite']),
+        maxLevel: _int(json['maxLevel']),
+        value: _int(json['value']),
+      );
+
+  Map<String, Object?> toJson() => {
+        'stars': stars,
+        'elite': elite,
+        'maxLevel': maxLevel,
+        'value': value,
+      };
+}
+
+// ---------------------------------------------------------------------------
 // events
 
 /// Weather, seasons and encounters.
@@ -1044,6 +1490,7 @@ final class RaSandWeather {
     required this.level,
     required this.effect,
     this.text = '',
+    this.inBattle = '',
   });
 
   final String id;
@@ -1056,6 +1503,9 @@ final class RaSandWeather {
   final String effect;
   final String text;
 
+  /// See [RaSandItem.inBattle]; starts with the name.
+  final String inBattle;
+
   factory RaSandWeather.fromJson(Map<String, Object?> json) => RaSandWeather(
         id: json['id']! as String,
         name: json['name']! as String,
@@ -1064,6 +1514,7 @@ final class RaSandWeather {
         level: _int(json['level']),
         effect: _text(json['effect']),
         text: _text(json['text']),
+        inBattle: _text(json['inBattle']),
       );
 
   Map<String, Object?> toJson() => {
@@ -1074,6 +1525,7 @@ final class RaSandWeather {
         'level': level,
         'effect': effect,
         if (text.isNotEmpty) 'text': text,
+        if (inBattle.isNotEmpty) 'inBattle': inBattle,
       };
 }
 
@@ -1128,18 +1580,30 @@ final class RaSandSeasonSpan {
 }
 
 final class RaSandLastingEffect {
-  const RaSandLastingEffect({required this.text, required this.days});
+  const RaSandLastingEffect({
+    required this.text,
+    required this.days,
+    this.inBattle = '',
+  });
 
   final String text;
   final int days;
+
+  /// See [RaSandItem.inBattle].
+  final String inBattle;
 
   factory RaSandLastingEffect.fromJson(Map<String, Object?> json) =>
       RaSandLastingEffect(
         text: json['text']! as String,
         days: _int(json['days']),
+        inBattle: _text(json['inBattle']),
       );
 
-  Map<String, Object?> toJson() => {'text': text, 'days': days};
+  Map<String, Object?> toJson() => {
+        'text': text,
+        'days': days,
+        if (inBattle.isNotEmpty) 'inBattle': inBattle,
+      };
 }
 
 /// The table's kinds: encounters and dispatches, each also as a step of a
@@ -1551,6 +2015,7 @@ final class RaSandTeam {
     required this.name,
     required this.text,
     required this.levels,
+    this.inBattle = const [],
   });
 
   final String id;
@@ -1560,11 +2025,16 @@ final class RaSandTeam {
   /// The effect of each level from 1.
   final List<String> levels;
 
+  /// [RaSandItem.inBattle] of each level, empty where there is none. Which
+  /// one is a level's is read from the ids.
+  final List<String> inBattle;
+
   factory RaSandTeam.fromJson(Map<String, Object?> json) => RaSandTeam(
         id: json['id']! as String,
         name: json['name']! as String,
         text: _text(json['text']),
         levels: _strings(json['levels']),
+        inBattle: _strings(json['inBattle']),
       );
 
   Map<String, Object?> toJson() => {
@@ -1572,12 +2042,16 @@ final class RaSandTeam {
         'name': name,
         'text': text,
         'levels': levels,
+        if (inBattle.isNotEmpty) 'inBattle': inBattle,
       };
 }
 
 // ---------------------------------------------------------------------------
 
 String _text(Object? value) => value as String? ?? '';
+
+Map<String, Object?> _mapOf(Object? value) =>
+    (value as Map?)?.cast<String, Object?>() ?? const {};
 
 int _int(Object? value, [int fallback = 0]) =>
     (value as num?)?.toInt() ?? fallback;

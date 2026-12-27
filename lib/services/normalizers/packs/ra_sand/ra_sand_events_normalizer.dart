@@ -18,6 +18,7 @@ RaSandEvents normalizeRaSandEvents(RawSandTable table) {
           level: row.number('weatherLevel'),
           effect: row.text('functionDesc'),
           text: row.text('description'),
+          inBattle: season.effectText(row.text('buffId')),
         ),
     ],
     seasons: [
@@ -42,6 +43,7 @@ RaSandEvents normalizeRaSandEvents(RawSandTable table) {
         RaSandLastingEffect(
           text: row.text('desc'),
           days: row.number('duration'),
+          inBattle: season.effectText(row.text('buffId')),
         ),
     ],
   );

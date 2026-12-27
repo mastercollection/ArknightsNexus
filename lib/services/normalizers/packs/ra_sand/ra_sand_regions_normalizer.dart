@@ -1,12 +1,15 @@
 import '../../../../domain/packs/ra_sand.dart';
 import '../../../../raw_models/ra_sand_table.dart';
 
-/// The sites with their rewards, and the raids.
+/// The sites with their rewards, the raids and the monthly challenges.
 RaSandRegions normalizeRaSandRegions(RawSandTable table) {
   final season = table.season!;
   final rewards = season.row('rewardConfigData');
   final shown = rewards.rowsById('stageDetailPreviewRewardDict');
   final chances = rewards.rowsById('stageRewardDict');
+  final zones = season.rowsById('zoneData');
+  final constants = season.row('basicConst');
+  final coins = constants.row('monthlyCoin');
   return RaSandRegions(
     sites: [
       for (final row in season.rows('stageData'))
@@ -37,6 +40,7 @@ RaSandRegions normalizeRaSandRegions(RawSandTable table) {
           name: row.text('name'),
           effect: row.text('description'),
           condition: row.text('upgradeDesc'),
+          inBattle: season.effectText(row.text('nodeUpgradeId')),
         ),
     ],
     raids: _raids(season, rewards),
@@ -45,7 +49,52 @@ RaSandRegions normalizeRaSandRegions(RawSandTable table) {
           in rewards.rowsById('unitPreviewRewardDict').entries)
         RaSandBossReward(unitId: unitId, rewards: _itemsOf(row)),
     ],
+    zoneEffects: [
+      for (final MapEntry(key: id, value: row)
+          in season.rowsById('nodeBuffData').entries)
+        RaSandZoneEffect(
+          name: row.text('name'),
+          effect: row.text('description'),
+          // `z_1_3_buff` lies over the zone `z_1_3`.
+          zoneName:
+              zones[id.replaceFirst(RegExp(r'_buff$'), '')]?.text('zoneName') ??
+                  '',
+          text: row.text('extra'),
+        ),
+    ],
+    challenges: _challenges(season),
+    challengeText: constants.text('monthlyRushIntro'),
+    challengeCoins: coins.text('id').isEmpty
+        ? null
+        : RaSandCount(coins.text('id'), coins.number('count')),
   );
+}
+
+List<RaSandChallenge> _challenges(RawSandRow season) {
+  final rows = season.rows('monthRushData')
+    ..sort((a, b) => a.number('sortId').compareTo(b.number('sortId')));
+  return [
+    for (final row in rows)
+      RaSandChallenge(
+        id: row.text('monthlyRushId'),
+        name: row.text('monthlyRushName'),
+        raidId: row.text('rushGroupKey'),
+        text: row.text('monthlyRushDes'),
+        condition: row.text('conditionDesc'),
+        // `server_sandbox_1_monthly_1` is the effect `sandbox_1_monthly_1`.
+        inBattle: season.effectText(
+          row.text('conditionGroup').replaceFirst(RegExp('^server_'), ''),
+        ),
+        weatherId: row.text('weatherId'),
+        placeId: row.text('nodeId'),
+        start: row.number('startTime'),
+        end: row.number('endTime'),
+        rewards: [
+          for (final reward in row.rows('rewardItemList'))
+            RaSandCount(reward.text('id'), reward.number('count')),
+        ],
+      ),
+  ];
 }
 
 /// `level_sandbox1_06_t`, `level_sandbox1_tr01`, `level_sandbox1_tr_home`:

@@ -4,6 +4,7 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/ra_sand.dart';
+import 'package:arknight_nexus/features/ra/sand/ra_sand_search.dart';
 import 'package:arknight_nexus/services/normalizers/packs/ra_sand_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -358,7 +359,7 @@ void main() {
     test('zones are the ones the game names', () {
       expect(
         [for (final zone in regions.zones) zone.id],
-        ['z_1_1', 'z_1_5'],
+        ['z_1_1', 'z_1_5', 'z_1_3'],
       );
       expect(regions.zones.first.text, isNot(contains('\n')));
       expect(regions.upgrades, hasLength(2));
@@ -405,7 +406,7 @@ void main() {
         0xf6a924,
       );
       expect(events.weathers.first.level, 0);
-      expect(events.effects, hasLength(2));
+      expect(events.effects, hasLength(3));
     });
 
     test('an encounter has the scenes that share its id', () {
@@ -461,6 +462,213 @@ void main() {
       // All eight professions may go.
       expect(dispatch.professions, isEmpty);
     });
+  });
+
+  group('races', () {
+    final races = catalogue.races;
+
+    test('list the racers in the game\'s order with their values', () {
+      expect(
+        [for (final racer in races.racers) racer.name],
+        ['돌격 원석충', '날개 원석충', '폭렬 원석충', '작열 원석충'],
+      );
+      expect(races.attributes.map((entry) => entry.$1), [
+        '속도',
+        '가속도',
+        '체력',
+        '지구력',
+        '무게',
+      ]);
+      expect(races.attributes.map((entry) => entry.$2), [70, 70, 70, 70, 5]);
+      expect(races.racers.first.values, [70, 15, 31, 21, 5]);
+    });
+
+    test('know what a racer was and what it is in the bag', () {
+      final racer = races.racerOfItem('sandbox_1_insect_1')!;
+      expect(racer.id, 'enemy_7501_rmhslm');
+      expect(racer.wildId, 'enemy_1305_mhslim');
+      expect(races.racerOfWild('enemy_1305_mhslim'), same(racer));
+      expect(races.racerOfWild('enemy_7501_rmhslm'), isNull);
+    });
+
+    test('take the space off the names of the values', () {
+      // EN has " Acceleration".
+      final parts = _changed((season, _) {
+        ((season['racingData']! as Map)['constData']
+            as Map)['attributeNameList'] = ['Speed', ' Acceleration'];
+      });
+      expect(
+        (parts['items']! as RaSandCatalogue).races.attributes,
+        [('Speed', 70), ('Acceleration', 70)],
+      );
+    });
+
+    test('have traits of two kinds', () {
+      expect((races.bornName, races.learnedName), ('기본 특성', '습득 특성'));
+      expect(
+        [for (final trait in races.traits) trait.isBorn],
+        [false, false, true],
+      );
+    });
+
+    test('take what an item does from the sites with a race', () {
+      expect(
+        [for (final item in races.items) (item.name, item.seconds)],
+        [('부스터', 10), ('견인기', 10), ('흡입기', 10)],
+      );
+      expect(races.items.first.text, '일정 시간 동안 원석충의 속도 증가!');
+      expect(races.items.last.text, startsWith('원석충이 다른 한 목표의 체력을'));
+    });
+
+    test('find the race of a medal by its name', () {
+      expect(
+        [for (final medal in races.medals) medal.siteId],
+        // The site of the third is not in the fixture.
+        ['sandbox_1_88', 'sandbox_1_91', ''],
+      );
+    });
+  });
+
+  group('the logistics', () {
+    final logistics = catalogue.logistics;
+
+    test('have a text and a value per level for a class', () {
+      expect(
+        [for (final effect in logistics.effects) effect.profession],
+        ['PIONEER', 'WARRIOR'],
+      );
+      final guards = logistics.effects.last;
+      expect(guards.values, ['2', '3', '4', '5', '6', '8']);
+      expect(
+          raSandPlain(guards.textAt(6)), startsWith('모든 오퍼레이터의 공격 대미지 8% 증가'));
+      expect(
+        (logistics.baseLevel, logistics.places, logistics.drinks),
+        (3, 18, 6),
+      );
+    });
+
+    test('have the effect of the same number for a level', () {
+      for (final effect in logistics.effects) {
+        for (final (index, value) in effect.values.indexed) {
+          expect(effect.inBattle[index], contains(value));
+        }
+      }
+    });
+
+    test('put steps that change nothing together', () {
+      expect(
+        [
+          for (final rank in logistics.ranks)
+            (rank.stars, rank.elite, rank.maxLevel, rank.value),
+        ],
+        [
+          (3, 0, 40, 1),
+          (3, 1, 55, 1),
+          (6, 0, 50, 1),
+          (6, 1, 80, 1),
+          (6, 2, 59, 2),
+          (6, 2, 90, 3),
+        ],
+      );
+    });
+  });
+
+  test('a monthly challenge has its raid, weather, dates and rewards', () {
+    expect([
+      for (final entry in regions.challenges) entry.name
+    ], [
+      '안갯속 순찰',
+      '폭주',
+    ]);
+    final first = regions.challenges.first;
+    expect(first.raidId, 'monthly_1');
+    expect(first.weatherId, 'weather_normal');
+    expect(first.placeId, 'n12B9');
+    expect(first.condition.split('\n'), hasLength(2));
+    expect(first.inBattle, contains('저지 가능 수 +1'));
+    expect((first.start, first.end), (1725130800, 1727722799));
+    expect(
+      [for (final reward in first.rewards) (reward.itemId, reward.count)],
+      contains(('4001', 30000)),
+    );
+    expect(regions.challengeText, contains('전진기지'));
+    expect(regions.challengeCoins!.itemId, 'sandbox_1_tokencoin');
+    expect(regions.challengeCoins!.count, 2500);
+  });
+
+  group('the effects in battle', () {
+    test('stand at what the table links them to', () {
+      final kit = catalogue.item('sandbox_1_tactical_35')!;
+      expect(kit.usage, isNot(contains('15초')));
+      expect(kit.inBattle, contains('15초마다'));
+      expect(
+        catalogue.item('sandbox_1_building_19')!.inBattle,
+        '작전 시 배치 가능 인원수 +1',
+      );
+      expect(catalogue.item('sandbox_1_craft_1')!.inBattle, contains('목재'));
+      expect(catalogue.item('sandbox_1_wood')!.inBattle, isEmpty);
+      // A dish has them with its variants, not twice.
+      expect(catalogue.item('sandbox_1_food_1')!.inBattle, isEmpty);
+      final storm = events.weathers
+          .singleWhere((weather) => weather.id == 'weather_thunder_storm');
+      expect(storm.inBattle, startsWith('뇌폭:'));
+      expect(events.weathers.first.inBattle, isEmpty);
+      expect(
+        regions.upgrades.map((upgrade) => upgrade.inBattle),
+        everyElement(isNotEmpty),
+      );
+      expect(
+        [for (final effect in events.effects) effect.inBattle],
+        ['', '', '파묻힌 금속 상자의 위치 표시 (3일간 지속)'],
+      );
+    });
+
+    test('of the three families are found by their ids', () {
+      final dish = catalogue.food('sandbox_1_food_1')!;
+      expect(
+        {
+          for (final variant in dish.variants)
+            if (variant.inBattle.isNotEmpty) variant.kind,
+        },
+        {RaSandVariantKind.plain, RaSandVariantKind.beta},
+      );
+      final team = rift.teams.single;
+      expect(team.inBattle, hasLength(team.levels.length));
+      // Without the operator more that the level also gives.
+      expect(team.inBattle[1], '오퍼레이터가 적 저지 시 방어력 +20%');
+    });
+
+    test('that nothing names are left out', () {
+      final parts = _changed((season, _) {
+        (season['runeDatas']! as Map)['sandbox_1_tech_1'] = {
+          'id': 'sandbox_1_tech_1',
+          'description': 'nobody has this one',
+        };
+      });
+      for (final part in parts.values) {
+        expect(
+          jsonEncode(raSandPack.encode(part)),
+          isNot(contains('nobody has this one')),
+        );
+      }
+    });
+
+    test('are empty in a table without them', () {
+      final parts = _changed((season, _) => season.remove('runeDatas'));
+      for (final part in parts.values) {
+        expect(
+          jsonEncode(raSandPack.encode(part)),
+          isNot(contains('inBattle')),
+        );
+      }
+    });
+  });
+
+  test('an effect over a zone names it', () {
+    final effect = regions.zoneEffects.single;
+    expect(effect.name, "'통곡'");
+    expect(effect.zoneName, '에클루무 오아시스');
+    expect(effect.effect, contains('25초간 기절'));
   });
 
   test('rifts', () {
