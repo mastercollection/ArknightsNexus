@@ -128,13 +128,29 @@ void main() {
     expect(result.skillDps, about(180 * 1.6 * 2 / 1.6));
   });
 
-  test("Reed's fireballs heal the two who carry them", () {
-    // Attacks go on; 240% every 1.5 s for each of two allies.
-    final result = numbers('char_1020_reed2');
+  test("Reed's fireballs heal only those who carry them, two at most", () {
+    // Attacks go on, 300 / 1.6 = 187.5; the fireballs deal 240% every 1.5 s
+    // and half of it, 480 a second, goes "only to that ally".
+    expect(numbers('char_1020_reed2').skillDps, about(187.5 + 480));
+    expect(numbers('char_1020_reed2').activation, about((187.5 + 480) * 20));
     expect(
-      result.skillDps,
-      about(300 / 1.6 + 600 * 2.4 * 0.5 * 2 / 1.5),
+      numbers('char_1020_reed2', allies: 2).skillDps,
+      about(187.5 + 480 * 2),
     );
+    expect(
+      numbers('char_1020_reed2', allies: 5).skillDps,
+      about(187.5 + 480 * 2),
+    );
+  });
+
+  test('Swire the Elegant Wit heals with a coin: an amount, no rate', () {
+    // ATK 810 + 55 = 865; "heals a unit with less than 70% HP for 80%". What
+    // the coins cost in time is not in the skill.
+    final result = numbers('char_1033_swire2', allies: 3);
+    expect(result.normalDps, isNull);
+    expect(result.activation, about(692));
+    expect(result.average, isNull);
+    expect(profile('char_1033_swire2').gaps, isEmpty);
   });
 
   test('Nearl (guardian) heals only with her skills', () {

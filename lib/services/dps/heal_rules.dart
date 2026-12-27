@@ -16,9 +16,12 @@ import 'dps_rules.dart';
 ///  * barriers and elemental injury;
 ///  * the damage that a healer deals.
 ///
+/// The allies are taken to be wounded, so a skill that heals "a unit with
+/// less than half of its HP" counts like any other.
+///
 /// A skill of another branch that is not in [dpsHealRules] has no row: it
 /// does not heal allies, or only in a situation the tool cannot assume
-/// (Swire's and Pedro's below an HP threshold, Marcille's without an enemy
+/// (Pedro's at the moment an ally's HP drops, Marcille's without an enemy
 /// in range, Makoto's by the state he is in).
 
 /// The numbers of the trait the engine puts next to the skill's.
@@ -280,11 +283,13 @@ const dpsHealRules = <String, DpsSkillRule>{
   'skchr_titi_2': _R(stopsAttacking: true, gaps: {DpsGap.talent}),
   // Damage that also heals, but only when the ally is attacked.
   'skchr_vendla_2': _R(gaps: {DpsGap.whenHit}),
-  // Like the damage: one hit for each of the two allies is counted.
+  // Like the damage, one hit for each of the two allies is counted; it
+  // triggers the trait "only on that ally". So the hits heal as many as
+  // carry the fireballs, and with one ally in range only one of them does.
   'skchr_reed2_2': _R(
     pulses: [
       _P(
-        _H(scale: _K('atk_scale'), hits: _K('max_target')),
+        _H(scale: _K('atk_scale'), allies: _K('max_target')),
         every: _K('cooldown'),
       ),
     ],
@@ -415,6 +420,12 @@ const dpsHealRules = <String, DpsSkillRule>{
     ],
   ),
   'skchr_podego_1': _heals,
+  // "Spends a coin; the next attack heals": how fast the coins come is not
+  // the skill's, so there is only the amount.
+  'skchr_swire2_1': _R(
+    form: DpsForm.instant,
+    bursts: [_H(scale: _attackHeal)],
+  ),
   // Three times in a battle.
   'skchr_rdoc_2': _R(once: true),
   // Alchemical units that heal around them every second.
