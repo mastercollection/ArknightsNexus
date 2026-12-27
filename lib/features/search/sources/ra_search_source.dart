@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/errors/app_failure.dart';
 import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/ra_anchor.dart';
 import '../../../domain/packs/ra_sand.dart';
@@ -62,9 +63,25 @@ class RaSearchSource extends SearchSource {
       raSandEventsOfProvider(region),
       anchor,
       for (final stage in stages ?? const <RaAnchorStage>[])
-        raAnchorEnemiesOfProvider((region, stage.id)),
+        if (raAnchorEnemiesOfProvider((region, stage.id)) case final enemies
+            when !_isUnpublished(ref, enemies))
+          enemies,
     ];
   }
+
+  /// The enemies of most stages are in the level index, which only the
+  /// published site has. Where it is missing, trying again does not help, and
+  /// the enemies are still found as enemies.
+  static bool _isUnpublished(
+    WidgetRef ref,
+    FutureProvider<Object?> provider,
+  ) =>
+      ref.exists(provider) &&
+      switch (ref.watch(provider).error) {
+        PackUnavailableFailure(:final reason) =>
+          reason == PackUnavailableReason.notPublished,
+        _ => false,
+      };
 
   @override
   Future<SearchHit?> find(Ref ref, String hitId) async {

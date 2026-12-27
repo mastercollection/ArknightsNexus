@@ -47,17 +47,19 @@ import 'search_test_support.dart';
 
 const _kr = NexusI18n(RegionCode.kr);
 
-FakePackService _packs({bool anchor = true}) {
+FakePackService _packs({bool anchor = true, bool levels = true}) {
   final packs = raSandFixturePacks()
     ..put(RegionCode.kr, skinsPack, skinsFixtureData())
     ..put(RegionCode.kr, galleryPack, galleryFixtureData())
-    ..put(RegionCode.kr, towerPack, towerFixtureData())
-    ..put(
+    ..put(RegionCode.kr, towerPack, towerFixtureData());
+  if (levels) {
+    packs.put(
       RegionCode.kr,
       levelIndexPack,
       const LevelIndexShard(),
       shard: 'obt_sandbox',
     );
+  }
   if (anchor) {
     packs.put(
       RegionCode.kr,
@@ -401,5 +403,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(reads(), greaterThan(before));
     expect(shownHits(tester), ['ra-sand/item/sandbox_1_gold']);
+  });
+
+  group('where the level index', () {
+    testWidgets('is not published, nothing is said to have failed',
+        (tester) async {
+      final packs = _packs(levels: false);
+      await _open(tester, packs);
+      await _type(tester, '순금 원석');
+      expect(shownHits(tester), contains('ra-anchor/item/sandbox_2_gold'));
+      expect(packs.loads, contains(startsWith('kr|${levelIndexPack.id}|')));
+      expect(find.byKey(const Key('search-failed')), findsNothing);
+      expect(find.byKey(const Key('search-retry')), findsNothing);
+    });
+
+    testWidgets('cannot be downloaded, it can be tried again', (tester) async {
+      final packs = _packs()
+        ..fail(
+          RegionCode.kr,
+          levelIndexPack.id,
+          PackUnavailableReason.network,
+        );
+      await _open(tester, packs);
+      await _type(tester, '순금 원석');
+      expect(shownHits(tester), contains('ra-anchor/item/sandbox_2_gold'));
+      expect(find.byKey(const Key('search-retry')), findsOneWidget);
+    });
   });
 }
