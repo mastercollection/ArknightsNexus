@@ -107,18 +107,130 @@ void main() {
     expect(episode.tag, '작전 전');
   });
 
-  test('a picture put together from parts becomes its parts, in order', () {
+  test('a picture put together from parts is one, its parts in order', () {
     final data = galleryFixtureData();
 
+    final upright = data.group('setId_mainline_2_6')!.illustrations.last;
+    expect(upright.pictures, ['50_g21_1', '50_g21_2']);
+    expect(upright.pages.single.parts, ['50_g21_1', '50_g21_2']);
+    expect(upright.pages.single.vertical, isTrue);
+    // Named after an image of its middle, which adds nothing.
+    final wide = data.group('setId_mainline_3_1')!.illustrations.last;
+    expect(wide.pictures, ['60_i11_1L', '60_i11_1R']);
+    expect(wide.pages.single.parts, ['60_i11_1L', '60_i11_1R']);
+    expect(wide.pages.single.vertical, isFalse);
+  });
+
+  test('pictures of parts stand among others, each once', () {
+    Map<String, Object?> composed(String type, List<String> parts) => {
+          'compositeType': type,
+          'compositeList': [
+            for (final part in parts) {'cgId': part, 'width': 1, 'height': 1},
+          ],
+        };
+    final illustration = _normalize(
+      _tables(
+        display: {
+          'cgList': ['one', 'b2', 'b1', 'one', 'c1', '', 'two'],
+        },
+        cgs: {
+          'one': {'compositeType': 'NONE', 'compositeList': null},
+          'b2': composed('VERTICAL', ['b1', 'b2']),
+          'c1': composed('HORIZONTAL', ['c1', 'c2', 'c3']),
+        },
+      ),
+    ).lines.single.groups.single.illustrations.single;
+
     expect(
-      data.group('setId_mainline_2_6')!.illustrations.last.pictures,
-      ['50_g21_1', '50_g21_2'],
+      illustration.pictures,
+      ['one', 'b1', 'b2', 'c1', 'c2', 'c3', 'two'],
     );
-    // This one is none of its parts, so it comes before them.
     expect(
-      data.group('setId_mainline_3_1')!.illustrations.last.pictures,
-      ['60_i11_1M', '60_i11_1L', '60_i11_1R'],
+      [for (final page in illustration.pages) (page.parts, page.vertical)]
+          .toString(),
+      '[([one], false), ([b1, b2], true), ([c1, c2, c3], false), '
+      '([two], false)]',
     );
+  });
+
+  test('a pack without joined pictures is still read', () {
+    final json = {
+      'lines': [
+        {
+          'id': '',
+          'name': '',
+          'groups': [
+            {
+              'id': 'a',
+              'name': 'A',
+              'items': [
+                {
+                  'id': '1',
+                  'title': 'T',
+                  'pics': ['x', 'y'],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    final group = galleryPack.decode(json).group('a')!;
+    expect(group.illustrations.single.pages, hasLength(2));
+    expect(group.unreleasedSource, isNull);
+  });
+
+  group('the stories of a region ahead', () {
+    test('stand on their storyline, or with those on none', () {
+      final data = galleryAheadFixtureData();
+      final summer = data.lines.singleWhere((line) => line.id == 'ssLine_11');
+      expect(
+        [
+          for (final group in summer.groups)
+            (group.id, group.name, group.unreleasedSource),
+        ],
+        [
+          ('setId_ssLine_act12side', '도솔레스 홀리데이', null),
+          ('setId_ssLine_act53side', '直到大地变成一颗酸橙', 'cn'),
+        ],
+      );
+      expect(data.lines.last.id, '');
+      expect(
+        data.lines.last.groups.single.id,
+        'setId_ssLine_act52side',
+      );
+
+      final group = data.group('setId_ssLine_act53side')!;
+      expect(group.setId, 'act53side');
+      expect(group.illustrations, hasLength(3));
+      expect(group.illustrations.first.title, '纷飞的心意');
+      expect(group.illustrations.first.episode!.id, 'level_act53side_st01');
+    });
+
+    test('can be left out', () {
+      final own = galleryFixtureData();
+      expect(
+        jsonEncode(galleryAheadFixtureData().released),
+        jsonEncode(own),
+      );
+      expect(identical(own.released, own), isTrue);
+    });
+
+    test('are looked for in every region ahead', () {
+      expect(
+        galleryPack.sourceRegions(RegionCode.tw),
+        [RegionCode.en, RegionCode.cn],
+      );
+      expect(galleryPack.sourceRegions(RegionCode.cn), isEmpty);
+      // Without tables of one, the pack has the region's own.
+      final data = galleryPack.normalize(
+        galleryInput(
+          galleryFixtureTables(RegionCode.kr),
+          ahead: {RegionCode.cn: const {}},
+        ),
+      )['']!;
+      expect(jsonEncode(data), jsonEncode(galleryFixtureData()));
+    });
   });
 
   test('texts have real line breaks and no markup', () {
