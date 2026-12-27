@@ -2,10 +2,12 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/skins.dart';
+import 'package:arknight_nexus/features/skin_planner/skin_planner_tool.dart';
 import 'package:arknight_nexus/features/skins/outfit_widgets.dart';
 import 'package:arknight_nexus/features/skins/skins_filter.dart';
 import 'package:arknight_nexus/features/skins/skins_format.dart';
 import 'package:arknight_nexus/features/skins/skins_tool.dart';
+import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -239,6 +241,62 @@ void main() {
     await tester.tap(find.byTooltip(_t('kit.back')));
     await tester.pumpAndSettle();
     expect(_gallery, findsOneWidget);
+  });
+
+  group('the link to the planner', () {
+    Future<void> open(
+      WidgetTester tester,
+      String id, {
+      NexusTool? planner,
+    }) async {
+      await pumpTool(
+        tester,
+        tool: skinsTool,
+        otherTools: [if (planner != null) planner],
+        overrides: skinsOverrides(),
+      );
+      await _openSheet(tester, id);
+    }
+
+    final link = find.byKey(const Key('outfit-planner'));
+
+    testWidgets('opens it with the outfit on top', (tester) async {
+      await open(tester, 'char_2015_dusk@nian#7', planner: skinPlannerTool);
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.byType(RdSheetFrame), findsNothing);
+      expect(toolTopLocation(tester), '/tools/skin-planner');
+      expect(
+        find.byKey(const ValueKey('planner-card-char_2015_dusk@nian#7')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('is not there without the planner', (tester) async {
+      await open(tester, 'char_2015_dusk@nian#7');
+      expect(link, findsNothing);
+    });
+
+    testWidgets('is not there while the planner is not available',
+        (tester) async {
+      await open(
+        tester,
+        'char_2015_dusk@nian#7',
+        planner: fakeTool('skin_planner', available: false),
+      );
+      expect(link, findsNothing);
+    });
+
+    testWidgets('is not there for an outfit the store never sold',
+        (tester) async {
+      final unsold = skinsFixtureData().outfits.firstWhere(
+            (outfit) => outfit.sales.isEmpty,
+          );
+      await open(tester, unsold.id, planner: skinPlannerTool);
+      expect(link, findsNothing);
+    });
   });
 
   testWidgets('a pack that cannot be had says so and can be retried',

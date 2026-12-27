@@ -154,7 +154,7 @@ class SkinPortraitButton extends StatelessWidget {
             const Positioned(
               right: 6,
               bottom: 6,
-              child: _CornerIcon(icon: Icons.zoom_out_map),
+              child: SkinCornerIcon(icon: Icons.zoom_out_map),
             ),
             Positioned.fill(
               child: Material(
@@ -173,8 +173,13 @@ class SkinPortraitButton extends StatelessWidget {
 }
 
 /// A small mark over a portrait, readable on any picture.
-class _CornerIcon extends StatelessWidget {
-  const _CornerIcon({required this.icon, this.tooltip, this.onTap});
+class SkinCornerIcon extends StatelessWidget {
+  const SkinCornerIcon({
+    required this.icon,
+    this.tooltip,
+    this.onTap,
+    super.key,
+  });
 
   final IconData icon;
   final String? tooltip;
@@ -346,7 +351,7 @@ class OutfitCard extends StatelessWidget {
                       if (outfitHasTrait(outfit, trait, now))
                         Padding(
                           padding: const EdgeInsetsDirectional.only(start: 4),
-                          child: _CornerIcon(
+                          child: SkinCornerIcon(
                             icon: skinTraitIcon(trait),
                             tooltip: skinTraitLabel(i18n, trait),
                             onTap: onTap,
