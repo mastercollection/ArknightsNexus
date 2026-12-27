@@ -1,5 +1,8 @@
 import '../../../../raw_models/rogue_topic_table.dart';
 
+/// A theme as a region that is ahead ([source], its code) has it.
+typedef RogueAheadTheme = ({String source, RogueTheme theme});
+
 /// What the guide and the events of one theme both look up.
 final class RogueTheme {
   RogueTheme(this.raw)

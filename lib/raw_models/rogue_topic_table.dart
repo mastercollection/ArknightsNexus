@@ -13,18 +13,26 @@ class RawRogueTable {
   /// By theme id (`rogue_1`).
   final Map<String, RawRogueDetail> details;
 
-  factory RawRogueTable.fromJson(Map<String, Object?> json) => RawRogueTable(
-        topics: rawMapOf(json['topics'], RawRogueTopic.fromJson)
-            .values
-            .toList(growable: false),
-        details: rawMapOf(json['details'], RawRogueDetail.fromJson),
-      );
+  factory RawRogueTable.fromJson(Map<String, Object?> json) {
+    final modules = rawMap(json['modules']);
+    return RawRogueTable(
+      topics: rawMapOf(json['topics'], RawRogueTopic.fromJson)
+          .values
+          .toList(growable: false),
+      details: {
+        for (final MapEntry(key: id, :value) in rawMap(json['details']).entries)
+          id: RawRogueDetail.fromJson(rawMap(value), rawMap(modules[id])),
+      },
+    );
+  }
 }
 
 /// [rawString] with real line breaks: the CN table escapes them twice in many
 /// of its texts, which leaves a backslash and an `n` after decoding.
-String _string(Map<String, Object?> json, String key) =>
+String rogueString(Map<String, Object?> json, String key) =>
     rawString(json, key).replaceAll(r'\n', '\n');
+
+String _string(Map<String, Object?> json, String key) => rogueString(json, key);
 
 class RawRogueTopic {
   const RawRogueTopic({
@@ -65,6 +73,8 @@ class RawRogueDetail {
     required this.scenes,
     required this.choices,
     required this.sceneKinds,
+    this.modules = const {},
+    this.lists = const {},
   });
 
   final List<RawRogueZone> zones;
@@ -99,7 +109,18 @@ class RawRogueDetail {
   /// id; most scenes are not listed.
   final Map<String, String> sceneKinds;
 
-  factory RawRogueDetail.fromJson(Map<String, Object?> json) {
+  /// `modules.<theme>`: the theme's own mechanics. No two themes have the
+  /// same parts, so their normalizers read them.
+  final Map<String, Object?> modules;
+
+  /// The parts of the theme only the lists beside its mechanics read, as they
+  /// are: `recruitTickets`, `monthSquad`, `challenges` and `archiveComp`.
+  final Map<String, Object?> lists;
+
+  factory RawRogueDetail.fromJson(
+    Map<String, Object?> json, [
+    Map<String, Object?> modules = const {},
+  ]) {
     final archive = rawMap(json['archiveComp']);
     final sceneKinds = <String, String>{};
     for (final entry in rawListOf(json['endingDetailList'], (row) => row)) {
@@ -152,6 +173,16 @@ class RawRogueDetail {
       scenes: _valuesOf(json['choiceScenes'], RawRogueScene.fromJson),
       choices: _valuesOf(json['choices'], RawRogueChoice.fromJson),
       sceneKinds: sceneKinds,
+      modules: modules,
+      lists: {
+        for (final key in const [
+          'recruitTickets',
+          'monthSquad',
+          'challenges',
+          'archiveComp',
+        ])
+          if (json[key] case final value?) key: value,
+      },
     );
   }
 }
@@ -354,6 +385,7 @@ class RawRogueDifficulty {
     required this.summary,
     required this.scoreFactor,
     required this.unlock,
+    required this.growth,
   });
 
   /// `EASY`, `NORMAL`, `MONTH_TEAM` or `CHALLENGE`.
@@ -369,6 +401,10 @@ class RawRogueDifficulty {
   final String summary;
   final double scoreFactor;
   final String unlock;
+
+  /// `bossValue`: by how many percent enemies grow per floor, 0 when they do
+  /// not. Where the text of [summary] gives two numbers this is neither.
+  final int growth;
 
   factory RawRogueDifficulty.fromJson(Map<String, Object?> json) {
     // An update of the theme may reword a rule; the last wording is the one
@@ -386,6 +422,7 @@ class RawRogueDifficulty {
       summary: _string(json, 'addDesc'),
       scoreFactor: rawDouble(json, 'scoreFactor'),
       unlock: _string(json, 'unlockText'),
+      growth: rawInt(json, 'bossValue'),
     );
   }
 }
@@ -511,16 +548,21 @@ class RawRogueScene {
     required this.id,
     required this.title,
     required this.description,
+    this.background = '',
   });
 
   final String id;
   final String title;
   final String description;
 
+  /// The picture behind it, by its name in the story art.
+  final String background;
+
   factory RawRogueScene.fromJson(Map<String, Object?> json) => RawRogueScene(
         id: _string(json, 'id'),
         title: _string(json, 'title'),
         description: _string(json, 'description'),
+        background: _string(json, 'background'),
       );
 }
 

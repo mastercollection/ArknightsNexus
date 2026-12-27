@@ -6,6 +6,7 @@ import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/rogue_events.dart';
 import 'package:arknight_nexus/domain/packs/rogue_guide.dart';
 import 'package:arknight_nexus/features/rogue/rogue_filter.dart';
+import 'package:arknight_nexus/services/normalizers/packs/rogue/rogue_events_normalizer.dart';
 import 'package:arknight_nexus/services/normalizers/packs/rogue_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,11 +44,11 @@ void main() {
       rogueGuidePack,
       rogueEventsPack,
     ]) {
-      test('${spec.id} reads the region\'s own table only', () {
+      test('${spec.id} reads its table, of the regions ahead too', () {
         expect(spec.enabled, isTrue);
         expect(spec.tables, [rogueTable]);
         for (final region in RegionCode.values) {
-          expect(spec.sourceRegions(region), isEmpty);
+          expect(spec.sourceRegions(region), aheadRegionsOf(region));
         }
       });
 
@@ -600,6 +601,173 @@ void main() {
           }
         }
       }
+    });
+  });
+
+  group('pictures and growth', () {
+    test('an encounter has the picture of its opening scene', () {
+      expect(_events(6).event('ro6_final1')!.image, 'pic_rogue_6_32');
+      expect(rogueSceneImage('40_i05.png'), '40_i05');
+      expect(rogueSceneImage('40_i05'), '40_i05');
+      expect(rogueSceneImage(''), '');
+    });
+
+    RogueGrowth? growth(int theme, int grade) => _guide(theme)
+        .modes
+        .firstWhere((mode) => mode.id == 'NORMAL')
+        .grades
+        .firstWhere((entry) => entry.grade == grade)
+        .growth;
+
+    test('growth per floor is what the text says, not the raw number', () {
+      // `bossValue` is 16, 17 and 18 there.
+      for (final (grade, atk, hp) in [
+        (2, 2, 2),
+        (12, 12, 12),
+        (16, 20, 20),
+        (17, 20, 25),
+        (18, 20, 30),
+      ]) {
+        final found = growth(2, grade)!;
+        expect(
+          (found.atkPercent, found.hpPercent),
+          (atk, hp),
+          reason: 'grade $grade',
+        );
+      }
+      // Only the first line is about growth.
+      expect(growth(4, 12)!.hpPercent, 10);
+    });
+
+    test('there is none where the game says nothing', () {
+      expect(growth(1, 12), isNull);
+      expect(growth(2, 0), isNull);
+      expect(growth(6, 2), isNull);
+    });
+  });
+
+  group('a region ahead', () {
+    final guide = rogueAheadFixture.guides['rogue_6']!;
+    final events = rogueAheadFixture.events['rogue_6']!;
+
+    String encoded(RogueGuide guide) => jsonEncode(guide.toJson());
+    String encodedEvents(RogueEvents events) => jsonEncode(events.toJson());
+
+    test('adds operations, collectibles, squads, endings and floors', () {
+      List<String> added<T>(
+        List<T> entries,
+        String? Function(T) source,
+        String Function(T) id,
+      ) =>
+          [
+            for (final entry in entries)
+              if (source(entry) != null) '${source(entry)} ${id(entry)}',
+          ];
+      expect(
+        added(guide.operations, (o) => o.unreleasedSource, (o) => o.id),
+        ['cn ro6_n_7_1', 'cn ro6_b_5_b', 'cn ro6_b_7'],
+      );
+      expect(
+        added(guide.relics, (r) => r.unreleasedSource, (r) => r.name),
+        ['cn 装饰性佯谬', 'cn 谒日之祈'],
+      );
+      expect(
+        added(guide.squads, (s) => s.unreleasedSource, (s) => s.id),
+        ['cn rogue_6_band_23'],
+      );
+      expect(
+        added(guide.endings, (e) => e.unreleasedSource, (e) => e.name),
+        ['cn 旧日重燃'],
+      );
+      expect(
+        added(guide.floors, (f) => f.unreleasedSource, (f) => '${f.number}'),
+        ['cn 7'],
+      );
+      final grades = guide.modes.first.grades;
+      expect(added(grades, (g) => g.unreleasedSource, (g) => '${g.grade}'), [
+        'cn 16',
+      ]);
+      // The new floor stands before the places without a number.
+      expect([for (final floor in guide.floors) floor.number].take(7), [
+        for (var number = 1; number <= 7; number++) number,
+      ]);
+    });
+
+    test('an operation the region has gains the new level files', () {
+      final operation = guide.operation('ro6_n_3_1_dlc1')!;
+      expect(operation.id, 'ro6_n_3_1');
+      expect(operation.unreleasedSource, isNull);
+      expect(operation.name, _operation(6, 'ro6_n_3_1').name);
+      expect(
+        [for (final layout in operation.layouts) layout.unreleasedSource],
+        [null, 'cn'],
+      );
+    });
+
+    test('an ending the region has gains the new last operation', () {
+      final ending =
+          guide.endings.firstWhere((ending) => ending.id == 'ro6_ending_2');
+      expect(ending.unreleasedSource, isNull);
+      expect(ending.operations, ['ro6_b_5', 'ro6_b_5_b']);
+      expect(guide.operation('ro6_b_5_b')!.endings, ['ro6_ending_2']);
+    });
+
+    test('an encounter gains choices and scenes after its own', () {
+      final event = events.event('ro6_final1')!;
+      final own = _events(6).event('ro6_final1')!;
+      expect(event.title, own.title);
+      expect(event.scenes.length, own.scenes.length + 1);
+      expect(event.scenes.last.unreleasedSource, 'cn');
+      final added = [
+        for (final choice in event.choices)
+          if (choice.unreleasedSource != null) choice,
+      ];
+      expect(
+        [for (final choice in added) choice.title],
+        ['说服同伴', '帮助倒下的探险家同伴'],
+      );
+      // One leads to a scene the region has, one to a new one.
+      expect(event.scenes[added.first.next.single].unreleasedSource, isNull);
+      expect(event.scenes[added.last.next.first].unreleasedSource, 'cn');
+      expect(events.event('ro6_end4')!.unreleasedSource, 'cn');
+    });
+
+    test('without the additions everything is as the region has it', () {
+      expect(encoded(guide.released()), encoded(_guide(6)));
+      expect(encodedEvents(events.released()), encodedEvents(_events(6)));
+      for (final theme in _themes.take(5)) {
+        expect(
+          encoded(rogueAheadFixture.guides[theme]!),
+          encoded(rogueFixtureGuides[theme]!),
+        );
+      }
+    });
+
+    test('the index counts the additions apart, by the same rules', () {
+      final topic = rogueAheadFixture.index.topic('rogue_6')!;
+      final own = rogueFixtureIndex.topic('rogue_6')!;
+      expect(topic.counts.toJson(), own.counts.toJson());
+      final ahead = topic.ahead['cn']!;
+      expect(
+        ahead.operations + topic.counts.operations,
+        guide.operations.length,
+      );
+      expect(ahead.relics + topic.counts.relics, guide.relics.length);
+      expect(ahead.squads + topic.counts.squads, guide.squads.length);
+      expect(ahead.endings + topic.counts.endings, guide.endings.length);
+      expect(
+        ahead.events + topic.counts.events,
+        groupRogueEvents(events.events).length,
+      );
+      expect(rogueAheadFixture.index.topic('rogue_5')!.ahead, isEmpty);
+    });
+
+    test('a theme the region does not have is not added', () {
+      final table = rogueFixtureTable();
+      (table['details']! as Map).remove('rogue_6');
+      final input = rogueFixtureInput(table, rogueFixtureTable(RegionCode.cn));
+      expect(rogueGuidePack.normalize(input).keys, isNot(contains('rogue_6')));
+      expect(roguePack.normalize(input)['']!.topic('rogue_6'), isNull);
     });
   });
 }
