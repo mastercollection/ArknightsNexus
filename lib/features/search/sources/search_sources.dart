@@ -1,12 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'actions_search_source.dart';
+import 'autochess_search_source.dart';
+import 'crisis_search_source.dart';
 import 'enemies_search_source.dart';
 import 'events_search_source.dart';
+import 'gallery_search_source.dart';
 import 'items_search_source.dart';
+import 'medals_search_source.dart';
 import 'operators_search_source.dart';
+import 'ra_search_source.dart';
 import 'rogue_search_source.dart';
 import 'search_source.dart';
+import 'skins_search_source.dart';
+import 'sss_search_source.dart';
 import 'stages_search_source.dart';
 import 'stories_search_source.dart';
 import 'tools_search_source.dart';
@@ -21,6 +28,13 @@ const List<SearchSource> searchSources = [
   EventsSearchSource(),
   StoriesSearchSource(),
   RogueSearchSource(),
+  SkinsSearchSource(),
+  GallerySearchSource(),
+  SssSearchSource(),
+  RaSearchSource(),
+  CrisisSearchSource(),
+  MedalsSearchSource(),
+  AutochessSearchSource(),
   ToolsSearchSource(),
   ActionsSearchSource(),
 ];

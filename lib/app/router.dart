@@ -14,6 +14,7 @@ import '../features/items/items_screen.dart';
 import '../features/operators/operator_detail_screen.dart';
 import '../features/operators/operators_screen.dart';
 import '../features/operators/operators_workspace.dart';
+import '../features/operators/paradox/paradox_map_screen.dart';
 import '../features/plan/operator_plan_screen.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -122,6 +123,16 @@ GoRouter createRouter({
               page,
               state,
               OperatorDetailScreen(
+                operatorId: state.pathParameters['operatorId']!,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/operators/:operatorId/paradox',
+            name: ParadoxMapScreen.routeName,
+            pageBuilder: (context, state) => page(
+              state,
+              ParadoxMapScreen(
                 operatorId: state.pathParameters['operatorId']!,
               ),
             ),

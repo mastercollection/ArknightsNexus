@@ -11,6 +11,7 @@ import '../events/events_tool.dart';
 import '../gallery/gallery_tool.dart';
 import '../shared/region_async.dart';
 import '../tools/tool_registry.dart';
+import 'cast/story_cast_section.dart';
 import 'stories_controller.dart';
 import 'stories_format.dart';
 import 'stories_providers.dart';
@@ -115,6 +116,7 @@ class _SetView extends ConsumerWidget {
           operators: operators,
           i18n: i18n,
         ),
+      if (StoryCastSection.maybeOf(ref, set.id) case final cast?) cast,
     ];
     final end = rdPagePadding(context).bottom;
     // Built, and its synopsis downloaded, when it comes into view.

@@ -11,6 +11,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../shared/operator_favorites.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
+import 'reader/tag_reader_button.dart';
 import 'recruit_providers.dart';
 import 'recruit_sheets.dart';
 import 'recruit_tool.dart';
@@ -429,6 +430,10 @@ class _TagPickerState extends ConsumerState<_TagPicker> {
           Row(
             children: [
               Expanded(child: RdHeading(i18n.t('recruit.tags.title'))),
+              if (TagReaderButton.maybeOf(ref) case final reader?) ...[
+                reader,
+                const SizedBox(width: 8),
+              ],
               Semantics(
                 label: i18n.t('recruit.tags.count', {
                   'count': marked.length,

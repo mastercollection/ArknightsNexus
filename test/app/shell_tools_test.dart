@@ -1,3 +1,4 @@
+import 'package:arknight_nexus/features/operators/paradox/paradox_map_screen.dart';
 import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:flutter/material.dart';
@@ -288,6 +289,22 @@ void main() {
       await _back(tester);
       expect(toolLocation(tester), '/');
     });
+  });
+
+  testWidgets('the map of an operator climbs to the operator, then the list',
+      (tester) async {
+    await pumpTool(
+      tester,
+      tool: fakeTool('x', available: false),
+      location: paradoxMapPath('char_002_amiya'),
+      size: _desktop,
+    );
+    expect(find.byType(ParadoxMapScreen), findsOneWidget);
+
+    await _backUnsettled(tester);
+    expect(toolLocation(tester), '/operators/char_002_amiya');
+    await _backUnsettled(tester);
+    expect(toolLocation(tester), '/operators');
   });
 
   // An episode of a story set, a page of a season, an operation of a theme.
