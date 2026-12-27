@@ -417,6 +417,14 @@ void main() {
       expect(item.damaztiBondId, 'yanShip');
     });
 
+    test('an equipment no number of copies upgrades has no golden form', () {
+      for (final season in [_first, _second]) {
+        final item = _item(season, '6_09_e_a');
+        expect(item.text, isNotEmpty);
+        expect(item.goldenText, isEmpty, reason: season.info.id);
+      }
+    });
+
     test('a magic item the shop does not offer', () {
       final item = _item(_second, '6_02_m');
       expect(item.kind, AutochessItemKind.magic);

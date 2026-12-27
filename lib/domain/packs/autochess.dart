@@ -866,7 +866,7 @@ final class AutochessItem {
   final String name;
   final String text;
 
-  /// Empty for one without a golden form.
+  /// Empty for one that cannot be upgraded.
   final String goldenText;
   final AutochessItemKind kind;
   final int tier;

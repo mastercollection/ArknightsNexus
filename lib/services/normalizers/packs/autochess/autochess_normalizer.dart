@@ -12,6 +12,10 @@ const _permanentSeconds = 5 * 365 * 24 * 60 * 60;
 /// The points of the reward track of a season that stays, as an item.
 const _missionPointItem = 'autochess_mission_point';
 
+/// The copies the table asks for where an item cannot be upgraded. It names
+/// a golden form there all the same, with the text of the normal one.
+const _neverUpgraded = 100;
+
 /// Name and dates of the season [id]; null when [table] has only one of them
 /// and the season's data.
 AutochessSeasonInfo? autochessSeasonInfo(
@@ -474,6 +478,8 @@ class _SeasonNormalizer {
   ) {
     final effectId = data.string('effectId');
     final givesBond = data.flag('canGiveBond');
+    final copies = data.integer('upgradeNum');
+    final canUpgrade = copies > 0 && copies < _neverUpgraded;
     return AutochessItem(
       id: row.string('itemId'),
       name: autochessText(
@@ -482,7 +488,9 @@ class _SeasonNormalizer {
             '',
       ),
       text: _effectText(effectId),
-      goldenText: golden == null ? '' : _effectText(golden.string('effectId')),
+      goldenText: golden != null && canUpgrade
+          ? _effectText(golden.string('effectId'))
+          : '',
       kind: switch (row.string('itemType')) {
         'EQUIP' => AutochessItemKind.equipment,
         'MAGIC' => AutochessItemKind.magic,

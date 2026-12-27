@@ -1105,6 +1105,7 @@
       "effectId": "eff_acarm040",
       "giveBondId": "yanShip",
       "canGiveBond": false,
+      "upgradeNum": 2,
       "itemType": "EQUIP"
      },
      "chess_item_6_09_e_a": {
@@ -1113,6 +1114,7 @@
       "effectId": "eff_acarm073",
       "giveBondId": null,
       "canGiveBond": true,
+      "upgradeNum": 100,
       "itemType": "EQUIP"
      },
      "chess_item_6_01_m": {
@@ -1121,6 +1123,7 @@
       "effectId": "eff_acdisney",
       "giveBondId": null,
       "canGiveBond": false,
+      "upgradeNum": 0,
       "itemType": "MAGIC"
      },
      "chess_item_2_02_e_b": {
@@ -1129,6 +1132,7 @@
       "effectId": "eff_acgarm040",
       "giveBondId": "yanShip",
       "canGiveBond": false,
+      "upgradeNum": 0,
       "itemType": "EQUIP"
      },
      "chess_item_6_09_e_b": {
@@ -1137,6 +1141,7 @@
       "effectId": "eff_acgarm073",
       "giveBondId": null,
       "canGiveBond": true,
+      "upgradeNum": 0,
       "itemType": "EQUIP"
      }
     },
@@ -3358,6 +3363,7 @@
       "effectId": "eff_acarm040",
       "giveBondId": "yanShip",
       "canGiveBond": false,
+      "upgradeNum": 2,
       "itemType": "EQUIP"
      },
      "chess_item_6_09_e_a": {
@@ -3366,6 +3372,7 @@
       "effectId": "eff_acarm073",
       "giveBondId": null,
       "canGiveBond": true,
+      "upgradeNum": 100,
       "itemType": "EQUIP"
      },
      "chess_item_6_02_m": {
@@ -3374,6 +3381,7 @@
       "effectId": "eff_accopy",
       "giveBondId": null,
       "canGiveBond": false,
+      "upgradeNum": 0,
       "itemType": "MAGIC"
      },
      "chess_item_3_04_e_b": {
@@ -3382,6 +3390,7 @@
       "effectId": "eff_acgarm040",
       "giveBondId": "yanShip",
       "canGiveBond": false,
+      "upgradeNum": 0,
       "itemType": "EQUIP"
      },
      "chess_item_6_09_e_b": {
@@ -3390,6 +3399,7 @@
       "effectId": "eff_acgarm073",
       "giveBondId": null,
       "canGiveBond": true,
+      "upgradeNum": 0,
       "itemType": "EQUIP"
      }
     },

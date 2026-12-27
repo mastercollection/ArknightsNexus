@@ -156,6 +156,23 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('only an equipment that can be upgraded has two forms',
+          (tester) async {
+        useFixture();
+        for (final (id, matcher) in [
+          ('chess_item_3_04_e_a', findsOneWidget),
+          ('chess_item_6_09_e_a', findsNothing),
+        ]) {
+          await open(tester, 'items?item=$id', size: size);
+          expect(find.byType(RdSheetFrame), findsOneWidget, reason: id);
+          for (final key in ['item.golden', 'item.goldenNote']) {
+            expect(find.text(_t('autochess.$key')), matcher, reason: id);
+          }
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
+
       testWidgets('a strategy has its skill with cost and uses',
           (tester) async {
         await open(

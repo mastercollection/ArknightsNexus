@@ -1739,6 +1739,7 @@
        "canGiveBond": false,
        "fuseWith": null,
        "fuseResult": null,
+       "upgradeNum": 2,
        "itemType": "EQUIP"
       },
       "chess_item_6_03_e_a": {
@@ -1749,6 +1750,7 @@
        "canGiveBond": true,
        "fuseWith": null,
        "fuseResult": null,
+       "upgradeNum": 0,
        "itemType": "EQUIP"
       },
       "chess_item_3_03_e_b": {
@@ -1759,6 +1761,7 @@
        "canGiveBond": false,
        "fuseWith": null,
        "fuseResult": null,
+       "upgradeNum": 0,
        "itemType": "EQUIP"
       },
       "chess_item_3_15_e_a": {
@@ -1769,6 +1772,7 @@
        "canGiveBond": false,
        "fuseWith": null,
        "fuseResult": null,
+       "upgradeNum": 0,
        "itemType": "EQUIP"
       },
       "chess_item_3_16_e_a": {
@@ -1779,6 +1783,7 @@
        "canGiveBond": false,
        "fuseWith": "chess_item_5_11_e_a",
        "fuseResult": "chess_item_6_06_e_a",
+       "upgradeNum": 0,
        "itemType": "EQUIP"
       },
       "chess_item_5_11_e_a": {
@@ -1789,6 +1794,7 @@
        "canGiveBond": false,
        "fuseWith": "chess_item_3_16_e_a",
        "fuseResult": "chess_item_6_06_e_a",
+       "upgradeNum": 0,
        "itemType": "EQUIP"
       },
       "chess_item_6_06_e_a": {
@@ -1799,6 +1805,7 @@
        "canGiveBond": false,
        "fuseWith": null,
        "fuseResult": null,
+       "upgradeNum": 0,
        "itemType": "EQUIP"
       }
      },
