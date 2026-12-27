@@ -118,7 +118,7 @@ void main() {
       expect(engine.evaluate([_crowdControl])!.guaranteedRarity, 5);
       final lost = lower.lostGuarantees(engine, 5);
       expect([
-        for (final result in lost) result.tagIds
+        for (final result in lost) result.tagIds,
       ], [
         [_crowdControl],
       ]);

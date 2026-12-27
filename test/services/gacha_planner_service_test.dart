@@ -920,8 +920,11 @@ void main() {
       expect((row.pulls, row.recorded), (15, 37));
       row = row.withRecord(GachaRecord(day: today, pulls: 30));
       expect(row.pulls, 0);
-      row = row.withCome('a',
-          came: true, targets: ['a']).withoutRecord(row.records.last);
+      row = row.withCome(
+        'a',
+        came: true,
+        targets: ['a'],
+      ).withoutRecord(row.records.last);
       expect(row.recorded, 12);
       expect(row.came, {'a'});
       expect(row.withoutRecord(row.records.single).came, isEmpty);
@@ -931,7 +934,9 @@ void main() {
       const row = GachaRowPlan(pulls: 50, targets: ['a', 'b']);
       final one = row.withCome('a', came: true, targets: row.targets);
       expect(
-          (one.pulls, one.hasCome('a'), one.hasCome('b')), (50, true, false));
+        (one.pulls, one.hasCome('a'), one.hasCome('b')),
+        (50, true, false),
+      );
       final both = one.withCome('b', came: true, targets: row.targets);
       expect(both.pulls, 0);
       expect(both.withCome('b', came: false, targets: row.targets).came, {'a'});
@@ -1134,7 +1139,7 @@ void main() {
               targets: const ['char_1035_wisdel', 'char_1012_skadi2'],
               came: const {'char_1035_wisdel', 'char_1012_skadi2'},
               records: [
-                GachaRecord(day: 20000 + index, pulls: 100, paid: true)
+                GachaRecord(day: 20000 + index, pulls: 100, paid: true),
               ],
             ),
         },
