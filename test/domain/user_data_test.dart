@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
@@ -370,6 +371,21 @@ void main() {
         prefs.copyWith(followRegion: true),
         const UserPrefs(includeUnreleased: false),
       );
+    });
+
+    test('the region is stored by its code and an unknown one is dropped', () {
+      const prefs = UserPrefs(region: RegionCode.tw);
+
+      expect(prefs.toJson(), {'includeUnreleased': true, 'region': 'tw'});
+      expect(UserPrefs.fromJson(prefs.toJson()), prefs);
+      expect(prefs, isNot(const UserPrefs()));
+      expect(
+        prefs.copyWith(includeUnreleased: false),
+        const UserPrefs(includeUnreleased: false, region: RegionCode.tw),
+      );
+      for (final value in ['xx', 3, null]) {
+        expect(UserPrefs.fromJson({'region': value}), const UserPrefs());
+      }
     });
 
     test('equality and hash follow the values', () {

@@ -43,6 +43,9 @@ class UserPrefsNotifier extends AsyncNotifier<UserPrefs> {
             : prefs.copyWith(penguinServer: server),
       );
 
+  Future<void> setRegion(RegionCode region) =>
+      _save((prefs) => prefs.copyWith(region: region));
+
   Future<void> _save(UserPrefs Function(UserPrefs prefs) change) async {
     final loaded = await future;
     final next = change(_saving ?? loaded);
@@ -55,6 +58,39 @@ class UserPrefsNotifier extends AsyncNotifier<UserPrefs> {
         _saving = null;
       }
     }
+  }
+}
+
+/// Shows [region] at once and keeps it for the next start. A failed save is
+/// only logged: the app shows the region all the same.
+Future<void> selectRegion(WidgetRef ref, RegionCode region) async {
+  final logger = ref.read(appLoggerProvider);
+  final prefs = ref.read(userPrefsProvider.notifier);
+  ref.read(regionProvider.notifier).state = region;
+  try {
+    await prefs.setRegion(region);
+  } on Object catch (error, stack) {
+    logger.warning('[prefs] region not saved', error, stack);
+  }
+}
+
+/// Sets the region chosen last, before the first frame: the app would load
+/// the default region's data otherwise. Without a readable choice within
+/// [timeout] the default stays.
+Future<void> restoreRegion(
+  ProviderContainer container, {
+  Duration timeout = const Duration(seconds: 2),
+}) async {
+  try {
+    final prefs =
+        await container.read(userPrefsProvider.future).timeout(timeout);
+    if (prefs.region case final region?) {
+      container.read(regionProvider.notifier).state = region;
+    }
+  } on Object catch (error, stack) {
+    container
+        .read(appLoggerProvider)
+        .warning('[prefs] region not restored', error, stack);
   }
 }
 

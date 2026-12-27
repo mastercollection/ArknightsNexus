@@ -4,8 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/providers.dart';
+import 'features/shared/app_prefs.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final container = ProviderContainer();
@@ -26,6 +27,8 @@ void main() {
   };
 
   logger.info('[app] started');
+
+  await restoreRegion(container);
 
   runApp(
     UncontrolledProviderScope(

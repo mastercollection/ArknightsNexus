@@ -1,3 +1,4 @@
+import '../data_sources/region_code.dart';
 import 'account_profile.dart';
 import 'penguin_matrix.dart';
 
@@ -93,13 +94,20 @@ class UserData {
 
 /// App-wide choices that travel with the user file.
 class UserPrefs {
-  const UserPrefs({this.includeUnreleased = true, this.penguinServer});
+  const UserPrefs({
+    this.includeUnreleased = true,
+    this.penguinServer,
+    this.region,
+  });
 
   /// Whether content the region has not released yet is listed.
   final bool includeUnreleased;
 
   /// Null follows the region (`defaultPenguinServer`).
   final PenguinServer? penguinServer;
+
+  /// The region the app starts with; null before one was chosen.
+  final RegionCode? region;
 
   /// Anything that is not an object reads as the defaults, and so does each
   /// member of the wrong type (see [UserData.fromJson]).
@@ -111,6 +119,7 @@ class UserPrefs {
     return UserPrefs(
       includeUnreleased: includeUnreleased is bool ? includeUnreleased : true,
       penguinServer: _penguinServer(json['penguinServer']),
+      region: _region(json['region']),
     );
   }
 
@@ -118,6 +127,7 @@ class UserPrefs {
     return {
       'includeUnreleased': includeUnreleased,
       if (penguinServer != null) 'penguinServer': penguinServer!.value,
+      if (region != null) 'region': region!.value,
     };
   }
 
@@ -126,10 +136,12 @@ class UserPrefs {
     bool? includeUnreleased,
     PenguinServer? penguinServer,
     bool followRegion = false,
+    RegionCode? region,
   }) {
     return UserPrefs(
       includeUnreleased: includeUnreleased ?? this.includeUnreleased,
       penguinServer: followRegion ? null : penguinServer ?? this.penguinServer,
+      region: region ?? this.region,
     );
   }
 
@@ -137,10 +149,11 @@ class UserPrefs {
   bool operator ==(Object other) =>
       other is UserPrefs &&
       other.includeUnreleased == includeUnreleased &&
-      other.penguinServer == penguinServer;
+      other.penguinServer == penguinServer &&
+      other.region == region;
 
   @override
-  int get hashCode => Object.hash(includeUnreleased, penguinServer);
+  int get hashCode => Object.hash(includeUnreleased, penguinServer, region);
 }
 
 class UserPlan {
@@ -374,6 +387,14 @@ Object? _jsonValue(Object? value, int depth) {
 
 class _UnstorableValue implements Exception {
   const _UnstorableValue();
+}
+
+RegionCode? _region(Object? value) {
+  try {
+    return RegionCode.fromJson(value);
+  } on FormatException {
+    return null;
+  }
 }
 
 PenguinServer? _penguinServer(Object? value) {
