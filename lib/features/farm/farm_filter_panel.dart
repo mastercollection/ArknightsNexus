@@ -67,7 +67,11 @@ class FarmFilterPanel extends ConsumerWidget {
       resetLabel: i18n.t('kit.filter.reset'),
       activeCount: filters.activeCount,
       onReset: () => update(
-        (filters) => FarmFilters(query: filters.query, sort: filters.sort),
+        (filters) => FarmFilters(
+          query: filters.query,
+          sort: filters.sort,
+          neededOnly: filters.neededOnly,
+        ),
       ),
       children: [
         RdFacetChips<FarmSort>(

@@ -79,13 +79,15 @@
    "code": "NL-ST-1",
    "difficulty": "NORMAL",
    "levelId": null,
+   "apCost": 0,
    "isStoryOnly": true,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      }
     ]
    }
@@ -96,13 +98,15 @@
    "code": "NL-TR-1",
    "difficulty": "NORMAL",
    "levelId": "Activities/act13side/level_act13side_tr01",
+   "apCost": 0,
    "isStoryOnly": false,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      }
     ]
    }
@@ -113,28 +117,33 @@
    "code": "NL-8",
    "difficulty": "NORMAL",
    "levelId": "Activities/act13side/level_act13side_08",
+   "apCost": 18,
    "isStoryOnly": false,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "MATERIAL",
       "id": "30023",
-      "dropType": "NORMAL"
+      "dropType": "NORMAL",
+      "occPercent": "OFTEN"
      },
      {
       "type": "MATERIAL",
       "id": "30024",
-      "dropType": "SPECIAL"
+      "dropType": "SPECIAL",
+      "occPercent": "SOMETIMES"
      },
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      },
      {
       "type": "MATERIAL",
       "id": "30033",
-      "dropType": "ADDITIONAL"
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
      }
     ]
    }
@@ -145,13 +154,15 @@
    "code": "NL-EX-1",
    "difficulty": "NORMAL",
    "levelId": "Activities/act13side/level_act13side_ex01",
+   "apCost": 10,
    "isStoryOnly": false,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      }
     ]
    }
@@ -162,13 +173,15 @@
    "code": "NL-EX-1",
    "difficulty": "FOUR_STAR",
    "levelId": "Activities/act13side/level_act13side_ex01",
+   "apCost": 10,
    "isStoryOnly": false,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      }
     ]
    }
@@ -179,13 +192,15 @@
    "code": "NL-EX-2",
    "difficulty": "NORMAL",
    "levelId": "Activities/act13side/level_act13side_ex02",
+   "apCost": 10,
    "isStoryOnly": false,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      }
     ]
    }
@@ -196,13 +211,15 @@
    "code": "NL-S-1",
    "difficulty": "NORMAL",
    "levelId": "Activities/act13side/level_act13side_sub-1-1",
+   "apCost": 15,
    "isStoryOnly": false,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      }
     ]
    }
@@ -213,13 +230,15 @@
    "code": "NL-S-1",
    "difficulty": "FOUR_STAR",
    "levelId": "Activities/act13side/level_act13side_sub-1-1",
+   "apCost": 15,
    "isStoryOnly": false,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      }
     ]
    }
@@ -230,13 +249,157 @@
    "code": "NL-S-2",
    "difficulty": "NORMAL",
    "levelId": "Activities/act13side/level_act13side_sub-1-2",
+   "apCost": 15,
    "isStoryOnly": false,
    "stageDropInfo": {
     "displayDetailRewards": [
      {
       "type": "DIAMOND",
       "id": "4002",
-      "dropType": "COMPLETE"
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  },
+  "act25side_06": {
+   "stageId": "act25side_06",
+   "zoneId": "permanent_sub_5_zone1",
+   "code": "CW-6",
+   "difficulty": "NORMAL",
+   "diffGroup": "NONE",
+   "levelId": "Activities/act25side/level_act25side_06",
+   "apCost": 12,
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "MATERIAL",
+      "id": "30062",
+      "dropType": "NORMAL",
+      "occPercent": "ALMOST"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30011",
+      "dropType": "ADDITIONAL",
+      "occPercent": "OFTEN"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30031",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30061",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "3003",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30012",
+      "dropType": "ADDITIONAL",
+      "occPercent": "OFTEN"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30032",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30062",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
+     }
+    ]
+   }
+  },
+  "a003_f01": {
+   "stageId": "a003_f01",
+   "zoneId": "permanent_sidestory_2_zone2",
+   "code": "OF-F1",
+   "difficulty": "NORMAL",
+   "diffGroup": "NONE",
+   "levelId": "Activities/ACT3D0/level_act3d0_f01",
+   "apCost": 9,
+   "isStoryOnly": false,
+   "stageDropInfo": {
+    "displayDetailRewards": [
+     {
+      "type": "MATERIAL",
+      "id": "30022",
+      "dropType": "NORMAL",
+      "occPercent": "ALMOST"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30011",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30021",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30031",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30041",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30051",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "30061",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "MATERIAL",
+      "id": "3003",
+      "dropType": "ADDITIONAL",
+      "occPercent": "SOMETIMES"
+     },
+     {
+      "type": "CARD_EXP",
+      "id": "2001",
+      "dropType": "ADDITIONAL",
+      "occPercent": "ALWAYS"
+     },
+     {
+      "type": "DIAMOND",
+      "id": "4002",
+      "dropType": "COMPLETE",
+      "occPercent": "ALWAYS"
      }
     ]
    }

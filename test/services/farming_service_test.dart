@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/repositories/blob_store.dart';
 import 'package:arknight_nexus/services/farming_service.dart';
@@ -236,6 +237,65 @@ void main() {
         CachedFarmingService.matrixUri(PenguinServer.cn),
       );
     });
+
+    test('the matrix with closed zones is a copy of its own', () async {
+      final closed = CachedFarmingService.matrixUri(
+        PenguinServer.kr,
+        closedZones: true,
+      );
+      expect(
+        closed.toString(),
+        'https://penguin-stats.io/PenguinStats/api/v2/result/matrix'
+        '?server=KR&show_closed_zones=true',
+      );
+      expect(
+        CachedFarmingService.blobKey(PenguinServer.cn, closedZones: true),
+        'penguin/cn_closed.json',
+      );
+      httpClient
+        ..registerText(krUri, loadFarmMatrixBody())
+        ..registerText(
+          closed,
+          '{"matrix":[{"stageId":"act12d0_06","itemId":"30013",'
+          '"times":6586,"quantity":5103,"start":1598342400000,'
+          '"end":1599508800000}]}',
+        );
+      final farming = service();
+
+      final usual = await farming.matrix(PenguinServer.kr);
+      final withClosed =
+          await farming.matrix(PenguinServer.kr, closedZones: true);
+
+      expect(httpClient.requestedUris, [krUri, closed]);
+      expect(usual.rows, hasLength(49));
+      expect(withClosed.rows.single.stageId, 'act12d0_06');
+      expect(
+        await store.read(
+          CachedFarmingService.blobKey(PenguinServer.kr, closedZones: true),
+        ),
+        isNotNull,
+      );
+      // Neither answers for the other.
+      expect((await farming.matrix(PenguinServer.kr)).rows, hasLength(49));
+      expect(httpClient.requestedUris, hasLength(2));
+    });
+
+    test('closed zones are kept for a day', () async {
+      final closed = CachedFarmingService.matrixUri(
+        PenguinServer.kr,
+        closedZones: true,
+      );
+      httpClient.registerText(closed, loadFarmMatrixBody());
+      await service().matrix(PenguinServer.kr, closedZones: true);
+
+      now = now.add(farmMatrixMaxAge * 2);
+      await service().matrix(PenguinServer.kr, closedZones: true);
+      expect(httpClient.requestedUris, hasLength(1));
+
+      now = now.add(farmClosedMatrixMaxAge);
+      await service().matrix(PenguinServer.kr, closedZones: true);
+      expect(httpClient.requestedUris, hasLength(2));
+    });
   });
 
   group('gameWeekday', () {
@@ -427,6 +487,119 @@ void main() {
       expect(rows.first.permanentCopy, isTrue);
       expect(rows.first.costUnknown, isFalse);
       expect(rows.skip(1).any((row) => row.permanentCopy), isFalse);
+    });
+
+    test('record costs replace the cost of the event', () {
+      final known = buildFarmTable(
+        events: EventsData(recordCosts: const {'a003_f03': 15}),
+      );
+
+      final cube = known.material('30012')!;
+      final copy = cube.stages.firstWhere(
+        (row) => row.penguinStageId == 'a003_f03_perm',
+      );
+      expect(copy.sanityCost, 15);
+      expect(copy.costUnknown, isFalse);
+      expect(copy.eventCost, isFalse);
+      expect(copy.sanityPerItem, closeTo(15 * 57 / 12, 0.001));
+
+      // The table names the copies with another cost; the rest is as it was
+      // in the event, and no longer a guess.
+      final other = known.material('30013')!.stages.first;
+      expect(other.penguinStageId, 'act12d0_06_perm');
+      expect(other.sanityCost, 15);
+      expect(other.eventCost, isFalse);
+      expect(
+        table.material('30013')!.stages.first.eventCost,
+        isTrue,
+        reason: 'without the table the cost is the event\'s',
+      );
+
+      // Only copies: the stage of the event keeps its own cost.
+      final mainline = cube.stages.firstWhere(
+        (row) => row.penguinStageId == 'main_01-07',
+      );
+      expect(mainline.recordCost, isNull);
+      expect(mainline.sanityCost, 6);
+    });
+
+    group('the stages of an event, whose rows have no end', () {
+      FarmMaterial cluster(String stageId, EventsData? events) =>
+          buildFarmTable(
+            events: events,
+            matrix: farmMatrixWithEvent(
+              times: 9482,
+              quantity: 7450,
+              stageId: stageId,
+            ),
+          ).material('30013')!;
+      FarmStageRow? rowOf(FarmMaterial material, String stageId) =>
+          material.stages
+              .where((row) => row.penguinStageId == stageId)
+              .firstOrNull;
+
+      for (final stageId in ['act12d0_06', 'act12d0_06_rep']) {
+        test('$stageId closes with the event that runs in the region', () {
+          final material = cluster(stageId, farmEvents());
+          final row = rowOf(material, stageId)!;
+
+          expect(row.stage.code, 'RI-6');
+          expect(row.permanentCopy, isFalse);
+          expect(row.sanityPerItem, closeTo(15 * 9482 / 7450, 0.001));
+          expect(row.closesAt, DateTime.utc(2026, 12, 30, 12));
+          expect(row.permanent, isFalse);
+          expect(material.stages.first, same(row));
+          expect(
+            material.ranked(permanentOnly: true).first.penguinStageId,
+            'act12d0_06_perm',
+          );
+        });
+
+        test('$stageId is no stage here once the event is over', () {
+          final material = cluster(stageId, farmEvents(ended: true));
+          expect(rowOf(material, stageId), isNull);
+          expect(material.stages.first.penguinStageId, 'act12d0_06_perm');
+        });
+      }
+
+      test('without the pack a rerun is left out, a first run is limited', () {
+        expect(
+          rowOf(cluster('act12d0_06_rep', null), 'act12d0_06_rep'),
+          isNull,
+        );
+        final row = rowOf(cluster('act12d0_06', null), 'act12d0_06')!;
+        expect(row.permanent, isFalse);
+        expect(row.closesAt, isNull);
+      });
+
+      test('a mode that stays is permanent', () {
+        final mode = EventsData(
+          events: [
+            EventEntry(
+              id: 'act12d0',
+              name: 'mode',
+              kind: EventKind.special,
+              type: 'T',
+              startTime: DateTime.utc(2026).millisecondsSinceEpoch ~/ 1000,
+              endTime: DateTime.utc(2099).millisecondsSinceEpoch ~/ 1000,
+              zones: const [EventZone(zoneId: 'act6sre_zone1')],
+            ),
+          ],
+        );
+        final row = rowOf(cluster('act12d0_06', mode), 'act12d0_06')!;
+        expect(row.permanent, isTrue);
+        expect(row.closesAt, isNull);
+      });
+
+      test('the table is out of date when an event ends', () {
+        final end = DateTime.utc(2026, 12, 30, 12);
+        final last = buildFarmTable(
+          events: farmEvents(),
+          now: end.subtract(const Duration(hours: 1)),
+        );
+        // Its last second still counts.
+        expect(last.nextChange, end.add(const Duration(seconds: 1)));
+      });
     });
 
     test('a running ticket stage costs no sanity: last, and not unknown', () {

@@ -34,8 +34,11 @@ void main() {
         eventsPack.sourceRegions(RegionCode.kr),
         [RegionCode.en, RegionCode.cn],
       );
-      // Only the event list of a source region is downloaded.
-      expect(eventsPack.sourceTables, ['activity_table.json']);
+      // Of a source region only the events and what their stages drop.
+      expect(
+        eventsPack.sourceTables,
+        ['activity_table.json', 'stage_table.json'],
+      );
     });
 
     test('gives one unsharded pack that survives its own encoding', () {
@@ -82,6 +85,8 @@ void main() {
       expect(only.event('act46side')!.zones, isEmpty);
       expect(only.upcoming, isEmpty);
       expect(only.annihilations, isEmpty);
+      expect(only.recordCosts, isEmpty);
+      expect(only.recordRewards, isEmpty);
     });
   });
 
@@ -400,6 +405,44 @@ void main() {
         ],
         ['act4signvs', 'act59sign'],
       );
+    });
+  });
+
+  group('record copies', () {
+    test('have their own sanity cost only where it differs', () {
+      // CW-6 costs 15 in the event; OF-F1 was paid with tickets (-1).
+      expect(data.recordCosts, {'act25side_06': 12, 'a003_f01': 9});
+    });
+
+    test('have their own rewards where they differ from the event', () {
+      // The record gives no event currency.
+      final rewards = data.recordRewards['act13side_08']!;
+      expect(
+        [for (final reward in rewards) reward.type],
+        isNot(contains('ACTIVITY_ITEM')),
+      );
+      expect(
+        [
+          for (final reward in rewards)
+            if (reward.dropType == 'NORMAL') (reward.id, reward.occPercent),
+        ],
+        [('30023', 'OFTEN')],
+      );
+      // The same list in both tables is not repeated.
+      expect(data.recordRewards, isNot(contains('act13side_tr01')));
+    });
+
+    test('with the rewards in another order are the same', () {
+      final input = eventsFixtureInput();
+      final before = eventsPack.normalize(input)['']!.recordRewards.keys;
+      final copies = input.tables['retro_table.json']!['stageList']! as Map;
+      for (final copy in copies.values.cast<Map<String, Object?>>()) {
+        final info = copy['stageDropInfo']! as Map<String, Object?>;
+        info['displayDetailRewards'] =
+            (info['displayDetailRewards']! as List).reversed.toList();
+      }
+
+      expect(eventsPack.normalize(input)['']!.recordRewards.keys, before);
     });
   });
 
@@ -827,6 +870,70 @@ void main() {
       expect(upcoming.sourceStartTime, 1785538800);
       expect(upcoming.operatorIds, ['char_4236_tmslot']);
       expect(data.upcoming.last.kind, EventKind.signIn);
+    });
+
+    test('list the stages their materials are farmed on', () {
+      final stages = data.upcoming.first.farmStages;
+
+      expect(
+        [for (final stage in stages) (stage.stageId, stage.code, stage.sanity)],
+        [
+          ('act53side_07', 'TO-7', 21),
+          ('act53side_08', 'TO-8', 21),
+          ('act53side_09', 'TO-9', 21),
+        ],
+      );
+      expect(
+        [
+          for (final stage in stages)
+            for (final drop in stage.drops)
+              (drop.itemId, drop.occPercent, drop.isRare),
+        ],
+        [
+          ('30023', 'ALMOST', false),
+          ('31013', 'USUAL', false),
+          ('31033', 'ALMOST', false),
+        ],
+      );
+      // A sign-in has no stages.
+      expect(data.upcoming.last.farmStages, isEmpty);
+    });
+
+    test('mark a rare extra and leave out stages without a sanity cost', () {
+      final input = eventsFixtureInput();
+      final stages = input.sources[RegionCode.cn]!
+          .tables['stage_table.json']!['stages']! as Map<String, Object?>;
+      (stages['act53side_07']! as Map)['apCost'] = 0;
+      final rewards = ((stages['act53side_08']! as Map)['stageDropInfo']!
+          as Map)['displayDetailRewards'] as List;
+      rewards.add({
+        'type': 'MATERIAL',
+        'id': '30034',
+        'dropType': 'SPECIAL',
+        'occPercent': 'SOMETIMES',
+      });
+
+      final farmed = eventsPack.normalize(input)['']!.upcoming.first.farmStages;
+
+      expect([for (final stage in farmed) stage.code], ['TO-8', 'TO-9']);
+      final extra = farmed.first.drops.last;
+      expect(extra.itemId, '30034');
+      expect(extra.isRare, isTrue);
+      expect(
+        UpcomingFarmDrop.fromJson(extra.toJson()).isRare,
+        isTrue,
+      );
+    });
+
+    test('have no farm stages without the stage table of the region ahead', () {
+      final input = eventsFixtureInput();
+      input.sources[RegionCode.cn]!.tables.remove('stage_table.json');
+
+      final upcoming = eventsPack.normalize(input)['']!.upcoming;
+
+      expect([for (final entry in upcoming) entry.id], hasLength(2));
+      expect(upcoming.first.farmStages, isEmpty);
+      expect(upcoming.first.toJson(), isNot(contains('farm')));
     });
 
     test('are dated by the usual delay of the shared stage events', () {

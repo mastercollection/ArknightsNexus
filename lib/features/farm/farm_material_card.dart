@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../i18n/nexus_i18n.dart';
 import '../../services/farming_service.dart';
+import '../../services/plan_cost_service.dart';
 import '../../ui/nexus_ui.dart' show ItemIcon;
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
@@ -28,6 +29,7 @@ class FarmMaterialCard extends StatelessWidget {
     required this.onOpenStage,
     required this.onOpenSources,
     required this.onOpenItem,
+    this.shortage,
     super.key,
   });
 
@@ -36,6 +38,9 @@ class FarmMaterialCard extends StatelessWidget {
   final FarmMaterial material;
   final FarmFilters filters;
   final int owned;
+
+  /// What the plan lacks, for the badge.
+  final PlanShortage? shortage;
   final bool expanded;
   final VoidCallback onToggle;
   final FarmStageOpener onOpenStage;
@@ -85,7 +90,7 @@ class FarmMaterialCard extends StatelessWidget {
         body.add(
           _CardFooter(
             children: [
-              _FooterLink(
+              FarmFooterLink(
                 key: ValueKey('farm-toggle-${item.itemId}'),
                 label: expanded
                     ? i18n.t('farm.card.less')
@@ -101,7 +106,7 @@ class FarmMaterialCard extends StatelessWidget {
                 onTap: onToggle,
               ),
               if (expanded && rows.length > farmCardStageLimit)
-                _FooterLink(
+                FarmFooterLink(
                   key: ValueKey('farm-all-${item.itemId}'),
                   label: i18n.t('farm.card.all', {'count': rows.length}),
                   icon: Icons.open_in_full,
@@ -222,6 +227,8 @@ class FarmMaterialCard extends StatelessWidget {
   Widget _header() {
     final item = material.item;
     final unreleased = item.unreleasedSource;
+    final short = farmShortOf(shortage, item.itemId);
+    final shortExp = farmShortExp(shortage, material);
     return Semantics(
       button: true,
       label: i18n.t('farm.sources.open', {'name': item.name}),
@@ -265,6 +272,14 @@ class FarmMaterialCard extends StatelessWidget {
                       children: [
                         if (farmShowsTier(item))
                           FarmTierPill(tier: material.tier),
+                        if (short > 0)
+                          FarmShortPill(i18n: i18n, count: short)
+                        else if (shortExp > 0)
+                          FarmShortPill(
+                            i18n: i18n,
+                            count: shortExp,
+                            exp: true,
+                          ),
                         Text(
                           farmKindLabel(i18n, material.kind),
                           style: RdText.small,
@@ -307,55 +322,6 @@ class _CardFooter extends StatelessWidget {
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         children: children,
-      ),
-    );
-  }
-}
-
-class _FooterLink extends StatelessWidget {
-  const _FooterLink({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(RdRadii.inner),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 16, color: RdColors.link),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: RdColors.link,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
