@@ -337,7 +337,9 @@ class _PictureArea extends ConsumerWidget {
               : i18n.t('gallery.picture.showFirst', {'count': count}),
           hint: lead.isJoined
               ? i18n.t(
-                  'gallery.picture.sizeJoined',
+                  count == 1
+                      ? 'gallery.picture.sizeJoined'
+                      : 'gallery.picture.sizeJoinedFirst',
                   {'count': parts.length, 'size': size},
                 )
               : count == 1

@@ -459,6 +459,56 @@ void main() {
     });
   }
 
+  testWidgets('of several pictures the first one can be of parts',
+      (tester) async {
+    await pumpGallery(
+      tester,
+      location: galleryGroupPath('g'),
+      packs: FakePackService()
+        ..put(
+          RegionCode.kr,
+          galleryPack,
+          GalleryData(
+            lines: [
+              GalleryLine(
+                id: 'l',
+                name: 'L',
+                groups: [
+                  GalleryGroup(
+                    id: 'g',
+                    name: 'G',
+                    illustrations: const [
+                      GalleryIllustration(
+                        id: 'i',
+                        title: 'I',
+                        caption: '',
+                        pictures: ['a1', 'a2', 'b'],
+                        joined: [
+                          GalleryPage(['a1', 'a2'], vertical: true),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+    );
+    await _tap(tester, _spoilers);
+    expect(
+      _in('i', _t('gallery.picture.showFirst', {'count': 2})),
+      findsOneWidget,
+    );
+    expect(
+      _in(
+        'i',
+        _t('gallery.picture.sizeJoinedFirst', {'count': 2, 'size': '2.6'}),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('nothing of a region ahead shows while the setting is off',
       (tester) async {
     await pumpGallery(tester, packs: _ahead(), includeUnreleased: false);
