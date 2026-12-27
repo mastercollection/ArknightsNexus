@@ -1,0 +1,26 @@
+{
+ "handbookDict": {
+  "char_130_doberm": {
+   "charID": "char_130_doberm",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_doberm_set_1",
+     "storySetName": "볼리바르 밖에서"
+    }
+   ]
+  },
+  "char_236_rope": {
+   "charID": "char_236_rope",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_rope_set_1",
+     "storySetName": "꽃 향수"
+    }
+   ]
+  },
+  "char_002_amiya": {
+   "charID": "char_002_amiya",
+   "handbookAvgList": []
+  }
+ }
+}

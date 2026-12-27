@@ -12,6 +12,7 @@ const storiesTool = NexusTool(
   group: NexusToolGroup.reference,
   icon: Icons.menu_book_outlined,
   routes: storiesRoutes,
+  available: true,
   order: 40,
 );
 

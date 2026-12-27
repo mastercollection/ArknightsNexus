@@ -1,0 +1,411 @@
+{
+ "storylines": {
+  "mainLine": {
+   "storylineId": "mainLine",
+   "storylineType": "CONTINUE",
+   "sortId": 0,
+   "storylineName": "내일을 위하여",
+   "locations": {
+    "mainline_0_split": {
+     "locationId": "mainline_0_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 9,
+     "relevantStorySetId": null,
+     "mainlineSplitData": {
+      "iconId": "act_0",
+      "subName": "HOUR OF AN AWAKENING"
+     }
+    },
+    "mainline_0_2": {
+     "locationId": "mainline_0_2",
+     "locationType": "STORY_SET",
+     "sortId": 20,
+     "relevantStorySetId": "setId_mainline_0_2",
+     "mainlineSplitData": null
+    },
+    "mainline_1_split": {
+     "locationId": "mainline_1_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 101,
+     "relevantStorySetId": null,
+     "mainlineSplitData": {
+      "iconId": "act_1",
+      "subName": "SHATTER OF A VISION"
+     }
+    },
+    "mainline_1_3": {
+     "locationId": "mainline_1_3",
+     "locationType": "STORY_SET",
+     "sortId": 130,
+     "relevantStorySetId": "setId_mainline_1_3",
+     "mainlineSplitData": null
+    },
+    "mainline_1_4_before1": {
+     "locationId": "mainline_1_4_before1",
+     "locationType": "BEFORE",
+     "sortId": 139,
+     "relevantStorySetId": "setId_ssLine_act9d0",
+     "mainlineSplitData": null
+    },
+    "mainline_1_4": {
+     "locationId": "mainline_1_4",
+     "locationType": "STORY_SET",
+     "sortId": 140,
+     "relevantStorySetId": "setId_mainline_1_4",
+     "mainlineSplitData": null
+    },
+    "mainline_3_split": {
+     "locationId": "mainline_3_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 301,
+     "relevantStorySetId": null,
+     "mainlineSplitData": {
+      "iconId": "act_3",
+      "subName": "NEXUS POINT OF FUTURE"
+     }
+    },
+    "mainline_3_1": {
+     "locationId": "mainline_3_1",
+     "locationType": "STORY_SET",
+     "sortId": 310,
+     "relevantStorySetId": "setId_mainline_3_1",
+     "mainlineSplitData": null
+    }
+   }
+  },
+  "ssLine_1": {
+   "storylineId": "ssLine_1",
+   "storylineType": "CONTINUE",
+   "sortId": 1,
+   "storylineName": "방주",
+   "locations": {
+    "ssLine_act9d0": {
+     "locationId": "ssLine_act9d0",
+     "locationType": "STORY_SET",
+     "sortId": 1010,
+     "relevantStorySetId": "setId_ssLine_act9d0",
+     "mainlineSplitData": null
+    },
+    "ssLine_act9d0_after1": {
+     "locationId": "ssLine_act9d0_after1",
+     "locationType": "AFTER",
+     "sortId": 1011,
+     "relevantStorySetId": "setId_mainline_1_4",
+     "mainlineSplitData": null
+    },
+    "ssLine_act18d0": {
+     "locationId": "ssLine_act18d0",
+     "locationType": "STORY_SET",
+     "sortId": 1020,
+     "relevantStorySetId": "setId_ssLine_act18d0",
+     "mainlineSplitData": null
+    },
+    "ssLine_act8mini": {
+     "locationId": "ssLine_act8mini",
+     "locationType": "STORY_SET",
+     "sortId": 1030,
+     "relevantStorySetId": "setId_ssLine_act8mini",
+     "mainlineSplitData": null
+    }
+   }
+  },
+  "ssLine_8": {
+   "storylineId": "ssLine_8",
+   "storylineType": "CONTINUE",
+   "sortId": 9,
+   "storylineName": "깊은 바닷속으로",
+   "locations": {
+    "ssLine_1stact": {
+     "locationId": "ssLine_1stact",
+     "locationType": "STORY_SET",
+     "sortId": 8010,
+     "relevantStorySetId": "setId_ssLine_1stact",
+     "mainlineSplitData": null
+    }
+   }
+  },
+  "ssLine_12": {
+   "storylineId": "ssLine_12",
+   "storylineType": "DISCRETE",
+   "sortId": 13,
+   "storylineName": "테라 기담",
+   "locations": {
+    "ssLine_act5d0": {
+     "locationId": "ssLine_act5d0",
+     "locationType": "STORY_SET",
+     "sortId": 12050,
+     "relevantStorySetId": "setId_ssLine_act5d0",
+     "mainlineSplitData": null
+    }
+   }
+  }
+ },
+ "storylineStorySets": {
+  "setId_mainline_0_2": {
+   "storySetId": "setId_mainline_0_2",
+   "storySetType": "MAINLINE",
+   "relevantActivityId": null,
+   "mainlineData": {
+    "zoneId": "main_1",
+    "desc": "구조 소대는 체르노보그의 폐허 사이를 누볐지만,\n적들의 거미줄 같은 포위망을 벗어나지는 못한다.\n재앙과 함께 강림한 것은 리유니온의 폭군, 탈룰라였다.\n치솟는 불길은 마지막 퇴로마저 가로막았고,\n단 하나의 살길을 열기 위해,\n누군가는 결국 그곳에 남기로 한다.",
+    "tags": {}
+   },
+   "ssData": null,
+   "collectData": null
+  },
+  "setId_mainline_1_3": {
+   "storySetId": "setId_mainline_1_3",
+   "storySetType": "MAINLINE",
+   "relevantActivityId": null,
+   "mainlineData": {
+    "zoneId": "main_6",
+    "desc": "정체불명의 검은 그림자가 어두운 골목을 누비고 있다.\n메피스토의 가축들은 광기에 휩싸이게 되고,\n리유니온의 병력도 점차 와해되기 시작한다.\n당신이 그녀와 다시 마주했을 때,\n두 사람 사이의 결말은 단 하나뿐임을 깨닫게 된다.\n혹독한 추위는 온기로 돌아가게 되고, 서리와 눈도 마침내 흩어져 사라지게 된다.",
+    "tags": {}
+   },
+   "ssData": null,
+   "collectData": null
+  },
+  "setId_mainline_1_4": {
+   "storySetId": "setId_mainline_1_4",
+   "storySetType": "MAINLINE",
+   "relevantActivityId": null,
+   "mainlineData": {
+    "zoneId": "main_7",
+    "desc": "충돌을 앞둔 체르노보그의 코어에 맞서, 로도스 아일랜드는 최후의 반격을 시작한다.\n가장 진심이었던 '반역자'는 사랑했던 도시를 떠났고,\n가장 강인했던 아버지는 타향에서 죽은 딸을 추모한다.\n그들은 전력을 다해 운명에 맞서려 한다.",
+    "tags": {}
+   },
+   "ssData": null,
+   "collectData": null
+  },
+  "setId_mainline_3_1": {
+   "storySetId": "setId_mainline_3_1",
+   "storySetType": "MAINLINE",
+   "relevantActivityId": "act2mainss",
+   "mainlineData": {
+    "zoneId": null,
+    "desc": "당신은 밤하늘 아래에서, 그녀와 수많은 대화를 나눴다.\n그리고 지금, 마침내 재회된다.\n그녀는 당신 때문에, 수만 년 동안 홀로 거닐었다.\n그리고 이제, 이별한다.",
+    "tags": {}
+   },
+   "ssData": null,
+   "collectData": null
+  },
+  "setId_ssLine_act9d0": {
+   "storySetId": "setId_ssLine_act9d0",
+   "storySetType": "SS",
+   "relevantActivityId": "act9d0",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "이건 전장에서 생사를 넘나드는, 용병의 이야기다.\n이건 믿음은 얻었지만 지켜내지 못한, 추종자의 이야기다.\n이건 죽음을 무릅쓰고 끝까지 싸운, 저항자의 이야기다.\n이건…… W와 동료들의 이야기다.",
+    "tags": [
+     "tag_01",
+     "tag_13"
+    ]
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act18d0": {
+   "storySetId": "setId_ssLine_act18d0",
+   "storySetType": "SS",
+   "relevantActivityId": "act18d0",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "켈시의 인생 경험은 감히 파악할 수 없다.\n우르수스, 빅토리아, 사르곤, 이 땅의 모든 곳에 그녀의 모습이 남아있다.\n수천 수만 가지 신분이 있음에도, 그녀에겐 꿋꿋하게 고집하는 자신만의 바람이 있다.\n그녀와 함께하는 사람들도 자신만의 이야기를 써 내려간다.\n시대는 멈추지 않고, 켈시 또한 꿋꿋하게 앞으로 나아가고 있다.",
+    "tags": [
+     "tag_01",
+     "tag_13"
+    ]
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act8mini": {
+   "storySetId": "setId_ssLine_act8mini",
+   "storySetType": "COLLECT",
+   "relevantActivityId": "act8mini",
+   "mainlineData": null,
+   "ssData": null,
+   "collectData": {
+    "desc": "과거에서 온 자,\n현재를 항해하는 배,\n미래에서 떠오른 시선."
+   }
+  },
+  "setId_ssLine_1stact": {
+   "storySetId": "setId_ssLine_1stact",
+   "storySetType": "SS",
+   "relevantActivityId": "1stact",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "최근 들어 카시미어 외딴곳에 있는 물방울 마을은 바운티 헌터들로 인해 몸살을 앓고 있다.\n바운티 헌터들은 이곳에 숨겨진 기사의 보물을 찾으려고 마을 일대를 무자비하게 파괴해댔다.\n물방울 마을의 구조신호를 받고 자원하여 이곳에 도착한 그라니.\n과연 그녀는 바운티 헌터를 몰아내고 신비한 기사의 보물을 찾아, 물방울 마을의 평화를 되찾을 수 있을까?\n한 번 지켜보도록 하자.",
+    "tags": [
+     "tag_01",
+     "tag_12"
+    ]
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act5d0": {
+   "storySetId": "setId_ssLine_act5d0",
+   "storySetType": "SS",
+   "relevantActivityId": "act5d0",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "마운틴대쉬 로지스틱스의 바이슨이 매복을 당해 목숨이 위태롭다고?\n그런데 그를 구한 것은 바이슨의 아버지 쪽 사람이 아니라 펭귄 로지스틱스였다고?\n오늘 같은 '서우인' 날에 용문에 검은 기운이 휘몰아친다고?\n용문 어둠의 지배자는 과연 누구일까?\n마운틴대쉬 로지스틱스? 펭귄 로지스틱스? 시라쿠사 마피아? 아니면 다른 누군가?\n용문의 어둠 속에서, 단 하룻밤만의 연회가 곧 시작된다!",
+    "tags": [
+     "tag_01",
+     "tag_13"
+    ]
+   },
+   "collectData": null
+  }
+ },
+ "storylineTags": {
+  "tag_01": {
+   "tagId": "tag_01",
+   "sortId": 0,
+   "tagDesc": "비기너"
+  },
+  "tag_02": {
+   "tagId": "tag_02",
+   "sortId": 1,
+   "tagDesc": "범용 기믹"
+  },
+  "tag_03": {
+   "tagId": "tag_03",
+   "sortId": 2,
+   "tagDesc": "챌린지"
+  },
+  "tag_11": {
+   "tagId": "tag_11",
+   "sortId": 3,
+   "tagDesc": "특수 환경"
+  },
+  "tag_12": {
+   "tagId": "tag_12",
+   "sortId": 4,
+   "tagDesc": "특수 지형"
+  },
+  "tag_13": {
+   "tagId": "tag_13",
+   "sortId": 5,
+   "tagDesc": "특수 장치"
+  },
+  "tag_14": {
+   "tagId": "tag_14",
+   "sortId": 6,
+   "tagDesc": "특수 도구"
+  },
+  "tag_15": {
+   "tagId": "tag_15",
+   "sortId": 7,
+   "tagDesc": "중립 유닛"
+  },
+  "tag_16": {
+   "tagId": "tag_16",
+   "sortId": 8,
+   "tagDesc": "원소 손상"
+  }
+ },
+ "cgGalleryGroups": {
+  "setId_mainline_0_2": {
+   "storySetId": "setId_mainline_0_2",
+   "displays": []
+  },
+  "setId_mainline_1_3": {
+   "storySetId": "setId_mainline_1_3",
+   "displays": []
+  },
+  "setId_mainline_1_4": {
+   "storySetId": "setId_mainline_1_4",
+   "displays": []
+  },
+  "setId_mainline_3_1": {
+   "storySetId": "setId_mainline_3_1",
+   "displays": []
+  },
+  "setId_ssLine_act9d0": {
+   "storySetId": "setId_ssLine_act9d0",
+   "displays": []
+  },
+  "setId_ssLine_act18d0": {
+   "storySetId": "setId_ssLine_act18d0",
+   "displays": []
+  },
+  "setId_ssLine_act8mini": {
+   "storySetId": "setId_ssLine_act8mini",
+   "displays": []
+  },
+  "setId_ssLine_1stact": {
+   "storySetId": "setId_ssLine_1stact",
+   "displays": []
+  },
+  "setId_ssLine_act5d0": {
+   "storySetId": "setId_ssLine_act5d0",
+   "displays": []
+  }
+ },
+ "cgGalleryDisplays": {
+  "cgId_mainline_0_2_1": {
+   "displayId": "cgId_mainline_0_2_1",
+   "storySetId": "setId_mainline_0_2",
+   "relatedStoryId": "obt/main/level_main_01-01_beg"
+  },
+  "cgId_mainline_0_2_2": {
+   "displayId": "cgId_mainline_0_2_2",
+   "storySetId": "setId_mainline_0_2",
+   "relatedStoryId": "obt/main/level_main_01-01_end"
+  },
+  "cgId_mainline_1_3_9": {
+   "displayId": "cgId_mainline_1_3_9",
+   "storySetId": "setId_mainline_1_3",
+   "relatedStoryId": "obt/main/level_st_06-02"
+  },
+  "cgId_mainline_1_3_11": {
+   "displayId": "cgId_mainline_1_3_11",
+   "storySetId": "setId_mainline_1_3",
+   "relatedStoryId": "obt/main/level_main_06-10_end"
+  },
+  "cgId_mainline_1_4_1": {
+   "displayId": "cgId_mainline_1_4_1",
+   "storySetId": "setId_mainline_1_4",
+   "relatedStoryId": "obt/main/level_st_07-01"
+  },
+  "cgId_mainline_3_1_1": {
+   "displayId": "cgId_mainline_3_1_1",
+   "storySetId": "setId_mainline_3_1",
+   "relatedStoryId": "obt/main/level_st_15-01"
+  },
+  "cgId_mainline_3_1_2": {
+   "displayId": "cgId_mainline_3_1_2",
+   "storySetId": "setId_mainline_3_1",
+   "relatedStoryId": "obt/main/level_main_15-01_end"
+  },
+  "cgId_ssLine_act9d0_1": {
+   "displayId": "cgId_ssLine_act9d0_1",
+   "storySetId": "setId_ssLine_act9d0",
+   "relatedStoryId": "activities/act9d0/level_act9d0_01_beg"
+  },
+  "cgId_ssLine_act9d0_2": {
+   "displayId": "cgId_ssLine_act9d0_2",
+   "storySetId": "setId_ssLine_act9d0",
+   "relatedStoryId": "activities/act9d0/level_act9d0_01_end"
+  },
+  "cgId_ssLine_act9d0_3": {
+   "displayId": "cgId_ssLine_act9d0_3",
+   "storySetId": "setId_ssLine_act9d0",
+   "relatedStoryId": "activities/act9d0/level_act9d0_02_beg"
+  },
+  "cgId_ssLine_act8mini_1": {
+   "displayId": "cgId_ssLine_act8mini_1",
+   "storySetId": "setId_ssLine_act8mini",
+   "relatedStoryId": "activities/act8mini/level_act8mini_st02"
+  },
+  "cgId_ssLine_act5d0_5": {
+   "displayId": "cgId_ssLine_act5d0_5",
+   "storySetId": "setId_ssLine_act5d0",
+   "relatedStoryId": "activities/act5d0/level_act5d0_09_end"
+  },
+  "cgId_ssLine_act5d0_6": {
+   "displayId": "cgId_ssLine_act5d0_6",
+   "storySetId": "setId_ssLine_act5d0",
+   "relatedStoryId": "activities/act5d0/level_act5d0_10_beg"
+  }
+ }
+}

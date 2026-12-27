@@ -1,0 +1,551 @@
+{
+ "1stact": {
+  "id": "1stact",
+  "name": "기병과 사냥꾼",
+  "entryType": "ACTIVITY",
+  "startTime": 1580886000,
+  "startShowTime": 1582657200,
+  "infoUnlockDatas": [
+   {
+    "storySort": 1,
+    "storyCode": "GT-1",
+    "storyName": "하이 눈",
+    "avgTag": "작전 전",
+    "storyInfo": "info/activities/a001/level_a001_01_beg",
+    "storyTxt": "activities/a001/level_a001_01_beg",
+    "requiredStages": [
+     {
+      "stageId": "a001_01",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 2,
+    "storyCode": "GT-1",
+    "storyName": "하이 눈",
+    "avgTag": "작전 후",
+    "storyInfo": "info/activities/a001/level_a001_01_end",
+    "storyTxt": "activities/a001/level_a001_01_end",
+    "requiredStages": [
+     {
+      "stageId": "a001_01",
+      "minState": "PASS"
+     }
+    ]
+   },
+   {
+    "storySort": 3,
+    "storyCode": "GT-2",
+    "storyName": "눈치",
+    "avgTag": "작전 전",
+    "storyInfo": "info/activities/a001/level_a001_02_beg",
+    "storyTxt": "activities/a001/level_a001_02_beg",
+    "requiredStages": [
+     {
+      "stageId": "a001_02",
+      "minState": "PLAYED"
+     }
+    ]
+   }
+  ]
+ },
+ "act5d0": {
+  "id": "act5d0",
+  "name": "소란의 법칙",
+  "entryType": "ACTIVITY",
+  "startTime": 1590544800,
+  "startShowTime": 1592334000,
+  "infoUnlockDatas": [
+   {
+    "storySort": 18,
+    "storyCode": "CB-8",
+    "storyName": "11:41P.M.",
+    "avgTag": "작전 후",
+    "storyInfo": "info/activities/act5d0/level_act5d0_08_end",
+    "storyTxt": "activities/act5d0/level_act5d0_08_end",
+    "requiredStages": [
+     {
+      "stageId": "act5d0_08",
+      "minState": "PASS"
+     }
+    ]
+   },
+   {
+    "storySort": 21,
+    "storyCode": "CB-ST2",
+    "storyName": "미드나잇 인 용문",
+    "avgTag": "브릿지",
+    "storyInfo": "info/activities/act5d0/level_act5d0_st02",
+    "storyTxt": "activities/act5d0/level_act5d0_st02",
+    "requiredStages": [
+     {
+      "stageId": "act5d0_st02",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 19,
+    "storyCode": "CB-9",
+    "storyName": "0:01A.M.",
+    "avgTag": "작전 전",
+    "storyInfo": "info/activities/act5d0/level_act5d0_09_beg",
+    "storyTxt": "activities/act5d0/level_act5d0_09_beg",
+    "requiredStages": [
+     {
+      "stageId": "act5d0_09",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 20,
+    "storyCode": "CB-9",
+    "storyName": "0:01A.M.",
+    "avgTag": "작전 후",
+    "storyInfo": "info/activities/act5d0/level_act5d0_09_end",
+    "storyTxt": "activities/act5d0/level_act5d0_09_end",
+    "requiredStages": [
+     {
+      "stageId": "act5d0_09",
+      "minState": "PASS"
+     }
+    ]
+   },
+   {
+    "storySort": 22,
+    "storyCode": "CB-10",
+    "storyName": "1:11A.M.",
+    "avgTag": "작전 전",
+    "storyInfo": "info/activities/act5d0/level_act5d0_10_beg",
+    "storyTxt": "activities/act5d0/level_act5d0_10_beg",
+    "requiredStages": [
+     {
+      "stageId": "act5d0_10",
+      "minState": "PLAYED"
+     }
+    ]
+   }
+  ]
+ },
+ "act9d0": {
+  "id": "act9d0",
+  "name": "흑야의 회고록",
+  "entryType": "ACTIVITY",
+  "startTime": 1607576400,
+  "startShowTime": 1609959600,
+  "infoUnlockDatas": [
+   {
+    "storySort": 1,
+    "storyCode": "DM-1",
+    "storyName": "매장",
+    "avgTag": "작전 전",
+    "storyInfo": "info/activities/act9d0/level_act9d0_01_beg",
+    "storyTxt": "activities/act9d0/level_act9d0_01_beg",
+    "requiredStages": [
+     {
+      "stageId": "act9d0_01",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 2,
+    "storyCode": "DM-1",
+    "storyName": "매장",
+    "avgTag": "작전 후",
+    "storyInfo": "info/activities/act9d0/level_act9d0_01_end",
+    "storyTxt": "activities/act9d0/level_act9d0_01_end",
+    "requiredStages": [
+     {
+      "stageId": "act9d0_01",
+      "minState": "PASS"
+     }
+    ]
+   },
+   {
+    "storySort": 3,
+    "storyCode": "DM-2",
+    "storyName": "우연",
+    "avgTag": "작전 전",
+    "storyInfo": "info/activities/act9d0/level_act9d0_02_beg",
+    "storyTxt": "activities/act9d0/level_act9d0_02_beg",
+    "requiredStages": [
+     {
+      "stageId": "act9d0_02",
+      "minState": "PLAYED"
+     }
+    ]
+   }
+  ]
+ },
+ "act8mini": {
+  "id": "act8mini",
+  "name": "비질로",
+  "entryType": "MINI_ACTIVITY",
+  "startTime": 1645074000,
+  "startShowTime": 1645902000,
+  "infoUnlockDatas": [
+   {
+    "storySort": 1,
+    "storyCode": "",
+    "storyName": "나는 희망을 품지 않았다",
+    "avgTag": "브릿지",
+    "storyInfo": "info/activities/act8mini/level_act8mini_st01",
+    "storyTxt": "activities/act8mini/level_act8mini_st01",
+    "requiredStages": {}
+   },
+   {
+    "storySort": 2,
+    "storyCode": "",
+    "storyName": "나는 전부 잊지 않는다",
+    "avgTag": "브릿지",
+    "storyInfo": "info/activities/act8mini/level_act8mini_st02",
+    "storyTxt": "activities/act8mini/level_act8mini_st02",
+    "requiredStages": {}
+   }
+  ]
+ },
+ "act13mini": {
+  "id": "act13mini",
+  "name": "오랜만",
+  "entryType": "MINI_ACTIVITY",
+  "startTime": 1680850800,
+  "startShowTime": 4085924399,
+  "infoUnlockDatas": [
+   {
+    "storySort": 1,
+    "storyCode": "",
+    "storyName": "좌로 우로",
+    "avgTag": "브릿지",
+    "storyInfo": "info/activities/act13mini/level_act13mini_st01",
+    "storyTxt": "activities/act13mini/level_act13mini_st01",
+    "requiredStages": {}
+   },
+   {
+    "storySort": 2,
+    "storyCode": "",
+    "storyName": "벽 속의 너",
+    "avgTag": "브릿지",
+    "storyInfo": "info/activities/act13mini/level_act13mini_st02",
+    "storyTxt": "activities/act13mini/level_act13mini_st02",
+    "requiredStages": {}
+   }
+  ]
+ },
+ "main_1": {
+  "id": "main_1",
+  "name": "암흑 시대·하",
+  "entryType": "MAINLINE",
+  "startTime": -1,
+  "startShowTime": 1591038000,
+  "infoUnlockDatas": [
+   {
+    "storySort": 1,
+    "storyCode": "1-1",
+    "storyName": "절해고도",
+    "avgTag": "작전 전",
+    "storyInfo": "info/obt/main/level_main_01-01_beg",
+    "storyTxt": "obt/main/level_main_01-01_beg",
+    "requiredStages": [
+     {
+      "stageId": "main_01-01",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 2,
+    "storyCode": "1-1",
+    "storyName": "절해고도",
+    "avgTag": "작전 후",
+    "storyInfo": "info/obt/main/level_main_01-01_end",
+    "storyTxt": "obt/main/level_main_01-01_end",
+    "requiredStages": [
+     {
+      "stageId": "main_01-01",
+      "minState": "PASS"
+     }
+    ]
+   },
+   {
+    "storySort": 3,
+    "storyCode": "1-3",
+    "storyName": "광분",
+    "avgTag": "작전 전",
+    "storyInfo": "info/obt/main/level_main_01-03_beg",
+    "storyTxt": "obt/main/level_main_01-03_beg",
+    "requiredStages": [
+     {
+      "stageId": "main_01-03",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 4,
+    "storyCode": "1-3",
+    "storyName": "광분",
+    "avgTag": "작전 후",
+    "storyInfo": "info/obt/main/level_main_01-03_end",
+    "storyTxt": "obt/main/level_main_01-03_end",
+    "requiredStages": [
+     {
+      "stageId": "main_01-03",
+      "minState": "PASS"
+     }
+    ]
+   }
+  ]
+ },
+ "main_6": {
+  "id": "main_6",
+  "name": "부분괴사",
+  "entryType": "MAINLINE",
+  "startTime": -1,
+  "startShowTime": 1591038000,
+  "infoUnlockDatas": [
+   {
+    "storySort": 19,
+    "storyCode": "6-11",
+    "storyName": " '이런' 일",
+    "avgTag": "작전 후",
+    "storyInfo": "info/obt/main/level_main_06-10_end",
+    "storyTxt": "obt/main/level_main_06-10_end",
+    "requiredStages": [
+     {
+      "stageId": "main_06-10",
+      "minState": "PASS"
+     }
+    ]
+   },
+   {
+    "storySort": 20,
+    "storyCode": "6-12",
+    "storyName": "빙원의 눈",
+    "avgTag": "작전 전",
+    "storyInfo": "info/obt/main/level_main_06-11_beg",
+    "storyTxt": "obt/main/level_main_06-11_beg",
+    "requiredStages": [
+     {
+      "stageId": "main_06-11",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 21,
+    "storyCode": "6-13",
+    "storyName": "불이 없으면 빛도 없나니",
+    "avgTag": "브릿지",
+    "storyInfo": "info/obt/main/level_st_06-02",
+    "storyTxt": "obt/main/level_st_06-02",
+    "requiredStages": [
+     {
+      "stageId": "st_06-02",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 20,
+    "storyCode": "6-14",
+    "storyName": "빙원의 서리",
+    "avgTag": "작전 후",
+    "storyInfo": "info/obt/main/level_main_06-12_end",
+    "storyTxt": "obt/main/level_main_06-12_end",
+    "requiredStages": [
+     {
+      "stageId": "main_06-12",
+      "minState": "PASS"
+     }
+    ]
+   }
+  ]
+ },
+ "main_7": {
+  "id": "main_7",
+  "name": "고난의 요람",
+  "entryType": "MAINLINE",
+  "startTime": -1,
+  "startShowTime": 1591038000,
+  "infoUnlockDatas": [
+   {
+    "storySort": 1,
+    "storyCode": "7-1",
+    "storyName": "32:00:00",
+    "avgTag": "브릿지",
+    "storyInfo": "info/obt/main/level_st_07-01",
+    "storyTxt": "obt/main/level_st_07-01",
+    "requiredStages": [
+     {
+      "stageId": "st_07-01",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 2,
+    "storyCode": "7-2",
+    "storyName": "이별의 밤",
+    "avgTag": "작전 전",
+    "storyInfo": "info/obt/main/level_main_07-01_beg",
+    "storyTxt": "obt/main/level_main_07-01_beg",
+    "requiredStages": [
+     {
+      "stageId": "main_07-01",
+      "minState": "PLAYED"
+     }
+    ]
+   }
+  ]
+ },
+ "main_14": {
+  "id": "main_14",
+  "name": "자비의 등대",
+  "entryType": "MAINLINE",
+  "startTime": -1,
+  "startShowTime": 1730358000,
+  "infoUnlockDatas": [
+   {
+    "storySort": 170,
+    "storyCode": "14-1",
+    "storyName": "추억 속의 추락",
+    "avgTag": "브릿지",
+    "storyInfo": "info/obt/main/level_st_14-01",
+    "storyTxt": "obt/main/level_st_14-01",
+    "requiredStages": [
+     {
+      "stageId": "st_14-01",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 207,
+    "storyCode": "14-22",
+    "storyName": "애수가 피어나는 때",
+    "avgTag": "작전 전",
+    "storyInfo": null,
+    "storyTxt": "obt/main/level_main_14-20_beg",
+    "requiredStages": [
+     {
+      "stageId": "main_14-20",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 208,
+    "storyCode": "14-22",
+    "storyName": "애수가 피어나는 때",
+    "avgTag": "작전 후",
+    "storyInfo": "info/obt/main/level_main_14-20_end",
+    "storyTxt": "obt/main/level_main_14-20_end",
+    "requiredStages": [
+     {
+      "stageId": "main_14-20",
+      "minState": "PASS"
+     }
+    ]
+   }
+  ]
+ },
+ "main_15": {
+  "id": "main_15",
+  "name": "해리성 결합",
+  "entryType": "MAINLINE",
+  "startTime": -1,
+  "startShowTime": 1758006000,
+  "infoUnlockDatas": [
+   {
+    "storySort": 211,
+    "storyCode": "15-1",
+    "storyName": "과거와 현재의 종점",
+    "avgTag": "브릿지",
+    "storyInfo": "info/obt/main/level_st_15-01",
+    "storyTxt": "obt/main/level_st_15-01",
+    "requiredStages": [
+     {
+      "stageId": "st_15-01",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 212,
+    "storyCode": "15-2",
+    "storyName": "칼을 잡은 자",
+    "avgTag": "작전 전",
+    "storyInfo": "info/obt/main/level_main_15-01_beg",
+    "storyTxt": "obt/main/level_main_15-01_beg",
+    "requiredStages": [
+     {
+      "stageId": "main_15-01",
+      "minState": "PLAYED"
+     }
+    ]
+   },
+   {
+    "storySort": 213,
+    "storyCode": "15-2",
+    "storyName": "칼을 잡은 자",
+    "avgTag": "작전 후",
+    "storyInfo": "info/obt/main/level_main_15-01_end",
+    "storyTxt": "obt/main/level_main_15-01_end",
+    "requiredStages": [
+     {
+      "stageId": "main_15-01",
+      "minState": "PASS"
+     }
+    ]
+   }
+  ]
+ },
+ "story_rope_set_1": {
+  "id": "story_rope_set_1",
+  "name": "꽃 향수",
+  "entryType": "NONE",
+  "startTime": 0,
+  "startShowTime": 0,
+  "infoUnlockDatas": [
+   {
+    "storySort": 0,
+    "storyCode": null,
+    "storyName": "꽃 향수",
+    "avgTag": "브릿지",
+    "storyInfo": "info/obt/memory/story_rope_1_1",
+    "storyTxt": "obt/memory/story_rope_1_1",
+    "requiredStages": null
+   },
+   {
+    "storySort": 0,
+    "storyCode": null,
+    "storyName": "꽃 향수",
+    "avgTag": "브릿지",
+    "storyInfo": "info/obt/memory/story_rope_1_2",
+    "storyTxt": "obt/memory/story_rope_1_2",
+    "requiredStages": null
+   }
+  ]
+ },
+ "story_doberm_set_1": {
+  "id": "story_doberm_set_1",
+  "name": "볼리바르 밖에서",
+  "entryType": "NONE",
+  "startTime": 0,
+  "startShowTime": 0,
+  "infoUnlockDatas": [
+   {
+    "storySort": 0,
+    "storyCode": null,
+    "storyName": "볼리바르 밖에서",
+    "avgTag": "브릿지",
+    "storyInfo": "info/obt/memory/story_doberm_1_1",
+    "storyTxt": "obt/memory/story_doberm_1_1",
+    "requiredStages": null
+   }
+  ]
+ }
+}
