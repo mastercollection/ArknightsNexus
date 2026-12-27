@@ -1,0 +1,299 @@
+import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/level_ref.dart';
+import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/rogue/rogue_enemies.dart';
+import 'package:arknight_nexus/features/rogue/rogue_enemies_tab.dart';
+import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
+import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_pack_service.dart';
+import '../../support/fixtures/packs/rogue/rogue_fixture.dart';
+import '../../support/tool_test_support.dart';
+import 'rogue_test_support.dart';
+
+final _enemies = {
+  for (final id in ['rogue_1', 'rogue_6'])
+    id: buildRogueEnemies(
+      rogueFixtureGuides[id]!,
+      rogueFixtureLevels.levels,
+      rogueFixtureSnapshot.enemies,
+    ),
+};
+
+RogueEnemy _enemy(String topicId, String key) =>
+    _enemies[topicId]!.singleWhere((enemy) => enemy.key == key);
+
+List<String> _operationsOf(RogueEnemy enemy, RogueEnemyFilter filter) => [
+      for (final appearance in rogueAppearancesOf(enemy, filter))
+        appearance.operation.id,
+    ];
+
+void main() {
+  group('the list', () {
+    test('joins the operations of a theme with the level index', () {
+      final slime = _enemy('rogue_1', 'enemy_1007_slime|0');
+      expect(slime.levelType, 'NORMAL');
+      expect(slime.stats!.maxHp, 550);
+      expect(_operationsOf(slime, const RogueEnemyFilter()), ['ro1_n_1_1']);
+      final spot = slime.appearances.single.spots.single;
+      expect(spot.countAt(emergency: false), 14);
+      expect(spot.mayHaveMore, isTrue, reason: 'six more in random draws');
+    });
+
+    test('lists an enemy once per reinforcement level', () {
+      final ids = [
+        for (final enemy in _enemies['rogue_6']!)
+          if (enemy.enemyId == 'enemy_2001_duckmi') enemy.level,
+      ];
+      expect(ids, [0, 1]);
+    });
+
+    test('shows a copy only a level defines under the name it copies', () {
+      final copy = _enemy('rogue_6', 'enemy_1347_fyshp_2_b|0');
+      expect(copy.entry, isNull);
+      expect(copy.stats, isNull);
+      expect(copy.variantOf?.enemyId, 'enemy_1347_fyshp_2');
+      expect(copy.name, copy.variantOf?.name);
+    });
+
+    test('counts by the difficulty and drops what only the other one has', () {
+      const normal = RogueEnemyFilter();
+      const emergency = RogueEnemyFilter(emergency: true);
+      // Spawned by a group the file turns on for the emergency version.
+      final hard = _enemy('rogue_6', 'enemy_1347_fyshp_2|0');
+      expect(_operationsOf(hard, normal), isEmpty);
+      expect(_operationsOf(hard, emergency), ['ro6_n_3_1']);
+      final spot = hard.appearances.single.spots.single;
+      expect(spot.countAt(emergency: true), 4);
+      expect(spot.mayHaveMore, isFalse);
+      // And the other way round.
+      final only = _enemy('rogue_6', 'enemy_1347_fyshp_2_b|0');
+      expect(_operationsOf(only, normal), ['ro6_n_3_1']);
+      expect(_operationsOf(only, emergency), isEmpty);
+      // A boss has no emergency version.
+      final boss = _enemy('rogue_6', 'enemy_2147_shophm|0');
+      expect(_operationsOf(boss, normal), ['ro6_b_5']);
+      expect(_operationsOf(boss, emergency), isEmpty);
+    });
+
+    test('filters by name, rank and place', () {
+      final all = _enemies['rogue_6']!;
+      Iterable<String> ids(RogueEnemyFilter filter) =>
+          applyRogueEnemyFilter(all, filter).map((row) => row.$1.enemyId);
+      expect(
+        ids(const RogueEnemyFilter(levelType: 'BOSS')),
+        everyElement(
+          predicate<String>(
+            (id) => rogueFixtureSnapshot.enemies
+                .any((e) => e.enemyId == id && e.levelType == 'BOSS'),
+          ),
+        ),
+      );
+      expect(ids(const RogueEnemyFilter(levelType: 'BOSS')), isNotEmpty);
+      expect(
+        ids(const RogueEnemyFilter(section: 'boss')),
+        contains('enemy_2147_shophm'),
+      );
+      expect(
+        ids(const RogueEnemyFilter(section: 'floor1')),
+        isNot(contains('enemy_2147_shophm')),
+      );
+      final name = _enemy('rogue_6', 'enemy_2147_shophm|0').name;
+      expect(ids(RogueEnemyFilter(query: name)), ['enemy_2147_shophm']);
+    });
+  });
+
+  test('the text of a stat gives both ends of the estimate', () {
+    expect(rogueStatText(1000, null, 6), '1,000');
+    expect(rogueStatText(1000, 20, 1), '1,000');
+    expect(rogueStatText(1000, 20, 2), '1,000 → 1,200');
+    expect(rogueStatText(1000, 20, 6), '1,000 → 2,000–2,488');
+  });
+
+  for (final (name, size) in rogueSizes) {
+    group('on $name', () {
+      final path = roguePath('rogue_6', tab: RogueTab.enemies);
+
+      Future<void> pump(
+        WidgetTester tester, {
+        String? location,
+        FakePackService? packs,
+        _Levels? stages,
+        bool ahead = false,
+      }) async {
+        await pumpRogue(
+          tester,
+          location: location ?? path,
+          size: size,
+          stages: stages,
+          packs: packs ??
+              withRogueLevels(
+                (ahead ? rogueAheadFixture : rogueFixture).packs(),
+              ),
+        );
+      }
+
+      Future<void> reveal(WidgetTester tester, Finder finder) async {
+        final list = find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        );
+        for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
+          await tester.drag(list.last, const Offset(0, -250));
+          await tester.pumpAndSettle();
+        }
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('estimates for a grade and floor, with the game\'s text',
+          (tester) async {
+        await pump(tester);
+        final topic = rogueFixtureGuides['rogue_6']!;
+        final top = rogueGradedModeOf(topic)!
+            .grades
+            .lastWhere((grade) => grade.growth != null);
+        expect(find.byType(RogueEstimatePill), findsNothing);
+
+        await tester.tap(find.byKey(const ValueKey('rogue-enemy-grade')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('등급 ${top.grade}').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('rogue-enemy-floor')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('3번째 구역').last);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(RogueEstimatePill), findsOneWidget);
+        final percent = top.growth!.hpPercent;
+        expect(
+          find.textContaining(
+            '×${(1 + percent * 2 / 100).toStringAsFixed(2)}',
+          ),
+          findsWidgets,
+        );
+        expect(find.textContaining('→'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('explains the estimate and lists the rules', (tester) async {
+        await pump(tester);
+        await tester.tap(find.byKey(const ValueKey('rogue-enemy-help')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('1 + N% × (구역 − 1)'), findsOneWidget);
+        expect(find.textContaining('(1 + N%)^(구역 − 1)'), findsOneWidget);
+        expect(find.textContaining('이 앱의 가정입니다'), findsOneWidget);
+        await tester.tap(find.byTooltip('닫기'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('rogue-enemy-rules')));
+        await tester.pumpAndSettle();
+        expect(find.text('등급 0까지의 규칙'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('reads an operation only when its numbers are asked for',
+          (tester) async {
+        final stages = _Levels();
+        await pump(tester, stages: stages);
+        await tester.tap(find.byKey(const ValueKey('rogue-enemy-emergency')));
+        await tester.pumpAndSettle();
+        final tile =
+            find.byKey(const ValueKey('rogue-enemy-enemy_1347_fyshp_2|0'));
+        await reveal(tester, tile);
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(stages.refs, isEmpty);
+        expect(find.textContaining('4마리'), findsOneWidget);
+
+        final values =
+            find.byKey(const ValueKey('rogue-enemy-values-ro6_n_3_1'));
+        await tester.ensureVisible(values);
+        await tester.pumpAndSettle();
+        await tester.tap(values);
+        await tester.pumpAndSettle();
+        expect(stages.refs.single.difficulty, 'FOUR_STAR');
+        expect(find.text('12,345'), findsOneWidget);
+
+        final open = find.byKey(const ValueKey('rogue-enemy-open-ro6_n_3_1'));
+        await tester.ensureVisible(open);
+        await tester.pumpAndSettle();
+        await tester.tap(open);
+        await tester.pumpAndSettle();
+        expect(
+          toolTopLocation(tester),
+          rogueOperationPath('rogue_6', 'ro6_e_3_1'),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('has no floors where the game gives no rate', (tester) async {
+        await pump(
+          tester,
+          location: roguePath('rogue_1', tab: RogueTab.enemies),
+        );
+        expect(
+          find.byKey(const ValueKey('rogue-enemy-floor')),
+          findsNothing,
+        );
+        expect(find.textContaining('비율이 없습니다'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('says that operations of another server are left out',
+          (tester) async {
+        await pump(tester, ahead: true);
+        expect(find.textContaining('다른 서버에만 있는 작전'), findsOneWidget);
+      });
+
+      testWidgets('says so when the index is not published', (tester) async {
+        final packs = rogueFixture.packs()
+          ..fail(
+            RegionCode.kr,
+            'level_index',
+            PackUnavailableReason.notPublished,
+          );
+        await pump(tester, packs: packs);
+        expect(find.byType(ToolFailureView), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
+}
+
+/// Levels whose one enemy has 12,345 HP.
+class _Levels extends RecordingStageService {
+  @override
+  Future<StageDetail> levelDetail(RegionCode region, LevelRef ref) async {
+    refs.add(ref);
+    final entry = rogueFixtureSnapshot.enemies
+        .firstWhere((enemy) => enemy.enemyId == 'enemy_1347_fyshp_2');
+    final stats = EnemyStats.fromJson({
+      ...entry.levels[0]!.toJson(),
+      'maxHp': 12345,
+    });
+    return StageDetail(
+      stageId: '',
+      options: const StageOptions(
+        characterLimit: 0,
+        maxLifePoint: 0,
+        initialCost: 0,
+        maxCost: 0,
+        costIncreaseTime: 1,
+      ),
+      map: const StageMap(width: 0, height: 0),
+      enemies: [
+        StageEnemy(
+          enemyId: entry.enemyId,
+          name: entry.name,
+          levelType: entry.levelType,
+          count: 4,
+          stats: stats,
+        ),
+      ],
+    );
+  }
+}

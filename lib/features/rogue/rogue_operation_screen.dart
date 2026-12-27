@@ -197,6 +197,10 @@ class _OperationViewState extends State<_OperationView> {
                 : (value) => setState(() => _emergency = value),
           )
         : null;
+    final unreleased = switch (_layout.unreleasedSource) {
+      final source? => RogueUnreleasedBadge(source: source, i18n: i18n),
+      null => null,
+    };
     final layouts = operation.layouts.length < 2
         ? null
         : SingleChildScrollView(
@@ -235,7 +239,12 @@ class _OperationViewState extends State<_OperationView> {
             Row(
               children: [
                 if (difficulty == null)
-                  const Spacer()
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: unreleased,
+                    ),
+                  )
                 else if (compact)
                   Expanded(child: difficulty)
                 else ...[
@@ -252,12 +261,9 @@ class _OperationViewState extends State<_OperationView> {
               const SizedBox(height: 8),
               layouts,
             ],
-            if (_layout.unreleasedSource case final source?) ...[
+            if (difficulty != null && unreleased != null) ...[
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: RogueUnreleasedBadge(source: source, i18n: i18n),
-              ),
+              Align(alignment: Alignment.centerLeft, child: unreleased),
             ],
             if (emergency && operation.emergencyText.isNotEmpty) ...[
               const SizedBox(height: 8),

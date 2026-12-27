@@ -65,6 +65,7 @@ List<RouteBase> rogueRoutes(NexusPageBuilder page) => [
 enum RogueTab {
   overview,
   operations,
+  enemies,
   relics,
   events,
   squads,

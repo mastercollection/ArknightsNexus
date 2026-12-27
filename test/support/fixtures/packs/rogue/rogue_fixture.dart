@@ -7,6 +7,10 @@ import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/rogue.dart';
 import 'package:arknight_nexus/domain/packs/rogue_events.dart';
 import 'package:arknight_nexus/domain/packs/rogue_guide.dart';
+import 'package:arknight_nexus/domain/packs/level_index.dart';
+import 'package:arknight_nexus/domain/region_snapshot.dart';
+import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/rogue_pack.dart';
 
 import '../../../fake_pack_service.dart';
@@ -87,6 +91,36 @@ final Map<String, RogueEvents> rogueFixtureEvents = rogueFixture.events;
 /// A pack service that has the fixture published for [region].
 FakePackService rogueFixturePacks({RegionCode region = RegionCode.kr}) =>
     rogueFixture.packs(region: region);
+
+/// The level index of a few of the fixture's operations and the enemies they
+/// name, both from what the generator built of the KR tables of 2026-12.
+final Map<String, Object?> _enemies = jsonDecode(
+  File('test/support/fixtures/packs/rogue/kr/enemies.json').readAsStringSync(),
+) as Map<String, Object?>;
+
+final rogueFixtureLevels = LevelIndexShard.fromJson(_enemies);
+
+/// A snapshot with the enemies alone.
+final rogueFixtureSnapshot = RegionSnapshot(
+  schemaVersionValue: RegionSnapshot.schemaVersion,
+  region: RegionCode.kr,
+  sourceRevision: 'test',
+  sourceVersion: DataVersion.parse('VersionControl:68.2.0\n'),
+  fetchedAt: DateTime.utc(2026, 12, 20),
+  enemies: [
+    for (final enemy in _enemies['enemies']! as List)
+      EnemyEntry.fromJson(enemy as Map<String, Object?>),
+  ],
+);
+
+/// [packs] with [rogueFixtureLevels] published for KR.
+FakePackService withRogueLevels(FakePackService packs) => packs
+  ..put(
+    RegionCode.kr,
+    levelIndexPack,
+    rogueFixtureLevels,
+    shard: 'obt_roguelike',
+  );
 
 Map<String, T> _shards<T>(PackSpec<T> spec, PackInput input) => {
       for (final MapEntry(:key, :value) in spec.normalize(input).entries)

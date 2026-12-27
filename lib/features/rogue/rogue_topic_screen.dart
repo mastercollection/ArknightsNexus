@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/region_async.dart';
+import 'rogue_enemies.dart';
+import 'rogue_enemies_tab.dart';
 import 'rogue_events_tab.dart';
 import 'rogue_operations_tab.dart';
 import 'rogue_overview_tab.dart';
@@ -40,6 +42,7 @@ class RogueTopicScreen extends ConsumerWidget {
     final topic = ref.watch(rogueIndexProvider).valueOrNull?.topic(topicId);
     // Held here so that a tab keeps its search while another one is open.
     ref
+      ..watch(rogueEnemyFilterProvider(topicId).select((_) => null))
       ..watch(rogueRelicFilterProvider(topicId).select((_) => null))
       ..watch(rogueEventFilterProvider(topicId).select((_) => null));
 
@@ -67,6 +70,7 @@ class RogueTopicScreen extends ConsumerWidget {
           RogueTab.overview => RogueOverviewTab(guide: guide, i18n: i18n),
           RogueTab.operations =>
             RogueOperationsTab(topicId: topicId, guide: guide, i18n: i18n),
+          RogueTab.enemies => RogueEnemiesTab(topicId: topicId, guide: guide),
           RogueTab.relics => RogueRelicsTab(
               topicId: topicId,
               guide: guide,
@@ -128,8 +132,8 @@ class _TabBarState extends State<_TabBar> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return RdScrollStrip(
+      background: RdColors.bg,
       child: Row(
         children: [
           for (final tab in RogueTab.values) ...[

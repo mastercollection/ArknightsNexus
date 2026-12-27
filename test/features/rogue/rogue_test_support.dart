@@ -3,8 +3,10 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/repositories/blob_store.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
+import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:flutter/widgets.dart';
@@ -41,7 +43,12 @@ Future<void> pumpRogue(
     size: size,
     settle: settle,
     overrides: [
-      packServiceProvider.overrideWithValue(packs ?? rogueFixturePacks()),
+      packServiceProvider.overrideWithValue(
+        packs ?? withRogueLevels(rogueFixturePacks()),
+      ),
+      blobStoreProvider.overrideWithValue(MemoryBlobStore()),
+      regionSnapshotOfProvider
+          .overrideWith((ref, region) async => rogueFixtureSnapshot),
       if (stages != null) stageServiceProvider.overrideWithValue(stages),
       includeUnreleasedProvider.overrideWithValue(includeUnreleased),
       ...overrides,
