@@ -196,6 +196,31 @@ void main() {
       );
     });
 
+    // main_17-09_end and st_10-01.
+    test('has no branch for answers that nothing follows', () {
+      expect(
+        _parse('''
+[Decision(options="믿어.;잘 모르겠어.;……", values="1;2;3")]
+[Predicate(references="1;2")]
+[Predicate(references="1")]
+가
+[Predicate(references="2")]
+[Background(image="bg_forest")]
+[Predicate(references="1;2;3")]
+나
+'''),
+        [
+          [
+            '믿어. / 잘 모르겠어. / ……',
+            {
+              '0': ['- 가'],
+            },
+          ],
+          '- 나',
+        ],
+      );
+    });
+
     // main_16-08_end.
     test('inside a branch numbers its answers from 1 again', () {
       expect(

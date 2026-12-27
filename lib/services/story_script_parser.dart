@@ -498,7 +498,8 @@ StoryText? _trimmed(List<StorySpan> spans) {
 }
 
 /// [blocks] with one scene change where nothing separates several, and
-/// without one at the end.
+/// without one at the end. An answer that leads to nothing of its own (a
+/// `predicate` straight after another) has no branch.
 List<StoryBlock> _tidy(List<StoryBlock> blocks) {
   final tidy = <StoryBlock>[];
   for (final block in blocks) {
@@ -513,7 +514,9 @@ List<StoryBlock> _tidy(List<StoryBlock> blocks) {
               block.options,
               branches: [
                 for (final branch in block.branches)
-                  StoryBranch(branch.options, _tidy(branch.blocks)),
+                  if (_tidy(branch.blocks) case final blocks
+                      when blocks.isNotEmpty)
+                    StoryBranch(branch.options, blocks),
               ],
             )
           : block,
