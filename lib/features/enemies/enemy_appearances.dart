@@ -135,10 +135,10 @@ class AppearanceVariant {
   /// The reinforcement level the stage uses; 0 is the plain enemy.
   final int level;
 
-  /// Whether a rule of the stage may put another enemy in the place of this
-  /// one, or this one in the place of another: [count] and
-  /// [AppearanceSpawn.listed] then hold for the waves as written only. The
-  /// index does not carry the rules (`level_enemy_replace`).
+  /// Whether a rule of the level puts another enemy in the place of this
+  /// one, or this one in the place of another, on one of two difficulties
+  /// the stage table does not tell apart (co-op events): [count] then holds
+  /// for the waves as written only.
   final bool maySwap;
 
   /// What tells the variant from the others of its row: its difficulty, or
@@ -379,15 +379,15 @@ class EnemyAppearanceIndex {
       for (final stage in stages) stageRuneDifficulty(stage),
     };
     // The harder half of a co-op event shares the files of the easier one,
-    // and the stage table calls both NORMAL: groups the file turns on for a
-    // difficulty no stage claims belong to one of them, unknown which.
-    final unclaimed = level.hiddenGroups.values.any(
-      (masks) => masks.any(
-        (mask) =>
-            (mask == 'FOUR_STAR' || mask == 'SIX_STAR') &&
-            !difficulties.contains(mask),
-      ),
-    );
+    // and the stage table calls both NORMAL: what the file has for a
+    // difficulty no stage claims belongs to one of them, unknown which.
+    // What it has for NORMAL as well is in both.
+    final unclaimed = {
+      for (final difficulty in ['FOUR_STAR', 'SIX_STAR'])
+        if (!difficulties.contains(difficulty) &&
+            _differsFromNormal(level, difficulty))
+          difficulty,
+    };
     final sixStar = difficulties.contains('SIX_STAR');
     final variants = <AppearanceVariant>[];
     final seen = <String>{};
@@ -404,7 +404,8 @@ class EnemyAppearanceIndex {
         level,
         enemy,
         stage,
-        difficulty: unclaimed ? null : stageRuneDifficulty(stage),
+        difficulty: stageRuneDifficulty(stage),
+        unclaimed: unclaimed,
         sixStarShares: sixStar,
       );
       if (variant != null) {
@@ -414,40 +415,90 @@ class EnemyAppearanceIndex {
     return variants;
   }
 
+  /// Whether a rule of [level] names [difficulty] for a group or a
+  /// replacement it does not have on NORMAL.
+  static bool _differsFromNormal(LevelIndexEntry level, String difficulty) {
+    if (level.hiddenGroups.values.any(
+      (masks) => masks.contains(difficulty) && !masks.contains('NORMAL'),
+    )) {
+      return true;
+    }
+    final own = level.replacements[difficulty];
+    final normal = level.replacementsOn('NORMAL');
+    return own != null &&
+        {...own.keys, ...normal.keys}.any((from) => own[from] != normal[from]);
+  }
+
   /// Null when the level spawns the enemy on other difficulties only.
-  /// [difficulty] is null when the one the stage plays is not known.
-  /// [sixStarShares] says that a six-star stage plays the level too.
+  /// [unclaimed] are the difficulties the stage may play instead of
+  /// [difficulty]. [sixStarShares] says that a six-star stage plays the
+  /// level too.
   static AppearanceVariant? _variant(
     LevelIndexEntry level,
     LevelIndexEnemy? enemy,
     StageSummary stage, {
-    required String? difficulty,
+    required String difficulty,
+    required Set<String> unclaimed,
     required bool sixStarShares,
   }) {
     if (enemy == null) {
       return AppearanceVariant(stage: stage, spawn: AppearanceSpawn.possible);
     }
-    // Without a difficulty only the groups that are on in all of them.
-    final on = level.hiddenGroupsOn(difficulty ?? levelIndexAllDifficulties);
-    final count = enemy.countWith(on);
+    final known = unclaimed.isEmpty;
+    // Only what holds on every difficulty it may be.
+    final on = level.hiddenGroupsOn(difficulty);
+    final swaps = {...level.replacementsOn(difficulty)};
+    final maybeSwaps = <(String, String)>{};
+    for (final other in unclaimed) {
+      on.retainAll(level.hiddenGroupsOn(other));
+      final there = level.replacementsOn(other);
+      for (final MapEntry(key: from, value: to) in there.entries) {
+        if (swaps[from] != to) {
+          maybeSwaps.add((from, to));
+        }
+      }
+      for (final MapEntry(key: from, value: to) in {...swaps}.entries) {
+        if (there[from] != to) {
+          maybeSwaps.add((from, to));
+          swaps.remove(from);
+        }
+      }
+    }
+
+    // The entries whose spawns are this enemy: its own, unless a rule puts
+    // another in its place, and those it takes the place of.
+    final sources = [
+      for (final source in level.enemies)
+        if ((swaps[source.enemyId] ?? source.enemyId) == enemy.enemyId) source,
+    ];
+    final count = sources.fold(0, (sum, source) => sum + source.countWith(on));
     // A group no rule of the level turns on: in a level with a six-star
     // stage one of the conditions the player picks there does, elsewhere
     // something outside the file.
     final unruled = !sixStarShares || difficulty == 'SIX_STAR';
-    final optional = enemy.randomCount > 0 ||
-        enemy.branchCount > 0 ||
-        enemy.hiddenCounts.keys.any(
-          (group) =>
-              !on.contains(group) &&
-              (difficulty == null ||
-                  unruled && !level.hiddenGroups.containsKey(group)),
-        );
+    final optional = sources.any(
+      (source) =>
+          source.randomCount > 0 ||
+          source.branchCount > 0 ||
+          source.hiddenCounts.keys.any(
+            (group) =>
+                !on.contains(group) &&
+                (!known || unruled && !level.hiddenGroups.containsKey(group)),
+          ),
+    );
+    bool comes(String enemyId) => level.enemy(enemyId)?.isOnlyNamed == false;
+    final maySwap = maybeSwaps.any(
+      (swap) =>
+          (swap.$1 == enemy.enemyId || swap.$2 == enemy.enemyId) &&
+          comes(swap.$1),
+    );
     final AppearanceSpawn spawn;
     if (count > 0) {
       spawn = AppearanceSpawn.fixed;
-    } else if (optional) {
+    } else if (optional || maySwap) {
       spawn = AppearanceSpawn.possible;
-    } else if (enemy.isOnlyNamed) {
+    } else if (enemy.isOnlyNamed &&
+        sources.every((source) => source.isOnlyNamed)) {
       spawn = AppearanceSpawn.listed;
     } else {
       return null;
@@ -458,28 +509,9 @@ class EnemyAppearanceIndex {
       count: count,
       more: count > 0 && optional,
       level: enemy.level,
-      maySwap: spawn != AppearanceSpawn.possible && _maySwap(level, stage, on),
+      maySwap: maySwap,
     );
   }
-
-  /// Whether a rule of [stage] may swap enemies of [level], on which the
-  /// hidden groups [on] are.
-  ///
-  /// The rules are not in the index, but they show in it: a level names the
-  /// enemy that comes in as well, and next to no wave spawns that one before
-  /// the swap. In the files of all five regions only stages that share the
-  /// file of an easier one have such rules, and the co-op events.
-  static bool _maySwap(
-    LevelIndexEntry level,
-    StageSummary stage,
-    Set<String> on,
-  ) =>
-      (stage.isChallengeMode ||
-          stage.difficulty == 'SIX_STAR' ||
-          _coop.hasMatch(level.levelId)) &&
-      level.enemies.any((enemy) => enemy.countWith(on) == 0);
-
-  static final _coop = RegExp(r'^activities/act\d+v?multi/');
 
   /// Joins the levels of one operation: same zone and code (as
   /// `stageVariants` does), at difficulties the row does not have yet or, for

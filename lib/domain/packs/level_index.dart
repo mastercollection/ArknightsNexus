@@ -81,6 +81,7 @@ final class LevelIndexEntry {
     this.enemies = const [],
     this.hiddenGroups = const {},
     this.unnamedSpawns = const {},
+    this.replacements = const {},
   });
 
   /// See [levelIndexKey].
@@ -112,6 +113,19 @@ final class LevelIndexEntry {
   /// another level: an enemy listed here may appear in the level, no more.
   final Map<String, int> unnamedSpawns;
 
+  /// The enemies the level's own rules put in the place of others, per
+  /// difficulty ([levelIndexDifficulties]), or under
+  /// [levelIndexAllDifficulties] alone where it is the same in every one:
+  /// the enemy the level spawns to the one that comes instead. Read it
+  /// through [replacementsOn].
+  ///
+  /// The counts of [enemies] are those of the file, before any replacement:
+  /// where one holds, the enemy that is replaced does not come, and its
+  /// counts belong to the other. A key with an alias (`enemy_1056_ganwar#1`)
+  /// stands for some of the enemy's spawns only, unknown here which; a
+  /// single level, of Integrated Strategies, has one.
+  final Map<String, Map<String, String>> replacements;
+
   /// The spawns that happen in every run of the level, on any difficulty.
   int get fixedSpawns =>
       enemies.fold(0, (sum, enemy) => sum + enemy.fixedCount);
@@ -128,6 +142,14 @@ final class LevelIndexEntry {
               masks.contains(difficulty))
             group,
       };
+
+  /// What replaces what for a stage that plays the level on [difficulty]
+  /// (see [spawnsOn]): the enemy the level spawns to the one that comes
+  /// instead. Not a chain: an enemy that comes in is not replaced again.
+  Map<String, String> replacementsOn(String difficulty) =>
+      replacements[levelIndexAllDifficulties] ??
+      replacements[difficulty] ??
+      const {};
 
   /// The spawns a stage always has that plays the level on [difficulty]:
   /// the fixed ones and those of the hidden groups the difficulty turns on
@@ -167,6 +189,7 @@ final class LevelIndexEntry {
     final enemies = json['enemies'];
     final groups = json['groups'];
     final unnamed = json['unnamed'];
+    final replace = json['replace'];
     return LevelIndexEntry(
       levelId: levelId,
       enemies: [
@@ -186,6 +209,15 @@ final class LevelIndexEntry {
           for (final MapEntry(:key, :value) in unnamed.entries)
             if (key is String) key: _int(value),
       },
+      replacements: {
+        if (replace is Map)
+          for (final MapEntry(:key, :value) in replace.entries)
+            if (key is String && value is Map)
+              key: {
+                for (final MapEntry(key: from, value: to) in value.entries)
+                  if (from is String && to is String) from: to,
+              },
+      },
     );
   }
 
@@ -195,6 +227,7 @@ final class LevelIndexEntry {
           'enemies': [for (final enemy in enemies) enemy.toJson()],
         if (hiddenGroups.isNotEmpty) 'groups': hiddenGroups,
         if (unnamedSpawns.isNotEmpty) 'unnamed': unnamedSpawns,
+        if (replacements.isNotEmpty) 'replace': replacements,
       };
 }
 

@@ -10,6 +10,9 @@ import 'package:arknight_nexus/services/farming_service.dart';
 
 /// `fixtures/stage_lists_kr.json`: stages of every category with the events,
 /// items and measured drops that belong to them, cut from the KR tables.
+/// `fixtures/stage_records_kr.json` ([StageListsFixture.records]) is the
+/// same of event stages whose permanent record is open, with what the
+/// record costs and gives.
 class StageListsFixture {
   StageListsFixture._({
     required this.stages,
@@ -18,10 +21,15 @@ class StageListsFixture {
     required this.matrix,
   });
 
-  factory StageListsFixture.read() {
+  factory StageListsFixture.read() =>
+      StageListsFixture._from('stage_lists_kr.json');
+
+  factory StageListsFixture.records() =>
+      StageListsFixture._from('stage_records_kr.json');
+
+  factory StageListsFixture._from(String file) {
     final json = jsonDecode(
-      File('test/features/stages/fixtures/stage_lists_kr.json')
-          .readAsStringSync(),
+      File('test/features/stages/fixtures/$file').readAsStringSync(),
     ) as Map<String, Object?>;
     List<Map<String, Object?>> list(String key) =>
         (json[key]! as List).cast<Map<String, Object?>>();

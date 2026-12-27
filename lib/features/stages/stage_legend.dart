@@ -31,7 +31,7 @@ class StageLegendEntry {
   final String name;
 
   /// The game's text, with its markup; empty when the data has none (the
-  /// device table of the snapshot carries names only).
+  /// game describes about one device in four).
   final String description;
 
   /// Where the map has it, top row first.
@@ -96,7 +96,7 @@ List<StageLegendEntry> stageLegend(
     (devices[key] ??= _Building(
       key: key,
       name: reference.traps[device.characterKey] ?? device.characterKey,
-      description: '',
+      description: reference.trapDescriptions[device.characterKey] ?? '',
       later: device.hidden,
     ))
         .positions
@@ -490,7 +490,9 @@ class _StageLegendListState extends State<StageLegendList> {
               ),
             ),
           Text(i18n.t('stages.legend.hint'), style: RdText.caption),
-          if (entries.any((entry) => entry.isDevice)) ...[
+          if (entries.any(
+            (entry) => entry.isDevice && entry.description.trim().isEmpty,
+          )) ...[
             const SizedBox(height: 4),
             Text(i18n.t('stages.legend.deviceNote'), style: RdText.caption),
           ],

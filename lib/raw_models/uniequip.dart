@@ -41,14 +41,25 @@ class RawUniequipTable {
   /// Port of Tauri `RawUniequipTable::into_equip_modules_by_char`: modules
   /// grouped by trimmed `charId`, sorted by `charEquipOrder` then
   /// `uniEquipId`.
-  Map<String, List<RawEquipEntry>> modulesByChar() {
+  Map<String, List<RawEquipEntry>> modulesByChar() =>
+      _modulesBy((equip) => equip.charId.trim());
+
+  /// The modules of an operator's further forms by the form's id
+  /// ([RawEquipEntry.formId]), sorted as in [modulesByChar], which has them
+  /// too, under the operator.
+  Map<String, List<RawEquipEntry>> modulesByForm() =>
+      _modulesBy((equip) => equip.formId ?? '');
+
+  Map<String, List<RawEquipEntry>> _modulesBy(
+    String Function(RawEquipEntry equip) idOf,
+  ) {
     final result = <String, List<RawEquipEntry>>{};
     for (final equip in equipDict.values) {
-      final charId = equip.charId.trim();
-      if (charId.isEmpty) {
+      final id = idOf(equip);
+      if (id.isEmpty) {
         continue;
       }
-      result.putIfAbsent(charId, () => []).add(equip);
+      result.putIfAbsent(id, () => []).add(equip);
     }
     for (final modules in result.values) {
       modules.sort((left, right) {
@@ -124,6 +135,8 @@ class RawEquipEntry {
     this.specialEquipDesc,
     this.charEquipOrder = 0,
     this.typeName2,
+    this.tmplId = '',
+    this.uniEquipGetTime = 0,
   });
 
   final String uniEquipId;
@@ -147,6 +160,19 @@ class RawEquipEntry {
   /// The type letter (`X`, `Y`, `A`, `D`, ...); null for the original
   /// module.
   final String? typeName2;
+
+  /// Whose module it is where [charId] does not say: the modules of Amiya's
+  /// further forms are listed under `char_002_amiya` and name the form here.
+  final String tmplId;
+
+  /// When the region got the module, in epoch seconds.
+  final int uniEquipGetTime;
+
+  /// The form the module belongs to when that is not [charId] itself.
+  String? get formId {
+    final form = tmplId.trim();
+    return form.isEmpty || form == charId.trim() ? null : form;
+  }
 
   factory RawEquipEntry.fromJson(Map<String, Object?> json) {
     final unlockFavors = json['unlockFavors'];
@@ -174,6 +200,8 @@ class RawEquipEntry {
       specialEquipDesc: rawOptString(json, 'specialEquipDesc'),
       charEquipOrder: rawInt(json, 'charEquipOrder'),
       typeName2: rawOptString(json, 'typeName2'),
+      tmplId: rawString(json, 'tmplId'),
+      uniEquipGetTime: rawInt(json, 'uniEquipGetTime'),
     );
   }
 }

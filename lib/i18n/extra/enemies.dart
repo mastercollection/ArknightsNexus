@@ -109,7 +109,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.listed':
         '웨이브 외: 스테이지 데이터에 이름은 있지만 웨이브 목록에는 없습니다. 다른 적이 소환하거나 맵에 배치된 적일 수 있고, 실제로는 나오지 않을 수도 있습니다.',
     'enemies.stages.note.swap':
-        '*는 스테이지 규칙이 적을 다른 적으로 바꿀 수 있는 곳입니다(챌린지, 6성, 협동 경기). 이 목록에는 교체가 반영되지 않아 실제 수와 다를 수 있습니다. 챌린지와 6성의 실제 구성은 스테이지 페이지에서 확인할 수 있습니다.',
+        '*는 협동 경기의 두 난이도 중 한쪽에서 이 적이 다른 적으로, 또는 다른 적이 이 적으로 바뀌는 곳입니다. 어느 쪽인지는 데이터에 없어 바뀌기 전의 수를 표시합니다.',
     'enemies.stages.note.missing':
         '일부 오래된 스테이지는 원본 데이터에 맵 파일이 없어 이 목록에 넣을 수 없습니다(이 지역 기준 {count}곳).',
   },
@@ -215,7 +215,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.listed':
         '不在波次中：关卡数据列出了该敌人，但波次列表中没有它。它可能由其他敌人召唤或直接放置在地图上，也可能实际并不出现。',
     'enemies.stages.note.swap':
-        '“*”表示关卡规则可能将敌人替换为其他敌人（突袭、六星、促融共竞）。此列表未计入替换，因此可能与实际数量不同。突袭与六星的实际编成可在关卡页面查看。',
+        '“*”表示在促融共竞的两种难度之一中，该敌人会被替换为其他敌人，或由其他敌人替换而来。数据中没有说明是哪一种难度，因此显示的是替换前的数量。',
     'enemies.stages.note.missing': '部分较早的关卡在源数据中缺少地图文件，无法列入此处（本地区共 {count} 个）。',
   },
   'jp': {
@@ -325,7 +325,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.listed':
         'ウェーブ外：ステージデータに名前はありますが、ウェーブの一覧にはありません。他の敵が召喚する、マップに配置されているなどの場合のほか、実際には登場しないこともあります。',
     'enemies.stages.note.swap':
-        '「*」は、ステージのルールによって敵が別の敵に置き換わる可能性がある箇所です（強襲、★6、協心競技）。この一覧は置き換えを反映していないため、実際の数と異なることがあります。強襲と ★6 の実際の編成はステージページで確認できます。',
+        '「*」は、協心競技の 2 つの難易度のどちらかで、この敵が別の敵に、または別の敵がこの敵に置き換わる箇所です。どちらの難易度かはデータにないため、置き換え前の数を表示しています。',
     'enemies.stages.note.missing':
         '一部の古いステージは元データにマップファイルがなく、この一覧に含められません（この地域では {count} か所）。',
   },
@@ -431,7 +431,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.listed':
         '不在波次中：關卡資料列出了該敵人，但波次列表中沒有它。它可能由其他敵人召喚或直接放置在地圖上，也可能實際並不出現。',
     'enemies.stages.note.swap':
-        '「*」表示關卡規則可能將敵人替換為其他敵人（突襲、六星、促融共競）。此列表未計入替換，因此可能與實際數量不同。突襲與六星的實際編成可在關卡頁面查看。',
+        '「*」表示在促融共競的兩種難度之一中，該敵人會被替換為其他敵人，或由其他敵人替換而來。資料中沒有說明是哪一種難度，因此顯示的是替換前的數量。',
     'enemies.stages.note.missing':
         '部分較早的關卡在原始資料中缺少地圖檔案，無法列入此處（本地區共 {count} 個）。',
   },
@@ -549,7 +549,7 @@ const Map<String, Map<String, String>> enemiesExtraMessages = {
     'enemies.stages.note.listed':
         'Not in waves: the stage data names the enemy, but its wave list does not have it. Another enemy may summon it or it may be placed on the map; it may also never appear.',
     'enemies.stages.note.swap':
-        '"*" marks stages whose rules may swap one enemy for another (Challenge, six-star, Icebreaker Games). This list does not apply the swaps, so the real number may differ. The stage page shows what Challenge and six-star stages really have.',
+        '"*" marks Icebreaker Games stages where, on one of the two difficulties, this enemy is swapped for another or another for this one. The data does not say which difficulty, so the number is the one before the swap.',
     'enemies.stages.note.missing':
         'Some older stages have no map file in the source data and cannot be listed here ({count} in this region).',
   },

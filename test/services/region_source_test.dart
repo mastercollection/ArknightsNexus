@@ -21,6 +21,32 @@ void main() {
     );
   });
 
+  test('cleanGameTable cleans a copy and shares what is clean', () {
+    // The first text is how CN's table writes a break.
+    final table = <String, Object?>{
+      'a': {
+        'text': r'敌人进入禁区时增加雪崩预警值\n在禁区内部署干员时增加',
+        'list': ['one\r\n', 2, null, true],
+      },
+      'b': {
+        'text': 'clean',
+        'list': [1.5],
+      },
+    };
+    final before = jsonEncode(table);
+
+    final cleaned = cleanGameTable(table);
+
+    expect(cleaned, decodeGameTable(before));
+    expect(cleaned['a'], {
+      'text': '敌人进入禁区时增加雪崩预警值\n在禁区内部署干员时增加',
+      'list': ['one\n', 2, null, true],
+    });
+    expect(jsonEncode(table), before);
+    expect(cleaned['b'], same(table['b']));
+    expect(cleanGameTable({'b': table['b']})['b'], same(table['b']));
+  });
+
   test('the texts of a snapshot read as the game means them', () async {
     final tables = <String, Map<String, Object?>>{
       for (final file in ArknightsDataSource.requiredTableFiles)

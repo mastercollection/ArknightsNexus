@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/errors/app_failure.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/item.dart';
 import '../../domain/level_ref.dart';
 import '../../domain/region_reference.dart';
@@ -20,6 +21,7 @@ import '../enemies/enemies_tool.dart';
 import '../events/events_tool.dart';
 import '../modules/modules_providers.dart';
 import '../modules/modules_tool.dart';
+import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_snapshot_providers.dart';
@@ -275,12 +277,17 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           i18n,
           code: title,
           stage: null,
+          ahead:
+              level.source == ref.watch(regionProvider) ? null : level.source,
           codex: available(enemiesTool),
         );
       case StageSource():
         final stage = _stage;
         final names = ref.watch(stageZoneNamesProvider);
         final event = stage == null ? null : names.eventOf(stage);
+        // A main story episode has a record without having an [event].
+        final hasRecord = stage != null && names.hasRecord(stage);
+        final record = stage == null ? null : names.recordOf(stage);
         header = _Header(
           i18n: i18n,
           code: stage?.code,
@@ -288,6 +295,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           stage: stage,
           zone: stage == null ? null : names.headingOf(stage),
           event: event,
+          hasRecord: hasRecord,
+          record: record,
           onEvent: event == null || !available(eventsTool)
               ? null
               : () => context.push(eventPath(event.id)),
@@ -339,7 +348,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             i18n,
             code: stage.code,
             stage: stage,
-            hasRecord: event?.hasRecord ?? false,
+            hasRecord: hasRecord,
+            record: record,
             codex: available(enemiesTool),
           );
         }
@@ -382,14 +392,18 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
 
   /// The battle's cards. [stage] adds what the stage table knows (briefing,
   /// rewards); a level file alone has [code] and its own numbers. With
-  /// [hasRecord] the stage's event stays open as a permanent record. With
-  /// [codex] an enemy opens in the enemy codex.
+  /// [hasRecord] the stage's event has an open permanent record, and
+  /// [record] is the stage as that has it. With [codex] an enemy opens in
+  /// the enemy codex. [ahead] is the region a level comes from that the
+  /// reader's region does not have yet.
   Widget _body(
     NexusI18n i18n, {
     required String code,
     required StageSummary? stage,
     required bool codex,
     bool hasRecord = false,
+    StageRecord? record,
+    RegionCode? ahead,
   }) {
     final detail = _detail;
     final immunity = ref.watch(stageImmunityInfoProvider).valueOrNull ??
@@ -465,7 +479,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
     } else if (StageCategory.of(stage) == StageCategory.annihilation) {
       // It has no reward list: everything it gives is on its ladder.
       rewards = StageAnnihilationCard(i18n: i18n, stageId: stage.stageId);
-    } else if (stage.rewards.isEmpty) {
+    } else if ((record?.stage ?? stage).rewards.isEmpty) {
       rewards = null;
     } else {
       rewards = StageRewardsCard(
@@ -474,8 +488,12 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         items: _items,
         operatorNames: _operatorNames,
         hasRecord: hasRecord,
+        record: record,
       );
     }
+    // The level's region may not be the one an enemy's text comes from.
+    final preview =
+        ahead == null ? null : ref.watch(previewEnemiesProvider).valueOrNull;
     final enemies = detail == null || detail.enemies.isEmpty
         ? null
         : _EnemiesCard(
@@ -483,6 +501,9 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             detail: detail,
             immunity: immunity,
             codex: codex,
+            unreleasedSource: ahead == null
+                ? null
+                : (enemyId) => preview?.sourceOfEnemy(enemyId) ?? ahead.value,
           );
 
     return LayoutBuilder(
@@ -588,6 +609,8 @@ class _Header extends StatelessWidget {
     required this.zone,
     required this.event,
     required this.backTooltip,
+    this.hasRecord = false,
+    this.record,
     required this.variants,
     required this.onBack,
     required this.onVariant,
@@ -612,6 +635,12 @@ class _Header extends StatelessWidget {
   final String? zone;
   final StageEvent? event;
 
+  /// Whether the event of [stage] has an open permanent record.
+  final bool hasRecord;
+
+  /// [stage] as that record has it; null while the event itself runs.
+  final StageRecord? record;
+
   /// Opens the page of [event]; null shows the zone as plain text.
   final VoidCallback? onEvent;
 
@@ -627,6 +656,18 @@ class _Header extends StatelessWidget {
   /// Null hides the variant switch.
   final ValueChanged<String>? onVariant;
 
+  /// The EXP or LMD of a clear. The data does not list what a record with a
+  /// cost of its own gives, so that is marked as [estimated].
+  Widget _gain(String text, {required bool estimated}) {
+    if (!estimated) {
+      return RdPill(label: text);
+    }
+    return Tooltip(
+      message: i18n.t('stages.gainEstimateNote'),
+      child: RdPill(label: i18n.t('stages.gainEstimate', {'gain': text})),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final compact = context.rdLayout == RdLayout.compact;
@@ -634,15 +675,24 @@ class _Header extends StatelessWidget {
     final code = this.code;
     final name = this.name;
     final onVariant = this.onVariant;
+    final record = this.record;
+    final gains = record?.stage ?? stage;
     final chips = stage == null || stage.levelId == null
         ? const <Widget>[]
         : [
-            // The floors of the Stationary Security Service cost none.
-            if (stage.apCost > 0)
+            // The floors of the Stationary Security Service cost none; a
+            // record that is free where the event was not says so.
+            if (record != null && record.ownCost)
+              RdPill(
+                label: i18n.t('stages.apRecord', {'ap': record.stage.apCost}),
+              )
+            else if (stage.apCost > 0)
               RdPill(
                 label: i18n.t(
                   // The permanent record may cost another amount.
-                  event?.hasRecord ?? false ? 'farm.row.apEvent' : 'stages.ap',
+                  hasRecord && !(record?.costKnown ?? false)
+                      ? 'farm.row.apEvent'
+                      : 'stages.ap',
                   {'ap': stage.apCost},
                 ),
               ),
@@ -651,19 +701,21 @@ class _Header extends StatelessWidget {
               RdPill(
                 label: i18n.t('stages.recommended', {'level': level}),
               ),
-            if (stage.expGain > 0)
-              RdPill(
-                label: i18n.t('stages.exp', {
-                  'exp': formatWholeNumber(stage.expGain),
-                  'full': formatWholeNumber(_threeStarGain(stage.expGain)),
+            if (gains!.expGain > 0)
+              _gain(
+                i18n.t('stages.exp', {
+                  'exp': formatWholeNumber(gains.expGain),
+                  'full': formatWholeNumber(_threeStarGain(gains.expGain)),
                 }),
+                estimated: record?.ownCost ?? false,
               ),
-            if (stage.goldGain > 0)
-              RdPill(
-                label: i18n.t('stages.lmd', {
-                  'lmd': formatWholeNumber(stage.goldGain),
-                  'full': formatWholeNumber(_threeStarGain(stage.goldGain)),
+            if (gains.goldGain > 0)
+              _gain(
+                i18n.t('stages.lmd', {
+                  'lmd': formatWholeNumber(gains.goldGain),
+                  'full': formatWholeNumber(_threeStarGain(gains.goldGain)),
                 }),
+                estimated: record?.ownCost ?? false,
               ),
           ];
     final variantSwitch =
@@ -1413,6 +1465,7 @@ class _EnemiesCard extends StatefulWidget {
     required this.detail,
     required this.immunity,
     required this.codex,
+    this.unreleasedSource,
   });
 
   final NexusI18n i18n;
@@ -1421,6 +1474,10 @@ class _EnemiesCard extends StatefulWidget {
 
   /// Whether the enemy codex is there to open an enemy in.
   final bool codex;
+
+  /// In a level the reader's region does not have yet: the region code an
+  /// enemy that region lacks has its name and texts from.
+  final String Function(String enemyId)? unreleasedSource;
 
   @override
   State<_EnemiesCard> createState() => _EnemiesCardState();
@@ -1453,9 +1510,15 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       enemy.overridden.isNotEmpty ||
       enemy.ruleBase.keys.any((field) => !_shownStats.contains(field));
 
-  /// The pills after an enemy's name: the level it comes at when that is
-  /// not its first, and that its stats are this stage's.
+  /// The pills after an enemy's name: that the region does not have it yet,
+  /// the level it comes at when that is not its first, and that its stats
+  /// are this stage's.
   List<Widget> _marks(StageEnemy enemy) => [
+        if (widget.unreleasedSource case final sourceOf?
+            when !enemy.inRegionData)
+          UnreleasedBadge(
+            label: unreleasedLabel(i18n, sourceOf(enemy.enemyId)),
+          ),
         if (enemy.level > 0)
           RdPill(
             label: i18n.t('stages.enemyLevel', {'level': enemy.level}),

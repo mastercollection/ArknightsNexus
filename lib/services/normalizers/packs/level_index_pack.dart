@@ -21,6 +21,10 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
   @override
   int get formatVersion => 1;
 
+  /// 2: the replacement rules.
+  @override
+  int get buildRevision => 2;
+
   @override
   List<String> get tables => const [];
 
@@ -99,8 +103,10 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
   }
 
   final spawnedGroups = <String>{};
+  final spawnKeys = <String>{};
   final unnamed = <String, int>{};
   for (final spawn in level.spawns) {
+    spawnKeys.add(spawn.key);
     final id = _enemyId(spawn.key);
     final tally = tallies[id];
     if (tally == null) {
@@ -159,7 +165,48 @@ LevelIndexEntry indexLevel(String levelId, RawIndexLevel level) {
     unnamedSpawns: {
       for (final id in unnamed.keys.toList()..sort()) id: unnamed[id]!,
     },
+    replacements: _replacements([
+      for (final rule in level.replaceRules)
+        // A level that is put together with others repeats their rules.
+        if (spawnKeys.contains(rule.from) || tallies.containsKey(rule.from))
+          rule,
+    ]),
   );
+}
+
+/// What replaces what per difficulty, as [LevelIndexEntry.replacements] has
+/// it. Of two rules for one enemy the later one holds.
+Map<String, Map<String, String>> _replacements(
+  List<RawIndexReplaceRule> rules,
+) {
+  if (rules.isEmpty) {
+    return const {};
+  }
+  final difficulties = {
+    ...levelIndexDifficulties,
+    for (final rule in rules) ...rule.difficulties.names,
+  }.toList()
+    ..sort();
+  final byDifficulty = {
+    for (final difficulty in difficulties)
+      difficulty: {
+        for (final rule in rules)
+          if (rule.difficulties.contains(difficulty))
+            rule.from: _enemyId(rule.to),
+      },
+  };
+  final first = byDifficulty.values.first;
+  final everywhere = byDifficulty.values.every(
+    (map) =>
+        map.length == first.length &&
+        map.entries.every((entry) => first[entry.key] == entry.value),
+  );
+  return everywhere && first.isNotEmpty
+      ? {levelIndexAllDifficulties: first}
+      : {
+          for (final MapEntry(:key, :value) in byDifficulty.entries)
+            if (value.isNotEmpty) key: value,
+        };
 }
 
 /// Where the rules of a level leave one hidden group: on or off per

@@ -17,6 +17,39 @@ String gameText(String text) {
       .replaceAll(_italics, '');
 }
 
+/// The decoded [table] with [gameText] applied to every text in it, like
+/// [decodeGameTable] gives it. [table] itself stays as it is (the packs of a
+/// region share their tables), and what has nothing to clean is not copied.
+Map<String, Object?> cleanGameTable(Map<String, Object?> table) =>
+    _clean(table)! as Map<String, Object?>;
+
+Object? _clean(Object? node) {
+  switch (node) {
+    case final String text:
+      return gameText(text);
+    case final Map<String, Object?> map:
+      Map<String, Object?>? copy;
+      for (final MapEntry(:key, :value) in map.entries) {
+        final cleaned = _clean(value);
+        if (!identical(cleaned, value)) {
+          (copy ??= Map.of(map))[key] = cleaned;
+        }
+      }
+      return copy ?? map;
+    case final List<Object?> list:
+      List<Object?>? copy;
+      for (var index = 0; index < list.length; index++) {
+        final cleaned = _clean(list[index]);
+        if (!identical(cleaned, list[index])) {
+          (copy ??= List.of(list))[index] = cleaned;
+        }
+      }
+      return copy ?? list;
+    default:
+      return node;
+  }
+}
+
 /// A game table with [gameText] applied to every text in it.
 Object? decodeGameTable(String body) => jsonDecode(
       body,
