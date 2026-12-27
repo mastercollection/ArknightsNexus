@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/gacha.dart';
+import 'package:arknight_nexus/raw_models/events_activity_table.dart';
+import 'package:arknight_nexus/services/normalizers/packs/events_delay.dart';
 import 'package:arknight_nexus/services/normalizers/packs/gacha_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -324,28 +326,35 @@ void main() {
       expect(entry.name, '将雪投火');
       expect(entry.openTime, 1793487600);
       expect(entry.featured6, ['char_4247_oxi']);
-      // The delays of the fixture's five newest matches are 164, 156, 166,
-      // 168 and 168 days.
+      // The median of the twelve newest stage events both regions had.
       final days = (entry.estimatedOpenTime! - entry.openTime) / 86400;
-      expect(days, closeTo(166.1, 0.1));
+      expect(days, closeTo(161.2, 0.1));
       expect(entry.isOpenAt(entry.openTime), isFalse);
     });
 
-    test('have no estimate on fewer than three matches', () {
+    test('are expected when an event of the same day is', () {
+      Map<String, Object?> events(String region) =>
+          gachaFixtureTables(region)['activity_table.json']!;
+      final delay = usualEventDelay(
+        RawEventsActivityTable.fromJson(events('kr')),
+        RawEventsActivityTable.fromJson(events('cn')),
+      );
+      expect(delay, isNotNull);
+      for (final entry in ahead()) {
+        expect(entry.estimatedOpenTime, entry.openTime + delay!);
+      }
+    });
+
+    test('have no estimate on fewer than three shared events', () {
       final few = gachaPack.normalize(
         gachaFixtureInput(
-          sourceTables: changed('cn', 'gacha_table.json', (json) {
-            json['gachaPoolClient'] = [
-              for (final entry in json['gachaPoolClient']! as List)
-                if (!{
-                  'LIMITED_9_0_3',
-                  'LIMITED_67_0_1',
-                  'LIMITED_70_0_1',
-                  'LINKAGE_74_0_1',
-                }.contains((entry as Map)['gachaPoolId']))
-                  entry,
-            ];
-            return json;
+          sourceTables: changed('cn', 'activity_table.json', (json) {
+            final events = (json['basicInfo']! as Map).cast<String, Object?>();
+            return {
+              'basicInfo': {
+                for (final id in events.keys.take(2)) id: events[id],
+              },
+            };
           }),
         ),
       )['']!;
@@ -619,7 +628,7 @@ void main() {
     });
 
     test('is read from the region alone', () {
-      expect(gachaPack.sourceTables, hasLength(4));
+      expect(gachaPack.sourceTables, hasLength(5));
       expect(gachaPack.tables, containsAll(gachaPack.sourceTables));
       expect(gachaPack.sourceTables, isNot(contains('mission_table.json')));
     });

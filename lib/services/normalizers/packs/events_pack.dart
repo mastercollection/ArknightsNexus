@@ -10,6 +10,7 @@ import '../../../raw_models/events_names.dart';
 import '../../../raw_models/events_retro_table.dart';
 import '../../../raw_models/events_stage_table.dart';
 import '../../../raw_models/events_zone_table.dart';
+import 'events_delay.dart';
 
 /// The event index of a region; see [EventsData].
 const eventsPack = EventsPackSpec();
@@ -986,20 +987,14 @@ final class _EventsNormalizer {
       final table = RawEventsActivityTable.fromJson(json);
       final shared = [
         for (final info in table.basicInfo.values)
-          if (infos[info.id] case final own?) (source: info, own: own),
-      ]..sort((a, b) => a.source.startTime.compareTo(b.source.startTime));
+          if (infos.containsKey(info.id)) info.startTime,
+      ]..sort();
       if (shared.isEmpty) {
         continue;
       }
-      final frontier = shared[shared.length > _overtakenBy
-              ? shared.length - 1 - _overtakenBy
-              : 0]
-          .source
-          .startTime;
-      final delay = _usualDelay([
-        for (final pair in shared)
-          if (pair.source.hasStage) pair.own.startTime - pair.source.startTime,
-      ]);
+      final frontier = shared[
+          shared.length > _overtakenBy ? shared.length - 1 - _overtakenBy : 0];
+      final delay = usualEventDelay(activity, table);
       final farmStagesOf = _farmStagesByEvent(
         table,
         source.tables[_stageTable] ?? const {},
@@ -1085,24 +1080,6 @@ final class _EventsNormalizer {
       }
     }
     return byEvent;
-  }
-
-  /// The median delay of the newest stage events both regions had; null
-  /// with fewer than three to go by.
-  int? _usualDelay(List<int> delaysOldestFirst) {
-    const sample = 12;
-    if (delaysOldestFirst.length < 3) {
-      return null;
-    }
-    final recent = delaysOldestFirst.length > sample
-        ? delaysOldestFirst.sublist(delaysOldestFirst.length - sample)
-        : [...delaysOldestFirst];
-    recent.sort();
-    final middle = recent.length ~/ 2;
-    final median = recent.length.isOdd
-        ? recent[middle]
-        : (recent[middle - 1] + recent[middle]) ~/ 2;
-    return median < 0 ? null : median;
   }
 
   static const _modeKinds = {
