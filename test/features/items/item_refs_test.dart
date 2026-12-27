@@ -96,6 +96,28 @@ void main() {
     );
   });
 
+  test('the region of an unreleased version is left to its badge', () {
+    final here = _item('coin_1', '계약', obtain: '헤드헌팅');
+    final ahead = _item('coin_2', '계약', obtain: '이벤트').asUnreleased('cn');
+    // Alone it would tell them apart; the note says where each is from.
+    expect(
+      rows([here, ahead], versionOf: 'coin_1'),
+      [('coin_2', '이벤트', 1)],
+    );
+    expect(
+      rows([here, ahead], versionOf: 'coin_2'),
+      [('coin_1', '헤드헌팅', 1)],
+    );
+    // One that is out and one that is not never share a row.
+    expect(
+      rows([
+        _item('coin_1', '계약'),
+        _item('coin_2', '계약').asUnreleased('cn'),
+      ]),
+      [('coin_1', null, 1), ('coin_2', null, 1)],
+    );
+  });
+
   test('a note leaves out the sentences all have', () {
     expect(
       rows([

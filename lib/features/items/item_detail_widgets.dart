@@ -4,6 +4,8 @@ import '../../domain/item.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/nexus_ui.dart' show ItemIcon;
 import '../../ui/redesign/rd_widgets.dart';
+import '../operators/operators_common.dart'
+    show UnreleasedBadge, unreleasedLabel;
 import 'item_format.dart';
 import 'items_filter_panel.dart' show itemKindLabel;
 
@@ -102,7 +104,8 @@ class ItemLinkRow extends StatelessWidget {
   });
 
   /// An item with [subtitle] or its tier and category, and [amount] at the
-  /// end. An id the region does not have is shown as it is, without a link.
+  /// end, and the unreleased badge on one that is not out in the region. An id
+  /// the region does not have is shown as it is, without a link.
   factory ItemLinkRow.item({
     required NexusI18n i18n,
     required String itemId,
@@ -113,6 +116,7 @@ class ItemLinkRow extends StatelessWidget {
     Key? key,
   }) {
     final name = item == null || item.name.isEmpty ? itemId : item.name;
+    final unreleased = item?.unreleasedSource;
     return ItemLinkRow(
       key: key,
       leading: ItemIcon(
@@ -122,6 +126,12 @@ class ItemLinkRow extends StatelessWidget {
         size: 40,
       ),
       title: name,
+      badge: unreleased == null
+          ? null
+          : UnreleasedBadge(
+              label: unreleasedLabel(i18n, unreleased),
+              small: true,
+            ),
       subtitle: subtitle ?? (item == null ? null : itemClassLabel(i18n, item)),
       trailing: amount == null
           ? null

@@ -12,6 +12,7 @@ import 'package:arknight_nexus/features/farm/farm_tool.dart';
 import 'package:arknight_nexus/features/items/item_codex.dart';
 import 'package:arknight_nexus/features/items/item_detail_drops.dart';
 import 'package:arknight_nexus/features/items/item_detail_sections.dart';
+import 'package:arknight_nexus/features/items/item_detail_widgets.dart';
 import 'package:arknight_nexus/features/items/item_format.dart';
 import 'package:arknight_nexus/features/items/item_tile.dart';
 import 'package:arknight_nexus/features/items/item_usage.dart';
@@ -376,6 +377,32 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await pump(tester, '/items/act52side_token_scope', size: size);
         expect(find.text('다시 시도'), findsOneWidget);
+      });
+
+      testWidgets('another version that is ahead has its badge',
+          (tester) async {
+        await pump(tester, '/items/LMTGS_COIN_7601', size: size);
+        final versions = find.byKey(const Key('item-versions'));
+        await tester.ensureVisible(versions);
+        await tester.pumpAndSettle();
+        final row = find.descendant(
+          of: versions,
+          matching: find.byType(ItemLinkRow),
+        );
+        expect(row, findsOneWidget);
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.widgetWithText(UnreleasedBadge, '미실장 · CN'),
+          ),
+          findsOneWidget,
+        );
+        // Named once: the note under it says something else.
+        expect(
+          find.descendant(of: row, matching: find.text('미실장 · CN')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets('the page has the text and no drops or uses', (tester) async {
