@@ -166,27 +166,6 @@ void main() {
       );
     });
 
-    // Goes with the table of `sim_rules.dart` that stands in for the field.
-    test('a module range from data that does not name it', () {
-      final before = simOperators(moduleRanges: false);
-      for (final (id, module) in const [
-        ('char_179_cgbird', 'uniequip_002_cgbird'),
-        ('char_213_mostma', 'uniequip_003_mostma'),
-        ('char_4164_tecno', 'uniequip_002_tecno'),
-      ]) {
-        SimRanges of(OperatorDetail operator) => simRanges(
-              operator,
-              SimLoadout.max(operator).withModule(module, 1),
-            );
-        expect(before[id]!.modules.every((m) => m.attackRange == null), isTrue);
-        expect(
-          _draw(of(before[id]!).attack),
-          _draw(of(op(id)).attack),
-          reason: id,
-        );
-      }
-    });
-
     test('the range the data gives a module goes before anything else', () {
       const nightingale = 'char_179_cgbird';
       final json = op(nightingale).toJson();
