@@ -1,12 +1,16 @@
+import 'dart:convert';
+
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/pack_spec.dart';
 import 'package:arknight_nexus/domain/packs/rogue_mechanics.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/rogue_mechanics_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/rogue_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fixtures/packs/rogue/rogue_fixture.dart';
+import '../../../support/padded_texts.dart';
 
 RogueMechanics _theme(int theme, {RogueFixture? of}) =>
     (of ?? rogueFixture).mechanics['rogue_$theme']!;
@@ -40,6 +44,31 @@ void main() {
       ),
       throwsA(isA<ParseFailure>()),
     );
+  });
+
+  test('space around a text does not reach the pages', () {
+    final input = rogueFixtureInput(
+      withPaddedTexts(
+        rogueFixtureTable(),
+        const {'name', 'Name', 'desc', 'Des', 'title', 'usage', 'description'},
+      ),
+    );
+    for (final MapEntry(:key, :value)
+        in rogueMechanicsPack.normalize(input).entries) {
+      expect(
+        jsonEncode(rogueMechanicsPack.encode(value)),
+        jsonEncode(rogueMechanicsPack.encode(rogueFixture.mechanics[key]!)),
+        reason: key,
+      );
+    }
+    for (final MapEntry(:key, :value)
+        in rogueGuidePack.normalize(input).entries) {
+      expect(
+        jsonEncode(rogueGuidePack.encode(value)),
+        jsonEncode(rogueGuidePack.encode(rogueFixture.guides[key]!)),
+        reason: key,
+      );
+    }
   });
 
   test('has a shard for every theme with the sections of that theme', () {

@@ -22,6 +22,10 @@ final class RaSandPackSpec extends PackSpec<RaSandPart> {
   @override
   int get formatVersion => 1;
 
+  // 2: texts without space around them.
+  @override
+  int get buildRevision => 2;
+
   @override
   List<String> get tables => const [_sandboxTable];
 

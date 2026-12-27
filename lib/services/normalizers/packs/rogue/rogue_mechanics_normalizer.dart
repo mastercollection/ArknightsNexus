@@ -159,7 +159,7 @@ List<RogueMechanicSection> _listsOf(
           group: rogueString(row, 'challengeGroupName'),
           text: rogueString(row, 'challengeDes'),
           effect: rawStringList(row['challengeConditionDes'])
-              .map((line) => line.replaceAll(r'\n', '\n'))
+              .map((line) => line.replaceAll(r'\n', '\n').trim())
               .join('\n'),
           facts: {
             if ({
