@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 import '../../domain/stage.dart';
+import '../../services/sim/sim_drawing.dart';
 import '../../services/sim/sim_range.dart';
 import '../../ui/redesign/rd_tokens.dart';
 import '../stages/stage_map_geometry.dart';
@@ -49,7 +50,8 @@ class SimMapUnit {
 }
 
 /// The simulator's layer of the stage map: ranges, the tiles open to the
-/// unit in hand, the units, and the four directions while one is chosen.
+/// unit in hand, the units, the four directions while one is chosen, and the
+/// player's own arrows and labels.
 class SimOverlay extends StageMapOverlay {
   const SimOverlay({
     this.range = const {},
@@ -59,6 +61,10 @@ class SimOverlay extends StageMapOverlay {
     this.refused,
     this.units = const [],
     this.facingFrom,
+    this.drawings = const [],
+    this.arrowFrom,
+    this.arrowTo,
+    this.cursor,
   });
 
   /// Tiles in range, and those of them enemies pass.
@@ -75,6 +81,16 @@ class SimOverlay extends StageMapOverlay {
 
   /// The unit whose direction is being chosen.
   final GridPosition? facingFrom;
+  final List<SimDrawing> drawings;
+
+  /// Where the arrow being drawn begins, and the tile it would end on.
+  final GridPosition? arrowFrom;
+  final GridPosition? arrowTo;
+
+  /// The tile the arrow keys are on.
+  final GridPosition? cursor;
+
+  static const _ink = RdColors.warningText;
 
   @override
   void paint(Canvas canvas, StageMapGeometry geometry) {
@@ -127,6 +143,138 @@ class SimOverlay extends StageMapOverlay {
     if (facingFrom case final from?) {
       _directions(canvas, geometry, from);
     }
+    for (final drawing in drawings) {
+      if (drawing is SimArrow) {
+        _arrow(canvas, geometry, drawing);
+      }
+    }
+    if (arrowFrom case final from?) {
+      _outline(canvas, box(from, 1), _ink, cell);
+      if (arrowTo case final to? when to != from) {
+        _arrow(canvas, geometry, SimArrow(from, to), draft: true);
+      }
+    }
+    // The labels last: a text under an arrow cannot be read.
+    for (final drawing in drawings) {
+      if (drawing is SimLabel) {
+        _label(canvas, geometry, drawing);
+      }
+    }
+    if (cursor case final tile?) {
+      _outline(canvas, box(tile, -1), RdColors.text, cell);
+    }
+  }
+
+  /// A line round a tile that shows on every colour of the map.
+  void _outline(Canvas canvas, RRect box, Color color, double cell) {
+    final paint = Paint()..style = PaintingStyle.stroke;
+    canvas
+      ..drawRRect(
+        box,
+        paint
+          ..strokeWidth = math.max(4, cell * 0.12)
+          ..color = RdColors.bg,
+      )
+      ..drawRRect(
+        box,
+        paint
+          ..strokeWidth = math.max(2, cell * 0.06)
+          ..color = color,
+      );
+  }
+
+  void _arrow(
+    Canvas canvas,
+    StageMapGeometry geometry,
+    SimArrow arrow, {
+    bool draft = false,
+  }) {
+    final cell = geometry.cell;
+    final from =
+        geometry.centre(arrow.from.row.toDouble(), arrow.from.col.toDouble());
+    final to =
+        geometry.centre(arrow.to.row.toDouble(), arrow.to.col.toDouble());
+    final ahead = (to - from) / (to - from).distance;
+    final side = Offset(-ahead.dy, ahead.dx);
+    final tip = to + ahead * cell * 0.18;
+    final neck = tip - ahead * cell * 0.36;
+    final width = math.max(2.5, cell * 0.09);
+    final color = draft ? _ink.withValues(alpha: 0.6) : _ink;
+    final head = Path()
+      ..addPolygon(
+        [tip, neck + side * cell * 0.2, neck - side * cell * 0.2],
+        true,
+      );
+    final edge = Paint()
+      ..color = RdColors.bg
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    canvas
+      ..drawLine(from, neck, edge..strokeWidth = width + 3)
+      ..drawPath(head, edge..strokeWidth = 3)
+      ..drawCircle(from, width * 1.1 + 1.5, Paint()..color = RdColors.bg)
+      ..drawLine(
+        from,
+        neck,
+        Paint()
+          ..color = color
+          ..strokeWidth = width,
+      )
+      ..drawCircle(from, width * 1.1, Paint()..color = color)
+      ..drawPath(head, Paint()..color = color);
+  }
+
+  /// The text on its tile, or on the tile's lower edge when a unit stands
+  /// there; moved inside the map when the tile is at the edge.
+  void _label(Canvas canvas, StageMapGeometry geometry, SimLabel label) {
+    final cell = geometry.cell;
+    final text = TextPainter(
+      text: TextSpan(
+        text: label.text,
+        style: TextStyle(
+          fontFamily: RdText.fontFamily,
+          fontFamilyFallback: RdText.fontFallback,
+          fontSize: (cell * 0.26).clamp(11.0, 14.0),
+          height: 1.2,
+          fontWeight: FontWeight.w600,
+          color: RdColors.text,
+        ),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+      maxLines: 3,
+      ellipsis: '…',
+    )..layout(maxWidth: math.max(150, cell * 4.5));
+    final size = Size(text.width + 12, text.height + 5);
+    final tile = geometry.tileRect(label.tile.row, label.tile.col);
+    final map = geometry.size;
+    double inside(double value, double room) =>
+        value.clamp(1.0, math.max(1.0, room - 1)).toDouble();
+    final box = Rect.fromLTWH(
+      inside(tile.center.dx - size.width / 2, map.width - size.width),
+      inside(
+        units.any((unit) => unit.tile == label.tile)
+            ? tile.bottom - size.height / 2
+            : tile.center.dy - size.height / 2,
+        map.height - size.height,
+      ),
+      size.width,
+      size.height,
+    );
+    final shape = RRect.fromRectAndRadius(box, const Radius.circular(5));
+    canvas
+      ..drawRRect(shape, Paint()..color = RdColors.bg.withValues(alpha: 0.88))
+      ..drawRRect(
+        shape,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = _ink,
+      );
+    text
+      ..paint(canvas, box.topLeft + const Offset(6, 2.5))
+      ..dispose();
   }
 
   void _cross(
@@ -275,5 +423,9 @@ class SimOverlay extends StageMapOverlay {
       !setEquals(previous.taken, taken) ||
       previous.refused != refused ||
       previous.facingFrom != facingFrom ||
+      previous.arrowFrom != arrowFrom ||
+      previous.arrowTo != arrowTo ||
+      previous.cursor != cursor ||
+      !listEquals(previous.drawings, drawings) ||
       !listEquals(previous.units, units);
 }

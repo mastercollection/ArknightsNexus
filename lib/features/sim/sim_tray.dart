@@ -136,7 +136,7 @@ class SimTray extends StatelessWidget {
   }
 }
 
-class _SquadTile extends StatelessWidget {
+class _SquadTile extends StatefulWidget {
   const _SquadTile({
     required this.i18n,
     required this.operatorId,
@@ -161,8 +161,25 @@ class _SquadTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_SquadTile> createState() => _SquadTileState();
+}
+
+class _SquadTileState extends State<_SquadTile> {
+  /// Reached with the keyboard. The portrait hides the ink that shows it
+  /// elsewhere.
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    final name = this.name;
+    final _SquadTile(
+      :i18n,
+      :operatorId,
+      :name,
+      :placed,
+      :active,
+      :support,
+      :onTap,
+    ) = widget;
     final shown = name ?? i18n.t('sim.member.missing');
     return Semantics(
       button: true,
@@ -180,9 +197,10 @@ class _SquadTile extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(RdRadii.control),
           onTap: onTap,
+          onFocusChange: (focused) => setState(() => _focused = focused),
           child: SizedBox(
             width: SimTray._tile,
-            height: height,
+            height: _SquadTile.height,
             child: Column(
               children: [
                 SizedBox.square(
@@ -207,8 +225,12 @@ class _SquadTile extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(RdRadii.control),
                           border: Border.all(
-                            color: active ? RdColors.accent : RdColors.border,
-                            width: active ? 2.5 : 1,
+                            color: _focused
+                                ? RdColors.text
+                                : active
+                                    ? RdColors.accent
+                                    : RdColors.border,
+                            width: active || _focused ? 2.5 : 1,
                           ),
                         ),
                       ),

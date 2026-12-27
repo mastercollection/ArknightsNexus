@@ -3,16 +3,19 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
-import '../../core/errors/app_failure.dart';
 import '../../data_sources/image_source.dart';
 import '../../domain/region_reference.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/sim/sim_board.dart';
+import '../../services/sim/sim_cursor.dart';
+import '../../services/sim/sim_drawing.dart';
+import '../../services/sim/sim_layout.dart';
 import '../../services/sim/sim_loadout.dart';
 import '../../services/sim/sim_range.dart';
 import '../../services/sim/sim_squad.dart';
@@ -27,8 +30,14 @@ import '../stages/stage_player.dart';
 import '../stages/stage_providers.dart';
 import '../stages/stages_screen.dart';
 import 'sim_controller.dart';
+import 'sim_dialogs.dart';
+import 'sim_draw_bar.dart';
 import 'sim_help.dart';
+import 'sim_layouts_sheet.dart';
+import 'sim_map_semantics.dart';
+import 'sim_menu.dart';
 import 'sim_overlay.dart';
+import 'sim_stage_state.dart';
 import 'sim_tool.dart';
 import 'sim_tray.dart';
 import 'sim_unit_panel.dart';
@@ -61,37 +70,50 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
     super.dispose();
   }
 
+  /// Whether taps on the map draw instead of placing.
+  bool _drawing = false;
+
+  /// Counts the layouts opened over this board: the table begins anew.
+  int _opened = 0;
+
+  Future<void> _openLayouts(String key) async {
+    final state = ref.read(simControllerProvider);
+    final units = ref.read(simUnitsProvider);
+    final battle = ref.read(simStageProvider(widget.stageId)).valueOrNull;
+    final replaced = await openSimLayouts(
+      context,
+      openStageId: widget.stageId,
+      current: battle == null
+          ? null
+          : SimLayout.of(
+              stageId: widget.stageId,
+              squad: state.squad,
+              units: units,
+              placements:
+                  battle.board.standing(state.boards[key] ?? const [], units),
+              drawings: state.drawings[key] ?? const [],
+            ),
+    );
+    if (replaced && mounted) {
+      setState(() {
+        _opened++;
+        _drawing = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final stageId = widget.stageId;
-    final region = ref.watch(regionProvider);
-    final stages = ref.watch(simStagesProvider);
-    final stage = stages.valueOrNull
-        ?.where((stage) => stage.stageId == stageId)
-        .firstOrNull;
-    final key = simBoardKey(region.value, stageId);
+    final key = simBoardKey(ref.watch(regionProvider).value, stageId);
     final placed =
         ref.watch(simControllerProvider.select((s) => s.boards[key]));
-    final squadRead = ref.watch(simControllerProvider.select((s) => s.loaded));
-
-    var hasMap = false;
-    final Widget body;
-    if (stages.hasError && !stages.isLoading) {
-      body = RdStatePanel(
-        kind: RdStateKind.error,
-        layout: RdStateLayout.left,
-        title: i18n.t('stages.loadFailed'),
-        message: '${stages.error}',
-        action: RdButton(
-          label: i18n.t('stages.retry'),
-          onPressed: () => ref.invalidate(simStagesOfProvider),
-        ),
-      );
-    } else if (!stages.hasValue || !squadRead) {
-      body = RdToolLoading(i18n: i18n);
-    } else if (stage == null) {
-      body = RdStatePanel(
+    final found = watchSimStage(
+      ref,
+      i18n,
+      stageId,
+      missing: RdStatePanel(
         kind: RdStateKind.empty,
         layout: RdStateLayout.left,
         title: i18n.t('stages.empty'),
@@ -100,36 +122,18 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
           variant: RdButtonVariant.primary,
           onPressed: () => context.go(simTool.path),
         ),
-      );
-    } else if (stage.levelId == null) {
-      body = RdNotice(text: i18n.t('stages.storyOnly'));
-    } else {
-      final battle = ref.watch(simStageProvider(stageId));
-      if (battle.hasError && !battle.isLoading) {
-        body = battle.error is MissingLevelFailure
-            ? RdNotice(text: i18n.t('stages.noLevel'))
-            : RdStatePanel(
-                kind: RdStateKind.error,
-                layout: RdStateLayout.left,
-                title: i18n.t('stages.levelFailed'),
-                message: '${battle.error}',
-                action: RdButton(
-                  label: i18n.t('stages.retry'),
-                  onPressed: () => ref.invalidate(simStageOfProvider),
-                ),
-              );
-      } else if (battle.valueOrNull case final battle?) {
-        hasMap = true;
-        body = _SimTable(
-          key: ValueKey(key),
-          boardKey: key,
-          stage: stage,
-          battle: battle,
-        );
-      } else {
-        body = RdToolLoading(i18n: i18n);
-      }
-    }
+      ),
+    );
+    final stage = found.stage;
+    final battle = found.battle;
+
+    final clear = placed == null || placed.isEmpty
+        ? null
+        : () => _controller.setBoard(key, const []);
+    void openStage() =>
+        unawaited(context.push(StagesScreen.detailPath(stageId)));
+    // A phone has room for three buttons beside the title.
+    final compact = context.rdLayout == RdLayout.compact;
 
     return RdToolPage(
       title: stage == null
@@ -141,27 +145,75 @@ class _SimBoardScreenState extends ConsumerState<SimBoardScreen> {
       backTooltip: i18n.t('kit.back'),
       backFallback: simTool.path,
       actions: [
-        if (hasMap)
+        if (battle != null) ...[
           RdIconButton(
-            key: const Key('sim-clear'),
-            icon: Icons.layers_clear_outlined,
-            tooltip: i18n.t('sim.clear'),
-            onPressed: placed == null || placed.isEmpty
-                ? null
-                : () => _controller.setBoard(key, const []),
+            key: const Key('sim-draw'),
+            icon: Icons.draw_outlined,
+            tooltip: i18n.t('sim.draw'),
+            active: _drawing,
+            toggled: _drawing,
+            onPressed: () => setState(() => _drawing = !_drawing),
           ),
-        if (stage != null)
+          RdIconButton(
+            key: const Key('sim-layouts'),
+            icon: Icons.bookmarks_outlined,
+            tooltip: i18n.t('sim.layouts'),
+            onPressed: () => unawaited(_openLayouts(key)),
+          ),
+          if (!compact)
+            RdIconButton(
+              key: const Key('sim-clear'),
+              icon: Icons.layers_clear_outlined,
+              tooltip: i18n.t('sim.clear'),
+              onPressed: clear,
+            ),
+        ],
+        if (stage != null && (!compact || battle == null))
           RdIconButton(
             key: const Key('sim-open-stage'),
             icon: Icons.info_outline,
             tooltip: i18n.t('sim.openStage'),
-            onPressed: () =>
-                unawaited(context.push(StagesScreen.detailPath(stageId))),
+            onPressed: openStage,
           ),
-        SimHelpButton(i18n: i18n),
+        if (!compact || battle == null)
+          SimHelpButton(i18n: i18n)
+        else
+          SimMenuButton(
+            key: const Key('sim-more'),
+            tooltip: i18n.t('sim.more'),
+            items: [
+              SimMenuItem(
+                name: 'clear',
+                icon: Icons.layers_clear_outlined,
+                label: i18n.t('sim.clear'),
+                onPressed: clear,
+              ),
+              SimMenuItem(
+                name: 'stage',
+                icon: Icons.info_outline,
+                label: i18n.t('sim.openStage'),
+                onPressed: openStage,
+              ),
+              SimMenuItem(
+                name: 'help',
+                icon: Icons.help_outline,
+                label: i18n.t('sim.help'),
+                onPressed: () => SimHelpButton.open(context, i18n),
+              ),
+            ],
+          ),
       ],
       scrollable: false,
-      child: hasMap ? body : ListView(children: [body]),
+      child: battle != null && stage != null
+          ? _SimTable(
+              key: ValueKey((key, _opened)),
+              boardKey: key,
+              stage: stage,
+              battle: battle,
+              drawing: _drawing,
+              onDrawingDone: () => setState(() => _drawing = false),
+            )
+          : ListView(children: [found.instead!]),
     );
   }
 }
@@ -173,12 +225,16 @@ class _SimTable extends ConsumerStatefulWidget {
     required this.boardKey,
     required this.stage,
     required this.battle,
+    required this.drawing,
+    required this.onDrawingDone,
     super.key,
   });
 
   final String boardKey;
   final StageSummary stage;
   final SimStage battle;
+  final bool drawing;
+  final VoidCallback onDrawingDone;
 
   @override
   ConsumerState<_SimTable> createState() => _SimTableState();
@@ -203,8 +259,23 @@ class _SimTableState extends ConsumerState<_SimTable> {
   static const _minCell = 24.0;
 
   final _mapKey = GlobalKey();
+  final _playerKey = GlobalKey();
   final _mapScroll = ScrollController();
   final _mapScrollKey = GlobalKey();
+
+  /// Focused while the arrow keys move the cursor over the map.
+  final _mapFocus = FocusNode(debugLabel: 'simulator map');
+
+  /// Where the focus was when a member was taken with the keyboard.
+  FocusNode? _cameFrom;
+
+  /// The tile the arrow keys are on; null while the map is used with the
+  /// pointer alone.
+  GridPosition? _cursor;
+
+  /// The board before the unit whose direction is being chosen was put
+  /// down.
+  List<SimPlacement>? _beforePut;
 
   /// The member the next tap on the map places.
   String? _inHand;
@@ -221,6 +292,17 @@ class _SimTableState extends ConsumerState<_SimTable> {
   GridPosition? _pointer;
   SimRefusal? _refusal;
 
+  SimDrawTool _tool = SimDrawTool.arrow;
+
+  /// Where the arrow being drawn begins.
+  GridPosition? _arrowFrom;
+
+  /// True after a drawing was refused because the map has the most it can.
+  bool _drawingsFull = false;
+
+  /// The drawings before each change made since the drawing began.
+  final _drawingsBefore = <List<SimDrawing>>[];
+
   /// Members a change of training took off the map, and why.
   final _lost = ValueNotifier(const <String, SimRefusal>{});
 
@@ -235,6 +317,9 @@ class _SimTableState extends ConsumerState<_SimTable> {
         ref.read(simControllerProvider).boards[widget.boardKey] ?? const [],
         _units,
       );
+
+  List<SimDrawing> get _drawings =>
+      ref.read(simControllerProvider).drawings[widget.boardKey] ?? const [];
 
   SimPlacement? _placementOf(String? id, List<SimPlacement> placed) =>
       placed.where((p) => p.operatorId == id).firstOrNull;
@@ -256,7 +341,28 @@ class _SimTableState extends ConsumerState<_SimTable> {
   }
 
   @override
+  void didUpdateWidget(_SimTable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.drawing != widget.drawing) {
+      _lost.value = const {};
+      _inHand = null;
+      _selected = null;
+      _facing = false;
+      _pointer = null;
+      _refusal = null;
+      _arrowFrom = null;
+      _drawingsFull = false;
+      _drawingsBefore.clear();
+      if (widget.drawing) {
+        // For the arrow keys and Escape.
+        _mapFocus.requestFocus();
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    _mapFocus.dispose();
     _view.dispose();
     _lost.dispose();
     _mapScroll.dispose();
@@ -396,8 +502,22 @@ class _SimTableState extends ConsumerState<_SimTable> {
     _take(id);
   }
 
+  static final _presses = {
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+  };
+
+  /// Whether what happens now came from a key that presses buttons.
+  static bool get _byKey =>
+      HardwareKeyboard.instance.logicalKeysPressed.any(_presses.contains);
+
   void _take(String id) {
     _lost.value = const {};
+    final byKey = _byKey;
+    _cameFrom = byKey ? FocusManager.instance.primaryFocus : null;
+    _cursor = byKey ? _firstTile(id) : null;
+    _mapFocus.requestFocus();
     setState(() {
       _inHand = id;
       _selected = null;
@@ -439,6 +559,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
 
   void _letGo() {
     _lost.value = const {};
+    _leaveMap();
     setState(() {
       _inHand = null;
       _selected = null;
@@ -449,6 +570,10 @@ class _SimTableState extends ConsumerState<_SimTable> {
   }
 
   void _tapTile(GridPosition tile) {
+    if (widget.drawing) {
+      _draw(tile);
+      return;
+    }
     _lost.value = const {};
     final placed = _placed;
     if (_inHand case final id?) {
@@ -461,10 +586,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
       if (facing != null) {
         _turn(selected.operatorId, facing);
       }
-      setState(() {
-        _facing = false;
-        _pointer = null;
-      });
+      _finishFacing();
       return;
     }
     final there = placed.where((p) => p.tile == tile).firstOrNull;
@@ -496,6 +618,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
       return;
     }
     final facing = _placementOf(id, placed)?.facing ?? SimFacing.right;
+    _beforePut = placed;
     _controller.setBoard(widget.boardKey, [
       for (final other in placed)
         if (other.operatorId != id) other,
@@ -507,6 +630,14 @@ class _SimTableState extends ConsumerState<_SimTable> {
       _facing = true;
       _pointer = null;
       _refusal = null;
+    });
+  }
+
+  void _finishFacing() {
+    _leaveMap();
+    setState(() {
+      _facing = false;
+      _pointer = null;
     });
   }
 
@@ -546,13 +677,254 @@ class _SimTableState extends ConsumerState<_SimTable> {
   }
 
   void _point(Offset? global) {
-    if (_inHand == null && !_facing) {
+    if (_inHand == null && !_facing && _arrowFrom == null) {
       return;
     }
     final tile = global == null ? null : _tileAt(global);
     if (tile != _pointer) {
       setState(() => _pointer = tile);
     }
+  }
+
+  // --- The keyboard ---------------------------------------------------------
+
+  /// Tiles the cursor can go to: those open to the unit in hand, else all.
+  Set<GridPosition> get _cursorTiles {
+    if (_units[_inHand] case final hand?) {
+      return _openTo(hand, _units, _placed);
+    }
+    final map = widget.battle.detail.map;
+    return {
+      for (var row = 0; row < map.height; row++)
+        for (var col = 0; col < map.width; col++)
+          GridPosition(row: row, col: col),
+    };
+  }
+
+  /// Where the cursor begins with [id] in hand: where the unit stands, else
+  /// in the middle of the tiles open to it.
+  GridPosition? _firstTile(String id) {
+    final placed = _placed;
+    final unit = _units[id];
+    return _placementOf(id, placed)?.tile ??
+        (unit == null
+            ? null
+            : simFirstTile(
+                _openTo(unit, _units, placed),
+                widget.battle.detail.map,
+              ));
+  }
+
+  /// Gives the focus back to the member a key took from the squad.
+  void _leaveMap() {
+    final from = _cameFrom;
+    _cameFrom = null;
+    if (from != null && from.context != null && _mapFocus.hasFocus) {
+      from.requestFocus();
+      _cursor = null;
+    }
+  }
+
+  void _mapFocusChanged(bool focused) {
+    if (!focused) {
+      setState(() => _cursor = null);
+    } else if (_cursor == null &&
+        _inHand == null &&
+        HardwareKeyboard.instance.logicalKeysPressed
+            .contains(LogicalKeyboardKey.tab)) {
+      _moveCursor(
+        _placementOf(_selected, _placed)?.tile ??
+            simFirstTile(_cursorTiles, widget.battle.detail.map),
+      );
+    }
+  }
+
+  void _moveCursor(GridPosition? tile) {
+    if (tile == null) {
+      return;
+    }
+    setState(() {
+      _cursor = tile;
+      _pointer = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final box = _mapKey.currentContext?.findRenderObject();
+      if (mounted && box is RenderBox) {
+        box.showOnScreen(
+          rect: StageMapGeometry.fit(widget.battle.detail.map, box.size)
+              .tileRect(tile.row, tile.col)
+              .inflate(12),
+        );
+      }
+    });
+  }
+
+  KeyEventResult _mapKeyEvent(FocusNode node, KeyEvent event) {
+    if (!node.hasPrimaryFocus) {
+      return KeyEventResult.ignored;
+    }
+    final keys = HardwareKeyboard.instance;
+    if (keys.isControlPressed || keys.isAltPressed || keys.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final facing = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowRight => SimFacing.right,
+      LogicalKeyboardKey.arrowUp => SimFacing.up,
+      LogicalKeyboardKey.arrowLeft => SimFacing.left,
+      LogicalKeyboardKey.arrowDown => SimFacing.down,
+      _ => null,
+    };
+    if (facing != null) {
+      if (event is! KeyUpEvent) {
+        _arrowKey(facing);
+      }
+      return KeyEventResult.handled;
+    }
+    if (_presses.contains(event.logicalKey)) {
+      // Held down since the tray, it repeats here: only a new press counts.
+      if (event is KeyDownEvent) {
+        _enterKey();
+      }
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _arrowKey(SimFacing direction) {
+    if (_facing && _placementOf(_selected, _placed) != null) {
+      _turn(_selected!, direction);
+      setState(() => _pointer = null);
+      return;
+    }
+    final cursor = _cursor;
+    final tiles = _cursorTiles;
+    _moveCursor(
+      cursor == null
+          ? _placementOf(_inHand ?? _selected, _placed)?.tile ??
+              simFirstTile(tiles, widget.battle.detail.map)
+          : simNextTile(tiles, cursor, direction),
+    );
+  }
+
+  void _enterKey() {
+    if (_facing) {
+      _finishFacing();
+    } else if (_cursor case final cursor?) {
+      _tapTile(cursor);
+    }
+  }
+
+  /// Escape takes back the step under way, and only without one leaves the
+  /// page.
+  KeyEventResult _tableKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    if (_arrowFrom != null) {
+      setState(() {
+        _arrowFrom = null;
+        _pointer = null;
+      });
+    } else if (widget.drawing) {
+      widget.onDrawingDone();
+    } else if (_facing) {
+      if (_beforePut case final before?) {
+        _controller.setBoard(widget.boardKey, before);
+      }
+      _letGo();
+    } else if (_inHand != null) {
+      _letGo();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  // --- Drawing --------------------------------------------------------------
+
+  void _draw(GridPosition tile) {
+    switch (_tool) {
+      case SimDrawTool.arrow:
+        final from = _arrowFrom;
+        if (from == null) {
+          if (_drawings.length >= simMaxDrawings) {
+            setState(() => _drawingsFull = true);
+            return;
+          }
+          setState(() => _arrowFrom = tile);
+          return;
+        }
+        if (tile != from) {
+          _addDrawing(SimArrow(from, tile));
+        }
+        setState(() {
+          _arrowFrom = null;
+          _pointer = null;
+        });
+      case SimDrawTool.label:
+        _editLabel(tile);
+      case SimDrawTool.erase:
+        final drawing = simDrawingAt(_drawings, tile);
+        if (drawing != null) {
+          _setDrawings([
+            for (final other in _drawings)
+              if (!identical(other, drawing)) other,
+          ]);
+        }
+    }
+  }
+
+  void _addDrawing(SimDrawing drawing) {
+    final next = simWithDrawing(_drawings, drawing);
+    if (next != null) {
+      _setDrawings(next);
+    } else if (!_drawings.contains(drawing)) {
+      setState(() => _drawingsFull = true);
+    }
+  }
+
+  void _setDrawings(List<SimDrawing> drawings, {bool undo = false}) {
+    if (!undo) {
+      _drawingsBefore.add(_drawings);
+    }
+    _controller.setDrawings(widget.boardKey, drawings);
+    setState(() => _drawingsFull = false);
+  }
+
+  void _editLabel(GridPosition tile) {
+    final label = simLabelAt(_drawings, tile);
+    if (label == null && _drawings.length >= simMaxDrawings) {
+      setState(() => _drawingsFull = true);
+      return;
+    }
+    final i18n = ref.read(i18nProvider);
+    unawaited(
+      showSimTextDialog(
+        context,
+        i18n: i18n,
+        title: i18n.t('sim.draw.label'),
+        hint: i18n.t('sim.draw.label.field'),
+        confirm: i18n.t(
+          label == null ? 'sim.draw.label.add' : 'sim.draw.label.change',
+        ),
+        maxLength: simMaxLabelLength,
+        initial: label?.text ?? '',
+        onSubmit: (text) async {
+          final next = SimLabel.tryCreate(tile, text);
+          if (next != null && mounted) {
+            _addDrawing(next);
+          }
+          return null;
+        },
+        onDelete: label == null
+            ? null
+            : () => _setDrawings([
+                  for (final other in _drawings)
+                    if (other != label) other,
+                ]),
+      ),
+    );
   }
 
   // --- The squad ------------------------------------------------------------
@@ -619,11 +991,28 @@ class _SimTableState extends ConsumerState<_SimTable> {
     final squad = ref.watch(simControllerProvider.select((s) => s.squad));
     final units = ref.watch(simUnitsProvider);
     ref.watch(simControllerProvider.select((s) => s.boards[widget.boardKey]));
+    ref.watch(
+      simControllerProvider.select((s) => s.drawings[widget.boardKey]),
+    );
     final placed = _placed;
     for (final id in units.keys) {
       unawaited(_loadPortrait(id));
     }
 
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _tableKeyEvent,
+      child: _layout(i18n, squad, units, placed),
+    );
+  }
+
+  Widget _layout(
+    NexusI18n i18n,
+    SimSquad squad,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed,
+  ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final short = constraints.maxHeight < _dockHeight;
@@ -706,19 +1095,38 @@ class _SimTableState extends ConsumerState<_SimTable> {
         const RegionReference();
     final immunity = ref.watch(stageImmunityInfoProvider).valueOrNull ??
         const StageImmunityInfo();
-    final player = MouseRegion(
-      onHover: (event) => _point(event.position),
-      onExit: (_) => _point(null),
-      child: StagePlayer(
-        detail: detail,
-        code: widget.stage.code,
-        i18n: i18n,
-        immunity: immunity,
-        legend: stageLegend(detail, reference),
-        overlays: [_overlay(units, placed)],
-        tileTapsOnly: _inHand != null || _facing,
-        onTileTap: _tapTile,
-        mapKey: _mapKey,
+    final overlay = _overlay(units, placed);
+    final player = Focus(
+      key: const Key('sim-map'),
+      focusNode: _mapFocus,
+      includeSemantics: false,
+      onFocusChange: _mapFocusChanged,
+      onKeyEvent: _mapKeyEvent,
+      child: MouseRegion(
+        onHover: (event) => _point(event.position),
+        onExit: (_) => _point(null),
+        child: CustomPaint(
+          key: _playerKey,
+          foregroundPainter: SimMapSemantics(
+            map: detail.map,
+            paintKey: _playerKey,
+            mapKey: _mapKey,
+            cursor: overlay.cursor,
+            labelOf: (tile) => simTileText(i18n, _board, overlay, tile),
+            onTap: _tapTile,
+          ),
+          child: StagePlayer(
+            detail: detail,
+            code: widget.stage.code,
+            i18n: i18n,
+            immunity: immunity,
+            legend: stageLegend(detail, reference),
+            overlays: [overlay],
+            tileTapsOnly: _inHand != null || _facing || widget.drawing,
+            onTileTap: _tapTile,
+            mapKey: _mapKey,
+          ),
+        ),
       ),
     );
     final least = detail.map.width * _minCell + 4;
@@ -743,16 +1151,24 @@ class _SimTableState extends ConsumerState<_SimTable> {
     );
   }
 
+  /// The tiles [unit] can go to now: at the limit none is open to a member
+  /// that would need a slot.
+  Set<GridPosition> _openTo(
+    SimUnit unit,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed,
+  ) =>
+      _placementOf(unit.id, placed) == null &&
+              !_board.hasRoom(unit, placed: placed, units: units)
+          ? const {}
+          : _board.openTiles(unit, placed);
+
   SimOverlay _overlay(Map<String, SimUnit> units, List<SimPlacement> placed) {
     final map = widget.battle.detail.map;
     final hand = units[_inHand];
-    final pointer = _pointer;
-    // At the limit no tile is open to a member that would need a slot.
-    final open = hand == null ||
-            (_placementOf(hand.id, placed) == null &&
-                !_board.hasRoom(hand, placed: placed, units: units))
-        ? const <GridPosition>{}
-        : _board.openTiles(hand, placed);
+    final pointer = _pointer ?? _cursor;
+    final open =
+        hand == null ? const <GridPosition>{} : _openTo(hand, units, placed);
 
     // What stands on the map now, with the unit under the pointer as if it
     // stood there and the one being turned as if it looked there.
@@ -820,6 +1236,11 @@ class _SimTableState extends ConsumerState<_SimTable> {
         if (ghost != null) unit(ghost, ghost: true),
       ],
       facingFrom: _facing ? _placementOf(_selected, placed)?.tile : null,
+      drawings: _drawings,
+      arrowFrom: _arrowFrom,
+      arrowTo: _arrowFrom == null ? null : pointer,
+      // The arrows round the unit say what the keys do then.
+      cursor: _facing ? null : _cursor,
     );
   }
 
@@ -900,7 +1321,20 @@ class _SimTableState extends ConsumerState<_SimTable> {
     final selected = _placementOf(_selected, placed);
     final String text;
     var warn = false;
-    if (_lostText(i18n) case final lost?) {
+    if (widget.drawing) {
+      warn = _drawingsFull;
+      text = _drawingsFull
+          ? i18n.t('sim.draw.full', {'max': simMaxDrawings})
+          : i18n.t(
+              switch (_tool) {
+                SimDrawTool.arrow when _arrowFrom == null =>
+                  'sim.draw.hint.from',
+                SimDrawTool.arrow => 'sim.draw.hint.to',
+                SimDrawTool.label => 'sim.draw.hint.label',
+                SimDrawTool.erase => 'sim.draw.hint.erase',
+              },
+            );
+    } else if (_lostText(i18n) case final lost?) {
       text = lost;
       warn = true;
     } else if (refusal != null) {
@@ -909,13 +1343,21 @@ class _SimTableState extends ConsumerState<_SimTable> {
     } else if (hand != null) {
       warn = _placementOf(hand.id, placed) == null &&
           !_board.hasRoom(hand, placed: placed, units: units);
-      text = i18n.t(warn ? 'sim.refused.limit' : 'sim.hint.place');
+      text = i18n.t(
+        warn
+            ? 'sim.refused.limit'
+            : _cursor != null
+                ? 'sim.hint.place.keys'
+                : 'sim.hint.place',
+      );
     } else if (_selected != null && units[_selected] == null) {
       text = i18n.t('sim.member.unknown');
       warn = true;
     } else if (selected != null) {
       text = _facing
-          ? i18n.t('sim.hint.face')
+          ? i18n.t(
+              _cursor != null ? 'sim.hint.face.keys' : 'sim.hint.face',
+            )
           : _coverage(i18n, units[selected.operatorId]!, selected);
     } else {
       text = i18n.t(squad.all.isEmpty ? 'sim.hint.empty' : 'sim.hint.idle');
@@ -1020,16 +1462,18 @@ class _SimTableState extends ConsumerState<_SimTable> {
     final active = _inHand ?? _selected;
     final tray = RdCard(
       padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _squadBar(i18n, units, placed),
-          const SizedBox(height: 12),
-          _tray(i18n, squad, units, placed, inRow: false),
-          const SizedBox(height: 12),
-          _status(i18n, squad, units, placed),
-        ],
-      ),
+      child: widget.drawing
+          ? _drawBar(i18n, squad, units, placed)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _squadBar(i18n, units, placed),
+                const SizedBox(height: 12),
+                _tray(i18n, squad, units, placed, inRow: false),
+                const SizedBox(height: 12),
+                _status(i18n, squad, units, placed),
+              ],
+            ),
     );
     final member =
         active == null ? null : _memberCard(i18n, active, units, placed);
@@ -1122,11 +1566,32 @@ class _SimTableState extends ConsumerState<_SimTable> {
         facing: placement.facing,
         onChanged: (facing) {
           _turn(placement.operatorId, facing);
-          setState(() {
-            _facing = false;
-            _pointer = null;
-          });
+          _finishFacing();
         },
+      );
+
+  Widget _drawBar(
+    NexusI18n i18n,
+    SimSquad squad,
+    Map<String, SimUnit> units,
+    List<SimPlacement> placed,
+  ) =>
+      SimDrawBar(
+        i18n: i18n,
+        tool: _tool,
+        count: _drawings.length,
+        status: _status(i18n, squad, units, placed),
+        onTool: (tool) => setState(() {
+          _tool = tool;
+          _arrowFrom = null;
+          _pointer = null;
+          _drawingsFull = false;
+        }),
+        onUndo: _drawingsBefore.isEmpty
+            ? null
+            : () => _setDrawings(_drawingsBefore.removeLast(), undo: true),
+        onClear: _drawings.isEmpty ? null : () => _setDrawings(const []),
+        onDone: widget.onDrawingDone,
       );
 
   Widget _dock(
@@ -1144,48 +1609,55 @@ class _SimTableState extends ConsumerState<_SimTable> {
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: RdColors.border)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (active != null) ...[
-            Text.rich(
-              TextSpan(
-                text: unit?.operator.name ?? active,
-                style: RdText.sectionTitle,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-          ],
-          _status(i18n, squad, units, placed),
-          const SizedBox(height: 8),
-          if (active != null) ...[
-            if (unit != null && unit.ranges.views.length > 1) ...[
-              SimViewSwitch(
-                i18n: i18n,
-                unit: unit,
-                view: _view.value,
-                onChanged: (view) => _view.value = view,
-              ),
-              const SizedBox(height: 8),
-            ],
-            Row(
-              spacing: 4,
+      child: widget.drawing
+          ? _drawBar(i18n, squad, units, placed)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (placement != null) _facingButtons(i18n, placement),
-                const Spacer(),
-                ..._actions(i18n, active, placement, details: unit != null),
+                if (active != null) ...[
+                  Text.rich(
+                    TextSpan(
+                      text: unit?.operator.name ?? active,
+                      style: RdText.sectionTitle,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                ],
+                _status(i18n, squad, units, placed),
+                const SizedBox(height: 8),
+                if (active != null) ...[
+                  if (unit != null && unit.ranges.views.length > 1) ...[
+                    SimViewSwitch(
+                      i18n: i18n,
+                      unit: unit,
+                      view: _view.value,
+                      onChanged: (view) => _view.value = view,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Row(
+                    spacing: 4,
+                    children: [
+                      if (placement != null) _facingButtons(i18n, placement),
+                      const Spacer(),
+                      ..._actions(
+                        i18n,
+                        active,
+                        placement,
+                        details: unit != null,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                _tray(i18n, squad, units, placed, inRow: true),
+                const SizedBox(height: 8),
+                _squadBar(i18n, units, placed),
               ],
             ),
-            const SizedBox(height: 10),
-          ],
-          _tray(i18n, squad, units, placed, inRow: true),
-          const SizedBox(height: 8),
-          _squadBar(i18n, units, placed),
-        ],
-      ),
     );
   }
 }

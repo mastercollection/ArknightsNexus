@@ -300,7 +300,8 @@ void main() {
     );
 
     // Who leaves the squad leaves the map; the others can be cleared.
-    await tapSim(tester, find.byKey(const Key('sim-clear')));
+    await tapSim(tester, find.byKey(const Key('sim-more')));
+    await tapSim(tester, find.byKey(const ValueKey('sim-menu-clear')));
     expect(simUnitsOnMap(tester), isEmpty);
   });
 
@@ -451,6 +452,52 @@ void main() {
     await tester.pumpAndSettle();
     await tapSim(tester, find.byKey(const Key('sim-recent')));
     expect(simUnitsOnMap(tester), [(surtr, 3, 5, 'right')]);
+  });
+
+  testWidgets('the last board is there after a restart', (tester) async {
+    final first = await pumpSim(
+      tester,
+      location: _path,
+      state: simState([surtr]),
+    );
+    await tapSim(tester, simMember(surtr));
+    await tapSimTile(tester, 3, 5);
+    await tapSimTile(tester, 6, 5);
+    await tester.pump(const Duration(seconds: 1));
+    final stored = await first.stored;
+    expect(stored!['board'], {
+      'key': 'kr|main_01-07',
+      'units': [
+        [surtr, 3, 5, 1],
+      ],
+      'drawings': <Object>[],
+    });
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpSim(tester, location: _path, state: stored);
+    expect(simUnitsOnMap(tester), [(surtr, 3, 5, 'up')]);
+  });
+
+  testWidgets('a broken stored board leaves the squad alone', (tester) async {
+    await pumpSim(
+      tester,
+      location: _path,
+      state: {
+        ...simState([surtr]),
+        'board': {
+          'key': 'kr|main_01-07',
+          'units': [
+            [surtr, 'x'],
+            [surtr, 99, 99, 0],
+            7,
+          ],
+          'drawings': 'none',
+        },
+      },
+    );
+    expect(simMember(surtr), findsOneWidget);
+    expect(simUnitsOnMap(tester), isEmpty);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a member the region does not have cannot be placed',

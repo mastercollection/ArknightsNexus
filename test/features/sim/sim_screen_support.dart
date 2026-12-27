@@ -7,6 +7,7 @@ import 'package:arknight_nexus/domain/level_ref.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/region_snapshot.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/sim/sim_layouts.dart';
 import 'package:arknight_nexus/features/sim/sim_overlay.dart';
 import 'package:arknight_nexus/features/sim/sim_tool.dart';
 import 'package:arknight_nexus/features/stages/stage_map_geometry.dart';
@@ -18,9 +19,11 @@ import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart'
 import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/region_source.dart';
+import 'package:arknight_nexus/services/sim/sim_saved_layouts.dart';
 import 'package:arknight_nexus/services/stage_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../services/sim/sim_test_support.dart';
@@ -79,6 +82,10 @@ final simStages = [
 
 /// The levels of [simStages], without a file, an isolate or a network.
 class FakeSimStageService implements StageService {
+  FakeSimStageService([List<StageSummary>? stages])
+      : stages = stages ?? simStages;
+
+  final List<StageSummary> stages;
   final battle = simStageDetail('level_main_01-07.json');
   int brokenLoads = 0;
 
@@ -101,7 +108,7 @@ class FakeSimStageService implements StageService {
   late final _tight = _withLimit(1);
 
   @override
-  Future<List<StageSummary>> listStages(RegionCode region) async => simStages;
+  Future<List<StageSummary>> listStages(RegionCode region) async => stages;
 
   @override
   Future<StageDetail> stageDetail(RegionCode region, String stageId) async {
@@ -149,10 +156,18 @@ class SimHarness {
   final FakeSimStageService stages;
 
   Future<Map<String, Object?>?> get stored => userData.readToolState('sim');
+
+  /// The names of the saved layouts, as stored.
+  Future<List<String>> get savedNames async => [
+        for (final layout
+            in simLayoutsFromJson(await userData.readToolState('sim_layouts')))
+          layout.name,
+      ];
 }
 
 /// Opens the simulator at [location] with the twenty-one operators of
-/// `sim_test_support.dart`. [state] is what is stored of the tool.
+/// `sim_test_support.dart`. [state] is what is stored of the tool, [layouts]
+/// are the saved layouts.
 Future<SimHarness> pumpSim(
   WidgetTester tester, {
   String? location,
@@ -160,6 +175,9 @@ Future<SimHarness> pumpSim(
   Map<String, Object?>? state,
   AccountProfile? account,
   FakePackService? packs,
+  List<SimSavedLayout> layouts = const [],
+  List<StageSummary>? stageList,
+  UserDataService? userData,
   List<NexusTool> otherTools = const [],
 }) async {
   final cache = MemoryRegionCacheRepository();
@@ -176,9 +194,13 @@ Future<SimHarness> pumpSim(
   // What the operator picker lists.
   await cache.writeSummary(NormalizedRegion.fromSnapshot(snapshot).summary);
   final harness = SimHarness(
-    userData: UserDataService(HomeMemoryUserDataRepository()),
-    stages: FakeSimStageService(),
+    userData: userData ?? UserDataService(HomeMemoryUserDataRepository()),
+    stages: FakeSimStageService(stageList ?? simStages),
   );
+  if (layouts.isNotEmpty) {
+    await harness.userData
+        .writeToolState('sim_layouts', simLayoutsToJson(layouts));
+  }
   if (state != null) {
     await harness.userData.writeToolState('sim', state);
   }
@@ -196,6 +218,7 @@ Future<SimHarness> pumpSim(
       blobStoreProvider.overrideWithValue(MemoryBlobStore()),
       packServiceProvider.overrideWithValue(packs ?? simPacks()),
       accountProfileProvider.overrideWith((ref) async => account),
+      simClockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 27)),
     ],
   );
   return harness;
@@ -223,6 +246,25 @@ List<(String, int, int, String)> simUnitsOnMap(WidgetTester tester) => [
       for (final unit in simOverlay(tester).units)
         (unit.operatorId, unit.tile.row, unit.tile.col, unit.facing.name),
     ];
+
+/// Collects what a page copies; with [fails] the clipboard refuses.
+List<String> mockSimClipboard(WidgetTester tester, {bool fails = false}) {
+  final copied = <String>[];
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method == 'Clipboard.setData') {
+      if (fails) {
+        throw PlatformException(code: 'denied');
+      }
+      copied.add((call.arguments as Map)['text'] as String);
+    }
+    return null;
+  });
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return copied;
+}
 
 Offset simTile(WidgetTester tester, int row, int col) {
   final player = simPlayer(tester);
