@@ -50,8 +50,32 @@ class RogueSearchSource extends SearchSource {
   }
 
   @override
-  Future<SearchHit?> find(Ref ref, String hitId) async =>
-      (await ref.watch(rogueSearchIndexProvider.future))[hitId]?.value;
+  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) {
+    final index = rogueIndexOfProvider(region);
+    final topics =
+        ref.exists(index) ? ref.watch(index).valueOrNull?.topics : null;
+    return [
+      index,
+      for (final topic in topics ?? const <RogueTopic>[])
+        rogueGuideOfProvider((region, topic.id)),
+    ];
+  }
+
+  @override
+  Future<SearchHit?> find(Ref ref, String hitId) async {
+    final hit = (await ref.watch(rogueSearchIndexProvider.future))[hitId];
+    if (hit != null) {
+      return hit.value;
+    }
+    // Missing because its theme could not be loaded is not missing.
+    final region = ref.watch(regionProvider);
+    final index = await ref.watch(rogueIndexOfProvider(region).future);
+    final topicId = hitId.split('/').first;
+    if (index.topics.any((topic) => topic.id == topicId)) {
+      await ref.watch(rogueGuideOfProvider((region, topicId)).future);
+    }
+    return null;
+  }
 
   /// [hitId] is `<theme>`, `<theme>/op/<stage>` or `<theme>/relic/<relic>`.
   @override
@@ -65,14 +89,18 @@ class RogueSearchSource extends SearchSource {
       };
 }
 
+/// A theme whose guide cannot be loaded is found by its name alone; the
+/// others do not wait for it to come back.
 final rogueSearchIndexOfProvider =
     FutureProvider.family<SearchIndex<SearchHit>, RegionCode>(
         (ref, region) async {
   final i18n = ref.watch(i18nProvider);
   final index = await ref.watch(rogueIndexOfProvider(region).future);
-  final guides = await Future.wait([
+  final guides = await Future.wait<RogueGuide?>([
     for (final topic in index.topics)
-      ref.watch(rogueGuideOfProvider((region, topic.id)).future),
+      ref
+          .watch(rogueGuideOfProvider((region, topic.id)).future)
+          .then<RogueGuide?>((guide) => guide, onError: (Object _) => null),
   ]);
   return rogueSearchIndex(
     [
@@ -90,7 +118,7 @@ final rogueSearchIndexProvider = FutureProvider<SearchIndex<SearchHit>>(
 /// The themes, then the operations and collectibles of each, the newest
 /// theme first.
 SearchIndex<SearchHit> rogueSearchIndex(
-  List<(RogueTopic, RogueGuide)> themes,
+  List<(RogueTopic, RogueGuide?)> themes,
   NexusI18n i18n,
 ) {
   final hits = withTwinIds([
@@ -102,7 +130,7 @@ SearchIndex<SearchHit> rogueSearchIndex(
         subtitle: i18n.t('rogue.tool.title'),
       ),
     for (final (topic, guide) in themes) ...[
-      for (final operation in guide.operations)
+      for (final operation in guide?.operations ?? const <RogueOperation>[])
         SearchHit(
           sourceId: 'rogue',
           id: '${topic.id}/op/${operation.id}',
@@ -114,7 +142,7 @@ SearchIndex<SearchHit> rogueSearchIndex(
           icon: Icons.map_outlined,
           unreleasedSource: operation.unreleasedSource,
         ),
-      for (final relic in guide.relics)
+      for (final relic in guide?.relics ?? const <RogueRelic>[])
         SearchHit(
           sourceId: 'rogue',
           id: '${topic.id}/relic/${relic.id}',

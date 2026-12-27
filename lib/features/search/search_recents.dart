@@ -227,7 +227,14 @@ final recentSearchHitsProvider =
     );
     final SearchHit? hit;
     if (!source.usesRegionData || recent.region != region) {
-      hit = await ref.watch(entry.future);
+      SearchHit? found;
+      try {
+        found = await ref.watch(entry.future);
+      } catch (_) {
+        // One that cannot be looked up now does not hide the others.
+        found = recent.hit;
+      }
+      hit = found;
     } else if (loaded || recent.unreleasedSource != null) {
       hit = switch (ref.watch(entry)) {
         // Without the region's data nothing is found, which says nothing.

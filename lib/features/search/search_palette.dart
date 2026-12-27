@@ -380,10 +380,15 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
 
   /// The rows for the current needle; also fills [_listed], [_choices] and
   /// [_loading].
-  ({List<_Row> rows, bool failed}) _rows(NexusI18n i18n) {
+  ({List<_Row> rows, List<ProviderBase<Object?>> failed, bool retrying}) _rows(
+    NexusI18n i18n,
+  ) {
     final sources = ref.watch(availableSearchSourcesProvider);
     final rows = <_Row>[];
-    var failed = false;
+    final region = ref.watch(regionProvider);
+    // What the user can have loaded again.
+    final failed = <ProviderBase<Object?>>{};
+    var retrying = false;
     _loading = false;
     if (_needle.isEmpty) {
       final byId = {for (final source in sources) source.id: source};
@@ -401,16 +406,30 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
     }
     final groups = <(SearchSource, List<SearchHit>)>[];
     for (final source in sources) {
-      final result = ref.watch(
-        searchResultsProvider((sourceId: source.id, needle: _needle)),
-      );
+      final request =
+          searchResultsProvider((sourceId: source.id, needle: _needle));
+      final result = ref.watch(request);
       final List<SearchHit> hits;
       if (result.isLoading && !result.hasValue) {
         _loading = true;
         hits = _shown[source.id] ?? const [];
       } else {
-        failed = failed || result.hasError;
+        if (result.hasError) {
+          failed.add(request);
+        }
         hits = result.valueOrNull ?? const [];
+      }
+      if (_needle.isNotEmpty) {
+        for (final load in source.loads(ref, region)) {
+          if (!ref.exists(load)) {
+            continue;
+          }
+          final state = ref.watch(load);
+          if (state.hasError) {
+            failed.add(load);
+            retrying = retrying || state.isLoading;
+          }
+        }
       }
       _shown[source.id] = hits;
       if (hits.isNotEmpty) {
@@ -446,14 +465,14 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
       for (final row in rows)
         if (row is _Choice) row,
     ];
-    return (rows: rows, failed: failed);
+    return (rows: rows, failed: failed.toList(), retrying: retrying);
   }
 
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
     final compact = context.rdLayout == RdLayout.compact;
-    final (:rows, :failed) = _rows(i18n);
+    final (:rows, :failed, :retrying) = _rows(i18n);
     // Typing needs the region's data; opening the palette does not.
     final snapshot = _needle.isEmpty ? null : ref.watch(regionSnapshotProvider);
     final noData = snapshot != null &&
@@ -476,7 +495,7 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
       i18n,
       rows,
       failed: failed,
-      busy: snapshot?.isLoading ?? false,
+      busy: retrying || (snapshot?.isLoading ?? false),
       noData: noData,
     );
     final size = MediaQuery.sizeOf(context);
@@ -596,7 +615,7 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
   Widget _list(
     NexusI18n i18n,
     List<_Row> rows, {
-    required bool failed,
+    required List<ProviderBase<Object?>> failed,
     required bool busy,
     required bool noData,
   }) {
@@ -627,10 +646,16 @@ class _SearchPaletteState extends ConsumerState<SearchPalette> {
                 : () => runRegionSync(context, ref),
           ),
         )
-      else if (failed)
+      else if (failed.isNotEmpty)
         SearchNote(
           key: const Key('search-failed'),
           title: i18n.t('search.failed'),
+          action: RdButton(
+            key: const Key('search-retry'),
+            label: i18n.t('kit.retry'),
+            variant: RdButtonVariant.tonal,
+            onPressed: () => failed.forEach(ref.invalidate),
+          ),
         )
       else if (rows.isEmpty && _needle.isNotEmpty && !_loading)
         SearchNote(

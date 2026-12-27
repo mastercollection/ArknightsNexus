@@ -1,5 +1,6 @@
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/features/rogue/rogue_providers.dart';
 import 'package:arknight_nexus/features/rogue/rogue_tool.dart';
 import 'package:arknight_nexus/features/search/search_match.dart';
 import 'package:arknight_nexus/features/search/sources/rogue_search_source.dart';
@@ -20,12 +21,14 @@ ProviderContainer _container({
   FakePackService? packs,
   bool includeUnreleased = true,
   List<NexusTool>? tools,
+  List<Override> overrides = const [],
 }) {
   final container = ProviderContainer(
     overrides: [
       packServiceProvider.overrideWithValue(packs ?? rogueAheadFixture.packs()),
       includeUnreleasedProvider.overrideWithValue(includeUnreleased),
       nexusToolsProvider.overrideWithValue(tools ?? [fakeTool('rogue')]),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);
@@ -65,6 +68,34 @@ void main() {
     );
     expect((await _find(container, found.first.id))!.title, relic.name);
     expect(await _find(container, 'rogue_6/relic/none'), isNull);
+  });
+
+  test('a theme that cannot be loaded leaves the others findable', () async {
+    final container = _container(
+      overrides: [
+        rogueGuideOfProvider.overrideWith((ref, key) async {
+          if (key.$2 == 'rogue_6') {
+            throw const NetworkFailure('offline');
+          }
+          return rogueFixtureGuides[key.$2]!;
+        }),
+      ],
+    );
+    final other = rogueFixtureGuides.entries.firstWhere(
+      (entry) => entry.key != 'rogue_6' && entry.value.relics.isNotEmpty,
+    );
+    final relic = other.value.relics.first;
+    expect(
+      [for (final hit in await _search(container, relic.name)) hit.id],
+      contains('${other.key}/relic/${relic.id}'),
+    );
+    // The theme itself is known, what is in it is not.
+    expect(await _find(container, 'rogue_6'), isNotNull);
+    expect(await _search(container, '예산 부결'), isEmpty);
+    await expectLater(
+      _find(container, 'rogue_6/op/ro6_n_3_1'),
+      throwsA(isA<NetworkFailure>()),
+    );
   });
 
   test('loads nothing before the second character', () async {

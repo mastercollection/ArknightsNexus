@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../data_sources/region_code.dart';
 import '../../../domain/operator.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../services/operator_service.dart';
@@ -40,6 +41,10 @@ class OperatorsSearchSource extends SearchSource {
       include: (hit) => unreleased || hit.unreleasedSource == null,
     );
   }
+
+  @override
+  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
+      [...super.loads(ref, region), operatorsSearchIndexProvider];
 
   @override
   Future<SearchHit?> find(Ref ref, String hitId) async =>
