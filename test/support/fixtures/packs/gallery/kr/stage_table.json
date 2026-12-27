@@ -1,0 +1,740 @@
+{
+ "storylines": {
+  "mainLine": {
+   "storylineId": "mainLine",
+   "storylineType": "CONTINUE",
+   "sortId": 0,
+   "storylineName": "내일을 위하여",
+   "locations": {
+    "mainline_0_split": {
+     "locationId": "mainline_0_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 9,
+     "relevantStorySetId": null
+    },
+    "mainline_0_1": {
+     "locationId": "mainline_0_1",
+     "locationType": "STORY_SET",
+     "sortId": 10,
+     "relevantStorySetId": "setId_mainline_0_1"
+    },
+    "mainline_0_2": {
+     "locationId": "mainline_0_2",
+     "locationType": "STORY_SET",
+     "sortId": 20,
+     "relevantStorySetId": "setId_mainline_0_2"
+    },
+    "mainline_1_split": {
+     "locationId": "mainline_1_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 101,
+     "relevantStorySetId": null
+    },
+    "mainline_1_4_before1": {
+     "locationId": "mainline_1_4_before1",
+     "locationType": "BEFORE",
+     "sortId": 139,
+     "relevantStorySetId": "setId_ssLine_act9d0"
+    },
+    "mainline_2_split": {
+     "locationId": "mainline_2_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 201,
+     "relevantStorySetId": null
+    },
+    "mainline_2_2_before1": {
+     "locationId": "mainline_2_2_before1",
+     "locationType": "BEFORE",
+     "sortId": 219,
+     "relevantStorySetId": "setId_ssLine_act18d0"
+    },
+    "mainline_2_4_before1": {
+     "locationId": "mainline_2_4_before1",
+     "locationType": "BEFORE",
+     "sortId": 239,
+     "relevantStorySetId": "setId_ssLine_act22side"
+    },
+    "mainline_2_6_before1": {
+     "locationId": "mainline_2_6_before1",
+     "locationType": "BEFORE",
+     "sortId": 259,
+     "relevantStorySetId": "setId_ssLine_act33side"
+    },
+    "mainline_2_6": {
+     "locationId": "mainline_2_6",
+     "locationType": "STORY_SET",
+     "sortId": 260,
+     "relevantStorySetId": "setId_mainline_2_6"
+    },
+    "mainline_3_split": {
+     "locationId": "mainline_3_split",
+     "locationType": "MAINLINE_SPLIT",
+     "sortId": 301,
+     "relevantStorySetId": null
+    },
+    "mainline_3_1_before1": {
+     "locationId": "mainline_3_1_before1",
+     "locationType": "BEFORE",
+     "sortId": 309,
+     "relevantStorySetId": "setId_ssLine_act37side"
+    },
+    "mainline_3_1": {
+     "locationId": "mainline_3_1",
+     "locationType": "STORY_SET",
+     "sortId": 310,
+     "relevantStorySetId": "setId_mainline_3_1"
+    },
+    "mainline_3_3_before1": {
+     "locationId": "mainline_3_3_before1",
+     "locationType": "BEFORE",
+     "sortId": 312,
+     "relevantStorySetId": "setId_ssLine_act51side"
+    }
+   }
+  },
+  "ssLine_1": {
+   "storylineId": "ssLine_1",
+   "storylineType": "CONTINUE",
+   "sortId": 1,
+   "storylineName": "방주",
+   "locations": {
+    "ssLine_act9d0": {
+     "locationId": "ssLine_act9d0",
+     "locationType": "STORY_SET",
+     "sortId": 1010,
+     "relevantStorySetId": "setId_ssLine_act9d0"
+    },
+    "ssLine_act9d0_after1": {
+     "locationId": "ssLine_act9d0_after1",
+     "locationType": "AFTER",
+     "sortId": 1011,
+     "relevantStorySetId": "setId_mainline_1_4"
+    },
+    "ssLine_act33side": {
+     "locationId": "ssLine_act33side",
+     "locationType": "STORY_SET",
+     "sortId": 1040,
+     "relevantStorySetId": "setId_ssLine_act33side"
+    },
+    "ssLine_act37side_before1": {
+     "locationId": "ssLine_act37side_before1",
+     "locationType": "BEFORE",
+     "sortId": 1049,
+     "relevantStorySetId": "setId_mainline_2_6"
+    },
+    "ssLine_act37side_after1": {
+     "locationId": "ssLine_act37side_after1",
+     "locationType": "AFTER",
+     "sortId": 1051,
+     "relevantStorySetId": "setId_ssLine_act41side"
+    }
+   }
+  },
+  "ssLine_11": {
+   "storylineId": "ssLine_11",
+   "storylineType": "DISCRETE",
+   "sortId": 12,
+   "storylineName": "여름의 리듬",
+   "locations": {
+    "ssLine_act12side": {
+     "locationId": "ssLine_act12side",
+     "locationType": "STORY_SET",
+     "sortId": 11030,
+     "relevantStorySetId": "setId_ssLine_act12side"
+    }
+   }
+  },
+  "ssLine_12": {
+   "storylineId": "ssLine_12",
+   "storylineType": "DISCRETE",
+   "sortId": 13,
+   "storylineName": "테라 기담",
+   "locations": {
+    "ssLine_act4d0_before1": {
+     "locationId": "ssLine_act4d0_before1",
+     "locationType": "BEFORE",
+     "sortId": 12009,
+     "relevantStorySetId": "setId_mainline_1_1"
+    },
+    "ssLine_act17mini_before1": {
+     "locationId": "ssLine_act17mini_before1",
+     "locationType": "BEFORE",
+     "sortId": 12099,
+     "relevantStorySetId": "setId_mainline_2_6"
+    },
+    "ssLine_act28side_before1": {
+     "locationId": "ssLine_act28side_before1",
+     "locationType": "BEFORE",
+     "sortId": 12109,
+     "relevantStorySetId": "setId_mainline_2_1"
+    },
+    "ssLine_act35side_before1": {
+     "locationId": "ssLine_act35side_before1",
+     "locationType": "BEFORE",
+     "sortId": 12139,
+     "relevantStorySetId": "setId_ssLine_act35side"
+    },
+    "ssLine_act21mini": {
+     "locationId": "ssLine_act21mini",
+     "locationType": "STORY_SET",
+     "sortId": 12150,
+     "relevantStorySetId": "setId_ssLine_act21mini"
+    }
+   }
+  }
+ },
+ "cgGalleryGroups": {
+  "setId_mainline_0_1": {
+   "storySetId": "setId_mainline_0_1",
+   "storylineId": "mainLine",
+   "locationId": "mainline_0_1",
+   "displays": [
+    "cgId_mainline_0_1_1",
+    "cgId_mainline_0_1_2",
+    "cgId_mainline_0_1_3",
+    "cgId_mainline_0_1_4",
+    "cgId_mainline_0_1_5",
+    "cgId_mainline_0_1_6",
+    "cgId_mainline_0_1_7"
+   ]
+  },
+  "setId_mainline_0_2": {
+   "storySetId": "setId_mainline_0_2",
+   "storylineId": "mainLine",
+   "locationId": "mainline_0_2",
+   "displays": [
+    "cgId_mainline_0_2_7"
+   ]
+  },
+  "setId_mainline_2_6": {
+   "storySetId": "setId_mainline_2_6",
+   "storylineId": "mainLine",
+   "locationId": "mainline_2_6",
+   "displays": [
+    "cgId_mainline_2_6_9",
+    "cgId_mainline_2_6_10"
+   ]
+  },
+  "setId_mainline_3_1": {
+   "storySetId": "setId_mainline_3_1",
+   "storylineId": "mainLine",
+   "locationId": "mainline_3_1",
+   "displays": [
+    "cgId_mainline_3_1_13",
+    "cgId_mainline_3_1_14"
+   ]
+  },
+  "setId_ssLine_act9d0": {
+   "storySetId": "setId_ssLine_act9d0",
+   "storylineId": "ssLine_1",
+   "locationId": "ssLine_act9d0",
+   "displays": [
+    "cgId_ssLine_act9d0_1",
+    "cgId_ssLine_act9d0_2"
+   ]
+  },
+  "setId_ssLine_act33side": {
+   "storySetId": "setId_ssLine_act33side",
+   "storylineId": "ssLine_1",
+   "locationId": "ssLine_act33side",
+   "displays": [
+    "cgId_ssLine_act33side_1",
+    "cgId_ssLine_act33side_2",
+    "cgId_ssLine_act33side_3"
+   ]
+  },
+  "setId_ssLine_act12side": {
+   "storySetId": "setId_ssLine_act12side",
+   "storylineId": "ssLine_11",
+   "locationId": "ssLine_act12side",
+   "displays": [
+    "cgId_ssLine_act12side_1",
+    "cgId_ssLine_act12side_2"
+   ]
+  },
+  "setId_ssLine_act21mini": {
+   "storySetId": "setId_ssLine_act21mini",
+   "storylineId": "ssLine_12",
+   "locationId": "ssLine_act21mini",
+   "displays": [
+    "cgId_ssLine_act21mini_1",
+    "cgId_ssLine_act21mini_2",
+    "cgId_ssLine_act21mini_3"
+   ]
+  }
+ },
+ "cgGalleryDisplays": {
+  "cgId_mainline_0_1_1": {
+   "displayId": "cgId_mainline_0_1_1",
+   "cgList": [
+    "bg_0_babel"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "배회",
+   "displayDesc": "그 이름만 기억하고 있다면 충분하겠지. 그녀에겐, 네가 필요해.",
+   "storySetId": "setId_mainline_0_1",
+   "sortId": 1,
+   "relatedStoryId": null,
+   "relatedStageId": null
+  },
+  "cgId_mainline_0_1_2": {
+   "displayId": "cgId_mainline_0_1_2",
+   "cgList": [
+    "avg_0_2",
+    "avg_0_1"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "첫 번째 깨어남",
+   "displayDesc": "박사님…… 제 손을 잡으세요!!",
+   "storySetId": "setId_mainline_0_1",
+   "sortId": 2,
+   "relatedStoryId": null,
+   "relatedStageId": null
+  },
+  "cgId_mainline_0_1_3": {
+   "displayId": "cgId_mainline_0_1_3",
+   "cgList": [
+    "avg_0_3"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "승리의 인도자",
+   "displayDesc": "지금은 박사님 본인도 자신을 믿기 어려우시겠지만…… 저는 박사님을 믿어요. 로도스 아일랜드를…… 지휘해 주세요!",
+   "storySetId": "setId_mainline_0_1",
+   "sortId": 3,
+   "relatedStoryId": null,
+   "relatedStageId": null
+  },
+  "cgId_mainline_0_1_4": {
+   "displayId": "cgId_mainline_0_1_4",
+   "cgList": [
+    "bg_2_call"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "PRTS",
+   "displayDesc": "지문 식별이 완료되었습니다. 돌아오신 걸 환영합니다, 박사님.",
+   "storySetId": "setId_mainline_0_1",
+   "sortId": 4,
+   "relatedStoryId": null,
+   "relatedStageId": null
+  },
+  "cgId_mainline_0_1_5": {
+   "displayId": "cgId_mainline_0_1_5",
+   "cgList": [
+    "avg_1_3"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "신조",
+   "displayDesc": "“피할 수 있는 싸움이라면, 침묵을 지키고, 피할 수 없는 싸움이라면, 끝까지 싸워라!” 로도스 아일랜드의 신조는… 단 한번도 변한 적이 없습니다!",
+   "storySetId": "setId_mainline_0_1",
+   "sortId": 5,
+   "relatedStoryId": "obt/main/level_main_00-01_beg",
+   "relatedStageId": "main_00-01"
+  },
+  "cgId_mainline_0_1_6": {
+   "displayId": "cgId_mainline_0_1_6",
+   "cgList": [
+    "bg_0_tv"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "카메라의 뒷면",
+   "displayDesc": "TV에서는 여전히 우르수스의 영광을 선전하고 있었으나, 분노한 감염자들은 이미 체르노보그의 거리 곳곳에 스며들었다. 난공불락의 방어선이 빠르게 잠식당하고 있었다.",
+   "storySetId": "setId_mainline_0_1",
+   "sortId": 6,
+   "relatedStoryId": "obt/main/level_main_00-02_beg",
+   "relatedStageId": "main_00-02"
+  },
+  "cgId_mainline_0_1_7": {
+   "displayId": "cgId_mainline_0_1_7",
+   "cgList": [
+    "avg_1_1"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "파열",
+   "displayDesc": "흠, 도망쳤나…… 하지만 이제 도망칠 곳이 있을까? 가라, 놈들을 찢어버려.",
+   "storySetId": "setId_mainline_0_1",
+   "sortId": 7,
+   "relatedStoryId": "obt/main/level_main_00-02_end",
+   "relatedStageId": "main_00-02"
+  },
+  "cgId_mainline_0_2_7": {
+   "displayId": "cgId_mainline_0_2_7",
+   "cgList": [
+    "bg_0_rhodes3"
+   ],
+   "cgSource": "BACKGROUND",
+   "displayName": "집",
+   "displayDesc": "돌아가죠…… 로도스 아일랜드로.",
+   "storySetId": "setId_mainline_0_2",
+   "sortId": 7,
+   "relatedStoryId": "obt/main/level_main_01-12_end",
+   "relatedStageId": "main_01-12"
+  },
+  "cgId_mainline_2_6_9": {
+   "displayId": "cgId_mainline_2_6_9",
+   "cgList": [
+    "50_i31"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "영광의 귀환",
+   "displayDesc": "지면이 갈라짐과 동시에, 세 개의 이동 제단도 두 동강 났다. 피어오르는 하얀색 수증기와 함께 붉게 타오르는 칼날이 나타났다…… 증기 기사가 왔다!",
+   "storySetId": "setId_mainline_2_6",
+   "sortId": 9,
+   "relatedStoryId": "obt/main/level_main_14-09_beg",
+   "relatedStageId": "main_14-09"
+  },
+  "cgId_mainline_2_6_10": {
+   "displayId": "cgId_mainline_2_6_10",
+   "cgList": [
+    "50_g21_1"
+   ],
+   "cgSource": "BACKGROUND",
+   "displayName": "앞길 개척",
+   "displayDesc": "비나는 자신이 무엇을 해야 할지 알고 있었다. 뛰어오른 비나의 손에 있는 검과 해머는 태양빛 아래에서 찬란하게 빛나고 있었다.",
+   "storySetId": "setId_mainline_2_6",
+   "sortId": 10,
+   "relatedStoryId": "obt/main/level_main_14-09_beg",
+   "relatedStageId": "main_14-09"
+  },
+  "cgId_mainline_3_1_13": {
+   "displayId": "cgId_mainline_3_1_13",
+   "cgList": [
+    "60_i22"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "고별",
+   "displayDesc": "박사…… 이 사명은 족쇄가 아니야. 이건 애초부터 내 선택이었어.",
+   "storySetId": "setId_mainline_3_1",
+   "sortId": 13,
+   "relatedStoryId": "obt/main/level_main_15-12_end",
+   "relatedStageId": "main_15-12"
+  },
+  "cgId_mainline_3_1_14": {
+   "displayId": "cgId_mainline_3_1_14",
+   "cgList": [
+    "60_i11_1M"
+   ],
+   "cgSource": "BACKGROUND",
+   "displayName": "늘 함께",
+   "displayDesc": "나도 망설였어. 하지만 박사 말이 맞아. 우리는 이번 위기도 넘길 수 있을 거야. 언제나 그랬듯이. 우린 늘 함께니까.",
+   "storySetId": "setId_mainline_3_1",
+   "sortId": 14,
+   "relatedStoryId": "obt/main/level_main_15-14_end",
+   "relatedStageId": "main_15-14"
+  },
+  "cgId_ssLine_act9d0_1": {
+   "displayId": "cgId_ssLine_act9d0_1",
+   "cgList": [
+    "avg_ac9_3"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "전사",
+   "displayDesc": "곧 무너질 폐허 속에서 그녀를 처음 본 그 순간부터, 난 확신했다…… 그녀가 가장 뛰어난 살카즈 전사가 될 것이라고.",
+   "storySetId": "setId_ssLine_act9d0",
+   "sortId": 1,
+   "relatedStoryId": "activities/act9d0/level_act9d0_01_beg",
+   "relatedStageId": "act9d0_01"
+  },
+  "cgId_ssLine_act9d0_2": {
+   "displayId": "cgId_ssLine_act9d0_2",
+   "cgList": [
+    "avg_ac9_4"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "위장",
+   "displayDesc": "……흥. 왜 내 생각을 읽을 수 있다고 생각하는 건데? 너도 그렇고 이네스도 그렇고, 둘 다 무슨 이상한 오리지늄 아츠라도 익힌 거야?",
+   "storySetId": "setId_ssLine_act9d0",
+   "sortId": 2,
+   "relatedStoryId": "activities/act9d0/level_act9d0_01_end",
+   "relatedStageId": "act9d0_01"
+  },
+  "cgId_ssLine_act33side_1": {
+   "displayId": "cgId_ssLine_act33side_1",
+   "cgList": [
+    "49_i01"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "끝내지 못한 작별",
+   "displayDesc": "난 언제나 켈시의 동료일 거야. 전에도 그랬고, 지금도 그렇고, 앞으로도…… 내가 계속 곁에 있을 테니까. 그럼……",
+   "storySetId": "setId_ssLine_act33side",
+   "sortId": 1,
+   "relatedStoryId": "activities/act33side/level_act33side_st01",
+   "relatedStageId": "act33side_st01"
+  },
+  "cgId_ssLine_act33side_2": {
+   "displayId": "cgId_ssLine_act33side_2",
+   "cgList": [
+    "49_i02"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "카즈델",
+   "displayDesc": "카즈델, 낯설고도 익숙한 그 이름.",
+   "storySetId": "setId_ssLine_act33side",
+   "sortId": 2,
+   "relatedStoryId": "activities/act33side/level_act33side_01_beg",
+   "relatedStageId": "act33side_01"
+  },
+  "cgId_ssLine_act33side_3": {
+   "displayId": "cgId_ssLine_act33side_3",
+   "cgList": [
+    "49_i03_1"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "폭풍의 눈",
+   "displayDesc": "몰아치는 폭풍 속, 마치 어린 시절 꿈에서 들었던 것만 같은 눈바람 소리가 그들의 귓가에 들려왔다. 그들은 보았다…… 예언.",
+   "storySetId": "setId_ssLine_act33side",
+   "sortId": 3,
+   "relatedStoryId": "activities/act33side/level_act33side_02_end",
+   "relatedStageId": "act33side_02"
+  },
+  "cgId_ssLine_act12side_1": {
+   "displayId": "cgId_ssLine_act12side_1",
+   "cgList": [
+    "20_I01"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "바다의 배",
+   "displayDesc": "알다시피, 도솔레스의 가장 큰 특징은 도시를 둘러싼 '바다'와 그 바다 위에 있는 이 배야.",
+   "storySetId": "setId_ssLine_act12side",
+   "sortId": 1,
+   "relatedStoryId": "activities/act12side/level_act12side_st01",
+   "relatedStageId": "act12side_st01"
+  },
+  "cgId_ssLine_act12side_2": {
+   "displayId": "cgId_ssLine_act12side_2",
+   "cgList": [
+    "20_I00"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "그랑프리 광고",
+   "displayDesc": "TV에서는 한창 도솔레스 익스트림 그랑프리에 대한 소식이 나오고 있었다. 예선 종료가 임박한 가운데, 대회의 하이라이트인 대난투는 절대 놓쳐서는 안 될 볼거리다.",
+   "storySetId": "setId_ssLine_act12side",
+   "sortId": 2,
+   "relatedStoryId": "activities/act12side/level_act12side_st01",
+   "relatedStageId": "act12side_st01"
+  },
+  "cgId_ssLine_act21mini_1": {
+   "displayId": "cgId_ssLine_act21mini_1",
+   "cgList": [
+    "075_mini01"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "잔해의 무게",
+   "displayDesc": "“사람을 구하는 게 잘못인가요? 무고한 사람을 더 많이 살리는 게 잘못된 일이에요?”",
+   "storySetId": "setId_ssLine_act21mini",
+   "sortId": 1,
+   "relatedStoryId": "activities/act21mini/level_act21mini_st01",
+   "relatedStageId": null
+  },
+  "cgId_ssLine_act21mini_2": {
+   "displayId": "cgId_ssLine_act21mini_2",
+   "cgList": [
+    "075_mini02"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "'볼리바르를 위하여'",
+   "displayDesc": "그녀는 서명대 아래 모든 이들의 표정을 똑똑히 볼 수 있었다. 분노, 혼란, 공포, 탄식…… 하지만 그들의 시선이 서로 마주친 순간, 모든 표정이 한순간에 깨졌다.\n사람들은 삼삼오오 모이더니 먹이를 기다리는 파울비스트처럼 수군대기 시작했다.",
+   "storySetId": "setId_ssLine_act21mini",
+   "sortId": 2,
+   "relatedStoryId": "activities/act21mini/level_act21mini_st04",
+   "relatedStageId": null
+  },
+  "cgId_ssLine_act21mini_3": {
+   "displayId": "cgId_ssLine_act21mini_3",
+   "cgList": [
+    "075_mini03"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "변수",
+   "displayDesc": "“이곳에서 내가 한 모든 노력은 고작 당신의 이름을 되찾는 것뿐이었어요. 이 이름은 영원히 이 수해에 남게 되겠죠.”",
+   "storySetId": "setId_ssLine_act21mini",
+   "sortId": 3,
+   "relatedStoryId": "activities/act21mini/level_act21mini_st06",
+   "relatedStageId": null
+  }
+ },
+ "cgGalleryCgs": {
+  "bg_0_babel": {
+   "cgId": "bg_0_babel",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "avg_0_2": {
+   "cgId": "avg_0_2",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "avg_0_1": {
+   "cgId": "avg_0_1",
+   "sortId": 1,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "avg_0_3": {
+   "cgId": "avg_0_3",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "bg_2_call": {
+   "cgId": "bg_2_call",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "avg_1_3": {
+   "cgId": "avg_1_3",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "bg_0_tv": {
+   "cgId": "bg_0_tv",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "avg_1_1": {
+   "cgId": "avg_1_1",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_1"
+  },
+  "bg_0_rhodes3": {
+   "cgId": "bg_0_rhodes3",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_0_2"
+  },
+  "50_i31": {
+   "cgId": "50_i31",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_2_6"
+  },
+  "50_g21_1": {
+   "cgId": "50_g21_1",
+   "sortId": 0,
+   "compositeType": "VERTICAL",
+   "compositeList": [
+    {
+     "cgId": "50_g21_1",
+     "width": 1280,
+     "height": 1454
+    },
+    {
+     "cgId": "50_g21_2",
+     "width": 1280,
+     "height": 1454
+    }
+   ],
+   "storySetId": "setId_mainline_2_6"
+  },
+  "60_i22": {
+   "cgId": "60_i22",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_mainline_3_1"
+  },
+  "60_i11_1M": {
+   "cgId": "60_i11_1M",
+   "sortId": 0,
+   "compositeType": "HORIZONTAL",
+   "compositeList": [
+    {
+     "cgId": "60_i11_1L",
+     "width": 1920,
+     "height": 720
+    },
+    {
+     "cgId": "60_i11_1R",
+     "width": 1920,
+     "height": 720
+    }
+   ],
+   "storySetId": "setId_mainline_3_1"
+  },
+  "avg_ac9_3": {
+   "cgId": "avg_ac9_3",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act9d0"
+  },
+  "avg_ac9_4": {
+   "cgId": "avg_ac9_4",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act9d0"
+  },
+  "49_i01": {
+   "cgId": "49_i01",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act33side"
+  },
+  "49_i02": {
+   "cgId": "49_i02",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act33side"
+  },
+  "49_i03_1": {
+   "cgId": "49_i03_1",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act33side"
+  },
+  "20_I01": {
+   "cgId": "20_I01",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act12side"
+  },
+  "20_I00": {
+   "cgId": "20_I00",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act12side"
+  },
+  "075_mini01": {
+   "cgId": "075_mini01",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act21mini"
+  },
+  "075_mini02": {
+   "cgId": "075_mini02",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act21mini"
+  },
+  "075_mini03": {
+   "cgId": "075_mini03",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act21mini"
+  }
+ }
+}
