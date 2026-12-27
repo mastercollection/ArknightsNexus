@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
 import 'package:arknight_nexus/repositories/blob_store.dart';
 import 'package:arknight_nexus/services/farming_service.dart';
@@ -489,7 +490,9 @@ void main() {
     });
 
     test('record costs replace the cost of the event', () {
-      final known = buildFarmTable(recordCosts: const {'a003_f03': 15});
+      final known = buildFarmTable(
+        events: EventsData(recordCosts: const {'a003_f03': 15}),
+      );
 
       final cube = known.material('30012')!;
       final copy = cube.stages.firstWhere(
@@ -520,27 +523,83 @@ void main() {
       expect(mainline.sanityCost, 6);
     });
 
-    test('the rerun of an event is joined to its stage', () {
-      final running = buildFarmTable(
-        matrix: PenguinMatrix(
-          server: PenguinServer.kr,
-          fetchedAt: farmFixtureFetchedAt,
-          rows: const [
-            PenguinMatrixEntry(
-              stageId: 'act12d0_06_rep',
-              itemId: '30013',
-              quantity: 7450,
+    group('the stages of an event, whose rows have no end', () {
+      FarmMaterial cluster(String stageId, EventsData? events) =>
+          buildFarmTable(
+            events: events,
+            matrix: farmMatrixWithEvent(
               times: 9482,
-              dropRate: 7450 / 9482,
+              quantity: 7450,
+              stageId: stageId,
+            ),
+          ).material('30013')!;
+      FarmStageRow? rowOf(FarmMaterial material, String stageId) =>
+          material.stages
+              .where((row) => row.penguinStageId == stageId)
+              .firstOrNull;
+
+      for (final stageId in ['act12d0_06', 'act12d0_06_rep']) {
+        test('$stageId closes with the event that runs in the region', () {
+          final material = cluster(stageId, farmEvents());
+          final row = rowOf(material, stageId)!;
+
+          expect(row.stage.code, 'RI-6');
+          expect(row.permanentCopy, isFalse);
+          expect(row.sanityPerItem, closeTo(15 * 9482 / 7450, 0.001));
+          expect(row.closesAt, DateTime.utc(2026, 12, 30, 12));
+          expect(row.permanent, isFalse);
+          expect(material.stages.first, same(row));
+          expect(
+            material.ranked(permanentOnly: true).first.penguinStageId,
+            'act12d0_06_perm',
+          );
+        });
+
+        test('$stageId is no stage here once the event is over', () {
+          final material = cluster(stageId, farmEvents(ended: true));
+          expect(rowOf(material, stageId), isNull);
+          expect(material.stages.first.penguinStageId, 'act12d0_06_perm');
+        });
+      }
+
+      test('without the pack a rerun is left out, a first run is limited', () {
+        expect(
+          rowOf(cluster('act12d0_06_rep', null), 'act12d0_06_rep'),
+          isNull,
+        );
+        final row = rowOf(cluster('act12d0_06', null), 'act12d0_06')!;
+        expect(row.permanent, isFalse);
+        expect(row.closesAt, isNull);
+      });
+
+      test('a mode that stays is permanent', () {
+        final mode = EventsData(
+          events: [
+            EventEntry(
+              id: 'act12d0',
+              name: 'mode',
+              kind: EventKind.special,
+              type: 'T',
+              startTime: DateTime.utc(2026).millisecondsSinceEpoch ~/ 1000,
+              endTime: DateTime.utc(2099).millisecondsSinceEpoch ~/ 1000,
+              zones: const [EventZone(zoneId: 'act6sre_zone1')],
             ),
           ],
-        ),
-      );
+        );
+        final row = rowOf(cluster('act12d0_06', mode), 'act12d0_06')!;
+        expect(row.permanent, isTrue);
+        expect(row.closesAt, isNull);
+      });
 
-      final row = running.material('30013')!.stages.single;
-      expect(row.stage.code, 'RI-6');
-      expect(row.permanentCopy, isFalse);
-      expect(row.sanityPerItem, closeTo(15 * 9482 / 7450, 0.001));
+      test('the table is out of date when an event ends', () {
+        final end = DateTime.utc(2026, 12, 30, 12);
+        final last = buildFarmTable(
+          events: farmEvents(),
+          now: end.subtract(const Duration(hours: 1)),
+        );
+        // Its last second still counts.
+        expect(last.nextChange, end.add(const Duration(seconds: 1)));
+      });
     });
 
     test('a running ticket stage costs no sanity: last, and not unknown', () {

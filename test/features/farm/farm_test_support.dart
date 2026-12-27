@@ -45,7 +45,7 @@ FarmingTable buildFarmTable({
   bool withMatrix = true,
   DateTime? now,
   RegionCode region = RegionCode.kr,
-  Map<String, int> recordCosts = const {},
+  EventsData? events,
 }) {
   final data = snapshot ?? loadFarmSnapshot();
   return FarmingTable(
@@ -55,7 +55,7 @@ FarmingTable buildFarmTable({
     formulas: data.buildingFormulas,
     operators: data.operators,
     reference: data.reference,
-    recordCosts: recordCosts,
+    events: events,
     matrix: withMatrix ? matrix ?? loadFarmMatrix() : null,
     now: now ?? farmFixtureNow,
   );
@@ -67,7 +67,8 @@ final _nowSeconds = farmFixtureNow.millisecondsSinceEpoch ~/ 1000;
 /// Events around [farmFixtureNow] on the stages of the fixture. Dates are
 /// made up; the stages, what they drop and `act44sre` are the game's.
 ///
-/// - `act12d0` runs: RI-6 (15 sanity) with Orirock Cluster.
+/// - `act12d0` runs: RI-6 (15 sanity) with Orirock Cluster; with [ended] it
+///   was over a day ago.
 /// - `act4mainss` is announced: 17-11 (21 sanity) with an Integrated
 ///   Circuit.
 /// - `act55side` (estimated later) and `act44sre`, a rerun, are upcoming in
@@ -76,6 +77,7 @@ EventsData farmEvents({
   Map<String, int> recordCosts = const {},
   bool upcoming = true,
   bool own = true,
+  bool ended = false,
 }) {
   return EventsData(
     recordCosts: recordCosts,
@@ -87,7 +89,7 @@ EventsData farmEvents({
           kind: EventKind.sideStory,
           type: 'TYPE_ACT12D0',
           startTime: _nowSeconds - 2 * _day,
-          endTime: _nowSeconds + 5 * _day,
+          endTime: ended ? _nowSeconds - _day : _nowSeconds + 5 * _day,
           zones: const [
             EventZone(
               zoneId: 'act6sre_zone1',
@@ -207,8 +209,14 @@ PenguinMatrix farmAheadMatrix({Set<String> without = const {}}) {
   );
 }
 
-/// The fixture matrix with a count of the running RI-6 added.
-PenguinMatrix farmMatrixWithEvent({required int times, required int quantity}) {
+/// The fixture matrix with a count of the running RI-6 added: without an
+/// end, as Penguin Statistics has the rows of a period that still runs.
+/// `act12d0_06_rep` as [stageId] makes it the count of a rerun.
+PenguinMatrix farmMatrixWithEvent({
+  required int times,
+  required int quantity,
+  String stageId = 'act12d0_06',
+}) {
   final matrix = loadFarmMatrix();
   return PenguinMatrix(
     server: matrix.server,
@@ -216,7 +224,7 @@ PenguinMatrix farmMatrixWithEvent({required int times, required int quantity}) {
     rows: [
       ...matrix.rows,
       PenguinMatrixEntry(
-        stageId: 'act12d0_06',
+        stageId: stageId,
         itemId: '30013',
         times: times,
         quantity: quantity,
@@ -224,7 +232,6 @@ PenguinMatrix farmMatrixWithEvent({required int times, required int quantity}) {
         start: farmFixtureNow
             .subtract(const Duration(days: 2))
             .millisecondsSinceEpoch,
-        end: farmFixtureNow.add(const Duration(days: 5)).millisecondsSinceEpoch,
       ),
     ],
   );

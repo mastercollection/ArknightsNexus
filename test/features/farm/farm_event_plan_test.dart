@@ -12,13 +12,15 @@ void main() {
     FarmingTable? table,
     PenguinMatrix? ahead,
     bool withAhead = true,
-  }) =>
-      FarmEventPlan(
-        events: events ?? farmEvents(),
-        table: table ?? buildFarmTable(),
-        ahead: withAhead ? ahead ?? farmAheadMatrix() : null,
-        now: farmFixtureNow,
-      );
+  }) {
+    final data = events ?? farmEvents();
+    return FarmEventPlan(
+      events: data,
+      table: table ?? buildFarmTable(events: data),
+      ahead: withAhead ? ahead ?? farmAheadMatrix() : null,
+      now: farmFixtureNow,
+    );
+  }
 
   FarmEvent event(FarmEventPlan plan, String id) =>
       plan.events.singleWhere((event) => event.id == id);
@@ -79,6 +81,7 @@ void main() {
   test('enough clears on the user\'s server go first', () {
     final own = plan(
       table: buildFarmTable(
+        events: farmEvents(),
         matrix: farmMatrixWithEvent(times: 200, quantity: 150),
       ),
     );
@@ -89,6 +92,7 @@ void main() {
 
     // A handful does not, unless there is nothing else.
     final thin = buildFarmTable(
+      events: farmEvents(),
       matrix: farmMatrixWithEvent(times: 5, quantity: 5),
     );
     expect(
@@ -132,23 +136,64 @@ void main() {
     expect(drop.saving, closeTo(1 - here / there, 1e-9));
     expect(drop.saving, closeTo(0.306, 0.001));
 
-    // A running event is no permanent stage, however good.
-    final running = plan(
-      table: buildFarmTable(
-        matrix: farmMatrixWithEvent(times: 1000, quantity: 1500),
-      ),
-    );
-    expect(
-      event(running, 'act44sre').drops.single.permanent!.penguinStageId,
-      'act12d0_06_perm',
-    );
-
     // Nothing permanent was measured for the circuit.
     expect(event(plan(), 'act55side').drops.single.saving, isNull);
     // Nor anything at all without the user's matrix.
     final none = plan(table: buildFarmTable(withMatrix: false));
     expect(event(none, 'act44sre').drops.single.saving, isNull);
     expect(event(none, 'act44sre').drops.single.sanityPerItem, isNotNull);
+  });
+
+  test('a running event is no permanent stage, however good', () {
+    const there = 15 * 105 / 57;
+    for (final stageId in ['act12d0_06', 'act12d0_06_rep']) {
+      for (final events in [farmEvents(), null]) {
+        final shown = plan(
+          table: buildFarmTable(
+            events: events,
+            matrix: farmMatrixWithEvent(
+              times: 1000,
+              quantity: 1500,
+              stageId: stageId,
+            ),
+          ),
+          withAhead: false,
+        );
+        for (final id in ['act12d0', 'act44sre']) {
+          expect(
+            event(shown, id).drops.single.permanent!.penguinStageId,
+            'act12d0_06_perm',
+            reason: '$id, $stageId, ${events == null ? 'no pack' : 'pack'}',
+          );
+        }
+        if (events != null) {
+          // Compared with the copy that stays, not with itself.
+          final own = event(shown, 'act12d0').drops.single;
+          expect(own.measure!.samples, 1000);
+          expect(own.saving, closeTo(1 - 10 / there, 1e-9));
+        }
+      }
+    }
+  });
+
+  test('another server\'s rerun does not lead where the event is over', () {
+    // The tw server reads the CN statistics; CN reruns what is long over
+    // there, and the rows of that rerun have no end.
+    final over = farmEvents(ended: true);
+    final shown = plan(
+      events: over,
+      table: buildFarmTable(
+        events: over,
+        matrix: farmMatrixWithEvent(
+          times: 1000,
+          quantity: 1500,
+          stageId: 'act12d0_06_rep',
+        ),
+      ),
+    );
+    final drop = event(shown, 'act44sre').drops.single;
+    expect(drop.permanent!.penguinStageId, 'act12d0_06_perm');
+    expect(drop.saving, closeTo(0.306, 0.001));
   });
 
   test('events without such drops, and modes, are left out', () {

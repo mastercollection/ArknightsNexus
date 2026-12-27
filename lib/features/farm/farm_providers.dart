@@ -68,9 +68,10 @@ DateTime _matrixDue(PenguinMatrix? matrix, DateTime now) {
 /// supply stages and recipes come from the region's own data, and
 /// [FarmData.matrixError] says why the stage ranks are missing.
 ///
-/// What the permanent copies of event stages cost comes from the `events`
-/// pack. The table does not wait for it: it is built again when the costs
-/// arrive, and does without them when the pack cannot be loaded.
+/// Which events run in the region, and what the permanent copies of their
+/// stages cost, comes from the `events` pack. The table does not wait for
+/// it: it is built again when the pack arrives, and does without it when it
+/// cannot be loaded.
 ///
 /// Lives while a page watches it and builds itself again at
 /// [FarmData.validUntil], so "open today" follows the server's game day and
@@ -89,9 +90,8 @@ final farmDataOfProvider = FutureProvider.autoDispose
   ref.watch(penguinServerProvider);
   final service = ref.watch(farmingServiceProvider);
   final clock = ref.watch(farmClockProvider);
-  final recordCosts = ref.watch(
-    eventsDataOfProvider(region)
-        .select((events) => events.valueOrNull?.recordCosts),
+  final events = ref.watch(
+    eventsDataOfProvider(region).select((events) => events.valueOrNull),
   );
 
   // A page can close, or a watched value change, during a wait below: this
@@ -131,7 +131,7 @@ final farmDataOfProvider = FutureProvider.autoDispose
     formulas: snapshot.buildingFormulas,
     operators: snapshot.operators,
     reference: snapshot.reference,
-    recordCosts: recordCosts ?? const {},
+    events: events,
     matrix: matrix,
     now: now,
   );
@@ -275,7 +275,7 @@ class FarmFilters {
   final Set<FarmMaterialKind> kinds;
   final Set<int> tiers;
 
-  /// Hides stages whose drop period ends (running events).
+  /// Hides the stages of running events.
   final bool permanentOnly;
   final int minSamples;
   final FarmSort sort;

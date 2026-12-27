@@ -13,6 +13,7 @@ import '../data_sources/region_code.dart';
 import '../domain/building_formula.dart';
 import '../domain/item.dart';
 import '../domain/operator.dart';
+import '../domain/packs/events.dart';
 import '../domain/penguin_matrix.dart';
 import '../domain/region_reference.dart';
 import '../domain/stage.dart';
@@ -360,6 +361,7 @@ class FarmStageRow {
     required this.samples,
     required this.quantity,
     this.closesAt,
+    this.limited = false,
     this.schedule,
     this.recordCost,
   });
@@ -377,8 +379,13 @@ class FarmStageRow {
   /// Items those clears dropped.
   final int quantity;
 
-  /// When the drop period ends; null for a stage that stays.
+  /// When the stage closes: the end of the event it belongs to, or of the
+  /// drop period when that names one. Null for a stage that stays, and for
+  /// a [limited] one whose event is not known.
   final DateTime? closesAt;
+
+  /// Whether the stage is one of an event, and not its [permanentCopy].
+  final bool limited;
 
   /// Set for a stage of a weekly zone that is closed on some days.
   final FarmSchedule? schedule;
@@ -425,7 +432,9 @@ class FarmStageRow {
   double? get sanityPerItem =>
       sanityCost > 0 ? sanityCost * samples / quantity : null;
 
-  bool get permanent => closesAt == null;
+  /// Whether the stage stays open. A missing [closesAt] alone does not say
+  /// so: Penguin Statistics leaves the end of a period open while it runs.
+  bool get permanent => !limited && closesAt == null;
 
   /// The Adverse Environment variant of a later mainline stage, which
   /// shares its code with the standard one.
@@ -583,10 +592,15 @@ int _bySamples(FarmStageRow left, FarmStageRow right) {
 /// Statistics' pseudo stages (`recruit`, `randomMaterial_*`) and, for a
 /// matrix of another server, stages the region does not have yet.
 ///
-/// `recordCosts` is `EventsData.recordCosts`: what the permanent copies of
-/// event stages cost where the stage list says something else. Empty means
-/// not known (no `events` pack yet, or one from before the field): the
-/// copies then keep the event's cost, named as such.
+/// `events` is the region's `events` pack, null while it is not there. It
+/// says which event stages can be entered in the region itself: the
+/// statistics may be another server's, which reruns an event that is long
+/// over here. Without it the rows of reruns are left out, and those of other
+/// event stages count as limited without an end. Its
+/// [EventsData.recordCosts] are what the permanent copies of event stages
+/// cost where the stage list says something else. Empty means not known (or
+/// a pack from before the field): the copies then keep the event's cost,
+/// named as such.
 class FarmingTable {
   FarmingTable({
     required this.region,
@@ -595,10 +609,11 @@ class FarmingTable {
     BuildingFormulaBundle formulas = const BuildingFormulaBundle(),
     Iterable<OperatorDetail> operators = const [],
     RegionReference reference = const RegionReference(),
-    Map<String, int> recordCosts = const {},
+    EventsData? events,
     this.matrix,
     required this.now,
-  })  : _recordCosts = recordCosts,
+  })  : _events = events,
+        _recordCosts = events?.recordCosts ?? const {},
         _items = {for (final item in items) item.itemId: item},
         _stages = {for (final stage in stages) stage.stageId: stage},
         _workshop = {
@@ -673,7 +688,8 @@ class FarmingTable {
 
   /// The first moment after [now] at which a table built from the same data
   /// would read differently: the server's next game day, the start or end of
-  /// a drop period of the matrix, or an edge of an all-days-open period.
+  /// a drop period of the matrix or of an event with stages, or an edge of
+  /// an all-days-open period.
   late final DateTime nextChange = _nextChange();
 
   /// The materials operators are raised with ([growthItemIds]), in the
@@ -681,6 +697,7 @@ class FarmingTable {
   late final List<FarmMaterial> materials;
 
   final Map<String, ItemEntry> _items;
+  final EventsData? _events;
   final Map<String, int> _recordCosts;
   final Map<String, StageSummary> _stages;
   final Map<String, WorkshopFormula> _workshop;
@@ -736,15 +753,23 @@ class FarmingTable {
       if (stage == null || !_items.containsKey(row.itemId)) {
         continue;
       }
+      final period = _periodOf(stage, row.stageId);
+      if (period == null) {
+        continue;
+      }
+      final eventEnd = period.end;
+      final closes =
+          end == null || (eventEnd != null && eventEnd < end) ? eventEnd : end;
       (byItem[row.itemId] ??= []).add(
         FarmStageRow(
           stage: stage,
           penguinStageId: row.stageId,
           samples: row.times,
           quantity: row.quantity,
-          closesAt: end == null
+          closesAt: closes == null
               ? null
-              : DateTime.fromMillisecondsSinceEpoch(end, isUtc: true),
+              : DateTime.fromMillisecondsSinceEpoch(closes, isUtc: true),
+          limited: period.limited,
           schedule: _scheduleOf(stage.zoneId),
           recordCost: _recordCostOf(stage, row.stageId),
         ),
@@ -754,6 +779,41 @@ class FarmingTable {
       rows.sort(_bySanity);
     }
     return byItem;
+  }
+
+  /// Whether [stage] is open in the region as the stage [penguinStageId]
+  /// was counted in, and until when (epoch milliseconds); null when it is
+  /// not.
+  ///
+  /// The matrix does not tell: it knows the periods of its own server, and
+  /// a period that runs has no end. The zone of an event belongs to the
+  /// run the region had last, so a first run that is over does not pass for
+  /// its rerun.
+  ({bool limited, int? end})? _periodOf(
+    StageSummary stage,
+    String penguinStageId,
+  ) {
+    const stays = (limited: false, end: null);
+    final rerun = penguinStageId.endsWith(FarmStageRow.rerunSuffix);
+    if (penguinStageId.endsWith(FarmStageRow.permanentCopySuffix) ||
+        (stage.zoneType != _eventZoneType && !rerun)) {
+      return stays;
+    }
+    final event = _events?.eventOfZone(stage.zoneId);
+    if (event == null) {
+      return rerun ? null : (limited: true, end: null);
+    }
+    if (!event.isOpenAt(
+      now.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond,
+    )) {
+      return null;
+    }
+    return event.isPermanent
+        ? stays
+        : (
+            limited: true,
+            end: event.endTime * Duration.millisecondsPerSecond,
+          );
   }
 
   DateTime _nextChange() {
@@ -768,6 +828,13 @@ class FarmingTable {
     for (final row in matrix?.rows ?? const <PenguinMatrixEntry>[]) {
       consider(row.start);
       consider(row.end);
+    }
+    for (final event in _events?.events ?? const <EventEntry>[]) {
+      if (event.hasStages) {
+        consider(event.startTime * 1000);
+        // Open at its last second too.
+        consider((event.endTime + 1) * 1000);
+      }
     }
     for (final period in _reference.forcedOpen) {
       consider(period.startTime * 1000);
@@ -867,6 +934,11 @@ class FarmingTable {
     }
     return FarmSupply(stage: best, schedule: _scheduleOf(best.zoneId));
   }
+
+  /// The zone type of side stories, intermezzos and other events. The
+  /// episodes that open as an event have their own (`MAINLINE_ACTIVITY`):
+  /// their stages stay when the event is over.
+  static const _eventZoneType = 'ACTIVITY';
 
   /// Zone types whose stages stay: the item table also lists the stages of
   /// past events, and nothing in it says whether one can be entered now.
