@@ -25,8 +25,9 @@ void main() {
     final items = search.items();
     expect(items, hasLength(raSandFixtureCatalogue.items.length));
     expect(items.first.name, '목재');
-    expect(_count(search, RaSandTab.encounters), 7);
-    expect(_count(search, RaSandTab.sites), 9);
+    // With what stands below them: two effects, two zones, two upgrades.
+    expect(_count(search, RaSandTab.encounters), 7 + 2);
+    expect(_count(search, RaSandTab.sites), 9 + 2 + 2);
   });
 
   test('the same name comes first, then those that have the text', () {
@@ -72,6 +73,32 @@ void main() {
       'enemy_7006_xbcrab',
     );
     expect(_search('크랙핀서').foes(raSandFixtureRegions), isEmpty);
+  });
+
+  test('what stands below the lists is found too', () {
+    const names = RaSandNames(traps: {'trap_412_redtower': '붉은 탑'});
+    expect(
+      _search('아라키슈투').zones(raSandFixtureRegions).single.name,
+      '아라키슈투 정글',
+    );
+    // By its name and by what it takes.
+    for (final text in ['초소', '정찰 시설']) {
+      expect(
+        _search(text).upgrades(raSandFixtureRegions).single.name,
+        '초소',
+      );
+    }
+    expect(_search('순금 원석').smelting(), hasLength(3));
+    expect(
+      _search('셸비스트').effects(raSandFixtureEvents).single.text,
+      contains('스파인드 셸비스트'),
+    );
+    expect(
+      _search('붉은 탑', names).devices(raSandFixtureRegions).single.unitId,
+      'trap_412_redtower',
+    );
+    expect(_count(_search('아라키슈투'), RaSandTab.sites), greaterThan(0));
+    expect(_count(_search('붉은 탑', names), RaSandTab.enemies), 1);
   });
 
   test('every tab says how much it has', () {

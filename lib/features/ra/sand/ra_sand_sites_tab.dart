@@ -34,6 +34,10 @@ class RaSandSitesTab extends ConsumerWidget {
               regions.sites.any((site) => site.rewards.contains(item.id)))
             item.id,
     };
+    // The chips are about what a site gives, so a picked one leaves these out.
+    final zones = items.isEmpty ? search.zones(regions) : const <RaSandNamed>[];
+    final upgrades =
+        items.isEmpty ? search.upgrades(regions) : const <RaSandSiteUpgrade>[];
     return RaSandTabBody(
       filters: [
         RaSandChipBar<String>(
@@ -51,25 +55,26 @@ class RaSandSitesTab extends ConsumerWidget {
           ],
         ),
       ],
-      child: shown.isEmpty
+      child: shown.isEmpty && zones.isEmpty && upgrades.isEmpty
           ? RaSandNothing(i18n: i18n)
           : RaSandList(
               name: 'sites',
               groups: [
-                RaSandGroup(
-                  header: RaSandHeader(
-                    title: i18n.t('ra_sand.tab.sites'),
+                if (shown.isNotEmpty)
+                  RaSandGroup(
+                    header: RaSandHeader(
+                      title: i18n.t('ra_sand.tab.sites'),
+                      count: shown.length,
+                      note: i18n.t('ra_sand.site.zoneNote'),
+                    ),
                     count: shown.length,
-                    note: i18n.t('ra_sand.site.zoneNote'),
+                    builder: (context, index) => _SiteCard(
+                      catalogue: catalogue,
+                      site: shown[index],
+                      i18n: i18n,
+                    ),
                   ),
-                  count: shown.length,
-                  builder: (context, index) => _SiteCard(
-                    catalogue: catalogue,
-                    site: shown[index],
-                    i18n: i18n,
-                  ),
-                ),
-                if (search.isEmpty && regions.zones.isNotEmpty)
+                if (zones.isNotEmpty)
                   RaSandGroup.single(
                     RaSandSection(
                       title: i18n.t('ra_sand.site.zones'),
@@ -78,21 +83,21 @@ class RaSandSitesTab extends ConsumerWidget {
                           spacing: 6,
                           runSpacing: 6,
                           children: [
-                            for (final zone in regions.zones)
+                            for (final zone in zones)
                               RaSandLinkChip(label: zone.name),
                           ],
                         ),
                       ],
                     ),
                   ),
-                if (search.isEmpty && regions.upgrades.isNotEmpty)
+                if (upgrades.isNotEmpty)
                   RaSandGroup(
                     header: RaSandHeader(
                       title: i18n.t('ra_sand.site.upgrades'),
                     ),
-                    count: regions.upgrades.length,
+                    count: upgrades.length,
                     builder: (context, index) {
-                      final upgrade = regions.upgrades[index];
+                      final upgrade = upgrades[index];
                       return RaSandCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -118,6 +118,18 @@ final class RaSandSearch {
     );
   }
 
+  List<RaSandAlchemy> smelting() => [
+        for (final recipe in catalogue.alchemy)
+          if (_has([
+            ..._namesOf([
+              recipe.itemId,
+              for (final entry in recipe.materials) entry.itemId,
+            ]),
+            recipe.unlock,
+          ]))
+            recipe,
+      ];
+
   List<RaSandSite> sites(RaSandRegions regions) => _ranked(
         regions.sites.where(
           (site) => _has([
@@ -129,6 +141,24 @@ final class RaSandSearch {
         ),
         (site) => site.name,
       );
+
+  List<RaSandNamed> zones(RaSandRegions regions) => [
+        for (final zone in regions.zones)
+          if (_has([zone.name])) zone,
+      ];
+
+  List<RaSandSiteUpgrade> upgrades(RaSandRegions regions) => [
+        for (final upgrade in regions.upgrades)
+          if (_has([upgrade.name, upgrade.effect, upgrade.condition])) upgrade,
+      ];
+
+  /// The devices with rewards of their own, which have no enemy page.
+  List<RaSandBossReward> devices(RaSandRegions regions) => [
+        for (final boss in regions.bosses)
+          if (!boss.unitId.startsWith('enemy_') &&
+              _has([names.trap(boss.unitId), ..._namesOf(boss.rewards)]))
+            boss,
+      ];
 
   List<RaSandFoe> foes(RaSandRegions regions) => _ranked(
         raSandFoesOf(catalogue, regions).where(
@@ -189,6 +219,11 @@ final class RaSandSearch {
         ),
         (encounter) => encounter.title,
       );
+
+  List<RaSandLastingEffect> effects(RaSandEvents events) => [
+        for (final effect in events.effects)
+          if (_has([effect.text])) effect,
+      ];
 
   List<RaSandTech> techs() => _ranked(
         catalogue.techs.where((tech) => _has([tech.name, tech.effect])),
@@ -259,18 +294,25 @@ final class RaSandSearch {
       switch (tab) {
         RaSandTab.items => items().length,
         RaSandTab.dishes => dishes().length,
-        RaSandTab.crafts => crafts().length,
+        RaSandTab.crafts => crafts().length + smelting().length,
         RaSandTab.techs => techs().length,
         RaSandTab.merits => merits().length,
         RaSandTab.shop => goods().length,
-        RaSandTab.sites => regions == null ? null : sites(regions).length,
-        RaSandTab.enemies => regions == null ? null : foes(regions).length,
+        RaSandTab.sites => regions == null
+            ? null
+            : sites(regions).length +
+                zones(regions).length +
+                upgrades(regions).length,
+        RaSandTab.enemies => regions == null
+            ? null
+            : foes(regions).length + devices(regions).length,
         RaSandTab.raids => regions == null ? null : raids(regions).length,
         RaSandTab.weather => events == null
             ? null
             : seasons(events).length + weathers(events).length,
-        RaSandTab.encounters =>
-          events == null ? null : encounters(events).length,
+        RaSandTab.encounters => events == null
+            ? null
+            : encounters(events).length + effects(events).length,
         RaSandTab.rift => rift == null
             ? null
             : [

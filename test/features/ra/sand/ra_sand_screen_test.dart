@@ -76,6 +76,28 @@ void main() {
     });
   }
 
+  for (final (tab, query, text) in [
+    (RaSandTab.sites, '초소', '초소'),
+    (RaSandTab.sites, '아라키슈투', '아라키슈투 정글'),
+    (RaSandTab.encounters, '셸비스트', '다음 날 스파인드 셸비스트 한 마리 등장'),
+    (RaSandTab.enemies, '붉은 탑', '붉은 탑'),
+  ]) {
+    testWidgets('a search shows $text below the list of ${tab.name}',
+        (tester) async {
+      await pumpRaSand(tester, raSandPath(tab));
+      await tester.enterText(find.byType(TextField), query);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(RaSandList),
+          matching: find.text(text, findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('a search without any match says so', (tester) async {
     await pumpRaSand(tester, raSandPath());
     await tester.enterText(find.byType(TextField), 'zzz');

@@ -29,6 +29,10 @@ class RaSandCraftsTab extends ConsumerWidget {
       for (final levels in found)
         if (ofKind(levels) && ofTag(levels)) levels,
     ];
+    // The chips are about what is built, so a picked one leaves these out.
+    final smelting = kinds.isEmpty && tags.isEmpty
+        ? search.smelting()
+        : const <RaSandAlchemy>[];
     return RaSandTabBody(
       filters: [
         RaSandChipBar<RaSandCraftKind>(
@@ -67,29 +71,30 @@ class RaSandCraftsTab extends ConsumerWidget {
           ],
         ),
       ],
-      child: shown.isEmpty
+      child: shown.isEmpty && smelting.isEmpty
           ? RaSandNothing(i18n: i18n)
           : RaSandList(
               name: 'crafts',
               groups: [
-                RaSandGroup(
-                  count: shown.length,
-                  builder: (context, index) => _CraftCard(
-                    catalogue: catalogue,
-                    levels: shown[index],
-                    i18n: i18n,
+                if (shown.isNotEmpty)
+                  RaSandGroup(
+                    count: shown.length,
+                    builder: (context, index) => _CraftCard(
+                      catalogue: catalogue,
+                      levels: shown[index],
+                      i18n: i18n,
+                    ),
                   ),
-                ),
-                if (search.isEmpty && catalogue.alchemy.isNotEmpty)
+                if (smelting.isNotEmpty)
                   RaSandGroup(
                     header: RaSandHeader(
                       title: i18n.t('ra_sand.smelting'),
                       note: i18n.t('ra_sand.smeltingNote'),
                     ),
-                    count: catalogue.alchemy.length,
+                    count: smelting.length,
                     builder: (context, index) => RaSandAlchemyCard(
                       catalogue: catalogue,
-                      recipe: catalogue.alchemy[index],
+                      recipe: smelting[index],
                     ),
                   ),
               ],

@@ -33,6 +33,9 @@ class RaSandEncountersTab extends ConsumerWidget {
         if (groups.isEmpty || groups.any((group) => _isOf(encounter, group)))
           encounter,
     ];
+    // They belong to no kind of encounter, so a picked one leaves them out.
+    final effects =
+        groups.isEmpty ? search.effects(events) : const <RaSandLastingEffect>[];
     return RaSandTabBody(
       filters: [
         RaSandChipBar<RaSandEncounterGroup>(
@@ -51,36 +54,37 @@ class RaSandEncountersTab extends ConsumerWidget {
           ],
         ),
       ],
-      child: shown.isEmpty
+      child: shown.isEmpty && effects.isEmpty
           ? RaSandNothing(i18n: i18n)
           : RaSandList(
               name: 'encounters',
               groups: [
-                RaSandGroup(
-                  count: shown.length,
-                  builder: (context, index) => _EncounterCard(
-                    encounter: shown[index],
-                    i18n: i18n,
+                if (shown.isNotEmpty)
+                  RaSandGroup(
+                    count: shown.length,
+                    builder: (context, index) => _EncounterCard(
+                      encounter: shown[index],
+                      i18n: i18n,
+                    ),
                   ),
-                ),
-                if (search.isEmpty && events.effects.isNotEmpty)
+                if (effects.isNotEmpty)
                   RaSandGroup(
                     header: RaSandHeader(
                       title: i18n.t('ra_sand.encounter.effects'),
-                      count: events.effects.length,
+                      count: effects.length,
                       note: i18n.t('ra_sand.encounter.effectsNote'),
                     ),
-                    count: events.effects.length,
+                    count: effects.length,
                     builder: (context, index) => RaSandCard(
                       child: Row(
                         children: [
                           Expanded(
-                            child: RaSandText(events.effects[index].text),
+                            child: RaSandText(effects[index].text),
                           ),
                           const SizedBox(width: 10),
                           RdPill(
                             label: i18n.t('ra_sand.days', {
-                              'count': events.effects[index].days,
+                              'count': effects[index].days,
                             }),
                           ),
                         ],

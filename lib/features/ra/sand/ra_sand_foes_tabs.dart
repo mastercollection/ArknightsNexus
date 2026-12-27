@@ -35,10 +35,8 @@ class RaSandFoesTab extends ConsumerWidget {
         if (kinds.isEmpty || kinds.any((kind) => _isOf(foe, kind))) foe,
     ];
     // The tower is a device, so it has no enemy page.
-    final devices = [
-      for (final boss in regions.bosses)
-        if (!boss.unitId.startsWith('enemy_')) boss,
-    ];
+    final devices =
+        kinds.isEmpty ? search.devices(regions) : const <RaSandBossReward>[];
     return RaSandTabBody(
       filters: [
         RaSandChipBar<RaSandFoeKind>(
@@ -56,31 +54,31 @@ class RaSandFoesTab extends ConsumerWidget {
           ],
         ),
       ],
-      child: shown.isEmpty
+      child: shown.isEmpty && devices.isEmpty
           ? RaSandNothing(i18n: i18n)
           : RaSandList(
               name: 'enemies',
               groups: [
-                RaSandGroup(
-                  count: shown.length,
-                  builder: (context, index) => _FoeCard(
-                    catalogue: search.catalogue,
-                    foe: shown[index],
-                    name: search.names.enemy(shown[index].enemyId),
-                    i18n: i18n,
-                  ),
-                ),
-                if (search.isEmpty && kinds.isEmpty)
-                  for (final device in devices)
-                    RaSandGroup.single(
-                      RaSandSection(
-                        title: search.names.trap(device.unitId),
-                        note: i18n.t('ra_sand.foe.shown'),
-                        children: [
-                          RaSandChips.items(search.catalogue, device.rewards),
-                        ],
-                      ),
+                if (shown.isNotEmpty)
+                  RaSandGroup(
+                    count: shown.length,
+                    builder: (context, index) => _FoeCard(
+                      catalogue: search.catalogue,
+                      foe: shown[index],
+                      name: search.names.enemy(shown[index].enemyId),
+                      i18n: i18n,
                     ),
+                  ),
+                for (final device in devices)
+                  RaSandGroup.single(
+                    RaSandSection(
+                      title: search.names.trap(device.unitId),
+                      note: i18n.t('ra_sand.foe.shown'),
+                      children: [
+                        RaSandChips.items(search.catalogue, device.rewards),
+                      ],
+                    ),
+                  ),
               ],
             ),
     );
