@@ -308,7 +308,9 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
     }
 
     final List<Widget> cards;
+    // Of what the region has; what it does not have yet is named apart.
     final String count;
+    final int unreleased;
     String? unknown;
     if (view == ModulesView.stage) {
       final List<ModuleStagePlan> plans;
@@ -346,8 +348,9 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
             focused: focus != null,
           ),
       ];
+      unreleased = plans.fold(0, (sum, plan) => sum + plan.unreleased.length);
       count = i18n.t('modules.count.stages', {
-        'stages': plans.length,
+        'stages': plans.where((plan) => plan.missionCount > 0).length,
         'missions': plans.fold<int>(0, (sum, plan) => sum + plan.missionCount),
       });
     } else {
@@ -389,10 +392,17 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
             onOpenPlan: _openPlan,
           ),
       ];
+      final released = [
+        for (final group in groups)
+          group.modules.where((entry) => entry.unreleasedSource == null).length,
+      ];
+      final modules = released.fold<int>(0, (sum, count) => sum + count);
+      unreleased =
+          groups.fold<int>(0, (sum, group) => sum + group.modules.length) -
+              modules;
       count = i18n.t('modules.count.operators', {
-        'operators': groups.length,
-        'modules':
-            groups.fold<int>(0, (sum, group) => sum + group.modules.length),
+        'operators': released.where((count) => count > 0).length,
+        'modules': modules,
       });
     }
 
@@ -438,6 +448,8 @@ class _ModulesScreenState extends ConsumerState<ModulesScreen> {
         Text(
           [
             if (focus == null) count,
+            if (focus == null && unreleased > 0)
+              i18n.t('modules.stage.unreleased', {'count': unreleased}),
             if (view == ModulesView.stage) i18n.t('modules.note'),
           ].join(' · '),
           style: RdText.small,

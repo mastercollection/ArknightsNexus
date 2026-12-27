@@ -578,6 +578,22 @@ void main() {
       });
     }
 
+    testWidgets('are in no count of the region', (tester) async {
+      await open(tester);
+      await search(tester, '슈');
+      expect(find.textContaining('스테이지 1곳 · 임무 1개 · 미실장 1개'), findsOneWidget);
+      await tap(tester, key('modules-view-operator'));
+      expect(find.text('오퍼레이터 1명 · 모듈 1개 · 미실장 1개'), findsOneWidget);
+    });
+
+    testWidgets('are not named in the count while the setting is off',
+        (tester) async {
+      await open(tester, unreleased: false);
+      await search(tester, '슈');
+      await tap(tester, key('modules-view-operator'));
+      expect(find.text('오퍼레이터 1명 · 모듈 1개'), findsOneWidget);
+    });
+
     testWidgets('are not among those the account can unlock', (tester) async {
       await open(tester, account: _account([_owned(shu)]));
       await tap(tester, key('modules-view-operator'));
