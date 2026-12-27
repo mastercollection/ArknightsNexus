@@ -293,8 +293,10 @@ final class LevelIndexEnemy {
   /// level: what the level says, else the enemy table.
   final bool notCounted;
 
-  /// The level's own numbers where [changesStats]; null where the pack does
-  /// not have them.
+  /// The level's own numbers where [changesStats]. Null where the pack does
+  /// not have them: outside Integrated Strategies (`obt/roguelike`), where the
+  /// level names the enemy twice with different numbers, and in an index
+  /// built before the field.
   final LevelEnemyStats? stats;
 
   bool get hasOptional =>
@@ -354,8 +356,8 @@ final class LevelIndexEnemy {
       };
 }
 
-/// The HP, ATK, DEF and RES a level gives an enemy; null for one it leaves
-/// as the enemy table has it.
+/// The HP, ATK, DEF and RES a level gives an enemy, before any rule of the
+/// level or its mode; null for one it leaves as the enemy table has it.
 final class LevelEnemyStats {
   const LevelEnemyStats({this.hp, this.atk, this.def, this.res});
 

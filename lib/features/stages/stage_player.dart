@@ -213,6 +213,10 @@ class _StagePlayerState extends ConsumerState<StagePlayer>
     final enemyById = {
       for (final enemy in detail.enemies) enemy.enemyId: enemy,
     };
+    // The routes show every enemy that comes, unlike the page's totals.
+    final uncounted = detail.enemies
+        .where((enemy) => enemy.notCounted)
+        .fold(0, (sum, enemy) => sum + enemy.count);
     final legend = widget.legend;
     final listed = [
       for (final entry in legend)
@@ -274,6 +278,13 @@ class _StagePlayerState extends ConsumerState<StagePlayer>
               ],
             ),
           ),
+          if (uncounted > 0) ...[
+            const SizedBox(height: 6),
+            Text(
+              i18n.t('stages.notCounted.lanes', {'count': uncounted}),
+              style: RdText.caption,
+            ),
+          ],
           const SizedBox(height: 12),
         ],
         Semantics(

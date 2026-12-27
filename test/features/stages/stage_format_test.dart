@@ -14,7 +14,7 @@ const _i18n = NexusI18n(RegionCode.kr);
 
 void main() {
   group('the difficulty of a stage', () {
-    test('tells the five variants apart and leaves Story Mode out', () {
+    test('tells the variants apart', () {
       expect(StageDifficulty.of(_stage('main_10-06')), StageDifficulty.normal);
       expect(
         StageDifficulty.of(_stage('tough_10-06', diffGroup: 'TOUGH')),
@@ -36,7 +36,7 @@ void main() {
         StageDifficulty.of(
           _stage('easy_10-06', diffGroup: 'EASY'),
         ),
-        isNull,
+        StageDifficulty.story,
       );
     });
 
@@ -114,10 +114,12 @@ void main() {
 
       expect(
         stageVariants(sixStar, [sixStar, story, tough, normal]),
-        [normal, tough, sixStar],
+        [story, normal, tough, sixStar],
       );
-      // Story Mode has no page of its own, so no variants either.
-      expect(stageVariants(story, [sixStar, story, tough, normal]), isEmpty);
+      expect(
+        stageVariants(story, [sixStar, story, tough, normal]),
+        [story, normal, tough, sixStar],
+      );
     });
 
     test('stages that share a code at one difficulty are not variants', () {
@@ -536,7 +538,7 @@ void main() {
     List<String> find(String query) =>
         [for (final stage in search.find(query)) stage.stageId];
 
-    test('finds a code in every variant, Story Mode aside', () {
+    test('finds a code in every variant, the story environment aside', () {
       expect(find('1-7'), ['main_01-07', 'main_01-07#f#']);
       expect(find('lt-1'), containsAll(['lt_05_01', 'lt_05_01_ex']));
       expect(find('14-'), isNot(contains('easy_14-17')));

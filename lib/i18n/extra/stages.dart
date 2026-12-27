@@ -209,6 +209,22 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.annihilation.kills': '{count}기 처치',
     'stages.preview.open': '{code} 맵 미리보기 크게 보기',
     'stages.preview.title': '{code} 맵 미리보기',
+    'stages.difficulty.story': '스토리 체험',
+    'stages.ahead.note':
+        '아직 이 서버에 나오지 않은 스테이지입니다. 이름과 설명은 {source} 서버의 공식 원문이며, 시기는 추정입니다.',
+    'stages.ahead.noteUndated':
+        '아직 이 서버에 나오지 않은 스테이지입니다. 이름과 설명은 {source} 서버의 공식 원문입니다.',
+    'stages.ahead.page':
+        '아직 이 서버에 나오지 않은 스테이지입니다. 맵·적·보상과 설명은 {source} 서버의 공식 데이터이며, 출시 때 달라질 수 있습니다.',
+    'stages.ahead.rewards': '{source} 서버 기준 보상입니다. 이 서버에는 아직 드롭 통계가 없습니다.',
+    'stages.ahead.failed': '출시 예정 스테이지를 불러오지 못했습니다',
+    'stages.preview.none': '맵 미리보기 이미지 없음',
+    'stages.notCounted': '적 수 미포함',
+    'stages.notCounted.more': '미포함 {count}기 별도',
+    'stages.notCounted.note':
+        '‘적 수 미포함’ 적 {count}기는 게임의 적 수에 들어가지 않아 합계에서 뺐습니다.',
+    'stages.notCounted.lanes':
+        '길의 숫자는 출현하는 적 전체이며, 게임의 적 수에 들어가지 않는 적 {count}기도 포함합니다.',
   },
   'cn': {
     'shell.nav.stages': '关卡',
@@ -410,6 +426,18 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.annihilation.kills': '击杀{count}',
     'stages.preview.open': '放大查看{code}地图预览',
     'stages.preview.title': '{code} 地图预览',
+    'stages.difficulty.story': '剧情体验',
+    'stages.ahead.note': '此服务器尚未实装的关卡。名称与说明为 {source} 服务器的官方原文，时间为估算。',
+    'stages.ahead.noteUndated': '此服务器尚未实装的关卡。名称与说明为 {source} 服务器的官方原文。',
+    'stages.ahead.page':
+        '此服务器尚未实装的关卡。地图、敌人、奖励与说明均为 {source} 服务器的官方数据，实装时可能有所不同。',
+    'stages.ahead.rewards': '奖励以 {source} 服务器为准。此服务器尚无掉落统计。',
+    'stages.ahead.failed': '无法加载即将实装的关卡',
+    'stages.preview.none': '没有地图预览图',
+    'stages.notCounted': '不计入敌人数',
+    'stages.notCounted.more': '另有 {count} 个不计入',
+    'stages.notCounted.note': '标有“不计入敌人数”的 {count} 个敌人在游戏中不计入敌人总数，因此未算入合计。',
+    'stages.notCounted.lanes': '路线上的数字为出现的全部敌人，其中 {count} 个在游戏中不计入敌人总数。',
   },
   'jp': {
     'shell.nav.stages': 'ステージ',
@@ -613,6 +641,20 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.annihilation.kills': '{count}体撃破',
     'stages.preview.open': '{code}のマッププレビューを拡大',
     'stages.preview.title': '{code} マッププレビュー',
+    'stages.difficulty.story': '物語体験',
+    'stages.ahead.note':
+        'このサーバーにはまだ実装されていないステージです。名前と説明は{source}サーバーの公式原文で、時期は推定です。',
+    'stages.ahead.noteUndated':
+        'このサーバーにはまだ実装されていないステージです。名前と説明は{source}サーバーの公式原文です。',
+    'stages.ahead.page':
+        'このサーバーにはまだ実装されていないステージです。マップ・敵・報酬・説明は{source}サーバーの公式データで、実装時に変わることがあります。',
+    'stages.ahead.rewards': '{source}サーバーの報酬です。このサーバーのドロップ統計はまだありません。',
+    'stages.ahead.failed': '実装予定のステージを読み込めませんでした',
+    'stages.preview.none': 'マッププレビュー画像なし',
+    'stages.notCounted': '敵数に含まず',
+    'stages.notCounted.more': '他に含まない敵 {count}体',
+    'stages.notCounted.note': '「敵数に含まず」の敵{count}体は、ゲームの敵数に数えられないため合計から除いています。',
+    'stages.notCounted.lanes': 'ルートの数字は出現する敵の総数で、ゲームの敵数に数えられない敵{count}体を含みます。',
   },
   'tw': {
     'shell.nav.stages': '關卡',
@@ -814,6 +856,18 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.annihilation.kills': '擊殺{count}',
     'stages.preview.open': '放大查看{code}地圖預覽',
     'stages.preview.title': '{code} 地圖預覽',
+    'stages.difficulty.story': '劇情體驗',
+    'stages.ahead.note': '此伺服器尚未實裝的關卡。名稱與說明為 {source} 伺服器的官方原文，時間為估算。',
+    'stages.ahead.noteUndated': '此伺服器尚未實裝的關卡。名稱與說明為 {source} 伺服器的官方原文。',
+    'stages.ahead.page':
+        '此伺服器尚未實裝的關卡。地圖、敵人、獎勵與說明均為 {source} 伺服器的官方資料，實裝時可能有所不同。',
+    'stages.ahead.rewards': '獎勵以 {source} 伺服器為準。此伺服器尚無掉落統計。',
+    'stages.ahead.failed': '無法載入即將實裝的關卡',
+    'stages.preview.none': '沒有地圖預覽圖',
+    'stages.notCounted': '不計入敵人數',
+    'stages.notCounted.more': '另有 {count} 個不計入',
+    'stages.notCounted.note': '標有「不計入敵人數」的 {count} 個敵人在遊戲中不計入敵人總數，因此未算入合計。',
+    'stages.notCounted.lanes': '路線上的數字為出現的全部敵人，其中 {count} 個在遊戲中不計入敵人總數。',
   },
   'en': {
     'shell.nav.stages': 'Stages',
@@ -1039,5 +1093,22 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.annihilation.kills': '{count} kills',
     'stages.preview.open': 'Enlarge the map preview of {code}',
     'stages.preview.title': '{code} map preview',
+    'stages.difficulty.story': 'Story',
+    'stages.ahead.note':
+        'Not on this server yet. Names and descriptions are the official {source} texts, and the date is an estimate.',
+    'stages.ahead.noteUndated':
+        'Not on this server yet. Names and descriptions are the official {source} texts.',
+    'stages.ahead.page':
+        'This stage is not on this server yet. Its map, enemies, rewards and texts are the official {source} data and may change on release.',
+    'stages.ahead.rewards':
+        'Rewards as on the {source} server. This server has no drop statistics for them yet.',
+    'stages.ahead.failed': 'Could not load the upcoming stages',
+    'stages.preview.none': 'No map preview',
+    'stages.notCounted': 'Not counted',
+    'stages.notCounted.more': '{count} more not counted',
+    'stages.notCounted.note':
+        'Enemies marked “Not counted” ({count}) are not in the game\'s number of enemies, so the total leaves them out too.',
+    'stages.notCounted.lanes':
+        'The route numbers are all enemies that appear, including {count} that the game does not count.',
   },
 };

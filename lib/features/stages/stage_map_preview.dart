@@ -9,13 +9,15 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
 
 /// The game's picture of a stage's map, as wide as its parent; a tap shows
-/// it in the image viewer. Takes no room for a map without a picture.
+/// it in the image viewer. Takes no room for a map without a picture, unless
+/// it [keepsPlace].
 class StageMapPreview extends ConsumerStatefulWidget {
   const StageMapPreview({
     required this.i18n,
     required this.previewId,
     required this.code,
     this.margin = EdgeInsets.zero,
+    this.keepsPlace = false,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class StageMapPreview extends ConsumerStatefulWidget {
 
   /// Room around the picture; none is kept for a missing one.
   final EdgeInsets margin;
+
+  /// Whether a missing picture leaves a box of its size that says so.
+  final bool keepsPlace;
 
   @override
   ConsumerState<StageMapPreview> createState() => _StageMapPreviewState();
@@ -68,6 +73,38 @@ class _StageMapPreviewState extends ConsumerState<StageMapPreview> {
     );
   }
 
+  Widget _placeholder(BorderRadius radius) => Padding(
+        padding: widget.margin,
+        child: AspectRatio(
+          aspectRatio: _aspectRatio,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: RdColors.surface3,
+              borderRadius: radius,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.map_outlined,
+                    size: 28,
+                    color: RdColors.muted,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    widget.i18n.t('stages.preview.none'),
+                    textAlign: TextAlign.center,
+                    style: RdText.caption,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(RdRadii.control);
@@ -91,7 +128,9 @@ class _StageMapPreviewState extends ConsumerState<StageMapPreview> {
         final provider =
             resolved == null ? null : resolvedImageProvider(resolved);
         if (provider == null) {
-          return const SizedBox.shrink();
+          return widget.keepsPlace
+              ? _placeholder(radius)
+              : const SizedBox.shrink();
         }
         final label =
             widget.i18n.t('stages.preview.open', {'code': widget.code});

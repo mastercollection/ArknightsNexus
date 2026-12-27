@@ -12,13 +12,20 @@ class StageCategoryChips extends StatelessWidget {
     required this.categories,
     required this.selected,
     required this.onSelect,
+    this.onComing,
     super.key,
   });
 
   final NexusI18n i18n;
   final List<StageCategory> categories;
-  final StageCategory selected;
+
+  /// Null while the stages to come are selected.
+  final StageCategory? selected;
   final ValueChanged<StageCategory> onSelect;
+
+  /// Shows the stages the region does not have yet, which are a group of
+  /// their own at the end; null leaves it out.
+  final VoidCallback? onComing;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +43,13 @@ class StageCategoryChips extends StatelessWidget {
               selected: category == selected,
               height: compact ? 38 : 32,
               onPressed: () => onSelect(category),
+            ),
+          if (onComing != null)
+            RdChip(
+              label: i18n.t('events.upcoming.title'),
+              selected: selected == null,
+              height: compact ? 38 : 32,
+              onPressed: onComing,
             ),
         ],
       ),

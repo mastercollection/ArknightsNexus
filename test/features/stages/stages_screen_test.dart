@@ -29,8 +29,8 @@ const _sizes = {
   '1440x900': Size(1440, 900),
 };
 
-/// An episode with a six-star stage and a Story Mode stage, and a tower of
-/// the Stationary Security Service with the Emergency Supply of each floor.
+/// An episode with a six-star stage and a story environment stage, and a tower
+/// of the Stationary Security Service with the Emergency Supply of each floor.
 final _stages = [
   _stage('main_15-01', '15-2', '첫 번째', zone: 'main_15', zoneName: '에피소드 15'),
   _stage('main_15-02', '15-3', '이른바 기적', zone: 'main_15', zoneName: '에피소드 15'),
@@ -118,7 +118,7 @@ void main() {
 
         await tester.tap(find.text(_i18n.t('stages.difficulty.sixStar')));
         await tester.pumpAndSettle();
-        // Only the stage that has one; Story Mode is no variant.
+        // Only the stage that has one; the story environment is not listed.
         expect(find.text('15-2'), findsNothing);
         expect(find.text('15-3'), findsOneWidget);
 
@@ -138,8 +138,8 @@ void main() {
         // No switch over a search.
         expect(find.byType(RdSegmented<StageDifficulty>), findsNothing);
 
-        // By name, so the field's own text is not a match. Story Mode has
-        // no page and is not found.
+        // By name, so the field's own text is not a match. The story
+        // environment would be the same code and name once more.
         await tester.enterText(find.byType(TextField), '기적');
         await tester.pumpAndSettle();
         expect(find.text('15-3'), findsNWidgets(2));

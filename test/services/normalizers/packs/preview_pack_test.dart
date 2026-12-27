@@ -125,6 +125,37 @@ void main() {
       expect(jsonEncode(input.sources[RegionCode.cn]!.tables), before);
     });
 
+    test('the stages of a zone the game does not show are left out', () {
+      final input = previewFixtureInput(
+        change: (tables) {
+          final cn = tables[RegionCode.cn]!;
+          final stages = cn['stage_table.json']!['stages']! as Map;
+          stages['act53side_sp01'] = {
+            ...stages['act56side_01'] as Map,
+            'stageId': 'act53side_sp01',
+            'code': 'TO-P-1',
+            'zoneId': 'act53side_zone4',
+          };
+          (cn['zone_table.json']!['zones']! as Map)['act53side_zone4'] = {
+            'zoneID': 'act53side_zone4',
+            'type': 'ACTIVITY',
+            'zoneNameSecond': 'RPG关卡（不展示）',
+          };
+        },
+      );
+
+      expect(
+        [
+          for (final stage in previewFixtureShard(
+            PreviewShard.stages,
+            input: input,
+          ).bySource['cn']!.stages)
+            stage.stageId,
+        ],
+        ['act56side_01'],
+      );
+    });
+
     test('a stage brings its zone and its level file', () {
       final data = previewFixtureShard(PreviewShard.stages);
 

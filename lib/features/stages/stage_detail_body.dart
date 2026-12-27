@@ -11,6 +11,7 @@ import '../../core/errors/app_failure.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/item.dart';
 import '../../domain/level_ref.dart';
+import '../../domain/packs/preview.dart';
 import '../../domain/region_reference.dart';
 import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
@@ -32,6 +33,7 @@ import '../stories/stories_providers.dart';
 import '../stories/stories_tool.dart';
 import '../tools/nexus_tool.dart';
 import '../tools/tool_registry.dart';
+import 'stage_ahead.dart';
 import 'stage_annihilation_card.dart';
 import 'stage_enemy_view.dart';
 import 'stage_format.dart';
@@ -69,6 +71,11 @@ final class LevelSource extends StageViewSource {
 /// stage table, the map from the stage's level file, fetched when the page
 /// opens. A [LevelSource] shows the battle of a level file alone, without
 /// what only the stage table knows (sanity cost, rewards, variants).
+///
+/// A stage the region does not have yet is shown as a region ahead has it,
+/// while the user includes unreleased content: marked as such, without drop
+/// rates and without the ways to the tools that plan with the region's own
+/// stages.
 class StageDetailBody extends ConsumerStatefulWidget {
   const StageDetailBody({
     required this.source,
@@ -99,6 +106,10 @@ class StageDetailBody extends ConsumerStatefulWidget {
 class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   List<StageSummary> _stages = const [];
   StageSummary? _stage;
+
+  /// The code of the region ahead that [_stage] and [_stages] are from; null
+  /// for the region's own.
+  String? _aheadSource;
   StageDetail? _detail;
 
   /// Whether the stage list is still being read; a level has none to wait
@@ -119,6 +130,12 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
       dataRevisionProvider,
       (_, __) => unawaited(_load(keep: true)),
     );
+    ref.listenManual(includeUnreleasedProvider, (_, __) {
+      if (widget.source is StageSource &&
+          (_stage == null || _aheadSource != null)) {
+        unawaited(_load(keep: true));
+      }
+    });
     unawaited(_load());
   }
 
@@ -153,29 +170,37 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         // A stage shown before must not come back with a later source.
         _stages = const [];
         _stage = null;
+        _aheadSource = null;
       }
     });
     switch (source) {
       case StageSource(:final stageId):
         try {
-          final stages = await service.listStages(region);
-          final stage =
+          var stages = await service.listStages(region);
+          var stage =
               stages.where((stage) => stage.stageId == stageId).firstOrNull;
+          String? aheadSource;
+          if (stage == null && mounted && ref.read(includeUnreleasedProvider)) {
+            final preview = await _shardAhead(region, PreviewShard.stages);
+            if (preview.stage(stageId) case (final source, final found)?) {
+              aheadSource = source;
+              stage = found;
+              stages = preview.bySource[source]!.stages;
+            }
+          }
           if (!mounted || token != _loadToken) {
             return;
           }
           setState(() {
             _stages = stages;
             _stage = stage;
+            _aheadSource = aheadSource;
           });
           if (stage == null) {
             return;
           }
-          unawaited(_loadLinks(token));
-          await _loadDetail(
-            token,
-            () => service.stageDetail(region, stage.stageId),
-          );
+          unawaited(_loadLinks(token, ahead: aheadSource != null));
+          await _loadDetail(token, () => service.stageDetail(region, stageId));
         } catch (error, stackTrace) {
           ref
               .read(appLoggerProvider)
@@ -194,6 +219,37 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         // Nothing of the stage table is shown, so it is not read.
         unawaited(_loadLinks(token, withItems: false));
         await _loadDetail(token, () => service.levelDetail(region, level));
+    }
+  }
+
+  /// A shard of what the regions ahead have, kept while it loads: nothing
+  /// else on the page may be watching it.
+  Future<PreviewData> _shardAhead(RegionCode region, String shard) async {
+    final subscription = ref.listenManual(
+      previewShardOfProvider((region, shard)).future,
+      (_, __) {},
+    );
+    try {
+      return await subscription.read();
+    } finally {
+      subscription.close();
+    }
+  }
+
+  /// The items only the regions ahead have, by id; none when they cannot be
+  /// loaded, as the page is no worse for an item it shows by its id.
+  Future<Map<String, ItemEntry>> _itemsAhead(RegionCode region) async {
+    try {
+      final preview = await _shardAhead(region, PreviewShard.items);
+      return {
+        for (final (_, item) in previewEntries(preview, (c) => c.items))
+          item.itemId: item,
+      };
+    } catch (error, stackTrace) {
+      ref
+          .read(appLoggerProvider)
+          .warning('items of the regions ahead load failed', error, stackTrace);
+      return const {};
     }
   }
 
@@ -231,8 +287,13 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   }
 
   /// The items and operators the rewards and the rules name. A level has no
-  /// rewards, so it goes [withItems] false.
-  Future<void> _loadLinks(int token, {bool withItems = true}) async {
+  /// rewards, so it goes [withItems] false; the rewards of a stage of a region
+  /// [ahead] may be items only that region has.
+  Future<void> _loadLinks(
+    int token, {
+    bool withItems = true,
+    bool ahead = false,
+  }) async {
     final region = ref.read(regionProvider);
     try {
       final items = withItems
@@ -243,9 +304,15 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
       final operators = await ref
           .read(operatorServiceProvider)
           .listOperators(OperatorQuery(region: region));
+      final itemsAhead = ahead && mounted
+          ? await _itemsAhead(region)
+          : const <String, ItemEntry>{};
       if (mounted && token == _loadToken) {
         setState(() {
-          _items = {for (final item in items) item.itemId: item};
+          _items = {
+            ...itemsAhead,
+            for (final item in items) item.itemId: item,
+          };
           _operatorNames = {
             for (final operator in operators) operator.id: operator.name,
           };
@@ -297,30 +364,47 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
       case StageSource():
         final stage = _stage;
         final names = ref.watch(stageZoneNamesProvider);
-        final event = stage == null ? null : names.eventOf(stage);
+        final ahead = switch (_aheadSource) {
+          final source? when stage != null => StageAhead(
+              source: source,
+              event: upcomingEventOfZone(names.events, stage.zoneId),
+            ),
+          _ => null,
+        };
+        final own = stage != null && ahead == null;
+        final event = own ? names.eventOf(stage) : null;
+        final eventId = event?.id ?? ahead?.event?.id;
         // A main story episode has a record without having an [event].
-        final hasRecord = stage != null && names.hasRecord(stage);
-        final record = stage == null ? null : names.recordOf(stage);
-        final story =
-            stage == null || !available(storiesTool) ? null : _storyPath(stage);
+        final hasRecord = own && names.hasRecord(stage);
+        final record = own ? names.recordOf(stage) : null;
+        final story = own && available(storiesTool) ? _storyPath(stage) : null;
         header = _Header(
           i18n: i18n,
           code: stage?.code,
           name: stage?.name ?? i18n.t('stages.title'),
           stage: stage,
-          zone: stage == null ? null : names.headingOf(stage),
+          zone: stage == null
+              ? null
+              : ahead == null
+                  ? names.headingOf(stage)
+                  : aheadLabel(stage, names, ahead.event),
           event: event,
+          ahead: ahead,
           hasRecord: hasRecord,
           record: record,
-          onEvent: event == null || !available(eventsTool)
+          onEvent: eventId == null || !available(eventsTool)
               ? null
-              : () => context.push(eventPath(event.id)),
-          // Without a map there is nothing to place units on.
-          onSimulate:
-              stage?.levelId == null || _missingLevel || !available(simTool)
-                  ? null
-                  : () => context.push(simPath(stage!.stageId)),
-          onModules: stage == null ||
+              : () => context.push(eventPath(eventId)),
+          // Without a map there is nothing to place units on, and the
+          // simulator plays no story environment.
+          onSimulate: !own ||
+                  stage.levelId == null ||
+                  _missingLevel ||
+                  StageDifficulty.of(stage) == StageDifficulty.story ||
+                  !available(simTool)
+              ? null
+              : () => context.push(simPath(stage.stageId)),
+          onModules: !own ||
                   !available(modulesTool) ||
                   !_hasModuleMission(stage.stageId)
               ? null
@@ -340,7 +424,12 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             action: RdButton(
               label: i18n.t('kit.retry'),
               variant: RdButtonVariant.tonal,
-              onPressed: () => unawaited(_load()),
+              onPressed: () {
+                // The stage may be one of a region ahead, whose failure the
+                // list below this page keeps.
+                ref.invalidate(previewShardOfProvider);
+                unawaited(_load());
+              },
             ),
           );
         } else if (stage == null) {
@@ -361,6 +450,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             stage: stage,
             hasRecord: hasRecord,
             record: record,
+            ahead: ahead == null ? null : RegionCode.parse(ahead.source),
             codex: available(enemiesTool),
           );
         }
@@ -430,8 +520,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
   /// rewards); a level file alone has [code] and its own numbers. With
   /// [hasRecord] the stage's event has an open permanent record, and
   /// [record] is the stage as that has it. With [codex] an enemy opens in
-  /// the enemy codex. [ahead] is the region a level comes from that the
-  /// reader's region does not have yet.
+  /// the enemy codex. [ahead] is the region a stage or level comes from that
+  /// the reader's region does not have yet.
   Widget _body(
     NexusI18n i18n, {
     required String code,
@@ -504,6 +594,8 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             detail: detail,
             // A story scene has no map.
             pictured: storyOnly ? null : stage,
+            // The pictures of a region ahead come later than its stages.
+            keepsPicture: ahead != null,
           );
     final sixStarRules = stage?.sixStarRules ?? const <String>[];
     final hasRules = detail != null &&
@@ -522,7 +614,10 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
       rewards = null;
     } else if (StageCategory.of(stage) == StageCategory.annihilation) {
       // It has no reward list: everything it gives is on its ladder.
-      rewards = StageAnnihilationCard(i18n: i18n, stageId: stage.stageId);
+      // The ladder is in the region's own data only.
+      rewards = ahead == null
+          ? StageAnnihilationCard(i18n: i18n, stageId: stage.stageId)
+          : null;
     } else if ((record?.stage ?? stage).rewards.isEmpty) {
       rewards = null;
     } else {
@@ -533,6 +628,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         operatorNames: _operatorNames,
         hasRecord: hasRecord,
         record: record,
+        aheadSource: ahead?.value,
       );
     }
     // The level's region may not be the one an enemy's text comes from.
@@ -548,6 +644,15 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             unreleasedSource: ahead == null
                 ? null
                 : (enemyId) => preview?.sourceOfEnemy(enemyId) ?? ahead.value,
+            hasPage: (enemyId) => preview?.enemy(enemyId) != null,
+          );
+    final notice = stage == null || ahead == null
+        ? null
+        : RdNotice(
+            text: i18n.t(
+              'stages.ahead.page',
+              {'source': ahead.value.toUpperCase()},
+            ),
           );
 
     return LayoutBuilder(
@@ -556,6 +661,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (notice != null) ...[notice, const SizedBox(height: 16)],
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -586,6 +692,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (notice != null) ...[notice, const SizedBox(height: 14)],
             mapCard,
             if (info != null) ...[const SizedBox(height: 14), info],
             if (rules != null) ...[const SizedBox(height: 14), rules],
@@ -626,6 +733,20 @@ String _levelTitle(NexusI18n i18n, LevelRef ref) {
   return name.isEmpty ? i18n.t('levels.untitled') : name;
 }
 
+/// How many enemies of [detail] the game counts, and how many more appear.
+(int counted, int uncounted) _enemyTotals(StageDetail detail) {
+  var counted = 0;
+  var uncounted = 0;
+  for (final enemy in detail.enemies) {
+    if (enemy.notCounted) {
+      uncounted += enemy.count;
+    } else {
+      counted += enemy.count;
+    }
+  }
+  return (counted, uncounted);
+}
+
 /// What a three-star clear gives for the stage table's [gain]: the game's
 /// `completeGainBonus` (1.2 in the constants table of every region).
 int _threeStarGain(int gain) => (gain * 1.2).round();
@@ -653,6 +774,7 @@ class _Header extends StatelessWidget {
     required this.zone,
     required this.event,
     required this.backTooltip,
+    this.ahead,
     this.hasRecord = false,
     this.record,
     required this.variants,
@@ -680,13 +802,17 @@ class _Header extends StatelessWidget {
   final String? zone;
   final StageEvent? event;
 
+  /// Where [stage] is from when the region does not have it yet.
+  final StageAhead? ahead;
+
   /// Whether the event of [stage] has an open permanent record.
   final bool hasRecord;
 
   /// [stage] as that record has it; null while the event itself runs.
   final StageRecord? record;
 
-  /// Opens the page of [event]; null shows the zone as plain text.
+  /// Opens the page of [event], or of the one of [ahead]; null shows the zone
+  /// as plain text.
   final VoidCallback? onEvent;
 
   /// Opens the stage in the placement simulator; null hides the button.
@@ -788,6 +914,17 @@ class _Header extends StatelessWidget {
                 ),
               );
     final zoneText = _zone(compact ? RdText.small : RdText.muted);
+    final marks = [
+      if (ahead case final ahead?) ...[
+        UnreleasedBadge(label: unreleasedLabel(i18n, ahead.source)),
+        Text(
+          aheadEstimate(i18n, ahead),
+          style: ahead.estimatedStartTime == null
+              ? RdText.small
+              : RdText.small.copyWith(color: RdColors.estimate),
+        ),
+      ],
+    ];
     final permanent = event?.isPermanent ?? false
         ? Tooltip(
             message: i18n.t('stages.event.permanentNote'),
@@ -903,6 +1040,7 @@ class _Header extends StatelessWidget {
                       ),
                     ),
                   if (chips.isNotEmpty ||
+                      marks.isNotEmpty ||
                       permanent != null ||
                       variantSwitch != null ||
                       simulate != null ||
@@ -916,6 +1054,7 @@ class _Header extends StatelessWidget {
                         runSpacing: 8,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
+                          ...marks,
                           if (permanent != null) permanent,
                           ...chips,
                           if (variantSwitch != null) variantSwitch,
@@ -955,6 +1094,7 @@ class _Header extends StatelessWidget {
                                 padding: const EdgeInsets.only(right: 4),
                                 child: zoneText,
                               ),
+                            ...marks,
                             if (permanent != null) permanent,
                             ...chips,
                           ],
@@ -1001,13 +1141,13 @@ class _Header extends StatelessWidget {
       return null;
     }
     final onEvent = this.onEvent;
-    final event = this.event;
-    if (onEvent == null || event == null) {
+    final eventName = event?.name ?? ahead?.event?.name;
+    if (onEvent == null || eventName == null) {
       return Text(zone, style: style);
     }
     return Semantics(
       button: true,
-      label: i18n.t('stages.event.open', {'name': event.name}),
+      label: i18n.t('stages.event.open', {'name': eventName}),
       onTap: onEvent,
       excludeSemantics: true,
       child: InkWell(
@@ -1028,6 +1168,7 @@ class _InfoCard extends StatelessWidget {
     required this.description,
     required this.detail,
     required this.pictured,
+    this.keepsPicture = false,
   });
 
   final NexusI18n i18n;
@@ -1038,6 +1179,9 @@ class _InfoCard extends StatelessWidget {
 
   /// The stage whose map picture is shown; null for none.
   final StageSummary? pictured;
+
+  /// Whether a missing picture leaves its place, which says so.
+  final bool keepsPicture;
 
   @override
   Widget build(BuildContext context) {
@@ -1057,12 +1201,13 @@ class _InfoCard extends StatelessWidget {
       final options = detail.options;
       final base = detail.baseOptions;
       // [before] is the level's own number, shown when a rule changed it.
-      void add(String key, String value, [String? before]) => values.add(
+      void add(String key, String value, [String? before, String? note]) =>
+          values.add(
             (
               key: key,
               value: value,
               base: before == null || before == value ? null : before,
-              note: null,
+              note: note,
             ),
           );
       add(
@@ -1075,9 +1220,14 @@ class _InfoCard extends StatelessWidget {
         '${options.maxLifePoint}',
         base == null ? null : '${base.maxLifePoint}',
       );
+      final (counted, uncounted) = _enemyTotals(detail);
       add(
         'stages.enemyTotal',
-        '${detail.enemies.fold(0, (sum, enemy) => sum + enemy.count)}',
+        '$counted',
+        null,
+        uncounted == 0
+            ? null
+            : i18n.t('stages.notCounted.more', {'count': uncounted}),
       );
       add(
         'stages.initialCost',
@@ -1173,6 +1323,7 @@ class _InfoCard extends StatelessWidget {
                   i18n: i18n,
                   previewId: mapPreviewId(pictured),
                   code: pictured.code,
+                  keepsPlace: keepsPicture,
                   margin: briefing == null
                       ? EdgeInsets.zero
                       : beside
@@ -1540,6 +1691,7 @@ class _EnemiesCard extends StatefulWidget {
     required this.immunity,
     required this.codex,
     this.unreleasedSource,
+    this.hasPage,
   });
 
   final NexusI18n i18n;
@@ -1552,6 +1704,10 @@ class _EnemiesCard extends StatefulWidget {
   /// In a level the reader's region does not have yet: the region code an
   /// enemy that region lacks has its name and texts from.
   final String Function(String enemyId)? unreleasedSource;
+
+  /// Whether the codex has a page for an enemy the region lacks; null when it
+  /// has none for any.
+  final bool Function(String enemyId)? hasPage;
 
   @override
   State<_EnemiesCard> createState() => _EnemiesCardState();
@@ -1571,8 +1727,10 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       : formatStageDecimal(stats.rangeRadius);
 
   /// Whether the codex has a page for [enemy]: one only the level defines
-  /// is not in the region's data.
-  bool _linked(StageEnemy enemy) => widget.codex && enemy.inRegionData;
+  /// is not in the data of any region.
+  bool _linked(StageEnemy enemy) =>
+      widget.codex &&
+      (enemy.inRegionData || (widget.hasPage?.call(enemy.enemyId) ?? false));
 
   void _openCodex(StageEnemy enemy) => context.push(enemyPath(enemy.enemyId));
 
@@ -1585,8 +1743,8 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       enemy.ruleBase.keys.any((field) => !_shownStats.contains(field));
 
   /// The pills after an enemy's name: that the region does not have it yet,
-  /// the level it comes at when that is not its first, and that its stats
-  /// are this stage's.
+  /// the level it comes at when that is not its first, that the game does
+  /// not count it, and that its stats are this stage's.
   List<Widget> _marks(StageEnemy enemy) => [
         if (widget.unreleasedSource case final sourceOf?
             when !enemy.inRegionData)
@@ -1599,6 +1757,8 @@ class _EnemiesCardState extends State<_EnemiesCard> {
             color: RdColors.accentSoft,
             textColor: RdColors.accentText,
           ),
+        if (enemy.notCounted)
+          RdPill(label: i18n.t('stages.notCounted'), color: RdColors.white10),
         if (_changed(enemy))
           RdPill(
             label: i18n.t('stages.statsChanged'),
@@ -1706,7 +1866,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
   @override
   Widget build(BuildContext context) {
     final enemies = _enemies;
-    final total = enemies.fold(0, (sum, enemy) => sum + enemy.count);
+    final (counted, uncounted) = _enemyTotals(widget.detail);
     final compact = context.rdLayout == RdLayout.compact;
     final selectedId = _selected ?? enemies.first.enemyId;
     final selected = enemies.firstWhere(
@@ -1714,12 +1874,18 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       orElse: () => enemies.first,
     );
     final markLegend = _markLegend(enemies);
+    final uncountedNote = uncounted == 0
+        ? null
+        : Text(
+            i18n.t('stages.notCounted.note', {'count': uncounted}),
+            style: RdText.caption,
+          );
     return StageSection(
       title: i18n.t('stages.enemies'),
       trailing: Text(
         i18n.t('stages.enemiesSummary', {
           'kinds': enemies.length,
-          'count': total,
+          'count': counted,
         }),
         style: RdText.small,
       ),
@@ -1728,7 +1894,11 @@ class _EnemiesCardState extends State<_EnemiesCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _cards(enemies),
-                if (markLegend != null) markLegend,
+                if (uncountedNote != null) uncountedNote,
+                if (markLegend != null) ...[
+                  if (uncountedNote != null) const SizedBox(height: 4),
+                  markLegend,
+                ],
               ],
             )
           : Column(
@@ -1737,6 +1907,10 @@ class _EnemiesCardState extends State<_EnemiesCard> {
                 _table(enemies, selected),
                 const SizedBox(height: 8),
                 Text(i18n.t('stages.enemyHint'), style: RdText.caption),
+                if (uncountedNote != null) ...[
+                  const SizedBox(height: 4),
+                  uncountedNote,
+                ],
                 if (markLegend != null) ...[
                   const SizedBox(height: 4),
                   markLegend,
