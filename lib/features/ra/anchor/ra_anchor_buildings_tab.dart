@@ -214,6 +214,21 @@ class _LevelCard extends ConsumerWidget {
               style: RdText.caption,
             ),
           ],
+          if (level.unlocks.isNotEmpty) ...[
+            RaAnchorCaption(i18n.t('ra_anchor.unlocks')),
+            for (final unlock in level.unlocks)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  [
+                    unlock.text,
+                    if (unlock.level > 0) 'Lv.${unlock.level}',
+                    if (unlock.count > 0) '${unlock.count}',
+                  ].join(' · '),
+                  style: RdText.caption,
+                ),
+              ),
+          ],
           if (level.conditions.isNotEmpty) ...[
             RaAnchorCaption(i18n.t('ra_anchor.conditions')),
             for (final condition in level.conditions)

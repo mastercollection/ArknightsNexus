@@ -322,6 +322,17 @@ class _ItemView extends StatelessWidget {
           i18n.t('ra_anchor.item.offeredIn'),
           _StageChips(stages: stages, i18n: i18n),
         ),
+      if (index.stagesOfferingAfterRefresh(id) case final stages
+          when stages.isNotEmpty)
+        (
+          i18n.t('ra_anchor.item.offeredAfterRefresh'),
+          _StageChips(stages: stages, i18n: i18n),
+        ),
+      if (index.tasksGiving(id) case final tasks when tasks.isNotEmpty)
+        (
+          i18n.t('ra_anchor.item.rewardOf', {'count': tasks.length}),
+          _stagesOf(tasks),
+        ),
     ];
   }
 
@@ -366,14 +377,24 @@ class _ItemView extends StatelessWidget {
       if (tasks.isNotEmpty)
         (
           i18n.t('ra_anchor.item.tasks', {'count': tasks.length}),
-          _StageChips(
-            stages: {
-              for (final task in tasks) ...index.stagesOfTask(task.id),
-            }.toList(),
-            i18n: i18n,
-          ),
+          _stagesOf(tasks),
         ),
     ];
+  }
+
+  /// The stages whose task boards can have one of [tasks], in their order.
+  Widget _stagesOf(List<RaAnchorTask> tasks) {
+    final ids = {
+      for (final task in tasks)
+        for (final stage in index.stagesOfTask(task.id)) stage.id,
+    };
+    return _StageChips(
+      stages: [
+        for (final stage in index.guide.stages)
+          if (ids.contains(stage.id)) stage,
+      ],
+      i18n: i18n,
+    );
   }
 }
 

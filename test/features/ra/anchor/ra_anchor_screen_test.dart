@@ -164,6 +164,36 @@ void main() {
     });
   }
 
+  testWidgets('a task tells certain rewards from drawn ones', (tester) async {
+    await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.events));
+    final certain = find.text(t('ra_anchor.rewards'));
+    final one = find.text(t('ra_anchor.task.oneOf'));
+    final three = find.text(t('ra_anchor.task.draws', {'count': 3}));
+
+    // Three pools with one row each.
+    await _search(tester, '制作至少4个支援轰隆隆');
+    expect(certain, findsOneWidget);
+    expect(one, findsNothing);
+    expect(find.text('×40'), findsOneWidget);
+    expect(find.text('×30'), findsOneWidget);
+    expect(find.text('×20'), findsOneWidget);
+
+    // One pool three times.
+    await _search(tester, '捕捉至少10只任意野生动物');
+    expect(certain, findsNothing);
+    expect(one, findsNothing);
+    expect(three, findsOneWidget);
+  });
+
+  testWidgets('a base level says what it opens', (tester) async {
+    await pumpAnchor(tester, raAnchorTabPath(RaAnchorTab.buildings));
+    await tester.tap(byKey('ra-anchor-section-levels'));
+    await tester.pumpAndSettle();
+    await _search(tester, '核心能源基站等级上限提升');
+    expect(find.text(t('ra_anchor.unlocks')), findsOneWidget);
+    expect(find.text('核心能源基站等级上限提升 · Lv.2'), findsOneWidget);
+  });
+
   testWidgets('a search lists the plans it finds and drops the tree', (
     tester,
   ) async {

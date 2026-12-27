@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/packs/ra_anchor.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
+import '../../shared/number_format.dart';
 import 'ra_anchor_index.dart';
 import 'ra_anchor_paths.dart';
 import 'ra_anchor_providers.dart';
@@ -160,15 +161,7 @@ class RaAnchorTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rewards = [
-      for (final row in index.rewardsOf(task))
-        if (row.itemId case final itemId?)
-          RaAnchorItemChip(
-            index: index,
-            itemId: itemId,
-            note: '×${row.count}',
-          ),
-    ];
+    final rewards = index.rewardsOf(task);
     final stages = index.stagesOfTask(task.id);
     return RdCard(
       padding: const EdgeInsets.all(14),
@@ -209,15 +202,28 @@ class RaAnchorTaskCard extends StatelessWidget {
             RaAnchorCaption(i18n.t('ra_anchor.task.deliver')),
             RaAnchorAmounts(index: index, amounts: task.deliveries),
           ],
-          if (rewards.isNotEmpty) ...[
+          if (rewards.certain.isNotEmpty) ...[
+            RaAnchorCaption(i18n.t('ra_anchor.rewards')),
+            RaAnchorAmounts(index: index, amounts: rewards.certain),
+          ],
+          for (final draw in rewards.draws) ...[
             RaAnchorCaption(
-              i18n.t(
-                rewards.length > 1
-                    ? 'ra_anchor.task.rewardsOf'
-                    : 'ra_anchor.rewards',
-              ),
+              draw.times > 1
+                  ? i18n.t('ra_anchor.task.draws', {'count': draw.times})
+                  : i18n.t('ra_anchor.task.oneOf'),
             ),
-            RaAnchorFoldedWrap(i18n: i18n, limit: 3, children: rewards),
+            RaAnchorFoldedWrap(
+              i18n: i18n,
+              limit: 3,
+              children: [
+                for (final option in draw.options)
+                  RaAnchorItemChip(
+                    index: index,
+                    itemId: option.itemId,
+                    note: '×${option.counts.map(formatPlanNumber).join('/')}',
+                  ),
+              ],
+            ),
           ],
           if (showStages && stages.isNotEmpty) ...[
             const SizedBox(height: 10),

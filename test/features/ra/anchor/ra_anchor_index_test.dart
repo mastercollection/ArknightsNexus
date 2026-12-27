@@ -1,4 +1,5 @@
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/ra_anchor.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_index.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_paths.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +66,105 @@ void main() {
     expect(
       index.tasksTaking('sandbox_2_wood').map((task) => task.id),
       contains('quest_stage01_1'),
+    );
+  });
+
+  group('the rewards of a task', () {
+    List<(String, int)> certain(String id) => [
+          for (final amount in index.rewardsOf(index.task(id)!).certain)
+            (amount.itemId.replaceFirst('sandbox_2_', ''), amount.count),
+        ];
+    List<RaAnchorDraw> draws(String id) =>
+        index.rewardsOf(index.task(id)!).draws;
+
+    test('of three pools with one row each are all certain', () {
+      expect(
+        certain('quest_campaign_15_1a'),
+        [('wood', 40), ('stone', 30), ('iron', 20)],
+      );
+      expect(draws('quest_campaign_15_1a'), isEmpty);
+    });
+
+    test('of a pool named three times are three draws', () {
+      expect(index.task('quest_stage12_1')!.rewards, hasLength(3));
+      expect(certain('quest_stage12_1'), isEmpty);
+      final draw = draws('quest_stage12_1').single;
+      expect(draw.times, 3);
+      expect(draw.options.map((option) => option.itemId), [
+        'sandbox_2_wood',
+        'sandbox_2_stone',
+        'sandbox_2_iron',
+      ]);
+    });
+
+    test('of different pools are kept apart', () {
+      expect(certain('quest_stage01_3'), [('gold', 10)]);
+      expect(draws('quest_stage01_3').single.options, hasLength(2));
+      final two = draws('quest_stage13_4');
+      expect(two.map((draw) => draw.times), [1, 1]);
+      expect(two.first.options.first.itemId, 'sandbox_2_wood');
+      expect(two.last.options.first.itemId, 'sandbox_2_plank');
+    });
+
+    test('name an item once with all its numbers', () {
+      final options = draws('quest_resource_1').single.options;
+      expect(options.map((option) => option.itemId), [
+        'sandbox_2_wood',
+        'sandbox_2_stone',
+      ]);
+      expect(options.first.counts, [19, 27]);
+    });
+
+    test('that are certain twice are added up, equal rows are one', () {
+      const row =
+          RaAnchorDropRow(itemId: 'sandbox_2_gold', count: 5, chance: 0.5);
+      const task = RaAnchorTask(
+        id: 'task',
+        text: '',
+        kind: 'build',
+        rewards: ['one', 'one', 'other'],
+      );
+      final rewards = RaAnchorIndex(
+        const RaAnchorGuide(
+          textRegion: 'cn',
+          tasks: [task],
+          rewardPools: {
+            'one': [row, row],
+            'other': [row],
+          },
+        ),
+      ).rewardsOf(task);
+      expect(rewards.certain.single.count, 15);
+      expect(rewards.draws, isEmpty);
+    });
+
+    test('lead back from the item, in the search too', () {
+      final ids = index.tasksGiving('sandbox_2_relic_7').map((task) => task.id);
+      expect(ids, ['quest_resource_3']);
+      expect(index.tasksGiving('sandbox_2_salt'), isEmpty);
+      expect(
+        index
+            .search(guide.tasks, index.nameOf('sandbox_2_relic_7'))
+            .map((task) => task.id),
+        ids,
+      );
+    });
+  });
+
+  test('a blueprint only a refresh offers is kept apart', () {
+    final pools = guide.blueprintPools;
+    final stage = index.stage('sandbox_2_20')!;
+    final offered = {
+      for (final milestone in stage.milestones) ...pools[milestone.poolId]!,
+    };
+    final later =
+        pools['recipe_pool_all_20']!.firstWhere((id) => !offered.contains(id));
+    expect(index.stagesOffering(later), isNot(contains(stage)));
+    expect(index.stagesOfferingAfterRefresh(later), contains(stage));
+    expect(index.stagesOffering(offered.first), contains(stage));
+    expect(
+      index.stagesOfferingAfterRefresh(offered.first),
+      isNot(contains(stage)),
     );
   });
 

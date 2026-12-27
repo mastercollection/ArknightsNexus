@@ -1,6 +1,19 @@
 import '../../../domain/packs/ra_anchor.dart';
 import 'ra_anchor_paths.dart';
 
+/// What a task gives: [certain] in any case, and from each of [draws] so many
+/// of its options.
+typedef RaAnchorTaskRewards = ({
+  List<RaAnchorAmount> certain,
+  List<RaAnchorDraw> draws,
+});
+
+/// A draw of one of [options], made [times] times.
+typedef RaAnchorDraw = ({int times, List<RaAnchorDrawOption> options});
+
+/// An item of a draw with the numbers it can come in, the smallest first.
+typedef RaAnchorDrawOption = ({String itemId, List<int> counts});
+
 /// The guide with its cross-references: what an item is made from, used for
 /// and dropped by, which tasks take it, and what a search finds.
 class RaAnchorIndex {
@@ -144,17 +157,61 @@ class RaAnchorIndex {
         ...stage.taskPool,
       };
 
-  /// Every item [task] can give, each once.
-  List<RaAnchorDropRow> rewardsOf(RaAnchorTask task) {
-    final rows = <(String?, int), RaAnchorDropRow>{};
+  /// What [task] gives: one row of each pool it names, so a pool with a
+  /// single row is certain, and one that is named twice is drawn from twice.
+  RaAnchorTaskRewards rewardsOf(RaAnchorTask task) {
+    final certain = <String, int>{};
+    final draws = <String, RaAnchorDraw>{};
     for (final poolId in task.rewards) {
-      for (final row
-          in guide.rewardPools[poolId] ?? const <RaAnchorDropRow>[]) {
-        rows[(row.itemId, row.count)] ??= row;
+      // A few pools have a row twice.
+      final rows = {
+        for (final row
+            in guide.rewardPools[poolId] ?? const <RaAnchorDropRow>[])
+          (row.itemId, row.count),
+      };
+      if (rows.length == 1) {
+        if (rows.single case (final itemId?, final count)) {
+          certain[itemId] = (certain[itemId] ?? 0) + count;
+        }
+        continue;
+      }
+      final counts = <String, List<int>>{};
+      for (final (itemId, count) in rows) {
+        if (itemId != null) {
+          (counts[itemId] ??= []).add(count);
+        }
+      }
+      if (counts.isNotEmpty) {
+        draws[poolId] = (
+          times: (draws[poolId]?.times ?? 0) + 1,
+          options: [
+            for (final MapEntry(key: itemId, value: counts) in counts.entries)
+              (itemId: itemId, counts: counts..sort()),
+          ],
+        );
       }
     }
-    return rows.values.toList();
+    return (
+      certain: [
+        for (final MapEntry(:key, :value) in certain.entries)
+          RaAnchorAmount(key, value),
+      ],
+      draws: draws.values.toList(),
+    );
   }
+
+  /// The tasks that give [itemId], for certain or as one of several.
+  List<RaAnchorTask> tasksGiving(String itemId) => [
+        for (final task in guide.tasks)
+          if (_rewardIds(task).contains(itemId)) task,
+      ];
+
+  Set<String> _rewardIds(RaAnchorTask task) => {
+        for (final poolId in task.rewards)
+          for (final row
+              in guide.rewardPools[poolId] ?? const <RaAnchorDropRow>[])
+            if (row.itemId case final id?) id,
+      };
 
   /// The stages that have the item from the start.
   List<RaAnchorStage> stagesStartingWith(String itemId) => [
@@ -165,13 +222,27 @@ class RaAnchorIndex {
   /// The stages that can offer the blueprint [itemId] at a milestone.
   List<RaAnchorStage> stagesOffering(String itemId) => [
         for (final stage in guide.stages)
-          if (stage.milestones.any(
-            (milestone) =>
-                guide.blueprintPools[milestone.poolId]?.contains(itemId) ??
-                false,
-          ))
+          if (_offers(stage, itemId, (milestone) => milestone.poolId)) stage,
+      ];
+
+  /// The stages that can offer the blueprint [itemId] at a milestone, but
+  /// only once the player has refreshed the offers.
+  List<RaAnchorStage> stagesOfferingAfterRefresh(String itemId) => [
+        for (final stage in guide.stages)
+          if (!_offers(stage, itemId, (milestone) => milestone.poolId) &&
+              _offers(stage, itemId, (milestone) => milestone.refreshPoolId))
             stage,
       ];
+
+  bool _offers(
+    RaAnchorStage stage,
+    String itemId,
+    String? Function(RaAnchorMilestone milestone) poolOf,
+  ) =>
+      stage.milestones.any(
+        (milestone) =>
+            guide.blueprintPools[poolOf(milestone)]?.contains(itemId) ?? false,
+      );
 
   /// The maps of a stage, each once.
   List<String> mapsOf(RaAnchorStage stage) => stage.isFrontier
@@ -290,6 +361,7 @@ class RaAnchorIndex {
         RaAnchorPlan() => '${entry.name} ${entry.text}',
         RaAnchorMerit() => '${entry.name} ${entry.text}',
         RaAnchorTask() => '${entry.text} ${_names(entry.deliveries)} '
+            '${_rewardIds(entry).map(nameOf).join(' ')} '
             '${stagesOfTask(entry.id).map((stage) => stage.code).join(' ')}',
         RaAnchorQuestLine() => [
             entry.title,
@@ -299,6 +371,7 @@ class RaAnchorIndex {
         RaAnchorBaseLevel() => [
             entry.text,
             entry.wonder,
+            for (final unlock in entry.unlocks) unlock.text,
             for (final condition in entry.conditions) condition.text,
             _names(entry.cost),
           ].join(' '),

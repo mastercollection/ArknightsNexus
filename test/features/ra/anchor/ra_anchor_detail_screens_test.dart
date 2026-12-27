@@ -111,6 +111,35 @@ void main() {
     );
   });
 
+  testWidgets('a stage says what a refresh of the blueprints offers', (
+    tester,
+  ) async {
+    await pumpAnchor(tester, raAnchorStagePath('sandbox_2_20'));
+    final guide = raAnchorFixtureGuide(RegionCode.kr);
+    expect(
+      find.text(
+        t('ra_anchor.stage.refreshPool', {
+          'count': guide.blueprintPools['recipe_pool_all_20']!.length,
+        }),
+      ),
+      findsOneWidget,
+    );
+    // Its other two milestones draw again from the same pool.
+    expect(find.text(t('ra_anchor.stage.refresh')), findsNWidgets(2));
+
+    await pumpAnchor(tester, raAnchorStagePath('sandbox_2_02'));
+    expect(find.text(t('ra_anchor.stage.milestones')), findsOneWidget);
+    expect(find.text(t('ra_anchor.stage.refresh')), findsNothing);
+  });
+
+  testWidgets('an item names the missions that can give it', (tester) async {
+    await pumpAnchor(tester, raAnchorItemPath('sandbox_2_relic_7'));
+    expect(
+      find.text(t('ra_anchor.item.rewardOf', {'count': 1})),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a seasoning says its text is Chinese', (tester) async {
     await pumpAnchor(tester, raAnchorItemPath('sandbox_2_salt'));
     expect(_notice, findsOneWidget);

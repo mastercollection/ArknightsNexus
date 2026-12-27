@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -182,35 +183,57 @@ class _StageView extends StatelessWidget {
             RaAnchorCaption(i18n.t('ra_anchor.stage.milestones')),
             for (final (place, milestone) in stage.milestones.indexed) ...[
               if (place > 0) const SizedBox(height: 8),
-              RdInset(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      i18n.t(
-                        milestone.target == 0
-                            ? 'ra_anchor.stage.milestoneStart'
-                            : 'ra_anchor.stage.milestone',
-                        {
-                          'score': milestone.target,
-                          'count': milestone.choices,
-                        },
-                      ),
-                      style: RdText.caption,
-                    ),
-                    const SizedBox(height: 8),
-                    RaAnchorItemWrap(
-                      index: index,
-                      i18n: i18n,
-                      limit: 4,
-                      itemIds: index.guide.blueprintPools[milestone.poolId] ??
-                          const [],
-                    ),
-                  ],
-                ),
-              ),
+              _milestone(milestone),
             ],
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _milestone(RaAnchorMilestone milestone) {
+    final pools = index.guide.blueprintPools;
+    final offered = pools[milestone.poolId] ?? const [];
+    // Null without a refresh; the pool may be the same one.
+    final refreshed = pools[milestone.refreshPoolId];
+    return RdInset(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            i18n.t(
+              milestone.target == 0
+                  ? 'ra_anchor.stage.milestoneStart'
+                  : 'ra_anchor.stage.milestone',
+              {'score': milestone.target, 'count': milestone.choices},
+            ),
+            style: RdText.caption,
+          ),
+          const SizedBox(height: 8),
+          RaAnchorItemWrap(
+            index: index,
+            i18n: i18n,
+            limit: 4,
+            itemIds: offered,
+          ),
+          if (refreshed != null)
+            if (setEquals(refreshed.toSet(), offered.toSet())) ...[
+              const SizedBox(height: 8),
+              Text(i18n.t('ra_anchor.stage.refresh'), style: RdText.small),
+            ] else ...[
+              RaAnchorCaption(
+                i18n.t(
+                  'ra_anchor.stage.refreshPool',
+                  {'count': refreshed.length},
+                ),
+              ),
+              RaAnchorItemWrap(
+                index: index,
+                i18n: i18n,
+                limit: 4,
+                itemIds: refreshed,
+              ),
+            ],
         ],
       ),
     );
