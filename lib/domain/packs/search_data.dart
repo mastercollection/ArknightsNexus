@@ -7,7 +7,7 @@
 /// a label) is left as data; the app puts it into the reader's language.
 ///
 /// The rows are written as JSON lists without the nulls at their end: with
-/// seven thousand of them the names of the fields would be half the file.
+/// five thousand of them the names of the fields would be half the file.
 library;
 
 import 'autochess.dart';
