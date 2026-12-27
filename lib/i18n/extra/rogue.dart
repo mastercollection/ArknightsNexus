@@ -199,7 +199,8 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
         '붕괴 레벨별로 필요한 붕괴 수치입니다. 표가 세 가지인 까닭과 각각 언제 쓰이는지는 게임 데이터에 적혀 있지 않습니다.',
     'rogue.mech.note.interpretation':
         '게임 데이터의 값입니다. 두 생각의 레어도를 각각 제곱해 더한 값에 따라 결과의 등급이 정해진다는 설명은 필드 이름에서 추정한 것입니다.',
-    'rogue.mech.note.tosses': '어느 사건의 결과인지는 게임 데이터에 적혀 있지 않습니다.',
+    'rogue.mech.note.tosses':
+        '어느 사건의 결과인지는 게임 데이터에 적혀 있지 않습니다. 결과가 같은 것은 한 번만 표시합니다.',
     'rogue.mech.toss': '던지기 {number}',
     'rogue.mech.rule': '표 {number}',
     'rogue.mech.roll': '판정 {number}',
@@ -433,7 +434,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.mech.note.rolls': '各点数对应的结果。没有名称的判定，游戏数据未注明来自哪个选项。',
     'rogue.mech.note.collapse': '各坍缩等级对应的坍缩值。数据中有三张表，但没有注明各自在何时使用。',
     'rogue.mech.note.interpretation': '数值来自游戏数据。“两个思绪的稀有度平方之和决定产物等级”是根据字段名推测的。',
-    'rogue.mech.note.tosses': '游戏数据未注明这些结果属于哪个事件。',
+    'rogue.mech.note.tosses': '游戏数据未注明这些结果属于哪个事件。结果相同的只列出一次。',
     'rogue.mech.toss': '投钱 {number}',
     'rogue.mech.rule': '表 {number}',
     'rogue.mech.roll': '判定 {number}',
@@ -674,7 +675,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
         '崩壊レベルごとの崩壊値です。表は三つありますが、それぞれいつ使われるかはゲームデータに書かれていません。',
     'rogue.mech.note.interpretation':
         'ゲームデータの値です。二つの思案のレア度をそれぞれ二乗して足した値で結果の等級が決まるという読み方は、項目名からの推定です。',
-    'rogue.mech.note.tosses': 'どのイベントの結果かはゲームデータに書かれていません。',
+    'rogue.mech.note.tosses': 'どのイベントの結果かはゲームデータに書かれていません。結果が同じものは一度だけ表示します。',
     'rogue.mech.toss': '振り銭 {number}',
     'rogue.mech.rule': '表 {number}',
     'rogue.mech.roll': '判定 {number}',
@@ -909,7 +910,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.mech.note.collapse': '各坍縮等級對應的坍縮值。資料中有三張表，但沒有註明各自在何時使用。',
     'rogue.mech.note.interpretation':
         '數值來自遊戲資料。「兩個思緒的稀有度平方之和決定產物等級」是根據欄位名稱推測的。',
-    'rogue.mech.note.tosses': '遊戲資料未註明這些結果屬於哪個事件。',
+    'rogue.mech.note.tosses': '遊戲資料未註明這些結果屬於哪個事件。結果相同的只列出一次。',
     'rogue.mech.toss': '投錢 {number}',
     'rogue.mech.rule': '表 {number}',
     'rogue.mech.roll': '判定 {number}',
@@ -1169,7 +1170,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.mech.note.interpretation':
         'The values are from the game data. That the squares of both rarities, added up, decide the tier of the result is inferred from the field names.',
     'rogue.mech.note.tosses':
-        'The game data does not say which encounter a result belongs to.',
+        'The game data does not say which encounter a result belongs to. Tosses with the same results are listed once.',
     'rogue.mech.toss': 'Toss {number}',
     'rogue.mech.rule': 'Table {number}',
     'rogue.mech.roll': 'Roll {number}',

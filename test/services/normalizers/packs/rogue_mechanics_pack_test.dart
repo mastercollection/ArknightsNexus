@@ -346,6 +346,35 @@ void main() {
     });
   });
 
+  test('a toss with the results of another is not listed again', () {
+    final table = rogueFixtureTable();
+    final copper =
+        ((table['modules']! as Map)['rogue_5'] as Map)['copper'] as Map;
+    final rows = (copper['copperDivineData'] as Map).cast<String, Map>();
+    final tosses = {for (final row in rows.values) row['groupId']};
+    copper['copperDivineData'] = {
+      ...rows,
+      for (final MapEntry(key: id, value: row) in rows.entries) ...{
+        '${id}_same': {...row, 'groupId': '${row['groupId']}_same'},
+        '${id}_other': {
+          ...row,
+          'groupId': '${row['groupId']}_other',
+          'showDesc': '${row['showDesc']}!',
+        },
+      },
+    };
+    final entries = rogueMechanicsPack
+        .normalize(rogueFixtureInput(table))['rogue_5']!
+        .section('tosses')!
+        .entries;
+    expect(
+      {for (final toss in entries) toss.id},
+      {
+        for (final id in tosses) ...[id, '${id}_other'],
+      },
+    );
+  });
+
   group('theme 6', () {
     test('has the weather, its policies and the parts', () {
       final weather = _section(6, 'weather').entries.single;
@@ -374,6 +403,13 @@ void main() {
             .entries
             .map((squad) => squad.unreleasedSource),
         [null, 'cn'],
+      );
+      // CN's months are not when the squads come to KR.
+      expect(
+        _section(6, 'monthly', of: rogueAheadFixture)
+            .entries
+            .map((squad) => squad.facts['month']),
+        ['2026-12', null],
       );
       // The region's own entries stay as they are, and nothing is twice.
       expect(

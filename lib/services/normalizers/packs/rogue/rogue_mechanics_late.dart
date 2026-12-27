@@ -205,24 +205,36 @@ List<RogueMechanicSection> rogueMechanics5(RogueTheme theme) {
           text: rogueString(row, 'luckyDesc'),
         ),
     ]),
-    // The table names neither the encounter a toss is in nor the zone.
-    ...rogueSection('tosses', [
-      for (final MapEntry(key: id, value: rows) in divinations.entries)
-        RogueMechanic(
-          id: id,
-          group: '@toss.${rogueString(rows.first, 'divineType')}',
-          levels: [
-            for (final MapEntry(key: result, value: ways)
-                in rogueRowsBy(rows, 'resultType').entries)
-              RogueMechanicLevel(
-                label: '@result.$result',
-                effect: {
-                  for (final way in ways) rogueString(way, 'showDesc'),
-                }.join('\n'),
-              ),
-          ],
+    // The table names neither the encounter a toss is in nor the zone, so
+    // tosses with the same results cannot be told apart: each is listed once.
+    ...rogueSection(
+      'tosses',
+      rogueDistinct(
+        [
+          for (final MapEntry(key: id, value: rows) in divinations.entries)
+            RogueMechanic(
+              id: id,
+              group: '@toss.${rogueString(rows.first, 'divineType')}',
+              levels: [
+                for (final MapEntry(key: result, value: ways)
+                    in rogueRowsBy(rows, 'resultType').entries)
+                  RogueMechanicLevel(
+                    label: '@result.$result',
+                    effect: {
+                      for (final way in ways) rogueString(way, 'showDesc'),
+                    }.join('\n'),
+                  ),
+              ],
+            ),
+        ],
+        (toss) => (
+          toss.group,
+          [
+            for (final level in toss.levels) '${level.label}: ${level.effect}',
+          ].join('\n'),
         ),
-    ]),
+      ),
+    ),
     ...rogueSection(
       'hours',
       rogueSteppedEntries(

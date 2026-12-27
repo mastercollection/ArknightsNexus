@@ -20,7 +20,7 @@ RogueMechanics normalizeRogueMechanics(
   var merged = _sectionsOf(topicId, theme);
   final known = {...theme.raw.items.keys, ..._idsOf(merged)};
   for (final (:source, theme: aheadTheme) in ahead) {
-    final sections = _sectionsOf(topicId, aheadTheme);
+    final sections = _sectionsOf(topicId, aheadTheme, isAhead: true);
     merged = _merge(merged, sections, source, known);
     known
       ..addAll(aheadTheme.raw.items.keys)
@@ -29,7 +29,12 @@ RogueMechanics normalizeRogueMechanics(
   return RogueMechanics(sections: merged);
 }
 
-List<RogueMechanicSection> _sectionsOf(String topicId, RogueTheme theme) => [
+List<RogueMechanicSection> _sectionsOf(
+  String topicId,
+  RogueTheme theme, {
+  bool isAhead = false,
+}) =>
+    [
       ...switch (topicId) {
         'rogue_1' => rogueMechanics1(theme),
         'rogue_2' => rogueMechanics2(theme),
@@ -39,7 +44,7 @@ List<RogueMechanicSection> _sectionsOf(String topicId, RogueTheme theme) => [
         'rogue_6' => rogueMechanics6(theme),
         _ => const <RogueMechanicSection>[],
       },
-      ..._listsOf(theme),
+      ..._listsOf(theme, isAhead: isAhead),
     ];
 
 Iterable<String> _idsOf(List<RogueMechanicSection> sections) => [
@@ -91,7 +96,12 @@ List<RogueMechanicSection> _merge(
 }
 
 /// Vouchers, tools, monthly squads and challenges, which all themes have.
-List<RogueMechanicSection> _listsOf(RogueTheme theme) {
+/// With [isAhead] they are those of a region ahead, whose months are not when
+/// the squads come to the pack's own region.
+List<RogueMechanicSection> _listsOf(
+  RogueTheme theme, {
+  required bool isAhead,
+}) {
   final lists = theme.raw.lists;
   return [
     ...rogueSection(
@@ -132,7 +142,7 @@ List<RogueMechanicSection> _listsOf(RogueTheme theme) {
           text: rogueString(row, 'teamDes'),
           facts: {
             if (rogueString(row, 'teamYear') case final year
-                when year.isNotEmpty)
+                when year.isNotEmpty && !isAhead)
               'month': '$year-${rogueString(row, 'teamMonth')}',
           },
           operatorIds: [
