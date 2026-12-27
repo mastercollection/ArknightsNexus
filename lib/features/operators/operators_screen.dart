@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +14,10 @@ import 'operators_list_controller.dart';
 import 'operators_list_view.dart';
 import 'operators_workspace.dart';
 
+/// Whether the address of the page follows the filters of the list, so that
+/// it can be copied and reloaded. Only the web shows an address.
+final operatorsAddressFollowsProvider = Provider<bool>((ref) => kIsWeb);
+
 /// `/operators` (port of `src/pages/operators.vue`, redesigned).
 ///
 /// From [operatorsMasterDetailWidth]: the master-detail [OperatorsWorkspace]
@@ -20,7 +27,8 @@ import 'operators_workspace.dart';
 ///
 /// The address can name a search, filters and an order
 /// (`/operators?class=Guard&rarity=6&sort=maxAtk`, see [OperatorsListLink]),
-/// so other pages can link to a filtered list.
+/// so other pages can link to a filtered list. On the web the address follows
+/// the list in turn ([operatorsAddressFollowsProvider]).
 class OperatorsScreen extends ConsumerStatefulWidget {
   const OperatorsScreen({this.initialQuery, super.key});
 
@@ -38,10 +46,57 @@ class _OperatorsScreenState extends ConsumerState<OperatorsScreen> {
   /// The address whose parameters were applied last.
   Uri? _appliedUri;
 
+  /// The address this page wrote last: it says what the list already has.
+  String? _written;
+  Timer? _writing;
+
   @override
   void initState() {
     super.initState();
     ref.read(operatorsListControllerProvider).ensureLoaded();
+  }
+
+  @override
+  void dispose() {
+    _writing?.cancel();
+    super.dispose();
+  }
+
+  /// Writes the address once the list has stood still for a moment, so that
+  /// typing does not write each letter.
+  void _scheduleAddress() {
+    if (!ref.read(operatorsAddressFollowsProvider)) {
+      return;
+    }
+    _writing?.cancel();
+    _writing = Timer(const Duration(milliseconds: 400), _writeAddress);
+  }
+
+  /// Puts the search, the filters and the order of the list in the address.
+  ///
+  /// The write is a `go` to this page. Under another page (an operator, a
+  /// sheet) it would close that, so it waits until this one shows again.
+  void _writeAddress() {
+    if (!mounted || !(ModalRoute.isCurrentOf(context) ?? true)) {
+      return;
+    }
+    final list = ref.read(operatorsListControllerProvider);
+    if (list.isLoading || list.errorMessage.isNotEmpty) {
+      // What a link asked for is only checked against the loaded list.
+      return;
+    }
+    final shown =
+        GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration.uri;
+    final location = list.link.location;
+    if (shown == null ||
+        shown.path != '/operators' ||
+        OperatorsListLink.parse(shown.queryParametersAll).location ==
+            location) {
+      return;
+    }
+    _written = location;
+    // In place of the shown one, without a history entry per filter.
+    Router.neglect(context, () => context.go(location));
   }
 
   /// The address of this page; one made of [OperatorsScreen.initialQuery]
@@ -66,6 +121,11 @@ class _OperatorsScreenState extends ConsumerState<OperatorsScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _applyRoute();
+    // Shown again (an operator or a sheet closed): what changed meanwhile
+    // is not in the address yet.
+    if (ModalRoute.isCurrentOf(context) ?? true) {
+      _scheduleAddress();
+    }
   }
 
   @override
@@ -84,6 +144,10 @@ class _OperatorsScreenState extends ConsumerState<OperatorsScreen> {
     _appliedUri = uri;
     final link = OperatorsListLink.parse(uri.queryParametersAll);
     final list = ref.read(operatorsListControllerProvider);
+    if (previous != null && link.location == _written) {
+      return;
+    }
+    _written = null;
     if (previous == null) {
       // A fresh address replaces what it names; returning without
       // parameters (PC deselect) keeps the current search and filters like
@@ -111,6 +175,11 @@ class _OperatorsScreenState extends ConsumerState<OperatorsScreen> {
   Widget build(BuildContext context) {
     // Keeps the shared list state alive while this page is mounted.
     ref.watch(operatorsListControllerProvider.select((_) => 0));
+    ref.listen(
+      operatorsListControllerProvider
+          .select((list) => (list.revision, list.isLoading)),
+      (_, __) => _scheduleAddress(),
+    );
     if (operatorsMasterDetail(context)) {
       return const OperatorsWorkspace();
     }

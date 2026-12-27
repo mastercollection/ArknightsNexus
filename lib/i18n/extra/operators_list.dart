@@ -64,7 +64,7 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
         '게임에서 빌려 쓸 수만 있는 오퍼레이터입니다. 오퍼레이터 수에는 넣지 않습니다.',
     'rd.operators.list2.reserve.failed': '획득 불가 오퍼레이터를 불러오지 못했습니다.',
     'rd.operators.list2.forms.others': '다른 직군: {classes}',
-    'rd.operators.list2.forms.line': '{class} 외 {count}직군',
+    'rd.operators.list2.forms.line': '{class} 외 {count}',
   },
   'cn': {
     'rd.operators.list2.search.placeholder': '搜索名称、代号、标签、技能',
