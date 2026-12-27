@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
+import '../../domain/packs/preview.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../../services/normalizers/packs/preview_pack.dart';
 import '../../services/operator_service.dart';
 import '../enemies/enemy_immunity.dart';
 import '../events/events_providers.dart';
@@ -44,3 +46,21 @@ final stageImmunityInfoOfProvider = FutureProvider.autoDispose
 /// [stageImmunityInfoOfProvider] of the selected region.
 final stageImmunityInfoProvider =
     ofSelectedRegionAutoDispose(stageImmunityInfoOfProvider);
+
+/// The enemies the regions ahead already have, which say where each comes
+/// from. The stage service took the enemies of a level from the same pack,
+/// so it is there when the level is. Fails with a `PackUnavailableFailure`.
+final previewEnemiesOfProvider =
+    FutureProvider.autoDispose.family<PreviewData, RegionCode>((ref, region) {
+  ref.watch(dataRevisionProvider);
+  final service = ref.watch(packServiceProvider);
+  return retriedOnReturn(
+    ref,
+    region,
+    () => service.load(region, previewPack, shard: PreviewShard.enemies),
+  );
+});
+
+/// [previewEnemiesOfProvider] of the selected region.
+final previewEnemiesProvider =
+    ofSelectedRegionAutoDispose(previewEnemiesOfProvider);

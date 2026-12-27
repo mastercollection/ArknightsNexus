@@ -35,11 +35,16 @@ final class PreviewData {
   final Map<String, PreviewContent> bySource;
 
   /// The enemy [enemyId] of the first source that has it.
-  EnemyEntry? enemy(String enemyId) {
-    for (final content in bySource.values) {
+  EnemyEntry? enemy(String enemyId) => _enemy(enemyId)?.$2;
+
+  /// Where [enemy] has it from: a key of [bySource].
+  String? sourceOfEnemy(String enemyId) => _enemy(enemyId)?.$1;
+
+  (String, EnemyEntry)? _enemy(String enemyId) {
+    for (final MapEntry(key: source, value: content) in bySource.entries) {
       for (final enemy in content.enemies) {
         if (enemy.enemyId == enemyId) {
-          return enemy;
+          return (source, enemy);
         }
       }
     }

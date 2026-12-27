@@ -96,6 +96,10 @@ void main() {
       expect(hollow.levels[0]!.maxHp, 5000);
       expect(data.enemy('enemy_10184_pppsbr')!.name, '滴答冰淇淋');
       expect(data.enemy('enemy_1007_slime'), isNull);
+      // What the badge beside such an enemy names.
+      expect(data.sourceOfEnemy('enemy_2133_shdopl'), 'en');
+      expect(data.sourceOfEnemy('enemy_10184_pppsbr'), 'cn');
+      expect(data.sourceOfEnemy('enemy_1007_slime'), isNull);
     });
 
     test('texts are cleaned like those of the snapshot', () {

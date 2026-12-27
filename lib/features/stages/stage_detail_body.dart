@@ -488,6 +488,9 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
         record: record,
       );
     }
+    // The level's region may not be the one an enemy's text comes from.
+    final preview =
+        ahead == null ? null : ref.watch(previewEnemiesProvider).valueOrNull;
     final enemies = detail == null || detail.enemies.isEmpty
         ? null
         : _EnemiesCard(
@@ -495,7 +498,9 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
             detail: detail,
             immunity: immunity,
             codex: codex,
-            ahead: ahead,
+            unreleasedSource: ahead == null
+                ? null
+                : (enemyId) => preview?.sourceOfEnemy(enemyId) ?? ahead.value,
           );
 
     return LayoutBuilder(
@@ -1439,7 +1444,7 @@ class _EnemiesCard extends StatefulWidget {
     required this.detail,
     required this.immunity,
     required this.codex,
-    this.ahead,
+    this.unreleasedSource,
   });
 
   final NexusI18n i18n;
@@ -1449,9 +1454,9 @@ class _EnemiesCard extends StatefulWidget {
   /// Whether the enemy codex is there to open an enemy in.
   final bool codex;
 
-  /// The region that has the level already, when the reader's does not: an
-  /// enemy only that one knows has its name and texts.
-  final RegionCode? ahead;
+  /// In a level the reader's region does not have yet: the region code an
+  /// enemy that region lacks has its name and texts from.
+  final String Function(String enemyId)? unreleasedSource;
 
   @override
   State<_EnemiesCard> createState() => _EnemiesCardState();
@@ -1488,8 +1493,11 @@ class _EnemiesCardState extends State<_EnemiesCard> {
   /// the level it comes at when that is not its first, and that its stats
   /// are this stage's.
   List<Widget> _marks(StageEnemy enemy) => [
-        if (widget.ahead case final ahead? when !enemy.inRegionData)
-          UnreleasedBadge(label: unreleasedLabel(i18n, ahead.value)),
+        if (widget.unreleasedSource case final sourceOf?
+            when !enemy.inRegionData)
+          UnreleasedBadge(
+            label: unreleasedLabel(i18n, sourceOf(enemy.enemyId)),
+          ),
         if (enemy.level > 0)
           RdPill(
             label: i18n.t('stages.enemyLevel', {'level': enemy.level}),

@@ -425,11 +425,49 @@ void main() {
         rioter,
       );
 
-      await _pumpBody(tester, ahead, const LevelSource(ref), size: size);
       final badge = find.byType(UnreleasedBadge, skipOffstage: false);
-      expect(badge, findsOneWidget);
-      expect(tester.widget<UnreleasedBadge>(badge).label, '미실장 · CN');
-      expect(tester.takeException(), isNull);
+      Future<void> expectBadge(FakePackService? packs, String label) async {
+        await _pumpBody(
+          tester,
+          ahead,
+          const LevelSource(ref),
+          size: size,
+          packs: packs,
+        );
+        expect(badge, findsOneWidget);
+        expect(tester.widget<UnreleasedBadge>(badge).label, label);
+        expect(tester.takeException(), isNull);
+      }
+
+      await expectBadge(packs, '미실장 · CN');
+      // A CN level, but the enemy's text is the one EN has.
+      await expectBadge(
+        FakePackService()
+          ..put(
+            RegionCode.kr,
+            previewPack,
+            PreviewData(
+              bySource: {
+                'en': PreviewContent(enemies: preview),
+                'cn': const PreviewContent(),
+              },
+            ),
+            shard: PreviewShard.enemies,
+          ),
+        '미실장 · EN',
+      );
+      // An enemy only the level defines: its text is the level's.
+      await expectBadge(
+        FakePackService()
+          ..put(
+            RegionCode.kr,
+            previewPack,
+            const PreviewData(bySource: {'en': PreviewContent()}),
+            shard: PreviewShard.enemies,
+          ),
+        '미실장 · CN',
+      );
+      await expectBadge(null, '미실장 · CN');
     });
   }
 
@@ -732,6 +770,7 @@ Future<void> _pumpBody(
   ValueChanged<String>? onVariant,
   bool settle = true,
   Size size = _desktop,
+  FakePackService? packs,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -740,6 +779,9 @@ Future<void> _pumpBody(
   await tester.pumpWidget(
     _scope(
       service,
+      packs: packs,
+      // Other packs are another app; without any the state is kept.
+      key: packs == null ? null : ObjectKey(packs),
       child: MaterialApp(
         theme: NexusTheme.dark(),
         home: StageDetailBody(
@@ -757,7 +799,12 @@ Future<void> _pumpBody(
   }
 }
 
-Widget _scope(StageService service, {required Widget child, Key? key}) {
+Widget _scope(
+  StageService service, {
+  required Widget child,
+  Key? key,
+  FakePackService? packs,
+}) {
   return ProviderScope(
     key: key,
     overrides: [
@@ -766,7 +813,7 @@ Widget _scope(StageService service, {required Widget child, Key? key}) {
       itemServiceProvider.overrideWithValue(const _CountingItemService()),
       imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
       appLoggerProvider.overrideWithValue(NoopAppLogger()),
-      ...stagePageFakes(),
+      ...stagePageFakes(packs: packs),
       // The tile and device names come from the region's snapshot, which
       // these tests do not go through.
       regionReferenceOfProvider
