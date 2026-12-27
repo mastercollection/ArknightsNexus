@@ -1,0 +1,25 @@
+{
+ "seasonInfo": [
+  {
+   "seasonId": "rune_season_0_1",
+   "startTs": 1599714000,
+   "endTs": 1600887599,
+   "name": "황무지 작전",
+   "medalGroupId": null
+  },
+  {
+   "seasonId": "rune_season_1_1",
+   "startTs": 1605070800,
+   "endTs": 1606244399,
+   "name": "파이라이트 작전",
+   "medalGroupId": "medalGroupActivityRune01"
+  },
+  {
+   "seasonId": "rune_season_12_1",
+   "startTs": 1696143600,
+   "endTs": 1697309999,
+   "name": "베이스포인트 작전",
+   "medalGroupId": "medalGroupActivityRune12"
+  }
+ ]
+}

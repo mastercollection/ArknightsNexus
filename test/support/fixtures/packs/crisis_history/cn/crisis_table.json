@@ -1,0 +1,18 @@
+{
+ "seasonInfo": [
+  {
+   "seasonId": "rune_season_0_1",
+   "startTs": 1584417600,
+   "endTs": 1585598399,
+   "name": "荒芜行动",
+   "medalGroupId": null
+  },
+  {
+   "seasonId": "rune_season_1_1",
+   "startTs": 1591070400,
+   "endTs": 1592251199,
+   "name": "黄铁行动",
+   "medalGroupId": "medalGroupActivityRune01"
+  }
+ ]
+}

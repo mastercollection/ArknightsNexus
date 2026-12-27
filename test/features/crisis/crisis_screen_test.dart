@@ -113,4 +113,38 @@ void main() {
       findsNWidgets(2),
     );
   });
+
+  for (final (label, size) in crisisSizes) {
+    testWidgets('$label opens at the season of its address', (tester) async {
+      final first = find.text(
+        kr.t('crisis.season', {'number': 1}),
+        skipOffstage: false,
+      );
+      await pumpCrisis(tester, size: size);
+      expect(tester.getTopLeft(first).dy, greaterThan(size.height / 2));
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpCrisis(
+        tester,
+        size: size,
+        location: crisisSeasonPath('recalRune_season_1'),
+      );
+      expect(tester.getTopLeft(first).dy, inInclusiveRange(0, size.height / 2));
+      expect(first.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a season the list does not have leaves it at the top',
+      (tester) async {
+    await pumpCrisis(
+      tester,
+      size: crisisSizes.first.$2,
+      location: crisisSeasonPath('nope'),
+    );
+    expect(
+      find.text(kr.t('crisis.season', {'number': 2})).hitTestable(),
+      findsOneWidget,
+    );
+  });
 }

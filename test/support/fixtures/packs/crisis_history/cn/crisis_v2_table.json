@@ -1,0 +1,45 @@
+{
+ "seasonInfoDataMap": {
+  "crisis_v2_season_3_1": {
+   "seasonId": "crisis_v2_season_3_1",
+   "startTs": 1738742400,
+   "endTs": 1739908799,
+   "name": "净罪作战",
+   "medalGroupId": "medalGroupActivityCrisisV203",
+   "medalId": "medal_activity_3crisisv2_01",
+   "crisisV2SeasonCode": "#3"
+  },
+  "crisis_v2_season_4_1": {
+   "seasonId": "crisis_v2_season_4_1",
+   "startTs": 1755158400,
+   "endTs": 1756324799,
+   "name": "弧光作战",
+   "medalGroupId": "medalGroupActivityCrisisV204",
+   "medalId": "medal_activity_4crisisv2_01",
+   "crisisV2SeasonCode": "#4"
+  }
+ },
+ "scoreLevelToAppraiseDataMap": {
+  "-1": {
+   "appraiseType": "RANK_D"
+  },
+  "0": {
+   "appraiseType": "RANK_C"
+  },
+  "50": {
+   "appraiseType": "RANK_B"
+  },
+  "150": {
+   "appraiseType": "RANK_A"
+  },
+  "300": {
+   "appraiseType": "RANK_S"
+  },
+  "400": {
+   "appraiseType": "RANK_SS"
+  },
+  "500": {
+   "appraiseType": "RANK_SSS"
+  }
+ }
+}
