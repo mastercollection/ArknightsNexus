@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../domain/packs/gacha.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/gacha_engine.dart';
+import '../../services/gacha_planner_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../events/events_format.dart';
+import '../gacha_planner/gacha_planner_tool.dart';
+import '../shared/app_prefs.dart';
 import '../shared/operator_picker.dart';
+import '../tools/nexus_tool.dart';
+import '../tools/tool_registry.dart';
 import 'gacha_pools_sheet.dart';
 import 'gacha_providers.dart';
 import 'gacha_widgets.dart';
@@ -157,6 +163,13 @@ class _PoolBox extends ConsumerWidget {
         .firstOrNull;
     final guarantee = pool.guarantee;
     final target = guarantee?.operatorId;
+    // The planner has the banners that are open or announced.
+    final plans = ref.watch(nexusToolsProvider).offers(gachaPlannerTool) &&
+        gachaSchedule(
+          view.data,
+          now: ref.watch(gachaClockProvider)(),
+          includeUnreleased: ref.watch(includeUnreleasedProvider),
+        ).any((row) => row.id == pool.id);
     return RdInset(
       key: const Key('gacha-pool'),
       child: Column(
@@ -248,6 +261,17 @@ class _PoolBox extends ConsumerWidget {
             expand: true,
             onPressed: onChange,
           ),
+          if (plans) ...[
+            const SizedBox(height: 8),
+            RdButton(
+              key: const Key('gacha-pool-plan'),
+              label: i18n.t(gachaPlannerTool.titleKey),
+              icon: gachaPlannerTool.icon,
+              height: 40,
+              expand: true,
+              onPressed: () => context.push(gachaPlannerPoolPath(pool.id)),
+            ),
+          ],
         ],
       ),
     );
