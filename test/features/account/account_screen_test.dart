@@ -14,7 +14,6 @@ import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart'
 import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/item_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
-import 'package:arknight_nexus/services/pack_service.dart';
 import 'package:arknight_nexus/services/roster_share_code.dart';
 import 'package:arknight_nexus/services/share_code.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
@@ -573,7 +572,7 @@ void main() {
         itemCounts: const {...accountItemCounts, '4002': 42},
         overrides: [
           // Counted in another isolate, which a test's clock does not wait for.
-          itemUsesProvider.overrideWith((ref) => ItemUses.of(const [])),
+          itemUsesOfProvider.overrideWith((ref, _) => ItemUses.of(const [])),
           packServiceProvider.overrideWithValue(FakePackService()),
           farmingServiceProvider
               .overrideWithValue(FakeFarmingService(const {})),

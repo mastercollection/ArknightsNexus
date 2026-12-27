@@ -66,30 +66,45 @@ void main() {
   }
 
   Future<void> expectNoData() async {
-    expect(await container.read(regionSnapshotProvider.future), isNull);
     expect(
-      (await container.read(recruitDataProvider.future)).isUsable,
+        await container.read(
+            regionSnapshotOfProvider(container.read(regionProvider)).future),
+        isNull);
+    expect(
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .isUsable,
       isFalse,
     );
     expect(await container.read(regionSyncStatusProvider.future), isNull);
     // The operator service checks again by itself and passes the failure on.
     await expectLater(
-      container.read(regionOperatorCountsProvider.future),
+      container.read(
+          regionOperatorCountsOfProvider(container.read(regionProvider))
+              .future),
       throwsStateError,
     );
   }
 
   Future<void> expectData() async {
     expect(
-      (await container.read(regionSnapshotProvider.future))!.region,
+      (await container.read(
+              regionSnapshotOfProvider(container.read(regionProvider)).future))!
+          .region,
       RegionCode.kr,
     );
     expect(
-      (await container.read(recruitDataProvider.future)).tags.single.name,
+      (await container.read(
+              recruitDataOfProvider(container.read(regionProvider)).future))
+          .tags
+          .single
+          .name,
       'Tag',
     );
     expect(
-      (await container.read(regionReferenceProvider.future)).rooms,
+      (await container.read(
+              regionReferenceOfProvider(container.read(regionProvider)).future))
+          .rooms,
       {'CONTROL': 'Room'},
     );
     expect(
@@ -97,7 +112,9 @@ void main() {
       isTrue,
     );
     expect(
-      await container.read(regionOperatorCountsProvider.future),
+      await container.read(
+          regionOperatorCountsOfProvider(container.read(regionProvider))
+              .future),
       const RegionOperatorCounts(native: 1, unreleased: 0),
     );
   }
@@ -138,7 +155,7 @@ void main() {
     final failedChecks = sync.ensured.length;
 
     sync.fail = false;
-    container.invalidate(regionSnapshotProvider);
+    container.invalidate(regionSnapshotOfProvider);
 
     await expectData();
     expect(revisions, [1]);
@@ -160,7 +177,7 @@ void main() {
     expect(blocks.single.isUsable, isFalse);
 
     sync.fail = false;
-    container.invalidate(regionSnapshotProvider);
+    container.invalidate(regionSnapshotOfProvider);
     await pumpEventQueue();
 
     expect(blocks.last.tags.single.name, 'Tag');
@@ -237,7 +254,9 @@ void main() {
     sync.fail = false;
     container.read(regionProvider.notifier).state = RegionCode.en;
     expect(
-      (await container.read(regionSnapshotProvider.future))!.region,
+      (await container.read(
+              regionSnapshotOfProvider(container.read(regionProvider)).future))!
+          .region,
       RegionCode.en,
     );
     // Its first check succeeded, so nothing was stale.

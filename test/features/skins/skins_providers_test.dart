@@ -12,8 +12,8 @@ void main() {
   test('the names of a region do not stand in for those of the next', () async {
     final container = ProviderContainer(
       overrides: [
-        regionSnapshotProvider.overrideWith(
-          (ref) => ref.watch(regionProvider) == RegionCode.kr
+        regionSnapshotOfProvider.overrideWith(
+          (ref, _) => ref.watch(regionProvider) == RegionCode.kr
               ? null
               : Completer<RegionSnapshot?>().future,
         ),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/account_profile.dart';
 import '../../domain/operator.dart';
 import '../../domain/user_data.dart';
@@ -11,17 +12,22 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/dps/dps_curve.dart';
 import '../../services/dps/dps_engine.dart';
 import '../../services/dps/dps_loadout.dart';
+import '../shared/region_async.dart';
 import '../shared/tool_state_persister.dart';
 import 'dps_tool.dart';
 
 /// One operator of the region; null when the region does not have it.
 /// Reloads with the region and the data revision.
-final dpsOperatorProvider =
-    FutureProvider.autoDispose.family<OperatorDetail?, String>((ref, id) {
-  final region = ref.watch(regionProvider);
+final dpsOperatorOfProvider = FutureProvider.autoDispose
+    .family<OperatorDetail?, (RegionCode, String)>((ref, key) {
+  final (region, id) = key;
   ref.watch(dataRevisionProvider);
   return ref.watch(operatorServiceProvider).getOperatorDetail(region, id);
 });
+
+/// [dpsOperatorOfProvider] of the selected region.
+final dpsOperatorProvider =
+    ofSelectedRegionFamilyAutoDispose(dpsOperatorOfProvider);
 
 /// The plan of each operator that has one.
 final dpsPlansProvider =

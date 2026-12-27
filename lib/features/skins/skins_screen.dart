@@ -6,6 +6,7 @@ import '../../domain/packs/skins.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
+import '../shared/region_async.dart';
 import 'outfit_sheet.dart';
 import 'outfit_widgets.dart';
 import 'skins_filter.dart';
@@ -173,7 +174,7 @@ class _GalleryState extends ConsumerState<_Gallery> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(skinsCatalogProvider);
+    final async = ref.watch(skinsCatalogProvider).orLoading;
     final filter = ref.watch(skinsFilterProvider);
     final grouping = ref.watch(skinsGroupingProvider);
     // Another result starts at the top.

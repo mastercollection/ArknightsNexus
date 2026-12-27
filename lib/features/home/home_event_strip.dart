@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data_sources/region_code.dart';
 import '../../domain/packs/events.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/event_service.dart';
@@ -21,17 +20,6 @@ import 'home_events.dart';
 import 'home_section_header.dart';
 import 'home_ticker.dart';
 
-/// The region's events together with the region they are of: while another
-/// region loads, or when it has no pack, the provider still holds the old
-/// value, and the strip must not show it under the new region.
-final homeEventsProvider =
-    FutureProvider.autoDispose<({RegionCode region, EventsData data})>(
-        (ref) async {
-  final region = ref.watch(regionProvider);
-  final data = await ref.watch(eventsDataProvider.future);
-  return (region: region, data: data);
-});
-
 /// What runs in the selected region now: events, seasons of the permanent
 /// modes, rewards left to claim, and the entry that opens next. Nothing at
 /// all while the event data is loading or not available; the rest of home
@@ -47,9 +35,9 @@ class HomeEventStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final events = ref.watch(homeEventsProvider);
+    final events = ref.watch(eventsDataProvider);
     final loaded = events.hasError ? null : events.valueOrNull;
-    if (loaded == null || loaded.region != ref.watch(regionProvider)) {
+    if (loaded == null) {
       return const SizedBox.shrink();
     }
     final i18n = ref.watch(i18nProvider);
@@ -74,7 +62,7 @@ class HomeEventStrip extends ConsumerWidget {
       clock: clock,
       nextChange: (now) {
         final change = nextHomeEventChange(
-          loaded.data,
+          loaded,
           now: EventService.epochSecondsOf(now),
         );
         return change == null ? null : EventService.dateTimeOf(change);
@@ -82,7 +70,7 @@ class HomeEventStrip extends ConsumerWidget {
       builder: (context, time) {
         final now = EventService.epochSecondsOf(time);
         final entries = homeEventEntries(
-          loaded.data,
+          loaded,
           now: now,
           includeUpcoming: includeUpcoming,
         );

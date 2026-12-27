@@ -90,7 +90,7 @@ class _SimPickerScreenState extends ConsumerState<SimPickerScreen> {
             message: '${stages.error}',
             action: RdButton(
               label: i18n.t('stages.retry'),
-              onPressed: () => ref.invalidate(simStagesProvider),
+              onPressed: () => ref.invalidate(simStagesOfProvider),
             ),
           ),
         ],

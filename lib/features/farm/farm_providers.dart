@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/penguin_matrix.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/farming_service.dart';
 import '../../services/item_service.dart';
 import '../shared/app_prefs.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 
 /// The clock behind "open today" and which drop periods run now. Read when
@@ -69,10 +70,11 @@ DateTime _matrixDue(PenguinMatrix? matrix, DateTime now) {
 /// the matrix is renewed while the page stays open. Every build asks the
 /// service, which answers with its session copy until that is too old; a
 /// page that opens later starts from the clock's new time.
-final farmDataProvider = FutureProvider.autoDispose<FarmData?>((ref) async {
+final farmDataOfProvider = FutureProvider.autoDispose
+    .family<FarmData?, RegionCode>((ref, region) async {
   // Everything is watched before the first gap: what a new build has not
   // watched again by then, Riverpod lets go of.
-  final snapshotFuture = ref.watch(regionSnapshotProvider.future);
+  final snapshotFuture = ref.watch(regionSnapshotOfProvider(region).future);
   // Unreadable preferences fall back to the region's server.
   final prefsRead = ref
       .watch(userPrefsProvider.future)
@@ -136,6 +138,9 @@ final farmDataProvider = FutureProvider.autoDispose<FarmData?>((ref) async {
   );
 });
 
+/// [farmDataOfProvider] of the selected region.
+final farmDataProvider = ofSelectedRegionAutoDispose(farmDataOfProvider);
+
 /// Builds [farmDataProvider] again when the clock has passed what it holds.
 ///
 /// Its own timer does this while the app runs. A device that slept does not
@@ -147,23 +152,26 @@ void refreshFarmDataIfStale(WidgetRef ref) {
     return;
   }
   if (!ref.read(farmClockProvider)().isBefore(data.validUntil)) {
-    ref.invalidate(farmDataProvider);
+    ref.invalidate(farmDataOfProvider);
   }
 }
 
 /// Owned counts by item id (only items the user has), read again whenever a
 /// page starts watching: the item pages change them without a revision bump.
-final farmOwnedCountsProvider =
-    FutureProvider.autoDispose<Map<String, int>>((ref) async {
+final farmOwnedCountsOfProvider = FutureProvider.autoDispose
+    .family<Map<String, int>, RegionCode>((ref, region) async {
   ref.watch(dataRevisionProvider);
-  final items = await ref
-      .watch(itemServiceProvider)
-      .listItems(ItemQuery(region: ref.watch(regionProvider)));
+  final items =
+      await ref.watch(itemServiceProvider).listItems(ItemQuery(region: region));
   return {
     for (final item in items)
       if (item.ownedCount > 0) item.itemId: item.ownedCount,
   };
 });
+
+/// [farmOwnedCountsOfProvider] of the selected region.
+final farmOwnedCountsProvider =
+    ofSelectedRegionAutoDispose(farmOwnedCountsOfProvider);
 
 /// How the farming pages narrow and order what they show. Kept for the
 /// session, so the page and the sources sheet agree.

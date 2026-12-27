@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/item.dart';
 import '../../domain/operator.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/item_service.dart';
 import '../../services/operator_service.dart';
 import '../../services/plan_cost_service.dart';
+import '../shared/region_async.dart';
 import 'plan_totals.dart';
 
 /// How [planShortageProvider] treats items the workshop can make.
@@ -32,10 +33,10 @@ final planSaveRevisionProvider = StateProvider<int>((ref) => 0);
 /// Recomputed whenever a screen starts to watch it, and with the region,
 /// `dataRevisionProvider` and the saves of the plan pages. A screen that
 /// changes owned counts or the plan while another one may be showing the
-/// shortage calls `ref.invalidate(planShortageProvider)`.
-final planShortageProvider = FutureProvider.autoDispose
-    .family<PlanShortage, PlanShortageMode>((ref, mode) async {
-  final region = ref.watch(regionProvider);
+/// shortage calls `ref.invalidate(planShortageOfProvider)`.
+final planShortageOfProvider = FutureProvider.autoDispose
+    .family<PlanShortage, (RegionCode, PlanShortageMode)>((ref, key) async {
+  final (region, mode) = key;
   ref.watch(dataRevisionProvider);
   ref.watch(planSaveRevisionProvider);
   final operatorService = ref.watch(operatorServiceProvider);
@@ -83,3 +84,7 @@ final planShortageProvider = FutureProvider.autoDispose
     formulas: await formulasFuture,
   );
 });
+
+/// [planShortageOfProvider] of the selected region.
+final planShortageProvider =
+    ofSelectedRegionFamilyAutoDispose(planShortageOfProvider);

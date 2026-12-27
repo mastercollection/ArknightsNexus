@@ -53,14 +53,11 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
 
   @override
   Widget build(BuildContext context) {
-    final region = ref.watch(regionProvider);
-    final farm = ref.watch(farmDataProvider).valueOrNull;
-    // While another region loads, the value is still the old region's.
-    final data = farm?.table.region == region ? farm : null;
+    final data = ref.watch(farmDataProvider).valueOrNull;
     final shortages = ref.watch(planShortageProvider(PlanShortageMode.planned));
     // The same count as on the item's page. What the recipes above a
     // material take is left out: it is the same need once more.
-    final shortage = shortages.isReloading ? null : shortages.valueOrNull;
+    final shortage = shortages.valueOrNull;
     int shortOf(String id) => shortage?.shortOf(id).ceil() ?? 0;
 
     final groups = stageDrops(

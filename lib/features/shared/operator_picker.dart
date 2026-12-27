@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
@@ -13,6 +14,7 @@ import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
 import 'app_prefs.dart';
 import 'operator_search.dart';
+import 'region_async.dart';
 
 /// Lets the user pick one operator: a full-height sheet on phones, a dialog
 /// on wider windows. Completes with its id, or with null when the sheet is
@@ -67,9 +69,8 @@ const _roomForSelection = 260.0;
 const _roomForButtons = 160.0;
 
 /// The region's operators as the operator list has them, newest first.
-final _operatorsProvider =
-    FutureProvider.autoDispose<List<OperatorSummary>>((ref) async {
-  final region = ref.watch(regionProvider);
+final _operatorsOfProvider = FutureProvider.autoDispose
+    .family<List<OperatorSummary>, RegionCode>((ref, region) async {
   ref.watch(dataRevisionProvider);
   final operators = await ref
       .watch(operatorServiceProvider)
@@ -79,6 +80,9 @@ final _operatorsProvider =
     ...operators.where((operator) => operator.isUnreleased),
   ];
 });
+
+/// [_operatorsOfProvider] of the selected region.
+final _operatorsProvider = ofSelectedRegionAutoDispose(_operatorsOfProvider);
 
 /// The professions in the game's order.
 const _professions = [
@@ -275,7 +279,7 @@ class _OperatorPickerState extends ConsumerState<_OperatorPicker> {
                 i18n: i18n,
                 error: operators.error!,
                 layout: RdStateLayout.left,
-                onRetry: () => ref.invalidate(_operatorsProvider),
+                onRetry: () => ref.invalidate(_operatorsOfProvider),
               ),
             )
           : top(RdToolLoading(i18n: i18n));

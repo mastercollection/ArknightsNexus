@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/region_async.dart';
 import 'rogue_events_tab.dart';
 import 'rogue_operations_tab.dart';
 import 'rogue_overview_tab.dart';
@@ -44,7 +45,7 @@ class RogueTopicScreen extends ConsumerWidget {
       backFallback: rogueTool.path,
       scrollable: false,
       headerBottom: _TabBar(topicId: topicId, selected: tab, i18n: i18n),
-      child: guide.when(
+      child: guide.orLoading.when(
         skipLoadingOnReload: true,
         loading: () => Align(
           alignment: Alignment.topCenter,
@@ -55,7 +56,7 @@ class RogueTopicScreen extends ConsumerWidget {
           child: ToolFailureView(
             i18n: i18n,
             error: error,
-            onRetry: () => ref.invalidate(rogueGuideProvider(topicId)),
+            onRetry: () => ref.invalidate(rogueGuideOfProvider),
           ),
         ),
         data: (guide) => switch (tab) {

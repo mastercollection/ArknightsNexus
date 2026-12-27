@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/packs/rogue.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/region_async.dart';
 import 'rogue_providers.dart';
 import 'rogue_tool.dart';
 import 'rogue_widgets.dart';
@@ -22,13 +23,13 @@ class RogueScreen extends ConsumerWidget {
       title: i18n.t(rogueTool.titleKey),
       subtitle: i18n.t(rogueTool.summaryKey),
       backTooltip: i18n.t('kit.back'),
-      child: ref.watch(rogueIndexProvider).when(
+      child: ref.watch(rogueIndexProvider).orLoading.when(
             skipLoadingOnReload: true,
             loading: () => RdToolLoading(i18n: i18n),
             error: (error, _) => ToolFailureView(
               i18n: i18n,
               error: error,
-              onRetry: () => ref.invalidate(rogueIndexProvider),
+              onRetry: () => ref.invalidate(rogueIndexOfProvider),
             ),
             data: (index) => RdAutoGrid(
               minTileWidth: 440,

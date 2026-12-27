@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../domain/user_data.dart';
 import '../../i18n/nexus_i18n.dart';
@@ -13,6 +14,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../plan/plan_shortage.dart';
 import '../plan/plan_totals.dart';
 import '../shared/number_format.dart';
+import '../shared/region_async.dart';
 
 /// How many planned operators the home card lists before "+N more": the
 /// phone card stacks them, the PC card sets them beside the farming notice.
@@ -50,9 +52,8 @@ class HomePlanSummary {
 
 /// Loads the user's plan for the selected region. Nothing but the user data
 /// is read when the plan is empty.
-final homePlanSummaryProvider =
-    FutureProvider.autoDispose<HomePlanSummary>((ref) async {
-  final region = ref.watch(regionProvider);
+final homePlanSummaryOfProvider = FutureProvider.autoDispose
+    .family<HomePlanSummary, RegionCode>((ref, region) async {
   ref.watch(dataRevisionProvider);
   // The operator plan page also saves while it closes, when home is already
   // the visible page. A refresh, not a dependency: the card keeps the old
@@ -100,6 +101,10 @@ final homePlanSummaryProvider =
     lmdShortage: totals.lmdShortage,
   );
 });
+
+/// [homePlanSummaryOfProvider] of the selected region.
+final homePlanSummaryProvider =
+    ofSelectedRegionAutoDispose(homePlanSummaryOfProvider);
 
 /// "육성 계획 요약" card with the planned operators. [compact] is the phone
 /// variant (two stats, everything stacked); PC shows three stats and the

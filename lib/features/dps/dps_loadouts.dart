@@ -262,8 +262,7 @@ class DpsLoadoutCard extends ConsumerWidget {
             tooltip: i18n.t('kit.retry'),
             filled: false,
             size: 40,
-            onPressed: () =>
-                ref.invalidate(dpsOperatorProvider(loadout.operatorId)),
+            onPressed: () => ref.invalidate(dpsOperatorOfProvider),
           ),
         if (detail == null)
           RdIconButton(

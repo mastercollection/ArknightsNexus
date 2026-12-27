@@ -26,7 +26,7 @@ class StageAnnihilationCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(eventsDataProvider);
-    final events = data.isReloading ? null : data.valueOrNull;
+    final events = data.valueOrNull;
     if (events == null) {
       if (data.isLoading) {
         return StageSection(
@@ -59,7 +59,7 @@ class StageAnnihilationCard extends ConsumerWidget {
             RdButton(
               label: i18n.t('kit.retry'),
               variant: RdButtonVariant.tonal,
-              onPressed: () => ref.invalidate(eventsDataProvider),
+              onPressed: () => ref.invalidate(eventsDataOfProvider),
             ),
           ],
         ),

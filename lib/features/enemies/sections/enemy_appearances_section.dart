@@ -6,6 +6,7 @@ import '../../../domain/stage.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
 import '../../events/events_providers.dart';
+import '../../shared/region_async.dart';
 import '../../stages/stages_screen.dart';
 import '../enemy_appearances.dart';
 import 'enemy_section.dart';
@@ -56,15 +57,15 @@ class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
     // A failed events pack only costs headings, so nothing else asks for it
     // again; it failed for the same reason more often than not.
     if (ref.read(eventsDataProvider).hasError) {
-      ref.invalidate(eventsDataProvider);
+      ref.invalidate(eventsDataOfProvider);
     }
-    ref.invalidate(enemyAppearanceIndexProvider);
+    ref.invalidate(enemyAppearanceIndexOfProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     final i18n = widget.i18n;
-    return ref.watch(enemyAppearanceIndexProvider).when(
+    return ref.watch(enemyAppearanceIndexProvider).orLoading.when(
           skipLoadingOnReload: true,
           loading: () => Text(i18n.t('kit.loading'), style: RdText.muted),
           error: (error, _) => ToolFailureView(

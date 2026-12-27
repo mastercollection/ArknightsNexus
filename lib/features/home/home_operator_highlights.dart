@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/operator_service.dart';
@@ -12,6 +13,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
     show UnreleasedBadge, unreleasedLabel;
 import '../shared/number_format.dart';
+import '../shared/region_async.dart';
 import '../shared/region_sync.dart';
 import 'home_section_header.dart';
 
@@ -41,9 +43,8 @@ class HomeOperatorHighlights {
 /// Reads [HomeOperatorHighlights] from the region's operator summaries,
 /// which the snapshot keeps newest first. Empty until the region has data;
 /// reloads on region change and after a sync.
-final homeOperatorHighlightsProvider =
-    FutureProvider.autoDispose<HomeOperatorHighlights>((ref) async {
-  final region = ref.watch(regionProvider);
+final homeOperatorHighlightsOfProvider = FutureProvider.autoDispose
+    .family<HomeOperatorHighlights, RegionCode>((ref, region) async {
   final status = await ref.watch(regionSyncStatusProvider.future);
   if (status?.isReady != true) {
     return const HomeOperatorHighlights();
@@ -70,6 +71,10 @@ final homeOperatorHighlightsProvider =
     unreleasedCount: unreleasedCount,
   );
 });
+
+/// [homeOperatorHighlightsOfProvider] of the selected region.
+final homeOperatorHighlightsProvider =
+    ofSelectedRegionAutoDispose(homeOperatorHighlightsOfProvider);
 
 void _openOperator(BuildContext context, OperatorSummary operator) =>
     context.push('/operators/${Uri.encodeComponent(operator.id)}');

@@ -119,7 +119,7 @@ Future<void> pumpEvents(
     settle: settle,
     overrides: [
       packServiceProvider.overrideWithValue(packs ?? eventsFakePacks()),
-      eventsLookupProvider.overrideWith((ref) async => shown),
+      eventsLookupOfProvider.overrideWith((ref, _) async => shown),
       eventsClockProvider.overrideWithValue(
         () => DateTime.fromMillisecondsSinceEpoch(nowSeconds * 1000),
       ),

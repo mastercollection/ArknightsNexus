@@ -75,7 +75,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final top = router.routerDelegate.currentConfiguration.lastOrNull;
     final onHome = top?.matchedLocation == '/';
     if (onHome && !_wasOnHome) {
-      ref.invalidate(homePlanSummaryProvider);
+      ref.invalidate(homePlanSummaryOfProvider);
     }
     _wasOnHome = onHome;
   }

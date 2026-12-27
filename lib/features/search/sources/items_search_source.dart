@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/item.dart';
+import '../../../i18n/nexus_i18n.dart';
 import '../../shared/app_prefs.dart';
 import '../../shared/region_snapshot_providers.dart';
 import '../search_match.dart';
@@ -48,7 +49,9 @@ class ItemsSearchSource extends SearchSource {
 
 final itemsSearchIndexProvider =
     FutureProvider<SearchIndex<SearchHit>>((ref) async {
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+  final snapshot = await ref.watch(
+    regionSnapshotOfProvider(ref.watch(regionProvider)).future,
+  );
   return itemsSearchIndex(snapshot?.items ?? const []);
 });
 

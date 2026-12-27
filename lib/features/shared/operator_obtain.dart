@@ -1,17 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/packs/gacha.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/gacha_service.dart';
+import 'region_async.dart';
 
 /// The selected region's banners. Reloads with the region and after a sync,
 /// which may have seen a newer pack.
-final gachaDataProvider = FutureProvider<GachaData>((ref) {
-  final region = ref.watch(regionProvider);
+final gachaDataOfProvider =
+    FutureProvider.family<GachaData, RegionCode>((ref, region) {
   ref.watch(dataRevisionProvider);
-  return ref.watch(gachaServiceProvider).load(region);
+  final service = ref.watch(gachaServiceProvider);
+  return retriedOnReturn(ref, region, () => service.load(region));
 });
+
+/// [gachaDataOfProvider] of the selected region.
+final gachaDataProvider = ofSelectedRegion(gachaDataOfProvider);
 
 /// What the headhunting data says about how operators are obtained.
 class OperatorObtainFlags {
@@ -29,9 +34,7 @@ class OperatorObtainFlags {
 
 /// Empty while the pack is loading or not available.
 final operatorObtainFlagsProvider = Provider<OperatorObtainFlags>((ref) {
-  final data = ref.watch(gachaDataProvider);
-  // While a changed region loads, the value is still the last region's.
-  final pack = data.isLoading ? null : data.valueOrNull;
+  final pack = ref.watch(gachaDataProvider).valueOrNull;
   return pack == null
       ? const OperatorObtainFlags()
       : OperatorObtainFlags(

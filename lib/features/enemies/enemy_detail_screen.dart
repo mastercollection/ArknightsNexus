@@ -6,6 +6,7 @@ import '../../domain/stage.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/enemy_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'enemies_screen.dart';
 import 'enemies_tool.dart';
@@ -82,12 +83,12 @@ class _EnemyDetailViewState extends ConsumerState<EnemyDetailView> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final codexState = ref.watch(enemyCodexProvider);
+    final codexState = ref.watch(enemyCodexProvider).orLoading;
     if (codexState.hasError && !codexState.hasValue) {
       return ToolFailureView(
         i18n: i18n,
         error: codexState.error!,
-        onRetry: () => ref.invalidate(regionSnapshotProvider),
+        onRetry: () => ref.invalidate(regionSnapshotOfProvider),
       );
     }
     if (!codexState.hasValue) {

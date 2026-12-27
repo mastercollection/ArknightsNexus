@@ -90,8 +90,8 @@ Future<HomeMemoryUserDataRepository> _pump(
       userDataServiceProvider.overrideWithValue(UserDataService(repository)),
       gachaClockProvider.overrideWithValue(() => _now),
       gachaRandomProvider.overrideWithValue(() => Random(11)),
-      gachaItemNamesProvider.overrideWith(
-        (ref) async => {'LIMITED_TKT_GACHA_10_7301': '봉인된 서약 헤드헌팅 허가증'},
+      gachaItemNamesOfProvider.overrideWith(
+        (ref, _) async => {'LIMITED_TKT_GACHA_10_7301': '봉인된 서약 헤드헌팅 허가증'},
       ),
       ...overrides,
     ],

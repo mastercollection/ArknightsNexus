@@ -154,7 +154,7 @@ class _StagesScreenState extends ConsumerState<StagesScreen> {
     final notice = namesFailed
         ? _NamesNotice(
             i18n: i18n,
-            onRetry: () => ref.invalidate(eventsDataProvider),
+            onRetry: () => ref.invalidate(eventsDataOfProvider),
           )
         : null;
     final event = group?.event;

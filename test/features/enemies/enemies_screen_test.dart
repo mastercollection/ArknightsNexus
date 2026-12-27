@@ -373,7 +373,7 @@ void main() {
           size: size,
           overrides: [
             ...enemyOverrides(fixture),
-            regionSnapshotProvider.overrideWith((ref) async {
+            regionSnapshotOfProvider.overrideWith((ref, _) async {
               reads++;
               return reads == 1 ? null : fixture.snapshot();
             }),
@@ -398,7 +398,7 @@ void main() {
           size: size,
           overrides: [
             ...enemyOverrides(fixture),
-            regionSnapshotProvider.overrideWith((ref) async {
+            regionSnapshotOfProvider.overrideWith((ref, _) async {
               reads++;
               if (reads == 1) {
                 throw StateError('broken snapshot');

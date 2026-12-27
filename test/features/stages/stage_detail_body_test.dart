@@ -702,7 +702,8 @@ Widget _scope(StageService service, {required Widget child, Key? key}) {
       ...stagePageFakes(),
       // The tile and device names come from the region's snapshot, which
       // these tests do not go through.
-      regionReferenceProvider.overrideWith((ref) => const RegionReference()),
+      regionReferenceOfProvider
+          .overrideWith((ref, _) => const RegionReference()),
     ],
     child: child,
   );

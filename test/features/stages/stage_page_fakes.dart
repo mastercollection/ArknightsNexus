@@ -32,10 +32,10 @@ List<Override> stagePageFakes({
   return [
     packServiceProvider.overrideWithValue(service),
     eventsClockProvider.overrideWithValue(() => StageListsFixture.now),
-    regionSnapshotProvider.overrideWith((ref) => null),
-    farmDataProvider.overrideWith((ref) => farm),
-    planShortageProvider.overrideWith(
-      (ref, mode) => mode == PlanShortageMode.planned
+    regionSnapshotOfProvider.overrideWith((ref, _) => null),
+    farmDataOfProvider.overrideWith((ref, _) => farm),
+    planShortageOfProvider.overrideWith(
+      (ref, key) => key.$2 == PlanShortageMode.planned
           ? shortage
           : throw StateError('no page of the stages shows this count'),
     ),

@@ -62,7 +62,7 @@ Future<void> pumpPlanPage(
           UserDataService(userDataRepository),
         ),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
-        regionSnapshotProvider.overrideWith((ref) async => snapshot),
+        regionSnapshotOfProvider.overrideWith((ref, _) async => snapshot),
         farmClockProvider.overrideWithValue(() => farmFixtureNow),
         farmingServiceProvider.overrideWithValue(
           FakeFarmingService({if (matrix != null) matrix.server: matrix}),

@@ -56,7 +56,7 @@ List<Override> searchOverrides({
   final data = snapshot ?? searchFixture();
   return [
     searchEnabledProvider.overrideWithValue(true),
-    regionSnapshotProvider.overrideWith((ref) async => data),
+    regionSnapshotOfProvider.overrideWith((ref, _) async => data),
     operatorServiceProvider.overrideWithValue(
       HomeFakeOperatorService(
         summaries: [

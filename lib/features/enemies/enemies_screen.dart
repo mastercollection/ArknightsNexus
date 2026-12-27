@@ -9,6 +9,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/enemy_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/number_format.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'enemies_tool.dart';
 import 'enemy_detail_screen.dart';
@@ -532,14 +533,14 @@ class _EnemyGridState extends ConsumerState<_EnemyGrid> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final codexState = ref.watch(enemyCodexProvider);
+    final codexState = ref.watch(enemyCodexProvider).orLoading;
     final list = ref.watch(enemiesListControllerProvider);
     if (codexState.hasError && !codexState.hasValue) {
       return _state(
         ToolFailureView(
           i18n: i18n,
           error: codexState.error!,
-          onRetry: () => ref.invalidate(regionSnapshotProvider),
+          onRetry: () => ref.invalidate(regionSnapshotOfProvider),
         ),
       );
     }

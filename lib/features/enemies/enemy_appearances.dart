@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data_sources/region_code.dart';
 import '../../domain/packs/events.dart';
 import '../../domain/packs/level_index.dart';
 import '../../domain/stage.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/level_index_service.dart';
 import '../../services/normalizers/stage_rune_applier.dart';
 import '../events/events_providers.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import '../stages/stage_format.dart';
 
@@ -673,19 +674,25 @@ class _Zone {
 /// The selected region's level index joined with its stages. Fails with
 /// `PackUnavailableFailure` where the index cannot be had; without the
 /// events pack it goes by the zone names of the stage table.
-final enemyAppearanceIndexProvider =
-    FutureProvider<EnemyAppearanceIndex>((ref) async {
-  final region = ref.watch(regionProvider);
+final enemyAppearanceIndexOfProvider =
+    FutureProvider.family<EnemyAppearanceIndex, RegionCode>((ref, region) {
   final service = ref.watch(levelIndexServiceProvider);
-  final events = _orNull(ref.watch(eventsDataProvider.future));
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
-  final index = await service.index(region);
-  return EnemyAppearanceIndex(
-    stages: snapshot?.stages ?? const [],
-    index: index,
-    events: await events,
-  );
+  final events = _orNull(ref.watch(eventsDataOfProvider(region).future));
+  final snapshot = ref.watch(regionSnapshotOfProvider(region).future);
+  return retriedOnReturn(ref, region, () async {
+    final stages = (await snapshot)?.stages;
+    final index = await service.index(region);
+    return EnemyAppearanceIndex(
+      stages: stages ?? const [],
+      index: index,
+      events: await events,
+    );
+  });
 });
+
+/// [enemyAppearanceIndexOfProvider] of the selected region.
+final enemyAppearanceIndexProvider =
+    ofSelectedRegion(enemyAppearanceIndexOfProvider);
 
 Future<T?> _orNull<T>(Future<T> future) async {
   try {

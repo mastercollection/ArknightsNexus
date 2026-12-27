@@ -74,7 +74,7 @@ void main() {
         overrides: [
           ...enemyOverrides(fixture),
           if (!withArchive)
-            regionSnapshotProvider.overrideWith((ref) async => null),
+            regionSnapshotOfProvider.overrideWith((ref, _) async => null),
         ],
         child: MaterialApp.router(
           theme: NexusTheme.dark(),

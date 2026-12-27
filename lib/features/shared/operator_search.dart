@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
+import 'region_async.dart';
 import 'region_snapshot_providers.dart';
 
 /// Normalizes a search box value for [operatorMatchesQuery]: trimmed, lower
@@ -309,14 +311,19 @@ class OperatorSearchIndex {
 /// snapshot; empty until the region has data. Loading it decodes the whole
 /// snapshot (on a background isolate on native builds), so the list shows
 /// first and the search widens when this arrives.
-final operatorSearchNamesProvider =
-    FutureProvider<Map<String, OperatorSearchNames>>((ref) async {
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+final operatorSearchNamesOfProvider =
+    FutureProvider.family<Map<String, OperatorSearchNames>, RegionCode>(
+        (ref, region) async {
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   return {
     for (final operator in snapshot?.operators ?? const <OperatorDetail>[])
       operator.id: OperatorSearchNames.of(operator),
   };
 });
+
+/// [operatorSearchNamesOfProvider] of the selected region.
+final operatorSearchNamesProvider =
+    ofSelectedRegion(operatorSearchNamesOfProvider);
 
 class _Text {
   _Text(this.raw) : folded = _fold(raw);

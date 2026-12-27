@@ -269,7 +269,7 @@ void main() {
       size: desktopSize,
       overrides: [
         eventsClockProvider.overrideWithValue(() => _time(season.start)),
-        eventsDataProvider.overrideWith((ref) async {
+        eventsDataOfProvider.overrideWith((ref, _) async {
           ref.watch(dataRevisionProvider);
           if (loads++ > 0) {
             await gate.future;

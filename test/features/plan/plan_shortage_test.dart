@@ -62,7 +62,9 @@ void main() {
       PlanShortageMode mode,
     ) {
       container.listen(planShortageProvider(mode), (previous, next) {});
-      return container.read(planShortageProvider(mode).future);
+      return container.read(
+          planShortageOfProvider((container.read(regionProvider), mode))
+              .future);
     }
 
     setUp(() {
@@ -202,20 +204,20 @@ void main() {
         ],
       );
       container0.read(planSaveRevisionProvider.notifier).state++;
-      final afterSave = await container0
-          .read(planShortageProvider(PlanShortageMode.planned).future);
+      final afterSave = await container0.read(planShortageOfProvider(
+          (container0.read(regionProvider), PlanShortageMode.planned)).future);
       expect(afterSave.shortOf('3303'), 0);
       expect(afterSave.entries.containsKey('3303'), isFalse);
 
       final reads = itemService.itemReads;
       container0.read(dataRevisionProvider.notifier).state++;
-      await container0
-          .read(planShortageProvider(PlanShortageMode.planned).future);
+      await container0.read(planShortageOfProvider(
+          (container0.read(regionProvider), PlanShortageMode.planned)).future);
       expect(itemService.itemReads, reads + 1);
 
       container0.read(regionProvider.notifier).state = RegionCode.en;
-      await container0
-          .read(planShortageProvider(PlanShortageMode.planned).future);
+      await container0.read(planShortageOfProvider(
+          (container0.read(regionProvider), PlanShortageMode.planned)).future);
       expect(itemService.lastRegion, RegionCode.en);
     });
   });

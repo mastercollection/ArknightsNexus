@@ -212,6 +212,14 @@ class StageZoneNames {
     final event = eventOf(stage);
     return event == null || event.name == zone ? zone : '${event.name} · $zone';
   }
+
+  /// [labelOf] beside the stage's code and name; null while the name is not
+  /// known, as an id says nothing there, and for an Annihilation operation
+  /// whose code already is the region.
+  String? headingOf(StageSummary stage) {
+    final label = labelOf(stage);
+    return label == stage.zoneId || label == stage.code ? null : label;
+  }
 }
 
 /// The stages of one zone, in stage table order.

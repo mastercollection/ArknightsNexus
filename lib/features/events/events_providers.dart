@@ -1,27 +1,36 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/item.dart';
 import '../../domain/packs/events.dart';
-import '../../i18n/nexus_i18n.dart';
 import '../../services/event_service.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 
 /// The selected region's events. Reloads with the region and after a sync,
 /// which may have seen a newer pack.
-final eventsDataProvider = FutureProvider<EventsData>((ref) {
-  final region = ref.watch(regionProvider);
+final eventsDataOfProvider =
+    FutureProvider.family<EventsData, RegionCode>((ref, region) {
   ref.watch(dataRevisionProvider);
-  return ref.watch(eventServiceProvider).load(region);
+  final service = ref.watch(eventServiceProvider);
+  return retriedOnReturn(ref, region, () => service.load(region));
 });
+
+/// [eventsDataOfProvider] of the selected region.
+final eventsDataProvider = ofSelectedRegion(eventsDataOfProvider);
 
 /// The missions of the selected region's events; only read by an event's
 /// page.
-final eventMissionsProvider = FutureProvider<EventMissionsData>((ref) {
-  final region = ref.watch(regionProvider);
+final eventMissionsOfProvider =
+    FutureProvider.family<EventMissionsData, RegionCode>((ref, region) {
   ref.watch(dataRevisionProvider);
-  return ref.watch(eventServiceProvider).loadMissions(region);
+  final service = ref.watch(eventServiceProvider);
+  return retriedOnReturn(ref, region, () => service.loadMissions(region));
 });
+
+/// [eventMissionsOfProvider] of the selected region.
+final eventMissionsProvider = ofSelectedRegion(eventMissionsOfProvider);
 
 /// The time the pages compare event dates with; a test pins it.
 final eventsClockProvider = Provider<DateTime Function()>((ref) {
@@ -53,8 +62,9 @@ class EventsLookup {
 }
 
 /// Empty until the region has data.
-final eventsLookupProvider = FutureProvider<EventsLookup>((ref) async {
-  final snapshot = await ref.watch(regionSnapshotProvider.future);
+final eventsLookupOfProvider =
+    FutureProvider.family<EventsLookup, RegionCode>((ref, region) async {
+  final snapshot = await ref.watch(regionSnapshotOfProvider(region).future);
   if (snapshot == null) {
     return EventsLookup.empty;
   }
@@ -70,3 +80,6 @@ final eventsLookupProvider = FutureProvider<EventsLookup>((ref) async {
     stageIds: {for (final stage in snapshot.stages) stage.stageId},
   );
 });
+
+/// [eventsLookupOfProvider] of the selected region.
+final eventsLookupProvider = ofSelectedRegion(eventsLookupOfProvider);

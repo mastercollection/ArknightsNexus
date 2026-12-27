@@ -6,6 +6,7 @@ import '../../domain/level_ref.dart';
 import '../../domain/packs/rogue_guide.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../shared/region_async.dart';
 import '../stages/stage_detail_body.dart';
 import 'rogue_filter.dart';
 import 'rogue_providers.dart';
@@ -32,8 +33,7 @@ class RogueOperationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final provider = rogueGuideProvider(topicId);
-    final guide = ref.watch(provider);
+    final guide = ref.watch(rogueGuideProvider(topicId));
     final fallback = roguePath(topicId, tab: RogueTab.operations);
     final operation = guide.valueOrNull?.operation(stageId);
     if (operation != null) {
@@ -54,13 +54,13 @@ class RogueOperationScreen extends ConsumerWidget {
       title: i18n.t('rogue.tab.operations'),
       backTooltip: i18n.t('kit.back'),
       backFallback: fallback,
-      child: guide.when(
+      child: guide.orLoading.when(
         skipLoadingOnReload: true,
         loading: () => RdToolLoading(i18n: i18n),
         error: (error, _) => ToolFailureView(
           i18n: i18n,
           error: error,
-          onRetry: () => ref.invalidate(provider),
+          onRetry: () => ref.invalidate(rogueGuideOfProvider),
         ),
         data: (_) => RdStatePanel(
           kind: RdStateKind.empty,

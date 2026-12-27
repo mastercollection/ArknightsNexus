@@ -114,8 +114,8 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           .saveUserItemCount(itemId, normalized);
       if (mounted && current()) {
         setState(() => _count = saved);
-        ref.invalidate(itemDepotProvider);
-        ref.invalidate(planShortageProvider);
+        ref.invalidate(itemDepotOfProvider);
+        ref.invalidate(planShortageOfProvider);
       }
     } catch (error) {
       if (mounted && current()) {
@@ -166,7 +166,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           action: RdButton(
             label: i18n.t('kit.retry'),
             variant: RdButtonVariant.tonal,
-            onPressed: () => ref.invalidate(regionSnapshotProvider),
+            onPressed: () => ref.invalidate(regionSnapshotOfProvider),
           ),
         ),
       ];
@@ -522,7 +522,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
               i18n: i18n,
               error: eventsState.error!,
               layout: RdStateLayout.left,
-              onRetry: () => ref.invalidate(eventsDataProvider),
+              onRetry: () => ref.invalidate(eventsDataOfProvider),
             ),
           ],
         ),
@@ -577,7 +577,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
             i18n: i18n,
             error: error,
             layout: RdStateLayout.left,
-            onRetry: () => ref.invalidate(itemExtrasProvider),
+            onRetry: () => ref.invalidate(itemExtrasOfProvider),
           ),
         ],
       );

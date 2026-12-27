@@ -10,6 +10,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
 import '../enemies/enemies_tool.dart';
 import '../events/events_widgets.dart';
+import '../shared/region_async.dart';
 import '../stages/stages_screen.dart';
 import '../tools/tool_registry.dart';
 import 'sss_providers.dart';
@@ -29,7 +30,7 @@ class SssTowerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(sssDataProvider);
+    final async = ref.watch(sssDataProvider).orLoading;
     final data = async.valueOrNull;
     final tower = data?.tower(towerId);
     final retired =

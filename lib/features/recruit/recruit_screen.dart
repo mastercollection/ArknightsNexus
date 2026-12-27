@@ -9,6 +9,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/recruit_engine.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/operator_favorites.dart';
+import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'recruit_providers.dart';
 import 'recruit_sheets.dart';
@@ -66,7 +67,7 @@ class _RecruitScreenState extends ConsumerState<RecruitScreen> {
       _followLink();
     }
 
-    final Widget body = switch (view) {
+    final Widget body = switch (view.orLoading) {
       AsyncData(:final value) when value.engine.data.isUsable => expanded
           ? _TwoPanes(
               view: value,
@@ -90,7 +91,7 @@ class _RecruitScreenState extends ConsumerState<RecruitScreen> {
             action: RdButton(
               label: i18n.t('kit.retry'),
               variant: RdButtonVariant.tonal,
-              onPressed: () => ref.invalidate(regionSnapshotProvider),
+              onPressed: () => ref.invalidate(regionSnapshotOfProvider),
             ),
           ),
         ),
@@ -99,8 +100,8 @@ class _RecruitScreenState extends ConsumerState<RecruitScreen> {
             i18n: i18n,
             error: error,
             onRetry: () {
-              ref.invalidate(regionSnapshotProvider);
-              ref.invalidate(recruitViewProvider);
+              ref.invalidate(regionSnapshotOfProvider);
+              ref.invalidate(recruitViewOfProvider);
             },
           ),
         ),

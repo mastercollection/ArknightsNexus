@@ -163,9 +163,10 @@ Future<KeyValueUserDataRepository> _pump(
         ),
         userDataServiceProvider.overrideWithValue(UserDataService(repository)),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
-        regionReferenceProvider.overrideWith((ref) async => fixtureReference()),
-        operatorSearchNamesProvider.overrideWith(
-          (ref) async => fixtureSearchNames(),
+        regionReferenceOfProvider
+            .overrideWith((ref, _) async => fixtureReference()),
+        operatorSearchNamesOfProvider.overrideWith(
+          (ref, _) async => fixtureSearchNames(),
         ),
         packServiceProvider.overrideWithValue(FakePackService()),
         searchEnabledProvider.overrideWithValue(false),

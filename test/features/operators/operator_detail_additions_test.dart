@@ -427,8 +427,8 @@ void main() {
             userDataServiceProvider
                 .overrideWithValue(UserDataService(userData)),
             imageCacheServiceProvider.overrideWithValue(images),
-            regionReferenceProvider.overrideWith(
-              (ref) async => const RegionReference(
+            regionReferenceOfProvider.overrideWith(
+              (ref, _) async => const RegionReference(
                 rooms: {'DORMITORY': '숙소', 'TRAINING': '훈련실'},
               ),
             ),
@@ -735,8 +735,8 @@ void main() {
       await pumpDetail(
         tester,
         overrides: [
-          regionReferenceProvider.overrideWith(
-            (ref) async => const RegionReference(),
+          regionReferenceOfProvider.overrideWith(
+            (ref, _) async => const RegionReference(),
           ),
         ],
       );

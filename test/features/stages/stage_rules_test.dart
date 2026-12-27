@@ -727,7 +727,7 @@ Future<GoRouter> _pumpStage(
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
         ...stagePageFakes(),
-        regionReferenceProvider.overrideWith((ref) => _reference),
+        regionReferenceOfProvider.overrideWith((ref, _) => _reference),
         if (tools != null) nexusToolsProvider.overrideWithValue(tools),
       ],
       child: MaterialApp.router(

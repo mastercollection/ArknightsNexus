@@ -344,7 +344,7 @@ class EnemyNoData extends ConsumerWidget {
         key: const Key('enemy-no-data-retry'),
         label: i18n.t('kit.retry'),
         variant: RdButtonVariant.tonal,
-        onPressed: () => ref.invalidate(regionSnapshotProvider),
+        onPressed: () => ref.invalidate(regionSnapshotOfProvider),
       ),
     );
   }
