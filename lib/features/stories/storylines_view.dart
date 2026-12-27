@@ -39,6 +39,7 @@ class StorylinesSliver extends StatelessWidget {
         _LineHeader(
           key: ValueKey('stories-line-${line.id}'),
           line: line,
+          count: data.countOn(line),
           open: open.contains(line.id),
           i18n: i18n,
           onTap: () => onToggle(line.id),
@@ -48,7 +49,7 @@ class StorylinesSliver extends StatelessWidget {
             if (data.set(step.setId) case final set?)
               _Step(
                 key: ValueKey('stories-step-${set.id}'),
-                number: index + 1,
+                number: data.numberOf((line: line, index: index)),
                 step: step,
                 set: set,
                 data: data,
@@ -73,6 +74,7 @@ class StorylinesSliver extends StatelessWidget {
 class _LineHeader extends StatelessWidget {
   const _LineHeader({
     required this.line,
+    required this.count,
     required this.open,
     required this.i18n,
     required this.onTap,
@@ -80,6 +82,9 @@ class _LineHeader extends StatelessWidget {
   });
 
   final Storyline line;
+
+  /// The region's own sets on it.
+  final int count;
   final bool open;
   final NexusI18n i18n;
   final VoidCallback onTap;
@@ -110,7 +115,7 @@ class _LineHeader extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              i18n.t('stories.lines.count', {'count': line.steps.length}),
+              i18n.t('stories.lines.count', {'count': count}),
               style: RdText.muted,
             ),
             const SizedBox(width: 8),
@@ -137,7 +142,8 @@ class _Step extends StatelessWidget {
     super.key,
   });
 
-  final int number;
+  /// Null for a set of a region ahead, which counts for nothing here.
+  final int? number;
   final StorylineStep step;
   final StorySet set;
   final StoriesData data;
@@ -166,7 +172,7 @@ class _Step extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(top: 14),
                 child: Text(
-                  '$number',
+                  '${number ?? ''}',
                   textAlign: TextAlign.center,
                   style: RdText.muted,
                 ),
@@ -184,9 +190,11 @@ class _Step extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 4,
                       children: [
-                        Text(
-                          storySetLabel(i18n, set, operators),
+                        StoryLabelLine(
+                          label: storySetLabel(i18n, set, operators),
                           style: RdText.small,
+                          source: set.unreleasedSource,
+                          i18n: i18n,
                         ),
                         Text(
                           set.name,

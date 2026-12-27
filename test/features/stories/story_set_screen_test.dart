@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart'
+    show unreleasedLabel;
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/services/story_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -80,6 +83,73 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final size in [storiesPhone, storiesDesktop]) {
+    testWidgets('shows a set of a region ahead at ${size.width.toInt()}',
+        (tester) async {
+      final harness = StoriesHarness()
+        ..addAhead()
+        ..upcoming = const [
+          UpcomingEvent(
+            id: 'act52side',
+            name: '昨日海',
+            kind: EventKind.sideStory,
+            type: 'TYPE_ACT52SIDE',
+            sourceStartTime: 1791500400,
+            sourceEndTime: 1791500401,
+            unreleasedSource: 'cn',
+          ),
+        ];
+      harness.http.script(
+        '[uc]info/activities/act52side/level_act52side_st01',
+        '博士{@nickname}来到了海边。',
+        region: RegionCode.cn,
+      );
+      await harness.pump(
+        tester,
+        location: storySetPath('act52side'),
+        size: size,
+      );
+      expect(find.text(unreleasedLabel(storiesI18n, 'cn')), findsOneWidget);
+      expect(
+        find.text(t('stories.unreleased.note', {'source': 'CN'})),
+        findsOneWidget,
+      );
+      expect(find.textContaining('CN 서버 2026'), findsOneWidget);
+      // Its place is no number of the region's storyline.
+      expect(find.byKey(const Key('stories-set-line')), findsOneWidget);
+      expect(find.textContaining(' / '), findsNothing);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('stories-episode-level_act52side_st01')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('YW-ST-1 羽兽盘旋'), findsOneWidget);
+      // Called as the CN scripts call the player.
+      expect(find.text('博士来到了海边。'), findsOneWidget);
+      expect(
+        harness.http.requests.map((uri) => uri.toString()),
+        everyElement(contains('/cn/gamedata/')),
+      );
+      expect(tester.takeException(), isNull);
+
+      await tap(tester, 'stories-set-event');
+      expect(toolTopLocation(tester), eventPath('act52side'));
+    });
+  }
+
+  testWidgets('marks a set of a region ahead next on the storyline',
+      (tester) async {
+    final harness = StoriesHarness()..addAhead();
+    await harness.pump(tester, location: storySetPath('1stact'));
+    expect(find.text('1 / 1'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('stories-set-lineAfter')),
+        matching: find.text(unreleasedLabel(storiesI18n, 'cn')),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('leads from a chapter to the event it opened as', (tester) async {
     EventEntry event(String id, int start) => EventEntry(

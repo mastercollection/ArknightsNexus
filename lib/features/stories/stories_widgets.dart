@@ -7,6 +7,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import 'stories_format.dart';
 import 'stories_providers.dart';
 import 'stories_tool.dart';
+import 'story_source.dart';
 
 /// Equal-width cards, as many in a row as fit [minTileWidth], each row built
 /// only when it comes into view: there are some 400 operator stories.
@@ -158,9 +159,11 @@ class StorySetCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      storySetLabel(i18n, set, operators),
+                    StoryLabelLine(
+                      label: storySetLabel(i18n, set, operators),
                       style: _labelStyle,
+                      source: set.unreleasedSource,
+                      i18n: i18n,
                     ),
                     const SizedBox(height: 2),
                     Text(set.name, style: _nameStyle),
@@ -215,6 +218,37 @@ class StorySetCard extends StatelessWidget {
   }
 }
 
+/// The quiet line over the name of a set, with the badge of the region ahead
+/// ([source]) that has it.
+class StoryLabelLine extends StatelessWidget {
+  const StoryLabelLine({
+    required this.label,
+    required this.style,
+    required this.source,
+    required this.i18n,
+    super.key,
+  });
+
+  final String label;
+  final TextStyle style;
+  final String? source;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(label, style: style);
+    final badge = StorySourceBadge.inLine(i18n, source);
+    return badge == null
+        ? text
+        : Wrap(
+            spacing: 6,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [text, badge],
+          );
+  }
+}
+
 /// A line that opens another set or an episode.
 class StoryLinkRow extends StatelessWidget {
   const StoryLinkRow({
@@ -222,6 +256,7 @@ class StoryLinkRow extends StatelessWidget {
     required this.onTap,
     this.caption,
     this.note,
+    this.badge,
     super.key,
   });
 
@@ -232,6 +267,9 @@ class StoryLinkRow extends StatelessWidget {
 
   /// Quiet text after the label.
   final String? note;
+
+  /// Before the arrow.
+  final Widget? badge;
   final VoidCallback onTap;
 
   @override
@@ -278,6 +316,11 @@ class StoryLinkRow extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (badge case final badge?)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: badge,
+                    ),
                   const Icon(
                     Icons.chevron_right,
                     size: 18,
@@ -322,6 +365,7 @@ class StoryReadLinks extends StatelessWidget {
               caption: i18n.t('stories.lines.$label'),
               label: set.name,
               note: storySetLabel(i18n, set, operators),
+              badge: StorySourceBadge.inLine(i18n, set.unreleasedSource),
               onTap: () => context.push(storySetPath(id)),
             ),
     ];

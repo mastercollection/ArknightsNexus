@@ -109,6 +109,31 @@ void main() {
       final english = await service.script(RegionCode.en, 'a');
       expect((english!.blocks.single as StoryNarration).text.plain, 'Text');
     });
+
+    test('of a region ahead is that region\'s own', () async {
+      final set = storiesAheadFixtureData().set('act52side')!;
+      final region = RegionCode.parse(set.unreleasedSource!);
+      final episode = set.episodes.first;
+      final synopsis = '[uc]${episode.info}';
+      http
+        ..script(episode.script, '羽兽盘旋', region: region)
+        ..script(synopsis, '梗概', region: region);
+      final service = session();
+      expect(await service.script(region, episode.script), isNotNull);
+      expect(await service.synopsis(region, episode.info), '梗概');
+      await service.settled;
+      expect(
+        await store.read('stories/cn/${episode.script}.txt'),
+        isNotNull,
+      );
+      expect(await isStored(episode.script), isFalse);
+      expect(
+        http.requests,
+        everyElement(
+          predicate<Uri>((uri) => uri.toString().contains('/cn/gamedata/')),
+        ),
+      );
+    });
   });
 
   group('the stored scripts', () {

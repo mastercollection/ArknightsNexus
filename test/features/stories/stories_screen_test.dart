@@ -1,6 +1,8 @@
 import 'package:arknight_nexus/i18n/nexus_i18n.dart' show regionProvider;
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/stories.dart';
+import 'package:arknight_nexus/features/operators/operators_common.dart'
+    show unreleasedLabel;
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/services/normalizers/packs/stories_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -25,6 +27,15 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  final list = find.descendant(
+    of: find.byType(CustomScrollView),
+    matching: find.byType(Scrollable),
+  );
+  Finder badge(Finder of, String source) => find.descendant(
+        of: of,
+        matching: find.text(unreleasedLabel(storiesI18n, source)),
+      );
 
   for (final size in [storiesPhone, storiesDesktop]) {
     group('at ${size.width.toInt()}', () {
@@ -99,8 +110,124 @@ void main() {
         expect(find.text(t('stories.search.none')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
+
+      testWidgets('lists what the regions ahead have by itself, marked',
+          (tester) async {
+        final harness = StoriesHarness()..addAhead();
+        await harness.pump(tester, size: size);
+        await tap(tester, 'stories-tab-event');
+        // Neither among the region's own nor in their number.
+        expect(set('act52side'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('stories-tab-event')),
+            matching: find.text('3'),
+          ),
+          findsOneWidget,
+        );
+
+        await tap(tester, 'stories-tab-ahead');
+        expect(find.text(t('stories.ahead.note')), findsOneWidget);
+        await tester.ensureVisible(set('act53side'));
+        expect(badge(set('act53side'), 'CN'), findsOneWidget);
+        expect(find.text('直到大地变成一颗酸橙'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          set('act21mini'),
+          200,
+          scrollable: list,
+        );
+        expect(badge(set('act21mini'), 'EN'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          set('story_nights_set_2'),
+          200,
+          scrollable: list,
+        );
+        expect(badge(set('story_nights_set_2'), 'CN'), findsOneWidget);
+        expect(harness.http.requests, isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('shows sets of a region ahead on a storyline, not counted',
+          (tester) async {
+        final harness = StoriesHarness()..addAhead();
+        await harness.pump(tester, size: size);
+        await tap(tester, 'stories-tab-lines');
+        await tap(tester, 'stories-line-mainLine');
+        await tap(tester, 'stories-line-ssLine_8');
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('stories-line-ssLine_8')),
+            matching: find.text(t('stories.lines.count', {'count': 1})),
+          ),
+          findsOneWidget,
+        );
+        final step = find.byKey(const ValueKey('stories-step-act52side'));
+        await tester.ensureVisible(step);
+        expect(badge(step, 'CN'), findsOneWidget);
+        expect(
+          find.descendant(of: step, matching: find.text('2')),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      });
     });
   }
+
+  testWidgets('finds the stories of a region ahead', (tester) async {
+    final harness = StoriesHarness()..addAhead();
+    await harness.pump(tester);
+    final field = find.byKey(const Key('stories-search'));
+    await tester.enterText(field, '昨日海');
+    await tester.pumpAndSettle();
+    expect(badge(set('act52side'), 'CN'), findsOneWidget);
+    await tester.enterText(field, 'YW-1');
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('stories-found-level_act52side_01_beg')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows nothing of a region ahead while the setting is off',
+      (tester) async {
+    final harness = StoriesHarness()
+      ..addAhead()
+      ..includeUnreleased = false;
+    await harness.pump(tester);
+    expect(
+      find.byKey(const ValueKey('stories-tab-ahead'), skipOffstage: false),
+      findsNothing,
+    );
+    await tester.enterText(find.byKey(const Key('stories-search')), '昨日海');
+    await tester.pumpAndSettle();
+    expect(find.text(t('stories.search.none')), findsOneWidget);
+    await harness.close(tester);
+
+    await harness.pump(tester, location: storySetPath('act52side'));
+    expect(find.text(t('stories.set.missing')), findsOneWidget);
+    await harness.close(tester);
+    await harness.pump(
+      tester,
+      location: storyEpisodePath('act52side', 'level_act52side_st01'),
+    );
+    expect(find.text(t('stories.set.missing')), findsOneWidget);
+    expect(harness.http.requests, isEmpty);
+  });
+
+  testWidgets('leaves the list of the regions ahead with the last of them',
+      (tester) async {
+    final harness = StoriesHarness()..addAhead();
+    (harness.packs as FakePackService)
+        .put(RegionCode.cn, storiesPack, storiesFixtureData());
+    await harness.pump(tester);
+    await tap(tester, 'stories-tab-ahead');
+    ProviderScope.containerOf(tester.element(find.byType(RdToolPage)))
+        .read(regionProvider.notifier)
+        .state = RegionCode.cn;
+    await tester.pumpAndSettle();
+    expect(set('main_1'), findsOneWidget);
+    expect(find.byKey(const ValueKey('stories-tab-ahead')), findsNothing);
+  });
 
   testWidgets('goes on with the story read last', (tester) async {
     final harness = StoriesHarness();

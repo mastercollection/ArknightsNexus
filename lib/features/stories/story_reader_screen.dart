@@ -20,6 +20,7 @@ import 'stories_widgets.dart';
 import 'story_blocks.dart';
 import 'story_set_screen.dart' show StoryMissing;
 import 'story_sheets.dart';
+import 'story_source.dart';
 import 'story_synopsis.dart';
 
 /// `/tools/stories/:setId/:episodeId`: one episode as a text.
@@ -40,9 +41,10 @@ class StoryReaderScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final region = ref.watch(regionProvider);
     final data = ref.watch(storiesDataProvider).orLoading;
     final set = data.valueOrNull?.set(setId);
+    final region =
+        storyTextRegion(set?.unreleasedSource, ref.watch(regionProvider));
     final index = set?.indexOf(episodeId) ?? -1;
     final episode = index < 0 ? null : set!.episodes[index];
 
@@ -84,15 +86,14 @@ class StoryReaderScreen extends ConsumerWidget {
           final loaded = ref.watch(
             storiesControllerProvider.select((stories) => stories.loaded),
           );
-          return ref.watch(storyScriptProvider(episode.script)).orWaiting.when(
+          final key = (region, episode.script);
+          return ref.watch(storyScriptOfProvider(key)).orWaiting.when(
                 loading: () => loading,
                 error: (error, _) => top(
                   ToolFailureView(
                     i18n: i18n,
                     error: error,
-                    onRetry: () => ref.invalidate(
-                      storyScriptOfProvider((region, episode.script)),
-                    ),
+                    onRetry: () => ref.invalidate(storyScriptOfProvider(key)),
                   ),
                 ),
                 data: (script) => !loaded
@@ -100,7 +101,7 @@ class StoryReaderScreen extends ConsumerWidget {
                     : _Reader(
                         // The page stays when another episode replaces this
                         // one; its place does not.
-                        key: ValueKey((region, episode.script)),
+                        key: ValueKey(key),
                         data: data,
                         set: set,
                         index: index,
@@ -284,6 +285,7 @@ class _ReaderState extends ConsumerState<_Reader> {
       i18n: widget.i18n,
       operators:
           ref.watch(storyOperatorsProvider).valueOrNull ?? StoryOperators.empty,
+      source: widget.set.unreleasedSource,
       fontSize: fontSize.toDouble(),
       doctorName: doctorName,
       scenePictures: scenePictures,
@@ -481,6 +483,8 @@ class _Head extends ConsumerWidget {
             ),
             style: RdText.sectionTitle,
           ),
+        if (set.unreleasedSource case final source?)
+          StorySourceNote(source: source, i18n: i18n),
         RdInset(
           color: RdColors.surface2,
           child: Column(
@@ -488,7 +492,7 @@ class _Head extends ConsumerWidget {
             spacing: 6,
             children: [
               Text(i18n.t('stories.synopsis.title'), style: RdText.small),
-              StorySynopsis(path: episode.info),
+              StorySynopsis(path: episode.info, source: set.unreleasedSource),
             ],
           ),
         ),
@@ -598,6 +602,7 @@ class _End extends StatelessWidget {
                   {'line': place!.line.name},
                 ),
                 label: nextSet.name,
+                badge: StorySourceBadge.inLine(i18n, nextSet.unreleasedSource),
                 onTap: () => context.push(storySetPath(nextSet.id)),
               ),
           ],

@@ -19,12 +19,14 @@ class StoryPictureView extends ConsumerStatefulWidget {
   const StoryPictureView({
     required this.ids,
     required this.opened,
+    this.vertical = false,
     this.background = false,
     super.key,
   });
 
-  /// The parts from left to right.
+  /// The parts from left to right, or from top to bottom when [vertical].
   final List<String> ids;
+  final bool vertical;
   final bool background;
 
   /// The pictures tapped so far on the page: one that was scrolled away
@@ -185,8 +187,12 @@ class _StoryPictureViewState extends ConsumerState<StoryPictureView> {
           onTap: () => showRdImageGallery(
             context,
             images: [
-              for (final id in widget.ids)
-                RdViewerImage(kind: CachedImageKind.storyImage, id: id),
+              RdViewerImage(
+                kind: CachedImageKind.storyImage,
+                id: widget.ids.first,
+                furtherParts: widget.ids.sublist(1),
+                partsAxis: widget.vertical ? Axis.vertical : Axis.horizontal,
+              ),
             ],
             closeLabel: i18n.t('kit.viewer.close'),
             previousLabel: i18n.t('kit.viewer.previous'),
@@ -194,33 +200,41 @@ class _StoryPictureViewState extends ConsumerState<StoryPictureView> {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final width = constraints.maxWidth / parts.length;
+              final width =
+                  constraints.maxWidth / (widget.vertical ? 1 : parts.length);
               final pixels =
                   (width * MediaQuery.devicePixelRatioOf(context)).ceil();
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final part in parts)
-                    Expanded(
-                      child: Image(
-                        image: ResizeImage(
-                          part,
-                          width: pixels,
-                          policy: ResizeImagePolicy.fit,
-                        ),
-                        fit: BoxFit.fitWidth,
-                        gaplessPlayback: true,
-                        // It has no height before it is decoded.
-                        frameBuilder: (_, child, frame, synchronous) =>
-                            frame == null && !synchronous
-                                ? _row(i18n, loading: true)
-                                : child,
-                        errorBuilder: (_, __, ___) =>
-                            _row(i18n, onTap: _open, missing: true),
-                      ),
+              final images = [
+                for (final part in parts)
+                  Image(
+                    image: ResizeImage(
+                      part,
+                      width: pixels,
+                      policy: ResizeImagePolicy.fit,
                     ),
-                ],
-              );
+                    fit: BoxFit.fitWidth,
+                    gaplessPlayback: true,
+                    // It has no height before it is decoded.
+                    frameBuilder: (_, child, frame, synchronous) =>
+                        frame == null && !synchronous
+                            ? _row(i18n, loading: true)
+                            : child,
+                    errorBuilder: (_, __, ___) =>
+                        _row(i18n, onTap: _open, missing: true),
+                  ),
+              ];
+              return widget.vertical
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: images,
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final image in images) Expanded(child: image),
+                      ],
+                    );
             },
           ),
         ),

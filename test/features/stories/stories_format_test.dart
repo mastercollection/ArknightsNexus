@@ -6,6 +6,7 @@ import 'package:arknight_nexus/features/shared/chapter_label.dart';
 import 'package:arknight_nexus/features/stories/stories_filter.dart';
 import 'package:arknight_nexus/features/stories/stories_format.dart';
 import 'package:arknight_nexus/features/stories/stories_state.dart';
+import 'package:arknight_nexus/features/stories/story_source.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -100,6 +101,25 @@ void main() {
     expect(storyTestOperators.named('아미야?'), isNull);
     expect(storyTestOperators.named('쌍둥이'), isNull);
     expect(storyTestOperators.named('새 얼굴'), isNull);
+  });
+
+  test('a script of a region ahead names the operators from there', () {
+    expect(storyTestOperators.named('阿米娅', source: 'cn')?.id, 'char_4');
+    expect(storyTestOperators.named('阿米娅'), isNull);
+    expect(storyTestOperators.named('阿米娅', source: 'en'), isNull);
+    // KR's name of an operator is not in a script of CN.
+    expect(storyTestOperators.named('로프', source: 'cn'), isNull);
+  });
+
+  test('a set of a region ahead has the date and the words of that region', () {
+    const i18n = NexusI18n(RegionCode.kr);
+    final ahead = storiesAheadFixtureData().set('act52side')!;
+    expect(storySetLabel(i18n, ahead, storyTestOperators), startsWith('CN '));
+    expect(storyDoctorWord(i18n, 'cn'), '博士');
+    expect(storyDoctorWord(i18n, 'en'), 'Doctor');
+    expect(storyDoctorWord(i18n, null), '박사');
+    expect(storyTextRegion('cn', RegionCode.kr), RegionCode.cn);
+    expect(storyTextRegion(null, RegionCode.kr), RegionCode.kr);
   });
 
   group('the search', () {

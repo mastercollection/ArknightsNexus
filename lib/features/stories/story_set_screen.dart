@@ -19,6 +19,7 @@ import 'stories_state.dart';
 import 'stories_tool.dart';
 import 'stories_widgets.dart';
 import 'story_links.dart';
+import 'story_source.dart';
 import 'story_synopsis.dart';
 
 /// `/tools/stories/:setId`: what the game says about a set, its place on the
@@ -197,7 +198,11 @@ class _About extends ConsumerWidget {
     // one.
     final events =
         has(eventsTool.id) ? ref.watch(eventsDataProvider).valueOrNull : null;
-    final eventId = events == null ? null : eventOfStorySet(events, set)?.id;
+    final eventId = events == null
+        ? null
+        : set.unreleasedSource == null
+            ? eventOfStorySet(events, set)?.id
+            : events.upcomingEvent(set.id)?.id;
     final galleryId = has(galleryTool.id) ? set.galleryId : null;
     final operator = operators.byId[set.operatorId];
     final entry = storyEntryOf(set, place);
@@ -206,6 +211,8 @@ class _About extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
+          if (set.unreleasedSource case final source?)
+            StorySourceNote(source: source, i18n: i18n),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -220,10 +227,16 @@ class _About extends ConsumerWidget {
               for (final tag in set.tags) RdPill(label: tag),
               if (set.startTime case final time?)
                 Text(
-                  i18n.t(
-                    'stories.set.firstRun',
-                    {'date': formatEventDate(time)},
-                  ),
+                  switch (set.unreleasedSource) {
+                    null => i18n.t(
+                        'stories.set.firstRun',
+                        {'date': formatEventDate(time)},
+                      ),
+                    final source => i18n.t('stories.set.firstRunIn', {
+                        'date': formatEventDate(time),
+                        'source': source.toUpperCase(),
+                      }),
+                  },
                   style: RdText.small,
                 ),
               Text(
@@ -321,6 +334,7 @@ class _LineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (:line, :index) = place;
     final step = line.steps[index];
+    final number = data.numberOf(place);
     return RdCard.tile(
       key: const Key('stories-set-line'),
       child: Column(
@@ -330,14 +344,16 @@ class _LineCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: RdHeading(line.name)),
-              const SizedBox(width: 8),
-              Text(
-                i18n.t(
-                  'stories.set.place',
-                  {'index': index + 1, 'count': line.steps.length},
+              if (number != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  i18n.t(
+                    'stories.set.place',
+                    {'index': number, 'count': data.countOn(line)},
+                  ),
+                  style: RdText.muted,
                 ),
-                style: RdText.muted,
-              ),
+              ],
             ],
           ),
           if (line.independent)
@@ -353,6 +369,7 @@ class _LineCard extends StatelessWidget {
                   caption: i18n.t('stories.set.$key'),
                   label: set.name,
                   note: storySetLabel(i18n, set, operators),
+                  badge: StorySourceBadge.inLine(i18n, set.unreleasedSource),
                   onTap: () => context.push(storySetPath(set.id)),
                 ),
           if (step.before.isNotEmpty || step.after.isNotEmpty)
@@ -412,7 +429,7 @@ class _Episode extends StatelessWidget {
                 ),
             ],
           ),
-          StorySynopsis(path: episode.info),
+          StorySynopsis(path: episode.info, source: set.unreleasedSource),
         ],
       ),
     );

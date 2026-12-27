@@ -13,6 +13,7 @@ import 'stories_format.dart';
 import 'stories_providers.dart';
 import 'stories_tool.dart';
 import 'stories_widgets.dart';
+import 'story_source.dart';
 import 'storylines_view.dart';
 
 /// `/tools/stories`: the story archive by kind of set, the game's storylines,
@@ -26,11 +27,36 @@ class StoriesScreen extends ConsumerStatefulWidget {
   ConsumerState<StoriesScreen> createState() => _StoriesScreenState();
 }
 
+/// What the page lists.
+enum _Tab {
+  main(StoryKind.main),
+  event(StoryKind.event),
+  mini(StoryKind.mini),
+  record(StoryKind.record),
+
+  /// The storylines.
+  lines(),
+
+  /// What only the regions ahead have.
+  ahead();
+
+  const _Tab([this.kind]);
+
+  final StoryKind? kind;
+
+  /// The number in the chip: how many of them the region has, and for
+  /// [ahead] how many it lacks.
+  int countOf(StoriesData data) => switch (this) {
+        lines => data.storylines.length,
+        ahead => data.ahead.length,
+        _ => data.ofKind(kind!).length,
+      };
+}
+
 class _StoriesScreenState extends ConsumerState<StoriesScreen> {
   final _query = TextEditingController();
 
-  /// Null for the storylines.
-  StoryKind? _tab = StoryKind.main;
+  _Tab _selected = _Tab.main;
 
   /// The opened storylines; null until the reader opens or closes one, with
   /// the first one open.
@@ -47,6 +73,13 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
     final i18n = ref.watch(i18nProvider);
     final data = ref.watch(storiesDataProvider).orLoading;
     final searching = _query.text.trim().isNotEmpty;
+    final tabs = [
+      for (final tab in _Tab.values)
+        // Another region or the setting can take the last one away.
+        if (tab != _Tab.ahead || (data.valueOrNull?.ahead.isNotEmpty ?? false))
+          tab,
+    ];
+    final tab = tabs.contains(_selected) ? _selected : _Tab.main;
     return RdToolPage(
       title: i18n.t(storiesTool.titleKey),
       backTooltip: i18n.t('kit.back'),
@@ -66,9 +99,10 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
             const SizedBox(height: 10),
             _Tabs(
               data: data.valueOrNull,
-              selected: _tab,
+              tabs: tabs,
+              selected: tab,
               i18n: i18n,
-              onSelected: (tab) => setState(() => _tab = tab),
+              onSelected: (tab) => setState(() => _selected = tab),
             ),
           ],
         ],
@@ -85,25 +119,26 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
             onRetry: () => ref.invalidate(storiesDataOfProvider),
           ),
         ),
-        data: (data) => _list(data, i18n, searching: searching),
+        data: (data) => _list(data, i18n, tab: searching ? null : tab),
       ),
     );
   }
 
-  Widget _list(StoriesData data, NexusI18n i18n, {required bool searching}) {
+  /// The list of [tab], or what the search finds when that is null.
+  Widget _list(StoriesData data, NexusI18n i18n, {required _Tab? tab}) {
     final operators =
         ref.watch(storyOperatorsProvider).valueOrNull ?? StoryOperators.empty;
     final List<Widget> slivers;
-    if (searching) {
+    if (tab == null) {
       slivers = _results(data, operators, i18n);
     } else {
       slivers = [
         SliverToBoxAdapter(child: _Resume(data: data, operators: operators)),
-        ..._tabSlivers(data, operators, i18n),
+        ..._tabSlivers(tab, data, operators, i18n),
       ];
     }
     return CustomScrollView(
-      key: PageStorageKey('stories-${searching ? 'search' : _tab?.name}'),
+      key: PageStorageKey('stories-${tab?.name ?? 'search'}'),
       slivers: [
         ...slivers,
         SliverToBoxAdapter(
@@ -114,15 +149,34 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
   }
 
   List<Widget> _tabSlivers(
+    _Tab tab,
     StoriesData data,
     StoryOperators operators,
     NexusI18n i18n,
   ) {
-    final tab = _tab;
-    if (tab == null ? data.storylines.isEmpty : data.ofKind(tab).isEmpty) {
+    if (tab.countOf(data) == 0) {
       return [_empty(i18n.t('stories.empty'))];
     }
-    if (tab == null) {
+    if (tab == _Tab.ahead) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: RdNotice(text: i18n.t('stories.ahead.note')),
+          ),
+        ),
+        ..._byKind(
+            i18n,
+            data,
+            operators,
+            (kind) => [
+                  for (final set in data.ahead)
+                    if (set.kind == kind) (set: set, episodes: const []),
+                ]),
+      ];
+    }
+    final kind = tab.kind;
+    if (kind == null) {
       final open = _lines ?? {data.storylines.first.id};
       return [
         StorylinesSliver(
@@ -141,7 +195,7 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
       _cards(
         data,
         [
-          for (final set in storySetsOf(data, tab, operators))
+          for (final set in storySetsOf(data, kind, operators))
             (set: set, episodes: const []),
         ],
         operators,
@@ -155,15 +209,35 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
     StoryOperators operators,
     NexusI18n i18n,
   ) {
-    final slivers = <Widget>[];
-    for (final kind in StoryKind.values) {
-      final found = searchStories(
-        storySetsOf(data, kind, operators),
+    final slivers = _byKind(
+      i18n,
+      data,
+      operators,
+      (kind) => searchStories(
+        [
+          ...storySetsOf(data, kind, operators),
+          for (final set in data.ahead)
+            if (set.kind == kind) set,
+        ],
         _query.text,
         operators,
         chapterNames: (chapter) => chapterNames(i18n, chapter),
-      );
-      if (found.isEmpty) {
+      ),
+    );
+    return slivers.isEmpty ? [_empty(i18n.t('stories.search.none'))] : slivers;
+  }
+
+  /// The sets of every kind that has some, under its name.
+  List<Widget> _byKind(
+    NexusI18n i18n,
+    StoriesData data,
+    StoryOperators operators,
+    List<StoryMatch> Function(StoryKind kind) setsOf,
+  ) {
+    final slivers = <Widget>[];
+    for (final kind in StoryKind.values) {
+      final sets = setsOf(kind);
+      if (sets.isEmpty) {
         continue;
       }
       slivers
@@ -178,9 +252,9 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
             ),
           ),
         )
-        ..add(_cards(data, found, operators, i18n));
+        ..add(_cards(data, sets, operators, i18n));
     }
-    return slivers.isEmpty ? [_empty(i18n.t('stories.search.none'))] : slivers;
+    return slivers;
   }
 
   Widget _cards(
@@ -215,15 +289,17 @@ class _StoriesScreenState extends ConsumerState<StoriesScreen> {
 class _Tabs extends StatelessWidget {
   const _Tabs({
     required this.data,
+    required this.tabs,
     required this.selected,
     required this.i18n,
     required this.onSelected,
   });
 
   final StoriesData? data;
-  final StoryKind? selected;
+  final List<_Tab> tabs;
+  final _Tab selected;
   final NexusI18n i18n;
-  final ValueChanged<StoryKind?> onSelected;
+  final ValueChanged<_Tab> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -234,18 +310,15 @@ class _Tabs extends StatelessWidget {
       child: Row(
         spacing: 6,
         children: [
-          for (final tab in [...StoryKind.values, null])
+          for (final tab in tabs)
             RdChip(
-              key: ValueKey('stories-tab-${tab?.name ?? 'lines'}'),
-              label: i18n.t('stories.tab.${tab?.name ?? 'lines'}'),
+              key: ValueKey('stories-tab-${tab.name}'),
+              label: i18n.t('stories.tab.${tab.name}'),
               selected: tab == selected,
               height: 40,
               trailing: data == null
                   ? null
-                  : Text(
-                      '${tab == null ? data.storylines.length : data.ofKind(tab).length}',
-                      style: RdText.small,
-                    ),
+                  : Text('${tab.countOf(data)}', style: RdText.small),
               onPressed: () => onSelected(tab),
             ),
         ],
@@ -297,6 +370,9 @@ class _Resume extends ConsumerWidget {
                       color: RdColors.accentText,
                     ),
                   ),
+                  if (StorySourceBadge.inLine(i18n, set.unreleasedSource)
+                      case final badge?)
+                    badge,
                   Text(
                     [
                       storyEpisodeTitle(set, episode),

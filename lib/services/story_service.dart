@@ -22,6 +22,10 @@ import 'story_script_parser.dart';
 /// scripts and official synopses, which are files of the game data fetched
 /// one at a time.
 ///
+/// The index has the sets of the regions ahead as well
+/// (`StorySet.unreleasedSource`). Their files are asked of the region they
+/// come from, and are kept as that region's.
+///
 /// Scripts are kept in the [BlobStore], the [maxStoredScripts] read last;
 /// synopses only for the session. A file that does not exist upstream is an
 /// ordinary answer, null, not a failure.
