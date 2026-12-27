@@ -14,6 +14,7 @@ const Map<String, Map<String, String>> storiesExtraMessages = {
     'stories.tab.lines': '스토리라인',
     'stories.tab.ahead': '미실장',
     'stories.ahead.note': '다른 서버에 먼저 나온 스토리입니다. 글은 표시된 서버의 원문입니다.',
+    'stories.unreleased.pictures': '그림은 아직 대부분 볼 수 없습니다.',
     'stories.unreleased.note':
         '{source} 서버에 먼저 나온 내용입니다. 글은 {source} 서버의 원문입니다.',
     'stories.episodes': '{count}편',
@@ -90,6 +91,7 @@ const Map<String, Map<String, String>> storiesExtraMessages = {
     'stories.tab.lines': '故事线',
     'stories.tab.ahead': '未实装',
     'stories.ahead.note': '这些剧情已在其他服务器率先实装，文本为所标服务器的原文。',
+    'stories.unreleased.pictures': '大部分插图暂时无法查看。',
     'stories.unreleased.note': '此内容已在 {source} 服率先实装，文本为 {source} 服原文。',
     'stories.episodes': '{count}篇',
     'stories.empty': '该服务器暂无内容',
@@ -160,6 +162,7 @@ const Map<String, Map<String, String>> storiesExtraMessages = {
     'stories.tab.lines': 'ストーリーライン',
     'stories.tab.ahead': '未実装',
     'stories.ahead.note': '他のサーバーで先行実装されたストーリーです。文章は表示されたサーバーの原文です。',
+    'stories.unreleased.pictures': 'イラストの多くはまだ表示できません。',
     'stories.unreleased.note': '{source}サーバーで先行実装された内容です。文章は{source}サーバーの原文です。',
     'stories.episodes': '全{count}話',
     'stories.empty': 'このサーバーにはまだありません',
@@ -230,6 +233,7 @@ const Map<String, Map<String, String>> storiesExtraMessages = {
     'stories.tab.lines': '故事線',
     'stories.tab.ahead': '未實裝',
     'stories.ahead.note': '這些劇情已在其他伺服器率先實裝，文字為所標伺服器的原文。',
+    'stories.unreleased.pictures': '大部分插圖暫時無法檢視。',
     'stories.unreleased.note': '此內容已在 {source} 伺服器率先實裝，文字為 {source} 伺服器原文。',
     'stories.episodes': '{count}篇',
     'stories.empty': '該伺服器暫無內容',
@@ -301,6 +305,8 @@ const Map<String, Map<String, String>> storiesExtraMessages = {
     'stories.tab.ahead': 'Unreleased',
     'stories.ahead.note':
         'Stories already out on other servers. The text is the original of the server named.',
+    'stories.unreleased.pictures':
+        'Most of its pictures are not available yet.',
     'stories.unreleased.note':
         'Already out on the {source} server. The text is the {source} original.',
     'stories.episodes': 'Parts: {count}',

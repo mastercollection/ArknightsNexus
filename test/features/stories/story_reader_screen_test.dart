@@ -168,6 +168,7 @@ void main() {
         find.text(t('stories.unreleased.note', {'source': 'CN'})),
         findsOneWidget,
       );
+      expect(find.text(t('stories.unreleased.pictures')), findsOneWidget);
       expect(await harness.store.read('stories/cn/$path.txt'), isNotNull);
       expect(tester.takeException(), isNull);
 

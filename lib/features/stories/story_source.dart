@@ -48,9 +48,19 @@ class StorySourceBadge extends StatelessWidget {
 /// [StorySourceBadge] with what it means: the texts below are the original
 /// ones of that region.
 class StorySourceNote extends StatelessWidget {
-  const StorySourceNote({required this.source, required this.i18n, super.key});
+  const StorySourceNote({
+    required this.source,
+    required this.i18n,
+    this.pictures = false,
+    super.key,
+  });
 
   final String source;
+
+  /// Whether pictures follow. The site they come from gets those of a new
+  /// story months after the story, so each one that is asked for would say
+  /// that it is missing.
+  final bool pictures;
   final NexusI18n i18n;
 
   @override
@@ -61,6 +71,11 @@ class StorySourceNote extends StatelessWidget {
         children: [
           UnreleasedBadge(label: unreleasedLabel(i18n, source)),
           Text(_note(i18n, source), style: RdText.small),
+          if (pictures)
+            Text(
+              i18n.t('stories.unreleased.pictures'),
+              style: RdText.small,
+            ),
         ],
       );
 }

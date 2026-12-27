@@ -493,7 +493,7 @@ class _Head extends ConsumerWidget {
             style: RdText.sectionTitle,
           ),
         if (set.unreleasedSource case final source?)
-          StorySourceNote(source: source, i18n: i18n),
+          StorySourceNote(source: source, i18n: i18n, pictures: true),
         RdInset(
           color: RdColors.surface2,
           child: Column(
