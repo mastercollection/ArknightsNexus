@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -52,6 +53,8 @@ class RdFacetChips<T> extends StatelessWidget {
   /// 32px chips with tighter gaps (header rows, dense panels).
   final bool compact;
 
+  double get _height => compact ? 32 : 36;
+
   void _toggle(T value) {
     final selected = facet.selected;
     final Set<T> next;
@@ -68,7 +71,7 @@ class RdFacetChips<T> extends StatelessWidget {
     final gap = compact ? 6.0 : 8.0;
     final chips = Wrap(
       spacing: gap,
-      runSpacing: gap,
+      runSpacing: math.max(0, gap - RdTapTarget.extra(context, _height)),
       children: [
         for (final option in facet.options) _chip(option),
       ],
@@ -100,7 +103,7 @@ class RdFacetChips<T> extends StatelessWidget {
     final chip = RdChip(
       label: option.label,
       selected: selected,
-      height: compact ? 32 : 36,
+      height: _height,
       trailing: count == null
           ? null
           : Text(

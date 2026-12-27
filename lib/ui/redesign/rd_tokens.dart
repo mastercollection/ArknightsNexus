@@ -64,6 +64,10 @@ class RdColors {
   static const warning = Color(0xFFF5A524);
   static const warningFill = Color(0x1FF5A524); // rgba(245,165,36,0.12)
   static const warningText = Color(0xFFF5C46A);
+
+  /// A date we worked out, which no server has announced. Not the colour of
+  /// the unreleased badge, which often stands beside it.
+  static const estimate = warningText;
   static const danger = Color(0xFFFF7A6B);
   static const dangerFill = Color(0x1FFF7A6B);
   static const dangerLine = Color(0x59FF7A6B);
