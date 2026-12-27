@@ -631,7 +631,7 @@ class _EnemyGridState extends ConsumerState<_EnemyGrid> {
           crossAxisCount: columns,
           mainAxisSpacing: gap,
           crossAxisSpacing: gap,
-          mainAxisExtent: EnemyCard.heightFor(tile),
+          mainAxisExtent: EnemyCard.heightFor(context, tile),
         );
         Widget cards(List<EnemyEntry> enemies) => SliverGrid.builder(
               gridDelegate: grid,

@@ -93,7 +93,7 @@ class _EnemiesState extends ConsumerState<_Enemies> {
       itemBuilder: (context, index) => Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
+          constraints: const BoxConstraints(maxWidth: 1280),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: index == 0 ? _controls(i18n, mode) : rows[index - 1](),

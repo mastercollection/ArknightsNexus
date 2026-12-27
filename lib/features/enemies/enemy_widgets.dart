@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -196,8 +198,13 @@ class EnemyCard extends StatelessWidget {
   /// The width under which the race no longer fits next to the badges.
   static const narrowBelow = 280.0;
 
-  /// The height the list gives every card of [width].
-  static double heightFor(double width) => width < narrowBelow ? 142 : 124;
+  /// The height the list gives every card of [width]; larger text needs
+  /// more.
+  static double heightFor(BuildContext context, double width) {
+    final narrow = width < narrowBelow;
+    final larger = MediaQuery.textScalerOf(context).scale(10) / 10 - 1;
+    return (narrow ? 142 : 124) + math.max(0, larger) * (narrow ? 92 : 74);
+  }
 
   final NexusI18n i18n;
   final EnemyCodex codex;
@@ -368,7 +375,7 @@ class _CardStat extends StatelessWidget {
             ),
             const SizedBox(height: 1),
             SizedBox(
-              height: 18,
+              height: math.max(18, MediaQuery.textScalerOf(context).scale(18)),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
