@@ -67,7 +67,8 @@ final stagesSearchIndexProvider =
   );
 });
 
-/// With their zones as [names] has them. In the stage table's order, normal stages before the variants of any.
+/// With their zones as [names] has them. In the stage table's order, normal
+/// stages before the variants of any.
 SearchIndex<SearchHit> stagesSearchIndex(
   Iterable<StageSummary> stages,
   StageZoneNames names,

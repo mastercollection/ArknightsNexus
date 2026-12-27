@@ -549,6 +549,33 @@ void main() {
     expect(service.listCalls, 0);
   });
 
+  testWidgets('new data leaves the battle on screen until it is read',
+      (tester) async {
+    final detail = await warmUp(tester, _levelId);
+    final gated = _GatedStageService(cache, http);
+    await _pumpBody(
+      tester,
+      gated,
+      const LevelSource(LevelRef(levelId: _levelId, code: 'GT-1')),
+      settle: false,
+    );
+    gated.pending.values.single.complete(detail);
+    await tester.pumpAndSettle();
+    final state = tester.state(find.byType(StagePlayer));
+
+    // A sync, with the level still on its way.
+    gated.pending.clear();
+    ProviderScope.containerOf(tester.element(find.byType(StageDetailBody)))
+        .read(dataRevisionProvider.notifier)
+        .state++;
+    await tester.pump();
+    expect(gated.pending, hasLength(1));
+    expect(find.byType(StagePlayer), findsOneWidget);
+    gated.pending.values.single.complete(detail);
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(StagePlayer)), same(state));
+  });
+
   testWidgets('a stage shows its variants only to a host that takes them',
       (tester) async {
     http.registerText(uriOf('Obt/Main/level_main_01-07'), levelText);

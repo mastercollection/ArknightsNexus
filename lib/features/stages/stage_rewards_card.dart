@@ -160,10 +160,12 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
     if (name != null) {
       return name;
     }
-    // The region's data names no furniture.
-    return drop.reward?.type == 'FURN'
-        ? i18n.t('events.reward.type.furniture')
-        : drop.id;
+    // What the region's data does not name: say what it is.
+    return switch (drop.reward?.type) {
+      'FURN' => i18n.t('events.reward.type.furniture'),
+      'CHARM' => i18n.t('events.reward.type.charm'),
+      _ => drop.id,
+    };
   }
 
   String? _targetOf(StageDrop drop) {
@@ -182,7 +184,12 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
         widget.operatorNames.containsKey(drop.id)) {
       return RdPortrait(charId: drop.id, name: name, size: size, radius: 8);
     }
-    if (drop.reward?.type == 'FURN') {
+    final glyph = switch (drop.reward?.type) {
+      'FURN' => Icons.chair_outlined,
+      'CHARM' => Icons.sell_outlined,
+      _ => null,
+    };
+    if (glyph != null && !widget.items.containsKey(drop.id)) {
       return Container(
         width: size,
         height: size,
@@ -191,7 +198,7 @@ class _StageRewardsCardState extends ConsumerState<StageRewardsCard> {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(
-          Icons.chair_outlined,
+          glyph,
           size: size * 0.55,
           color: RdColors.text3,
         ),

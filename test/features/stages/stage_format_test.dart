@@ -1,5 +1,8 @@
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/stage.dart';
+import 'package:arknight_nexus/features/search/search_match.dart';
+import 'package:arknight_nexus/features/search/sources/search_source.dart';
+import 'package:arknight_nexus/features/search/sources/stages_search_source.dart';
 import 'package:arknight_nexus/features/stages/stage_format.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -354,6 +357,28 @@ void main() {
       expect(permanent('act43side_01', now), isFalse);
       expect(permanent('act43side_01', 1799434800), isTrue);
       expect(permanent('act6bossrush_01', now), isFalse);
+    });
+
+    test('beside a stage only a zone that says something is named', () {
+      String? of(String stageId) => names.headingOf(fixture.stage(stageId));
+
+      expect(of('act43side_01'), '붉게 물든 벨벳 (재개방) · 공연 시작');
+      // Its code is the region already.
+      expect(fixture.stage('camp_01').code, '우르수스');
+      expect(of('camp_01'), isNull);
+      // Unnamed, the zone would show its id.
+      expect(unnamed.headingOf(fixture.stage('camp_01')), isNull);
+    });
+
+    test('the global search finds stages by the same names', () {
+      final index = stagesSearchIndex(fixture.stages, names);
+      List<String> find(String query) => [
+            for (final hit in searchHitsOf(index, searchFold(query))) hit.id,
+          ];
+
+      expect(find('종료된 보안 파견'), isNotEmpty);
+      expect(find('붉게 물든 벨벳'), contains('act43side_01'));
+      expect(find('튜토리얼'), isNotEmpty);
     });
 
     test('where a zone stands alone it carries its event', () {

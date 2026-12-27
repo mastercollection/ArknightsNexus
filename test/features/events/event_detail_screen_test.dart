@@ -7,11 +7,16 @@ import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/events/events_widgets.dart';
 import 'package:arknight_nexus/features/operators/operators_common.dart';
+import 'package:arknight_nexus/features/skins/skins_tool.dart';
 import 'package:arknight_nexus/features/stages/stages_screen.dart';
+import 'package:arknight_nexus/features/tools/nexus_tool.dart';
+import 'package:arknight_nexus/features/tools/tool_registry.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:arknight_nexus/widgets/cached_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_pack_service.dart';
@@ -426,6 +431,45 @@ void main() {
 
         expect(find.text(_t('events.detail.stages.fromRerun')), findsOneWidget);
         expect(find.text('OD-EX-1'), findsOneWidget);
+      });
+
+      testWidgets('an outfit leads to the outfits of its operator',
+          (tester) async {
+        Widget chip({required bool isOutfit}) => EventOperatorChip(
+              operatorId: 'char_128_plosis',
+              name: '프틸롭시스',
+              i18n: const NexusI18n(RegionCode.kr),
+              isOutfit: isOutfit,
+              linked: true,
+            );
+        Future<List<String?>> targets(List<NexusTool> tools) async {
+          await tester.pumpWidget(
+            ProviderScope(
+              key: UniqueKey(),
+              overrides: [nexusToolsProvider.overrideWithValue(tools)],
+              child: MaterialApp(
+                home: Material(
+                  child: Column(
+                    children: [chip(isOutfit: true), chip(isOutfit: false)],
+                  ),
+                ),
+              ),
+            ),
+          );
+          return [
+            for (final box in tester.widgetList<EventLinkBox>(
+              find.byType(EventLinkBox),
+            ))
+              box.target,
+          ];
+        }
+
+        const operator = '/operators/char_128_plosis';
+        expect(
+          await targets(const [skinsTool]),
+          [skinsOperatorPath('char_128_plosis'), operator],
+        );
+        expect(await targets(const []), [operator, operator]);
       });
 
       testWidgets('a rare drop is marked', (tester) async {

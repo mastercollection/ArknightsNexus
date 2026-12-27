@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data_sources/image_source.dart';
@@ -9,7 +10,9 @@ import '../../ui/nexus_media.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
 import '../shared/number_format.dart';
+import '../skins/skins_tool.dart';
 import '../stages/stages_screen.dart';
+import '../tools/tool_registry.dart';
 import 'events_filter.dart';
 import 'events_format.dart';
 import 'events_providers.dart';
@@ -234,8 +237,9 @@ class EventLinkBox extends StatelessWidget {
 }
 
 /// An operator an event gives: portrait and name, opening the operator's
-/// page when the region's data has the operator.
-class EventOperatorChip extends StatelessWidget {
+/// page when the region's data has the operator, and for an outfit the
+/// operator's outfits.
+class EventOperatorChip extends ConsumerWidget {
   const EventOperatorChip({
     required this.operatorId,
     required this.name,
@@ -258,7 +262,11 @@ class EventOperatorChip extends StatelessWidget {
   final bool dense;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final outfits = isOutfit &&
+        ref
+            .watch(nexusToolsProvider)
+            .any((tool) => tool.id == skinsTool.id && tool.available);
     final size = dense ? 22.0 : 36.0;
     final label =
         isOutfit ? i18n.t('events.reward.outfit', {'name': name}) : name;
@@ -289,7 +297,11 @@ class EventOperatorChip extends StatelessWidget {
       return row;
     }
     return EventLinkBox(
-      target: linked ? '/operators/${Uri.encodeComponent(operatorId)}' : null,
+      target: !linked
+          ? null
+          : outfits
+              ? skinsOperatorPath(operatorId)
+              : '/operators/${Uri.encodeComponent(operatorId)}',
       semanticLabel: i18n.t('events.open', {'name': name}),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
@@ -323,6 +335,8 @@ String eventRewardName(
       return name ?? i18n.t('events.reward.type.avatar');
     case 'FURN':
       return name ?? i18n.t('events.reward.type.furniture');
+    case 'CHARM':
+      return name ?? i18n.t('events.reward.type.charm');
   }
   return name ?? reward.id;
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/item.dart';
 import '../../domain/penguin_matrix.dart';
@@ -6,6 +7,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/farming_service.dart';
 import '../../ui/nexus_ui.dart' show ItemIcon;
 import '../../ui/redesign/rd_widgets.dart';
+import '../stages/stage_providers.dart';
 import 'farm_format.dart';
 
 /// Opens the stage page of a stage.
@@ -55,7 +57,7 @@ List<Widget> farmStageTiles({
 /// opens the stage), the badges and the number the list is ordered by; the
 /// second the stage's cost and zone and the other measured numbers, which
 /// move to a third line where the row is too narrow for them.
-class FarmStageTile extends StatelessWidget {
+class FarmStageTile extends ConsumerWidget {
   const FarmStageTile({
     required this.i18n,
     required this.row,
@@ -76,7 +78,7 @@ class FarmStageTile extends StatelessWidget {
   final FarmStageOpener onOpen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final stage = row.stage;
     final schedule = row.schedule;
     final sanity = row.sanityPerItem;
@@ -111,10 +113,10 @@ class FarmStageTile extends StatelessWidget {
       cost = i18n.t('farm.row.ap', {'ap': stage.apCost});
     }
     // The cost first: a long zone name is what the ellipsis may cut.
-    final zone = stage.zoneName;
+    final zone = ref.watch(stageZoneNamesProvider).headingOf(stage);
     final where = [
       cost,
-      if (zone != null && zone.isNotEmpty) zone,
+      if (zone != null) zone,
     ].join(' · ');
 
     return Semantics(
@@ -424,7 +426,7 @@ class _DayBox extends StatelessWidget {
 
 /// The weekly stage the game lists for a material that has no measured
 /// rows, with its week.
-class FarmSupplyBlock extends StatelessWidget {
+class FarmSupplyBlock extends ConsumerWidget {
   const FarmSupplyBlock({
     required this.i18n,
     required this.supply,
@@ -437,10 +439,10 @@ class FarmSupplyBlock extends StatelessWidget {
   final FarmStageOpener onOpen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final stage = supply.stage;
     final schedule = supply.schedule;
-    final zone = stage.zoneName;
+    final zone = ref.watch(stageZoneNamesProvider).headingOf(stage);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -464,7 +466,7 @@ class FarmSupplyBlock extends StatelessWidget {
                   _StageCode(stage.code),
                   Text(
                     [
-                      if (zone != null && zone.isNotEmpty) zone,
+                      if (zone != null) zone,
                       i18n.t('farm.row.ap', {'ap': stage.apCost}),
                     ].join(' · '),
                     style: _captionStyle,
@@ -490,7 +492,7 @@ class FarmSupplyBlock extends StatelessWidget {
 /// The stages the game's item table lists for a material that has no
 /// measured rows: the first [limit] of them with the table's frequency word,
 /// and how many more there are.
-class FarmListedBlock extends StatelessWidget {
+class FarmListedBlock extends ConsumerWidget {
   const FarmListedBlock({
     required this.i18n,
     required this.listed,
@@ -514,7 +516,7 @@ class FarmListedBlock extends StatelessWidget {
   final int limit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final shown = listed.take(limit).toList();
     final more = listed.length - shown.length;
     return Column(
@@ -523,7 +525,7 @@ class FarmListedBlock extends StatelessWidget {
       children: [
         Text(i18n.t('farm.listed.title'), style: _captionStyle),
         const SizedBox(height: 2),
-        for (final entry in shown) _row(entry),
+        for (final entry in shown) _row(ref, entry),
         if (more > 0) ...[
           const SizedBox(height: 2),
           Text(
@@ -537,9 +539,9 @@ class FarmListedBlock extends StatelessWidget {
     );
   }
 
-  Widget _row(FarmListedStage entry) {
+  Widget _row(WidgetRef ref, FarmListedStage entry) {
     final stage = entry.stage;
-    final zone = stage.zoneName;
+    final zone = ref.watch(stageZoneNamesProvider).headingOf(stage);
     return Semantics(
       button: true,
       label: i18n.t('farm.openStage', {'code': stage.code}),
@@ -563,7 +565,7 @@ class FarmListedBlock extends StatelessWidget {
               Text(
                 [
                   i18n.t('farm.row.ap', {'ap': stage.apCost}),
-                  if (zone != null && zone.isNotEmpty) zone,
+                  if (zone != null) zone,
                 ].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
