@@ -21,12 +21,12 @@ final userPrefsProvider =
 /// The stored preferences. Reloads with [dataRevisionProvider], which a user
 /// data import bumps; the setters store the change and then show it, without
 /// bumping the revision (nothing else in the user file changed).
+///
+/// A setter changes its own preference in what is stored, not in what this
+/// session loaded: another browser tab may have changed the others since.
+/// Those then show here too, all but the region, which each tab has for
+/// itself once it runs ([regionProvider]).
 class UserPrefsNotifier extends AsyncNotifier<UserPrefs> {
-  /// What the latest setter asked to store while its save is still running.
-  /// The next setter starts from it: starting from [state], two setters
-  /// called back to back would each keep the other's old value.
-  UserPrefs? _saving;
-
   @override
   Future<UserPrefs> build() {
     ref.watch(dataRevisionProvider);
@@ -47,17 +47,11 @@ class UserPrefsNotifier extends AsyncNotifier<UserPrefs> {
       _save((prefs) => prefs.copyWith(region: region));
 
   Future<void> _save(UserPrefs Function(UserPrefs prefs) change) async {
-    final loaded = await future;
-    final next = change(_saving ?? loaded);
-    _saving = next;
-    try {
-      final stored = await ref.read(userDataServiceProvider).writePrefs(next);
-      state = AsyncData(stored);
-    } finally {
-      if (identical(_saving, next)) {
-        _saving = null;
-      }
-    }
+    // A load that ends after the save would show the old value again.
+    await future;
+    state = AsyncData(
+      await ref.read(userDataServiceProvider).updatePrefs(change),
+    );
   }
 }
 

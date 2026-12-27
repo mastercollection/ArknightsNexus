@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/storage/key_value_store.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/penguin_matrix.dart';
+import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/features/shared/tool_state_persister.dart';
 import 'package:arknight_nexus/features/sim/sim_controller.dart';
 import 'package:arknight_nexus/features/sim/sim_layouts.dart';
@@ -123,6 +127,37 @@ void main() {
       await pumpEventQueue();
       expect(names(first), ['B']);
     });
+  });
+
+  test('a preference keeps the others another tab changed', () async {
+    // As between two sessions that do not hear of each other.
+    browser.tells = false;
+    final old = _open(browser);
+    final other = _open(browser);
+    for (final tab in [old, other]) {
+      await tab.read(userPrefsProvider.future);
+    }
+    final prefs = other.read(userPrefsProvider.notifier);
+    await prefs.setRegion(RegionCode.jp);
+    await prefs.setPenguinServer(PenguinServer.us);
+    expect(old.read(userPrefsProvider).requireValue, const UserPrefs());
+
+    await old.read(userPrefsProvider.notifier).setIncludeUnreleased(false);
+
+    const expected = UserPrefs(
+      includeUnreleased: false,
+      region: RegionCode.jp,
+      penguinServer: PenguinServer.us,
+    );
+    expect(await _open(browser).read(userPrefsProvider.future), expected);
+    expect(old.read(userPrefsProvider).requireValue, expected);
+
+    // And the other way round.
+    await prefs.setRegion(RegionCode.en);
+    expect(
+      await _open(browser).read(userPrefsProvider.future),
+      expected.copyWith(region: RegionCode.en),
+    );
   });
 
   testWidgets('the outfit planner keeps what both tabs put on the list',

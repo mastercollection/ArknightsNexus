@@ -378,8 +378,16 @@ class UserDataService {
   Future<UserPrefs> readPrefs() =>
       _serialized(() async => (await _repository.read()).prefs);
 
-  Future<UserPrefs> writePrefs(UserPrefs prefs) => _serialized(() async {
+  /// Replaces all preferences. A single one is changed with [updatePrefs].
+  Future<UserPrefs> writePrefs(UserPrefs prefs) => updatePrefs((_) => prefs);
+
+  /// Stores what [change] makes of the stored preferences and returns it.
+  /// They are read for it: another browser tab may have changed some since
+  /// this one read them last.
+  Future<UserPrefs> updatePrefs(UserPrefs Function(UserPrefs stored) change) =>
+      _serialized(() async {
         final data = await _repository.read();
+        final prefs = change(data.prefs);
         await _repository.write(
           data.copyWith(
             schemaVersion: UserData.schemaVersionValue,
