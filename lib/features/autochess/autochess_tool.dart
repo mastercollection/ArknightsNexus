@@ -49,6 +49,12 @@ String autochessPiecePath(String seasonId, String chessId) =>
     '${autochessSeasonPath(seasonId, page: 'operators')}'
     '?piece=${Uri.encodeQueryComponent(chessId)}';
 
+/// The maps of a season with one shown, by its stage id
+/// (`AutochessStage.id`).
+String autochessMapPath(String seasonId, String stageId) =>
+    '${autochessSeasonPath(seasonId, page: 'maps')}'
+    '?map=${Uri.encodeQueryComponent(stageId)}';
+
 /// The deck builder of a season, with the deck of a share code in it.
 String autochessDeckPath(String seasonId, {String? code}) {
   final path = autochessSeasonPath(seasonId, page: 'deck');

@@ -228,11 +228,12 @@ void main() {
     String season = 'act2autochess',
     Size size = _pc,
     List<NexusTool> otherTools = const [],
+    String? location,
   }) =>
       pumpTool(
         tester,
         tool: _tool,
-        location: autochessSeasonPath(season, page: page),
+        location: location ?? autochessSeasonPath(season, page: page),
         size: size,
         otherTools: otherTools,
         overrides: [
@@ -551,6 +552,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('an address opens one of the maps', (tester) async {
+    await open(
+      tester,
+      'maps',
+      location: autochessMapPath('act2autochess', 'act2autochess_m02'),
+    );
+    expect(stages.asked.single.$2.levelId, endsWith('_m02'));
+
+    // One the season does not have opens the first.
+    toolRouter(tester).go(autochessMapPath('act2autochess', 'none'));
+    await tester.pumpAndSettle();
+    expect(stages.asked.last.$2.levelId, endsWith('_m01'));
+  });
 
   testWidgets('the levels of a season ahead come from the region that has it',
       (tester) async {

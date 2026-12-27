@@ -24,21 +24,26 @@ import 'map_crop.dart';
 /// no real enemy, so nothing is said about enemies, and the season has no
 /// preview pictures.
 class AutochessMapsPage extends StatelessWidget {
-  const AutochessMapsPage({required this.seasonId, super.key});
+  const AutochessMapsPage({required this.seasonId, this.stageId, super.key});
 
   final String seasonId;
+
+  /// The map to begin with; the first one for null and an id the season does
+  /// not have.
+  final String? stageId;
 
   @override
   Widget build(BuildContext context) => AutochessSeasonView(
         seasonId: seasonId,
-        builder: (_, season) => _Maps(season: season),
+        builder: (_, season) => _Maps(season: season, stageId: stageId),
       );
 }
 
 class _Maps extends ConsumerStatefulWidget {
-  const _Maps({required this.season});
+  const _Maps({required this.season, required this.stageId});
 
   final AutochessSeason season;
+  final String? stageId;
 
   @override
   ConsumerState<_Maps> createState() => _MapsState();
@@ -48,7 +53,10 @@ class _MapsState extends ConsumerState<_Maps> {
   /// One season has 26 simulations.
   static const _maxModeNames = 4;
 
-  int _index = 0;
+  late int _index = math.max(
+    0,
+    widget.season.stages.indexWhere((stage) => stage.id == widget.stageId),
+  );
 
   @override
   Widget build(BuildContext context) {

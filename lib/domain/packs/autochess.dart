@@ -29,17 +29,72 @@ final class AutochessData {
 
 /// The seasons a region's players can read about.
 final class AutochessIndex {
-  const AutochessIndex({this.seasons = const []});
+  const AutochessIndex({this.seasons = const [], this.foes = const {}});
 
   /// Newest first, those of a region ahead included.
   final List<AutochessSeasonInfo> seasons;
 
+  /// What each season is fought against, by its id: for the page of an enemy,
+  /// which would otherwise need every season. Empty in packs from before
+  /// build revision 3.
+  final Map<String, AutochessFoes> foes;
+
   factory AutochessIndex.fromJson(Map<String, Object?> json) => AutochessIndex(
         seasons: _list(json['seasons'], AutochessSeasonInfo.fromJson),
+        foes: {
+          for (final MapEntry(:key, :value) in _map(json['foes']).entries)
+            if (value is Map) key: AutochessFoes.fromJson(_map(value)),
+        },
       );
 
   Map<String, Object?> toJson() => {
         'seasons': [for (final season in seasons) season.toJson()],
+        if (foes.isNotEmpty)
+          'foes': {
+            for (final MapEntry(:key, :value) in foes.entries)
+              key: value.toJson(),
+          },
+      };
+}
+
+/// The enemies a season names and the level files of its rounds, which name
+/// the others.
+final class AutochessFoes {
+  const AutochessFoes({this.enemyIds = const [], this.levelIds = const []});
+
+  /// Those of [season], each once.
+  factory AutochessFoes.of(AutochessSeason season) => AutochessFoes(
+        enemyIds: {
+          for (final enemies in season.enemies.values)
+            for (final enemy in enemies) ...[
+              enemy.enemyId,
+              ...enemy.escortIds,
+              ...enemy.eliteEscortIds,
+            ],
+          for (final boss in season.bosses) ...[boss.enemyId, boss.handbookId],
+        }.toList()
+          ..sort(),
+        levelIds: {
+          for (final mode in season.modes)
+            for (final round in mode.rounds)
+              for (final battle in round.battles) battle.levelId.toLowerCase(),
+        }.toList()
+          ..sort(),
+      );
+
+  final List<String> enemyIds;
+
+  /// Lower case, as `levelIndexKey` gives them.
+  final List<String> levelIds;
+
+  factory AutochessFoes.fromJson(Map<String, Object?> json) => AutochessFoes(
+        enemyIds: _strings(json['enemies']),
+        levelIds: _strings(json['levels']),
+      );
+
+  Map<String, Object?> toJson() => {
+        if (enemyIds.isNotEmpty) 'enemies': enemyIds,
+        if (levelIds.isNotEmpty) 'levels': levelIds,
       };
 }
 

@@ -78,6 +78,26 @@ void main() {
       expect(seasons[1].endTime, 1790794799);
     });
 
+    test('the index names the enemies of every season', () {
+      final foes = _kr[AutochessData.indexShard]!.index!.foes;
+      expect(foes.keys, [act3, act2, act1]);
+      final second = foes[act2]!;
+      expect(
+        second.enemyIds,
+        containsAll([
+          for (final enemies in _second.enemies.values)
+            for (final enemy in enemies) enemy.enemyId,
+          for (final boss in _second.bosses) boss.handbookId,
+        ]),
+      );
+      expect(second.enemyIds.toSet(), hasLength(second.enemyIds.length));
+      // The rounds are played on the files of the first season too.
+      expect(
+        {for (final level in second.levelIds) level.split('/')[1]},
+        contains(act1),
+      );
+    });
+
     test('CN has only the season with data, and it stays', () {
       expect(_cn.keys, {AutochessData.indexShard, act3});
       final season = _cn[AutochessData.indexShard]!.index!.seasons.single;

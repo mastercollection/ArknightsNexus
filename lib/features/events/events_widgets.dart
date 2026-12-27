@@ -11,7 +11,6 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
 import '../shared/number_format.dart';
 import '../skins/skins_tool.dart';
-import '../stages/stages_screen.dart';
 import '../tools/tool_registry.dart';
 import 'events_filter.dart';
 import 'events_format.dart';
@@ -559,7 +558,7 @@ class EventStageTile extends StatelessWidget {
   const EventStageTile({
     required this.stage,
     required this.i18n,
-    this.linked = false,
+    this.target,
     this.cost,
     this.note,
     super.key,
@@ -567,7 +566,9 @@ class EventStageTile extends StatelessWidget {
 
   final EventStage stage;
   final NexusI18n i18n;
-  final bool linked;
+
+  /// The page it opens; null for a stage the app has none of.
+  final String? target;
 
   /// The sanity one run costs, after the code; null shows none.
   final int? cost;
@@ -580,7 +581,7 @@ class EventStageTile extends StatelessWidget {
     final cost = this.cost;
     final note = this.note;
     return EventLinkBox(
-      target: linked ? StagesScreen.detailPath(stage.stageId) : null,
+      target: target,
       semanticLabel: i18n.t('events.open', {'name': eventStageLabel(stage)}),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 40, minWidth: 56),
@@ -606,7 +607,7 @@ class EventStageTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: linked ? RdColors.link : RdColors.text2,
+                  color: target == null ? RdColors.text2 : RdColors.link,
                 ),
               ),
               if (cost != null) ...[

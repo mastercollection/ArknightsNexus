@@ -5,6 +5,7 @@ import 'package:arknight_nexus/domain/packs/events.dart';
 import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/packs/skins.dart';
 import 'package:arknight_nexus/domain/packs/stories.dart';
+import 'package:arknight_nexus/features/autochess/autochess_tool.dart';
 import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
@@ -27,6 +28,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/autochess_sample.dart';
 import '../../support/fake_pack_service.dart';
 import '../../support/fixtures/packs/events/events_fixture.dart';
 import '../../support/tool_test_support.dart';
@@ -360,6 +362,53 @@ void main() {
         );
 
         expect(find.text('M01'), findsOneWidget);
+      });
+
+      testWidgets('a season of the Stronghold Protocol leads to its guide',
+          (tester) async {
+        final events = eventsFixtureWith('act7d5', (entry) {
+          entry['id'] = autochessSampleInfo.id;
+          (entry['zones']! as List).cast<Map<String, Object?>>().first
+            ..['stages'] = [
+              ['act2autochess_m02', ''],
+            ];
+        });
+        final packs = eventsFakePacks(events: events);
+        putAutochessSample(packs);
+        await pumpEvents(
+          tester,
+          location: eventPath(autochessSampleInfo.id),
+          size: size,
+          packs: packs,
+          otherTools: const [autochessTool],
+        );
+
+        expect(
+          _box(tester, find.text('M02')).target,
+          autochessMapPath(autochessSampleInfo.id, 'act2autochess_m02'),
+        );
+        await _tap(tester, find.byKey(const Key('event-autochess')));
+        await tester.pump();
+        expect(
+          eventsTopLocation(tester),
+          autochessSeasonPath(autochessSampleInfo.id),
+        );
+      });
+
+      testWidgets('other events do not ask for the Stronghold Protocol',
+          (tester) async {
+        final packs = eventsFakePacks();
+        putAutochessSample(packs);
+        await pumpEvents(
+          tester,
+          location: eventPath('act46side'),
+          size: size,
+          packs: packs,
+          otherTools: const [autochessTool],
+        );
+        expect(find.byKey(const Key('event-autochess')), findsNothing);
+        expect(
+            packs.loads.where((load) => load.contains('autochess')), isEmpty);
       });
 
       testWidgets('a mode that stays has no end and no countdown',

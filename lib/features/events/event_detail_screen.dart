@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../domain/packs/events.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../autochess/autochess_links.dart';
+import '../autochess/autochess_tool.dart';
 import '../farm/farm_event_plan.dart';
 import '../farm/farm_tool.dart';
 import '../operators/operators_common.dart';
@@ -13,6 +15,7 @@ import '../shared/number_format.dart';
 import '../shared/region_async.dart';
 import '../stages/stage_format.dart';
 import '../stages/stage_providers.dart';
+import '../stages/stages_screen.dart';
 import '../stories/stories_providers.dart';
 import '../stories/stories_tool.dart';
 import '../stories/story_links.dart';
@@ -117,6 +120,7 @@ class _EventBody extends ConsumerWidget {
             tableCosts: lookup.stageCosts,
           ),
           lookup: lookup,
+          autochessId: ref.watch(autochessSeasonOfEventProvider(event.id))?.id,
           i18n: i18n,
         ),
       if (event.drops.isNotEmpty)
@@ -376,6 +380,7 @@ class _Overview extends ConsumerWidget {
             ),
           ],
           _ToolLinks(
+            eventId: event.id,
             storySetId:
                 stories == null ? null : storySetOfEvent(stories, event)?.id,
             isFarmed: farmListsEvent(event, clock()),
@@ -391,11 +396,13 @@ class _Overview extends ConsumerWidget {
 /// one.
 class _ToolLinks extends ConsumerWidget {
   const _ToolLinks({
+    required this.eventId,
     required this.isFarmed,
     required this.i18n,
     this.storySetId,
   });
 
+  final String eventId;
   final String? storySetId;
 
   /// Whether the farming planner lists the event.
@@ -407,7 +414,8 @@ class _ToolLinks extends ConsumerWidget {
     final tools = ref.watch(nexusToolsProvider);
     final setId = tools.offers(storiesTool) ? storySetId : null;
     final farms = isFarmed && tools.offers(farmTool);
-    if (setId == null && !farms) {
+    final season = ref.watch(autochessSeasonOfEventProvider(eventId));
+    if (setId == null && !farms && season == null) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -416,6 +424,13 @@ class _ToolLinks extends ConsumerWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
+          if (season != null)
+            RdButton(
+              key: const Key('event-autochess'),
+              label: i18n.t(autochessTool.titleKey),
+              icon: autochessTool.icon,
+              onPressed: () => context.push(autochessSeasonPath(season.id)),
+            ),
           if (setId != null)
             RdButton(
               key: const Key('event-story'),
@@ -499,12 +514,17 @@ class _Zones extends StatelessWidget {
     required this.event,
     required this.costs,
     required this.lookup,
+    required this.autochessId,
     required this.i18n,
   });
 
   final EventEntry event;
   final EventStageCosts costs;
   final EventsLookup lookup;
+
+  /// The Stronghold Protocol season the event is, which has the maps the
+  /// stage table lacks.
+  final String? autochessId;
   final NexusI18n i18n;
 
   @override
@@ -624,7 +644,12 @@ class _Zones extends StatelessWidget {
               EventStageTile(
                 stage: stage,
                 i18n: i18n,
-                linked: lookup.stageIds.contains(stage.stageId),
+                target: lookup.stageIds.contains(stage.stageId)
+                    ? StagesScreen.detailPath(stage.stageId)
+                    : switch (autochessId) {
+                        final id? => autochessMapPath(id, stage.stageId),
+                        null => null,
+                      },
                 cost: costs.costOf(stage),
                 note: stage.openAt == null
                     ? null
@@ -704,7 +729,9 @@ class _Drops extends StatelessWidget {
             EventStageTile(
               stage: stage,
               i18n: i18n,
-              linked: lookup.stageIds.contains(id),
+              target: lookup.stageIds.contains(id)
+                  ? StagesScreen.detailPath(id)
+                  : null,
             ),
       ],
     );
@@ -1093,6 +1120,7 @@ class _UpcomingBody extends ConsumerWidget {
                 fact,
               ],
               _ToolLinks(
+                eventId: event.id,
                 storySetId: stories?.set(event.id)?.id,
                 isFarmed: event.farmStages.isNotEmpty,
                 i18n: i18n,
@@ -1187,7 +1215,7 @@ class _UpcomingStages extends StatelessWidget {
                       code: stage.code,
                     ),
                     i18n: i18n,
-                    linked: true,
+                    target: StagesScreen.detailPath(stage.stageId),
                     cost: stage.apCost > 0 ? stage.apCost : null,
                   ),
               ],

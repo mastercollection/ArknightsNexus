@@ -28,7 +28,6 @@ import 'package:arknight_nexus/services/normalizers/packs/gallery_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/medals_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/ra_anchor_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/ra_sand_pack.dart';
-import 'package:arknight_nexus/services/normalizers/packs/rogue_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/search_index_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/tower_pack.dart';
 import 'package:flutter/widgets.dart';

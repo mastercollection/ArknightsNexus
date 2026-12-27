@@ -42,6 +42,8 @@ Widget? _build(BuildContext context, EnemySectionData data) =>
 const _foldedRows = 12;
 const _foldSlack = 4;
 
+bool _foldable(int count) => count > _foldedRows + _foldSlack;
+
 /// The stages of one enemy by group (main story, events, ...), with how many
 /// of it the fixed waves of each spawn; loads the level index itself.
 class EnemyAppearancesPanel extends ConsumerStatefulWidget {
@@ -62,6 +64,9 @@ class EnemyAppearancesPanel extends ConsumerStatefulWidget {
 class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
   /// The groups shown whole.
   final _open = <AppearanceGroupKind>{};
+
+  /// The modes whose links are all shown.
+  final _openModes = <AppearanceMode>{};
 
   void _retry() {
     // A failed events pack only costs headings, so nothing else asks for it
@@ -141,11 +146,28 @@ class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final link in found)
+                for (final link in _shownLinks(mode, found))
                   RdChip(
                     label: link.label,
                     height: 40,
                     onPressed: () => context.push(link.path),
+                  ),
+                if (_foldable(found.length))
+                  RdButton(
+                    key: Key('enemy-stages-toggle-${mode.name}'),
+                    label: _openModes.contains(mode)
+                        ? i18n.t('enemies.stages.showLess')
+                        : i18n.t(
+                            'enemies.stages.showAll',
+                            {'count': found.length},
+                          ),
+                    variant: RdButtonVariant.ghost,
+                    height: 40,
+                    onPressed: () => setState(() {
+                      if (!_openModes.remove(mode)) {
+                        _openModes.add(mode);
+                      }
+                    }),
                   ),
               ],
             ),
@@ -174,6 +196,15 @@ class _EnemyAppearancesPanelState extends ConsumerState<EnemyAppearancesPanel> {
       ],
     );
   }
+
+  /// A common enemy is in over twenty Paradox Simulations.
+  Iterable<EnemyModeLink> _shownLinks(
+    AppearanceMode mode,
+    List<EnemyModeLink> links,
+  ) =>
+      _foldable(links.length) && !_openModes.contains(mode)
+          ? links.take(_foldedRows)
+          : links;
 
   /// What the numbers and marks of the list mean, only the ones it has, and
   /// what the list cannot know.
@@ -230,7 +261,7 @@ class _Group extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = group.count;
-    final foldable = count > _foldedRows + _foldSlack;
+    final foldable = _foldable(count);
     final zones =
         foldable && !open ? group.firstRows(_foldedRows) : group.zones;
     return Column(
