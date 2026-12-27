@@ -95,9 +95,12 @@ final class StoryCaption extends StoryBlock {
 
 /// An illustration, by the ids of its parts (usually one).
 final class StoryPicture extends StoryBlock {
-  const StoryPicture(this.ids);
+  const StoryPicture(this.ids, {this.vertical = false});
 
   final List<String> ids;
+
+  /// Whether the parts go on below one another instead of side by side.
+  final bool vertical;
 }
 
 /// The scene changes to another background.

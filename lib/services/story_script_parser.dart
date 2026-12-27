@@ -164,7 +164,11 @@ class _Parser {
         _image(_arguments(arguments)['image']);
         _rest(rest);
       case 'largebg' || 'gridbg' || 'verticalbg':
-        _image(_arguments(arguments)['imagegroup']);
+        final values = _arguments(arguments);
+        _image(
+          values['imagegroup'] ?? values['cggroup'],
+          vertical: name == 'verticalbg',
+        );
         _rest(rest);
       case 'background':
         _scene(_arguments(arguments)['image']);
@@ -241,7 +245,7 @@ class _Parser {
     }
   }
 
-  void _image(String? value) {
+  void _image(String? value, {bool vertical = false}) {
     final ids = [
       for (final id in (value ?? '').split('/'))
         if (id.trim().isNotEmpty) id.trim(),
@@ -255,7 +259,7 @@ class _Parser {
       return;
     }
     _picture = ids;
-    _add(StoryPicture(ids));
+    _add(StoryPicture(ids, vertical: vertical));
   }
 
   void _scene(String? id) {
