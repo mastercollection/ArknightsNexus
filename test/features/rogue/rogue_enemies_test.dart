@@ -44,6 +44,7 @@ LevelIndexShard _levelsWith(
   bool overridden = false,
   bool stats = false,
   bool ownData = false,
+  bool ruled = false,
   Map<String, num>? values,
 }) {
   final json = jsonDecode(jsonEncode(rogueFixtureLevels.toJson())) as Map;
@@ -54,6 +55,7 @@ LevelIndexShard _levelsWith(
   enemy['overridden'] = overridden;
   enemy['stats'] = stats;
   enemy['ownData'] = ownData;
+  enemy['ruled'] = ruled;
   if (values != null) {
     enemy['values'] = values;
   }
@@ -493,6 +495,49 @@ void main() {
         expect(find.text('기본 수치'), findsOneWidget);
         expect(find.textContaining('이 작전에서 능력 등 조정됨'), findsNWidgets(2));
         expect(find.textContaining('이 작전에서 수치 조정됨'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('says which operation changes the numbers by its rules',
+          (tester) async {
+        await pump(
+          tester,
+          packs: rogueFixture.packs()
+            ..put(
+              RegionCode.kr,
+              levelIndexPack,
+              _levelsWith(
+                'obt/roguelike/ro6/level_rogue6_3-1',
+                _partly,
+                ruled: true,
+              ),
+              shard: 'obt_roguelike',
+            ),
+        );
+        final tile = find.byKey(const ValueKey('rogue-enemy-$_partly|0'));
+        await reveal(tester, tile);
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.text('기본 수치'), findsOneWidget);
+        expect(
+          find.text(rogueTestI18n.t('rogue.enemy.beforeRules')),
+          findsOneWidget,
+        );
+        final row = find.byKey(
+          const ValueKey('rogue-enemy-numbers-ro6_n_3_1'),
+        );
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.text(rogueTestI18n.t('rogue.enemy.beforeRulesMark')),
+          ),
+          findsOneWidget,
+        );
+        // The other one has the numbers above.
+        expect(
+          find.byKey(const ValueKey('rogue-enemy-numbers-ro6_n_1_1')),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
       });
 
