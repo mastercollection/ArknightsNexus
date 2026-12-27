@@ -194,7 +194,7 @@ class StorySetCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: StoryLinkRow(
                   key: ValueKey('stories-found-${episode.id}'),
-                  label: storyEpisodeTitle(episode),
+                  label: storyEpisodeTitle(set, episode),
                   note: episode.tag,
                   onTap: () =>
                       context.push(storyEpisodePath(set.id, episode.id)),

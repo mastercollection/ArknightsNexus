@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:arknight_nexus/core/errors/app_failure.dart';
@@ -243,6 +244,46 @@ void main() {
     await tap(tester, 'story-previous');
     expect(toolTopLocation(tester), location);
     expect(text('눈보라가 다가오고 있다.'), findsOneWidget);
+  });
+
+  testWidgets('leads from the end to the set, wherever it was opened',
+      (tester) async {
+    final set = storySetPath('main_1');
+    await harness.userData.writeToolState('stories', {
+      'sets': [
+        ['main_1', _first, 0],
+      ],
+    });
+
+    // From the list: the set takes the reader's place.
+    await pump(tester, at: storiesTool.path);
+    await tester.tap(find.byKey(const Key('stories-resume')));
+    await tester.pumpAndSettle();
+    expect(toolTopLocation(tester), location);
+    await tap(tester, 'story-to-set');
+    expect(toolTopLocation(tester), set);
+    toolRouter(tester).pop();
+    await tester.pumpAndSettle();
+    expect(toolTopLocation(tester), storiesTool.path);
+
+    // From the set, also after another episode: back to it.
+    unawaited(toolRouter(tester).push(set));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('stories-set-read')));
+    await tester.pumpAndSettle();
+    await tap(tester, 'story-next');
+    await tap(tester, 'story-to-set');
+    expect(toolTopLocation(tester), set);
+    toolRouter(tester).pop();
+    await tester.pumpAndSettle();
+    expect(toolTopLocation(tester), storiesTool.path);
+
+    // With nothing below it.
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester);
+    await tap(tester, 'story-to-set');
+    expect(toolTopLocation(tester), set);
+    expect(toolRouter(tester).canPop(), isFalse);
   });
 
   testWidgets('leads from the last episode to the next set', (tester) async {

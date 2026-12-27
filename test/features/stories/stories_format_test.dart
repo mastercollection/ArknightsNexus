@@ -75,6 +75,23 @@ void main() {
     );
   });
 
+  test('episodes of one title are told apart by their part', () {
+    List<String> titles(String id) => [
+          for (final episode in data.set(id)!.episodes)
+            storyEpisodeTitle(data.set(id)!, episode),
+        ];
+    expect(titles('story_rope_set_1'), ['꽃 향수 (1/2)', '꽃 향수 (2/2)']);
+    // The tag tells these apart.
+    expect(titles('main_1').take(2), ['1-1 절해고도', '1-1 절해고도']);
+    expect(
+      storyEpisodeTitle(
+        data.set('main_1')!,
+        const StoryEpisode(script: 'a/level_x'),
+      ),
+      'level_x',
+    );
+  });
+
   test('a speaker is an operator only when the name leaves no doubt', () {
     expect(storyTestOperators.named(' 아미야')?.id, 'char_002_amiya');
     expect(storyTestOperators.named('아미야?'), isNull);

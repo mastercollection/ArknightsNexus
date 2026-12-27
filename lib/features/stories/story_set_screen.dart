@@ -401,7 +401,7 @@ class _Episode extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(storyEpisodeTitle(episode), style: RdText.sectionTitle),
+              Text(storyEpisodeTitle(set, episode), style: RdText.sectionTitle),
               if (episode.tag.isNotEmpty) RdPill(label: episode.tag),
               if (place != null)
                 RdPill(

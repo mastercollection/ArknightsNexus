@@ -297,7 +297,7 @@ class _Resume extends ConsumerWidget {
                   ),
                   Text(
                     [
-                      storyEpisodeTitle(episode),
+                      storyEpisodeTitle(set, episode),
                       if (episode.tag.isNotEmpty) episode.tag,
                     ].join(' · '),
                     style: RdText.sectionTitle,

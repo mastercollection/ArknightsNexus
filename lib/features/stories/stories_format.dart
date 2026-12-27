@@ -31,13 +31,31 @@ String storySetLabel(NexusI18n i18n, StorySet set, StoryOperators operators) {
       i18n.t('stories.tab.${set.kind.name}');
 }
 
-/// `1-7 절해고도`: the code and the name, or whatever there is of them.
-String storyEpisodeTitle(StoryEpisode episode) {
-  final title = [
-    if (episode.code.isNotEmpty) episode.code,
-    if (episode.name.isNotEmpty) episode.name,
-  ].join(' ');
-  return title.isEmpty ? episode.id : title;
+/// `1-7 절해고도`: the code and the name of an episode of [set], or whatever
+/// there is of them, and its part when others are called the same.
+String storyEpisodeTitle(StorySet set, StoryEpisode episode) => [
+      if (episode.code.isNotEmpty) episode.code,
+      if (episode.name.isNotEmpty) episode.name,
+      if (episode.code.isEmpty && episode.name.isEmpty) episode.id,
+      if (storyEpisodePart(set, episode) case final part?) part,
+    ].join(' ');
+
+/// `(1/2)` where [set] has several episodes of one code, name and tag, as
+/// the stories of some operators do; else null.
+String? storyEpisodePart(StorySet set, StoryEpisode episode) {
+  if (episode.code.isEmpty && episode.name.isEmpty) {
+    return null;
+  }
+  final alike = [
+    for (final other in set.episodes)
+      if (other.code == episode.code &&
+          other.name == episode.name &&
+          other.tag == episode.tag)
+        other.id,
+  ];
+  return alike.length < 2
+      ? null
+      : '(${alike.indexOf(episode.id) + 1}/${alike.length})';
 }
 
 /// Where reading [set] goes on, and whether that is a place in the middle

@@ -99,8 +99,11 @@ SearchIndex<SearchHit> storiesSearchIndex(
             id: '${set.id}/${episode.id}',
             code: episode.code,
             title: episode.name.isEmpty
-                ? storyEpisodeTitle(episode)
-                : episode.name,
+                ? storyEpisodeTitle(set, episode)
+                : [
+                    episode.name,
+                    if (storyEpisodePart(set, episode) case final part?) part,
+                  ].join(' '),
             subtitle: searchSubtitle([set.name, episode.tag]),
           ),
           id: '${set.id}/${episode.id}',

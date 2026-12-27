@@ -51,7 +51,7 @@ class StoryReaderScreen extends ConsumerWidget {
     return RdToolPage(
       title: episode == null
           ? (set?.name ?? i18n.t(storiesTool.titleKey))
-          : storyEpisodeTitle(episode),
+          : storyEpisodeTitle(set!, episode),
       subtitle: episode == null
           ? null
           : [set!.name, if (episode.tag.isNotEmpty) episode.tag].join(' · '),
@@ -310,7 +310,9 @@ class _ReaderState extends ConsumerState<_Reader> {
 
     final head = SliverToBoxAdapter(
       key: _start == 0 ? _center : null,
-      child: _Column(child: _Head(episode: _episode, i18n: widget.i18n)),
+      child: _Column(
+        child: _Head(set: widget.set, episode: _episode, i18n: widget.i18n),
+      ),
     );
     return NotificationListener<ScrollEndNotification>(
       onNotification: (_) {
@@ -448,8 +450,13 @@ class _Column extends StatelessWidget {
 }
 
 class _Head extends StatelessWidget {
-  const _Head({required this.episode, required this.i18n});
+  const _Head({
+    required this.set,
+    required this.episode,
+    required this.i18n,
+  });
 
+  final StorySet set;
   final StoryEpisode episode;
   final NexusI18n i18n;
 
@@ -464,7 +471,7 @@ class _Head extends StatelessWidget {
         if (compact)
           Text.rich(
             TextSpan(
-              text: storyEpisodeTitle(episode),
+              text: storyEpisodeTitle(set, episode),
               children: [
                 if (episode.tag.isNotEmpty)
                   TextSpan(text: '  ${episode.tag}', style: RdText.muted),
@@ -488,6 +495,23 @@ class _Head extends StatelessWidget {
   }
 }
 
+/// The location of the page under the one on top.
+String? _pageBelow(BuildContext context) {
+  final pages = <String>[];
+  void visit(List<RouteMatchBase> matches) {
+    for (final match in matches) {
+      if (match is ShellRouteMatch) {
+        visit(match.matches);
+      } else {
+        pages.add(match.matchedLocation);
+      }
+    }
+  }
+
+  visit(GoRouter.of(context).routerDelegate.currentConfiguration.matches);
+  return pages.elementAtOrNull(pages.length - 2);
+}
+
 /// Where to go from the end of an episode.
 class _End extends StatelessWidget {
   const _End({
@@ -508,6 +532,19 @@ class _End extends StatelessWidget {
         storyEpisodePath(set.id, episode.id),
         paneOpen: true,
       );
+
+  /// Back to the set where the reader was opened from it. Opened from the
+  /// list, the search or another page, the set takes the reader's place.
+  void _openSet(BuildContext context) {
+    final path = storySetPath(set.id);
+    if (!context.canPop()) {
+      context.go(path);
+    } else if (_pageBelow(context) == path) {
+      context.pop();
+    } else {
+      context.pushReplacement(path);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -531,7 +568,7 @@ class _End extends StatelessWidget {
             StoryLinkRow(
               key: const Key('story-next'),
               caption: i18n.t('stories.reader.next'),
-              label: storyEpisodeTitle(next),
+              label: storyEpisodeTitle(set, next),
               note: next.tag,
               onTap: () => _open(context, next),
             )
@@ -556,7 +593,7 @@ class _End extends StatelessWidget {
             StoryLinkRow(
               key: const Key('story-previous'),
               caption: i18n.t('stories.reader.previous'),
-              label: storyEpisodeTitle(previous),
+              label: storyEpisodeTitle(set, previous),
               note: previous.tag,
               onTap: () => _open(context, previous),
             ),
@@ -564,9 +601,7 @@ class _End extends StatelessWidget {
             key: const Key('story-to-set'),
             label: i18n.t('stories.reader.toSet'),
             variant: RdButtonVariant.ghost,
-            onPressed: () => context.canPop()
-                ? context.pop()
-                : context.go(storySetPath(set.id)),
+            onPressed: () => _openSet(context),
           ),
         ],
       ),

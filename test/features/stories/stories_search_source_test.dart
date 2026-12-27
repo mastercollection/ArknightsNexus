@@ -78,6 +78,14 @@ void main() {
     );
   });
 
+  test('tells episodes of one name apart', () async {
+    final hits = await read((ref) => _source.search(ref, '꽃 향수'));
+    expect(
+      [for (final hit in hits) hit.title],
+      ['꽃 향수', '꽃 향수 (1/2)', '꽃 향수 (2/2)'],
+    );
+  });
+
   test('offers nothing before something is typed', () async {
     expect(await read((ref) => _source.search(ref, '')), isEmpty);
   });
