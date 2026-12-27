@@ -726,7 +726,10 @@ Widget? _aheadNotice(NexusI18n i18n, StageGroup group) {
       ? null
       : RdNotice(
           text: i18n.t(
-            'stages.ahead.note',
+            // What has no estimate shows no date that the text could mean.
+            ahead.estimatedStartTime == null
+                ? 'stages.ahead.noteUndated'
+                : 'stages.ahead.note',
             {'source': ahead.source.toUpperCase()},
           ),
         );

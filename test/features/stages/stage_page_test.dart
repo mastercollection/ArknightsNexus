@@ -760,6 +760,7 @@ void main() {
       'stages.preview.none',
       'stages.difficulty.story',
       'stages.ahead.note',
+      'stages.ahead.noteUndated',
       'stages.ahead.page',
       'stages.ahead.rewards',
       'stages.ahead.failed',

@@ -225,6 +225,29 @@ void main() {
         expect(find.text('EVENT act1arkhub'), findsOneWidget);
       });
 
+      testWidgets('stages without an estimate speak of no date',
+          (tester) async {
+        await pump(tester);
+        await tester.tap(find.text(_comingTitle));
+        await tester.pumpAndSettle();
+        await _pickGroup(tester, '보안 파견', compact: compact);
+
+        expect(find.text('LT-1'), findsAtLeast(1));
+        expect(
+          find.text(_i18n.t('events.upcoming.noEstimate')),
+          findsAtLeast(1),
+        );
+        expect(
+          find.text(_i18n.t('stages.ahead.noteUndated', {'source': 'CN'})),
+          findsOneWidget,
+        );
+        expect(
+          find.text(_i18n.t('stages.ahead.note', {'source': 'CN'})),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('a story stage is an entry that opens nothing',
           (tester) async {
         // Built on another isolate, which never answers inside the fake
@@ -532,7 +555,8 @@ Future<void> _pickGroup(
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining(name).last);
   } else {
-    await tester.tap(find.text(name));
+    // A mode is a category of the region's own too, above the groups.
+    await tester.tap(find.text(name).last);
   }
   await tester.pumpAndSettle();
 }

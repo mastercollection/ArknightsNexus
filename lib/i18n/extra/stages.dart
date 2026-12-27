@@ -212,6 +212,8 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.difficulty.story': '스토리 체험',
     'stages.ahead.note':
         '아직 이 서버에 나오지 않은 스테이지입니다. 이름과 설명은 {source} 서버의 공식 원문이며, 시기는 추정입니다.',
+    'stages.ahead.noteUndated':
+        '아직 이 서버에 나오지 않은 스테이지입니다. 이름과 설명은 {source} 서버의 공식 원문입니다.',
     'stages.ahead.page':
         '아직 이 서버에 나오지 않은 스테이지입니다. 맵·적·보상과 설명은 {source} 서버의 공식 데이터이며, 출시 때 달라질 수 있습니다.',
     'stages.ahead.rewards': '{source} 서버 기준 보상입니다. 이 서버에는 아직 드롭 통계가 없습니다.',
@@ -424,6 +426,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.preview.title': '{code} 地图预览',
     'stages.difficulty.story': '剧情体验',
     'stages.ahead.note': '此服务器尚未实装的关卡。名称与说明为 {source} 服务器的官方原文，时间为估算。',
+    'stages.ahead.noteUndated': '此服务器尚未实装的关卡。名称与说明为 {source} 服务器的官方原文。',
     'stages.ahead.page':
         '此服务器尚未实装的关卡。地图、敌人、奖励与说明均为 {source} 服务器的官方数据，实装时可能有所不同。',
     'stages.ahead.rewards': '奖励以 {source} 服务器为准。此服务器尚无掉落统计。',
@@ -638,6 +641,8 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.difficulty.story': '物語体験',
     'stages.ahead.note':
         'このサーバーにはまだ実装されていないステージです。名前と説明は{source}サーバーの公式原文で、時期は推定です。',
+    'stages.ahead.noteUndated':
+        'このサーバーにはまだ実装されていないステージです。名前と説明は{source}サーバーの公式原文です。',
     'stages.ahead.page':
         'このサーバーにはまだ実装されていないステージです。マップ・敵・報酬・説明は{source}サーバーの公式データで、実装時に変わることがあります。',
     'stages.ahead.rewards': '{source}サーバーの報酬です。このサーバーのドロップ統計はまだありません。',
@@ -849,6 +854,7 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.preview.title': '{code} 地圖預覽',
     'stages.difficulty.story': '劇情體驗',
     'stages.ahead.note': '此伺服器尚未實裝的關卡。名稱與說明為 {source} 伺服器的官方原文，時間為估算。',
+    'stages.ahead.noteUndated': '此伺服器尚未實裝的關卡。名稱與說明為 {source} 伺服器的官方原文。',
     'stages.ahead.page':
         '此伺服器尚未實裝的關卡。地圖、敵人、獎勵與說明均為 {source} 伺服器的官方資料，實裝時可能有所不同。',
     'stages.ahead.rewards': '獎勵以 {source} 伺服器為準。此伺服器尚無掉落統計。',
@@ -1085,6 +1091,8 @@ const Map<String, Map<String, String>> stagesExtraMessages = {
     'stages.difficulty.story': 'Story',
     'stages.ahead.note':
         'Not on this server yet. Names and descriptions are the official {source} texts, and the date is an estimate.',
+    'stages.ahead.noteUndated':
+        'Not on this server yet. Names and descriptions are the official {source} texts.',
     'stages.ahead.page':
         'This stage is not on this server yet. Its map, enemies, rewards and texts are the official {source} data and may change on release.',
     'stages.ahead.rewards':
