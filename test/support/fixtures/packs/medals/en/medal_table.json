@@ -1,0 +1,499 @@
+{
+ "medalList": [
+  {
+   "medalId": "medal_story_breeze_2",
+   "medalName": "'Prisoner's Dream'",
+   "medalType": "storyMedal",
+   "slotId": 182,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "CharStoryUnlock",
+   "unlockParam": [
+    "char_275_breeze",
+    "story_breeze_set_2"
+   ],
+   "getMethod": "Unlock Breeze's Operator Record 'Prisoner's Dream'",
+   "description": "...I'd like to thank my assistant, Mr. Counsell, for helping me sort through a considerable amount of info... that day will eventually come... the sun shines, the breeze blows, and thus all things are born. ––H.A. Cloudlace, <i>Handbook of Traditional Gaulish Folk Medicine, 3rd Edition</i>, translator's foreword",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1696179600,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_01",
+   "medalName": "'Act or Die'",
+   "medalType": "activityMedal",
+   "slotId": 151,
+   "preMedalIdList": [
+    "medal_activity_43side_02",
+    "medal_activity_43side_03",
+    "medal_activity_43side_04",
+    "medal_activity_43side_05",
+    "medal_activity_43side_06",
+    "medal_activity_43side_07",
+    "medal_activity_43side_08",
+    "medal_activity_43side_09",
+    "medal_activity_43side_10"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "You witnessed Tragodia's scepter change hands.\nThere is no end to the birth of more stories, and no one can specify for sure what an ultimate 'aesthetic' is. He only continues on, towards the pinnacle of the stage.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_02",
+   "medalName": "'The Lady's Permission'",
+   "medalType": "activityMedal",
+   "slotId": 152,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "GotCharsBeforeTime",
+   "unlockParam": [
+    "char_4198_christ",
+    "1799492399"
+   ],
+   "getMethod": "During the Act or Die event, obtain the free Operator Miss.Christine",
+   "description": "You obtained special permission from Miss.Christine to rub her chin, once.\nFluffy and warm... finally you free yourself from work and sink into this wondrous sensation for a long time before coming back to your senses. Somehow your tiredness has vanished, and you feel even a little excited.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_03",
+   "medalName": "Shadow Hide-and-Seek Medal",
+   "medalType": "activityMedal",
+   "slotId": 153,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "ActivityCoinCost",
+   "unlockParam": [
+    "act43sre",
+    "act43side_token_phantom_rep_1",
+    "2400"
+   ],
+   "getMethod": "During the Act or Die event, spend 2400 Phantoms of the Studio",
+   "description": "You found mysterious black shadows scattered all over the film set, and the crew was astonished with your finds.\nAs you look at Miss.Christine on the camera, leisurely basking in the sunlight and happily enjoying her 'afternoon tea', you know this game will probably continue for a long, long time.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_04",
+   "medalName": "'A Play Without End'",
+   "medalType": "activityMedal",
+   "slotId": 154,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act43side_01;act43side_02;act43side_03;act43side_04;act43side_05;act43side_06;act43side_07;act43side_08",
+    "8"
+   ],
+   "getMethod": "Complete all stages in [Performance Begins] with 3-star ratings (excluding tutorials)",
+   "description": "You enjoyed watching a play of submission, rebellion, death, and rebirth all entangled together.\nPre-written scripts of the past scatter into the wind, and now he can finally create his own future.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_05",
+   "medalName": "Ensemble Coordinator Medal",
+   "medalType": "activityMedal",
+   "slotId": 155,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "MissionCompleteSome",
+   "unlockParam": [
+    "43sreActivity_1;43sreActivity_2;43sreActivity_3;43sreActivity_4;43sreActivity_5;43sreActivity_6;43sreActivity_7;43sreActivity_8;43sreActivity_9;43sreActivity_10;43sreActivity_11;43sreActivity_12;43sreActivity_13;43sreActivity_14;43sreActivity_15;43sreActivity_16;43sreActivity_17;43sreActivity_18;43sreActivity_19;43sreActivity_20;43sreActivity_21;43sreActivity_22;43sreActivity_23;43sreActivity_24",
+    "24"
+   ],
+   "getMethod": "Complete all the content in [Backlot Entertainment Projects] and collect the rewards",
+   "description": "You visited dozens of Wrankwood's studio plates.\nYou saw not only the champagne and finery under leather shoes and high heels, but also how the eyes of people in different positions all light up when a movie hits the screens. That is what Wrankwood is all about.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_06",
+   "medalName": "Stage Director Medal",
+   "medalType": "activityMedal",
+   "slotId": 156,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "TotalSimpleTokenCount",
+   "unlockParam": [
+    "act43sre",
+    "cr_camera",
+    "20"
+   ],
+   "getMethod": "Activate Cameras a total of 20 times",
+   "description": "Every character's expression mixes together like a montage, and you watch the truest tale be told.\nPerhaps at the very end, the lime-eyed girl with dimples on her left cheek will dance freely under the camera's lens.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_07",
+   "medalName": "Dusty Memories Medal",
+   "medalType": "activityMedal",
+   "slotId": 157,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageKilledTotal",
+   "unlockParam": [
+    "2",
+    "act43side_01;act43side_02;act43side_03;act43side_04;act43side_05;act43side_06;act43side_07;act43side_08;act43side_ex01;act43side_ex02;act43side_ex03;act43side_ex04;act43side_ex05;act43side_ex06;act43side_ex07;act43side_ex08;act43side_ex01#f#;act43side_ex02#f#;act43side_ex03#f#;act43side_ex04#f#;act43side_ex05#f#;act43side_ex06#f#;act43side_ex07#f#;act43side_ex08#f#",
+    "trap_248_crprop",
+    "30"
+   ],
+   "getMethod": "Destroy Lighting Props a total of 30 times",
+   "description": "You lamented how drab and cramped this prop room was compared to the glistening dazzle of Wrankwood.\nHere a little dream struggles, and with the tiniest leak of light from the film set, pursues the brightest spotlight on the award podium.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_08",
+   "medalName": "Hundred-Faced Performer Medal",
+   "medalType": "activityMedal",
+   "slotId": 158,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act43side_ex01#f#;act43side_ex02#f#;act43side_ex03#f#;act43side_ex04#f#;act43side_ex05#f#;act43side_ex06#f#;act43side_ex07#f#;act43side_ex08#f#",
+    "8"
+   ],
+   "getMethod": "Complete all stages in [For Drama, For Eternity] on Challenge Mode",
+   "description": "You went through hundreds of emotions and thousands of lives in this drama. Truly a fascinating experience.\nEcstasy, rage, sorrow, hate... The story ends here, but there are still those who yearn and chase after a higher art.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_09",
+   "medalName": "'Murder in a Film Studio'",
+   "medalType": "activityMedal",
+   "slotId": 159,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageWithSimpleTokenCountMore",
+   "unlockParam": [
+    "3",
+    "act43side_05",
+    "cr_war",
+    "1"
+   ],
+   "getMethod": "Clear AD-5 with a 3-star rating, and have a Hero's Sidekick engage in mutual combat with a Villain's Minion",
+   "description": "You witnessed a futile struggle happen again and again for eternity.\nFabricated joys and sorrows nourish their souls, and they no longer have to consider their feelings. You know this struggle will only lead to naught, so it's best to leave at once.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_10",
+   "medalName": "'Starring'",
+   "medalType": "activityMedal",
+   "slotId": 160,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageWithSimpleTokenCountLess",
+   "unlockParam": [
+    "3",
+    "act43side_07",
+    "crblt_boom",
+    "4"
+   ],
+   "getMethod": "Clear AD-7 with a 3-star rating, and do not let film thrown by Unhappy Cameramen explode more than 4 times",
+   "description": "The insanity of drama has given birth to a false consciousness in dead matter. Fortunately, you have been sober the whole time.\nThe storm dissipates, and the survivors welcome their new, true lives in the wastes.",
+   "advancedMedal": "medal_activity_43side_105",
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_23side_08",
+   "medalName": "'Gathering Storm'",
+   "medalType": "activityMedal",
+   "slotId": 421,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act23side_ex01#f#;act23side_ex02#f#;act23side_ex03#f#;act23side_ex04#f#;act23side_ex05#f#;act23side_ex06#f#;act23side_ex07#f#;act23side_ex08#f#",
+    "8"
+   ],
+   "getMethod": "Complete all stages in [Criminal Pursuit, Offsite] on Challenge Mode.",
+   "description": "You have finished reading <i>Heroes of Yumen</i> and have discovered the true chaos both within and outside of the story.\nTurbulent winds and clouds grow old as those who come continue to pursue. Keeping my difficulties quiet, my heart remains steadfast.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1692356400,
+     "end": 1721321999,
+     "type": "TEMP"
+    },
+    {
+     "start": 1722510000,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_105",
+   "medalName": "'Starring'",
+   "medalType": "activityMedal",
+   "slotId": 160,
+   "preMedalIdList": null,
+   "rarity": "T2D5",
+   "template": "PassStageWithSimpleTokenCountLess",
+   "unlockParam": [
+    "3",
+    "act43side_07",
+    "crblt_boom",
+    "2"
+   ],
+   "getMethod": "Clear AD-7 with a 3-star rating, and do not let film thrown by Unhappy Cameramen explode more than 2 times",
+   "description": null,
+   "advancedMedal": null,
+   "originMedal": "medal_activity_43side_10",
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764846000,
+     "end": 1798282800,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799492400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  }
+ ],
+ "medalTypeData": {
+  "playerMedal": {
+   "medalGroupId": "playerMedal",
+   "sortId": 1,
+   "medalName": "Records Medal",
+   "groupData": {}
+  },
+  "stageMedal": {
+   "medalGroupId": "stageMedal",
+   "sortId": 2,
+   "medalName": "Episodes Medal",
+   "groupData": {}
+  },
+  "campMedal": {
+   "medalGroupId": "campMedal",
+   "sortId": 3,
+   "medalName": "Annihilation Medal",
+   "groupData": {}
+  },
+  "towerMedal": {
+   "medalGroupId": "towerMedal",
+   "sortId": 4,
+   "medalName": "SSS Medal",
+   "groupData": {}
+  },
+  "growthMedal": {
+   "medalGroupId": "growthMedal",
+   "sortId": 5,
+   "medalName": "Progress Medal",
+   "groupData": {}
+  },
+  "storyMedal": {
+   "medalGroupId": "storyMedal",
+   "sortId": 6,
+   "medalName": "Chronicles Medal",
+   "groupData": {}
+  },
+  "buildMedal": {
+   "medalGroupId": "buildMedal",
+   "sortId": 7,
+   "medalName": "Base Medal",
+   "groupData": {}
+  },
+  "activityMedal": {
+   "medalGroupId": "activityMedal",
+   "sortId": 8,
+   "medalName": "Event Medal",
+   "groupData": [
+    {
+     "groupId": "medalGroupActivity43side",
+     "groupName": "Act or Die Engraved Medal Set",
+     "groupDesc": "A set of engraved medals depicting a serial killing case on a Wrankwood film set.\nThe performance never stops, and the Dithyramb will never end.",
+     "medalId": [
+      "medal_activity_43side_01",
+      "medal_activity_43side_02",
+      "medal_activity_43side_03",
+      "medal_activity_43side_04",
+      "medal_activity_43side_05",
+      "medal_activity_43side_06",
+      "medal_activity_43side_07",
+      "medal_activity_43side_08",
+      "medal_activity_43side_09",
+      "medal_activity_43side_10"
+     ],
+     "sortId": 58,
+     "groupBackColor": "223437",
+     "groupGetTime": 1763046000
+    }
+   ]
+  },
+  "rogueMedal": {
+   "medalGroupId": "rogueMedal",
+   "sortId": 9,
+   "medalName": "Traveler From Afar Medal",
+   "groupData": {}
+  },
+  "hiddenMedal": {
+   "medalGroupId": "hiddenMedal",
+   "sortId": 10,
+   "medalName": "Secret Medal",
+   "groupData": {}
+  }
+ }
+}

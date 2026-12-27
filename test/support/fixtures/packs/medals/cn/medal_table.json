@@ -1,0 +1,1321 @@
+{
+ "medalList": [
+  {
+   "medalId": "medal_player_lv_01",
+   "medalName": "千锤百炼奖章·I",
+   "medalType": "milestoneMedal",
+   "medalSubType": "playerMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PlayerLevel",
+   "unlockParam": [
+    "50"
+   ],
+   "getMethod": "博士等级达到50",
+   "description": "您的声誉令您小有成就。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_growth_evolve1_01",
+   "medalName": "干员晋升奖章·I",
+   "medalType": "milestoneMedal",
+   "medalSubType": "growthMedal",
+   "slotId": 37,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "CharEvolveCount",
+   "unlockParam": [
+    "1",
+    "1"
+   ],
+   "getMethod": "拥有1名精英阶段1的干员",
+   "description": "您已培养出一位通过晋升资质测试的干员。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1598947200,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_growth_char_09",
+   "medalName": "“坚实的一步”",
+   "medalType": "milestoneMedal",
+   "medalSubType": "growthMedal",
+   "slotId": 101,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "GotChars",
+   "unlockParam": [
+    "char_4169_caledo;char_4170_hdbell"
+   ],
+   "getMethod": "拥有干员镜匠、行铃",
+   "description": "您切实坚定的努力是这些干员加入的原因之一。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1793487600,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_weekly_01",
+   "medalName": "物资筹备奖章",
+   "medalType": "milestoneMedal",
+   "medalSubType": "resourceMedal",
+   "slotId": 103,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "wk_melee_5;wk_armor_5;wk_kc_5;wk_toxic_5;wk_fly_5",
+    "5"
+   ],
+   "getMethod": "通关物资筹备中LS-5、CA-5、CE-5、SK-5及AP-5",
+   "description": "您已熟识各种物资的筹备流程。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1619852400,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1619852400,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_complete_01",
+   "medalName": "“苏醒”",
+   "medalType": "stageMedal",
+   "medalSubType": "actOneMedal",
+   "slotId": 1,
+   "preMedalIdList": [
+    "medal_stage_normal_02",
+    "medal_stage_normal_03",
+    "medal_stage_normal_05",
+    "medal_stage_normal_07",
+    "medal_stage_normal_10"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "名为整合运动的大火已然熄灭，但依然有人把火种藏在手心。\n无从诉说的故事终会消逝，只是他们总会投身于此，无惧牺牲。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1619852400,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1619852400,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_02",
+   "medalName": "“入冬”",
+   "medalType": "stageMedal",
+   "medalSubType": "actOneMedal",
+   "slotId": 4,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_04-10",
+    "1"
+   ],
+   "getMethod": "完成关卡4-10",
+   "description": "您的小队从霜星手中幸存。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_03",
+   "medalName": "“齐心”",
+   "medalType": "stageMedal",
+   "medalSubType": "actOneMedal",
+   "slotId": 6,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_05-10",
+    "1"
+   ],
+   "getMethod": "完成关卡5-10",
+   "description": "罗德岛与龙门近卫局合作克服了危机。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_05",
+   "medalName": "“相识”",
+   "medalType": "stageMedal",
+   "medalSubType": "actOneMedal",
+   "slotId": 10,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_06-15",
+    "1"
+   ],
+   "getMethod": "完成关卡6-17",
+   "description": "您与霜星成为了好友。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_07",
+   "medalName": "“战士的一生”",
+   "medalType": "stageMedal",
+   "medalSubType": "actOneMedal",
+   "slotId": 14,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_07-16",
+    "1"
+   ],
+   "getMethod": "完成关卡7-18",
+   "description": "爱国者的死讯回响在切尔诺伯格核心城。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_10",
+   "medalName": "“尘埃落定”",
+   "medalType": "stageMedal",
+   "medalSubType": "actOneMedal",
+   "slotId": 19,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_08-17",
+    "1"
+   ],
+   "getMethod": "完成关卡JT8-3",
+   "description": "切尔诺伯格事件已被解决，您辛苦了。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_camp_diamondshd_01",
+   "medalName": "历经磨砺奖章",
+   "medalType": "affairsMedal",
+   "medalSubType": "towerMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T3",
+   "template": "CampaignsDiamondLimit",
+   "unlockParam": [
+    "1800"
+   ],
+   "getMethod": "每周报酬合成玉上限到达1800",
+   "description": "对您在剿灭任务期间完成自身磨炼表示嘉奖的蚀刻章。\n您已证明高强度长时间的指挥只会令您更加强大。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_camp_rotate_01",
+   "medalName": "大骑士领郊外行动奖章",
+   "medalType": "affairsMedal",
+   "medalSubType": "towerMedal",
+   "slotId": 5,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "CampaignsComplete",
+   "unlockParam": [
+    "camp_r_01"
+   ],
+   "getMethod": "完全通关剿灭作战大骑士领郊外，并领取全部奖励",
+   "description": "代表您完成大骑士领郊外剿灭委托或模拟战的蚀刻章。\n无论委托以何种方式完成，卡西米尔商人都认可了罗德岛的价值。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_camp_rotate_33",
+   "medalName": "默祷圣祠行动奖章",
+   "medalType": "affairsMedal",
+   "medalSubType": "towerMedal",
+   "slotId": 37,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "CampaignsComplete",
+   "unlockParam": [
+    "camp_r_33"
+   ],
+   "getMethod": "完全通关剿灭作战默祷圣祠，并领取全部奖励",
+   "description": "代表您完成拉特兰默祷圣祠剿灭委托或模拟战的蚀刻章。\n于永恒的沉默之中，见证变革的来临。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1785096000,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_tower_complete_01",
+   "medalName": "钢铁萝卜安全认证章",
+   "medalType": "affairsMedal",
+   "medalSubType": "campMedal",
+   "slotId": 39,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_01",
+    "0",
+    "0"
+   ],
+   "getMethod": "完成【钢铁萝卜矿场】",
+   "description": "钢铁萝卜矿场保全任务圆满结束后由委托方颁发的奖章。\n在罗德岛的努力下，该矿场已经顺利复工。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1654747200,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_tower_complete_21",
+   "medalName": "索罗科夫集团安全认证章",
+   "medalType": "affairsMedal",
+   "medalSubType": "campMedal",
+   "slotId": 75,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_21",
+    "0",
+    "0"
+   ],
+   "getMethod": "完成【日达诺夫园区】",
+   "description": "日达诺夫园区保全任务圆满结束后由委托方颁发的奖章。在罗德岛的努力下，犯罪暴徒组织已被消灭。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1786824000,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_story_12fce_1",
+   "medalName": "“一些选择”",
+   "medalType": "storyMedal",
+   "medalSubType": null,
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "CharStoryUnlock",
+   "unlockParam": [
+    "char_009_12fce",
+    "story_12fce_set_1"
+   ],
+   "getMethod": "解锁干员12F的干员密录《一些选择》",
+   "description": "身份从名字开始，到名字结束。\n身份、开始、结束，如何定义？",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1608192000,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_story_nymph_2",
+   "medalName": "“心火”",
+   "medalType": "storyMedal",
+   "medalSubType": null,
+   "slotId": 378,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "CharStoryUnlock",
+   "unlockParam": [
+    "char_4146_nymph",
+    "story_nymph_set_2"
+   ],
+   "getMethod": "解锁干员妮芙的干员密录《心火》",
+   "description": "此心如火，一经燃起，就注定要照亮所有。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1785538800,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_build_furniset_01",
+   "medalName": "家装建构奖章·I",
+   "medalType": "buildMedal",
+   "medalSubType": null,
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "BuildingGotFurnitureThemeCount",
+   "unlockParam": [
+    "1"
+   ],
+   "getMethod": "收集1套主题家具",
+   "description": "您第一次收集了一整套主题家具。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1622520000,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_56side_01",
+   "medalName": "“芝麻开门”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 1,
+   "preMedalIdList": [
+    "medal_activity_56side_02"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "您获得了进入孩子们秘密基地的口令。\n“你和那些大人不一样，所以我们才愿意告诉你的。可不许和别人说！”",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1797969600,
+     "end": -1,
+     "type": "TEMP"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_56side_02",
+   "medalName": "青羽兽奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 2,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "GotCharsBeforeTime",
+   "unlockParam": [
+    "char_4241_renatu",
+    "1797969599"
+   ],
+   "getMethod": "星星不愿入睡活动期间，获得赠送干员初旬",
+   "description": "您收到了一份个人简历。\n尽管她的履历在英才济济的罗德岛并不突出，但无论如何，这位跌跌撞撞启程的拾梦人终究来到了您的面前。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1797969600,
+     "end": -1,
+     "type": "TEMP"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_55side_01",
+   "medalName": "“铁流”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 21,
+   "preMedalIdList": [
+    "medal_activity_55side_02"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "您见证了一场伟大斗争的胜利。\n——它属于所有人。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1795896000,
+     "end": -1,
+     "type": "TEMP"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_55side_02",
+   "medalName": "“特殊收容物”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 22,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "GotCharsBeforeTime",
+   "unlockParam": [
+    "char_4246_dminon",
+    "1795895999"
+   ],
+   "getMethod": "时间啊，向前！活动期间，获得赠送干员国度",
+   "description": "您收容了一名无主的内卫。\n谁都清楚，能达成这样的结果，只是因为他甘愿如此。他有自己的诉求，很可惜，你对此无能为力。你一定是疯了，你想，但你确实对一个坍缩体感到了歉疚。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1795896000,
+     "end": -1,
+     "type": "TEMP"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_01",
+   "medalName": "“入戏者”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 205,
+   "preMedalIdList": [
+    "medal_activity_43side_02",
+    "medal_activity_43side_03",
+    "medal_activity_43side_04",
+    "medal_activity_43side_05",
+    "medal_activity_43side_06",
+    "medal_activity_43side_07",
+    "medal_activity_43side_08",
+    "medal_activity_43side_09",
+    "medal_activity_43side_10"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "您见证了酒神权杖的交替。\n情节的创作没有尽头，更无人能明确究竟何为终极的“美”。他只是继续向上走，走上舞台的最高处。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_02",
+   "medalName": "“女士的许可”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 206,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "GotCharsBeforeTime",
+   "unlockParam": [
+    "char_4198_christ",
+    "1785700799"
+   ],
+   "getMethod": "红丝绒活动期间，获得赠送干员Miss.Christine",
+   "description": "您获得了一次抚摸Miss.Christine下巴的特别许可。\n毛茸茸，暖乎乎……终于从繁忙的工作中抽身，您沉浸在这奇妙的触感中久久无法回神。不知为何，烦闷一扫而空，您感受到了一丝雀跃。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_03",
+   "medalName": "黑影捉迷藏奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 207,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "ActivityCoinCost",
+   "unlockParam": [
+    "act43sre",
+    "act43side_token_phantom_rep_1",
+    "2400"
+   ],
+   "getMethod": "红丝绒活动期间，消耗2400个神秘片场黑影",
+   "description": "您找到了散落在片场各处的神秘黑影，工作人员们对这些神奇的小东西啧啧称奇。\n看着在摄影机上悠闲晒太阳的Miss.Christine正愉悦地品尝着她的“下午茶”，您知道这场游戏大概还会持续很久。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_04",
+   "medalName": "“从未落幕”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 208,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act43side_01;act43side_02;act43side_03;act43side_04;act43side_05;act43side_06;act43side_07;act43side_08",
+    "8"
+   ],
+   "getMethod": "以3星评价完成[演出开始]内的全部关卡（不包含教学关）",
+   "description": "您欣赏了一出纠葛着顺服与反抗、死亡与新生的戏剧。\n过往一生中被写就的剧本随狂风飘散，他终于可以在此时亲自创作未来。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_05",
+   "medalName": "统筹剧组奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 209,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "MissionCompleteSome",
+   "unlockParam": [
+    "43sreActivity_1;43sreActivity_2;43sreActivity_3;43sreActivity_4;43sreActivity_5;43sreActivity_6;43sreActivity_7;43sreActivity_8;43sreActivity_9;43sreActivity_10;43sreActivity_11;43sreActivity_12;43sreActivity_13;43sreActivity_14;43sreActivity_15;43sreActivity_16;43sreActivity_17;43sreActivity_18;43sreActivity_19;43sreActivity_20;43sreActivity_21;43sreActivity_22;43sreActivity_23;43sreActivity_24",
+    "24"
+   ],
+   "getMethod": "完成[外景地娱乐项目]中全部内容，并领取奖励",
+   "description": "您走遍了蓝卡坞的几十座移动拍摄地块。\n不仅能看到被踩在皮鞋与高跟鞋之下的香槟酒液与珠宝华服，也能看到不同地位的人一齐望向终于上映的影片时眼中的光芒，这就是蓝卡坞。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_06",
+   "medalName": "戏剧导演奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 210,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "TotalSimpleTokenCount",
+   "unlockParam": [
+    "act43sre",
+    "cr_camera",
+    "20"
+   ],
+   "getMethod": "累计激活20次摄影机",
+   "description": "蒙太奇式的表达混杂着每个角色的情绪，而您看到了那个最真实的故事。\n也许在最后的最后，那个有着浅绿色瞳孔，左边脸颊有梨涡的女孩会在镜头下自由地起舞。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_07",
+   "medalName": "尘埃梦想奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 211,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageKilledTotal",
+   "unlockParam": [
+    "2",
+    "act43side_01;act43side_02;act43side_03;act43side_04;act43side_05;act43side_06;act43side_07;act43side_08;act43side_ex01;act43side_ex02;act43side_ex03;act43side_ex04;act43side_ex05;act43side_ex06;act43side_ex07;act43side_ex08;act43side_ex01#f#;act43side_ex02#f#;act43side_ex03#f#;act43side_ex04#f#;act43side_ex05#f#;act43side_ex06#f#;act43side_ex07#f#;act43side_ex08#f#",
+    "trap_248_crprop",
+    "30"
+   ],
+   "getMethod": "累计消灭30个打光道具",
+   "description": "您感叹与星光熠熠的蓝卡坞相比，这个道具间是如此狭小与灰暗。\n在此地尘埃中挣扎着的小小梦想，借着片场漏进来的微亮，追寻着领奖台上最夺目的灯光。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_08",
+   "medalName": "舞台演绎奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 212,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act43side_ex01#f#;act43side_ex02#f#;act43side_ex03#f#;act43side_ex04#f#;act43side_ex05#f#;act43side_ex06#f#;act43side_ex07#f#;act43side_ex08#f#",
+    "8"
+   ],
+   "getMethod": "完成[为戏剧，为永恒]中全部关卡的突袭模式",
+   "description": "您体会了剧中的百种情感、千种人生。这确实令人着迷。\n狂喜、暴怒、悲哀、仇恨……此处的故事已经告一段落，但仍有人在渴望并追求更高深的艺术。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_09",
+   "medalName": "“片场谋杀案”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 213,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageWithSimpleTokenCountMore",
+   "unlockParam": [
+    "3",
+    "act43side_05",
+    "cr_war",
+    "1"
+   ],
+   "getMethod": "以3星评价通关AD-5，且“主角阵营角色”和“反派阵营角色”互相展开了攻击",
+   "description": "周而复始，永无尽头，您见证了一场空洞的争斗。\n凭空捏造的悲喜滋养着他们的灵魂，而他们对此再无思考，您知道这场争斗的结果只会走向一片虚无。趁早离开吧。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_10",
+   "medalName": "“领衔”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 214,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageWithSimpleTokenCountLess",
+   "unlockParam": [
+    "3",
+    "act43side_07",
+    "crblt_boom",
+    "4"
+   ],
+   "getMethod": "以3星评价通关AD-7，且“不满摄影师”扔出的胶卷最多爆炸4次",
+   "description": "戏剧的癫狂让死物都产生了虚假的意识。好在，您一直都很清醒。\n风暴散去，劫后余生的人们在荒原上迎来自己真实的新生。",
+   "advancedMedal": "medal_activity_43side_105",
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_18d5_01",
+   "medalName": "光谱逸散奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "periodMedal",
+   "slotId": 656,
+   "preMedalIdList": [
+    "medal_activity_18d5_02",
+    "medal_activity_18d5_03"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "以某位骑士家族徽章为蓝本铸造的蚀刻章。\n拥盛名者终归沉寂，这位骑士也是如此。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1622232000,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_18d5_02",
+   "medalName": "光谱合约奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "periodMedal",
+   "slotId": 657,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_5_1",
+    "level_rune_07-01",
+    "1",
+    "8"
+   ],
+   "getMethod": "在光谱行动中，常驻行动地点达到S评价",
+   "description": "光谱行动中颁发给面对逆境之人的蚀刻章。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1622232000,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_18d5_03",
+   "medalName": "光谱合约奖章·II",
+   "medalType": "activityMedal",
+   "medalSubType": "periodMedal",
+   "slotId": 658,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_5_1",
+    "level_rune_07-01",
+    "1",
+    "16"
+   ],
+   "getMethod": "在光谱行动中，常驻行动地点达到SSS评价",
+   "description": "光谱行动中颁发给战胜绝境之人的蚀刻章。\n您已克服了诸多挑战。",
+   "advancedMedal": "medal_activity_18d5_035",
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1622232000,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_21mini_01",
+   "medalName": "“蝴蝶效应”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 781,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "UnlockStoryGroup",
+   "unlockParam": [
+    "act21mini"
+   ],
+   "getMethod": "解锁丛林症结的全部故事",
+   "description": "引发剧变的微小因子就藏在报告的字里行间，翻阅这些报告，你会明晓一切。\n它蛰居在丛林，或盘旋于头顶。它正轻轻扇动翅膀，它是这里的每一个人。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1783638000,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_21mini_02",
+   "medalName": "“闲暇之甜”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 782,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "GotItemBeforeTime",
+   "unlockParam": [
+    "1",
+    "char_498_inside@summer#22",
+    "1784491199"
+   ],
+   "getMethod": "丛林症结活动期间，获得时装悠然假日 HDm25",
+   "description": "隐现在休假结束之前亲手交给你的奖章，感谢你为他安排一次难得又难忘的假期。\n他还附送了一包他用海边素材烤制的饼干，你从中品尝到的清凉味道可谓是夏日的绝配。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1783638000,
+   "expireTimes": [
+    {
+     "start": 1784491200,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_1lock_01",
+   "medalName": "黄昏之境挑战奖章",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 807,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageKilled",
+   "unlockParam": [
+    "3",
+    "act1lock_c-01",
+    "enemy_1156_hymhr;enemy_1157_hymwr",
+    "2"
+   ],
+   "getMethod": "以3星评价通关黄昏之境关卡，且击杀2次及以上“特殊假想敌”",
+   "description": "代表参赛队伍在联锁竞赛·荷谟伊智境中通过黄昏秘境强力挑战的纪念奖章。\n被击倒的假想敌队长将之郑重地颁发给了挑战者。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1626033600,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_hidden_eggstage_01",
+   "medalName": "“烈火中的碎片”",
+   "medalType": "hiddenMedal",
+   "medalSubType": null,
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStoryStageSome",
+   "unlockParam": [
+    "spst_08-01;spst_08-02;spst_08-03;spst_08-04;spst_08-05",
+    "5"
+   ],
+   "getMethod": "“您还能想起吗，那些往昔与现实夹缝中，正在燃烧的回忆。”",
+   "description": "自灰烬中取出的回忆，还在不停烧灼，能熄灭它的，只有泪水。\n星点碎片凑在一起，故事已得补全。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1629792000,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1629792000,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": true
+  },
+  {
+   "medalId": "medal_hidden_tower_21",
+   "medalName": "“芥末酸奶烩驮兽肉”",
+   "medalType": "hiddenMedal",
+   "medalSubType": null,
+   "slotId": 24,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_21",
+    "1",
+    "0"
+   ],
+   "getMethod": "委托方许诺，如果日达诺夫园区保全工作没有出现失误，将会为罗德岛准备特别的答谢晚宴。",
+   "description": "以索罗科夫委托方在答谢宴上准备的菜点为灵感制成的奖章。\n选用品质上佳的嫩驮兽肉，加入醇厚的酸奶与风味芥末一同慢炖，将驮兽肉蘸取浓厚酱汁食用。菜品发源于乌萨斯的贵族阶层，以其层次丰富的风味和鲜嫩的口感而广受欢迎，搭配主食之后更是乌萨斯日常饮食中和宴席上的招牌菜品之一。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1786824000,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1786824000,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": true
+  },
+  {
+   "medalId": "medal_hidden_24side_02",
+   "medalName": "“浴火的狩猎矛”",
+   "medalType": "hiddenMedal",
+   "medalSubType": null,
+   "slotId": 29,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act24side_01;act24side_02;act24side_03;act24side_04;act24side_05;act24side_06;act24side_07;act24side_08;act24side_09",
+    "9"
+   ],
+   "getMethod": "落叶逐火活动期间，以3星评价完成[苍暮山地]内的全部关卡（不包含教学关与剧情关）",
+   "description": "您击退了火龙，带领露华村村民安全撤离。\n狩猎矛上残留的熔痕，讲述着您浴火激战的旅程。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1678161600,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1678161600,
+     "type": "INIT"
+    },
+    {
+     "start": 1679947200,
+     "end": 1781510399,
+     "type": "TEMP"
+    },
+    {
+     "start": 1782676800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": true
+  },
+  {
+   "medalId": "medal_hidden_54side_01",
+   "medalName": "忠实伙伴",
+   "medalType": "hiddenMedal",
+   "medalSubType": null,
+   "slotId": 38,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "GotCharsBeforeTime",
+   "unlockParam": [
+    "char_4220_kormr",
+    "1790279999"
+   ],
+   "getMethod": "月行水上活动期间，获得干员虎狼丸",
+   "description": "您为广受欢迎的“佩洛兽亲”提供了休息之所。\n当然了，您知道虎狼丸真正的来历。也许这正是他喜爱与您相伴的原因，无论是谁，都会享受在朋友的陪伴中做自己。",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1788476400,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1788476400,
+     "type": "INIT"
+    },
+    {
+     "start": 1790279999,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": true
+  },
+  {
+   "medalId": "medal_activity_18d5_035",
+   "medalName": "光谱合约奖章·II",
+   "medalType": "activityMedal",
+   "medalSubType": "periodMedal",
+   "slotId": 658,
+   "preMedalIdList": null,
+   "rarity": "T2D5",
+   "template": "CrisisStageScoreBeforeTime",
+   "unlockParam": [
+    "rune_season_5_1",
+    "level_rune_07-01",
+    "18",
+    "1621627199"
+   ],
+   "getMethod": "在光谱行动中，常驻行动地点达到18危机等级，且在光谱行动开始一周内完成（2021.5.22 03:59:59前）",
+   "description": null,
+   "advancedMedal": null,
+   "originMedal": "medal_activity_18d5_03",
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1622232000,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_105",
+   "medalName": "“领衔”",
+   "medalType": "activityMedal",
+   "medalSubType": "episodeMedal",
+   "slotId": 214,
+   "preMedalIdList": null,
+   "rarity": "T2D5",
+   "template": "PassStageWithSimpleTokenCountLess",
+   "unlockParam": [
+    "3",
+    "act43side_07",
+    "crblt_boom",
+    "2"
+   ],
+   "getMethod": "以3星评价通关AD-7，且“不满摄影师”扔出的胶卷最多爆炸2次",
+   "description": null,
+   "advancedMedal": null,
+   "originMedal": "medal_activity_43side_10",
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1750881600,
+     "end": 1784491200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1785700800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  }
+ ],
+ "medalTypeData": {
+  "milestoneMedal": {
+   "medalGroupId": "milestoneMedal",
+   "sortId": 1,
+   "medalName": "进程奖章",
+   "groupData": {}
+  },
+  "stageMedal": {
+   "medalGroupId": "stageMedal",
+   "sortId": 2,
+   "medalName": "章节奖章",
+   "groupData": {}
+  },
+  "activityMedal": {
+   "medalGroupId": "activityMedal",
+   "sortId": 3,
+   "medalName": "活动奖章",
+   "groupData": [
+    {
+     "groupId": "medalGroupActivityRune05",
+     "groupName": "光谱行动蚀刻章套组",
+     "groupDesc": "记录光谱行动期间危机合约履行情况的蚀刻章套组。\n每一枚蚀刻章都见证了您在光谱行动中所作出的贡献。\n一日成名，众人齐应，功成身退，光谱逸散。",
+     "groupType": "PERIOD_GROUP",
+     "medalId": [
+      "medal_activity_18d5_01",
+      "medal_activity_18d5_02",
+      "medal_activity_18d5_03"
+     ],
+     "sortId": 12,
+     "groupBackColor": "0E174C",
+     "groupGetTime": 1621065600,
+     "linkedActIds": null
+    },
+    {
+     "groupId": "medalGroupActivity43side",
+     "groupName": "红丝绒蚀刻章套组",
+     "groupDesc": "记录了一连串蓝卡坞片场诡异血案的蚀刻章套组。\n演绎从未停止，戏剧永不落幕。",
+     "groupType": "EPISODES_GROUP",
+     "medalId": [
+      "medal_activity_43side_01",
+      "medal_activity_43side_02",
+      "medal_activity_43side_03",
+      "medal_activity_43side_04",
+      "medal_activity_43side_05",
+      "medal_activity_43side_06",
+      "medal_activity_43side_07",
+      "medal_activity_43side_08",
+      "medal_activity_43side_09",
+      "medal_activity_43side_10"
+     ],
+     "sortId": 58,
+     "groupBackColor": "223437",
+     "groupGetTime": 1749096000,
+     "linkedActIds": [
+      "act43sre",
+      "act43side"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivity55side",
+     "groupName": "时间啊，向前！蚀刻章套组",
+     "groupDesc": "记录了乌萨斯漫长冬天中血泪与火焰的蚀刻章套组。\n时间洪流滚滚，前路不止于前。",
+     "groupType": "EPISODES_GROUP",
+     "medalId": [
+      "medal_activity_55side_01",
+      "medal_activity_55side_02"
+     ],
+     "sortId": 75,
+     "groupBackColor": "cecece",
+     "groupGetTime": 1793487600,
+     "linkedActIds": [
+      "act55side"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivity56side",
+     "groupName": "星星不愿入睡蚀刻章套组",
+     "groupDesc": "记录了一名梦城堡小仙女的伦蒂尼姆之行的蚀刻章套组。\n最好的造梦师无所不能，她让美梦成真，让童话永存。",
+     "groupType": "EPISODES_GROUP",
+     "medalId": [
+      "medal_activity_56side_01",
+      "medal_activity_56side_02"
+     ],
+     "sortId": 77,
+     "groupBackColor": "15408a",
+     "groupGetTime": 1796166000,
+     "linkedActIds": [
+      "act56side"
+     ]
+    }
+   ]
+  },
+  "rogueMedal": {
+   "medalGroupId": "rogueMedal",
+   "sortId": 4,
+   "medalName": "远行奖章",
+   "groupData": {}
+  },
+  "affairsMedal": {
+   "medalGroupId": "affairsMedal",
+   "sortId": 5,
+   "medalName": "事务奖章",
+   "groupData": {}
+  },
+  "storyMedal": {
+   "medalGroupId": "storyMedal",
+   "sortId": 6,
+   "medalName": "记录奖章",
+   "groupData": {}
+  },
+  "buildMedal": {
+   "medalGroupId": "buildMedal",
+   "sortId": 7,
+   "medalName": "基建奖章",
+   "groupData": {}
+  },
+  "hiddenMedal": {
+   "medalGroupId": "hiddenMedal",
+   "sortId": 8,
+   "medalName": "加密奖章",
+   "groupData": {}
+  }
+ }
+}

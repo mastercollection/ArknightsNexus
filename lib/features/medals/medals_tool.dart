@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../tools/nexus_tool.dart';
+import 'medal_set_screen.dart';
+import 'medals_screen.dart';
 
 const medalsTool = NexusTool(
   id: 'medals',
@@ -10,6 +12,7 @@ const medalsTool = NexusTool(
   icon: Icons.military_tech_outlined,
   routes: medalsRoutes,
   order: 60,
+  available: true,
 );
 
 /// Routes under `/tools/medals`, written with absolute paths like the routes
@@ -17,8 +20,17 @@ const medalsTool = NexusTool(
 List<RouteBase> medalsRoutes(NexusPageBuilder page) => [
       GoRoute(
         path: '/tools/medals',
-        name: 'medals',
-        pageBuilder: (context, state) => page(state, const SizedBox.shrink()),
+        name: MedalsScreen.routeName,
+        pageBuilder: (context, state) {
+          final query = state.uri.queryParameters;
+          return page(
+            state,
+            switch (query['set']) {
+              final setId? => MedalSetScreen(setId: setId),
+              null => MedalsScreen(openMedalId: query['medal']),
+            },
+          );
+        },
       ),
     ];
 

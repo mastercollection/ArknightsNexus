@@ -1,0 +1,1158 @@
+{
+ "medalList": [
+  {
+   "medalId": "medal_player_lv_01",
+   "medalName": "노력가의 훈장 I",
+   "medalType": "playerMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PlayerLevel",
+   "unlockParam": [
+    "50"
+   ],
+   "getMethod": "계정 레벨 50 달성",
+   "description": "당신의 명성이 가져온 작은 성과입니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_complete_01",
+   "medalName": "'소생'",
+   "medalType": "stageMedal",
+   "slotId": 1,
+   "preMedalIdList": [
+    "medal_stage_normal_02",
+    "medal_stage_normal_03",
+    "medal_stage_normal_05",
+    "medal_stage_normal_07",
+    "medal_stage_normal_10"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "리유니온이라는 큰불은 이미 꺼졌지만, 여전히 불씨를 손에 꼭 쥔 사람들이 있습니다.\n입 밖으로 말할 수 없는 이야기는 언젠간 사라지겠지만, 그들은 결국 그걸 위해 희생을 마다하지 않고 목숨을 바칠 것입니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1634792400,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1634792400,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_02",
+   "medalName": "'입동'",
+   "medalType": "stageMedal",
+   "slotId": 4,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_04-10",
+    "1"
+   ],
+   "getMethod": "스테이지 4-10 클리어",
+   "description": "프로스트노바와의 전투에서 살아남았습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_03",
+   "medalName": "'한마음'",
+   "medalType": "stageMedal",
+   "slotId": 6,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_05-10",
+    "1"
+   ],
+   "getMethod": "스테이지 5-10 클리어",
+   "description": "로도스 아일랜드와 용문근위국이 상호 협력을 통해 위기를 극복해냈습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_05",
+   "medalName": "'구면'",
+   "medalType": "stageMedal",
+   "slotId": 10,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_06-15",
+    "1"
+   ],
+   "getMethod": "스테이지 6-17 클리어",
+   "description": "프로스트노바와 친구가 되었습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_07",
+   "medalName": "'전사의 일생'",
+   "medalType": "stageMedal",
+   "slotId": 14,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_07-16",
+    "1"
+   ],
+   "getMethod": "스테이지 7-18 클리어",
+   "description": "패트리어트의 전사 소식이 체르노보그 코어에 울려 퍼졌습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_normal_10",
+   "medalName": "'일단락'",
+   "medalType": "stageMedal",
+   "slotId": 19,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "main_08-17",
+    "1"
+   ],
+   "getMethod": "스테이지 JT8-3 클리어",
+   "description": "체르노보그 사태가 해결됐습니다. 수고하셨습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_stage_weekly_01",
+   "medalName": "물자 비축 훈장",
+   "medalType": "stageMedal",
+   "slotId": 62,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "2",
+    "wk_melee_5;wk_armor_5;wk_kc_5;wk_toxic_5;wk_fly_5",
+    "5"
+   ],
+   "getMethod": "물자 비축에서 LS-5, CA-5, CE-5, SK-5 및 AP-5 클리어",
+   "description": "당신은 이미 각종 물자의 비축 과정을 숙지했습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1634792400,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1634792400,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_camp_diamondshd_01",
+   "medalName": "단련의 훈장",
+   "medalType": "campMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T3",
+   "template": "CampaignsDiamondLimit",
+   "unlockParam": [
+    "1800"
+   ],
+   "getMethod": "합성옥 주간 보수 리미트 1800 도달",
+   "description": "섬멸 임무 기간 동안 단련을 완료했음을 기리기는 훈장.\n장시간의 고강도 지휘는 당신을 더 강하게 만들 뿐이란 걸 증명해냈습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_camp_rotate_01",
+   "medalName": "그랜드 나이트 영지 교외 작전 훈장",
+   "medalType": "campMedal",
+   "slotId": 5,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "CampaignsComplete",
+   "unlockParam": [
+    "camp_r_01"
+   ],
+   "getMethod": "섬멸 작전 그랜드 나이트 영지 교외 퍼펙트 클리어 및 모든 보상 획득",
+   "description": "그랜드 나이트 영지 교외 섬멸 의뢰 또는 모의 전투를 완료했음을 기리는 훈장.\n의뢰가 어떤 방식으로 완수되었든, 카시미어의 상인들은 모두 로도스 아일랜드의 가치를 인정했습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_tower_complete_01",
+   "medalName": "아이언 캐럿 보안 배지",
+   "medalType": "towerMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassTower",
+   "unlockParam": [
+    "tower_n_01",
+    "0",
+    "0"
+   ],
+   "getMethod": "[아이언 캐럿 광산] 완료",
+   "description": "아이언 캐럿 광산의 보안 파견 임무를 성공적으로 마치고 고용주로부터 받은 훈장.\n로도스 아일랜드의 노력 덕분에 광산은 순조롭게 채굴작업을 재개했습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1672106400,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_growth_evolve1_01",
+   "medalName": "오퍼레이터 승진 훈장 I",
+   "medalType": "growthMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "CharEvolveCount",
+   "unlockParam": [
+    "1",
+    "1"
+   ],
+   "getMethod": "1차 정예화 달성 오퍼레이터 1명 보유",
+   "description": "승진 자격 테스트를 통과한 오퍼레이터를 1명 키워내셨습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1609304400,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_story_12fce_1",
+   "medalName": "'어떤 선택'",
+   "medalType": "storyMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "CharStoryUnlock",
+   "unlockParam": [
+    "char_009_12fce",
+    "story_12fce_set_1"
+   ],
+   "getMethod": "오퍼레이터 12F의 오퍼레이터 레코드 《어떤 선택》개방하기",
+   "description": "신분은 이름으로 시작해 이름으로 끝납니다. \n신분의 시작과 끝을 어떻게 정의해야 할까요?",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1624327200,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_rogue_6_01",
+   "medalName": "'순환하는 녹음'",
+   "medalType": "rogueMedal",
+   "slotId": 1,
+   "preMedalIdList": [
+    "medal_rogue_6_02",
+    "medal_rogue_6_03"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "검푸른 지르콘이 박혀 허망한 빛을 뿜어내는 훈장.\n빛나는 시체, 눈부신 순금, 광활한 대지, 머나먼 별, 이 모든 것은 고독의 씨앗입니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_rogue_6_02",
+   "medalName": "'건져 올린 삶과 죽음'",
+   "medalType": "rogueMedal",
+   "slotId": 2,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "Rlv2PassNodeStrict",
+   "unlockParam": [
+    "rogue_6",
+    "200"
+   ],
+   "getMethod": "통합 전략 침몰자의 블랙 플로우에서, 숲속 공터가 아닌 노드 200개 탐색 (정기 작전 또는 실천자 목록)",
+   "description": "침몰을 두려워하지 않고 부조리를 직시한 당신에게 수여하는 훈장.\n당신은 흑류 속에서 잊힌 이름을 건져 올렸고, 산 자와 죽은 자 모두 눈시울이 젖어 있다는 사실을 깨달았습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_rogue_6_03",
+   "medalName": "'현실의 존재'",
+   "medalType": "rogueMedal",
+   "slotId": 3,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "Rlv2EndingCollect",
+   "unlockParam": [
+    "rogue_6",
+    "2"
+   ],
+   "getMethod": "통합 전략 침몰자의 블랙 플로우에서, 엔딩 2종 클리어 (정기 작전 또는 실천자 목록)",
+   "description": "볼리바르의 2가지 현실을 이해한 당신에게 수여하는 훈장.\n포로든 집행인이든, 탐험가든 당신이든, 그리 대단한 상상력을 동원할 필요는 없습니다. 보십시오. 이것이 바로 볼리바르인의 진정한 삶입니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_build_furniset_01",
+   "medalName": "인테리어 훈장 I",
+   "medalType": "buildMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "BuildingGotFurnitureThemeCount",
+   "unlockParam": [
+    "1"
+   ],
+   "getMethod": "테마 가구 1세트 수집",
+   "description": "처음으로 테마 가구 한 세트를 모두 수집했습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1639015200,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_44side_01",
+   "medalName": "'돌아오다'",
+   "medalType": "activityMedal",
+   "slotId": 124,
+   "preMedalIdList": [
+    "medal_activity_44side_02"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "당신은 미츠쿠에에서 기이하고 화려한 여름밤을 보냈습니다.\n아쉬움이 남았든, 짐을 내려놓은 것처럼 홀가분하든, 이제 모두 끝났습니다. 하지만 남은 이야기는 해가 떠있는 동안 상태를 가다듬고, 해가 진 뒤 최고의 상태로 돌아오겠죠.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1770922800,
+     "end": 1801422000,
+     "type": "TEMP"
+    },
+    {
+     "start": 1802631600,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_44side_02",
+   "medalName": "'특별한 호감'",
+   "medalType": "activityMedal",
+   "slotId": 125,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "GotCharsBeforeTime",
+   "unlockParam": [
+    "char_4199_makiri",
+    "1770922799"
+   ],
+   "getMethod": "<폐허> 이벤트 기간 동안, 오퍼레이터 마츠키리 획득",
+   "description": "이익과 계산 외에도 당신은 신뢰를 얻었고, 다짐하게 되었습니다.\n이 푸른 눈의 주인은 오랜 탐색을 그만두었고, 이제 케케묵은 먼지를 헤쳐나와 당신이 달려갈 길을 보고 있습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1770922800,
+     "end": 1801422000,
+     "type": "TEMP"
+    },
+    {
+     "start": 1802631600,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_01",
+   "medalName": "'역할 몰입'",
+   "medalType": "activityMedal",
+   "slotId": 151,
+   "preMedalIdList": [
+    "medal_activity_43side_02",
+    "medal_activity_43side_03",
+    "medal_activity_43side_04",
+    "medal_activity_43side_05",
+    "medal_activity_43side_06",
+    "medal_activity_43side_07",
+    "medal_activity_43side_08",
+    "medal_activity_43side_09",
+    "medal_activity_43side_10"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "당신은 트라고디아 지팡이의 주인이 교체되는 것을 목격했습니다.\n줄거리 창작에는 끝이 없고, 또 궁극적인 '미학'이 무엇인지 아무도 명확히 말할 수 없습니다. 그는 그저 계속 위로, 무대의 가장 높은 곳으로 오를 뿐입니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_02",
+   "medalName": "'미스의 허락'",
+   "medalType": "activityMedal",
+   "slotId": 152,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "GotCharsBeforeTime",
+   "unlockParam": [
+    "char_4198_christ",
+    "1799434799"
+   ],
+   "getMethod": "<붉게 물든 벨벳> 이벤트 기간 동안, 오퍼레이터 미스 크리스틴 획득",
+   "description": "당신은 미스 크리스틴의 턱을 쓰다듬을 수 있는 특별한 허가를 받았습니다.\n복슬복슬하고 따뜻합니다…… 마침내 바쁜 업무에서 벗어난 당신은 이 기묘한 감촉에 빠져 오랫동안 헤어나오지 못했습니다. 왠지 모르게 답답함이 말끔히 사라졌고, 이젠 설렘이 느껴집니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_03",
+   "medalName": "그림자 숨바꼭질 훈장",
+   "medalType": "activityMedal",
+   "slotId": 153,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "ActivityCoinCost",
+   "unlockParam": [
+    "act43sre",
+    "act43side_token_phantom_rep_1",
+    "2400"
+   ],
+   "getMethod": "<붉게 물든 벨벳> 이벤트 기간 동안, 촬영장 검은 그림자 2400개 소모",
+   "description": "당신은 촬영장 곳곳에 흩어져 있던 신비로운 검은 그림자를 찾아냈고, 스태프들은 작지만 신기한 것에 감탄을 금치 못했습니다.\n카메라 위에서 한가롭게 햇볕을 쬐며 '티타임'을 즐기는 미스 크리스틴을 보며, 당신은 이 게임이 아마도 오래 지속될 것을 알게 되었습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_04",
+   "medalName": "'내려진 적이 없는 막'",
+   "medalType": "activityMedal",
+   "slotId": 154,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act43side_01;act43side_02;act43side_03;act43side_04;act43side_05;act43side_06;act43side_07;act43side_08",
+    "8"
+   ],
+   "getMethod": "3★ 평가로 [공연 시작] 내 모든 스테이지 클리어 (튜토리얼 스테이지 제외)",
+   "description": "당신은 순종과 반항, 죽음과 신생이 얽힌 한 편의 연극을 보았습니다.\n각본으로 쓰인 그의 과거는 거센 바람에 흩어져 버렸고, 마침내 그는 자신의 미래를 직접 창작할 수 있게 되었습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_05",
+   "medalName": "코디네이터 훈장",
+   "medalType": "activityMedal",
+   "slotId": 155,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "MissionCompleteSome",
+   "unlockParam": [
+    "43sreActivity_1;43sreActivity_2;43sreActivity_3;43sreActivity_4;43sreActivity_5;43sreActivity_6;43sreActivity_7;43sreActivity_8;43sreActivity_9;43sreActivity_10;43sreActivity_11;43sreActivity_12;43sreActivity_13;43sreActivity_14;43sreActivity_15;43sreActivity_16;43sreActivity_17;43sreActivity_18;43sreActivity_19;43sreActivity_20;43sreActivity_21;43sreActivity_22;43sreActivity_23;43sreActivity_24",
+    "24"
+   ],
+   "getMethod": "[스튜디오 투어] 내 모든 내용을 완료하고 보상 수령",
+   "description": "당신은 랭크우드의 수십 개 이동 촬영 섹터를 돌아다녔습니다.\n당신은 구두와 하이힐에 짓밟힌 샴페인과 보석, 화려한 드레스 말도고 다른 지위를 가진 사람들이 상영된 영화를 감상할 때의 눈빛도 볼 수 있었습니다. 이게 바로 랭크우드입니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_06",
+   "medalName": "영화 감독 훈장",
+   "medalType": "activityMedal",
+   "slotId": 156,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "TotalSimpleTokenCount",
+   "unlockParam": [
+    "act43sre",
+    "cr_camera",
+    "20"
+   ],
+   "getMethod": "카메라 누적 20회 활성화",
+   "description": "몽타주식 표현이 각 인물의 감정을 뒤섞어 놓았지만, 당신은 그 속에서 가장 진실한 이야기를 보았습니다.\n어쩌면 마지막의 마지막, 연두색 눈동자에 왼쪽 볼에 보조개가 있던 그 소녀가 카메라 앞에서 자유롭게 춤출지도 모릅니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_07",
+   "medalName": "먼지 속의 꿈 훈장",
+   "medalType": "activityMedal",
+   "slotId": 157,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "PassStageKilledTotal",
+   "unlockParam": [
+    "2",
+    "act43side_01;act43side_02;act43side_03;act43side_04;act43side_05;act43side_06;act43side_07;act43side_08;act43side_ex01;act43side_ex02;act43side_ex03;act43side_ex04;act43side_ex05;act43side_ex06;act43side_ex07;act43side_ex08;act43side_ex01#f#;act43side_ex02#f#;act43side_ex03#f#;act43side_ex04#f#;act43side_ex05#f#;act43side_ex06#f#;act43side_ex07#f#;act43side_ex08#f#",
+    "trap_248_crprop",
+    "30"
+   ],
+   "getMethod": "조명 도구 누적 30개 파괴",
+   "description": "당신은 별빛이 반짝이는 랭크우드에 비해 아주 좁고 어두운 소품실을 보고 감탄했습니다.\n이곳의 먼지 속에서 발버둥 치는 자그마한 꿈들은, 촬영장에 스며드는 희미한 빛을 따라 시상대 위에서 가장 눈부신 조명을 쫓고 있습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_08",
+   "medalName": "무대 연출 훈장",
+   "medalType": "activityMedal",
+   "slotId": 158,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act43side_ex01#f#;act43side_ex02#f#;act43side_ex03#f#;act43side_ex04#f#;act43side_ex05#f#;act43side_ex06#f#;act43side_ex07#f#;act43side_ex08#f#",
+    "8"
+   ],
+   "getMethod": "[연극을 위해, 영원을 위해] 내 모든 스테이지의 하드 모드 클리어",
+   "description": "당신은 극 중에서 수많은 감정과 다양한 인생을 경험했습니다.\n기쁨, 분노, 슬픔, 증오…… 이곳의 이야기는 비록 막을 내렸지만, 여전히 더 수준 높은 예술을 갈망하고 추구하는 이들이 있습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_09",
+   "medalName": "'촬영장 살인 사건'",
+   "medalType": "activityMedal",
+   "slotId": 159,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageWithSimpleTokenCountMore",
+   "unlockParam": [
+    "3",
+    "act43side_05",
+    "cr_war",
+    "1"
+   ],
+   "getMethod": "3★ 평가로 AD-5 클리어, '주인공 진영 캐릭터'와 '악역 진영 캐릭터'가 서로 공격",
+   "description": "당신은 끝없이 반복되는, 영원히 끝나지 않는 허무한 싸움을 지켜보았습니다.\n날조된 기쁨과 슬픔이 그들의 영혼을 채워주고 있지만, 그들은 더 이상 그것에 대해 생각하지 않습니다. 당신은 이 싸움이 결국 허무하게 끝날 것임을 알고 있습니다. 지금이라도 떠나십시오.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_10",
+   "medalName": "'주연'",
+   "medalType": "activityMedal",
+   "slotId": 160,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageWithSimpleTokenCountLess",
+   "unlockParam": [
+    "3",
+    "act43side_07",
+    "crblt_boom",
+    "4"
+   ],
+   "getMethod": "3★ 평가로 AD-7 클리어, '불만의 카메라맨'이 투척한 필름이 최대 4회 폭발",
+   "description": "연극의 광기가 무생물에게조차 거짓된 의식을 불어넣었습니다. 다행히도 당신은 계속 정신을 차리고 있었습니다.\n폭풍이 지나가고, 재난에서 살아남은 사람들은 황야에서 자신의 진정한 신생을 맞이했습니다.",
+   "advancedMedal": "medal_activity_43side_105",
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_18d5_01",
+   "medalName": "스펙트럼 소실 훈장",
+   "medalType": "activityMedal",
+   "slotId": 602,
+   "preMedalIdList": [
+    "medal_activity_18d5_02",
+    "medal_activity_18d5_03"
+   ],
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "어느 한 기사 가문의 휘장을 모티브로 만든 훈장.\n명성을 떨친 후에는 잠잠해지기 마련, 이 기사도 마찬가지죠.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1637780399,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_18d5_02",
+   "medalName": "스펙트럼 협약 훈장",
+   "medalType": "activityMedal",
+   "slotId": 603,
+   "preMedalIdList": {},
+   "rarity": "T1",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_5_1",
+    "level_rune_07-01",
+    "1",
+    "8"
+   ],
+   "getMethod": "스펙트럼 작전에서, 상주작전지점의 S평가 획득",
+   "description": "스펙트럼 작전에서 역경을 마주한 자에게 수여하는 훈장.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1637780399,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_18d5_03",
+   "medalName": "스펙트럼 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 604,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_5_1",
+    "level_rune_07-01",
+    "1",
+    "16"
+   ],
+   "getMethod": "스펙트럼 작전에서, 상주작전지점의 SSS평가 획득",
+   "description": "스펙트럼 작전에서 역경을 헤쳐 나온 자에게 수여하는 훈장.\n당신은 이미 많은 도전을 극복해냈습니다.",
+   "advancedMedal": "medal_activity_18d5_035",
+   "originMedal": null,
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1637780399,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_21mini_01",
+   "medalName": "'나비 효과'",
+   "medalType": "activityMedal",
+   "slotId": 727,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "UnlockStoryGroup",
+   "unlockParam": [
+    "act21mini"
+   ],
+   "getMethod": "밀림의 화근의 모든 스토리 개방",
+   "description": "격변을 일으킨 작은 요인들은 보고서의 글귀와 행간에 숨어 있습니다. 이 보고서를 읽어본다면 모든 것을 명확히 알 수 있을 것입니다.\n그것은 밀림에 숨어 있거나 당신의 머리 위를 맴돕니다. 그것은 가볍게 날개를 파닥이고 있습니다. 그것은 바로 이곳에 있는 모든 사람입니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1797472800,
+   "expireTimes": {},
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_21mini_02",
+   "medalName": "'여유의 달콤함'",
+   "medalType": "activityMedal",
+   "slotId": 728,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "GotItemBeforeTime",
+   "unlockParam": [
+    "1",
+    "char_498_inside@summer#22",
+    "1798311599"
+   ],
+   "getMethod": "<밀림의 화근> 이벤트 기간 동안, 컬렉션 '한가로운 휴일 HDm25' 획득",
+   "description": "인사이더가 휴가가 끝나기 전에 당신에게 직접 건넨 훈장. 자신을 위해 소중하고, 잊지 못할 휴가를 마련해 준 당신에게 전하는 감사의 표시입니다.\n그는 바닷가에서 구한 재료로 구운 비스킷 한 봉지도 동봉했습니다. 당신이 맛본 그 청량한 맛은 여름과 무척 잘 어울립니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1797472800,
+   "expireTimes": [
+    {
+     "start": 1798311599,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_1lock_01",
+   "medalName": "황혼의 비경 도전 훈장",
+   "medalType": "activityMedal",
+   "slotId": 753,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageKilled",
+   "unlockParam": [
+    "3",
+    "act1lock_c-01",
+    "enemy_1156_hymhr;enemy_1157_hymwr",
+    "2"
+   ],
+   "getMethod": "3★ 평가로 황혼의 비경 클리어, '가상의 적' 2회 이상 처치",
+   "description": "인터락킹 컴페티션 '힘노이의 지혜'에서 최종 시련 장소인 '황혼의 비경' 도전을 완료했음을 기리는 기념 훈장.\n패배한 가상의 적 팀장이 도전자에게 정중하게 수여해줬습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1640754000,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_hidden_eggstage_01",
+   "medalName": "'화염 속 조각'",
+   "medalType": "hiddenMedal",
+   "slotId": 1,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStoryStageSome",
+   "unlockParam": [
+    "spst_08-01;spst_08-02;spst_08-03;spst_08-04;spst_08-05",
+    "5"
+   ],
+   "getMethod": "“떠오르세요? 과거와 현실 사이의 틈에서 불타고 있는 기억을.”",
+   "description": "잿더미에서 주운 기억, 아직도 불타고 있습니다. 그걸 지울 수 있는 건 눈물뿐입니다.\n무수한 조각들이 모여 이야기가 완성됩니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1646110800,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1646110800,
+     "type": "INIT"
+    }
+   ],
+   "isHidden": true
+  },
+  {
+   "medalId": "medal_hidden_24side_02",
+   "medalName": "'불길의 수렵창'",
+   "medalType": "hiddenMedal",
+   "slotId": 29,
+   "preMedalIdList": {},
+   "rarity": "T2",
+   "template": "PassStageSome",
+   "unlockParam": [
+    "3",
+    "act24side_01;act24side_02;act24side_03;act24side_04;act24side_05;act24side_06;act24side_07;act24side_08;act24side_09",
+    "9"
+   ],
+   "getMethod": "<불을 쫓는 낙엽> 이벤트 기간 동안, 3★ 평가로 [아오쿠레 산지] 내 모든 스테이지 클리어 (튜토리얼 및 스토리 스테이지 제외)",
+   "description": "당신은 리오레우스를 격퇴하고 노화마을 사람들을 안전한 곳까지 철수시켰습니다.\n수렵창 위에 타 붙은 자국은 불길 속에서 격전을 치른 당신의 여정을 말해주고 있습니다.",
+   "advancedMedal": null,
+   "originMedal": null,
+   "displayTime": 1694052000,
+   "expireTimes": [
+    {
+     "start": -1,
+     "end": 1694052000,
+     "type": "INIT"
+    },
+    {
+     "start": 1695841200,
+     "end": 1796021999,
+     "type": "TEMP"
+    },
+    {
+     "start": 1797188400,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": true
+  },
+  {
+   "medalId": "medal_activity_18d5_035",
+   "medalName": "스펙트럼 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 604,
+   "preMedalIdList": null,
+   "rarity": "T2D5",
+   "template": "CrisisStageScoreBeforeTime",
+   "unlockParam": [
+    "rune_season_5_1",
+    "level_rune_07-01",
+    "18",
+    "1637175599"
+   ],
+   "getMethod": "스펙트럼 작전에서, 스펙트럼 작전 개시 후 1주 전까지(2021.11.18 03:59:59) 상주작전지점의 위기 레벨을 18까지 달성",
+   "description": null,
+   "advancedMedal": null,
+   "originMedal": "medal_activity_18d5_03",
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1637780399,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  },
+  {
+   "medalId": "medal_activity_43side_105",
+   "medalName": "'주연'",
+   "medalType": "activityMedal",
+   "slotId": 160,
+   "preMedalIdList": null,
+   "rarity": "T2D5",
+   "template": "PassStageWithSimpleTokenCountLess",
+   "unlockParam": [
+    "3",
+    "act43side_07",
+    "crblt_boom",
+    "2"
+   ],
+   "getMethod": "3★ 평가로 AD-7 클리어, '불만의 카메라맨'이 투척한 필름이 최대 2회 폭발",
+   "description": null,
+   "advancedMedal": null,
+   "originMedal": "medal_activity_43side_10",
+   "displayTime": -1,
+   "expireTimes": [
+    {
+     "start": 1764788400,
+     "end": 1798225200,
+     "type": "TEMP"
+    },
+    {
+     "start": 1799434800,
+     "end": -1,
+     "type": "PERM"
+    }
+   ],
+   "isHidden": false
+  }
+ ],
+ "medalTypeData": {
+  "playerMedal": {
+   "medalGroupId": "playerMedal",
+   "sortId": 1,
+   "medalName": "경력 훈장",
+   "groupData": {}
+  },
+  "stageMedal": {
+   "medalGroupId": "stageMedal",
+   "sortId": 2,
+   "medalName": "에피소드 훈장",
+   "groupData": {}
+  },
+  "campMedal": {
+   "medalGroupId": "campMedal",
+   "sortId": 3,
+   "medalName": "섬멸 훈장",
+   "groupData": {}
+  },
+  "towerMedal": {
+   "medalGroupId": "towerMedal",
+   "sortId": 4,
+   "medalName": "보안 파견 훈장",
+   "groupData": {}
+  },
+  "growthMedal": {
+   "medalGroupId": "growthMedal",
+   "sortId": 5,
+   "medalName": "성장 훈장",
+   "groupData": {}
+  },
+  "storyMedal": {
+   "medalGroupId": "storyMedal",
+   "sortId": 6,
+   "medalName": "기록 훈장",
+   "groupData": {}
+  },
+  "buildMedal": {
+   "medalGroupId": "buildMedal",
+   "sortId": 7,
+   "medalName": "기반시설 훈장",
+   "groupData": {}
+  },
+  "activityMedal": {
+   "medalGroupId": "activityMedal",
+   "sortId": 8,
+   "medalName": "이벤트 훈장",
+   "groupData": [
+    {
+     "groupId": "medalGroupActivityRune05",
+     "groupName": "스펙트럼 작전 훈장 세트",
+     "groupDesc": "스펙트럼 작전 기간 동안 이행한 위기 협약의 훈장 세트.\n박사님의 공헌을 치하하기 위한 훈장들이 포함되어 있습니다.\n하루아침에 유명해져, 뭇사람이 호응하고, 박수 칠 때 떠나, 그 영광도 함께 사라지리.",
+     "medalId": [
+      "medal_activity_18d5_01",
+      "medal_activity_18d5_02",
+      "medal_activity_18d5_03"
+     ],
+     "sortId": 12,
+     "groupBackColor": "0E174C",
+     "groupGetTime": 1636606800
+    },
+    {
+     "groupId": "medalGroupActivity43side",
+     "groupName": "붉게 물든 벨벳 훈장 세트",
+     "groupDesc": "랭크우드 촬영장에서 발생한 괴이한 연쇄 살인 사건을 기록한 훈장 세트.\n공연은 절대 멈추지 않고, 연극은 영원히 막을 내리지 않습니다.",
+     "medalId": [
+      "medal_activity_43side_01",
+      "medal_activity_43side_02",
+      "medal_activity_43side_03",
+      "medal_activity_43side_04",
+      "medal_activity_43side_05",
+      "medal_activity_43side_06",
+      "medal_activity_43side_07",
+      "medal_activity_43side_08",
+      "medal_activity_43side_09",
+      "medal_activity_43side_10"
+     ],
+     "sortId": 58,
+     "groupBackColor": "223437",
+     "groupGetTime": 1763017200
+    },
+    {
+     "groupId": "medalGroupActivity44side",
+     "groupName": "폐허 훈장 세트",
+     "groupDesc": "이번 여름, 미츠쿠에에서 펼쳐진 환상과 진통을 기록한 훈장 세트.\n한데 모인 모두의 꿈은 '시대'라는 이름으로 사람들에게 불립니다.",
+     "medalId": [
+      "medal_activity_44side_01",
+      "medal_activity_44side_02"
+     ],
+     "sortId": 61,
+     "groupBackColor": "ceb8bf",
+     "groupGetTime": 1768546800
+    }
+   ]
+  },
+  "rogueMedal": {
+   "medalGroupId": "rogueMedal",
+   "sortId": 9,
+   "medalName": "원정 훈장",
+   "groupData": [
+    {
+     "groupId": "medalGroupRogue06",
+     "groupName": "침몰자의 블랙 플로우 훈장 세트",
+     "groupDesc": "밀림 조사 과정을 기록한 훈장 세트.\n시체에서 싹이 트고, 대지가 이동합니다. 현실은 비현실적일 정도로 기이하지만, 전부 실재하는 것입니다.\n관찰하고, 이해하고, 대답해 보세요. 어째서 우리는 요람을 떠난 지 오래되었음에도 여전히 대지에 얽매여 있는 걸까요?",
+     "medalId": [
+      "medal_rogue_6_01",
+      "medal_rogue_6_02",
+      "medal_rogue_6_03"
+     ],
+     "sortId": 71,
+     "groupBackColor": "aebcb8",
+     "groupGetTime": 1798029000
+    }
+   ]
+  },
+  "hiddenMedal": {
+   "medalGroupId": "hiddenMedal",
+   "sortId": 10,
+   "medalName": "암호화된 훈장",
+   "groupData": {}
+  }
+ }
+}

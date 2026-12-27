@@ -1105,6 +1105,10 @@ class _UpcomingBody extends ConsumerWidget {
             ),
           ),
         ],
+        if (EventMedalsSection.maybeOf(ref, event.id) case final medals?) ...[
+          _gap,
+          medals,
+        ],
       ],
     );
   }
