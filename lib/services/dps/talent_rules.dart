@@ -75,6 +75,7 @@ class DpsTalentRule {
     this.keys, {
     this.moduleAdds = false,
     this.moduleCounts = true,
+    this.gaps = const {},
   });
 
   /// `groupKey` of the talent: '1' or '2'.
@@ -87,6 +88,10 @@ class DpsTalentRule {
 
   /// False when the module's version has the same key for something else.
   final bool moduleCounts;
+
+  /// What else the talent does to all damage without a condition, and the
+  /// numbers leave out.
+  final Set<DpsGap> gaps;
 }
 
 const _atk = {'atk': DpsBonusKind.atk};
@@ -113,7 +118,10 @@ const dpsTalentRules = <String, List<DpsTalentRule>>{
   'char_1026_gvial2': [DpsTalentRule('1', _atk)],
   'char_103_angel': [DpsTalentRule('1', _speed), DpsTalentRule('2', _atk)],
   'char_1039_thorn2': [DpsTalentRule('1', _atk)],
-  'char_1050_chen3': [DpsTalentRule('1', _atkAndSpeed)],
+  // "... and attacks deal Weakness damage."
+  'char_1050_chen3': [
+    DpsTalentRule('1', _atkAndSpeed, gaps: {DpsGap.damageType}),
+  ],
   'char_108_silent': [DpsTalentRule('1', _speed)],
   // The module: "her own ATK another +8%".
   'char_112_siege': [DpsTalentRule('1', _atk, moduleAdds: true)],
@@ -206,9 +214,36 @@ const dpsModuleRules = <String, Map<String, DpsBonusKind>>{
 
 const _traitSkillDamage = {'damage_scale': DpsBonusKind.skillDamage};
 
+/// The counted effects of modules whose number the game keeps apart from
+/// the talent's text, in an entry without one. The snapshots leave those
+/// entries out, so the number is the one the text of each module stage says.
+const dpsModuleTextRules = <String, (DpsBonusKind, Map<int, double>)>{
+  // "Attack speed +5, DEF +5%, and instead of retreating when defeated ...":
+  // the keys of the entry with the text are for after the defeat.
+  'uniequip_003_horn': (DpsBonusKind.speed, {2: 5, 3: 8}),
+  // "Frost and her Welcome Mats ignore 80 DEF."
+  'uniequip_002_rfrost': (DpsBonusKind.ignoredDefense, {2: 80, 3: 120}),
+};
+
 /// DEF and RES that the trait of a module ignores: no text of a module
 /// trait with one of these keys has a condition.
 const _traitPenetration = {..._fixedDefense, ..._fixedResistance};
+
+/// Whether [version] of a talent or trait is open at [loadout].
+bool _isOpen(OperatorTrait version, DpsLoadout loadout) =>
+    version.requiredPotentialRank < loadout.potential &&
+    (version.elite < loadout.elite ||
+        (version.elite == loadout.elite && version.level <= loadout.level));
+
+/// What the counted talents of [detail] that are open at [loadout] do to
+/// the damage without the numbers having it.
+Set<DpsGap> dpsTalentGaps(OperatorDetail detail, DpsLoadout loadout) => {
+      for (final rule in dpsTalentRules[detail.id] ?? const <DpsTalentRule>[])
+        if (detail.talents.any(
+          (talent) => talent.groupKey == rule.group && _isOpen(talent, loadout),
+        ))
+          ...rule.gaps,
+    };
 
 /// The counted effects of [detail]'s talents and of [module], at the
 /// promotion, level, potential and module stage of [loadout].
@@ -217,10 +252,7 @@ List<DpsBonus> dpsBonuses(
   DpsLoadout loadout,
   OperatorModule? module,
 ) {
-  bool open(OperatorTrait version) =>
-      version.requiredPotentialRank < loadout.potential &&
-      (version.elite < loadout.elite ||
-          (version.elite == loadout.elite && version.level <= loadout.level));
+  bool open(OperatorTrait version) => _isOpen(version, loadout);
 
   final parts = module?.battlePhases
           .where((phase) => phase.equipLevel == loadout.moduleStage)
@@ -274,6 +306,12 @@ List<DpsBonus> dpsBonuses(
         candidates.where((entry) => _valueOf(entry, key) != null).lastOrNull;
     if (talent != null) {
       add(kind, _valueOf(talent, key), talent.name);
+    }
+  }
+  if (dpsModuleTextRules[module?.uniEquipId] case (final kind, final stages)) {
+    // Each of these modules changes one talent, whose text has the number.
+    if (candidates.lastOrNull case final talent?) {
+      add(kind, stages[loadout.moduleStage], talent.name);
     }
   }
   final traits = {

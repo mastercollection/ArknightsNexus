@@ -61,6 +61,11 @@ enum DpsGap {
   /// The text does not say whether something of it counts.
   unclear,
 
+  /// "Weakness damage": the type of the damage goes by the enemy's DEF and
+  /// RES. The tables do not say how, so the branch's or skill's own type is
+  /// counted.
+  damageType,
+
   /// A key of the skill no rule knows.
   other,
 }

@@ -180,6 +180,7 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.gap.barrier': '배리어',
     'dps.gap.fixedHealing': '고정 수치나 최대 HP 비례 회복',
     'dps.gap.unclear': '설명만으로 수치를 알 수 없는 효과',
+    'dps.gap.damageType': '적의 방어력·마법 저항에 따른 대미지 유형 변경(약점 대미지)',
     'dps.scope.summons':
         '소환물은 자기 공격만 따로 한 줄로 계산합니다. 수는 1기로 시작하며 최대 {summons}기까지 정할 수 있습니다. 두 값은 이 도구가 정한 것입니다. 처치 타수는 1기 기준입니다.',
     'dps.scope.heal.counted':
@@ -365,6 +366,7 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.gap.barrier': '屏障',
     'dps.gap.fixedHealing': '固定数值或按最大生命值的恢复',
     'dps.gap.unclear': '仅凭描述无法确定数值的效果',
+    'dps.gap.damageType': '随敌人防御力和法术抗性变化的伤害类型（弱点伤害）',
     'dps.scope.summons':
         '召唤物只计算自身的攻击，单独占一行。数量默认为 1，最多可设为 {summons}，这两个数值由本工具设定。击杀所需次数按 1 个计算。',
     'dps.scope.heal.counted':
@@ -553,6 +555,7 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.gap.barrier': 'バリア',
     'dps.gap.fixedHealing': '固定値や最大HPに応じた回復',
     'dps.gap.unclear': '説明だけでは数値がわからない効果',
+    'dps.gap.damageType': '敵の防御力と術耐性に応じたダメージタイプの変化（弱点ダメージ）',
     'dps.scope.summons':
         '召喚物は自身の攻撃だけを別の行で計算します。数は1体から始まり、最大{summons}体まで設定できます。どちらもこのツールで決めた値です。撃破までの回数は1体での値です。',
     'dps.scope.heal.counted':
@@ -738,6 +741,7 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.gap.barrier': '屏障',
     'dps.gap.fixedHealing': '固定數值或按最大生命值的恢復',
     'dps.gap.unclear': '僅憑描述無法確定數值的效果',
+    'dps.gap.damageType': '隨敵人防禦力和法術抗性變化的傷害類型（弱點傷害）',
     'dps.scope.summons':
         '召喚物只計算自身的攻擊，單獨占一行。數量預設為 1，最多可設為 {summons}，這兩個數值由本工具設定。擊殺所需次數以 1 個計算。',
     'dps.scope.heal.counted':
@@ -947,6 +951,8 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.gap.barrier': 'Barriers',
     'dps.gap.fixedHealing': 'fixed healing and healing by max HP',
     'dps.gap.unclear': 'effects whose numbers the text does not settle',
+    'dps.gap.damageType':
+        'damage type that changes with the enemy\'s DEF and RES (Weakness damage)',
     'dps.scope.summons':
         'A summon has a row of its own with its own attack only. There is one of each at first and you can set up to {summons}; both numbers are this tool\'s choice. Hits to kill are those of one summon.',
     'dps.scope.heal.counted':

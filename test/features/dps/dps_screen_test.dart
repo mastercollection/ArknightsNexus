@@ -9,9 +9,11 @@ import 'package:arknight_nexus/features/dps/dps_format.dart';
 import 'package:arknight_nexus/features/dps/dps_screen.dart';
 import 'package:arknight_nexus/features/dps/dps_tool.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/dps/dps_curve.dart';
 import 'package:arknight_nexus/services/dps/dps_engine.dart';
 import 'package:arknight_nexus/services/dps/dps_loadout.dart';
+import 'package:arknight_nexus/services/dps/dps_rules.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -39,9 +41,15 @@ const _nearl = 'char_148_nearl';
 const _reed = 'char_1020_reed2';
 const _kaltsit = 'char_003_kalts';
 const _magallan = 'char_248_mgllan';
+const _dawnstreak = 'char_1050_chen3';
 
 /// Every fixture operator by id.
-final _all = {...dpsHealers, ...dpsSummoners, ...dpsOperators};
+final _all = {
+  ...dpsTalentOperators,
+  ...dpsHealers,
+  ...dpsSummoners,
+  ...dpsOperators,
+};
 
 /// Lists the fixture's operators with their branches, which the picker
 /// needs.
@@ -182,6 +190,16 @@ void main() {
       ).where((line) => line >= dpsSummonLine),
       isNotEmpty,
     );
+  });
+
+  test('everything the numbers can leave out has a name', () {
+    for (final region in RegionCode.values) {
+      final i18n = NexusI18n(region);
+      for (final gap in DpsGap.values) {
+        final key = 'dps.gap.${gap.name}';
+        expect(i18n.t(key), isNot(key), reason: '$key in ${region.value}');
+      }
+    }
   });
 
   for (final MapEntry(key: name, value: size) in _sizes.entries) {
@@ -594,6 +612,28 @@ void main() {
         await _tap(tester, _key('mode-healing'));
         await _openTab(tester, 'results');
         expect(row, findsNothing);
+      });
+
+      testWidgets('a talent that is only half counted is named',
+          (tester) async {
+        await _pump(tester, size, userData: _saved([_dawnstreak]));
+        await _openTab(tester, 'results');
+        expect(_in(_row(1), find.text('일부만 반영')), findsOneWidget);
+        expect(
+          _in(
+            _row(1),
+            find.textContaining('(약점 대미지)', findRichText: true),
+          ),
+          findsOneWidget,
+        );
+        await _tap(tester, _in(_row(1), find.byIcon(Icons.expand_more)));
+        expect(
+          _in(
+            _row(1),
+            find.textContaining('형의통찰 · 공격력 +', findRichText: true),
+          ),
+          findsOneWidget,
+        );
       });
 
       testWidgets('24 operators fit', (tester) async {

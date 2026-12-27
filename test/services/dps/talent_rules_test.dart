@@ -185,6 +185,57 @@ void main() {
     );
   });
 
+  test('a module text counts up to its condition', () {
+    // Horn: "attack speed +8, DEF +8%; does not retreat when defeated, but
+    // ... attack speed +22". Only the first is there from the start.
+    List<DpsBonus> at(int stage) => bonuses(
+          loadout('char_4039_horn', module: 'uniequip_003_horn')
+              .copyWith(moduleStage: stage),
+        );
+    const own = DpsBonus(DpsBonusKind.atk, 0.2, name: '군사 요새');
+    expect(at(1), const [own]);
+    expect(at(2), const [own, DpsBonus(DpsBonusKind.speed, 5, name: '혈전')]);
+    expect(at(3), const [own, DpsBonus(DpsBonusKind.speed, 8, name: '혈전')]);
+    expect(bonuses(loadout('char_4039_horn')), const [own]);
+    // (936 + 70 + 120 of the module) x 1.2 = 1351.2 every 2.8 / 1.08 s.
+    final numbers = profile('char_4039_horn', module: 'uniequip_003_horn')
+        .against(const DpsEnemy());
+    expect(numbers.normalDps, about(1351.2 * 1.08 / 2.8));
+    expect(numbers.activation, about(1351.2 * 2.8));
+  });
+
+  test("a module's DEF ignore goes for attacks and traps", () {
+    // Frost, 529 + 40 + 47 = 616, 0.85 s; "she and her mats ignore 120 DEF".
+    final skill = profile('char_458_rfrost', module: 'uniequip_002_rfrost');
+    expect(skill.bonuses, const [
+      DpsBonus(DpsBonusKind.ignoredDefense, 120, name: '전술 함정'),
+    ]);
+    final numbers = skill.against(const DpsEnemy(defense: 200));
+    expect(numbers.normalDps, about((616 - 80) / 0.85));
+    expect(numbers.activation, about(616 * 3.5 - 80));
+  });
+
+  test("Ch'en the Dawnstreak: says that the damage type changes", () {
+    // 670 + 100 = 770, 1.25 s: "ATK +13%, attack speed +13, and attacks deal
+    // Weakness damage". The tables do not say by which DEF and RES.
+    final skill = profile('char_1050_chen3');
+    expect(skill.gaps, {DpsGap.damageType});
+    expect(skill.isComplete, isFalse);
+    expect(
+      skill.against(const DpsEnemy(resistance: 90)).normalDps,
+      about(770 * 1.13 * 0.1 / (1.25 / 1.13)),
+    );
+    // Without a skill as well, and not before the talent opens.
+    final detail = dpsTalentOperators['char_1050_chen3']!;
+    DpsProfile at(int elite, int? skill) => dpsProfile(
+          detail,
+          loadout('char_1050_chen3').copyWith(elite: elite, level: 1),
+          skillIndex: skill,
+        )!;
+    expect(at(1, null).gaps, {DpsGap.damageType});
+    expect(at(0, 0).gaps, isEmpty);
+  });
+
   test('promotion and level open the versions of a talent', () {
     final detail = dpsTalentOperators['char_103_angel']!;
     List<DpsBonus> at(int elite) => dpsBonuses(

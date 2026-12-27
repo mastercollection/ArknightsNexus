@@ -359,7 +359,8 @@ class DpsProfile {
   final int spCost;
   final DpsRecovery recovery;
 
-  /// What the numbers leave out of the skill.
+  /// What the numbers leave out of the skill, and of the talents that
+  /// change all damage.
   final Set<DpsGap> gaps;
 
   /// The keys behind [DpsGap.other].
@@ -766,6 +767,10 @@ class _SkillReader {
   late final DpsBonusTotal _bonus =
       DpsBonusTotal(dpsBonuses(detail, loadout, module));
 
+  /// What the operator's talents do to all of the numbers without being in
+  /// them.
+  Set<DpsGap> get _talentGaps => dpsTalentGaps(detail, loadout);
+
   DpsDamage get _branchDamage => detail.facets.damageKind == 'MAGICAL' ||
           detail.facets.subProfessionId == 'phalanx'
       ? DpsDamage.arts
@@ -841,7 +846,7 @@ class _SkillReader {
         shots: null,
         spCost: 0,
         recovery: DpsRecovery.none,
-        gaps: const {},
+        gaps: _talentGaps,
         unknownKeys: const {},
         bonuses: _bonus.bonuses,
         heals: heals,
@@ -954,6 +959,7 @@ class _SkillReader {
             },
       gaps: {
         ...gaps,
+        ..._talentGaps,
         if (form == DpsForm.ammo && shots == null) DpsGap.other,
       },
       unknownKeys: unknown,
@@ -1278,6 +1284,10 @@ class _HealReader extends _SkillReader {
   @override
   DpsDamage get _branchDamage =>
       branch.healShare == null ? DpsDamage.heal : DpsDamage.arts;
+
+  /// Those of the rules are about damage.
+  @override
+  Set<DpsGap> get _talentGaps => const {};
 
   @override
   (Set<DpsGap>, Set<String>) _gaps(
