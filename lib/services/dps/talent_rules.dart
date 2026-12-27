@@ -321,10 +321,15 @@ class DpsBonusTotal {
   late final double ignoredResistance = _sum(DpsBonusKind.ignoredResistance);
 
   /// The factor on damage of type [damage], dealt by a skill or not.
-  double damage(DpsDamage damage, {required bool skill}) =>
-      _product(DpsBonusKind.damage) *
-      (damage == DpsDamage.physical
-          ? _product(DpsBonusKind.physicalDamage)
-          : 1) *
-      (skill ? _product(DpsBonusKind.skillDamage) : 1);
+  /// Healing is no damage.
+  double damage(DpsDamage damage, {required bool skill}) {
+    if (damage == DpsDamage.heal) {
+      return 1;
+    }
+    return _product(DpsBonusKind.damage) *
+        (damage == DpsDamage.physical
+            ? _product(DpsBonusKind.physicalDamage)
+            : 1) *
+        (skill ? _product(DpsBonusKind.skillDamage) : 1);
+  }
 }

@@ -391,17 +391,30 @@ int _levelCap(OperatorDetail detail, int elite) =>
         ? detail.eliteCaps[elite]
         : (detail.eliteCaps.lastOrNull ?? 1);
 
+/// What the page works out.
+enum DpsMode { damage, healing }
+
+/// The most allies in range the healing mode counts. Our constant, about
+/// what a stage lets deploy.
+const dpsMaxAllies = 12;
+
 /// What the page keeps in `toolState['dps']`.
 class DpsPageState {
   const DpsPageState({
+    this.mode = DpsMode.damage,
     this.enemy = const DpsEnemy(),
+    this.allies = 1,
     this.loadouts = const [],
   });
 
   /// How many loadouts the page takes.
   static const maxLoadouts = 24;
 
+  final DpsMode mode;
   final DpsEnemy enemy;
+
+  /// How many wounded allies are in range of the healers.
+  final int allies;
   final List<DpsLoadout> loadouts;
 
   factory DpsPageState.fromJson(Map<String, Object?>? json) {
@@ -424,13 +437,19 @@ class DpsPageState {
       }
     }
     return DpsPageState(
+      mode: json?['mode'] == DpsMode.healing.name
+          ? DpsMode.healing
+          : DpsMode.damage,
       enemy: DpsEnemy.fromJson(json?['enemy']),
+      allies: _int(json?['allies'], 1, 1, dpsMaxAllies),
       loadouts: loadouts,
     );
   }
 
   Map<String, Object?> toJson() => {
+        if (mode != DpsMode.damage) 'mode': mode.name,
         'enemy': enemy.toJson(),
+        if (allies != 1) 'allies': allies,
         'loadouts': [for (final loadout in loadouts) loadout.toJson()],
       };
 }

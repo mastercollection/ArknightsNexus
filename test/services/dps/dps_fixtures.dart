@@ -18,6 +18,9 @@ final Map<String, OperatorDetail> dpsTalentOperators =
 /// The same for the summons: operators with what attacks for them.
 final Map<String, OperatorDetail> dpsSummoners = _read('summoners.json');
 
+/// The same for the healing mode.
+final Map<String, OperatorDetail> dpsHealers = _read('healers.json');
+
 Map<String, OperatorDetail> _read(String file) => {
       for (final entry in jsonDecode(
         File('test/services/dps/fixtures/$file').readAsStringSync(),

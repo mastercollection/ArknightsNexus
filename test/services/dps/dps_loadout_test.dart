@@ -175,6 +175,19 @@ void main() {
     });
   });
 
+  test('the mode and the allies are saved when they are not the usual', () {
+    expect(const DpsPageState().toJson().keys, ['enemy', 'loadouts']);
+
+    final json = const DpsPageState(mode: DpsMode.healing, allies: 3).toJson();
+    final read = DpsPageState.fromJson(json);
+    expect(read.mode, DpsMode.healing);
+    expect(read.allies, 3);
+
+    final odd = DpsPageState.fromJson({'mode': 7, 'allies': 99});
+    expect(odd.mode, DpsMode.damage);
+    expect(odd.allies, dpsMaxAllies);
+  });
+
   test('a value set by hand is no longer the picked enemy', () {
     const enemy = DpsEnemy(defense: 100, enemyId: 'enemy_1', enemyLevel: 1);
     expect(enemy.withCount(4).enemyId, 'enemy_1');

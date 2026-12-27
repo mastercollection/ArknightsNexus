@@ -5,12 +5,14 @@ import '../operator_stats.dart';
 import 'branch_rules.dart';
 import 'dps_loadout.dart';
 import 'dps_rules.dart';
+import 'heal_rules.dart';
 import 'skill_overrides.dart';
 import 'summon_rules.dart';
 import 'talent_rules.dart';
 
-/// The damage of an operator's attacks and skills against one kind of enemy,
-/// worked out from the game's tables. Pure functions; an estimate:
+/// The damage of an operator's attacks and skills against one kind of enemy
+/// (or, in the healing mode, what they heal), worked out from the game's
+/// tables. Pure functions; an estimate:
 ///
 ///  * of the talents and module effects only those without a condition count
 ///    (`talent_rules.dart`), and no buffs of others;
@@ -136,6 +138,9 @@ class _Hit {
     required this.block,
     required this.penetration,
     this.factor = 1,
+    this.keep = 1 - dpsChainLoss,
+    this.share,
+    this.receivers = 1,
   });
 
   final double attack;
@@ -150,8 +155,20 @@ class _Hit {
   /// Multiplies the damage after defence.
   final double factor;
 
-  DpsFigure against(DpsEnemy enemy) {
-    final one = hits *
+  /// What is left after a jump of a chain.
+  final double keep;
+
+  /// Null for a hit that is damage, or healing by itself; else the share of
+  /// its damage that heals each of [receivers] allies.
+  final double? share;
+  final int receivers;
+
+  DpsFigure against(DpsEnemy enemy, [int allies = 1]) {
+    final share = this.share;
+    final heals =
+        share == null ? 1.0 : share * math.min(receivers, allies).toDouble();
+    final one = heals *
+        hits *
         factor *
         dpsDamageOf(
           attack,
@@ -162,28 +179,29 @@ class _Hit {
           ignoredDefense: penetration.defense,
           ignoredResistance: penetration.resistance,
         );
-    final enemies = enemy.count;
-    double limit(int most) => math.min(most, enemies).toDouble();
+    // Healing goes to allies, everything else to enemies.
+    final targets = damage == DpsDamage.heal ? allies : enemy.count;
+    double limit(int most) => math.min(most, targets).toDouble();
     final (total, single) = switch (reach) {
-      DpsReachKind.all => (enemies.toDouble(), 1.0),
+      DpsReachKind.all => (targets.toDouble(), 1.0),
       DpsReachKind.count => (limit(count), 1.0),
       DpsReachKind.blocked => (limit(math.max(1, block)), 1.0),
-      DpsReachKind.others => (math.min(count, enemies - 1).toDouble(), 0.0),
-      DpsReachKind.alone => enemies == 1 ? (1.0, 1.0) : (0.0, 0.0),
-      DpsReachKind.group => enemies > 1 ? (limit(count), 1.0) : (0.0, 0.0),
-      DpsReachKind.chain => (_chain(enemies), 1.0),
+      DpsReachKind.others => (math.min(count, targets - 1).toDouble(), 0.0),
+      DpsReachKind.alone => targets == 1 ? (1.0, 1.0) : (0.0, 0.0),
+      DpsReachKind.group => targets > 1 ? (limit(count), 1.0) : (0.0, 0.0),
+      DpsReachKind.chain => (_chain(targets), 1.0),
     };
     return DpsFigure(total: one * total, single: one * single);
   }
 
-  double _chain(int enemies) {
+  double _chain(int targets) {
     var sum = 0.0;
-    var share = 1.0;
-    for (var jump = 0; jump < math.min(count, enemies); jump++) {
-      sum += share;
-      share *= 1 - dpsChainLoss;
+    var left = 1.0;
+    for (var jump = 0; jump < math.min(count, targets); jump++) {
+      sum += left;
+      left *= keep;
     }
-    return sum * math.min(starts, enemies);
+    return sum * math.min(starts, targets);
   }
 }
 
@@ -195,16 +213,17 @@ class _Penetration {
   final double resistance;
 }
 
-DpsFigure _sum(List<_Hit> hits, DpsEnemy enemy) => hits.fold(
+DpsFigure _sum(List<_Hit> hits, DpsEnemy enemy, int allies) => hits.fold(
       DpsFigure.none,
-      (total, hit) => total + hit.against(enemy),
+      (total, hit) => total + hit.against(enemy, allies),
     );
 
 /// How a skill's points come back.
 enum DpsRecovery { time, attack, hit, none }
 
 /// The numbers one result row shows. A null means that there is no such
-/// number, not that it is 0.
+/// number, not that it is 0. In the healing mode they are HP healed, for all
+/// allies together, and there are no hits to kill.
 class DpsNumbers {
   const DpsNumbers({
     this.normalDps,
@@ -293,7 +312,11 @@ class DpsProfile {
     required this.gaps,
     required this.unknownKeys,
     required this.bonuses,
+    this.heals = false,
+    this.healShare,
+    this.auraShare,
     required List<_Hit> normal,
+    List<(_Hit, double)> idle = const [],
     required List<_Hit> attacks,
     required List<_Hit> bursts,
     required List<(_Hit, double)> pulses,
@@ -302,6 +325,7 @@ class DpsProfile {
     required bool replacesAttack,
     required bool once,
   })  : _normal = normal,
+        _idle = idle,
         _attacks = attacks,
         _bursts = bursts,
         _pulses = pulses,
@@ -342,10 +366,33 @@ class DpsProfile {
   /// The effects of talents and the module that are in the numbers.
   final List<DpsBonus> bonuses;
 
+  /// Whether the numbers are healing.
+  final bool heals;
+
+  /// The share of its damage an attack heals for (incantation medics); null
+  /// when attacks heal by themselves or are damage.
+  final double? healShare;
+
+  /// The share of ATK a bard gives everybody each second without a skill.
+  final double? auraShare;
+
+  /// Whether the healing depends on the enemy: it is a share of damage.
+  bool get healsByDamage =>
+      heals &&
+      [
+        ..._normal,
+        ..._attacks,
+        ..._bursts,
+        for (final (hit, _) in _pulses) hit,
+      ].any((hit) => hit.share != null);
+
   /// Whether the whole skill is in the numbers.
   bool get isComplete => gaps.isEmpty;
 
   final List<_Hit> _normal;
+
+  /// What comes every so many seconds while no skill runs.
+  final List<(_Hit, double)> _idle;
   final List<_Hit> _attacks;
   final List<_Hit> _bursts;
   final List<(_Hit, double)> _pulses;
@@ -360,16 +407,22 @@ class DpsProfile {
   bool get skillDealsDamage =>
       _attacks.isNotEmpty || _bursts.isNotEmpty || _pulses.isNotEmpty;
 
-  DpsNumbers against(DpsEnemy enemy) {
-    final swing = _sum(_normal, enemy);
-    final normalDps = _normal.isEmpty ? null : swing.total / interval;
-    final normalKill = _killed(enemy, swing.single);
+  /// The numbers against [enemy], with [allies] in range to heal.
+  DpsNumbers against(DpsEnemy enemy, {int allies = 1}) {
+    int? killed(double damage) => heals ? null : _killed(enemy, damage);
+    final swing = _sum(_normal, enemy, allies);
+    var idle = swing.total / interval;
+    for (final (hit, every) in _idle) {
+      idle += hit.against(enemy, allies).total / every;
+    }
+    final normalDps = _normal.isEmpty && _idle.isEmpty ? null : idle;
+    final normalKill = killed(swing.single);
     final form = this.form;
     if (form == null) {
       return DpsNumbers(normalDps: normalDps, normalHitsToKill: normalKill);
     }
 
-    final burst = _sum(_bursts, enemy);
+    final burst = _sum(_bursts, enemy, allies);
     if (form == DpsForm.instant) {
       final deals = _bursts.isNotEmpty;
       return DpsNumbers(
@@ -377,22 +430,22 @@ class DpsProfile {
         activation: deals ? burst.total : null,
         average: _instantAverage(normalDps ?? 0, burst.total),
         normalHitsToKill: normalKill,
-        skillHitsToKill: deals ? _killed(enemy, burst.single) : null,
+        skillHitsToKill: deals ? killed(burst.single) : null,
       );
     }
 
-    final skillSwing = _sum(_attacks, enemy);
+    final skillSwing = _sum(_attacks, enemy, allies);
     var rate = skillSwing.total / skillInterval;
     var pulse = DpsFigure.none;
     for (final (hit, every) in _pulses) {
-      final figure = hit.against(enemy);
+      final figure = hit.against(enemy, allies);
       rate += figure.total / every;
       pulse += figure;
     }
     final perHit = _attacks.isNotEmpty ? skillSwing.single : pulse.single;
     final hitsToKill = _attacks.isNotEmpty || _pulses.isNotEmpty
-        ? _killed(enemy, perHit)
-        : (_bursts.isEmpty ? null : _killed(enemy, burst.single));
+        ? killed(perHit)
+        : (_bursts.isEmpty ? null : killed(burst.single));
 
     if (form == DpsForm.lasting) {
       return DpsNumbers(
@@ -416,7 +469,7 @@ class DpsProfile {
     var activation = burst.total;
     activation += skillSwing.total / skillInterval * _attackSeconds;
     for (final (hit, every) in _pulses) {
-      activation += hit.against(enemy).total / every * seconds;
+      activation += hit.against(enemy, allies).total / every * seconds;
     }
     return DpsNumbers(
       normalDps: normalDps,
@@ -502,6 +555,40 @@ DpsProfile? dpsProfile(
   if (!dpsSupports(detail)) {
     return null;
   }
+  return _reader(detail, loadout, skillIndex, heals: false)?.read();
+}
+
+/// Whether the healing mode has numbers for [detail] with the skill at
+/// [skillIndex], or without one.
+bool dpsHealsWith(OperatorDetail detail, int? skillIndex) =>
+    dpsHealBranches.containsKey(detail.facets.subProfessionId) ||
+    (skillIndex != null &&
+        dpsHealRules.containsKey(detail.skills[skillIndex].id));
+
+/// Whether the healing mode has numbers for the operator at all.
+bool dpsHeals(OperatorDetail detail) =>
+    detail.stats.isNotEmpty &&
+    (dpsHealsWith(detail, null) ||
+        detail.skills.indexed.any((entry) => dpsHealsWith(detail, entry.$1)));
+
+/// What [detail] heals with [loadout] and the skill at [skillIndex]; null
+/// when that heals nobody ([dpsHealsWith]). The numbers of
+/// [DpsProfile.against] are then HP and not damage.
+DpsProfile? dpsHealProfile(
+  OperatorDetail detail,
+  DpsLoadout loadout, {
+  int? skillIndex,
+}) =>
+    dpsHealsWith(detail, skillIndex)
+        ? _reader(detail, loadout, skillIndex, heals: true)?.read()
+        : null;
+
+_SkillReader? _reader(
+  OperatorDetail detail,
+  DpsLoadout loadout,
+  int? skillIndex, {
+  required bool heals,
+}) {
   final module = loadout.moduleIn(detail);
   final stats = operatorEffectiveStats(
     detail,
@@ -520,14 +607,14 @@ DpsProfile? dpsProfile(
       ? null
       : skill.levels[(loadout.skillLevelOf(skillIndex!) - 1)
           .clamp(0, skill.levels.length - 1)];
-  return _SkillReader(
+  return (heals ? _HealReader.new : _SkillReader.new)(
     detail: detail,
     loadout: loadout,
     stats: stats,
     module: module,
     skill: level == null ? null : skill,
     level: level,
-  ).read();
+  );
 }
 
 /// The summons of [detail] that attack on their own, with their place in
@@ -606,9 +693,13 @@ class _SkillReader {
     required this.module,
     required this.skill,
     required this.level,
-  })  : branch = dpsBranchRules[detail.facets.subProfessionId] ??
+    DpsBranchRule? branch,
+    DpsSkillRule? rule,
+  })  : branch = branch ??
+            dpsBranchRules[detail.facets.subProfessionId] ??
             const DpsBranchRule(),
-        rule = (skill == null ? null : dpsSkillRules[skill.id]) ??
+        rule = rule ??
+            (skill == null ? null : dpsSkillRules[skill.id]) ??
             const DpsSkillRule();
 
   final OperatorDetail detail;
@@ -620,7 +711,15 @@ class _SkillReader {
   final DpsBranchRule branch;
   final DpsSkillRule rule;
 
-  /// The skill's numbers, and `trait:targets`.
+  /// Whether the numbers are healing.
+  bool get heals => false;
+
+  /// The keys of the general reading: what a "next attack" and what every
+  /// attack is multiplied by.
+  String get _blowKey => 'atk_scale';
+  String get _swingKey => 'attack@atk_scale';
+
+  /// The skill's numbers, and those of the trait under the engine's keys.
   late final DpsBlackboard _values = {
     for (final entry in level?.blackboard ?? const <OperatorBlackboardEntry>[])
       // A key with a text value (a range id) has no number to use; it stays
@@ -628,7 +727,11 @@ class _SkillReader {
       entry.key.toLowerCase(): entry.value ?? 0,
     dpsTraitTargets:
         _trait['attack@max_target'] ?? _trait['attack@chain.max_target'] ?? 1,
+    ..._traitNumbers,
   };
+
+  /// More numbers of the trait for the rules.
+  DpsBlackboard get _traitNumbers => const {};
 
   late final DpsBlackboard _trait = _traitValues();
 
@@ -661,7 +764,7 @@ class _SkillReader {
     }
     return best || loadout.traitBonus
         ? _trait[branch.traitScaleKey] ?? pair.$1
-        : pair.$2;
+        : _trait[branch.traitWeakKey] ?? pair.$2;
   }
 
   /// Seconds between two attacks: the interval at attack speed 100, over
@@ -692,6 +795,24 @@ class _SkillReader {
                 skill: false,
               ),
           ];
+    final idle = <(_Hit, double)>[
+      for (final pulse in branch.pulses)
+        if (pulse.every.of(_values) case final every? when every > 0)
+          (
+            _hit(
+              pulse.hit,
+              attack: attack,
+              damage: _branchDamage,
+              reach: branch.reach,
+              block: stats.block,
+              penetration: const _Penetration(),
+              skill: false,
+            ),
+            every,
+          ),
+    ];
+    final healShare = branch.healShare?.of(_values);
+    final auraShare = branch.pulses.isEmpty ? null : _values[dpsTraitAura];
     final level = this.level;
     if (level == null) {
       return DpsProfile._(
@@ -709,7 +830,11 @@ class _SkillReader {
         gaps: const {},
         unknownKeys: const {},
         bonuses: _bonus.bonuses,
+        heals: heals,
+        healShare: healShare,
+        auraShare: auraShare,
         normal: normal,
+        idle: idle,
         attacks: const [],
         bursts: const [],
         pulses: const [],
@@ -773,6 +898,14 @@ class _SkillReader {
       for (final pulse in rule.pulses)
         if (pulse.every.of(_values) case final every? when every > 0)
           (build(pulse.hit), every),
+      // What the trait does goes on, at the skill's strength.
+      for (final pulse in branch.pulses)
+        if ((_aura, pulse.every.of(_values)) case (final aura, final every?)
+            when aura > 0 && every > 0)
+          (
+            build(DpsHit(scale: DpsText(aura), reach: pulse.hit.reach)),
+            every,
+          ),
     ];
 
     final passive = skill!.activationType == 'passive';
@@ -811,7 +944,11 @@ class _SkillReader {
       },
       unknownKeys: unknown,
       bonuses: _bonus.bonuses,
+      heals: heals,
+      healShare: healShare,
+      auraShare: auraShare,
       normal: normal,
+      idle: idle,
       attacks: attacks,
       bursts: bursts,
       pulses: pulses,
@@ -821,6 +958,13 @@ class _SkillReader {
       once: rule.once || passive,
     );
   }
+
+  /// The share of ATK the trait gives every second while the skill runs.
+  double get _aura => rule.aura != null
+      ? rule.aura!.of(_values) ?? 0
+      : dpsAuraKeys.map(_left).nonNulls.firstOrNull ??
+          _values[dpsTraitAura] ??
+          0;
 
   /// The value of a general key, unless the rule sets it aside.
   double? _left(String key) =>
@@ -852,7 +996,8 @@ class _SkillReader {
     }
     // A duration of 0 or -1 is one blow as well as a skill without an end.
     // What lasts changes the attacks; a blow has a plain `atk_scale`.
-    final changesAttacks = _attackKeys.any(_values.containsKey);
+    final changesAttacks =
+        _attackKeys.any(_values.containsKey) || _values.containsKey(_swingKey);
     return changesAttacks ? DpsForm.lasting : DpsForm.instant;
   }
 
@@ -866,7 +1011,7 @@ class _SkillReader {
     for (final key in const ['attack@max_target', 'max_target']) {
       if (_left(key) case final count? when count >= 1) {
         return branch.reach.kind == DpsReachKind.chain
-            ? DpsReach.chain(DpsKey(key))
+            ? DpsReach.chain(DpsKey(key), keep: branch.reach.keep)
             : DpsReach.count(DpsKey(key));
       }
     }
@@ -889,7 +1034,7 @@ class _SkillReader {
     if (rule.attacks case final attacks?) {
       return attacks;
     }
-    final scale = rule.scale?.of(_values) ?? _left('attack@atk_scale') ?? 1;
+    final scale = rule.scale?.of(_values) ?? _left(_swingKey) ?? 1;
     final hits = _hitsPerAttack.of(_values) ?? 1;
     return [
       for (final hit in branch.attacks)
@@ -903,7 +1048,7 @@ class _SkillReader {
 
   /// The blow of an instant skill: `atk_scale` times the attack.
   List<DpsHit> _generalBursts(bool instant) {
-    final scale = rule.scale?.of(_values) ?? _left('atk_scale');
+    final scale = rule.scale?.of(_values) ?? _left(_blowKey);
     if (!instant || scale == null || !branch.attacksInSkill) {
       return const [];
     }
@@ -956,6 +1101,7 @@ class _SkillReader {
   }) {
     final own = hit.reach ?? reach;
     final type = hit.damage ?? damage;
+    final share = type == DpsDamage.heal ? null : hit.share ?? branch.healShare;
     return _Hit(
       attack: attack * (hit.scale.of(_values) ?? 0),
       hits: hit.hits.of(_values) ?? 1,
@@ -968,6 +1114,9 @@ class _SkillReader {
       block: block,
       penetration: penetration,
       factor: _bonus.damage(type, skill: skill),
+      keep: own.keep?.of(_values) ?? 1 - dpsChainLoss,
+      share: share?.of(_values),
+      receivers: (hit.allies?.of(_values) ?? 1).round(),
     );
   }
 
@@ -1068,6 +1217,79 @@ class _SkillReader {
       return DpsGap.summons;
     }
     return DpsGap.other;
+  }
+}
+
+/// The same reading for the healing mode: another set of rules, the keys
+/// with `heal`, and only healing to report as missing.
+class _HealReader extends _SkillReader {
+  _HealReader({
+    required super.detail,
+    required super.loadout,
+    required super.stats,
+    required super.module,
+    required super.skill,
+    required super.level,
+  }) : super(
+          branch:
+              dpsHealBranches[detail.facets.subProfessionId] ?? dpsOtherHealers,
+          rule: (skill == null ? null : dpsHealRules[skill.id]) ??
+              const DpsSkillRule(),
+        );
+
+  @override
+  bool get heals => true;
+
+  @override
+  String get _blowKey => 'heal_scale';
+
+  @override
+  String get _swingKey => 'attack@heal_scale';
+
+  @override
+  DpsBlackboard get _traitNumbers => {
+        for (final (key, value) in [
+          (dpsTraitHeal, _trait['heal_scale']),
+          (dpsTraitChain, _trait['attack@chain.atk_scale']),
+          (dpsTraitShare, _trait['scale']),
+          (
+            dpsTraitAura,
+            dpsAuraKeys.map((key) => _trait[key]).nonNulls.firstOrNull
+          ),
+        ])
+          if (value != null) key: value,
+      };
+
+  @override
+  DpsDamage get _branchDamage =>
+      branch.healShare == null ? DpsDamage.heal : DpsDamage.arts;
+
+  @override
+  (Set<DpsGap>, Set<String>) _gaps(
+    OperatorSkillLevel level, {
+    required bool instant,
+    required DpsForm form,
+  }) {
+    final accounted = {
+      ...rule.keys,
+      if (instant && rule.bursts == null) _blowKey,
+      if (!instant) _swingKey,
+      ...dpsAuraKeys,
+    };
+    final gaps = {...rule.gaps};
+    final unknown = <String>{};
+    for (final key in _values.keys) {
+      if (accounted.contains(key) || key.startsWith('trait:')) {
+        continue;
+      }
+      if (key.contains('ep_')) {
+        gaps.add(DpsGap.elemental);
+      } else if (key.contains('heal')) {
+        gaps.add(DpsGap.other);
+        unknown.add(key);
+      }
+    }
+    return (gaps, unknown);
   }
 }
 

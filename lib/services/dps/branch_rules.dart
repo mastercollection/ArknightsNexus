@@ -17,8 +17,11 @@ class DpsBranchRule {
     this.attacksInSkill = true,
     this.traitScale,
     this.traitScaleKey,
+    this.traitWeakKey,
     this.traitAtkKey,
     this.droneScaleKey,
+    this.pulses = const [],
+    this.healShare,
   });
 
   /// The hits of one normal attack.
@@ -51,11 +54,20 @@ class DpsBranchRule {
   /// The key of the trait's blackboard with the first of them.
   final String? traitScaleKey;
 
+  /// The key of the trait's blackboard with the second of them.
+  final String? traitWeakKey;
+
   /// The key of the trait's blackboard with an ATK bonus during skills.
   final String? traitAtkKey;
 
   /// The key of the trait's blackboard with the share a drone deals at most.
   final String? droneScaleKey;
+
+  /// What the trait does by itself all the time, attacks or not.
+  final List<DpsPulse> pulses;
+
+  /// Healing mode: attacks deal damage and heal for this share of it.
+  final DpsNum? healShare;
 }
 
 const _splash = DpsBranchRule(reach: DpsReach.all);
@@ -139,7 +151,7 @@ const dpsBranchRules = <String, DpsBranchRule>{
 const dpsNonAttackers = {'char_376_therex'};
 
 /// Branches without any damage: `bard` says that it does not attack, and
-/// healing is not modelled.
+/// medics heal, which `heal_rules.dart` has.
 bool dpsBranchDealsDamage(OperatorFacets facets) => switch (facets) {
       OperatorFacets(subProfessionId: 'phalanx') => true,
       OperatorFacets(damageKind: 'PHYSICAL' || 'MAGICAL') => true,
