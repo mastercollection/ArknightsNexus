@@ -28,12 +28,15 @@ class StagesAhead {
 
   bool get isEmpty => _entries.isEmpty;
 
-  late final Map<String, StageAhead> _byId = {
-    for (final (:stage, :ahead) in _entries) stage.stageId: ahead,
+  late final Map<String, ({StageSummary stage, StageAhead ahead})> _byId = {
+    for (final entry in _entries) entry.stage.stageId: entry,
   };
 
   /// Where the stage [stageId] comes from; null when it is none of these.
-  StageAhead? of(String stageId) => _byId[stageId];
+  StageAhead? of(String stageId) => _byId[stageId]?.ahead;
+
+  /// The stage [stageId]; null when it is none of these.
+  StageSummary? stageOf(String stageId) => _byId[stageId]?.stage;
 
   /// By event, or by mode for the stages of a permanent one, in the order the
   /// events may come; what has no estimate is last.

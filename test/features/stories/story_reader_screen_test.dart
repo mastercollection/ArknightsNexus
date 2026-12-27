@@ -4,16 +4,19 @@ import 'dart:convert';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/operators/operators_common.dart'
     show unreleasedLabel;
 import 'package:arknight_nexus/features/stages/stages_screen.dart';
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
 import 'package:arknight_nexus/services/image_cache_service.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_pack_service.dart';
 import '../../support/tool_test_support.dart';
 import 'stories_test_support.dart';
 
@@ -435,6 +438,49 @@ void main() {
     await tester.tap(link);
     await pumpToolFrames(tester);
     expect(toolTopLocation(tester), StagesScreen.detailPath('main_01-01'));
+  });
+
+  testWidgets('leads to a coming stage from a story of a region ahead',
+      (tester) async {
+    harness.addAhead();
+    (harness.packs as FakePackService).put(
+      RegionCode.kr,
+      previewPack,
+      const PreviewData(
+        bySource: {
+          'cn': PreviewContent(
+            stages: [
+              StageSummary(
+                stageId: 'act52side_st01',
+                code: 'YW-ST-1',
+                name: '羽兽盘旋',
+                zoneId: 'act52side_zone1',
+                stageType: 'ACTIVITY',
+                difficulty: 'NORMAL',
+                diffGroup: 'NONE',
+                apCost: 0,
+              ),
+            ],
+          ),
+        },
+      ),
+      shard: PreviewShard.stages,
+    );
+    harness.http.script(
+      'activities/act52side/level_act52side_st01',
+      '海。',
+      region: RegionCode.cn,
+    );
+    await pump(
+      tester,
+      at: storyEpisodePath('act52side', 'level_act52side_st01'),
+    );
+    await tester.tap(find.byKey(const Key('story-stage')));
+    await pumpToolFrames(tester);
+    expect(
+      toolTopLocation(tester),
+      StagesScreen.detailPath('act52side_st01'),
+    );
   });
 
   testWidgets('goes to the next and the previous episode', (tester) async {

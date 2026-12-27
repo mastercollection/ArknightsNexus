@@ -11,6 +11,8 @@ import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_async.dart';
+import '../stages/stage_format.dart';
+import '../stages/stage_providers.dart';
 import '../stories/stories_providers.dart';
 import '../stories/stories_tool.dart';
 import '../stories/story_links.dart';
@@ -1015,6 +1017,14 @@ class _UpcomingBody extends ConsumerWidget {
     final i18n = ref.watch(i18nProvider);
     final lookup =
         ref.watch(eventsLookupProvider).valueOrNull ?? EventsLookup.empty;
+    // Nothing is said of the archive or the stages while they load: the page
+    // stands without them.
+    final stories = ref.watch(storiesDataProvider).valueOrNull;
+    final zones = [
+      for (final group in ref.watch(stagesAheadProvider).valueOrNull?.groups ??
+          const <StageGroup>[])
+        if (group.ahead?.event?.id == event.id) ...group.zones,
+    ];
     final compact = context.rdLayout == RdLayout.compact;
     final source = event.unreleasedSource.toUpperCase();
     final estimate = event.estimatedStartTime;
@@ -1082,10 +1092,18 @@ class _UpcomingBody extends ConsumerWidget {
                 if (index > 0) SizedBox(height: compact ? 10 : 6),
                 fact,
               ],
-              _ToolLinks(isFarmed: event.farmStages.isNotEmpty, i18n: i18n),
+              _ToolLinks(
+                storySetId: stories?.set(event.id)?.id,
+                isFarmed: event.farmStages.isNotEmpty,
+                i18n: i18n,
+              ),
             ],
           ),
         ),
+        if (zones.isNotEmpty) ...[
+          _gap,
+          _UpcomingStages(zones: zones, i18n: i18n),
+        ],
         if (event.operatorIds.isNotEmpty) ...[
           _gap,
           EventSection(
@@ -1110,6 +1128,73 @@ class _UpcomingBody extends ConsumerWidget {
           medals,
         ],
       ],
+    );
+  }
+}
+
+/// The stages an upcoming event has in its source region, each opening its
+/// page. As with a released event, Challenge Mode is left to that page.
+class _UpcomingStages extends StatelessWidget {
+  const _UpcomingStages({required this.zones, required this.i18n});
+
+  /// Never empty.
+  final List<StageZone> zones;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) {
+    final byZone = [
+      for (final zone in zones)
+        (
+          name: zone.name,
+          stages: [
+            for (final stage in zone.stages)
+              if (!stage.isChallengeMode) stage,
+          ],
+        ),
+    ];
+    return EventSection(
+      key: const Key('event-upcoming-stages'),
+      title: i18n.t('events.detail.stages'),
+      trailing: RdPill(
+        label: '${byZone.fold(0, (sum, zone) => sum + zone.stages.length)}',
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (index, zone) in byZone.indexed) ...[
+            if (index > 0) const SizedBox(height: 16),
+            if (zone.name.isNotEmpty) ...[
+              Text(
+                zone.name,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: RdColors.text,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final stage in zone.stages)
+                  EventStageTile(
+                    stage: EventStage(
+                      stageId: stage.stageId,
+                      code: stage.code,
+                    ),
+                    i18n: i18n,
+                    linked: true,
+                    cost: stage.apCost > 0 ? stage.apCost : null,
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

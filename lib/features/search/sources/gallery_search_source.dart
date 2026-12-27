@@ -7,6 +7,7 @@ import '../../../i18n/nexus_i18n.dart';
 import '../../gallery/gallery_format.dart';
 import '../../gallery/gallery_providers.dart';
 import '../../gallery/gallery_tool.dart';
+import '../../shared/app_prefs.dart';
 import '../../tools/nexus_tool.dart';
 import '../../tools/tool_registry.dart';
 import '../search_match.dart';
@@ -36,9 +37,11 @@ class GallerySearchSource extends SearchSource {
     if (needle.isEmpty) {
       return const [];
     }
+    final includeUnreleased = ref.watch(includeUnreleasedProvider);
     return searchHitsOf(
       await ref.watch(gallerySearchIndexProvider.future),
       needle,
+      include: (hit) => includeUnreleased || hit.unreleasedSource == null,
     );
   }
 
@@ -80,6 +83,7 @@ SearchIndex<SearchHit> gallerySearchIndex(GalleryData data, NexusI18n i18n) {
           line.name,
           i18n.t('gallery.count', {'count': group.illustrations.length}),
         ]),
+        unreleasedSource: group.unreleasedSource,
       ),
   ]);
   return SearchIndex([
