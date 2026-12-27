@@ -47,6 +47,7 @@ const nearl = 'char_1014_nearl2';
 const dobermann = 'char_130_doberm';
 const fartooth = 'char_430_fartth';
 const nightingale = 'char_179_cgbird';
+const magallan = 'char_248_mgllan';
 
 StageSummary _stage(
   String id,
@@ -166,7 +167,7 @@ class SimHarness {
       ];
 }
 
-/// Opens the simulator at [location] with the twenty-one operators of
+/// Opens the simulator at [location] with the twenty-two operators of
 /// `sim_test_support.dart`. [state] is what is stored of the tool, [layouts]
 /// are the saved layouts, and [unreleased] says which operators the region
 /// lacks, with the region their data is from.
@@ -255,7 +256,7 @@ SimOverlay simOverlay(WidgetTester tester) =>
 /// Who stands on the map, as (id, row, column, facing).
 List<(String, int, int, String)> simUnitsOnMap(WidgetTester tester) => [
       for (final unit in simOverlay(tester).units)
-        (unit.operatorId, unit.tile.row, unit.tile.col, unit.facing.name),
+        (unit.unitId, unit.tile.row, unit.tile.col, unit.facing.name),
     ];
 
 /// Collects what a page copies; with [fails] the clipboard refuses.

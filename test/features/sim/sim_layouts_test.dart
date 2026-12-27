@@ -482,7 +482,7 @@ void main() {
         find.text(simI18n.t('sim.share.error.wrongKind')),
         findsOneWidget,
       );
-      toolRouter(tester).go(_preview(code('s', 2)));
+      toolRouter(tester).go(_preview(code('s', 3)));
       await tester.pumpAndSettle();
       expect(
         find.text(simI18n.t('sim.share.error.newerVersion')),

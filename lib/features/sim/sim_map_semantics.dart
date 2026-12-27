@@ -103,7 +103,10 @@ String simTileText(
     if (board.devices.contains(tile)) i18n.t('sim.tile.device'),
     if (ground || air) i18n.t('sim.tile.route'),
     if (unit != null)
-      '${unit.name} (${i18n.t('sim.facing.${unit.facing.name}')})',
+      '${unit.name} (${[
+        if (unit.tokenId != null) i18n.t('sim.summon'),
+        i18n.t('sim.facing.${unit.facing.name}'),
+      ].join(', ')})',
     if (overlay.range.contains(tile)) i18n.t('sim.tile.inRange'),
     if (overlay.open.contains(tile)) i18n.t('sim.key.open'),
     if (label != null) i18n.t('sim.tile.label', {'text': label.text}),

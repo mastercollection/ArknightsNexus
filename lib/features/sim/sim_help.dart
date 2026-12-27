@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/sim/sim_drawing.dart';
 import '../../services/sim/sim_saved_layouts.dart';
+import '../../services/sim/sim_summons.dart';
 import '../../ui/redesign/rd_widgets.dart';
 
 /// Opens the simulator's help: how to place, draw and save, what the
@@ -19,6 +20,7 @@ class SimHelpButton extends StatelessWidget {
     'keys',
     'tiles',
     'limit',
+    'summons',
     'training',
     'range',
     'routes',
@@ -58,6 +60,7 @@ class SimHelpButton extends StatelessWidget {
     'drawings': simMaxDrawings,
     'length': simMaxLabelLength,
     'layouts': simMaxLayouts,
+    'summons': simSummonsEach,
   };
 
   @override

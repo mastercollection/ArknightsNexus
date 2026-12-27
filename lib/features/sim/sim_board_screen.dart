@@ -19,6 +19,7 @@ import '../../services/sim/sim_layout.dart';
 import '../../services/sim/sim_loadout.dart';
 import '../../services/sim/sim_range.dart';
 import '../../services/sim/sim_squad.dart';
+import '../../services/sim/sim_summons.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
 import '../shared/operator_picker.dart';
@@ -272,10 +273,11 @@ class _SimTableState extends ConsumerState<_SimTable> {
   /// down.
   List<SimPlacement>? _beforePut;
 
-  /// The member the next tap on the map places.
+  /// The [SimUnit.id] of the member or summon the next tap on the map
+  /// places.
   String? _inHand;
 
-  /// The member on the map whose range shows.
+  /// The [SimUnit.id] of the unit on the map whose range shows.
   String? _selected;
 
   /// True after a unit was put down: the next tap says where it looks.
@@ -298,7 +300,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
   /// The drawings before each change made since the drawing began.
   final _drawingsBefore = <List<SimDrawing>>[];
 
-  /// Members a change of training took off the map, and why.
+  /// Units a change of training took off the map, and why.
   final _lost = ValueNotifier(const <String, SimRefusal>{});
 
   final _portraits = <String, ui.Image>{};
@@ -319,8 +321,19 @@ class _SimTableState extends ConsumerState<_SimTable> {
   List<SimDrawing> get _drawings =>
       ref.read(simControllerProvider).drawings[widget.boardKey] ?? const [];
 
+  /// The unit in hand or selected. A summon the operator stopped bringing
+  /// since is neither.
+  String? _activeIn(Map<String, SimUnit> units) {
+    final id = _inHand ?? _selected;
+    return id == null ||
+            units.containsKey(id) ||
+            simUnitIdParts(id).tokenId == null
+        ? id
+        : null;
+  }
+
   SimPlacement? _placementOf(String? id, List<SimPlacement> placed) =>
-      placed.where((p) => p.operatorId == id).firstOrNull;
+      placed.where((p) => p.id == id).firstOrNull;
 
   @override
   void initState() {
@@ -388,8 +401,8 @@ class _SimTableState extends ConsumerState<_SimTable> {
 
   // --- Portraits on the map -------------------------------------------------
 
-  /// Decodes the portrait of [id] for the map, once; without one the map
-  /// shows the initial.
+  /// Decodes the portrait of the character [id] for the map, once; without
+  /// one the map shows the initial.
   Future<void> _loadPortrait(String id) async {
     if (!_requested.add(id)) {
       return;
@@ -445,17 +458,23 @@ class _SimTableState extends ConsumerState<_SimTable> {
     final kept = _board.standing(placed, units, changed: changed);
     final lost = <String, SimRefusal>{};
     for (final placement in placed) {
-      final unit = units[placement.operatorId];
       // Who left the squad is no surprise.
-      if (unit != null && !kept.contains(placement)) {
-        lost[unit.id] = _board.refusal(
-              unit,
-              placement.tile,
-              placed: kept,
-              units: units,
-            ) ??
-            SimRefusal.tile;
+      if (!units.containsKey(placement.operatorId) ||
+          kept.contains(placement)) {
+        continue;
       }
+      final unit = units[placement.id];
+      // A summon the operator no longer brings goes like one whose operator
+      // left the map.
+      lost[placement.id] = unit == null
+          ? SimRefusal.summoner
+          : _board.refusal(
+                unit,
+                placement.tile,
+                placed: kept,
+                units: units,
+              ) ??
+              SimRefusal.tile;
     }
     if (lost.isEmpty) {
       return;
@@ -463,6 +482,10 @@ class _SimTableState extends ConsumerState<_SimTable> {
     _controller.setBoard(widget.boardKey, kept);
     if (lost.containsKey(_selected)) {
       _facing = false;
+      // Off the map a summon has nothing to show; it is with its operator.
+      if (simUnitIdParts(_selected!).tokenId != null) {
+        _selected = null;
+      }
     }
     _lost.value = lost;
   }
@@ -473,17 +496,37 @@ class _SimTableState extends ConsumerState<_SimTable> {
     if (lost.isEmpty) {
       return null;
     }
-    String names(bool limit) => [
-          for (final MapEntry(key: id, value: why) in lost.entries)
-            if ((why == SimRefusal.limit) == limit)
-              _units[id]?.operator.name ?? id,
-        ].join(', ');
+    final names = <String, List<String>>{};
+    for (final MapEntry(key: id, value: why) in lost.entries) {
+      final text = switch (why) {
+        SimRefusal.limit => 'sim.lost.limit',
+        SimRefusal.summoner => 'sim.lost.summon',
+        _ => 'sim.lost.tile',
+      };
+      (names[text] ??= []).add(_nameOf(id));
+    }
     return [
-      if (names(false) case final names when names.isNotEmpty)
-        i18n.t('sim.lost.tile', {'names': names}),
-      if (names(true) case final names when names.isNotEmpty)
-        i18n.t('sim.lost.limit', {'names': names}),
+      for (final text in ['sim.lost.tile', 'sim.lost.limit', 'sim.lost.summon'])
+        if (names[text] case final names?)
+          i18n.t(text, {'names': names.join(', ')}),
     ].join('\n');
+  }
+
+  /// The name of a unit, also of a summon its operator no longer brings.
+  String _nameOf(String id) {
+    final units = _units;
+    if (units[id] case final unit?) {
+      return unit.name;
+    }
+    final (:operatorId, :tokenId) = simUnitIdParts(id);
+    return units[operatorId]
+            ?.operator
+            .tokens
+            .where((token) => token.id == tokenId)
+            .firstOrNull
+            ?.detail
+            .name ??
+        id;
   }
 
   void _tapMember(String id) {
@@ -596,14 +639,14 @@ class _SimTableState extends ConsumerState<_SimTable> {
     if (_facing && selected != null) {
       final facing = SimFacing.towards(selected.tile, tile);
       if (facing != null) {
-        _turn(selected.operatorId, facing);
+        _turn(selected.id, facing);
       }
       _finishFacing();
       return;
     }
     final there = placed.where((p) => p.tile == tile).firstOrNull;
     setState(() {
-      _selected = there?.operatorId;
+      _selected = there?.id;
       _refusal = null;
     });
   }
@@ -633,8 +676,8 @@ class _SimTableState extends ConsumerState<_SimTable> {
     _beforePut = placed;
     _controller.setBoard(widget.boardKey, [
       for (final other in placed)
-        if (other.operatorId != id) other,
-      SimPlacement(operatorId: id, tile: tile, facing: facing),
+        if (other.id != id) other,
+      SimPlacement.of(id, tile: tile, facing: facing),
     ]);
     setState(() {
       _inHand = null;
@@ -656,20 +699,17 @@ class _SimTableState extends ConsumerState<_SimTable> {
   void _turn(String id, SimFacing facing) {
     _controller.setBoard(widget.boardKey, [
       for (final placement in _placed)
-        placement.operatorId == id
-            ? SimPlacement(
-                operatorId: id,
-                tile: placement.tile,
-                facing: facing,
-              )
+        placement.id == id
+            ? SimPlacement.of(id, tile: placement.tile, facing: facing)
             : placement,
     ]);
   }
 
+  /// Takes [id] off the map, an operator with its summons.
   void _remove(String id) {
     _controller.setBoard(widget.boardKey, [
       for (final placement in _placed)
-        if (placement.operatorId != id) placement,
+        if (placement.id != id && placement.operatorId != id) placement,
     ]);
     _letGo();
   }
@@ -976,8 +1016,8 @@ class _SimTableState extends ConsumerState<_SimTable> {
     unawaited(
       showRdSheet<void>(
         context: context,
-        builder: (_) => RdSheetFrame(
-          title: _units[id]?.operator.name ?? id,
+        builder: (sheet) => RdSheetFrame(
+          title: _nameOf(id),
           closeLabel: i18n.t('sim.close'),
           child: ListenableBuilder(
             listenable: Listenable.merge([_view, _lost]),
@@ -986,8 +1026,17 @@ class _SimTableState extends ConsumerState<_SimTable> {
               view: _view.value,
               onView: (view) => _view.value = view,
               onLoadout: (loadout) => _train(id, loadout),
-              // The status line is behind the sheet.
-              notice: _lost.value.containsKey(id) ? _lostText(i18n) : null,
+              placed: {for (final placement in _placed) placement.id},
+              // The map is behind the sheet.
+              onSummon: (summon) {
+                Navigator.of(sheet).pop();
+                _take(summon);
+              },
+              // The status line is too.
+              notice: _lost.value.keys
+                      .any((lost) => simUnitIdParts(lost).operatorId == id)
+                  ? _lostText(i18n)
+                  : null,
             ),
           ),
         ),
@@ -1007,8 +1056,12 @@ class _SimTableState extends ConsumerState<_SimTable> {
       simControllerProvider.select((s) => s.drawings[widget.boardKey]),
     );
     final placed = _placed;
-    for (final id in units.keys) {
-      unawaited(_loadPortrait(id));
+    final onMap = {for (final placement in placed) placement.id, _inHand};
+    for (final unit in units.values) {
+      // A summon most squads never place need not be fetched.
+      if (unit.summon == null || onMap.contains(unit.id)) {
+        unawaited(_loadPortrait(unit.portraitId));
+      }
     }
 
     return Focus(
@@ -1171,7 +1224,9 @@ class _SimTableState extends ConsumerState<_SimTable> {
     List<SimPlacement> placed,
   ) =>
       _placementOf(unit.id, placed) == null &&
-              !_board.hasRoom(unit, placed: placed, units: units)
+              (!_board.hasRoom(unit, placed: placed, units: units) ||
+                  _placementOf(unit.operator.id, placed) == null &&
+                      unit.summon != null)
           ? const {}
           : _board.openTiles(unit, placed);
 
@@ -1187,40 +1242,39 @@ class _SimTableState extends ConsumerState<_SimTable> {
     final shown = <SimPlacement>[];
     SimPlacement? ghost;
     for (final placement in placed) {
-      if (placement.operatorId == _inHand) {
+      if (placement.id == _inHand) {
         // In hand to be moved: shown where it stands until it hovers.
         if (pointer == null || !open.contains(pointer)) {
           shown.add(placement);
         }
         continue;
       }
-      final turned =
-          _facing && placement.operatorId == _selected && pointer != null
-              ? SimFacing.towards(placement.tile, pointer)
-              : null;
+      final turned = _facing && placement.id == _selected && pointer != null
+          ? SimFacing.towards(placement.tile, pointer)
+          : null;
       shown.add(
         turned == null
             ? placement
-            : SimPlacement(
-                operatorId: placement.operatorId,
+            : SimPlacement.of(
+                placement.id,
                 tile: placement.tile,
                 facing: turned,
               ),
       );
     }
     if (hand != null && pointer != null && open.contains(pointer)) {
-      ghost = SimPlacement(
-        operatorId: hand.id,
+      ghost = SimPlacement.of(
+        hand.id,
         tile: pointer,
         facing: _placementOf(hand.id, placed)?.facing ?? SimFacing.right,
       );
     }
 
-    final active = ghost?.operatorId ?? _inHand ?? _selected;
+    final active = ghost?.id ?? _inHand ?? _selected;
     final range = <GridPosition>{
       for (final placement in [...shown, if (ghost != null) ghost])
-        if (placement.operatorId == active || _allRanges)
-          ...units[placement.operatorId]!
+        if (placement.id == active || _allRanges)
+          ...units[placement.id]!
               .ranges
               .of(_view.value)
               .tilesOn(map, placement.tile, placement.facing),
@@ -1228,11 +1282,12 @@ class _SimTableState extends ConsumerState<_SimTable> {
     final cover = _board.coverage(range);
     SimMapUnit unit(SimPlacement placement, {bool ghost = false}) => SimMapUnit(
           operatorId: placement.operatorId,
-          name: units[placement.operatorId]!.operator.name,
+          tokenId: placement.tokenId,
+          name: units[placement.id]!.name,
           tile: placement.tile,
           facing: placement.facing,
-          portrait: _portraits[placement.operatorId],
-          selected: placement.operatorId == active,
+          portrait: _portraits[units[placement.id]!.portraitId],
+          selected: placement.id == active,
           ghost: ghost,
         );
     return SimOverlay(
@@ -1319,7 +1374,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
       i18n: i18n,
       squad: squad,
       units: units,
-      placed: {for (final placement in placed) placement.operatorId},
+      placed: {for (final placement in placed) placement.id},
       active: _inHand ?? _selected,
       inRow: inRow,
       onTap: _tapMember,
@@ -1360,7 +1415,11 @@ class _SimTableState extends ConsumerState<_SimTable> {
       text = lost;
       warn = true;
     } else if (refusal != null) {
-      text = i18n.t('sim.refused.${refusal.name}');
+      text = i18n.t(
+        refusal == SimRefusal.tile && hand?.summon != null
+            ? 'sim.refused.tile.summon'
+            : 'sim.refused.${refusal.name}',
+      );
       warn = true;
     } else if (hand != null) {
       warn = _placementOf(hand.id, placed) == null &&
@@ -1372,7 +1431,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
                 ? 'sim.hint.place.keys'
                 : 'sim.hint.place',
       );
-    } else if (_selected != null && units[_selected] == null) {
+    } else if (_activeIn(units) case final id? when units[id] == null) {
       text = i18n.t('sim.member.unknown');
       warn = true;
     } else if (selected != null) {
@@ -1380,7 +1439,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
           ? i18n.t(
               _cursor != null ? 'sim.hint.face.keys' : 'sim.hint.face',
             )
-          : _coverage(i18n, units[selected.operatorId]!, selected);
+          : _coverage(i18n, units[selected.id]!, selected);
     } else {
       text = i18n.t(squad.all.isEmpty ? 'sim.hint.empty' : 'sim.hint.idle');
     }
@@ -1425,6 +1484,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
     SimPlacement? placement, {
     required bool details,
   }) {
+    final units = _units;
     Widget button(
       String name,
       IconData icon,
@@ -1461,10 +1521,10 @@ class _SimTableState extends ConsumerState<_SimTable> {
         button(
           'details',
           Icons.tune,
-          'sim.training',
+          units[id]?.summon == null ? 'sim.training' : 'sim.summon.details',
           () => _openDetails(i18n, id),
         ),
-      if (placement == null)
+      if (placement == null && units[id]?.summon == null)
         button(
           'dismiss',
           Icons.person_remove_outlined,
@@ -1481,7 +1541,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
     List<SimPlacement> placed, {
     required bool pinTray,
   }) {
-    final active = _inHand ?? _selected;
+    final active = _activeIn(units);
     final tray = RdCard(
       padding: const EdgeInsets.all(14),
       child: widget.drawing
@@ -1549,7 +1609,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
             children: [
               Expanded(
                 child: Text(
-                  unit?.operator.name ?? id,
+                  _nameOf(id),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: RdText.sectionTitle.copyWith(fontSize: 17),
@@ -1576,6 +1636,8 @@ class _SimTableState extends ConsumerState<_SimTable> {
               view: _view.value,
               onView: (view) => _view.value = view,
               onLoadout: (loadout) => _train(id, loadout),
+              placed: {for (final placement in placed) placement.id},
+              onSummon: _take,
             ),
         ],
       ),
@@ -1587,7 +1649,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
         i18n: i18n,
         facing: placement.facing,
         onChanged: (facing) {
-          _turn(placement.operatorId, facing);
+          _turn(placement.id, facing);
           _finishFacing();
         },
       );
@@ -1622,7 +1684,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
     Map<String, SimUnit> units,
     List<SimPlacement> placed,
   ) {
-    final active = _inHand ?? _selected;
+    final active = _activeIn(units);
     final placement = _placementOf(active, placed);
     final unit = units[active];
     return Container(
@@ -1640,7 +1702,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
                 if (active != null) ...[
                   Text.rich(
                     TextSpan(
-                      text: unit?.operator.name ?? active,
+                      text: _nameOf(active),
                       style: RdText.sectionTitle,
                     ),
                     maxLines: 1,
