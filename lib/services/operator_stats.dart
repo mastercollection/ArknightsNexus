@@ -173,11 +173,13 @@ OperatorStatBonus operatorPotentialBonus(OperatorDetail detail, int rank) {
 /// Whether [module] belongs to the form of the operator [detail] describes.
 ///
 /// The tables file the modules of all of Amiya's forms under the Caster's
-/// id, and the snapshot does not say which form each is for. The last part
-/// of the ids does: `uniequip_002_amiya2` is the Guard's, not
-/// `char_002_amiya`'s. Every other module ends like its operator's id.
+/// id; `tmplId` names the form a module is for. A snapshot from before it
+/// had that does not say so, but the last part of the ids does:
+/// `uniequip_002_amiya2` is the Guard's, not `char_002_amiya`'s.
 bool _isOfForm(OperatorDetail detail, OperatorModule module) =>
-    module.uniEquipId.split('_').last == detail.id.split('_').last;
+    module.tmplId.isNotEmpty
+        ? module.tmplId == detail.id
+        : module.uniEquipId.split('_').last == detail.id.split('_').last;
 
 /// What stage [stage] of the module [moduleId] adds to [detail]'s stats;
 /// nothing when the operator has no such module or stage, or when the module
