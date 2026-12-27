@@ -997,10 +997,7 @@ class _SearchResults extends StatelessWidget {
             stage: stage,
             names: names,
             ahead: ahead,
-            zone: [
-              aheadLabel(stage, names, ahead.event),
-              aheadEstimate(i18n, ahead),
-            ].join(' · '),
+            zone: aheadLabel(stage, names, ahead.event),
             onOpen: _openOf(stage, ahead, onOpen),
           );
         }
@@ -1166,17 +1163,17 @@ class _StageRow extends StatelessWidget {
         ? null
         : i18n.t(difficulty.labelKey);
     final onOpen = this.onOpen;
-    final badge = switch (ahead) {
-      null => null,
-      final ahead => unreleasedLabel(i18n, ahead.source),
-    };
+    final ahead = this.ahead;
     return Semantics(
       container: true,
       button: onOpen != null,
       label: [
         _stageLabel(i18n, stage, opens: onOpen != null),
         if (variant != null) variant,
-        if (badge != null) badge,
+        if (ahead != null) ...[
+          unreleasedLabel(i18n, ahead.source),
+          aheadEstimate(i18n, ahead),
+        ],
       ].join(' · '),
       excludeSemantics: true,
       child: InkWell(
@@ -1236,10 +1233,23 @@ class _StageRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: RdText.small,
                       ),
-                    if (badge != null)
+                    // Not behind the zone, where a phone would cut off
+                    // that the month is an estimate.
+                    if (ahead != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: UnreleasedBadge(label: badge, small: true),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            UnreleasedBadge(
+                              label: unreleasedLabel(i18n, ahead.source),
+                              small: true,
+                            ),
+                            _EstimateText(i18n: i18n, ahead: ahead),
+                          ],
+                        ),
                       ),
                   ],
                 ),

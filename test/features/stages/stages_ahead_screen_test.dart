@@ -277,6 +277,20 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('a search says in full that the month is an estimate',
+          (tester) async {
+        await pump(tester);
+
+        await tester.enterText(find.byType(TextField), '小仙女');
+        await tester.pumpAndSettle();
+        final estimate = find.text('2027년 5월 예상 (추정)');
+        expect(estimate, findsAtLeast(1));
+        for (final text in tester.widgetList<Text>(estimate)) {
+          expect(text.overflow, isNot(TextOverflow.ellipsis));
+        }
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('nothing of them shows while they are left out',
           (tester) async {
         final container = await pump(tester, unreleased: false);

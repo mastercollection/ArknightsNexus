@@ -1757,7 +1757,8 @@ class _EnemiesCardState extends State<_EnemiesCard> {
             color: RdColors.accentSoft,
             textColor: RdColors.accentText,
           ),
-        if (enemy.notCounted) RdPill(label: i18n.t('stages.notCounted')),
+        if (enemy.notCounted)
+          RdPill(label: i18n.t('stages.notCounted'), color: RdColors.white10),
         if (_changed(enemy))
           RdPill(
             label: i18n.t('stages.statsChanged'),
