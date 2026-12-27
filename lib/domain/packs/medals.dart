@@ -9,8 +9,11 @@ library;
 /// A page of the medal book. The regions divide it differently, so a page is
 /// known only by the id and the name the table gives it.
 final class MedalType {
-  const MedalType(
-      {required this.id, required this.name, this.unreleasedSource});
+  const MedalType({
+    required this.id,
+    required this.name,
+    this.unreleasedSource,
+  });
 
   final String id;
   final String name;
