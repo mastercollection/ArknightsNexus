@@ -757,6 +757,15 @@ void main() {
       'stages.annihilation.kills',
       'stages.preview.open',
       'stages.preview.title',
+      'stages.preview.none',
+      'stages.difficulty.story',
+      'stages.ahead.note',
+      'stages.ahead.page',
+      'stages.ahead.rewards',
+      'stages.ahead.failed',
+      'stages.notCounted',
+      'stages.notCounted.more',
+      'stages.notCounted.note',
     ];
     for (final region in RegionCode.values) {
       for (final key in keys) {

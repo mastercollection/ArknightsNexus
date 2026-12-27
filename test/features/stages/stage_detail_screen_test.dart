@@ -38,6 +38,7 @@ import 'package:go_router/go_router.dart';
 import '../../support/fake_http_client.dart';
 import '../../support/fake_image_cache_service.dart';
 import '../../support/noop_app_logger.dart';
+import '../../support/text_fit.dart';
 import 'stage_page_fakes.dart';
 
 const _i18n = NexusI18n(RegionCode.kr);
@@ -339,6 +340,133 @@ void main() {
         expect(_location(router), '/stages');
         expect(find.text('LIST'), findsOneWidget);
       });
+
+      testWidgets('an enemy the game does not count is marked and left out',
+          (tester) async {
+        final level = jsonDecode(levelText) as Map<String, Object?>;
+        final ref = (level['enemyDbRefs']! as List).first as Map;
+        ref['overwrittenData'] = {
+          'notCountInTotal': {'m_defined': true, 'm_value': true},
+        };
+        http.registerText(levelUri, jsonEncode(level));
+        final detail = (await tester.runAsync(
+          () => service.stageDetail(RegionCode.kr, _stageId),
+        ))!;
+        await _pumpStage(tester, service, size: size);
+
+        final uncounted = detail.enemies.singleWhere((e) => e.notCounted);
+        final all = detail.enemies.fold(0, (sum, e) => sum + e.count);
+        final counted = all - uncounted.count;
+        expect(uncounted.count, greaterThan(0));
+        expect(_infoValues(tester)[_i18n.t('stages.enemyTotal')], '$counted');
+        expect(
+          find.text(
+            _i18n.t('stages.notCounted.more', {'count': uncounted.count}),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            _i18n.t('stages.enemiesSummary', {
+              'kinds': detail.enemies.length,
+              'count': counted,
+            }),
+          ),
+          findsOneWidget,
+        );
+        // It stays on the list, with its own number.
+        expect(
+          compact
+              ? _enemyCards(tester, {for (final e in detail.enemies) e.name})
+              : _enemyTableRows(
+                  tester,
+                  {for (final e in detail.enemies) e.name},
+                ),
+          contains((uncounted.name, uncounted.count)),
+        );
+        final pill = find.text(_i18n.t('stages.notCounted'));
+        expect(pill, findsOneWidget);
+        final note = find.text(
+          _i18n.t('stages.notCounted.note', {'count': uncounted.count}),
+        );
+        expect(note, findsOneWidget);
+        expectTextsWhole(
+          tester,
+          find.ancestor(of: pill, matching: find.byType(RdPill)),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('without such an enemy nothing is said', (tester) async {
+        await warmUp(tester, _stageId);
+        await _pumpStage(tester, service, size: size);
+
+        expect(find.text(_i18n.t('stages.notCounted')), findsNothing);
+        expect(find.textContaining('미포함'), findsNothing);
+      });
+
+      testWidgets('the story environment is a variant with a map',
+          (tester) async {
+        const storyId = 'easy_01-07';
+        final normal = snapshot.stages.firstWhere((s) => s.stageId == _stageId);
+        // The fixtures are files: read outside the fake clock.
+        final withStory = await tester.runAsync(
+          () => _snapshot(
+            also: StageSummary(
+              stageId: storyId,
+              code: normal.code,
+              name: normal.name,
+              zoneId: normal.zoneId,
+              zoneName: normal.zoneName,
+              zoneType: normal.zoneType,
+              stageType: normal.stageType,
+              difficulty: 'NORMAL',
+              diffGroup: 'EASY',
+              levelId: 'Obt/Main/level_easy_01-07',
+              apCost: 0,
+            ),
+          ),
+        );
+        await cache.writeSnapshot(withStory!);
+        // The rule every story environment stage has.
+        final level = jsonDecode(levelText) as Map<String, Object?>;
+        (level['runes']! as List).add({
+          'difficultyMask': 'EASY',
+          'key': 'global_initial_cost_add',
+          'blackboard': [
+            {'key': 'value', 'value': 20.0, 'valueStr': null},
+          ],
+        });
+        http.registerText(levelUri, jsonEncode(level));
+        for (final id in [_stageId, storyId]) {
+          await tester.runAsync(() => service.stageDetail(RegionCode.kr, id));
+        }
+        await _pumpStage(tester, service, size: size, from: '/stages');
+        expect(find.text(_i18n.t('sim.tool.title')), findsOneWidget);
+        final variants = find.byType(RdSegmented<String>);
+        expect(_texts(tester, variants), [
+          _i18n.t('stages.difficulty.story'),
+          _i18n.t('stages.difficulty.normal'),
+          _i18n.t('stages.difficulty.challenge'),
+        ]);
+        expectTextsWhole(tester, variants);
+
+        await tester.tap(
+          find.descendant(
+            of: variants,
+            matching: find.text(_i18n.t('stages.difficulty.story')),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(StagePlayer), findsOneWidget);
+        expect(find.text(_i18n.t('stages.noLevel')), findsNothing);
+        expect(_infoValues(tester)[_i18n.t('stages.initialCost')], '30');
+        expect(_infoValues(tester)[_i18n.t('stages.lifePoint')], '10');
+        expect(find.text(_i18n.t('stages.rules')), findsOneWidget);
+        // The simulator does not play it.
+        expect(find.text(_i18n.t('sim.tool.title')), findsNothing);
+      });
     });
   }
 }
@@ -586,7 +714,8 @@ class _BrokenCache extends MemoryRegionCacheRepository {
       throw const CacheFailure('cache is broken');
 }
 
-Future<RegionSnapshot> _snapshot() async {
+/// The fixtures' region, with the stage [also].
+Future<RegionSnapshot> _snapshot({StageSummary? also}) async {
   const normalizer = StageNormalizer();
   return RegionSnapshot(
     schemaVersionValue: RegionSnapshot.schemaVersion,
@@ -594,10 +723,13 @@ Future<RegionSnapshot> _snapshot() async {
     sourceRevision: 'etag',
     sourceVersion: const DataVersion(versionControl: '68.2.0'),
     fetchedAt: DateTime.utc(2026, 11, 3),
-    stages: normalizer.summaries(
-      RawStageTable.fromJson(await _fixture('stage_table.json')),
-      RawZoneTable.fromJson(await _fixture('zone_table.json')),
-    ),
+    stages: [
+      ...normalizer.summaries(
+        RawStageTable.fromJson(await _fixture('stage_table.json')),
+        RawZoneTable.fromJson(await _fixture('zone_table.json')),
+      ),
+      if (also != null) also,
+    ],
     enemies: normalizer.enemies(
       RawEnemyDatabase.fromJson(await _fixture('enemy_database.json')),
       RawEnemyHandbookTable.fromJson(

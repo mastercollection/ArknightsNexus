@@ -61,6 +61,11 @@ enum StageCategory {
 
 /// The variants of one operation the list switches between.
 enum StageDifficulty {
+  /// The story environment of the later mainline episodes (`EASY`): the
+  /// normal stage's map with rules that help the player. Only a stage's page
+  /// offers it. The lists and searches leave it out, as each would repeat the
+  /// stage's code and name.
+  story('stages.difficulty.story'),
   normal('stages.difficulty.normal'),
   tough('stages.difficulty.tough'),
   challenge('stages.difficulty.challenge'),
@@ -76,11 +81,11 @@ enum StageDifficulty {
 
   final String labelKey;
 
-  /// Null for the stages the list leaves out: Story Mode (`EASY`, which the
-  /// upstream repository has no levels for).
+  /// Every stage has one today. The type leaves room for a variant that a
+  /// later version of the game adds and nothing should list.
   static StageDifficulty? of(StageSummary stage) {
     if (stage.diffGroup == 'EASY') {
-      return null;
+      return story;
     }
     if (stage.difficulty == 'SIX_STAR') {
       return sixStar;
@@ -346,7 +351,8 @@ class StageZone {
   final StageEvent? event;
 
   Set<StageDifficulty> get difficulties => {
-        for (final stage in stages) StageDifficulty.of(stage)!,
+        for (final stage in stages)
+          if (StageDifficulty.of(stage) case final difficulty?) difficulty,
       };
 
   List<StageSummary> stagesOf(StageDifficulty difficulty) => [
@@ -355,12 +361,18 @@ class StageZone {
       ];
 }
 
+/// Whether the lists have [stage] in a row of its own.
+bool _isListed(StageSummary stage) => switch (StageDifficulty.of(stage)) {
+      null || StageDifficulty.story => false,
+      _ => true,
+    };
+
 /// [stages] grouped by zone: main story zones by episode, the others in
 /// table order (which has the newest event first).
 List<StageZone> stageZones(List<StageSummary> stages, StageZoneNames names) {
   final byZone = <String, List<StageSummary>>{};
   for (final stage in stages) {
-    if (StageDifficulty.of(stage) == null) {
+    if (!_isListed(stage)) {
       continue;
     }
     (byZone[stage.zoneId] ??= []).add(stage);
@@ -420,16 +432,47 @@ int _episode(StageZone zone) {
   return last;
 }
 
+/// Where stages come from that the region does not have yet.
+class StageAhead {
+  const StageAhead({required this.source, this.event});
+
+  /// The code of the region that has them (`cn`): its texts, and what the
+  /// unreleased badge names.
+  final String source;
+
+  /// The event they belong to; null for the permanent modes, and while the
+  /// `events` pack is missing.
+  final UpcomingEvent? event;
+
+  /// When they may come, in epoch seconds: an estimate, good for a month.
+  int? get estimatedStartTime => event?.estimatedStartTime;
+}
+
 /// What the stage list offers to pick: a zone, or an event with all of its
 /// zones.
 class StageGroup {
-  const StageGroup({required this.name, required this.zones, this.event});
+  const StageGroup({
+    required this.name,
+    required this.zones,
+    this.event,
+    this.ahead,
+  });
 
   final String name;
 
   /// Never empty.
   final List<StageZone> zones;
   final StageEvent? event;
+
+  /// Set for stages the region does not have yet, which have no [event].
+  final StageAhead? ahead;
+
+  /// What a list tells its groups apart by. Two regions ahead may each have
+  /// stages of one zone.
+  String get key => [
+        if (ahead case final ahead?) ahead.source,
+        zones.first.zoneId,
+      ].join('|');
 
   bool holds(String zoneId) => zones.any((zone) => zone.zoneId == zoneId);
 
@@ -481,10 +524,16 @@ List<StageGroup> stageGroups(List<StageZone> zones, StageCategory category) {
 /// The stages a search can find, with the text it looks in: code, name,
 /// variant, zone and event.
 class StageSearch {
-  StageSearch(List<StageSummary> stages, StageZoneNames names)
-      : _entries = [
+  /// [labelOf] is what the zone and event of a stage are called, as
+  /// [StageZoneNames.labelOf] has it by default.
+  StageSearch(
+    List<StageSummary> stages,
+    StageZoneNames names, {
+    String Function(StageSummary stage)? labelOf,
+  }) : _entries = [
           for (final stage in stages)
-            if (StageDifficulty.of(stage) case final difficulty?)
+            if (StageDifficulty.of(stage) case final difficulty?
+                when _isListed(stage))
               (
                 stage: stage,
                 code: stage.code.toLowerCase(),
@@ -494,7 +543,7 @@ class StageSearch {
                   stage.name,
                   if (difficulty != StageDifficulty.normal)
                     names.i18n.t(difficulty.labelKey),
-                  names.labelOf(stage),
+                  (labelOf ?? names.labelOf)(stage),
                 ].join(' ').toLowerCase(),
               ),
         ];
@@ -540,7 +589,9 @@ String mapPreviewId(StageSummary stage) {
   }
   for (final prefix in const ['tough_', 'easy_']) {
     if (id.startsWith(prefix)) {
-      return 'main_${id.substring(prefix.length)}';
+      final rest = id.substring(prefix.length);
+      // `easy_sub_09-1-1` is S9-1, whose normal stage is `sub_09-1-1`.
+      return rest.startsWith('sub_') ? rest : 'main_$rest';
     }
   }
   return id;

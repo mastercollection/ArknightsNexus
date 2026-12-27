@@ -315,11 +315,14 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
           onEvent: event == null || !available(eventsTool)
               ? null
               : () => context.push(eventPath(event.id)),
-          // Without a map there is nothing to place units on.
-          onSimulate:
-              stage?.levelId == null || _missingLevel || !available(simTool)
-                  ? null
-                  : () => context.push(simPath(stage!.stageId)),
+          // Without a map there is nothing to place units on, and the
+          // simulator plays no story environment.
+          onSimulate: stage?.levelId == null ||
+                  _missingLevel ||
+                  StageDifficulty.of(stage!) == StageDifficulty.story ||
+                  !available(simTool)
+              ? null
+              : () => context.push(simPath(stage.stageId)),
           onModules: stage == null ||
                   !available(modulesTool) ||
                   !_hasModuleMission(stage.stageId)
@@ -624,6 +627,20 @@ String _levelTitle(NexusI18n i18n, LevelRef ref) {
   final name =
       file.toLowerCase().startsWith('level_') ? file.substring(6) : file;
   return name.isEmpty ? i18n.t('levels.untitled') : name;
+}
+
+/// How many enemies of [detail] the game counts, and how many more appear.
+(int counted, int uncounted) _enemyTotals(StageDetail detail) {
+  var counted = 0;
+  var uncounted = 0;
+  for (final enemy in detail.enemies) {
+    if (enemy.notCounted) {
+      uncounted += enemy.count;
+    } else {
+      counted += enemy.count;
+    }
+  }
+  return (counted, uncounted);
 }
 
 /// What a three-star clear gives for the stage table's [gain]: the game's
@@ -1057,12 +1074,13 @@ class _InfoCard extends StatelessWidget {
       final options = detail.options;
       final base = detail.baseOptions;
       // [before] is the level's own number, shown when a rule changed it.
-      void add(String key, String value, [String? before]) => values.add(
+      void add(String key, String value, [String? before, String? note]) =>
+          values.add(
             (
               key: key,
               value: value,
               base: before == null || before == value ? null : before,
-              note: null,
+              note: note,
             ),
           );
       add(
@@ -1075,9 +1093,14 @@ class _InfoCard extends StatelessWidget {
         '${options.maxLifePoint}',
         base == null ? null : '${base.maxLifePoint}',
       );
+      final (counted, uncounted) = _enemyTotals(detail);
       add(
         'stages.enemyTotal',
-        '${detail.enemies.fold(0, (sum, enemy) => sum + enemy.count)}',
+        '$counted',
+        null,
+        uncounted == 0
+            ? null
+            : i18n.t('stages.notCounted.more', {'count': uncounted}),
       );
       add(
         'stages.initialCost',
@@ -1585,8 +1608,8 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       enemy.ruleBase.keys.any((field) => !_shownStats.contains(field));
 
   /// The pills after an enemy's name: that the region does not have it yet,
-  /// the level it comes at when that is not its first, and that its stats
-  /// are this stage's.
+  /// the level it comes at when that is not its first, that the game does
+  /// not count it, and that its stats are this stage's.
   List<Widget> _marks(StageEnemy enemy) => [
         if (widget.unreleasedSource case final sourceOf?
             when !enemy.inRegionData)
@@ -1599,6 +1622,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
             color: RdColors.accentSoft,
             textColor: RdColors.accentText,
           ),
+        if (enemy.notCounted) RdPill(label: i18n.t('stages.notCounted')),
         if (_changed(enemy))
           RdPill(
             label: i18n.t('stages.statsChanged'),
@@ -1706,7 +1730,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
   @override
   Widget build(BuildContext context) {
     final enemies = _enemies;
-    final total = enemies.fold(0, (sum, enemy) => sum + enemy.count);
+    final (counted, uncounted) = _enemyTotals(widget.detail);
     final compact = context.rdLayout == RdLayout.compact;
     final selectedId = _selected ?? enemies.first.enemyId;
     final selected = enemies.firstWhere(
@@ -1714,12 +1738,18 @@ class _EnemiesCardState extends State<_EnemiesCard> {
       orElse: () => enemies.first,
     );
     final markLegend = _markLegend(enemies);
+    final uncountedNote = uncounted == 0
+        ? null
+        : Text(
+            i18n.t('stages.notCounted.note', {'count': uncounted}),
+            style: RdText.caption,
+          );
     return StageSection(
       title: i18n.t('stages.enemies'),
       trailing: Text(
         i18n.t('stages.enemiesSummary', {
           'kinds': enemies.length,
-          'count': total,
+          'count': counted,
         }),
         style: RdText.small,
       ),
@@ -1728,7 +1758,11 @@ class _EnemiesCardState extends State<_EnemiesCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _cards(enemies),
-                if (markLegend != null) markLegend,
+                if (uncountedNote != null) uncountedNote,
+                if (markLegend != null) ...[
+                  if (uncountedNote != null) const SizedBox(height: 4),
+                  markLegend,
+                ],
               ],
             )
           : Column(
@@ -1737,6 +1771,10 @@ class _EnemiesCardState extends State<_EnemiesCard> {
                 _table(enemies, selected),
                 const SizedBox(height: 8),
                 Text(i18n.t('stages.enemyHint'), style: RdText.caption),
+                if (uncountedNote != null) ...[
+                  const SizedBox(height: 4),
+                  uncountedNote,
+                ],
                 if (markLegend != null) ...[
                   const SizedBox(height: 4),
                   markLegend,
