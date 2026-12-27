@@ -527,4 +527,145 @@ void main() {
     );
     expect(cn.recruitOnlyIds, hasLength(18));
   });
+
+  test('a collaboration ticket for one pull counts as one', () {
+    // cn has both kinds since LINKAGE_77_0_1; tw writes `isTen: false` on
+    // every ten-pull ticket.
+    final single = gachaPack.normalize(
+      gachaFixtureInput(
+        withSource: false,
+        tables: changed('kr', 'gacha_table.json', (json) {
+          json['linkageTenGachaItem'] = [
+            for (final id in const [
+              'LINKAGE_TKT_GACHA_7701',
+              'LINKAGE_TKT_GACHA_10_7701',
+            ])
+              {
+                'itemId': id,
+                'endTime': 1795978799,
+                'gachaPoolId': 'LINKAGE_KR_42_0_5',
+                'isTen': false,
+              },
+          ];
+          return json;
+        }),
+      ),
+    )['']!;
+    expect(
+      {
+        for (final ticket in single.tickets)
+          if (ticket.poolId == 'LINKAGE_KR_42_0_5') ticket.itemId: ticket.pulls,
+      },
+      {'LINKAGE_TKT_GACHA_7701': 1, 'LINKAGE_TKT_GACHA_10_7701': 10},
+    );
+  });
+
+  test('free pulls of unreleased banners stay apart from the own ones', () {
+    final unreleased = {
+      for (final entry in data.pools)
+        if (entry.isUnreleased) entry.id,
+    };
+    expect(data.aheadFreePulls, isNotEmpty);
+    expect(
+      data.aheadFreePulls.map((entry) => entry.poolId),
+      everyElement(isIn(unreleased)),
+    );
+    expect(
+      data.freePulls.map((entry) => entry.poolId),
+      isNot(contains(isIn(unreleased))),
+    );
+    expect(gachaFixtureData(withSource: false).aheadFreePulls, isEmpty);
+  });
+
+  group('the income block', () {
+    GachaIncome? incomeOf(
+      String table,
+      Map<String, Object?> Function(Map<String, Object?> json) change,
+    ) =>
+        gachaPack
+            .normalize(
+              gachaFixtureInput(
+                withSource: false,
+                tables: changed('kr', table, change),
+              ),
+            )['']!
+            .income;
+
+    test('has what the tables give, the same in KR and CN', () {
+      for (final region in const ['kr', 'cn']) {
+        final income = gachaPack
+            .normalize(
+              gachaFixtureInput(
+                withSource: false,
+                tables: gachaFixtureTables(region),
+              ),
+            )['']!
+            .income!;
+        expect(
+          income.toJson(),
+          {
+            'pull': 600,
+            'prime': 180,
+            'daily': 100,
+            'weekly': 500,
+            // 1,200, 500 of the operations and 4 missions of 25.
+            'annihilation': 1800,
+            'card': 200,
+            'permits': 1,
+          },
+          reason: region,
+        );
+      }
+    });
+
+    test('is read from the region alone', () {
+      expect(gachaPack.sourceTables, hasLength(4));
+      expect(gachaPack.tables, containsAll(gachaPack.sourceTables));
+      expect(gachaPack.sourceTables, isNot(contains('mission_table.json')));
+    });
+
+    test('takes the newest lists', () {
+      final income = incomeOf('mission_table.json', (json) {
+        json['weeklyRewards'] = {
+          'old': {
+            'groupId': 'g_old',
+            'beginTime': 100,
+            'rewards': [
+              {'id': '4003', 'count': 900},
+            ],
+          },
+          'new': {
+            'groupId': 'g_new',
+            'beginTime': 200,
+            'rewards': [
+              {'id': '4001', 'count': 1000},
+              {'id': '4003', 'count': 300},
+            ],
+          },
+          'newer reward': {
+            'groupId': 'g_new',
+            'beginTime': 200,
+            'rewards': [
+              {'id': '4003', 'count': 50},
+            ],
+          },
+        };
+        return json;
+      });
+      expect(income!.weeklyMissions, 350);
+      expect(income.dailyMissions, 100);
+    });
+
+    test('is zero where a list is missing, and none without the costs', () {
+      final empty = incomeOf('checkin_table.json', (_) => {})!;
+      expect((empty.monthlyCard, empty.monthlyPermits), (0, 0));
+      expect(empty.pullOrundum, 600);
+      expect(incomeOf('gamedata_const.json', (_) => {}), isNull);
+    });
+
+    test('is not needed to read an older pack', () {
+      final json = gachaPack.encode(data)..remove('income');
+      expect(gachaPack.decode(json).income, isNull);
+    });
+  });
 }

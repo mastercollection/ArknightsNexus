@@ -9,11 +9,12 @@ import 'package:arknight_nexus/services/normalizers/packs/gacha_pack.dart';
 
 const _root = 'test/support/fixtures/packs/gacha';
 
-/// The four tables under `test/support/fixtures/packs/gacha/<region>`: those
+/// The eight tables under `test/support/fixtures/packs/gacha/<region>`: those
 /// of 2026-12 trimmed to 21 KR and 16 CN banners, the operators they name,
 /// the ones who got a module on their opening days and the recruit-only ones.
 /// The long choice lists are cut, and only the fields the pack reads are
-/// left.
+/// left. The income tables have the newest mission and sign-in lists and the
+/// Annihilation operations that raise the weekly limit.
 Map<String, Map<String, Object?>> gachaFixtureTables(String region) => {
       for (final name in gachaPack.tables)
         name: jsonDecode(File('$_root/$region/$name').readAsStringSync())

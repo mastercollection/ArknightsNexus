@@ -5,6 +5,10 @@ import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/gacha.dart';
 import '../../../domain/packs/pack_spec.dart';
 import '../../../raw_models/character.dart';
+import '../../../raw_models/gacha_campaign_table.dart';
+import '../../../raw_models/gacha_checkin_table.dart';
+import '../../../raw_models/gacha_const_table.dart';
+import '../../../raw_models/gacha_mission_table.dart';
 import '../../../raw_models/gacha_operators.dart';
 import '../../../raw_models/gacha_pools.dart';
 import '../../../raw_models/handbook_info.dart';
@@ -17,6 +21,13 @@ const _gachaTable = 'gacha_table.json';
 const _characterTable = 'character_table.json';
 const _uniequipTable = 'uniequip_table.json';
 const _handbookTable = 'handbook_info_table.json';
+const _constTable = 'gamedata_const.json';
+const _missionTable = 'mission_table.json';
+const _checkinTable = 'checkin_table.json';
+const _campaignTable = 'campaign_table.json';
+
+const _orundumId = '4003';
+const _permitId = '7003';
 
 final class GachaPackSpec extends PackSpec<GachaData> {
   const GachaPackSpec();
@@ -28,7 +39,23 @@ final class GachaPackSpec extends PackSpec<GachaData> {
   int get formatVersion => 1;
 
   @override
+  int get buildRevision => 2;
+
+  @override
   List<String> get tables => const [
+        _gachaTable,
+        _characterTable,
+        _uniequipTable,
+        _handbookTable,
+        _constTable,
+        _missionTable,
+        _checkinTable,
+        _campaignTable,
+      ];
+
+  /// The income is the region's own.
+  @override
+  List<String> get sourceTables => const [
         _gachaTable,
         _characterTable,
         _uniequipTable,
@@ -46,7 +73,7 @@ final class GachaPackSpec extends PackSpec<GachaData> {
     final own = _Side(input.tables);
     final source = input.sources[RegionCode.cn];
     final ahead = source == null ? null : _Side(source.tables);
-    return {'': _build(own, ahead)};
+    return {'': _build(own, ahead, _income(input.tables))};
   }
 
   @override
@@ -56,7 +83,61 @@ final class GachaPackSpec extends PackSpec<GachaData> {
   GachaData decode(Map<String, Object?> json) => GachaData.fromJson(json);
 }
 
-GachaData _build(_Side own, _Side? ahead) {
+Map<String, Object?> _table(
+  Map<String, Map<String, Object?>> tables,
+  String name,
+) =>
+    tables[name] ?? (throw ParseFailure('$name is missing', source: name));
+
+/// Null when the table does not say what a pull costs: nothing can be
+/// planned then.
+GachaIncome? _income(Map<String, Map<String, Object?>> tables) {
+  final constants = RawGachaConstTable.fromJson(_table(tables, _constTable));
+  final missions = RawGachaMissionTable.fromJson(_table(tables, _missionTable));
+  final checkin = RawGachaCheckinTable.fromJson(_table(tables, _checkinTable));
+  final campaign =
+      RawGachaCampaignTable.fromJson(_table(tables, _campaignTable));
+  if (constants.pullOrundum <= 0 || constants.primeOrundum <= 0) {
+    return null;
+  }
+
+  T? latest<T>(List<T> entries, int Function(T entry) time) => entries.isEmpty
+      ? null
+      : entries.reduce((a, b) => time(b) > time(a) ? b : a);
+  int orundum(List<RawGachaMissionReward> rewards, String? groupId) => [
+        for (final reward in rewards)
+          if (reward.groupId == groupId) reward.items[_orundumId] ?? 0,
+      ].fold(0, (sum, count) => sum + count);
+
+  // Weekdays and weekends have a list each. They give the same; should they
+  // ever differ, the smaller one is the safe number.
+  final daily = [
+    for (final groupId in latest(
+          missions.dailyPeriods,
+          (period) => period.startTime,
+        )?.rewardGroupIds ??
+        const <String>[])
+      orundum(missions.dailyRewards, groupId),
+  ];
+  return GachaIncome(
+    pullOrundum: constants.pullOrundum,
+    primeOrundum: constants.primeOrundum,
+    dailyMissions: daily.isEmpty ? 0 : daily.reduce(math.min),
+    weeklyMissions: orundum(
+      missions.weeklyRewards,
+      latest(missions.weeklyRewards, (reward) => reward.beginTime)?.groupId,
+    ),
+    annihilation:
+        constants.annihilationBase + campaign.ladderFee + campaign.missionFee,
+    monthlyCard:
+        latest(checkin.cards, (card) => card.startTime)?.items[_orundumId] ?? 0,
+    monthlyPermits:
+        latest(checkin.months, (month) => month.startTime)?.items[_permitId] ??
+            0,
+  );
+}
+
+GachaData _build(_Side own, _Side? ahead, GachaIncome? income) {
   final newestFirst = own.table.pools.toList()
     ..sort((a, b) => b.openTime.compareTo(a.openTime));
   final poolIds = {for (final pool in own.table.pools) pool.id};
@@ -71,11 +152,20 @@ GachaData _build(_Side own, _Side? ahead) {
         _ => null,
       };
   String? known(String id) => poolIds.contains(id) ? id : null;
+  GachaFreePulls freePulls(RawGachaFreePulls entry) => GachaFreePulls(
+        poolId: entry.poolId,
+        openTime: entry.openTime,
+        endTime: entry.endTime,
+        count: entry.count,
+      );
+  final aheadPools =
+      ahead == null ? const <GachaPool>[] : _aheadPools(own, ahead);
+  final aheadPoolIds = {for (final pool in aheadPools) pool.id};
 
   return GachaData(
     pools: [
       for (final pool in newestFirst) own.pool(pool),
-      if (ahead != null) ..._aheadPools(own, ahead),
+      ...aheadPools,
     ],
     headhunting: own.headhunting,
     kernelIds: {
@@ -94,15 +184,13 @@ GachaData _build(_Side own, _Side? ahead) {
       ...own.collaboration,
       ...?ahead?.collaboration,
     },
-    freePulls: [
-      for (final entry in own.table.freePulls)
-        GachaFreePulls(
-          poolId: entry.poolId,
-          openTime: entry.openTime,
-          endTime: entry.endTime,
-          count: entry.count,
-        ),
+    freePulls: [for (final entry in own.table.freePulls) freePulls(entry)],
+    aheadFreePulls: [
+      if (ahead != null)
+        for (final entry in ahead.table.freePulls)
+          if (aheadPoolIds.contains(entry.poolId)) freePulls(entry),
     ],
+    income: income,
     tickets: [
       for (final ticket in own.table.limitedTickets)
         GachaTicket(
@@ -116,7 +204,7 @@ GachaData _build(_Side own, _Side? ahead) {
         GachaTicket(
           itemId: ticket.itemId,
           endTime: ticket.endTime,
-          pulls: 10,
+          pulls: _tenPullTicket.hasMatch(ticket.itemId) ? 10 : 1,
           poolId: known(ticket.poolId),
         ),
       for (final ticket in own.table.bannerTickets)
@@ -129,6 +217,10 @@ GachaData _build(_Side own, _Side? ahead) {
     ],
   );
 }
+
+/// `LINKAGE_TKT_GACHA_10_7401`; cn has `LINKAGE_TKT_GACHA_7701` too, for one
+/// pull. The table's own `isTen` is false on every one of them in tw.
+final _tenPullTicket = RegExp('_GACHA_10(_|\$)');
 
 /// How many of the newest matches the estimate is the median of, and how
 /// many it needs at least.
@@ -272,12 +364,6 @@ final class _Side {
       );
     }
   }
-
-  static Map<String, Object?> _table(
-    Map<String, Map<String, Object?>> tables,
-    String name,
-  ) =>
-      tables[name] ?? (throw ParseFailure('$name is missing', source: name));
 
   final RawGachaPoolTable table;
 
