@@ -1056,7 +1056,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       body = RdStatePanel(
         kind: RdStateKind.error,
         layout: RdStateLayout.left,
-        title: i18n.t('planPage.states.errorTitle'),
+        title: i18n.t('rd.plan.loadFailed'),
         detail: _errorMessage,
         action: RdButton(
           label: i18n.t('planPage.actions.retry'),
@@ -1221,8 +1221,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                       : asBlocks
                           ? i18n.t('rd.plan.edit.description')
                           : hasSelected
-                              ? i18n.t('planPage.states.selectedDescription')
-                              : i18n.t('planPage.states.favoritesDescription'),
+                              ? i18n.t('rd.plan.listed')
+                              : i18n.t('rd.plan.fromFavorites'),
                   fontSize: compact ? 16 : 17,
                   descriptionStyle: compact
                       ? RdText.caption
@@ -1281,7 +1281,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         kind: RdStateKind.error,
         layout: RdStateLayout.left,
         surface: RdStateSurface.inset,
-        title: i18n.t('planPage.states.errorTitle'),
+        title: i18n.t('rd.plan.loadFailed'),
         detail: _summaryErrorMessage,
         action: RdButton(
           label: i18n.t('planPage.actions.retry'),
@@ -1584,7 +1584,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         layout: RdStateLayout.left,
         surface: RdStateSurface.inset,
         title: i18n.t('planPage.summary.emptyTitle'),
-        message: i18n.t('planPage.summary.emptyDescription'),
+        message: i18n.t('rd.plan.summaryEmpty'),
       );
     }
 

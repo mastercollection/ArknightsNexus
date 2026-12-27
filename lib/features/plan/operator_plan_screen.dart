@@ -390,7 +390,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
   String _saveLabel(NexusI18n i18n) => switch (_saveStatus) {
         PlanSaveStatus.idle => i18n.t('rd.plan.saveIdle'),
         PlanSaveStatus.saving => i18n.t('planPage.detail.saving'),
-        PlanSaveStatus.saved => i18n.t('planPage.detail.saved'),
+        PlanSaveStatus.saved => i18n.t('rd.plan.saveDone'),
         PlanSaveStatus.failed => i18n.t('rd.plan.saveFailed'),
       };
 

@@ -60,6 +60,29 @@ void main() {
       expect(duplicates, isEmpty);
     });
 
+    test('the plan has the name the navigation gives it', () {
+      const other = {RegionCode.kr: '플랜', RegionCode.jp: 'プラン'};
+      final keys = {
+        for (final map in nexusExtraMessages)
+          for (final messages in map.values)
+            for (final key in messages.keys)
+              if (key.startsWith('rd.plan.') || key.startsWith('rd.home.plan.'))
+                key,
+      };
+      expect(keys, isNotEmpty);
+      for (final MapEntry(key: region, value: word) in other.entries) {
+        final i18n = NexusI18n(region);
+        expect(
+          [
+            for (final key in keys)
+              if (i18n.t(key).contains(word)) key,
+          ],
+          isEmpty,
+          reason: region.value,
+        );
+      }
+    });
+
     test('one thing has one name on every page', () {
       // Each tool has strings of its own; these say the same thing.
       const same = [

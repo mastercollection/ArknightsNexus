@@ -91,7 +91,7 @@ void main() {
       expect(find.text('★★★★★★'), findsNothing);
 
       await tapPlanKey(tester, 'plan-view-toggle');
-      expect(find.text('현재 플랜에 포함된 오퍼레이터입니다.'), findsOneWidget);
+      expect(find.text('현재 육성 계획에 포함된 오퍼레이터입니다.'), findsOneWidget);
       expect(find.text('★★★★★★'), findsOneWidget);
       expect(find.byType(PlanOperatorBlock), findsNothing);
 
@@ -201,7 +201,7 @@ void main() {
       expect(data.operatorPlans, isEmpty);
       expect(find.text('즐겨찾기 오퍼레이터'), findsOneWidget);
       expect(find.text('Kaltsit'), findsOneWidget);
-      expect(find.text('+ 플랜에 추가'), findsOneWidget);
+      expect(find.text('+ 육성 계획에 추가'), findsOneWidget);
 
       // Tapping a favorite adds it to the plan.
       await tester.tap(find.text('Kaltsit'));
@@ -630,7 +630,7 @@ void main() {
       operatorService.failList = true;
       await pump(tester);
 
-      expect(find.text('플랜 화면을 불러오지 못했습니다.'), findsOneWidget);
+      expect(find.text('육성 계획을 불러오지 못했습니다.'), findsOneWidget);
       expect(find.textContaining('list failed'), findsOneWidget);
 
       operatorService.failList = false;

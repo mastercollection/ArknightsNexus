@@ -128,7 +128,7 @@ void main() {
       }
     });
     await tester.pump();
-    expect(find.text('플랜 그림을 저장하지 못했습니다.'), findsOneWidget);
+    expect(find.text('육성 계획 그림을 저장하지 못했습니다.'), findsOneWidget);
     expect(find.byType(PlanPictureSheet), findsOneWidget);
     await tester.pump(const Duration(seconds: 10));
   });

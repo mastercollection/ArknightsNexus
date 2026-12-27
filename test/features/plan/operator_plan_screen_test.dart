@@ -258,7 +258,7 @@ void main() {
         (await userDataRepository.read()).operatorPlans.single.target.level,
         4,
       );
-      expect(saveStatusText(tester), '플랜을 저장했습니다.');
+      expect(saveStatusText(tester), '육성 계획을 저장했습니다.');
       // 100 + 200 + 300 EXP for Lv.1 -> Lv.4.
       expect(find.text('600'), findsOneWidget);
 
@@ -349,7 +349,7 @@ void main() {
       expect(plan.current.elite, 0);
       expect(plan.current.level, 1);
       expect(plan.current.skillLevels.first, 1);
-      expect(saveStatusText(tester), '플랜을 저장했습니다.');
+      expect(saveStatusText(tester), '육성 계획을 저장했습니다.');
     });
 
     testWidgets('an operator without skills has no skill section', (
@@ -525,7 +525,7 @@ void main() {
         '6',
       );
       await waitForAutosave(tester);
-      expect(saveStatusText(tester), '플랜을 저장했습니다.');
+      expect(saveStatusText(tester), '육성 계획을 저장했습니다.');
       expect(
         (await userDataRepository.read()).operatorPlans.single.target.level,
         6,
