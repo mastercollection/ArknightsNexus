@@ -13,13 +13,13 @@ import '../../domain/operator.dart';
 import '../../domain/packs/operator_forms.dart';
 import '../../domain/packs/preview.dart';
 import '../../i18n/nexus_i18n.dart';
-import '../../services/dps/branch_rules.dart';
 import '../../services/image_cache_service.dart';
 import '../../services/operator_service.dart';
 import '../../services/rich_description.dart';
 import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
+import '../dps/dps_controller.dart' show dpsModesOf;
 import '../dps/dps_tool.dart';
 import '../modules/modules_tool.dart';
 import '../recruit/recruit_tool.dart';
@@ -147,6 +147,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   void initState() {
     super.initState();
     _regionSub = ref.listenManual(regionProvider, (_, __) {
+      _retryFailedSources();
       // The other region names its operators in its own language.
       _allOperators = const [];
       _load();
@@ -383,15 +384,22 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     if (ref.read(modules).hasError) {
       ref.invalidate(modules);
     }
+    _retryFailedSources();
+    if (_operator == null) {
+      _load();
+    }
+  }
+
+  /// Loads the packs of [_versionSources] again that failed. Such a region
+  /// need not ever be the selected one, whose packs are asked for again by
+  /// themselves (`retriedOnReturn`).
+  void _retryFailedSources() {
     final sources =
         _versionSources(includeUnreleased: ref.read(includeUnreleasedProvider));
     for (final source in sources) {
       if (ref.read(operatorFormsOfProvider(source)).hasError) {
         ref.invalidate(operatorFormsOfProvider(source));
       }
-    }
-    if (_operator == null) {
-      _load();
     }
   }
 
@@ -888,8 +896,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     // The calculator counts with the region's own operators only.
     final dpsLink = _origin == OperatorOrigin.released &&
         _hasTool(dpsTool) &&
-        dpsBranchDealsDamage(operator.facets) &&
-        !dpsNonAttackers.contains(operator.id);
+        dpsModesOf(operator).isNotEmpty;
     final related = relatedOperators(
       operator,
       _allOperators,

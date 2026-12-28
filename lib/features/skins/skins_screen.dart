@@ -240,14 +240,11 @@ class _GalleryState extends ConsumerState<_Gallery> {
                   child: _SectionHeader(i18n: i18n, section: section),
                 ),
               ),
-              SliverGrid.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  mainAxisSpacing: gap,
-                  crossAxisSpacing: gap,
-                  mainAxisExtent: OutfitCard.heightFor(context, tile),
-                ),
+              RdSectionGrid(
                 itemCount: section.outfits.length,
+                columns: columns,
+                gap: gap,
+                tileHeight: OutfitCard.heightFor(context, tile),
                 itemBuilder: (context, index) {
                   final outfit = section.outfits[index];
                   return OutfitCard(

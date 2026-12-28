@@ -10,6 +10,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../shared/region_async.dart';
 import '../shared/workspace_navigation.dart';
+import '../stages/stage_providers.dart';
 import '../stages/stages_screen.dart';
 import 'stories_controller.dart';
 import 'stories_format.dart';
@@ -467,7 +468,15 @@ class _Head extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Phones show the title on one line and no subtitle.
     final compact = context.rdLayout == RdLayout.compact;
-    final stage = ref.watch(storyStagesProvider).valueOrNull?[episode.stageId];
+    final stages = ref.watch(storyStagesProvider).valueOrNull;
+    // The stage of a story of a region ahead is one of its coming stages.
+    final stage = stages?[episode.stageId] ??
+        (set.unreleasedSource == null
+            ? null
+            : ref
+                .watch(stagesAheadProvider)
+                .valueOrNull
+                ?.stageOf(episode.stageId ?? ''));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
@@ -484,7 +493,7 @@ class _Head extends ConsumerWidget {
             style: RdText.sectionTitle,
           ),
         if (set.unreleasedSource case final source?)
-          StorySourceNote(source: source, i18n: i18n),
+          StorySourceNote(source: source, i18n: i18n, pictures: true),
         RdInset(
           color: RdColors.surface2,
           child: Column(

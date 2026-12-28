@@ -1,1 +1,93 @@
-[]
+[
+  {
+    "version": "0.2.0",
+    "date": "2026-12-28",
+    "entries": {
+      "kr": [
+        "새 '도구' 메뉴에 도구 19가지를 모았습니다. 휴대폰에서는 '더보기' 탭에 있으며, 스테이지, 내 정보, 설정도 이 탭으로 옮겼습니다.",
+        "통합 검색: 오퍼레이터, 아이템, 스테이지, 적, 이벤트, 스토리 등을 한 번에 찾습니다. PC에서는 Ctrl+K로도 열 수 있습니다.",
+        "오퍼레이터: 목록에 필터와 정렬이 늘었습니다. 상세 페이지에서 인프라 스킬, 파일, 음성, 오퍼레이터 레코드, 패러독스 시뮬레이션을 볼 수 있고, 아미야의 가드·메딕 페이지도 생겼습니다.",
+        "육성 계획: 목록에서 바로 고칠 수 있고, 부족한 재료를 모을 스테이지를 알려 줍니다. 링크, 코드, 이미지로 공유할 수 있습니다.",
+        "스테이지: 이벤트별로 묶고 드랍률을 표시합니다. 챌린지와 고난에서 달라지는 능력치와 규칙도 보여 줍니다.",
+        "아이템, 적, 훈장: 게임의 모든 아이템을 찾아볼 수 있습니다. 적은 등장 스테이지까지, 훈장은 획득 조건까지 볼 수 있습니다.",
+        "이벤트, 파밍: 지난 이벤트부터 예정된 이벤트까지 일정과 보상을 보고, 재료마다 효율이 좋은 스테이지를 찾을 수 있습니다.",
+        "공개모집: 태그 조합으로 나오는 오퍼레이터를 계산합니다. Windows 앱에서는 스크린샷에서 태그를 읽을 수 있습니다.",
+        "헤드헌팅: 시뮬레이터로 미리 뽑아 보고, 플래너로 다음 배너까지 모을 수 있는 횟수와 획득 확률을 계산합니다.",
+        "DPS 계산기, 배치 시뮬레이터, 모듈 임무: 화력과 치유량을 비교하고, 맵에서 공격 범위를 확인하고, 모듈 임무를 한 번에 끝낼 편성을 계획합니다.",
+        "게임 모드: 통합 전략, 보안 파견, 홀로그램 매트릭스, 위기 협약, 생존 연산, 위수 협의의 정보를 정리했습니다. 위수 협의 덱도 짤 수 있습니다.",
+        "스토리, 갤러리: 메인 스토리, 이벤트, 오퍼레이터 레코드를 앱에서 읽고 스토리 일러스트를 볼 수 있습니다.",
+        "컬렉션: 브랜드와 획득 방법별로 살펴보고, 판매 시기와 필요한 순오리지늄을 계획할 수 있습니다.",
+        "홈, 내 정보: 홈에 이벤트 일정이 나옵니다. 가져온 계정의 육성 현황을 통계로 보고 링크나 이미지로 공유할 수 있습니다.",
+        "미실장 콘텐츠: 다른 서버에 먼저 나온 스테이지, 적, 모듈, 스토리 등도 원문으로 볼 수 있습니다. 설정에서 숨길 수 있습니다."
+      ],
+      "cn": [
+        "新增“工具”菜单，汇集19个工具。手机上位于“更多”标签页，关卡、我的信息和设置也移到了这里。",
+        "全局搜索：一次搜索干员、道具、关卡、敌人、活动、剧情等内容。在电脑上可按 Ctrl+K 打开。",
+        "干员：列表增加了更多筛选与排序方式。详情页可查看基建技能、档案、语音、干员密录和悖论模拟，阿米娅的近卫与医疗形态也有了单独的页面。",
+        "培养计划：可直接在列表中修改，并提示缺少的材料该刷哪些关卡。可通过链接、代码或图片分享。",
+        "关卡：按活动归类并显示掉落率，还会列出突袭与磨难环境下变化的数值和规则。",
+        "道具、敌人、蚀刻章：可查看游戏中的全部道具、敌人的出现关卡，以及蚀刻章的获取条件。",
+        "活动、刷材料：查看从往期到即将开放的活动日程与奖励，并找到每种材料效率高的关卡。",
+        "公开招募：计算标签组合能招募到哪些干员。Windows 版还可以从截图识别标签。",
+        "寻访：用模拟器试抽，用规划工具计算到下个卡池前能攒下的次数与获得概率。",
+        "DPS 计算器、部署模拟器、模组任务：比较输出与治疗量，在地图上查看攻击范围，规划一次完成多个模组任务的编队。",
+        "游戏模式：整理了集成战略、保全派驻、全息作战矩阵、危机合约、生息演算和卫戍协议的资料，还可以组建卫戍协议的卡组。",
+        "剧情、画廊：可在应用内阅读主题曲、活动与干员密录的剧情，并欣赏剧情插图。",
+        "时装：按品牌与获取方式浏览，并规划上架时间与所需的至纯源石。",
+        "首页、我的信息：首页显示活动日程。导入账号后可查看练度统计，并通过链接或图片分享。",
+        "未实装内容：其他服务器先推出的关卡、敌人、模组、剧情等也能以原文查看，可在设置中隐藏。"
+      ],
+      "jp": [
+        "新しい「ツール」メニューに19種類のツールをまとめました。スマートフォンでは「その他」タブにあり、ステージ、マイページ、設定もこのタブに移りました。",
+        "検索：オペレーター、アイテム、ステージ、敵、イベント、ストーリーなどをまとめて探せます。PCでは Ctrl+K でも開けます。",
+        "オペレーター：一覧の絞り込みと並べ替えが増えました。詳細ページで基地スキル、プロファイル、ボイス、回想秘録、逆理演算を確認でき、アーミヤの前衛・医療のページもできました。",
+        "育成計画：一覧で直接編集でき、足りない素材を集めるステージも分かります。リンク、コード、画像で共有できます。",
+        "ステージ：イベントごとにまとめ、ドロップ率を表示します。強襲と厄難で変わる数値とルールも確認できます。",
+        "アイテム、敵、勲章：ゲーム内のすべてのアイテム、敵の登場ステージ、勲章の獲得条件を調べられます。",
+        "イベント、周回：過去から開催予定までのイベントの日程と報酬を確認し、素材ごとに効率のよいステージを探せます。",
+        "公開求人：タグの組み合わせで出るオペレーターを計算します。Windows 版ではスクリーンショットからタグを読み取れます。",
+        "スカウト：シミュレーターで試し引きし、プランナーで次のスカウトまでに貯められる回数と獲得確率を計算できます。",
+        "DPS計算機、配置シミュレーター、モジュール任務：火力と治療量を比べ、マップで攻撃範囲を確かめ、モジュール任務をまとめて達成する編成を計画できます。",
+        "ゲームモード：統合戦略、保全駐在、投影作戦マトリクス、危機契約、生息演算、堅守協定の情報をまとめました。堅守協定のデッキも組めます。",
+        "ストーリー、ギャラリー：メインテーマ、イベント、回想秘録のストーリーをアプリで読み、ストーリーのイラストを見られます。",
+        "コーデ：ブランドや入手方法で探し、販売時期と必要な純正源石を計画できます。",
+        "ホーム、マイページ：ホームにイベント日程を表示します。取り込んだアカウントの育成状況を統計で確認し、リンクや画像で共有できます。",
+        "未実装コンテンツ：ほかのサーバーに先に登場したステージ、敵、モジュール、ストーリーなども原文で見られます。設定で非表示にできます。"
+      ],
+      "tw": [
+        "新增「工具」選單，彙整19個工具。手機上位於「更多」分頁，關卡、我的資訊和設定也移到了這裡。",
+        "全域搜尋：一次搜尋幹員、道具、關卡、敵人、活動、劇情等內容。在電腦上可按 Ctrl+K 開啟。",
+        "幹員：列表增加了更多篩選與排序方式。詳細頁可查看基建技能、檔案、語音、幹員密錄和悖論模擬，阿米婭的近衛與醫療型態也有了單獨的頁面。",
+        "培養計畫：可直接在列表中修改，並提示缺少的材料該刷哪些關卡。可透過連結、代碼或圖片分享。",
+        "關卡：依活動歸類並顯示掉落率，還會列出突襲與磨難環境下變化的數值和規則。",
+        "道具、敵人、蝕刻章：可查看遊戲中的全部道具、敵人的出現關卡，以及蝕刻章的取得條件。",
+        "活動、刷材料：查看從過往到即將開放的活動日程與獎勵，並找到每種材料效率高的關卡。",
+        "公開招募：計算標籤組合能招募到哪些幹員。Windows 版還可以從截圖辨識標籤。",
+        "尋訪：用模擬器試抽，用規劃工具計算到下個卡池前能累積的次數與獲得機率。",
+        "DPS 計算機、部署模擬器、模組任務：比較輸出與治療量，在地圖上查看攻擊範圍，規劃一次完成多個模組任務的編隊。",
+        "遊戲模式：整理了集成戰略、保全派駐、全像作戰矩陣、危機合約、生息演算和衛戍協議的資料，還可以組建衛戍協議的卡組。",
+        "劇情、畫廊：可在應用程式內閱讀主題曲、活動與幹員密錄的劇情，並欣賞劇情插圖。",
+        "時裝：依品牌與取得方式瀏覽，並規劃上架時間與所需的至純源石。",
+        "首頁、我的資訊：首頁顯示活動日程。匯入帳號後可查看練度統計，並透過連結或圖片分享。",
+        "未實裝內容：其他伺服器先推出的關卡、敵人、模組、劇情等也能以原文查看，可在設定中隱藏。"
+      ],
+      "en": [
+        "A new Tools menu holds 19 tools. On phones it is the More tab, which now also has Stages, My account and Settings.",
+        "Search: find operators, items, stages, enemies, events, stories and more from one field. On a PC, Ctrl+K opens it too.",
+        "Operators: the list has more filters and sort orders. An operator's page shows base skills, files, voice lines, Operator Records and the Paradox Simulation, and Amiya's Guard and Medic classes have pages of their own.",
+        "Plan: edit it right in the list and see which stages to farm for the materials you lack. Share it as a link, a code or an image.",
+        "Stages: grouped by event, with drop rates. Changed stats and rules of Challenge Mode and Adverse stages are shown.",
+        "Items, enemies, medals: look up every item in the game, the stages an enemy appears in and how to get each medal.",
+        "Events and farming: dates and rewards of past, running and upcoming events, and the most efficient stages for each material.",
+        "Recruitment: work out which operators a tag combination can give. The Windows app can read the tags from a screenshot.",
+        "Headhunting: try your luck in the simulator, and plan how many pulls you can save for a banner and your odds.",
+        "DPS calculator, placement simulator, module missions: compare damage and healing, check attack ranges on the map, and plan squads that clear several missions at once.",
+        "Game modes: guides to Integrated Strategies, Stationary Security Service, the Holographic Combat Matrix, Contingency Contract, Reclamation Algorithm and Stronghold Protocol, with a deck builder for the last.",
+        "Stories and gallery: read the main story, events and Operator Records in the app, and view the story illustrations.",
+        "Outfits: browse them by brand and source, and plan sale dates and the Originite Prime you need.",
+        "Home and My account: Home shows the event schedule. See statistics of your imported account and share your roster as a link or an image.",
+        "Unreleased content: stages, enemies, modules, stories and more that other servers have first are shown in their original text. You can hide them in the settings."
+      ]
+    }
+  }
+]

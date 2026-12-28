@@ -6,7 +6,7 @@ const Map<String, Map<String, String>> operatorExtrasExtraMessages = {
     'rd.operators.detail2.sections.paradox': '패러독스 시뮬레이션',
     'rd.operators.detail2.sections.appearances': '스토리 등장',
     'rd.operators.detail2.extras.noData': '이 서버의 데이터가 아직 없습니다.',
-    'rd.operators.detail2.extras.form': '{name}의 다른 클래스입니다. {name}의 내용을 표시합니다.',
+    'rd.operators.detail2.extras.form': '{name}의 다른 직군입니다. {name}의 내용을 표시합니다.',
     'rd.operators.detail2.records.empty': '이 오퍼레이터의 레코드가 없습니다.',
     'rd.operators.detail2.records.read': '읽기',
     'rd.operators.detail2.records.readNamed': '{name} 읽기',

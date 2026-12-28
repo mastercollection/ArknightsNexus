@@ -183,6 +183,21 @@ class UserDataService {
     return validated;
   }
 
+  /// Saves the plans [change] gives for the plan as it is stored, with
+  /// nothing in between, and returns the plan after that.
+  Future<UserPlan> changeUserPlan(
+    List<UserPlanOperator> Function(UserPlan plan) change,
+  ) =>
+      _serialized(() async {
+        final plan = await _getUserPlan();
+        final changed = change(plan);
+        if (changed.isEmpty) {
+          return plan;
+        }
+        await _saveUserPlanOperators(changed);
+        return _getUserPlan();
+      });
+
   Future<bool> removeUserPlanOperator(String operatorId) =>
       _serialized(() => _removeUserPlanOperator(operatorId));
 

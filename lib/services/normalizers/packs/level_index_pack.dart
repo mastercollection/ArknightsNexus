@@ -23,9 +23,10 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
   int get formatVersion => 1;
 
   /// 2: the replacement rules. 3: which enemies have other stats. 4: which
-  /// do not count, and the numbers of Integrated Strategies.
+  /// do not count, and the numbers of Integrated Strategies. 5: which of
+  /// those the rules of the level change.
   @override
-  int get buildRevision => 4;
+  int get buildRevision => 5;
 
   @override
   List<String> get tables => const [];
@@ -101,6 +102,9 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
       LevelIndexShard.fromJson(json);
 }
 
+/// The difficulty of an operation that is not an emergency one.
+const _plainDifficulty = 'NORMAL';
+
 /// The index entry of the level file [level], stored as [levelId].
 ///
 /// Only the enemies of `enemyDbRefs` are listed as enemies: those are the
@@ -117,7 +121,7 @@ final class LevelIndexPackSpec extends PackSpec<LevelIndexShard> {
 ///
 /// [uncounted] are the enemies the enemy table leaves out of the number of
 /// enemies; a level that says something itself is right. [withStats] keeps
-/// the numbers a level gives its enemies.
+/// the numbers a level gives its enemies, and whether its rules change them.
 LevelIndexEntry indexLevel(
   String levelId,
   RawIndexLevel level, {
@@ -207,6 +211,12 @@ LevelIndexEntry indexLevel(
           branchCount: tally.branch,
           notCounted: tally.notCounted,
           stats: withStats ? tally.levelStats : null,
+          changedByRules: withStats &&
+              level.statRules.any(
+                (rule) =>
+                    rule.difficulties.contains(_plainDifficulty) &&
+                    rule.appliesTo(id),
+              ),
         ),
     ],
     hiddenGroups: hiddenGroups,

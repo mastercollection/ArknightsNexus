@@ -45,6 +45,15 @@ void main() {
     expect(tester.getSize(find.byType(RdChip).last).height, 32);
   });
 
+  testWidgets('large text grows a chip', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(tester, const Size(390, 844));
+    final text = tester.getSize(find.text('Plain')).height;
+    expect(text, greaterThan(32));
+    expect(tester.getSize(find.byType(RdChip).last).height, text + 4);
+  });
+
   testWidgets('and its own size beside a mouse', (tester) async {
     await pump(tester, const Size(1440, 900));
     expect(tester.getSize(find.byType(RdChip).first).height, 32);

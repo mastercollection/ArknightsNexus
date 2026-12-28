@@ -41,7 +41,7 @@ final planShortageOfProvider = FutureProvider.autoDispose
   final itemService = ref.watch(itemServiceProvider);
   final costService = ref.watch(planCostServiceProvider);
 
-  final plan = await ref.watch(userDataServiceProvider).getUserPlan();
+  final plan = await loadUserPlan(ref.watch, region);
   if (plan.selectedOperatorIds.isEmpty) {
     return const PlanShortage();
   }

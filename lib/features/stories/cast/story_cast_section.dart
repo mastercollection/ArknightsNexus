@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/packs/stories.dart';
 import '../../../domain/packs/story_cast.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../../ui/redesign/rd_widgets.dart';
@@ -14,21 +15,23 @@ import '../stories_format.dart';
 const storyCastShown = 12;
 
 /// Who speaks in a story set, on the page of the set
-/// (`storyCastOfProvider`). It opens by a tap, as it tells who appears.
+/// (`storyCastOfProvider`). It opens by a tap, as it tells who appears, and
+/// downloads the pack only then.
 class StoryCastSection extends ConsumerStatefulWidget {
   const StoryCastSection({required this.setId, super.key});
 
   final String setId;
 
-  /// The section for the page of [setId]; null while it has nothing to show,
+  /// The section for the page of [set]; null while the region has no cast,
   /// so that the page leaves no gap for it. The page watches with [ref] what
   /// this reads.
-  static Widget? maybeOf(WidgetRef ref, String setId) {
-    final cast = ref.watch(storyCastProvider);
-    final show = cast.hasValue
-        ? cast.valueOrNull?.sets[setId]?.isNotEmpty ?? false
-        : cast.hasError;
-    return show ? StoryCastSection(key: ValueKey(setId), setId: setId) : null;
+  static Widget? maybeOf(WidgetRef ref, StorySet set) {
+    // The pack has the region's own stories only.
+    if (set.unreleasedSource != null ||
+        !(ref.watch(storyCastListedProvider).valueOrNull ?? false)) {
+      return null;
+    }
+    return StoryCastSection(key: ValueKey(set.id), setId: set.id);
   }
 
   @override
@@ -41,16 +44,6 @@ class _StoryCastSectionState extends ConsumerState<StoryCastSection> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final cast = ref.watch(storyCastProvider);
-    final data = cast.valueOrNull;
-    if (data == null) {
-      return _Failed(
-        i18n: i18n,
-        error: cast.error,
-        busy: cast.isLoading,
-        onRetry: () => ref.invalidate(storyCastOfProvider),
-      );
-    }
     // As in the cards around it (`RdCard.tile`).
     final side = context.rdLayout == RdLayout.compact ? 14.0 : 18.0;
     return Material(
@@ -105,10 +98,40 @@ class _StoryCastSectionState extends ConsumerState<StoryCastSection> {
           if (_open)
             Padding(
               padding: EdgeInsets.fromLTRB(side, 0, side, side),
-              child: _Cast(speakers: data.ofSet(widget.setId), i18n: i18n),
+              child: _opened(i18n),
             ),
         ],
       ),
+    );
+  }
+
+  Widget _opened(NexusI18n i18n) {
+    final cast = ref.watch(storyCastProvider);
+    if (cast.valueOrNull case final data?) {
+      final speakers = data.ofSet(widget.setId);
+      return speakers.isEmpty
+          ? Text(i18n.t('story_cast.nobody'), style: RdText.muted)
+          : _Cast(speakers: speakers, i18n: i18n);
+    }
+    if (cast.isLoading && !cast.hasError) {
+      return Semantics(
+        label: i18n.t('kit.loading'),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: LinearProgressIndicator(
+            key: Key('story-cast-loading'),
+            minHeight: 3,
+            color: RdColors.accent,
+            backgroundColor: RdColors.surface3,
+          ),
+        ),
+      );
+    }
+    return _Failed(
+      i18n: i18n,
+      error: cast.error,
+      busy: cast.isLoading,
+      onRetry: () => ref.invalidate(storyCastOfProvider),
     );
   }
 }
@@ -129,29 +152,27 @@ class _Failed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = this.error;
-    return RdCard.tile(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
-              children: [
-                Text(i18n.t('story_cast.failed'), style: RdText.muted),
-                if (error != null)
-                  Text(failureText(i18n, error), style: RdText.small),
-              ],
-            ),
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(i18n.t('story_cast.failed'), style: RdText.muted),
+              if (error != null)
+                Text(failureText(i18n, error), style: RdText.small),
+            ],
           ),
-          const SizedBox(width: 10),
-          RdButton(
-            key: const Key('story-cast-retry'),
-            label: i18n.t('kit.retry'),
-            busy: busy,
-            onPressed: onRetry,
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 10),
+        RdButton(
+          key: const Key('story-cast-retry'),
+          label: i18n.t('kit.retry'),
+          busy: busy,
+          onPressed: onRetry,
+        ),
+      ],
     );
   }
 }

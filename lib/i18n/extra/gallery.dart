@@ -34,8 +34,8 @@ const Map<String, Map<String, String>> galleryExtraMessages = {
     'gallery.loadAll.stop': '중지',
     'gallery.loadAll.failed': '불러오지 못한 그림 {count}장',
     'gallery.readStory': '스토리 읽기',
-    'gallery.group.missing': '이 서버에 없는 스토리입니다',
-    'gallery.group.missing.message': '아직 나오지 않았거나 일러스트가 없는 스토리입니다.',
+    'gallery.group.missing': '스토리를 찾을 수 없습니다',
+    'gallery.group.missing.message': '선택한 서버에 없거나, 일러스트가 없거나, 숨겨 둔 미실장 콘텐츠입니다.',
     'gallery.group.missing.action': '갤러리로 이동',
   },
   'cn': {
@@ -71,8 +71,8 @@ const Map<String, Map<String, String>> galleryExtraMessages = {
     'gallery.loadAll.stop': '停止',
     'gallery.loadAll.failed': '{count} 张图片加载失败',
     'gallery.readStory': '阅读剧情',
-    'gallery.group.missing': '该服务器没有这个剧情',
-    'gallery.group.missing.message': '该剧情尚未开放，或没有插图。',
+    'gallery.group.missing': '找不到该剧情',
+    'gallery.group.missing.message': '所选服务器中没有、没有插图，或属于已设为不显示的未实装内容。',
     'gallery.group.missing.action': '前往画廊',
   },
   'jp': {
@@ -108,8 +108,9 @@ const Map<String, Map<String, String>> galleryExtraMessages = {
     'gallery.loadAll.stop': '中止',
     'gallery.loadAll.failed': '読み込めなかった画像 {count} 枚',
     'gallery.readStory': 'ストーリーを読む',
-    'gallery.group.missing': 'このサーバーにはないストーリーです',
-    'gallery.group.missing.message': 'まだ実装されていないか、イラストのないストーリーです。',
+    'gallery.group.missing': 'ストーリーが見つかりません',
+    'gallery.group.missing.message':
+        '選択中のサーバーにないか、イラストがないか、非表示にしている未実装コンテンツです。',
     'gallery.group.missing.action': 'ギャラリーへ',
   },
   'tw': {
@@ -145,8 +146,8 @@ const Map<String, Map<String, String>> galleryExtraMessages = {
     'gallery.loadAll.stop': '停止',
     'gallery.loadAll.failed': '{count} 張圖片載入失敗',
     'gallery.readStory': '閱讀劇情',
-    'gallery.group.missing': '該伺服器沒有這個劇情',
-    'gallery.group.missing.message': '該劇情尚未開放，或沒有插圖。',
+    'gallery.group.missing': '找不到該劇情',
+    'gallery.group.missing.message': '所選伺服器中沒有、沒有插圖，或屬於已設為不顯示的未實裝內容。',
     'gallery.group.missing.action': '前往畫廊',
   },
   'en': {
@@ -185,9 +186,9 @@ const Map<String, Map<String, String>> galleryExtraMessages = {
     'gallery.loadAll.stop': 'Stop',
     'gallery.loadAll.failed': 'Pictures not loaded: {count}',
     'gallery.readStory': 'Read the story',
-    'gallery.group.missing': 'This server does not have this story',
+    'gallery.group.missing': 'Story not found',
     'gallery.group.missing.message':
-        'It is not out yet or has no illustrations.',
+        'The selected server does not have it, it has no illustrations, or it is unreleased content you chose not to see.',
     'gallery.group.missing.action': 'Go to the gallery',
   },
 };

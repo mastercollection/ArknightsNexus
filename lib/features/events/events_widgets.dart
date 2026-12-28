@@ -11,7 +11,6 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
 import '../shared/number_format.dart';
 import '../skins/skins_tool.dart';
-import '../stages/stages_screen.dart';
 import '../tools/tool_registry.dart';
 import 'events_filter.dart';
 import 'events_format.dart';
@@ -207,6 +206,7 @@ class EventLinkBox extends StatelessWidget {
     required this.child,
     this.target,
     this.semanticLabel,
+    this.onOpen,
     super.key,
   });
 
@@ -216,9 +216,14 @@ class EventLinkBox extends StatelessWidget {
   final String? target;
   final String? semanticLabel;
 
+  /// Opens the target instead of a push. A box in a sheet needs it: a page
+  /// pushed from there would open below the sheet.
+  final ValueChanged<String>? onOpen;
+
   @override
   Widget build(BuildContext context) {
     final target = this.target;
+    final onOpen = this.onOpen;
     final radius = BorderRadius.circular(RdRadii.control);
     return Semantics(
       button: target != null,
@@ -229,7 +234,9 @@ class EventLinkBox extends StatelessWidget {
           borderRadius: radius,
           child: InkWell(
             borderRadius: radius,
-            onTap: target == null ? null : () => context.push(target),
+            onTap: target == null
+                ? null
+                : () => onOpen == null ? context.push(target) : onOpen(target),
             child: child,
           ),
         ),
@@ -358,6 +365,7 @@ class EventRewardChip extends StatelessWidget {
     this.names = const {},
     this.caption,
     this.dense = false,
+    this.onOpen,
     super.key,
   });
 
@@ -373,6 +381,9 @@ class EventRewardChip extends StatelessWidget {
 
   /// The size used in long lists (missions).
   final bool dense;
+
+  /// See [EventLinkBox.onOpen].
+  final ValueChanged<String>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -431,6 +442,7 @@ class EventRewardChip extends StatelessWidget {
     return EventLinkBox(
       target: target,
       semanticLabel: i18n.t('events.open', {'name': name}),
+      onOpen: onOpen,
       child: Padding(
         padding: dense
             ? const EdgeInsets.fromLTRB(5, 5, 10, 5)
@@ -546,7 +558,7 @@ class EventStageTile extends StatelessWidget {
   const EventStageTile({
     required this.stage,
     required this.i18n,
-    this.linked = false,
+    this.target,
     this.cost,
     this.note,
     super.key,
@@ -554,7 +566,9 @@ class EventStageTile extends StatelessWidget {
 
   final EventStage stage;
   final NexusI18n i18n;
-  final bool linked;
+
+  /// The page it opens; null for a stage the app has none of.
+  final String? target;
 
   /// The sanity one run costs, after the code; null shows none.
   final int? cost;
@@ -567,7 +581,7 @@ class EventStageTile extends StatelessWidget {
     final cost = this.cost;
     final note = this.note;
     return EventLinkBox(
-      target: linked ? StagesScreen.detailPath(stage.stageId) : null,
+      target: target,
       semanticLabel: i18n.t('events.open', {'name': eventStageLabel(stage)}),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 40, minWidth: 56),
@@ -593,7 +607,7 @@ class EventStageTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: linked ? RdColors.link : RdColors.text2,
+                  color: target == null ? RdColors.text2 : RdColors.link,
                 ),
               ),
               if (cost != null) ...[

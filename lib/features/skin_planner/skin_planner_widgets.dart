@@ -12,7 +12,7 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
 import '../events/events_format.dart' show formatEventMonth;
 import '../operators/operators_common.dart'
-    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
+    show UnreleasedBadge, unreleasedContentDescription, unreleasedLabel;
 import '../shared/number_format.dart';
 import '../skins/outfit_widgets.dart';
 import '../skins/skins_filter.dart';
@@ -393,8 +393,8 @@ class PlannerCard extends StatelessWidget {
                               child: source != null
                                   ? UnreleasedBadge(
                                       label: unreleasedLabel(i18n, source),
-                                      tooltip:
-                                          unreleasedDescription(i18n, source),
+                                      tooltip: unreleasedContentDescription(
+                                          i18n, source),
                                       small: true,
                                     )
                                   // The heading says it of what was sold

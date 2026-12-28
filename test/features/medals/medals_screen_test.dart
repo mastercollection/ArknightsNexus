@@ -1,10 +1,14 @@
 import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/crisis_history.dart';
 import 'package:arknight_nexus/domain/packs/medals.dart';
+import 'package:arknight_nexus/features/crisis/crisis_tool.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/medals/medals_settings.dart';
 import 'package:arknight_nexus/features/medals/medals_tool.dart';
 import 'package:arknight_nexus/features/medals/medals_widgets.dart';
 import 'package:arknight_nexus/features/stories/stories_tool.dart';
+import 'package:arknight_nexus/services/normalizers/packs/crisis_history_pack.dart';
 import 'package:arknight_nexus/widgets/cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -357,6 +361,45 @@ void main() {
           .tap(find.byKey(const ValueKey('medal-event-act43side')).last);
       await tester.pumpAndSettle();
       expect(toolTopLocation(tester), '/tools/events/act43side');
+    });
+
+    testWidgets('of a contract medal lead to its season', (tester) async {
+      const medalId = 'medal_activity_18d5_02';
+      const season = ContractSeason(
+        id: 'rune_season_5_1',
+        kind: ContractSeriesKind.risk,
+        number: 5,
+        name: '스펙트럼',
+        medals: [ContractMedal(id: medalId, name: '스펙트럼 협약 훈장')],
+      );
+      final packs = medalsFakePacks()
+        ..put(
+          RegionCode.kr,
+          crisisHistoryPack,
+          const CrisisHistoryData(seasons: [season]),
+        );
+      await pumpMedals(
+        tester,
+        packs: packs,
+        location: medalPath('medal_player_lv_01'),
+        otherTools: [eventsTool, crisisTool],
+      );
+      // Only a medal of the events can be one of the contract.
+      expect(find.byKey(const Key('medal-contract')), findsNothing);
+      expect(packs.loads, isNot(contains('kr|crisis_history|')));
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpMedals(
+        tester,
+        packs: packs,
+        location: medalPath(medalId),
+        otherTools: [eventsTool, crisisTool],
+      );
+      final link = find.byKey(const Key('medal-contract'));
+      await tester.ensureVisible(link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(toolTopLocation(tester), crisisHistorySeasonPath(season.id));
     });
 
     testWidgets('lead to an operator record, and only to tools that are there',

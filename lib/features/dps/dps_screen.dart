@@ -243,34 +243,58 @@ class _ResultsState extends ConsumerState<_Results> {
       dpsEntriesProvider
           .select((entries) => entries.any((entry) => entry.rows.isNotEmpty)),
     );
+    final note = Row(
+      children: [
+        const Icon(Icons.info_outline, size: 18, color: RdColors.text2),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            i18n.t('dps.estimate.note'),
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.45,
+              color: RdColors.text2,
+            ),
+          ),
+        ),
+      ],
+    );
+    final more = RdButton(
+      key: const Key('dps-scope-link'),
+      label: i18n.t('dps.estimate.more'),
+      height: 40,
+      variant: RdButtonVariant.ghost,
+      onPressed: _showScope,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         RdInset(
           padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-          child: Row(
-            children: [
-              const Icon(Icons.info_outline, size: 18, color: RdColors.text2),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  i18n.t('dps.estimate.note'),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.45,
-                    color: RdColors.text2,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              RdButton(
-                key: const Key('dps-scope-link'),
-                label: i18n.t('dps.estimate.more'),
-                height: 40,
-                variant: RdButtonVariant.ghost,
-                onPressed: _showScope,
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) =>
+                // With larger text the button would leave the note a column
+                // of single words.
+                MediaQuery.textScalerOf(context).scale(280) >
+                        constraints.maxWidth
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          note,
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: more,
+                          ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: note),
+                          const SizedBox(width: 8),
+                          more,
+                        ],
+                      ),
           ),
         ),
         if (widget.showEnemy) ...[

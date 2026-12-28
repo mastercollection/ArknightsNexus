@@ -329,11 +329,11 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         barrierLabel: i18n.t('common.close'),
         maxWidth: 420,
         enableDrag: false,
-        builder: (_) => RdSheetFrame(
+        builder: (sheetContext) => RdSheetFrame(
           title:
               item.name.isEmpty ? i18n.t('itemsPage.topBar.title') : item.name,
           closeLabel: i18n.t('common.close'),
-          header: context.rdLayout == RdLayout.compact
+          header: sheetContext.rdLayout == RdLayout.compact
               ? OwnedCountEditorHeader(
                   item: item,
                   currentCountLabel: i18n.t('itemsPage.editor.currentCount'),

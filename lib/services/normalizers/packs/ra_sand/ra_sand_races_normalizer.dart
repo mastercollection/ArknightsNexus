@@ -128,7 +128,6 @@ RaSandLogistics normalizeRaSandLogistics(RawSandRow season) {
           ),
         ),
     ],
-    ranks: _ranks(season.row('logisticsCharMapping')),
   );
 }
 
@@ -140,32 +139,4 @@ List<String> _logisticsEffects(RawSandRow season, String? name, int levels) {
       name == null ? '' : season.effectText('entry_${name}_$level'),
   ];
   return effects.every((text) => text.isEmpty) ? const [] : effects;
-}
-
-/// Rarity from 0, then elite, then the steps of the level. Steps that change
-/// nothing are one.
-List<RaSandLogisticsRank> _ranks(RawSandRow mapping) {
-  final ranks = <RaSandLogisticsRank>[];
-  for (final MapEntry(key: rarity, value: elites)
-      in {for (final id in mapping.json.keys) id: mapping.row(id)}.entries) {
-    for (final elite in elites.json.keys) {
-      for (final row in elites.rows(elite)) {
-        final rank = RaSandLogisticsRank(
-          stars: (int.tryParse(rarity) ?? 0) + 1,
-          elite: int.tryParse(elite) ?? 0,
-          maxLevel: row.number('levelUpperLimit'),
-          value: row.number('charUpperLimit'),
-        );
-        final last = ranks.lastOrNull;
-        if (last != null &&
-            last.stars == rank.stars &&
-            last.elite == rank.elite &&
-            last.value == rank.value) {
-          ranks.removeLast();
-        }
-        ranks.add(rank);
-      }
-    }
-  }
-  return ranks;
 }

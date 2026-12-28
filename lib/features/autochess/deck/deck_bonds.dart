@@ -213,7 +213,11 @@ class _BondRowState extends State<_BondRow> {
                   spacing: 10,
                   children: [
                     SizedBox(
-                      width: 38,
+                      // Room for `2/3` at any text size.
+                      width: math.max(
+                        38,
+                        MediaQuery.textScalerOf(context).scale(30),
+                      ),
                       child: Text(
                         _count,
                         style: RdText.mono(
@@ -316,7 +320,7 @@ class _BondRowState extends State<_BondRow> {
                 RdButton(
                   key: ValueKey('autochess-stacks-$step'),
                   label: step > 0 ? '+$step' : '−${-step}',
-                  height: 36,
+                  height: 40,
                   onPressed: _stacks + step < 0 && _stacks == 0
                       ? null
                       : () => setState(
@@ -366,6 +370,9 @@ class AutochessDeckTiers extends StatelessWidget {
     final tiers = rules.tiersOf(deck);
     final all = {for (final piece in rules.season.pieces) piece.tier}.toList()
       ..sort();
+    // The bars start and end at the same place in every row, also with large
+    // text.
+    final scaler = MediaQuery.textScalerOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -383,7 +390,7 @@ class AutochessDeckTiers extends StatelessWidget {
               spacing: 10,
               children: [
                 SizedBox(
-                  width: 62,
+                  width: math.max(62, scaler.scale(42)),
                   child: Text(
                     i18n.t('autochess_deck.tier', {'tier': tier}),
                     style: RdText.small,
@@ -397,7 +404,7 @@ class AutochessDeckTiers extends StatelessWidget {
                   ),
                 ),
                 SizedBox(
-                  width: 24,
+                  width: math.max(24, scaler.scale(20)),
                   child: Text(
                     '${tiers[tier]?.all ?? 0}',
                     textAlign: TextAlign.end,

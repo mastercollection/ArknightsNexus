@@ -101,7 +101,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.search': '이름, 코드 검색',
     'rogue.enemy.unknown': '링크의 적을 이 테마의 데이터에서 찾을 수 없습니다.',
     'rogue.enemy.place': '나오는 곳',
-    'rogue.enemy.rank': '적 종류',
+    'rogue.enemy.rank': '적 등급',
     'rogue.enemy.floor': '몇 번째 구역',
     'rogue.enemy.nthFloor': '{number}번째 구역',
     'rogue.enemy.grade': '등급 {grade}',
@@ -110,7 +110,7 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
         '높은 등급에는 낮은 등급의 규칙도 함께 적용됩니다. 아래 규칙은 적의 수치에 계산하지 않았습니다.',
     'rogue.enemy.noGrowth':
         '이 테마의 데이터에는 구역마다 적이 강해지는 비율이 없습니다. 적의 기본 수치만 표시합니다.',
-    'rogue.enemy.noGrowthAtGrade': '이 등급에서는 구역이 바뀌어도 적의 공격력과 HP가 늘지 않습니다.',
+    'rogue.enemy.noGrowthAtGrade': '이 등급에서는 구역이 바뀌어도 적의 공격력과 체력이 늘지 않습니다.',
     'rogue.enemy.emergencyNote':
         '긴급 작전의 강화는 작전마다 다릅니다. 적을 누르고 작전별 수치를 열면 볼 수 있습니다.',
     'rogue.enemy.aheadNote':
@@ -146,15 +146,15 @@ const Map<String, Map<String, String>> rogueExtraMessages = {
     'rogue.enemy.lowestIn': '가장 낮음: {operations}',
     'rogue.enemy.highestIn': '가장 높음: {operations}',
     'rogue.enemy.andMore': '{name} 외 {count}개',
-    'rogue.enemy.count': '{count}마리',
-    'rogue.enemy.countOrMore': '{count}마리 이상',
+    'rogue.enemy.count': '{count}기',
+    'rogue.enemy.countOrMore': '{count}기 이상',
     'rogue.enemy.maybe': '나올 수도 있음',
     'rogue.enemy.named': '직접 출현하지 않음',
     'rogue.enemy.notInLevel': '이 작전 파일에서 이 적의 수치를 찾지 못했습니다.',
     'rogue.enemy.help': '수치 안내',
     'rogue.enemy.help.growth.title': '구역이 바뀔 때마다 강해지는 적',
     'rogue.enemy.help.growth':
-        '게임은 새 구역에 들어갈 때마다 적의 공격력과 HP가 몇 % 오르는지만 알려 주고, 이것이 더해지는지 곱해지는지는 알려 주지 않습니다. 그래서 두 계산의 범위로 표시합니다.\n낮은 쪽(합산): 1 + N% × (구역 − 1)\n높은 쪽(누적 곱): (1 + N%)^(구역 − 1)\n방어력과 마법 저항은 바뀌지 않습니다.',
+        '게임은 새 구역에 들어갈 때마다 적의 공격력과 체력이 몇 % 오르는지만 알려 주고, 이것이 더해지는지 곱해지는지는 알려 주지 않습니다. 그래서 두 계산의 범위로 표시합니다.\n낮은 쪽(합산): 1 + N% × (구역 − 1)\n높은 쪽(누적 곱): (1 + N%)^(구역 − 1)\n방어력과 마법 저항은 바뀌지 않습니다.',
     'rogue.enemy.help.first.title': '첫 구역은 그대로라고 가정',
     'rogue.enemy.help.first':
         '첫 번째 구역에서는 적이 강해지지 않는다고 보고 계산합니다. 게임이 밝힌 내용이 아니라 이 앱의 가정입니다.',

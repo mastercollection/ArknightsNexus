@@ -17,6 +17,17 @@ final crisisHistoryOfProvider =
 /// [crisisHistoryOfProvider] of the selected region.
 final crisisHistoryProvider = ofSelectedRegion(crisisHistoryOfProvider);
 
+/// The season that gives the medal of this id, for the pages of the medals.
+/// Null while the history is not loaded and for any other medal.
+final contractSeasonOfMedalProvider = Provider.family<ContractSeason?, String>(
+  (ref, medalId) => ref
+      .watch(crisisHistoryProvider)
+      .valueOrNull
+      ?.seasons
+      .where((season) => season.medals.any((medal) => medal.id == medalId))
+      .firstOrNull,
+);
+
 /// The maps the region has a level of but no season names. They need the
 /// level index, which is not published everywhere: the seasons do without.
 final crisisLooseMapsOfProvider =

@@ -80,6 +80,14 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('아미야'), findsWidgets);
+      // A series far below the window builds no card, and loads no picture.
+      if (size == skinsPhone) {
+        final last = find.byKey(
+          const ValueKey('char_1001_amiya2@casc#1'),
+          skipOffstage: false,
+        );
+        expect(last, findsNothing);
+      }
       await _scrollTo(tester, _card('char_1001_amiya2@casc#1'));
       expect(tester.takeException(), isNull);
     });

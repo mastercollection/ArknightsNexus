@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../i18n/nexus_i18n.dart';
@@ -65,6 +67,15 @@ String gachaPlannerCount(NexusI18n i18n, String nameKey, int count) =>
 String gachaPlannerPulls(NexusI18n i18n, int count) =>
     i18n.t('gacha_planner.pulls', {'count': formatWholeNumber(count)});
 
+/// The width of a number field that is [width] wide at the normal text size
+/// and shows [digits] digits at any.
+double gachaPlannerFieldWidth(BuildContext context, double width, int digits) =>
+    math.max(
+      width,
+      // A digit of the field's font, its padding and the cursor.
+      MediaQuery.textScalerOf(context).scale(9) * digits + 20,
+    );
+
 /// A number between two buttons.
 class GachaPlannerStepper extends StatelessWidget {
   const GachaPlannerStepper({
@@ -115,7 +126,12 @@ class GachaPlannerStepper extends StatelessWidget {
       children: [
         button(increase: false),
         SizedBox(
-          width: width,
+          // Of a larger number than five digits the end can be scrolled to.
+          width: gachaPlannerFieldWidth(
+            context,
+            width,
+            math.min(5, '$max'.length),
+          ),
           child: RdNumberInput(
             key: Key('gp-$id'),
             value: value,

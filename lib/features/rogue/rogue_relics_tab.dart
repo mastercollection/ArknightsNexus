@@ -366,7 +366,10 @@ class _RelicTile extends StatelessWidget {
                     Flexible(
                       child: RogueCardText(relic.name, style: _name),
                     ),
-                    if (relic.number.isNotEmpty) ...[
+                    // Beside large text it would leave no room for the name;
+                    // the sheet has it too.
+                    if (relic.number.isNotEmpty &&
+                        MediaQuery.textScalerOf(context).scale(10) <= 14) ...[
                       const SizedBox(width: 6),
                       Text(
                         relic.number,

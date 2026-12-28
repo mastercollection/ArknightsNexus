@@ -130,7 +130,7 @@ class _GroupHead extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (group.unreleasedSource case final source?) ...[
-            StorySourceNote(source: source, i18n: i18n),
+            StorySourceNote(source: source, i18n: i18n, pictures: true),
             const SizedBox(height: 10),
           ],
           Text(

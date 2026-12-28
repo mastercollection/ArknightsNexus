@@ -56,6 +56,72 @@ void main() {
     expect(playback.enemiesAt(playback.duration + 1), isEmpty);
   });
 
+  /// One enemy at 2 s that walks four tiles, waits there for [wait] seconds
+  /// and walks another four.
+  StagePlayback waiting(double wait) {
+    final spawn = detail.spawns.first;
+    return StagePlayback(
+      StageDetail.fromJson({
+        ...detail.toJson(),
+        'enemies': <Object?>[],
+        'options': {
+          ...detail.options.toJson(),
+          'moveMultiplier': 1,
+        },
+        'paths': [
+          {
+            ...detail.paths.first.toJson(),
+            'steps': [
+              const PathStep(position: GridPosition(row: 0, col: 0)).toJson(),
+              PathStep(
+                position: const GridPosition(row: 0, col: 4),
+                wait: wait,
+              ).toJson(),
+              const PathStep(position: GridPosition(row: 0, col: 8)).toJson(),
+            ],
+          },
+        ],
+        'spawns': [
+          {...spawn.toJson(), 'time': 2, 'count': 1, 'pathIndex': 0},
+        ],
+      }),
+    );
+  }
+
+  test('a wait of 999 s means that the enemy stays', () {
+    final playback = waiting(999);
+    // At 1 tile a second it stands at its place 4 s after it spawned.
+    expect(playback.duration, 6);
+    for (final time in [6.0, 60.0, 5000.0]) {
+      final enemy = playback.enemiesAt(time).single;
+      expect((enemy.row, enemy.col), (0, 4), reason: '$time');
+    }
+  });
+
+  test('a long wait below that ends', () {
+    final playback = waiting(340);
+    expect(playback.duration, 2 + 4 + 340 + 4);
+    expect(playback.enemiesAt(100).single.col, 4);
+    expect(playback.enemiesAt(playback.duration + 1), isEmpty);
+  });
+
+  test('14-4, where the boss stays, lasts minutes and not hours', () async {
+    final level = const StageNormalizer().detail(
+      'main_14-04',
+      RawLevelData.fromJson(await _fixture('level_main_14-04.json')),
+      const {},
+    );
+    expect(
+      level.paths.expand((path) => path.steps).map((step) => step.wait),
+      contains(9999),
+    );
+    final playback = StagePlayback(level);
+    expect(playback.duration, greaterThanOrEqualTo(level.lastSpawnTime));
+    expect(playback.duration, lessThan(600));
+    // It is still there at the end.
+    expect(playback.enemiesAt(playback.duration), isNotEmpty);
+  });
+
   test('filters by lane and lists the next spawns', () {
     final playback = StagePlayback(detail);
     final order = laneOrder(detail.lanes);

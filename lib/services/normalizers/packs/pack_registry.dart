@@ -16,6 +16,7 @@ import 'ra_anchor_pack.dart';
 import 'ra_sand_pack.dart';
 import 'rogue_mechanics_pack.dart';
 import 'rogue_pack.dart';
+import 'search_index_pack.dart';
 import 'skins_pack.dart';
 import 'stories_pack.dart';
 import 'story_cast_pack.dart';
@@ -55,4 +56,5 @@ const List<PackSpec<Object?>> nexusPackSpecs = [
   crisisHistoryPack,
   medalsPack,
   storyCastPack,
+  searchIndexPack,
 ];

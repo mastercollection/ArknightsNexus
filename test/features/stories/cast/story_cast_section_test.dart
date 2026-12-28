@@ -79,7 +79,13 @@ void main() {
         size: size,
       );
 
-      // Closed, it says nothing of the story.
+      // Closed, it says nothing of the story and downloads nothing.
+      expect(
+        (harness.packs as FakePackService)
+            .loads
+            .where((load) => load.contains(storyCastPack.id)),
+        isEmpty,
+      );
       expect(find.text(t('story_cast.title')), findsOneWidget);
       expect(find.text(t('story_cast.spoiler')), findsOneWidget);
       expect(find.text('아미야'), findsNothing);
@@ -158,17 +164,29 @@ void main() {
     expect(find.text('용병 4'), findsNothing);
   });
 
-  testWidgets('leaves no gap where there is nothing to show', (tester) async {
-    // A pack without the set, then no pack.
-    for (final cast in [_cast, null]) {
-      final harness = StoriesHarness()..packs = packs(cast);
-      await harness.pump(
-        tester,
-        location: storySetPath('story_rope_set_1'),
-      );
-      expect(find.byType(StoryCastSection), findsNothing);
-      await harness.close(tester);
-    }
+  testWidgets('leaves no gap where there is no cast', (tester) async {
+    final harness = StoriesHarness()..packs = packs();
+    await harness.pump(tester, location: storySetPath('story_rope_set_1'));
+    expect(find.byType(StoryCastSection), findsNothing);
+    await harness.close(tester);
+
+    // The pack has nothing of a region ahead.
+    final ahead = FakePackService()
+      ..put(_kr, storiesPack, storiesAheadFixtureData())
+      ..put(_kr, storyCastPack, _cast);
+    final set = storiesAheadFixtureData()
+        .sets
+        .firstWhere((set) => set.unreleasedSource != null);
+    final aheadHarness = StoriesHarness()..packs = ahead;
+    await aheadHarness.pump(tester, location: storySetPath(set.id));
+    expect(find.byType(StoryCastSection), findsNothing);
+  });
+
+  testWidgets('says that nobody is recorded for a set', (tester) async {
+    final harness = StoriesHarness()..packs = packs(_cast);
+    await harness.pump(tester, location: storySetPath('story_rope_set_1'));
+    await tap(tester, toggle);
+    expect(find.text(t('story_cast.nobody')), findsOneWidget);
   });
 
   testWidgets('says that it could not be loaded and tries again',
@@ -178,9 +196,10 @@ void main() {
     final harness = StoriesHarness()..packs = failing;
     await harness.pump(tester, location: storySetPath('act9d0'));
 
+    expect(find.text(t('story_cast.failed')), findsNothing);
+    await tap(tester, toggle);
     expect(find.text(t('story_cast.failed')), findsOneWidget);
     expect(find.text(t('kit.pack.network')), findsOneWidget);
-    expect(toggle, findsNothing);
     final asked = failing.loads.length;
     await tap(tester, find.byKey(const Key('story-cast-retry')));
     await tester.pumpAndSettle();
@@ -193,6 +212,7 @@ void main() {
       ..packs = (packs()
         ..fail(_kr, storyCastPack.id, PackUnavailableReason.formatMismatch));
     await harness.pump(tester, location: storySetPath('act9d0'));
+    await tap(tester, toggle);
 
     expect(find.text(t('story_cast.failed')), findsOneWidget);
     expect(find.text(t('kit.pack.formatMismatch')), findsOneWidget);

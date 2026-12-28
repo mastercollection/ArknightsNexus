@@ -245,6 +245,7 @@ final class LevelIndexEnemy {
     this.branchCount = 0,
     this.notCounted = false,
     this.stats,
+    this.changedByRules = false,
   });
 
   final String enemyId;
@@ -299,6 +300,13 @@ final class LevelIndexEnemy {
   /// built before the field.
   final LevelEnemyStats? stats;
 
+  /// Whether the level's own rules change the HP, ATK, DEF or RES of the
+  /// enemy on the plain difficulty, so that neither [stats] nor the numbers of
+  /// the enemy table are those of the battle. Those of an emergency operation
+  /// have such a rule nearly always, which this does not say. Only for
+  /// Integrated Strategies, as [stats].
+  final bool changedByRules;
+
   bool get hasOptional =>
       hiddenCounts.isNotEmpty || randomCount > 0 || branchCount > 0;
 
@@ -335,6 +343,7 @@ final class LevelIndexEnemy {
       branchCount: _int(json['branch']),
       notCounted: json['uncounted'] == true,
       stats: LevelEnemyStats.fromJson(json['values']),
+      changedByRules: json['ruled'] == true,
     );
   }
 
@@ -353,6 +362,7 @@ final class LevelIndexEnemy {
         if (notCounted) 'uncounted': true,
         // Not `stats`: that is the flag [changesStats].
         if (stats != null) 'values': stats!.toJson(),
+        if (changedByRules) 'ruled': true,
       };
 }
 

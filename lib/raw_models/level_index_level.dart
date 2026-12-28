@@ -2,8 +2,8 @@ import 'raw_helpers.dart';
 
 /// What the level index reads of a level file under `gamedata/levels`: the
 /// enemies it names, every spawn of its waves and branches, and the rules
-/// that turn hidden groups of spawns on or off or put one enemy in the place
-/// of another.
+/// that turn hidden groups of spawns on or off, put one enemy in the place of
+/// another or change the numbers of enemies.
 ///
 /// Its own model: `level_data.dart` is the stage page's and parses the whole
 /// battle, which costs too much over the thousands of files of a region.
@@ -13,6 +13,7 @@ class RawIndexLevel {
     this.spawns = const [],
     this.groupRules = const [],
     this.replaceRules = const [],
+    this.statRules = const [],
   });
 
   /// `enemyDbRefs`.
@@ -31,6 +32,9 @@ class RawIndexLevel {
   /// Those among `optionalRunes`, which a player may pick on a six-star
   /// stage, are not read: a single level has one.
   final List<RawIndexReplaceRule> replaceRules;
+
+  /// The runes that change the HP, ATK, DEF or RES of enemies.
+  final List<RawIndexStatRule> statRules;
 
   /// Null when [json] is not a level: the levels folder also holds
   /// `enemydata/enemy_database.json` and `levels_meta.json`.
@@ -61,11 +65,16 @@ class RawIndexLevel {
 
     final rules = <RawIndexGroupRule>[];
     final replaceRules = <RawIndexReplaceRule>[];
+    final statRules = <RawIndexStatRule>[];
     for (final rune in _maps(json['runes'])) {
       if (rune['key'] == 'level_enemy_replace') {
         if (RawIndexReplaceRule.tryParse(rune) case final rule?) {
           replaceRules.add(rule);
         }
+        continue;
+      }
+      if (RawIndexStatRule.tryParse(rune) case final rule?) {
+        statRules.add(rule);
         continue;
       }
       final enable = switch (rune['key']) {
@@ -107,6 +116,7 @@ class RawIndexLevel {
       spawns: spawns,
       groupRules: rules,
       replaceRules: replaceRules,
+      statRules: statRules,
     );
   }
 
@@ -364,6 +374,60 @@ class RawIndexReplaceRule {
             to: to,
             difficulties: RawIndexDifficulties.ofMask(rune['difficultyMask']),
           );
+  }
+}
+
+/// A rune of a level that changes the HP, ATK, DEF or RES of enemies. By how
+/// much is not read: the stage page applies the rules of a level.
+class RawIndexStatRule {
+  const RawIndexStatRule({
+    this.only = const {},
+    this.except = const {},
+    this.difficulties = const RawIndexDifficulties(every: true),
+  });
+
+  /// The enemies it is for; empty for every one.
+  final Set<String> only;
+  final Set<String> except;
+  final RawIndexDifficulties difficulties;
+
+  bool appliesTo(String enemyId) =>
+      (only.isEmpty || only.contains(enemyId)) && !except.contains(enemyId);
+
+  /// Null for another rune, and for one that leaves the four as they are: a
+  /// few multiply by 1.
+  static RawIndexStatRule? tryParse(Map<String, Object?> rune) {
+    final unchanged = switch (rune['key']) {
+      'enemy_attribute_mul' || 'ebuff_attribute' => 1,
+      'enemy_attribute_add' => 0,
+      _ => null,
+    };
+    if (unchanged == null) {
+      return null;
+    }
+    var changes = false;
+    final ids = <String, Set<String>>{};
+    for (final entry in _maps(rune['blackboard'])) {
+      final value = entry['value'];
+      switch (entry['key']) {
+        case 'max_hp' || 'atk' || 'def' || 'magic_resistance':
+          changes = changes || value is num && value != unchanged;
+        case final String name when name == 'enemy' || name == 'enemy_exclude':
+          if (entry['valueStr'] case final String text) {
+            ids[name] = {
+              for (final id in text.split('|'))
+                if (id.trim().isNotEmpty) id.trim(),
+            };
+          }
+      }
+    }
+    return changes
+        ? RawIndexStatRule(
+            only: ids['enemy'] ?? const {},
+            except: ids['enemy_exclude'] ?? const {},
+            difficulties: RawIndexDifficulties.ofMask(rune['difficultyMask']),
+          )
+        : null;
   }
 }
 

@@ -107,7 +107,7 @@ class _PlanPictureSheetState extends ConsumerState<PlanPictureSheet> {
 
     await Future.wait([
       for (final entry in PlanPicture.entriesOf(widget.totals, page))
-        load(CachedImageKind.portrait, planPortraitId(entry.detail)),
+        load(CachedImageKind.portrait, entry.detail.id),
       if (page == 0)
         for (final row in PlanPicture.rowsOf(widget.totals, widget.itemsById))
           load(CachedImageKind.itemIcon, row.iconId),
@@ -517,7 +517,7 @@ class PlanPicture extends StatelessWidget {
       child: Row(
         children: [
           RdPortrait(
-            charId: planPortraitId(detail),
+            charId: detail.id,
             name: detail.name,
             size: 60,
             radius: RdRadii.control,

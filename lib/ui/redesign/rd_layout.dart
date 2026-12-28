@@ -178,3 +178,48 @@ class RdHeading extends StatelessWidget {
     );
   }
 }
+
+/// The tiles of one of many sections in a scroll view. A grid builds its
+/// first tile also far below the window, and with it the tile's picture is
+/// loaded: one for every section. So a section that is not near the window is
+/// only as high as its grid.
+class RdSectionGrid extends StatelessWidget {
+  const RdSectionGrid({
+    required this.itemCount,
+    required this.columns,
+    required this.gap,
+    required this.tileHeight,
+    required this.itemBuilder,
+    super.key,
+  });
+
+  final int itemCount;
+  final int columns;
+  final double gap;
+  final double tileHeight;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = (itemCount / columns).ceil();
+    final extent = rows == 0 ? 0.0 : rows * tileHeight + (rows - 1) * gap;
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final near = constraints.remainingCacheExtent > 0 &&
+            constraints.scrollOffset + constraints.cacheOrigin < extent;
+        return near
+            ? SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: gap,
+                  crossAxisSpacing: gap,
+                  mainAxisExtent: tileHeight,
+                ),
+                itemCount: itemCount,
+                itemBuilder: itemBuilder,
+              )
+            : SliverToBoxAdapter(child: SizedBox(height: extent));
+      },
+    );
+  }
+}

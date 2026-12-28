@@ -209,7 +209,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('편성 1'), findsOneWidget);
         await tester.scrollUntilVisible(
-          find.text('필요 섬멸 수 80 · 고정 웨이브 83명'),
+          find.text('필요 섬멸 수 80 · 고정 웨이브 83기'),
           200,
           scrollable: find.descendant(
             of: find.byKey(const Key('modules-list')),
@@ -306,7 +306,7 @@ void main() {
       await open(tester, location: modulesStagePath('main_03-08'));
       expect(find.textContaining('추정: 약'), findsOneWidget);
       expect(
-        find.textContaining(RegExp('스컬슈레더: 필요 섬멸 수 [0-9]+ · 고정 웨이브 1명')),
+        find.textContaining(RegExp('스컬슈레더: 필요 섬멸 수 [0-9]+ · 고정 웨이브 1기')),
         findsOneWidget,
       );
     });
@@ -664,8 +664,8 @@ void main() {
     }
     await open(tester, location: modulesStagePath('main_03-01'));
     final line = find.text(
-      '필요 섬멸 수 80 · 고정 웨이브 ${83 - count}명 · '
-      '적 수에 포함되지 않는 $count명 제외',
+      '필요 섬멸 수 80 · 고정 웨이브 ${83 - count}기 · '
+      '적 수에 포함되지 않는 $count기 제외',
     );
     await tester.scrollUntilVisible(
       line,

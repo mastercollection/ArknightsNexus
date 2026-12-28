@@ -2,14 +2,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data_sources/region_code.dart';
-import '../../../domain/packs/gallery.dart';
+import '../../../domain/packs/search_data.dart';
 import '../../../i18n/nexus_i18n.dart';
-import '../../gallery/gallery_format.dart';
 import '../../gallery/gallery_providers.dart';
 import '../../gallery/gallery_tool.dart';
+import '../../shared/app_prefs.dart';
+import '../../shared/chapter_label.dart';
 import '../../tools/nexus_tool.dart';
 import '../../tools/tool_registry.dart';
 import '../search_match.dart';
+import 'packed_search_data.dart';
 import 'search_source.dart';
 
 /// The stories of the illustration gallery by name, chapter and storyline.
@@ -36,15 +38,24 @@ class GallerySearchSource extends SearchSource {
     if (needle.isEmpty) {
       return const [];
     }
+    final includeUnreleased = ref.watch(includeUnreleasedProvider);
     return searchHitsOf(
       await ref.watch(gallerySearchIndexProvider.future),
       needle,
+      include: (hit) => includeUnreleased || hit.unreleasedSource == null,
     );
   }
 
   @override
   Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
-      [galleryDataOfProvider(region)];
+      packedSearchLoads(
+        ref,
+        region,
+        _part,
+        () => [galleryDataOfProvider(region)],
+      );
+
+  static List<SearchGalleryStory>? _part(SearchData data) => data.gallery;
 
   @override
   Future<SearchHit?> find(Ref ref, String hitId) async =>
@@ -57,38 +68,45 @@ class GallerySearchSource extends SearchSource {
 final gallerySearchIndexProvider =
     FutureProvider<SearchIndex<SearchHit>>((ref) async {
   final i18n = ref.watch(i18nProvider);
+  final region = ref.watch(regionProvider);
   return gallerySearchIndex(
-    await ref.watch(galleryDataOfProvider(ref.watch(regionProvider)).future),
+    await packedSearchPart(ref, region, GallerySearchSource._part) ??
+        SearchGalleryStory.listOf(
+          await ref.watch(galleryDataOfProvider(region).future),
+        ),
     i18n,
   );
 });
 
 /// The stories in the gallery's order.
-SearchIndex<SearchHit> gallerySearchIndex(GalleryData data, NexusI18n i18n) {
-  final groups = [
-    for (final line in data.lines)
-      for (final group in line.groups) (line, group),
-  ];
+SearchIndex<SearchHit> gallerySearchIndex(
+  List<SearchGalleryStory> stories,
+  NexusI18n i18n,
+) {
   final hits = withTwinIds([
-    for (final (line, group) in groups)
+    for (final story in stories)
       SearchHit(
         sourceId: 'gallery',
-        id: group.id,
-        title: group.name,
+        id: story.id,
+        title: story.name,
         subtitle: searchSubtitle([
-          galleryChapterLabel(i18n, group),
-          line.name,
-          i18n.t('gallery.count', {'count': group.illustrations.length}),
+          if (story.chapter case final chapter?) chapterLabel(i18n, chapter),
+          story.lineName,
+          i18n.t('gallery.count', {'count': story.count}),
         ]),
+        unreleasedSource: story.unreleasedSource,
       ),
   ]);
   return SearchIndex([
-    for (final (index, (line, group)) in groups.indexed)
+    for (final (index, story) in stories.indexed)
       SearchEntry(
         hits[index],
-        id: group.id,
-        names: [group.name],
-        details: [...galleryChapterNames(i18n, group), line.name],
+        id: story.id,
+        names: [story.name],
+        details: [
+          if (story.chapter case final chapter?) ...chapterNames(i18n, chapter),
+          story.lineName,
+        ],
       ),
   ]);
 }

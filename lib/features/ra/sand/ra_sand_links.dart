@@ -249,16 +249,8 @@ List<RaSandFoe> raSandFoesOf(RaSandCatalogue catalogue, RaSandRegions regions) {
       }
     }
   }
-  final ids = {
-    for (final drop in catalogue.drops) drop.sourceId,
-    ...bosses.keys,
-    ...prey.keys,
-    ...raidTypes.keys,
-    for (final racer in catalogue.races.racers)
-      if (racer.wildId.isNotEmpty) racer.wildId,
-  };
   return [
-    for (final id in ids)
+    for (final id in raSandFoeIds(catalogue, regions))
       RaSandFoe(
         enemyId: id,
         drops: [

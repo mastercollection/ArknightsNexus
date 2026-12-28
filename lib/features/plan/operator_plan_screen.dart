@@ -18,7 +18,11 @@ import '../../services/user_data_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/resolved_image_provider.dart';
 import '../operators/operators_common.dart'
-    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
+    show
+        UnreleasedBadge,
+        unreleasedContentDescription,
+        unreleasedDescription,
+        unreleasedLabel;
 import '../shared/app_prefs.dart';
 import '../shared/operator_lookup.dart';
 import 'plan_ahead.dart';
@@ -202,8 +206,13 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     });
 
     try {
+      // An edit that still waits for its save would be read over.
+      await _autoPersist.flush();
+      if (!mounted || token != _loadToken) {
+        return;
+      }
       final detailFuture = readPlanOperator(_container, region, _operatorId);
-      final planFuture = ref.read(userDataServiceProvider).getUserPlan();
+      final planFuture = loadUserPlan(_container.read, region);
       final referencesFuture =
           loadPlanReferenceData(ref.read(itemServiceProvider), region);
       // Together: a future that fails while an earlier one is still being
@@ -231,17 +240,25 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
       }
 
       final costService = ref.read(planCostServiceProvider);
+      final stored = costService.resolvePlanOperator(
+        detail,
+        costService.getPlanByOperatorId(plan, detail.id),
+      );
+      // What could not be saved stays on the page, to be saved with the next
+      // edit.
+      final edited = _localPlan;
+      final unsaved = edited != null &&
+          edited.operatorId == detail.id &&
+          !_autoPersist.isSaved;
       setState(() {
         _operator = detail;
         _base = base;
-        _localPlan = costService.resolvePlanOperator(
-          detail,
-          costService.getPlanByOperatorId(plan, detail.id),
-        );
+        _localPlan =
+            unsaved ? costService.resolvePlanOperator(detail, edited) : stored;
         _itemsById = references.itemsById;
         _buildingFormulas = references.formulas;
       });
-      _autoPersist.markPersisted(_buildTrackedPlanSignature(_localPlan));
+      _autoPersist.markPersisted(_buildTrackedPlanSignature(stored));
       await _loadModuleTypeImageSources(detail, token);
     } catch (error, stackTrace) {
       ref
@@ -335,7 +352,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     final token = _loadToken;
     final UserPlan stored;
     try {
-      stored = await _userDataService.getUserPlan();
+      stored = await loadUserPlan(_container.read, ref.read(regionProvider));
     } catch (error, stackTrace) {
       if (mounted) {
         ref
@@ -371,6 +388,14 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
     context.pushReplacement('/plan/$operatorId');
   }
 
+  /// The page of the operator, a form's own for a form.
+  Future<void> _openOperator(String operatorId) async {
+    await _autoPersist.persistNow();
+    if (mounted) {
+      await context.push('/operators/${Uri.encodeComponent(operatorId)}');
+    }
+  }
+
   void _goBack() {
     if (context.canPop()) {
       context.pop();
@@ -382,7 +407,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
   String _saveLabel(NexusI18n i18n) => switch (_saveStatus) {
         PlanSaveStatus.idle => i18n.t('rd.plan.saveIdle'),
         PlanSaveStatus.saving => i18n.t('planPage.detail.saving'),
-        PlanSaveStatus.saved => i18n.t('planPage.detail.saved'),
+        PlanSaveStatus.saved => i18n.t('rd.plan.saveDone'),
         PlanSaveStatus.failed => i18n.t('rd.plan.saveFailed'),
       };
 
@@ -683,7 +708,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
           Row(
             children: [
               RdPortrait(
-                charId: planPortraitId(operator),
+                charId: operator.id,
                 name: operator.name,
                 size: compact ? 60 : 72,
                 radius: RdRadii.control,
@@ -732,6 +757,14 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              RdIconButton(
+                key: const Key('plan-open-operator'),
+                icon: Icons.diamond_outlined,
+                tooltip: i18n.t('rd.plan.openOperator'),
+                size: compact ? 44 : 40,
+                onPressed: () => unawaited(_openOperator(operator.id)),
               ),
             ],
           ),
@@ -1164,7 +1197,7 @@ class _OperatorPlanScreenState extends ConsumerState<OperatorPlanScreen> {
                       UnreleasedBadge(
                         key: Key('plan-module-unreleased-$id'),
                         label: unreleasedLabel(i18n, source),
-                        tooltip: unreleasedDescription(i18n, source),
+                        tooltip: unreleasedContentDescription(i18n, source),
                       ),
                   ],
                 ),

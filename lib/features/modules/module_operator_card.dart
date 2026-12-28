@@ -4,7 +4,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/module_mission_rules.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
-    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
+    show UnreleasedBadge, unreleasedContentDescription, unreleasedLabel;
 import 'module_widgets.dart';
 import 'modules_data.dart';
 
@@ -169,7 +169,7 @@ class ModuleOperatorCard extends StatelessWidget {
                 UnreleasedBadge(
                   key: ValueKey('module-unreleased-${module.uniEquipId}'),
                   label: unreleasedLabel(i18n, source),
-                  tooltip: unreleasedDescription(i18n, source),
+                  tooltip: unreleasedContentDescription(i18n, source),
                 ),
             ],
           ),

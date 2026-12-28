@@ -27,5 +27,9 @@ const autochessBattlePages = <AutochessPage>[
 Widget _enemies(String seasonId, GoRouterState state) =>
     AutochessEnemiesPage(seasonId: seasonId);
 
-Widget _maps(String seasonId, GoRouterState state) =>
-    AutochessMapsPage(seasonId: seasonId);
+Widget _maps(String seasonId, GoRouterState state) => AutochessMapsPage(
+      // Another map in the address starts the page anew.
+      key: ValueKey(state.uri.queryParameters['map']),
+      seasonId: seasonId,
+      stageId: state.uri.queryParameters['map'],
+    );

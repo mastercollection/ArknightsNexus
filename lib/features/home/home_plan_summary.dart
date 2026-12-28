@@ -78,7 +78,7 @@ final homePlanSummaryOfProvider = FutureProvider.autoDispose
   final itemService = ref.watch(itemServiceProvider);
   final costService = ref.watch(planCostServiceProvider);
 
-  final plan = await ref.watch(userDataServiceProvider).getUserPlan();
+  final plan = await loadUserPlan(ref.watch, region);
   if (plan.selectedOperatorIds.isEmpty) {
     return const HomePlanSummary();
   }
@@ -430,10 +430,7 @@ class _PlannedOperatorRow extends ConsumerWidget {
             child: Row(
               children: [
                 RdPortrait(
-                  charId: switch (operator.detail) {
-                    final detail? => planPortraitId(detail),
-                    null => summary.id,
-                  },
+                  charId: summary.id,
                   name: summary.name,
                   size: compact ? 44 : 56,
                   radius: RdRadii.control,

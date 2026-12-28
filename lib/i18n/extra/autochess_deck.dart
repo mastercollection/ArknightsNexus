@@ -4,7 +4,7 @@
 const Map<String, Map<String, String>> autochessDeckExtraMessages = {
   'kr': {
     'autochess_deck.mode.choose': '시뮬레이션 선택',
-    'autochess_deck.mode.single': '단독',
+    'autochess_deck.mode.single': '독립',
     'autochess_deck.mode.multi': '연합',
     'autochess_deck.enemies.noMode': '이 시즌의 시뮬레이션 데이터가 없습니다.',
     'autochess_deck.enemies.special': '특훈 적',
@@ -16,9 +16,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.enemies.rounds.note':
         "라운드를 열면 데이터에 적힌 적을 불러옵니다. '바뀔 수 있는 자리'는 특훈 적과 함께 등장하는 적이 일부를 대신하는 자리이며, 추가로 나오는 적이 아닙니다. 어느 자리에 누가 들어가는지는 게임 데이터를 바탕으로 한 저희의 해석입니다.",
     'autochess_deck.enemies.bosses.note':
-        '선택한 시뮬레이션에서의 HP입니다. 한 라운드에 보스 후보가 여럿이면 그중 하나가 나옵니다.',
+        '선택한 시뮬레이션에서의 체력입니다. 한 라운드에 보스 후보가 여럿이면 그중 하나가 나옵니다.',
     'autochess_deck.enemies.hpInferred':
-        '이 시즌의 데이터에는 가장 쉬운 시뮬레이션의 HP라고 명시된 값이 없습니다. 난이도 표시가 없는 값을 그 HP로 본 추정치입니다.',
+        '이 시즌의 데이터에는 가장 쉬운 시뮬레이션의 체력이라고 명시된 값이 없습니다. 난이도 표시가 없는 값을 그 체력으로 본 추정치입니다.',
     'autochess_deck.enemies.bosses.none': '이 시뮬레이션에는 보스가 없습니다.',
     'autochess_deck.enemies.firstHalf': '전반',
     'autochess_deck.enemies.secondHalf': '후반',
@@ -75,7 +75,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': '전략 선택',
     'autochess_deck.strategy.change': '전략 변경',
     'autochess_deck.strategy.remove': '전략 해제',
-    'autochess_deck.strategy.hp': 'HP {hp}',
     'autochess_deck.strategy.modes': '사용 가능: {modes}',
     'autochess_deck.strategy.modeCount': '시뮬레이션 {all}개 중 {count}개에서 사용 가능',
     'autochess_deck.noMatch': '조건에 맞는 항목이 없습니다.',
@@ -167,14 +166,14 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
         '변형 구조체를 장착한 오퍼레이터는 함께 장착한 다른 장비가 가리키는 맹약도 얻습니다. 다른 장비만으로는 맹약이 늘지 않습니다.',
     'autochess_deck.help.effects.title': '계산하지 않는 효과',
     'autochess_deck.help.effects':
-        '장착하면 바로 파기되는 장비나 최대 배치 인원을 바꾸는 장비처럼, 효과가 칸 수와 인원 제한에 영향을 주는 경우는 반영하지 않습니다. 특정 오퍼레이터가 장착할 수 없다는 조건도 확인하지 않으니 장비 설명을 참고하세요. 장착하지 않고 놓아둔 장비는 덱에 담지 않습니다.',
+        '장착하면 파기되는 장비는 선택 목록에 나오지 않으며, 최대 배치 인원을 바꾸는 것 같은 효과도 반영하지 않습니다. 특정 오퍼레이터가 장착할 수 없다는 조건도 확인하지 않으니 장비 설명을 참고하세요. 장착하지 않고 놓아둔 장비는 덱에 담지 않습니다.',
     'autochess_deck.help.saved.title': '저장과 공유',
     'autochess_deck.help.saved':
         '구성 중인 덱은 앱을 닫으면 사라지므로 저장해 두세요. 모든 시즌을 합쳐 {decks}개까지 저장할 수 있습니다. 링크와 코드에는 시즌, 오퍼레이터, 장비, 전략만 들어갑니다.',
   },
   'cn': {
     'autochess_deck.mode.choose': '选择模拟',
-    'autochess_deck.mode.single': '单人',
+    'autochess_deck.mode.single': '独立',
     'autochess_deck.mode.multi': '联合',
     'autochess_deck.enemies.noMode': '没有该赛季的模拟数据。',
     'autochess_deck.enemies.special': '特训敌人',
@@ -241,7 +240,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': '选择策略',
     'autochess_deck.strategy.change': '更换策略',
     'autochess_deck.strategy.remove': '取消策略',
-    'autochess_deck.strategy.hp': '生命值 {hp}',
     'autochess_deck.strategy.modes': '可用于：{modes}',
     'autochess_deck.strategy.modeCount': '可用于{all}种模拟中的{count}种',
     'autochess_deck.noMatch': '没有符合条件的项目。',
@@ -329,14 +327,14 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
         '装备变形同构体的干员，还会获得其另一件装备所对应的盟约。仅有另一件装备时不会增加盟约。',
     'autochess_deck.help.effects.title': '未计算的效果',
     'autochess_deck.help.effects':
-        '装备时即销毁的装备、改变最大可部署人数的装备等，其效果对装备栏和人数上限的影响不予计算。也不检查某些干员无法装备的限制，请以装备说明为准。未装备而闲置的装备不计入卡组。',
+        '装备后即销毁的装备不在选择列表中，其效果（如改变最大可部署人数）也不予计算。也不检查某些干员无法装备的限制，请以装备说明为准。未装备而闲置的装备不计入卡组。',
     'autochess_deck.help.saved.title': '保存与分享',
     'autochess_deck.help.saved':
         '搭配中的卡组会在关闭应用后消失，请及时保存。所有赛季合计最多可保存{decks}个。链接和代码只包含赛季、干员、装备和策略。',
   },
   'jp': {
     'autochess_deck.mode.choose': 'シミュレーションを選択',
-    'autochess_deck.mode.single': 'ソロ',
+    'autochess_deck.mode.single': '単独',
     'autochess_deck.mode.multi': '連合',
     'autochess_deck.enemies.noMode': 'このシーズンのシミュレーションデータがありません。',
     'autochess_deck.enemies.special': '訓練用仮想敵',
@@ -407,7 +405,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': '戦術を選択',
     'autochess_deck.strategy.change': '戦術を変更',
     'autochess_deck.strategy.remove': '戦術を外す',
-    'autochess_deck.strategy.hp': 'HP {hp}',
     'autochess_deck.strategy.modes': '使用可能：{modes}',
     'autochess_deck.strategy.modeCount': '{all}種類のシミュレーションのうち{count}種類で使用可能',
     'autochess_deck.noMatch': '条件に合う項目がありません。',
@@ -499,14 +496,14 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
         '変形同位体を装備したオペレーターは、一緒に装備したほかの装備品に対応する盟約も得ます。ほかの装備品だけでは盟約は増えません。',
     'autochess_deck.help.effects.title': '計算しない効果',
     'autochess_deck.help.effects':
-        '装備時に破棄される装備品や、最大配置可能人数を変える装備品など、装備枠や人数の上限に関わる効果は反映しません。特定のオペレーターが装備できないという条件も確認しないため、装備品の説明を参照してください。装備せずに置いてある装備品はデッキに含めません。',
+        '装備すると破棄される装備品は選択リストに表示されず、最大配置可能人数の変更などの効果も反映しません。特定のオペレーターが装備できないという条件も確認しないため、装備品の説明を参照してください。装備せずに置いてある装備品はデッキに含めません。',
     'autochess_deck.help.saved.title': '保存と共有',
     'autochess_deck.help.saved':
         '編成中のデッキはアプリを閉じると消えるため、保存してください。全シーズン合わせて{decks}個まで保存できます。リンクとコードに含まれるのは、シーズン、オペレーター、装備品、戦術だけです。',
   },
   'tw': {
     'autochess_deck.mode.choose': '選擇模擬',
-    'autochess_deck.mode.single': '單人',
+    'autochess_deck.mode.single': '獨立',
     'autochess_deck.mode.multi': '聯合',
     'autochess_deck.enemies.noMode': '沒有該賽季的模擬資料。',
     'autochess_deck.enemies.special': '特訓敵人',
@@ -558,8 +555,8 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.piece.add': '新增幹員',
     'autochess_deck.piece.search': '幹員名稱',
     'autochess_deck.piece.inDeck': '已新增{count}名',
-    'autochess_deck.piece.diy': '自選幹員',
-    'autochess_deck.piece.diy.note': '由玩家自選幹員的位置。資料中沒有標明盟約，因此不計入盟約人數。',
+    'autochess_deck.piece.diy': '自編幹員',
+    'autochess_deck.piece.diy.note': '由玩家自行選擇幹員的位置。資料中沒有標明盟約，因此不計入盟約人數。',
     'autochess_deck.piece.noBond': '無盟約',
     'autochess_deck.piece.open': '查看詳情',
     'autochess_deck.piece.remove': '移出卡組',
@@ -573,7 +570,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': '選擇策略',
     'autochess_deck.strategy.change': '更換策略',
     'autochess_deck.strategy.remove': '取消策略',
-    'autochess_deck.strategy.hp': '生命值 {hp}',
     'autochess_deck.strategy.modes': '可用於：{modes}',
     'autochess_deck.strategy.modeCount': '可用於{all}種模擬中的{count}種',
     'autochess_deck.noMatch': '沒有符合條件的項目。',
@@ -607,7 +603,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.problem.deckFull': '場上（{board}名）與整備區（{bench}名）都已滿。',
     'autochess_deck.problem.boardFull': '場上最多可有{board}名幹員。',
     'autochess_deck.problem.benchFull': '整備區最多可有{bench}名幹員。',
-    'autochess_deck.problem.diyFull': '{tier}階自選幹員最多{diy}名。',
+    'autochess_deck.problem.diyFull': '{tier}階自編幹員最多{diy}名。',
     'autochess_deck.problem.slotsFull': '該幹員無法再裝備更多裝備。',
     'autochess_deck.saved': '儲存與分享',
     'autochess_deck.saved.current': '目前卡組',
@@ -661,7 +657,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
         '裝備變形同構體的幹員，還會獲得其另一件裝備所對應的盟約。僅有另一件裝備時不會增加盟約。',
     'autochess_deck.help.effects.title': '未計算的效果',
     'autochess_deck.help.effects':
-        '裝備時即銷毀的裝備、改變最大可部署人數的裝備等，其效果對裝備欄與人數上限的影響不予計算。也不檢查某些幹員無法裝備的限制，請以裝備說明為準。未裝備而閒置的裝備不計入卡組。',
+        '裝備後即銷毀的裝備不在選擇清單中，其效果（如改變最大可部署人數）也不予計算。也不檢查某些幹員無法裝備的限制，請以裝備說明為準。未裝備而閒置的裝備不計入卡組。',
     'autochess_deck.help.saved.title': '儲存與分享',
     'autochess_deck.help.saved':
         '搭配中的卡組會在關閉應用程式後消失，請記得儲存。所有賽季合計最多可儲存{decks}個。連結與代碼只包含賽季、幹員、裝備與策略。',
@@ -744,7 +740,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': 'Choose a Strategy',
     'autochess_deck.strategy.change': 'Change Strategy',
     'autochess_deck.strategy.remove': 'Remove Strategy',
-    'autochess_deck.strategy.hp': 'HP {hp}',
     'autochess_deck.strategy.modes': 'Available in: {modes}',
     'autochess_deck.strategy.modeCount':
         'Available in {count} of {all} simulations',
@@ -853,7 +848,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
         'An Operator with Damazti Isomorph also gets the Alliance its other equipment stands for. Other equipment alone adds none.',
     'autochess_deck.help.effects.title': 'Effects left out',
     'autochess_deck.help.effects':
-        'What equipment does to slots and limits is not worked out: some is destroyed when equipped, some raises the Deployment Limit. Nor is it checked whether a certain Operator can wear it, so read its text. Equipment that nobody wears is not part of a deck.',
+        'Equipment that is destroyed when equipped is not offered, and what it does, such as raising the Deployment Limit, is not worked out. Nor is it checked whether a certain Operator can wear it, so read its text. Equipment that nobody wears is not part of a deck.',
     'autochess_deck.help.saved.title': 'Saving and sharing',
     'autochess_deck.help.saved':
         'The deck you are building is gone once the app closes, so save it. Up to {decks} decks can be saved, all seasons together. Links and codes carry only the season, Operators, equipment and Strategy.',

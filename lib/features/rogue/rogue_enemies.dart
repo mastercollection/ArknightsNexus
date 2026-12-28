@@ -119,9 +119,24 @@ final class RogueEnemySpot {
   /// here.
   bool get changesStats => enemy.changesStats;
 
+  /// Whether the numbers the app has are those before a rule of the level.
+  bool isBeforeRules({required bool emergency}) =>
+      emergency || enemy.changedByRules;
+
   static String _difficulty(bool emergency) =>
       emergency ? 'FOUR_STAR' : 'NORMAL';
 }
+
+/// Whether a rule of the level changes the numbers of any of [appearances].
+bool rogueBeforeRules(
+  Iterable<RogueEnemyAppearance> appearances, {
+  required bool emergency,
+}) =>
+    appearances.any(
+      (appearance) => appearance
+          .spotsAt(emergency: emergency)
+          .any((spot) => spot.isBeforeRules(emergency: emergency)),
+    );
 
 /// The enemies of the operations of [guide]. [levels] is the level index by
 /// [levelIndexKey]; an operation it lacks has no enemies here.
@@ -365,7 +380,9 @@ List<(RogueEnemy, List<RogueEnemyAppearance>)> applyRogueEnemyFilter(
               enemy.levelType == filter.levelType) &&
           (query.isEmpty ||
               enemy.name.toLowerCase().contains(query) ||
-              (enemy.entry?.enemyIndex?.toLowerCase() == query) ||
+              // A variant is found by the code of the enemy it copies.
+              ((enemy.entry ?? enemy.variantOf)?.enemyIndex?.toLowerCase() ==
+                  query) ||
               enemy.enemyId.contains(query)))
         if (rogueAppearancesOf(enemy, filter) case final appearances
             when appearances.isNotEmpty)

@@ -342,7 +342,7 @@ class _Source extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         SizedBox(
-          width: 76,
+          width: gachaPlannerFieldWidth(context, 76, 5),
           child: RdNumberInput(
             key: Key('gp-amount-${source.name}'),
             value: amount,

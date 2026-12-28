@@ -37,10 +37,6 @@ class RaSandChallengesTab extends ConsumerWidget {
         weather.id: weather,
     };
     final coins = regions.challengeCoins;
-    final places = {
-      for (final challenge in regions.challenges)
-        if (challenge.placeId.isNotEmpty) challenge.placeId,
-    };
     return RaSandList(
       name: 'challenges',
       groups: [
@@ -51,12 +47,11 @@ class RaSandChallengesTab extends ConsumerWidget {
               children: [
                 if (regions.challengeText.isNotEmpty)
                   RaSandText(regions.challengeText),
-                if (places.isNotEmpty) ...[
+                if (regions.challenges
+                    .any((challenge) => challenge.placeId.isNotEmpty)) ...[
                   const SizedBox(height: 4),
                   Text(
-                    i18n.t('ra_sand.challenge.placeNote', {
-                      'place': places.join(', '),
-                    }),
+                    i18n.t('ra_sand.challenge.placeNote'),
                     style: RdText.small.copyWith(height: 1.45),
                   ),
                 ],

@@ -379,6 +379,7 @@ void main() {
       List<Override> overrides = const [],
       List<Map<String, Object?>>? baseSkills,
       Map<String, String> terms = const {},
+      String? branchId,
     }) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -429,7 +430,10 @@ void main() {
           overrides: [
             operatorServiceProvider.overrideWithValue(
               EnsuringOperatorService(
-                _FakeOperatorService(baseSkills: baseSkills),
+                _FakeOperatorService(
+                  baseSkills: baseSkills,
+                  branchId: branchId,
+                ),
                 RegionReadiness(sync, NoopAppLogger()),
               ),
             ),
@@ -1289,6 +1293,24 @@ void main() {
       expect(find.text('DPS $_schwarzId'), findsOneWidget);
     });
 
+    testWidgets('and for one who heals, but not for one it cannot count',
+        (tester) async {
+      final button = find.byKey(const Key('operator-detail-dps'));
+      for (final (branch, matcher) in [
+        ('physician', findsOneWidget),
+        ('no_such_branch', findsNothing),
+      ]) {
+        await pumpDetail(
+          tester,
+          branchId: branch,
+          overrides: [
+            nexusToolsProvider.overrideWithValue([fakeTool('dps')]),
+          ],
+        );
+        expect(button, matcher, reason: branch);
+      }
+    });
+
     testWidgets('the missions of a module lead to the mission planner',
         (tester) async {
       final button = find.byKey(const ValueKey('module-missions-tool'));
@@ -1380,10 +1402,13 @@ final _onePixelPng = base64Decode(
 );
 
 class _FakeOperatorService implements OperatorService {
-  _FakeOperatorService({this.baseSkills});
+  _FakeOperatorService({this.baseSkills, this.branchId});
 
   /// Given to Schwarz in place of her own base skills.
   final List<Map<String, Object?>>? baseSkills;
+
+  /// The same for her branch.
+  final String? branchId;
 
   @override
   Future<OperatorDetail?> getOperatorDetail(
@@ -1391,11 +1416,12 @@ class _FakeOperatorService implements OperatorService {
     String operatorId,
   ) async {
     return switch (operatorId) {
-      _schwarzId => baseSkills == null
+      _schwarzId => baseSkills == null && branchId == null
           ? _schwarz
           : OperatorDetail.fromJson({
               ..._schwarz.toJson(),
-              'baseSkills': baseSkills,
+              if (baseSkills != null) 'baseSkills': baseSkills,
+              if (branchId != null) 'facets': {'subProfessionId': branchId},
             }),
       // Schwarz's data under Provence's name is enough to open her page.
       _provenceId => OperatorDetail.fromJson({

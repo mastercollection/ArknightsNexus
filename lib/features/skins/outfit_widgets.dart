@@ -8,7 +8,7 @@ import '../../services/skin_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
 import '../operators/operators_common.dart'
-    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
+    show UnreleasedBadge, unreleasedContentDescription, unreleasedLabel;
 import 'skins_filter.dart';
 import 'skins_format.dart';
 
@@ -430,7 +430,7 @@ class OutfitBadges extends StatelessWidget {
       if (source != null)
         UnreleasedBadge(
           label: unreleasedLabel(i18n, source),
-          tooltip: unreleasedDescription(i18n, source),
+          tooltip: unreleasedContentDescription(i18n, source),
         ),
       if (running != null)
         RdCountdownChip(

@@ -152,9 +152,12 @@ class _SeasonDates extends ConsumerWidget {
 
 /// The missions of a season with their rewards.
 class _Missions extends StatelessWidget {
-  const _Missions({required this.missions});
+  const _Missions({required this.missions, this.onOpen});
 
   final List<TowerMission> missions;
+
+  /// See [SssRewardChip.onOpen].
+  final ValueChanged<String>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +175,7 @@ class _Missions extends StatelessWidget {
             runSpacing: 6,
             children: [
               for (final reward in mission.rewards)
-                SssRewardChip(reward: reward),
+                SssRewardChip(reward: reward, onOpen: onOpen),
             ],
           ),
         ],
@@ -629,20 +632,36 @@ class _SeasonCard extends ConsumerWidget {
                 ),
                 variant: RdButtonVariant.tonal,
                 height: 36,
-                onPressed: () => showRdSheet<void>(
-                  context: context,
-                  builder: (context) => RdSheetFrame(
-                    title: season.name,
-                    closeLabel: i18n.t('common.close'),
-                    child: _Missions(missions: season.missions),
-                  ),
-                ),
+                onPressed: () => _showMissions(context, i18n, season),
               ),
             ),
           ],
         ],
       ),
     );
+  }
+}
+
+/// The missions of a past season. A reward closes the sheet and opens its
+/// page over the one the sheet was on.
+Future<void> _showMissions(
+  BuildContext context,
+  NexusI18n i18n,
+  TowerSeason season,
+) async {
+  final target = await showRdSheet<String>(
+    context: context,
+    builder: (context) => RdSheetFrame(
+      title: season.name,
+      closeLabel: i18n.t('common.close'),
+      child: _Missions(
+        missions: season.missions,
+        onOpen: (target) => Navigator.of(context).pop(target),
+      ),
+    ),
+  );
+  if (target != null && context.mounted) {
+    await context.push(target);
   }
 }
 

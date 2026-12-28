@@ -15,13 +15,22 @@ import 'operators_list_controller.dart';
 
 const _loadingCardCount = 12;
 
-/// Tile heights (fixed so the grid can lay out lazily): padding, portrait,
-/// then name 18, stars 12 and profession 16 with 5px gaps, and borders.
-/// Phone: 10 + 64 portrait + ... + 10.
-const _compactTileExtent = 10 + 64 + 5 + 18 + 5 + 12 + 5 + 16 + 10 + 2.0;
-
-/// PC: 12 + 72 portrait + ... + 10.
-const _wideTileExtent = 12 + 72 + 5 + 18 + 5 + 12 + 5 + 16 + 10 + 2.0;
+/// Tile heights (fixed so the grid can lay out lazily): padding, portrait
+/// (64 on phones, 72 on PC), 5px gaps and borders, then the lines of name,
+/// stars and profession, which grow with the user's text size.
+double _tileExtent(BuildContext context, {required bool compact}) {
+  final scaler = MediaQuery.textScalerOf(context);
+  double line(double size, double height) => scaler.scale(size) / size * height;
+  return (compact ? 10 + 64 : 12 + 72) +
+      5 +
+      line(13, 18) +
+      5 +
+      line(11, 12) +
+      5 +
+      line(12, 16) +
+      10 +
+      2;
+}
 
 /// Height of the "more" footer that also acts as the paging sentinel.
 const _sentinelHeight = 48.0;
@@ -335,8 +344,7 @@ class _OperatorsGridViewState extends ConsumerState<OperatorsGridView> {
             crossAxisCount: columns,
             mainAxisSpacing: gap,
             crossAxisSpacing: gap,
-            mainAxisExtent:
-                widget.compact ? _compactTileExtent : _wideTileExtent,
+            mainAxisExtent: _tileExtent(context, compact: widget.compact),
           ),
           delegate: SliverChildBuilderDelegate(builder, childCount: count),
         );
@@ -741,8 +749,13 @@ class UnreleasedStrip extends ConsumerWidget {
       onToggle: onToggle,
       body: _SidewaysList(
         key: const Key('operators-unreleased-strip'),
-        // Portrait, the badge hanging 4px below it, gap and the name line.
-        height: portrait + 4 + 4 + 18,
+        // Portrait, the badge hanging 4px below it, gap and the name line,
+        // which grows with the user's text size.
+        height: portrait +
+            4 +
+            4 +
+            (MediaQuery.textScalerOf(context).scale(12) * 18 / 12)
+                .ceilToDouble(),
         compact: compact,
         itemCount: operators.length,
         itemBuilder: (context, index) {

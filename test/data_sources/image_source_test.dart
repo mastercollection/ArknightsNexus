@@ -33,6 +33,7 @@ void main() {
       );
       expect(descriptor.candidateUrls, [
         '$imageRemoteBaseUrl/avatar/ASSISTANT/char_002_amiya.png',
+        '$imageRemoteBaseUrl/avatar/ASSISTANT/char_002_amiya_2.png',
       ]);
     });
 
@@ -76,6 +77,25 @@ void main() {
       expect(descriptor.candidateUrls, [
         '$imageRemoteBaseUrl/equipt/CMD-Y.png',
       ]);
+    });
+
+    test('the portrait of a form may stand under its elite 2 id alone', () {
+      List<String> files(String id) => [
+            for (final url
+                in buildImageDescriptor(CachedImageKind.portrait, id)!
+                    .candidateUrls)
+              url.split('/').last,
+          ];
+      expect(
+        files('char_1037_amiya3'),
+        ['char_1037_amiya3.png', 'char_1037_amiya3_2.png'],
+      );
+      // An outfit names its own picture.
+      expect(files('char_1037_amiya3_2'), ['char_1037_amiya3_2.png']);
+      expect(
+        files('char_311_mudrok_summer#6'),
+        ['char_311_mudrok_summer_6.png'],
+      );
     });
 
     test('builds portrait card paths and url', () {

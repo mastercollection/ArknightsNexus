@@ -23,6 +23,19 @@ final raAvailableSeasonsProvider = Provider<List<RaSeason>>(
   ],
 );
 
+/// The one of [seasons] the event banner [bannerId] opens: the game counts
+/// its seasons (`dis_perm_sandbox_2`). Null for one that is not there.
+RaSeason? raSeasonOfBanner(String bannerId, List<RaSeason> seasons) {
+  final id = switch (_bannerNumber.firstMatch(bannerId)?.group(1)) {
+    '1' => raSandSeason.id,
+    '2' => raAnchorSeason.id,
+    _ => null,
+  };
+  return seasons.where((season) => season.id == id).firstOrNull;
+}
+
+final _bannerNumber = RegExp(r'^dis_perm_sandbox_(\d+)');
+
 /// Appears with the first season that is ready.
 const raTool = NexusTool(
   id: 'ra',

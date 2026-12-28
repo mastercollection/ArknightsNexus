@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data_sources/region_code.dart';
-import '../../../domain/packs/tower.dart';
+import '../../../domain/packs/search_data.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../shared/app_prefs.dart';
 import '../../sss/sss_providers.dart';
@@ -10,6 +10,7 @@ import '../../sss/sss_tool.dart';
 import '../../tools/nexus_tool.dart';
 import '../../tools/tool_registry.dart';
 import '../search_match.dart';
+import 'packed_search_data.dart';
 import 'search_source.dart';
 
 /// The areas of Stationary Security Service by name, boss and client.
@@ -44,7 +45,9 @@ class SssSearchSource extends SearchSource {
 
   @override
   Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) =>
-      [sssPackProvider(region)];
+      packedSearchLoads(ref, region, _part, () => [sssPackProvider(region)]);
+
+  static List<SearchTower>? _part(SearchData data) => data.towers;
 
   @override
   Future<SearchHit?> find(Ref ref, String hitId) async =>
@@ -57,17 +60,19 @@ class SssSearchSource extends SearchSource {
 final sssSearchIndexProvider =
     FutureProvider<SearchIndex<SearchHit>>((ref) async {
   final i18n = ref.watch(i18nProvider);
+  final region = ref.watch(regionProvider);
   return sssSearchIndex(
-    await ref.watch(sssPackProvider(ref.watch(regionProvider)).future),
+    await packedSearchPart(ref, region, SssSearchSource._part) ??
+        SearchTower.listOf(await ref.watch(sssPackProvider(region).future)),
     i18n,
   );
 });
 
 /// The areas in the table's order, the training grounds after the others.
-SearchIndex<SearchHit> sssSearchIndex(TowerData data, NexusI18n i18n) {
+SearchIndex<SearchHit> sssSearchIndex(List<SearchTower> all, NexusI18n i18n) {
   final towers = [
     for (final training in [false, true])
-      for (final tower in data.towers)
+      for (final tower in all)
         if (tower.isTraining == training) tower,
   ];
   final hits = withTwinIds([

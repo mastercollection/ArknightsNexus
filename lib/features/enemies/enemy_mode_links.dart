@@ -1,9 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/operator.dart';
+import '../../domain/packs/autochess.dart';
+import '../../domain/packs/crisis_history.dart';
 import '../../domain/packs/level_index.dart';
 import '../../i18n/nexus_i18n.dart';
+import '../autochess/autochess_links.dart';
+import '../autochess/autochess_page.dart';
+import '../autochess/autochess_providers.dart';
+import '../autochess/autochess_tool.dart';
+import '../crisis/crisis_history_providers.dart';
 import '../crisis/crisis_providers.dart';
 import '../crisis/crisis_tool.dart';
+import '../operators/operators_common.dart' show unreleasedLabel;
+import '../operators/paradox/paradox_map_screen.dart' show paradoxMapPath;
 import '../ra/anchor/ra_anchor_paths.dart';
 import '../ra/anchor/ra_anchor_providers.dart';
 import '../ra/anchor/ra_anchor_season.dart';
@@ -13,6 +23,7 @@ import '../ra/sand/ra_sand_routes.dart';
 import '../ra/sand/ra_sand_season.dart';
 import '../rogue/rogue_providers.dart';
 import '../rogue/rogue_tool.dart';
+import '../shared/region_snapshot_providers.dart';
 import '../tools/nexus_tool.dart';
 import '../tools/tool_registry.dart';
 import 'enemy_appearances.dart';
@@ -41,6 +52,8 @@ final enemyModeLinksProvider =
       enemyId,
       of(AppearanceMode.integratedStrategies, rogueTool),
     ),
+    AppearanceMode.paradox:
+        _paradox(ref, levels[AppearanceMode.paradox] ?? const []),
     AppearanceMode.reclamation: [
       if (tools.offers(raTool))
         ..._reclamation(
@@ -49,8 +62,15 @@ final enemyModeLinksProvider =
           of(AppearanceMode.reclamation, raTool).toSet(),
         ),
     ],
+    AppearanceMode.contingency:
+        _contingency(ref, of(AppearanceMode.contingency, crisisTool)),
     AppearanceMode.hologram:
         _hologram(ref, of(AppearanceMode.hologram, crisisTool)),
+    AppearanceMode.stronghold: _stronghold(
+      ref,
+      enemyId,
+      levels[AppearanceMode.stronghold] ?? const [],
+    ),
   };
   return {
     for (final MapEntry(key: mode, value: found) in links.entries)
@@ -76,6 +96,100 @@ List<EnemyModeLink> _rogue(Ref ref, String enemyId, List<String> levels) {
         in ref.watch(rogueIndexProvider).valueOrNull?.topics ?? const [])
       if (themes.contains(topic.id))
         (label: topic.name, path: rogueEnemyPath(topic.id, enemyId)),
+  ];
+}
+
+/// `obt/memory/level_memory_angel_1` is the simulation of `char_103_angel`.
+final _memoryLevel = RegExp(r'^obt/memory/level_memory_([^_]+)_');
+
+/// The map of each simulation, under the name of its operator, in the order
+/// of the operator list.
+List<EnemyModeLink> _paradox(Ref ref, List<String> levels) {
+  final codes = {
+    for (final level in levels)
+      if (_memoryLevel.firstMatch(level) case final match?) match.group(1)!,
+  };
+  if (codes.isEmpty) {
+    return const [];
+  }
+  return [
+    for (final operator
+        in ref.watch(regionSnapshotProvider).valueOrNull?.operators ??
+            const <OperatorDetail>[])
+      if (operator.id.split('_') case [_, _, final code, ...]
+          when codes.contains(code))
+        (label: operator.name, path: paradoxMapPath(operator.id)),
+  ];
+}
+
+/// The maps of the seasons, each where it was first; one no season names is
+/// among those of [crisisLooseSeasonId].
+List<EnemyModeLink> _contingency(Ref ref, List<String> levels) {
+  final history =
+      levels.isEmpty ? null : ref.watch(crisisHistoryProvider).valueOrNull;
+  if (history == null) {
+    return const [];
+  }
+  final i18n = ref.watch(i18nProvider);
+  final maps = <String, (ContractSeason, ContractMap)>{};
+  // The oldest season comes last, and a map of its own before one that is
+  // back.
+  for (final returns in [true, false]) {
+    for (final season in history.seasons) {
+      for (final map in season.maps) {
+        if (map.returns == returns) {
+          maps[levelIndexKey(map.levelId)] = (season, map);
+        }
+      }
+    }
+  }
+  return [
+    for (final level in levels)
+      if (maps[level] case (final season, final map))
+        (
+          label: '${season.name} · ${map.code}',
+          path: crisisHistoryMapPath(season.id, map.id),
+        )
+      else if (ContractMap(id: level.split('/').last) case final map
+          when levelIndexKey(map.levelId) == level)
+        (
+          label: '${i18n.t('crisis.history.${map.kind.name}')} · ${map.code}',
+          path: crisisHistoryMapPath(crisisLooseSeasonId, map.id),
+        ),
+  ];
+}
+
+/// The enemies of the seasons. The seasons name most of theirs in the tables
+/// only, and play levels of each other, so their index is asked; without a
+/// list in it (an older pack) the folder of the level tells the season.
+List<EnemyModeLink> _stronghold(
+  Ref ref,
+  String enemyId,
+  List<String> levels,
+) {
+  final seasons = ref.watch(autochessLinkedSeasonsProvider);
+  if (seasons.isEmpty) {
+    return const [];
+  }
+  final i18n = ref.watch(i18nProvider);
+  final foes = ref.watch(autochessIndexProvider).valueOrNull?.foes ??
+      const <String, AutochessFoes>{};
+  bool has(AutochessSeasonInfo season) => switch (foes[season.id]) {
+        final foes? =>
+          foes.enemyIds.contains(enemyId) || levels.any(foes.levelIds.contains),
+        null => levels.any((level) => level.contains('/${season.id}/')),
+      };
+  return [
+    for (final season in seasons)
+      if (has(season))
+        (
+          label: [
+            autochessSeasonLabel(season),
+            if (season.unreleasedSource case final source?)
+              unreleasedLabel(i18n, source),
+          ].join(' · '),
+          path: autochessSeasonPath(season.id, page: 'enemies'),
+        ),
   ];
 }
 

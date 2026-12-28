@@ -3,8 +3,8 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/level_index.dart';
 import 'package:arknight_nexus/domain/packs/ra_sand.dart';
+import 'package:arknight_nexus/domain/packs/search_data.dart';
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
-import 'package:arknight_nexus/features/ra/anchor/ra_anchor_index.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_paths.dart';
 import 'package:arknight_nexus/features/ra/anchor/ra_anchor_season.dart';
 import 'package:arknight_nexus/features/ra/ra_season.dart';
@@ -184,7 +184,9 @@ void main() {
 
   test('a scene in the language of the region has no note on it', () {
     final index = raSearchIndex(
-      RaSearchData(anchor: RaAnchorIndex(raAnchorFixtureGuide(RegionCode.cn))),
+      RaSearchData(
+        anchor: SearchRaAnchor.of(raAnchorFixtureGuide(RegionCode.cn)),
+      ),
       const NexusI18n(RegionCode.cn),
     );
     expect(index['anchor/event/scene_afterparty_1_enter']!.value.label, '');
@@ -198,11 +200,13 @@ void main() {
         );
     final index = raSearchIndex(
       RaSearchData(
-        events: RaSandEvents(
-          encounters: [
-            encounter('event_forest_1'),
-            encounter('event_forest_2'),
-          ],
+        sand: SearchRaSand.of(
+          events: RaSandEvents(
+            encounters: [
+              encounter('event_forest_1'),
+              encounter('event_forest_2'),
+            ],
+          ),
         ),
       ),
       const NexusI18n(RegionCode.kr),

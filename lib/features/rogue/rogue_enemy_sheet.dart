@@ -82,6 +82,7 @@ class _EnemySheet extends ConsumerWidget {
       for (final appearance in appearances)
         ...appearance.spotsAt(emergency: emergency),
     ].any((spot) => spot.changesStats && rogueNumbersIn(enemy, spot) != null);
+    final beforeRules = rogueBeforeRules(appearances, emergency: emergency);
     final sameName = rogueSameNameNumbers(guide.released());
     String nameOf(RogueOperation operation) => switch (sameName[operation.id]) {
           final number? => i18n.t(
@@ -172,12 +173,12 @@ class _EnemySheet extends ConsumerWidget {
               growth: growth,
               floor: filter.floor,
               i18n: i18n,
-              // The rules of emergency operations differ, so the operation
-              // with the lowest number here need not have it in the battle.
-              nameOf: emergency ? null : nameOf,
+              // The rules of the operations differ, so the one with the
+              // lowest number here need not have it in the battle.
+              nameOf: beforeRules ? null : nameOf,
             ),
             for (final note in [
-              if (hasLevelNumbers || emergency) 'rogue.enemy.beforeRules',
+              if (hasLevelNumbers || beforeRules) 'rogue.enemy.beforeRules',
               if (numbers.someUnknown)
                 hasLevelNumbers
                     ? 'rogue.enemy.someUnknownNote'
@@ -229,9 +230,13 @@ class _EnemySheet extends ConsumerWidget {
                 name: nameOf(appearance.operation),
                 filter: filter,
                 growth: growth,
-                // Where all are alike the sheet has said them once.
+                // Where all are alike the sheet has said them once. Of an
+                // operation whose rules change them the row says so.
                 showNumbers: numbers != null &&
-                    (!numbers.isSingle || numbers.someUnknown),
+                    (!numbers.isSingle ||
+                        numbers.someUnknown ||
+                        !emergency &&
+                            rogueBeforeRules([appearance], emergency: false)),
                 i18n: i18n,
                 onOpen: (stageId) => open(rogueOperationPath(topicId, stageId)),
               ),
@@ -407,7 +412,7 @@ class _RowNumbers extends StatelessWidget {
   final RogueGrowth? growth;
   final int floor;
 
-  /// Whether to say so of the level's rules: an emergency operation has some.
+  /// Whether to say so of the level's rules.
   final bool beforeRules;
   final NexusI18n i18n;
 
@@ -562,7 +567,8 @@ class _OperationRowState extends ConsumerState<_OperationRow> {
               numbers: numbers,
               growth: widget.growth,
               floor: _floor,
-              beforeRules: emergency,
+              beforeRules:
+                  rogueBeforeRules([widget.appearance], emergency: emergency),
               i18n: i18n,
             ),
           ],

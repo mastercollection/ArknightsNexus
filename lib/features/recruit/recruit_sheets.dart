@@ -712,13 +712,22 @@ class _LookupState extends State<_Lookup> {
           ),
         ),
         const SizedBox(width: 8),
-        RdButton(
-          label: i18n.t('recruit.lookup.change'),
-          icon: Icons.swap_horiz,
-          variant: RdButtonVariant.ghost,
-          height: 40,
-          onPressed: () => setState(() => _operatorId = null),
-        ),
+        // Beside a button of large text the name has no room.
+        if (MediaQuery.textScalerOf(context).scale(10) > 14)
+          RdIconButton(
+            icon: Icons.swap_horiz,
+            tooltip: i18n.t('recruit.lookup.change'),
+            filled: false,
+            onPressed: () => setState(() => _operatorId = null),
+          )
+        else
+          RdButton(
+            label: i18n.t('recruit.lookup.change'),
+            icon: Icons.swap_horiz,
+            variant: RdButtonVariant.ghost,
+            height: 40,
+            onPressed: () => setState(() => _operatorId = null),
+          ),
       ],
     );
 

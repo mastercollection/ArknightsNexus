@@ -22,10 +22,15 @@ import '../services/region_sync_service.dart';
 import '../services/stage_service.dart';
 import '../services/user_data_file_service.dart';
 import '../services/user_data_service.dart';
+import 'browser_history.dart';
 import 'platform_providers_web.dart'
     if (dart.library.io) 'platform_providers_io.dart' as platform;
 
 final appLoggerProvider = Provider<AppLogger>(platform.createAppLogger);
+
+final browserHistoryProvider = Provider<BrowserHistory>(
+  (ref) => platform.createBrowserHistory(),
+);
 
 final regionCacheRepositoryProvider = Provider<RegionCacheRepository>(
   platform.createRegionCacheRepository,
@@ -185,3 +190,7 @@ final accountProfileProvider = FutureProvider<AccountProfile?>((ref) {
 /// (`NEXUS_ACCOUNT_PROXY_URL`) and has no import without one.
 const accountImportSupported = !bool.fromEnvironment('dart.library.js_util') ||
     AccountProxyClient.configured;
+
+/// [accountImportSupported], for tests to override.
+final accountImportSupportedProvider =
+    Provider<bool>((ref) => accountImportSupported);

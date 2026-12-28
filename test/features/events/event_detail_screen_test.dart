@@ -2,8 +2,10 @@ import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/image_source.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/packs/skins.dart';
 import 'package:arknight_nexus/domain/packs/stories.dart';
+import 'package:arknight_nexus/features/autochess/autochess_tool.dart';
 import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
@@ -17,6 +19,7 @@ import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/skins_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/stories_pack.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
@@ -25,9 +28,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/autochess_sample.dart';
 import '../../support/fake_pack_service.dart';
 import '../../support/fixtures/packs/events/events_fixture.dart';
 import '../../support/tool_test_support.dart';
+import '../stages/stages_ahead_fixture.dart';
 import 'events_test_support.dart';
 
 String _t(String key, [Map<String, Object?> params = const {}]) =>
@@ -357,6 +362,53 @@ void main() {
         );
 
         expect(find.text('M01'), findsOneWidget);
+      });
+
+      testWidgets('a season of the Stronghold Protocol leads to its guide',
+          (tester) async {
+        final events = eventsFixtureWith('act7d5', (entry) {
+          entry['id'] = autochessSampleInfo.id;
+          (entry['zones']! as List).cast<Map<String, Object?>>().first
+            ..['stages'] = [
+              ['act2autochess_m02', ''],
+            ];
+        });
+        final packs = eventsFakePacks(events: events);
+        putAutochessSample(packs);
+        await pumpEvents(
+          tester,
+          location: eventPath(autochessSampleInfo.id),
+          size: size,
+          packs: packs,
+          otherTools: const [autochessTool],
+        );
+
+        expect(
+          _box(tester, find.text('M02')).target,
+          autochessMapPath(autochessSampleInfo.id, 'act2autochess_m02'),
+        );
+        await _tap(tester, find.byKey(const Key('event-autochess')));
+        await tester.pump();
+        expect(
+          eventsTopLocation(tester),
+          autochessSeasonPath(autochessSampleInfo.id),
+        );
+      });
+
+      testWidgets('other events do not ask for the Stronghold Protocol',
+          (tester) async {
+        final packs = eventsFakePacks();
+        putAutochessSample(packs);
+        await pumpEvents(
+          tester,
+          location: eventPath('act46side'),
+          size: size,
+          packs: packs,
+          otherTools: const [autochessTool],
+        );
+        expect(find.byKey(const Key('event-autochess')), findsNothing);
+        expect(
+            packs.loads.where((load) => load.contains('autochess')), isEmpty);
       });
 
       testWidgets('a mode that stays has no end and no countdown',
@@ -846,6 +898,83 @@ void main() {
       await _tap(tester, farm);
       await pumpToolFrames(tester);
       expect(eventsTopLocation(tester), Uri.parse(farmEventsPath).path);
+    });
+
+    testWidgets('leads from an upcoming event to its story and its stages',
+        (tester) async {
+      final ahead = StagesAheadFixture.read();
+      final packs = eventsFakePacks(
+        events: EventsData(
+          events: fixture.events,
+          zoneNames: fixture.zoneNames,
+          annihilations: fixture.annihilations,
+          retros: fixture.retros,
+          upcoming: ahead.upcoming,
+        ),
+      )
+        ..put(
+          RegionCode.kr,
+          storiesPack,
+          StoriesData(
+            sets: const [
+              StorySet(
+                id: 'act56side',
+                kind: StoryKind.event,
+                unreleasedSource: 'cn',
+              ),
+            ],
+          ),
+        )
+        ..put(
+          RegionCode.kr,
+          previewPack,
+          ahead.data,
+          shard: PreviewShard.stages,
+        );
+      await pumpEvents(
+        tester,
+        location: eventPath('act56side'),
+        packs: packs,
+        otherTools: tools,
+      );
+      final stages = find.byKey(const Key('event-upcoming-stages'));
+      expect(
+        [
+          for (final tile in tester.widgetList<EventStageTile>(
+            _within(stages, find.byType(EventStageTile)),
+          ))
+            tile.stage.code,
+        ],
+        // Not the Challenge Mode of DS-EX-1.
+        ['DS-ST-1', 'DS-1', 'DS-EX-1'],
+      );
+      expect(
+        _box(tester, find.text('DS-1')).target,
+        StagesScreen.detailPath('act56side_01'),
+      );
+      expect(tester.takeException(), isNull);
+
+      await _tap(tester, story);
+      await pumpToolFrames(tester);
+      expect(eventsTopLocation(tester), storySetPath('act56side'));
+
+      // Stages of another event only.
+      await tester.pumpWidget(const SizedBox());
+      await pumpEvents(
+        tester,
+        location: eventPath('act54side'),
+        packs: packs,
+        otherTools: tools,
+      );
+      expect(story, findsNothing);
+      expect(
+        tester
+            .widgetList<EventStageTile>(
+              _within(stages, find.byType(EventStageTile)),
+            )
+            .map((tile) => tile.stage.code),
+        ['SR-1'],
+      );
     });
 
     testWidgets('are not there without the tools', (tester) async {

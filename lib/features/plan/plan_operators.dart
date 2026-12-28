@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../domain/packs/operator_forms.dart';
 import '../../domain/packs/preview.dart';
+import '../../domain/user_data.dart';
 import '../../services/plan_cost_service.dart';
+import '../../services/plan_form_modules.dart';
 import '../shared/operator_lookup.dart';
 import '../shared/preview_content.dart';
 
@@ -25,12 +28,63 @@ final planOperatorOfProvider = FutureProvider.autoDispose
   return PlanOperatorDetail.of(
     lookup.detail,
     baseId: lookup.baseId,
-    formModuleIds: {
-      for (final module in lookup.formModules) module.uniEquipId,
-    },
     extrasFailed: lookup.extrasFailed,
   );
 });
+
+/// The user's plan for the pages of [region]. A plan from before the forms of
+/// an operator had their own can hold their modules: those move to the plans
+/// of the forms first, once, and stay where they are for as long as the pack
+/// with the forms cannot be loaded.
+///
+/// [read] is the `read` of a container, or the `watch` of a provider that is
+/// to follow the pack.
+Future<UserPlan> loadUserPlan(
+  T Function<T>(ProviderListenable<T> provider) read,
+  RegionCode region,
+) async {
+  final userData = read(userDataServiceProvider);
+  final plan = await userData.getUserPlan();
+  try {
+    final operators = read(operatorServiceProvider);
+    var old = false;
+    for (final planned in plan.operators) {
+      if (planned.current.modules.isEmpty && planned.target.modules.isEmpty) {
+        continue;
+      }
+      // Asked of the region's own data, so that no page waits for the pack
+      // without a reason.
+      final detail =
+          await operators.getOperatorDetail(region, planned.operatorId);
+      if (detail == null) {
+        continue;
+      }
+      final own = ownModulesOf(detail);
+      old = detail.modules.any(
+        (module) =>
+            !own.contains(module) &&
+            (planned.current.module(module.uniEquipId) != null ||
+                planned.target.module(module.uniEquipId) != null),
+      );
+      if (old) {
+        break;
+      }
+    }
+    if (!old) {
+      return plan;
+    }
+    final costService = read(planCostServiceProvider);
+    final forms = await read(operatorFormsOfProvider(region).future);
+    return await userData.changeUserPlan(
+      (plan) => moveFormModules(costService, plan, forms.forms),
+    );
+  } catch (error, stackTrace) {
+    // The plan itself is readable, and keeps the modules as they are.
+    read(appLoggerProvider)
+        .warning('form modules not moved', error, stackTrace);
+    return plan;
+  }
+}
 
 /// The operators of a plan the region has data of, in the order asked for.
 class PlanOperators {

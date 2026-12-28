@@ -1,7 +1,9 @@
 import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
+import 'package:arknight_nexus/domain/packs/gallery.dart';
 import 'package:arknight_nexus/features/gallery/gallery_tool.dart';
 import 'package:arknight_nexus/features/search/sources/gallery_search_source.dart';
+import 'package:arknight_nexus/features/shared/app_prefs.dart';
 import 'package:arknight_nexus/services/normalizers/packs/gallery_pack.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,13 +13,19 @@ import '../../../support/fixtures/packs/gallery/gallery_fixture.dart';
 import '../../../support/tool_test_support.dart';
 import '../search_test_support.dart';
 
-ProviderContainer _container({bool available = true}) => searchContainer(
+ProviderContainer _container({
+  bool available = true,
+  GalleryData? data,
+  bool includeUnreleased = true,
+}) =>
+    searchContainer(
       tools: [fakeTool(galleryTool.id, available: available)],
       overrides: [
         packServiceProvider.overrideWithValue(
           FakePackService()
-            ..put(RegionCode.kr, galleryPack, galleryFixtureData()),
+            ..put(RegionCode.kr, galleryPack, data ?? galleryFixtureData()),
         ),
+        includeUnreleasedProvider.overrideWithValue(includeUnreleased),
       ],
     );
 
@@ -45,6 +53,22 @@ void main() {
     final chapter = await searchHits(container, 'gallery', '14');
     expect(hitIds(chapter), ['setId_mainline_2_6']);
     expect(chapter.single.subtitle, contains('14'));
+  });
+
+  test('marks a story of a region ahead, or leaves it out', () async {
+    Future<List<(String, String?)>> hits({required bool include}) async => [
+          for (final hit in await searchHits(
+            _container(
+              data: galleryAheadFixtureData(),
+              includeUnreleased: include,
+            ),
+            'gallery',
+            '昨日海',
+          ))
+            (hit.id, hit.unreleasedSource),
+        ];
+    expect(await hits(include: true), [('setId_ssLine_act52side', 'cn')]);
+    expect(await hits(include: false), isEmpty);
   });
 
   test('only with the tool', () async {

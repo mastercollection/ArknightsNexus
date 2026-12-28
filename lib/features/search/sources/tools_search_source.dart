@@ -58,6 +58,8 @@ class ToolsSearchSource extends SearchSource {
 
   SearchEntry<SearchHit> _entry(NexusTool tool, NexusI18n i18n) {
     final summary = i18n.t(tool.summaryKey);
+    final keywordsKey = 'search.keywords.${tool.id}';
+    final keywords = i18n.t(keywordsKey);
     return SearchEntry(
       SearchHit(
         sourceId: id,
@@ -70,7 +72,10 @@ class ToolsSearchSource extends SearchSource {
       id: tool.slug,
       names: [i18n.t(tool.titleKey)],
       details: [summary],
-      keywords: [tool.id],
+      keywords: [
+        tool.id,
+        if (keywords != keywordsKey) ...keywords.split(', '),
+      ],
     );
   }
 

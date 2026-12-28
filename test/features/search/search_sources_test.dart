@@ -9,6 +9,25 @@ import '../../support/tool_test_support.dart';
 import 'search_test_support.dart';
 
 void main() {
+  test('tools: found by the words players use', () async {
+    final tools = [
+      for (final id in ['skins', 'skin_planner', 'gacha', 'recruit'])
+        fakeTool(id),
+    ];
+    Future<Set<String>> found(String text, RegionCode region) async => hitIds(
+          await searchHits(
+            searchContainer(tools: tools, region: region),
+            'tools',
+            text,
+          ),
+        ).toSet();
+    expect(await found('스킨', RegionCode.kr), {'skins', 'skin_planner'});
+    expect(await found('공채', RegionCode.kr), {'recruit'});
+    expect(await found('皮肤', RegionCode.cn), {'skins', 'skin_planner'});
+    expect(await found('ガチャ', RegionCode.jp), {'gacha'});
+    expect(await found('costume', RegionCode.en), {'skins', 'skin_planner'});
+  });
+
   test('tools: every available one with nothing typed, in the hub order',
       () async {
     final tools = [

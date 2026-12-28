@@ -439,7 +439,9 @@ void main() {
         await open(tester, 'enemy_0000_nobody', size);
 
         expect(find.text('이 적을 찾을 수 없습니다'), findsOneWidget);
-        expect(find.text('enemy_0000_nobody'), findsOneWidget);
+        // Why it may be, and not the id.
+        expect(find.textContaining('숨겨 둔 미실장 콘텐츠'), findsOneWidget);
+        expect(find.textContaining('enemy_0000_nobody'), findsNothing);
         await tester.tap(find.text('적 목록으로'));
         await tester.pumpAndSettle();
         expect(toolLocation(tester), '/tools/enemies');

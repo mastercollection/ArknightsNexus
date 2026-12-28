@@ -123,7 +123,7 @@ class _EnemyDetailViewState extends ConsumerState<EnemyDetailView> {
       return RdStatePanel(
         kind: RdStateKind.empty,
         title: i18n.t('enemies.notFound'),
-        message: widget.enemyId,
+        message: i18n.t('common.missing.message'),
         action: onBackToList == null
             ? null
             : RdButton(

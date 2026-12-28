@@ -227,25 +227,22 @@ class _StatTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          // The difference goes under a number that large text makes wide.
+          Wrap(
+            spacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
-              Flexible(
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: RdText.mono(fontSize: 17, fontWeight: FontWeight.w700),
-                ),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: RdText.mono(fontSize: 17, fontWeight: FontWeight.w700),
               ),
-              if (delta != null) ...[
-                const SizedBox(width: 6),
+              if (delta != null)
                 Text(
                   delta!,
                   style: RdText.mono(fontSize: 12, color: RdColors.warningText),
                 ),
-              ],
             ],
           ),
           const SizedBox(height: 8),

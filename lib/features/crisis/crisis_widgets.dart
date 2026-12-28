@@ -37,7 +37,7 @@ class CrisisDataState extends ConsumerWidget {
       data: (_) => RdStatePanel(
         kind: RdStateKind.empty,
         title: i18n.t('crisis.missing.title'),
-        message: i18n.t('crisis.missing.message'),
+        message: i18n.t('common.missing.message'),
         action: RdButton(
           label: i18n.t('crisis.missing.action'),
           variant: RdButtonVariant.tonal,
@@ -80,9 +80,8 @@ class CrisisSeasonLabel extends StatelessWidget {
 }
 
 /// `2025-08-28`, with the region it is from when that is not the reader's.
-String crisisSeasonDate(HologramSeason season) {
-  final date = formatEventDate(season.start);
-  final source = season.source;
+String crisisSeasonDate(int start, String? source) {
+  final date = formatEventDate(start);
   return source == null ? date : '${source.toUpperCase()} $date';
 }
 

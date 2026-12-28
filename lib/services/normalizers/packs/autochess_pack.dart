@@ -23,6 +23,11 @@ final class AutochessPackSpec extends PackSpec<AutochessData> {
   @override
   int get formatVersion => 1;
 
+  /// 2: the enemies that stand in for others, and which equipment is used up.
+  /// 3: the enemies of every season in the index.
+  @override
+  int get buildRevision => 3;
+
   @override
   List<String> get tables => const [
         _activityTable,
@@ -85,7 +90,13 @@ final class AutochessPackSpec extends PackSpec<AutochessData> {
       ..sort((a, b) => b.startTime.compareTo(a.startTime));
     return {
       AutochessData.indexShard: AutochessData(
-        index: AutochessIndex(seasons: infos),
+        index: AutochessIndex(
+          seasons: infos,
+          foes: {
+            for (final info in infos)
+              info.id: AutochessFoes.of(seasons[info.id]!),
+          },
+        ),
       ),
       for (final MapEntry(:key, :value) in seasons.entries)
         key: AutochessData(season: value),

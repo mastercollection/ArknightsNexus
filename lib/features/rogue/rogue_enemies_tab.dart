@@ -238,8 +238,8 @@ class _RogueEnemiesTabState extends ConsumerState<RogueEnemiesTab> {
               ],
               const SizedBox(height: 14),
               Text(
-                i18n.t('rogue.count', {
-                  'shown': shown.length,
+                i18n.t('enemies.countOf', {
+                  'count': shown.length,
                   'total': enemies.length,
                 }),
                 style: RdText.small,

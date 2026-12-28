@@ -160,13 +160,16 @@ bool farmListsEvent(EventEntry event, DateTime now) =>
 /// `ahead` is the CN matrix with closed zones: what players measured there
 /// while the event ran. It stands in wherever the user's own statistics have
 /// no count of a stage, or too few clears to go by.
+///
+/// `stagesAhead` are the stages the region lacks that have a page here.
 class FarmEventPlan {
   FarmEventPlan({
     required EventsData events,
     required FarmingTable table,
     PenguinMatrix? ahead,
+    Set<String> stagesAhead = const {},
     required DateTime now,
-  }) : events = _build(events, table, _AheadRates(ahead), now);
+  }) : events = _build(events, table, _AheadRates(ahead), stagesAhead, now);
 
   final List<FarmEvent> events;
 
@@ -177,6 +180,7 @@ class FarmEventPlan {
     EventsData data,
     FarmingTable table,
     _AheadRates ahead,
+    Set<String> stagesAhead,
     DateTime now,
   ) {
     final seconds = EventService.epochSecondsOf(now);
@@ -263,7 +267,7 @@ class FarmEventPlan {
       for (final event in running) own(event, FarmEventPhase.running),
       for (final event in announced) own(event, FarmEventPhase.announced),
       for (final event in data.upcoming)
-        _upcoming(data, event, table, ahead, permanentOf),
+        _upcoming(data, event, table, ahead, stagesAhead, permanentOf),
     ].nonNulls.toList();
   }
 
@@ -272,6 +276,7 @@ class FarmEventPlan {
     UpcomingEvent event,
     FarmingTable table,
     _AheadRates ahead,
+    Set<String> stagesAhead,
     FarmStageRow? Function(FarmMaterial material) permanentOf,
   ) {
     final drops = [
@@ -283,7 +288,8 @@ class FarmEventPlan {
               stageId: stage.stageId,
               code: stage.code,
               // The region had the first run of a rerun, with its stages.
-              stageKnown: table.stage(stage.stageId) != null,
+              stageKnown: table.stage(stage.stageId) != null ||
+                  stagesAhead.contains(stage.stageId),
               sanity: stage.sanity,
               frequency: drop.occPercent,
               isRare: drop.isRare,

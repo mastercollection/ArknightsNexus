@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data_sources/image_source.dart';
 import '../../domain/packs/crisis_history.dart';
@@ -8,7 +9,10 @@ import '../../ui/redesign/rd_widgets.dart';
 import '../../widgets/cached_image.dart';
 import '../events/events_providers.dart';
 import '../events/events_widgets.dart';
+import '../medals/medals_tool.dart';
 import '../shared/region_async.dart';
+import '../tools/nexus_tool.dart';
+import '../tools/tool_registry.dart';
 import 'crisis_history_providers.dart';
 import 'crisis_history_widgets.dart';
 import 'crisis_tool.dart';
@@ -222,6 +226,7 @@ class _Ratings extends ConsumerWidget {
   }
 }
 
+/// A medal; it opens in the medal codex.
 class _Medal extends ConsumerWidget {
   const _Medal({required this.medal});
 
@@ -237,8 +242,9 @@ class _Medal extends ConsumerWidget {
         : medal.needs > 0
             ? i18n.t('crisis.history.medal.all', {'count': medal.needs})
             : '';
-    return RdInset(
-      key: ValueKey('crisis-medal-${medal.id}'),
+    final opens = ref.watch(nexusToolsProvider).offers(medalsTool);
+    final row = Padding(
+      padding: const EdgeInsets.all(12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -310,7 +316,24 @@ class _Medal extends ConsumerWidget {
               ],
             ),
           ),
+          if (opens) ...[
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right, size: 20, color: RdColors.text3),
+          ],
         ],
+      ),
+    );
+    return Semantics(
+      button: opens,
+      child: Material(
+        key: ValueKey('crisis-medal-${medal.id}'),
+        color: RdColors.surface3,
+        borderRadius: BorderRadius.circular(RdRadii.inner),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: opens ? () => context.push(medalPath(medal.id)) : null,
+          child: row,
+        ),
       ),
     );
   }

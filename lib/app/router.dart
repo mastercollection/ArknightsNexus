@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'browser_history_guard.dart';
 import 'logging_navigator_observer.dart';
 import 'not_found_screen.dart';
 import 'page_transitions.dart';
@@ -36,15 +37,22 @@ final shellNavigatorKey = GlobalKey<NavigatorState>(
 
 final routerProvider = Provider<GoRouter>((ref) {
   final logger = ref.watch(appLoggerProvider);
-  return createRouter(
+  final guard = BrowserHistoryGuard(ref.watch(browserHistoryProvider));
+  final router = createRouter(
     observers: () => [LoggingNavigatorObserver(logger)],
+    rootObserver: guard,
     // Read once: routes are fixed for the router's lifetime.
     tools: ref.read(nexusToolsProvider),
   );
+  // The router joins the binding when the app is built, so after the guard.
+  WidgetsBinding.instance.addObserver(guard);
+  ref.onDispose(() => WidgetsBinding.instance.removeObserver(guard));
+  return router;
 });
 
 /// [observers] is called once per navigator (root and shell), since an
-/// observer can only watch one navigator.
+/// observer can only watch one navigator; [rootObserver] joins those of the
+/// root navigator, where the dialogs and sheets are.
 ///
 /// Rail / sidebar / tab bar switches go through one [SectionSwitchSignal]
 /// shared by the shell and the pages, so they appear without a transition;
@@ -54,6 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// next to the hub.
 GoRouter createRouter({
   List<NavigatorObserver> Function()? observers,
+  NavigatorObserver? rootObserver,
   List<NexusTool> tools = nexusTools,
 }) {
   final sectionSwitch = SectionSwitchSignal();
@@ -73,7 +82,10 @@ GoRouter createRouter({
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/',
-    observers: observers?.call(),
+    observers: [
+      ...?observers?.call(),
+      if (rootObserver != null) rootObserver,
+    ],
     errorPageBuilder: (context, state) {
       final location = state.uri.toString();
       return page(

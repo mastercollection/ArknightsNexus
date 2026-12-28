@@ -71,7 +71,10 @@ class RdFacetChips<T> extends StatelessWidget {
     final gap = compact ? 6.0 : 8.0;
     final chips = Wrap(
       spacing: gap,
-      runSpacing: math.max(0, gap - RdTapTarget.extra(context, _height)),
+      runSpacing: math.max(
+          0,
+          gap -
+              RdTapTarget.extra(context, RdChip.drawnHeight(context, _height))),
       children: [
         for (final option in facet.options) _chip(option),
       ],

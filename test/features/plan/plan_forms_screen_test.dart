@@ -25,9 +25,7 @@ const _guard = PlanFormsFixture.guard;
 const _medic = PlanFormsFixture.medic;
 const _shu = PlanFormsFixture.shu;
 
-/// The forms have the art of elite 2 alone: the image source has no file
-/// under the bare id of the Medic form.
-const _formArt = ['${_guard}_2', '${_medic}_2'];
+const _formArt = [_guard, _medic];
 const _ahead = PlanFormsFixture.aheadModule;
 
 /// The forms of an operator and the modules of a region ahead on the plan
@@ -158,6 +156,19 @@ void main() {
               .operatorId,
           _medic,
         );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('the plan of a form leads to the page of the form',
+          (tester) async {
+        save([defaultPlan(_guard)]);
+        await pump(tester, size: size);
+        await openPlanDetail(tester, _guard);
+        await tapPlanKey(tester, 'plan-open-operator');
+        expect(find.text('operator:$_guard'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(OperatorPlanScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 
@@ -330,39 +341,61 @@ void main() {
     expect(key('plan-step-$_shu-module-1-3'), findsOneWidget);
   });
 
-  testWidgets('modules of the forms leave an old plan of Amiya',
-      (tester) async {
-    final plan = defaultPlan(_amiya);
-    var target = plan.target;
-    for (final id in [
-      'uniequip_002_amiya',
-      ...PlanFormsFixture.formModules,
-    ]) {
-      target = target.withModuleStage(id, targetStage: 3);
-    }
-    save([plan.copyWith(target: target)]);
-    // Also while the pack that has the forms cannot be loaded.
-    fixture.packs.down.addAll([operatorFormsPack.id, previewPack.id]);
-    await pump(tester, location: '/plan/$_amiya');
+  group('an old plan of Amiya with the modules of her forms', () {
+    /// As the app before the plans of the forms made it.
+    UserPlanOperator oldPlan() => _costService.createDefaultPlanOperator(
+          fixture.operators.firstWhere((operator) => operator.id == _amiya),
+        );
 
-    expect(key('plan-ahead-missing'), findsNothing);
-    await tapPlanKey(tester, 'plan-target-elite-0');
-    await settleSave(tester);
-    expect(
-      [
-        for (final module in saved(_amiya).target.modules)
-          if (module.targetStage > 0) module.moduleId,
-      ],
-      ['uniequip_002_amiya'],
-    );
-    expect(
-      saved(_amiya)
-          .target
-          .modules
-          .map((module) => module.moduleId)
-          .where(PlanFormsFixture.formModules.contains),
-      isEmpty,
-    );
+    Map<String, int> targetsOf(String id) => {
+          for (final module in saved(id).target.modules)
+            if (module.targetStage > 0) module.moduleId: module.targetStage,
+        };
+
+    for (final location in ['/plan', '/plan/$_amiya']) {
+      testWidgets('gives them plans of their own at $location', (tester) async {
+        save([oldPlan()]);
+        await pump(tester, location: location);
+
+        expect(
+          repository.data.selectedOperatorIds,
+          [_amiya, _guard, _medic],
+        );
+        expect(targetsOf(_amiya), {'uniequip_002_amiya': 3});
+        expect(targetsOf(_guard), {'uniequip_002_amiya2': 3});
+        expect(targetsOf(_medic), {'uniequip_002_amiya3': 3});
+        if (location == '/plan') {
+          for (final id in [_amiya, _guard, _medic]) {
+            expect(key('plan-operator-$id'), findsOneWidget);
+          }
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('keeps them through an edit until the forms can be loaded',
+        (tester) async {
+      save([oldPlan()]);
+      fixture.packs.down.addAll([operatorFormsPack.id, previewPack.id]);
+      await pump(tester, location: '/plan/$_amiya');
+
+      expect(key('plan-ahead-missing'), findsOneWidget);
+      await tapPlanKey(tester, 'plan-target-elite-0');
+      await settleSave(tester);
+      expect(saved(_amiya).target.elite, 0);
+      expect(targetsOf(_amiya), {
+        'uniequip_002_amiya': 3,
+        'uniequip_002_amiya2': 3,
+        'uniequip_002_amiya3': 3,
+      });
+
+      fixture.packs.down.clear();
+      await tapPlanKey(tester, 'plan-packs-retry');
+      expect(key('plan-ahead-missing'), findsNothing);
+      expect(targetsOf(_amiya), {'uniequip_002_amiya': 3});
+      expect(targetsOf(_guard), {'uniequip_002_amiya2': 3});
+      expect(targetsOf(_medic), {'uniequip_002_amiya3': 3});
+    });
   });
 
   group('while the modules of the region ahead cannot be loaded', () {
@@ -466,6 +499,31 @@ void main() {
     expect(repository.data.selectedOperatorIds, [_guard, _shu]);
     expect(saved(_shu).target.module(_ahead)?.targetStage, 1);
     expect(saved(_guard).target.skillLevels.take(2), [10, 10]);
+  });
+
+  testWidgets('an old shared plan of Amiya brings her forms', (tester) async {
+    final before =
+        fixture.operators.firstWhere((operator) => operator.id == _amiya);
+    final code = encodePlanShareCode([
+      PlanShareEntry.of(
+        _costService,
+        before,
+        _costService.createDefaultPlanOperator(before),
+      ),
+    ]);
+    await pump(tester, location: '/plan?p=$code');
+
+    for (final id in [_amiya, _guard, _medic]) {
+      expect(key('plan-import-row-$id'), findsOneWidget);
+    }
+    await tapPlanKey(tester, 'plan-import-merge');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(repository.data.selectedOperatorIds, [_amiya, _guard, _medic]);
+    expect(
+      saved(_medic).target.module('uniequip_002_amiya3')?.targetStage,
+      3,
+    );
   });
 
   testWidgets('the tiles of the forms show their class', (tester) async {

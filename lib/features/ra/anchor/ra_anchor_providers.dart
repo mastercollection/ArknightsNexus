@@ -37,12 +37,17 @@ final raAnchorEnemiesOfProvider =
 final raAnchorEnemiesProvider =
     ofSelectedRegionFamily(raAnchorEnemiesOfProvider);
 
-/// The one search of the guide; every tab narrows its list with it.
+/// The one search of the guide; every tab narrows its list with it. Each page
+/// of the guide has its own, and its own [raAnchorSectionProvider] of the
+/// events: see `RaAnchorScreen`.
 final raAnchorQueryProvider = StateProvider.autoDispose<String>((ref) => '');
 
 /// Which part of a tab is open, for the tabs that have parts.
 final raAnchorSectionProvider =
     StateProvider.autoDispose.family<int, RaAnchorTab>((ref, tab) => 0);
+
+/// The place of the scenes among the parts of the events tab.
+const raAnchorScenesSection = 1;
 
 /// What the lists are narrowed to, by the name of the filter.
 final raAnchorFilterProvider =

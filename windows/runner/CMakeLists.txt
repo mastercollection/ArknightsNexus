@@ -31,6 +31,11 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTT
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 
+# Newer compilers set a std::mutex up at compile time, and a msvcp140.dll from
+# before 14.38 crashes when it locks such a mutex. The release does not bring
+# the runtime along, so the version on the user's computer counts.
+target_compile_definitions(${BINARY_NAME} PRIVATE "_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR")
+
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
@@ -44,6 +49,7 @@ add_library(text_recognizer STATIC "text_recognizer.cpp")
 target_compile_features(text_recognizer PRIVATE cxx_std_20)
 target_compile_options(text_recognizer PRIVATE /W4 /WX /EHsc)
 target_compile_definitions(text_recognizer PRIVATE "NOMINMAX")
+target_compile_definitions(text_recognizer PRIVATE "_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR")
 target_link_libraries(text_recognizer PUBLIC "windowsapp.lib")
 # Not beside the executable: that folder is what a release packs.
 set_target_properties(text_recognizer PROPERTIES

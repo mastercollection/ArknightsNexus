@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/account_profile.dart';
@@ -401,6 +402,28 @@ void main() {
         expect(router.canPop(), isTrue);
       });
     }
+
+    testWidgets('a build that cannot link one does not offer it',
+        (tester) async {
+      final cannot = accountImportSupportedProvider.overrideWithValue(false);
+      await pumpHomeArea(
+        tester,
+        size: phoneSize,
+        overrides: [...overrides, cannot],
+      );
+      expectNoErrors(tester);
+      expect(find.byKey(const Key('home-account')), findsNothing);
+
+      // One that is there, from imported user data, is shown all the same.
+      await tester.pumpWidget(const SizedBox());
+      await pumpHomeArea(
+        tester,
+        size: phoneSize,
+        userData: HomeMemoryUserDataRepository(UserData(account: profile())),
+        overrides: [...overrides, cannot],
+      );
+      expect(find.byKey(const Key('home-account')), findsOneWidget);
+    });
 
     testWidgets('sanity goes up while the page stays open', (tester) async {
       var time = now;

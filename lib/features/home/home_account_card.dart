@@ -13,7 +13,8 @@ import 'home_ticker.dart';
 /// import, or a call to link one. Opens the account page either way.
 ///
 /// Nothing while the user data is read or when it cannot be read: neither
-/// "linked" nor "not linked" would be true. [gap] is the space kept above
+/// "linked" nor "not linked" would be true. Nor in a build that cannot link
+/// one, whose account page only says so. [gap] is the space kept above
 /// the card.
 class HomeAccountCard extends ConsumerWidget {
   const HomeAccountCard({required this.compact, this.gap = 0, super.key});
@@ -31,6 +32,9 @@ class HomeAccountCard extends ConsumerWidget {
     }
     final i18n = ref.watch(i18nProvider);
     final profile = account.value;
+    if (profile == null && !ref.watch(accountImportSupportedProvider)) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: EdgeInsets.only(top: gap),
       child: profile == null

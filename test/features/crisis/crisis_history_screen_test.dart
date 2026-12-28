@@ -6,6 +6,8 @@ import 'package:arknight_nexus/features/crisis/crisis_history_providers.dart';
 import 'package:arknight_nexus/features/crisis/crisis_tool.dart';
 import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
+import 'package:arknight_nexus/features/medals/medals_tool.dart';
+import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/normalizers/packs/crisis_history_pack.dart';
 import 'package:arknight_nexus/services/normalizers/packs/level_index_pack.dart';
@@ -34,6 +36,7 @@ void main() {
     FakePackService? packs,
     FakeContractStageService? stages,
     RegionCode region = RegionCode.kr,
+    List<NexusTool> otherTools = const [],
     List<Override> overrides = const [],
   }) =>
       pumpCrisis(
@@ -43,6 +46,7 @@ void main() {
         region: region,
         packs: packs ?? contractPacks(region),
         stages: stages ?? FakeContractStageService(),
+        otherTools: otherTools,
         overrides: overrides,
       );
 
@@ -171,6 +175,28 @@ void main() {
           expect(images.requestedIds, contains(medal.id));
         }
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('a medal opens in the codex', (tester) async {
+        final medal = history.season(_risk)!.medals.first;
+        await pump(
+          tester,
+          size: size,
+          location: crisisHistorySeasonPath(_risk),
+        );
+        await tap(tester, crisisKey('crisis-medal-${medal.id}'));
+        // Without the codex there is nothing to open.
+        expect(toolTopLocation(tester), crisisHistorySeasonPath(_risk));
+
+        await tester.pumpWidget(const SizedBox());
+        await pump(
+          tester,
+          size: size,
+          location: crisisHistorySeasonPath(_risk),
+          otherTools: const [medalsTool],
+        );
+        await tap(tester, crisisKey('crisis-medal-${medal.id}'));
+        expect(toolTopLocation(tester), medalsTool.path);
       });
 
       testWidgets('a later season has the ratings of its scores',

@@ -491,7 +491,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
   }
 
   /// Names who is in [_lost]; null when nobody is.
-  String? _lostText(NexusI18n i18n) {
+  String? _lostText(NexusI18n i18n, Map<String, SimUnit> units) {
     final lost = _lost.value;
     if (lost.isEmpty) {
       return null;
@@ -503,7 +503,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
         SimRefusal.summoner => 'sim.lost.summon',
         _ => 'sim.lost.tile',
       };
-      (names[text] ??= []).add(_nameOf(id));
+      (names[text] ??= []).add(_nameOf(id, units));
     }
     return [
       for (final text in ['sim.lost.tile', 'sim.lost.limit', 'sim.lost.summon'])
@@ -513,8 +513,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
   }
 
   /// The name of a unit, also of a summon its operator no longer brings.
-  String _nameOf(String id) {
-    final units = _units;
+  static String _nameOf(String id, Map<String, SimUnit> units) {
     if (units[id] case final unit?) {
       return unit.name;
     }
@@ -1013,32 +1012,59 @@ class _SimTableState extends ConsumerState<_SimTable> {
 
   /// The training of a member, on phones.
   void _openDetails(NexusI18n i18n, String id) {
+    // The sheet is still drawn while it closes, and this page may be gone
+    // by then: what it builds from is its own.
+    final board = _board;
+    final boardKey = widget.boardKey;
+    final changes = Listenable.merge([_view, _lost]);
     unawaited(
       showRdSheet<void>(
         context: context,
-        builder: (sheet) => RdSheetFrame(
-          title: _nameOf(id),
-          closeLabel: i18n.t('sim.close'),
-          child: ListenableBuilder(
-            listenable: Listenable.merge([_view, _lost]),
-            builder: (_, __) => SimUnitDetails(
-              operatorId: id,
-              view: _view.value,
-              onView: (view) => _view.value = view,
-              onLoadout: (loadout) => _train(id, loadout),
-              placed: {for (final placement in _placed) placement.id},
-              // The map is behind the sheet.
-              onSummon: (summon) {
-                Navigator.of(sheet).pop();
-                _take(summon);
-              },
-              // The status line is too.
-              notice: _lost.value.keys
-                      .any((lost) => simUnitIdParts(lost).operatorId == id)
-                  ? _lostText(i18n)
-                  : null,
-            ),
-          ),
+        builder: (sheet) => Consumer(
+          builder: (_, ref, __) {
+            final units = ref.watch(simUnitsProvider);
+            final placed = board.standing(
+              ref.watch(
+                    simControllerProvider.select((s) => s.boards[boardKey]),
+                  ) ??
+                  const [],
+              units,
+            );
+            return RdSheetFrame(
+              title: _nameOf(id, units),
+              closeLabel: i18n.t('sim.close'),
+              child: ListenableBuilder(
+                listenable: changes,
+                builder: (_, __) => SimUnitDetails(
+                  operatorId: id,
+                  view: _view.value,
+                  onView: (view) {
+                    if (mounted) {
+                      _view.value = view;
+                    }
+                  },
+                  onLoadout: (loadout) {
+                    if (mounted) {
+                      _train(id, loadout);
+                    }
+                  },
+                  placed: {for (final placement in placed) placement.id},
+                  // The map is behind the sheet.
+                  onSummon: (summon) {
+                    Navigator.of(sheet).pop();
+                    if (mounted) {
+                      _take(summon);
+                    }
+                  },
+                  // The status line is too.
+                  notice: _lost.value.keys
+                          .any((lost) => simUnitIdParts(lost).operatorId == id)
+                      ? _lostText(i18n, units)
+                      : null,
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -1411,7 +1437,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
                 SimDrawTool.erase => 'sim.draw.hint.erase',
               },
             );
-    } else if (_lostText(i18n) case final lost?) {
+    } else if (_lostText(i18n, units) case final lost?) {
       text = lost;
       warn = true;
     } else if (refusal != null) {
@@ -1609,7 +1635,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
             children: [
               Expanded(
                 child: Text(
-                  _nameOf(id),
+                  _nameOf(id, units),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: RdText.sectionTitle.copyWith(fontSize: 17),
@@ -1702,7 +1728,7 @@ class _SimTableState extends ConsumerState<_SimTable> {
                 if (active != null) ...[
                   Text.rich(
                     TextSpan(
-                      text: _nameOf(active),
+                      text: _nameOf(active, units),
                       style: RdText.sectionTitle,
                     ),
                     maxLines: 1,

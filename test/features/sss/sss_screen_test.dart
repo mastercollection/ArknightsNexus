@@ -139,6 +139,23 @@ void main() {
     expect(find.text('강습 회로 칩'), findsOneWidget);
   });
 
+  testWidgets('a reward in the missions sheet closes it and opens the item',
+      (tester) async {
+    await pumpSss(tester, size: sssPhone);
+    await openSssTab(tester, 'history');
+    await tapSss(
+      tester,
+      find.descendant(
+        of: find.byKey(const ValueKey('sss-season-1')),
+        matching: find.byType(RdButton),
+      ),
+    );
+    await tapSss(tester, find.byType(SssRewardChip).last);
+
+    expect(find.byType(RdSheetFrame), findsNothing);
+    expect(toolTopLocation(tester), startsWith('/items/'));
+  });
+
   testWidgets('counts down to the next season between two', (tester) async {
     await pumpSss(tester, nowSeconds: 1792090800 - 2 * 86400 - 60);
 

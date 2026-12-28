@@ -481,7 +481,7 @@ class _ModuleCard extends StatelessWidget {
                         ? onStageTap
                         : null,
                   ),
-                if (onMissionsTap != null && source == null)
+                if (onMissionsTap != null)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: RdButton(

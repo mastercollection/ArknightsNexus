@@ -375,6 +375,20 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('large text keeps the cards whole', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpTool(
+          tester,
+          tool: enemiesTool,
+          size: size,
+          overrides: enemyOverrides(fixture),
+        );
+        final card = tester.getSize(find.byType(EnemyCard).first);
+        expect(card.height, greaterThan(190));
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('a region without data says so and offers a retry',
           (tester) async {
         var reads = 0;

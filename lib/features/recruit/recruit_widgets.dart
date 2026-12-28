@@ -467,42 +467,40 @@ class RecruitCandidateChip extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 1),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text.rich(
-                              TextSpan(
-                                children: [
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: recruitStars(i18n, entry.rarity),
+                                  style:
+                                      const TextStyle(color: RdColors.rarity),
+                                ),
+                                if (ownership != null)
                                   TextSpan(
-                                    text: recruitStars(i18n, entry.rarity),
-                                    style:
-                                        const TextStyle(color: RdColors.rarity),
-                                  ),
-                                  if (ownership != null)
-                                    TextSpan(
-                                      text: ' · $ownership',
-                                      style: TextStyle(
-                                        color: owned == null
-                                            ? RdColors.accentText
-                                            : RdColors.text3,
-                                      ),
+                                    text: ' · $ownership',
+                                    style: TextStyle(
+                                      color: owned == null
+                                          ? RdColors.accentText
+                                          : RdColors.text3,
                                     ),
-                                ],
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11),
+                                  ),
+                              ],
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11),
                           ),
-                          if (coming != null) ...[
-                            const SizedBox(width: 6),
+                          if (coming != null)
                             RecruitComingBadge(
                               operatorId: entry.operatorId,
                               view: view,
                               i18n: i18n,
                             ),
-                          ],
                         ],
                       ),
                     ],

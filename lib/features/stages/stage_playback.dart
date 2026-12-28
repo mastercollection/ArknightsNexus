@@ -2,6 +2,11 @@ import 'dart:math' as math;
 
 import '../../domain/stage.dart';
 
+/// A wait of this many seconds or more means that the enemy stays where it
+/// is: the level files write 999, 9999 or 99999 for it. The longest wait
+/// that ends by itself is 800 s.
+const stageEndlessWait = 900;
+
 /// An enemy on the map at a moment of the playback.
 class EnemyOnMap {
   const EnemyOnMap({
@@ -31,16 +36,14 @@ class StagePlayback {
   final Map<String, StageEnemy> _enemies;
   final _timings = <String, _PathTiming>{};
 
-  /// Seconds until the last enemy leaves the map (or, for enemies that
-  /// never move, until the last spawn).
+  /// Seconds until the last enemy leaves the map, or reaches the place where
+  /// it stays; for enemies that never move, until the last spawn.
   late final double duration = () {
     var end = detail.lastSpawnTime;
     for (final spawn in detail.spawns) {
       final timing = _timing(spawn);
       final last = spawn.time + spawn.interval * (spawn.count - 1);
-      if (timing.total.isFinite) {
-        end = math.max(end, last + timing.total);
-      }
+      end = math.max(end, last + timing.settled);
     }
     return end;
   }();
@@ -108,11 +111,17 @@ class _PathTiming {
         time += speed > 0 ? distance / speed : double.infinity;
       }
       _arrive.add(time);
-      time += step.wait;
+      if (time.isFinite) {
+        settled = time;
+      }
+      time += step.wait >= stageEndlessWait ? double.infinity : step.wait;
       _leave.add(time);
       _steps.add(step);
     }
     total = time;
+    if (total.isFinite) {
+      settled = total;
+    }
   }
 
   final _steps = <PathStep>[];
@@ -120,8 +129,12 @@ class _PathTiming {
   final _leave = <double>[];
 
   /// Seconds from spawning to leaving the map; infinite when it never
-  /// moves.
+  /// moves, or stays somewhere for good.
   late final double total;
+
+  /// Seconds from spawning until nothing changes any more: it has left, or
+  /// stands where it stays.
+  double settled = 0;
 
   /// The position [elapsed] seconds after spawning; null once it has left.
   (double, double)? at(double elapsed) {

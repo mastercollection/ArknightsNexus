@@ -7,22 +7,21 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../data_sources/region_code.dart';
 import '../../../domain/packs/ra_anchor.dart';
-import '../../../domain/packs/ra_sand.dart';
+import '../../../domain/packs/search_data.dart';
 import '../../../i18n/nexus_i18n.dart';
 import '../../enemies/enemies_tool.dart';
-import '../../ra/anchor/ra_anchor_index.dart';
 import '../../ra/anchor/ra_anchor_paths.dart';
 import '../../ra/anchor/ra_anchor_providers.dart';
 import '../../ra/anchor/ra_anchor_season.dart';
 import '../../ra/ra_tool.dart';
-import '../../ra/sand/ra_sand_links.dart';
 import '../../ra/sand/ra_sand_providers.dart';
 import '../../ra/sand/ra_sand_routes.dart';
 import '../../ra/sand/ra_sand_season.dart';
-import '../../ra/sand/ra_sand_widgets.dart' show raSandTrapOf, raSandTypeIcon;
+import '../../ra/sand/ra_sand_widgets.dart' show raSandTypeIcon;
 import '../../tools/nexus_tool.dart';
 import '../../tools/tool_registry.dart';
 import '../search_match.dart';
+import 'packed_search_data.dart';
 import 'search_source.dart';
 
 /// The items, enemies and events of both seasons of Reclamation Algorithm by
@@ -52,22 +51,35 @@ class RaSearchSource extends SearchSource {
   }
 
   @override
-  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) {
-    final anchor = raAnchorIndexOfProvider(region);
-    final stages =
-        ref.exists(anchor) ? ref.watch(anchor).valueOrNull?.guide.stages : null;
-    return [
-      ...super.loads(ref, region),
-      raSandCatalogueOfProvider(region),
-      raSandRegionsOfProvider(region),
-      raSandEventsOfProvider(region),
-      anchor,
-      for (final stage in stages ?? const <RaAnchorStage>[])
-        if (raAnchorEnemiesOfProvider((region, stage.id)) case final enemies
-            when !_isUnpublished(ref, enemies))
-          enemies,
-    ];
-  }
+  Iterable<FutureProvider<Object?>> loads(WidgetRef ref, RegionCode region) => {
+        ...super.loads(ref, region),
+        ...packedSearchLoads(
+          ref,
+          region,
+          _sandOf,
+          () => [
+            raSandCatalogueOfProvider(region),
+            raSandRegionsOfProvider(region),
+            raSandEventsOfProvider(region),
+          ],
+        ),
+        ...packedSearchLoads(ref, region, _anchorOf, () {
+          final anchor = raAnchorIndexOfProvider(region);
+          final stages = ref.exists(anchor)
+              ? ref.watch(anchor).valueOrNull?.guide.stages
+              : null;
+          return [
+            anchor,
+            for (final stage in stages ?? const <RaAnchorStage>[])
+              if (raAnchorEnemiesOfProvider((region, stage.id))
+                  case final enemies when !_isUnpublished(ref, enemies))
+                enemies,
+          ];
+        }),
+      };
+
+  static SearchRaSand? _sandOf(SearchData data) => data.sand;
+  static SearchRaAnchor? _anchorOf(SearchData data) => data.anchor;
 
   /// The enemies of most stages are in the level index, which only the
   /// published site has. Where it is missing, trying again does not help, and
@@ -89,8 +101,14 @@ class RaSearchSource extends SearchSource {
     if (hit != null) {
       return hit.value;
     }
-    // Missing because its part could not be loaded is not missing.
     final region = ref.watch(regionProvider);
+    final Object? packed = hitId.startsWith('$_sand/')
+        ? await packedSearchPart(ref, region, _sandOf)
+        : await packedSearchPart(ref, region, _anchorOf);
+    if (packed != null) {
+      return null;
+    }
+    // Missing because its part could not be loaded is not missing.
     await switch (hitId.split('/')) {
       [_sand, 'item', ...] =>
         ref.watch(raSandCatalogueOfProvider(region).future),
@@ -127,149 +145,31 @@ class RaSearchSource extends SearchSource {
   /// opens at the events, with the search for this one typed in.
   @override
   void open(BuildContext context, SearchHit hit) {
-    if (!hit.id.startsWith('$_anchor/event/')) {
+    if (hit.id.startsWith('$_anchor/event/')) {
+      unawaited(context.push(raAnchorScenesPath(hit.title)));
+    } else {
       super.open(context, hit);
-      return;
     }
-    final container = ProviderScope.containerOf(context, listen: false);
-    final query = container.listen(raAnchorQueryProvider, (_, __) {});
-    final section = container.listen(_anchorEventsSection, (_, __) {});
-    final router = GoRouter.of(context);
-    // A page of the season below keeps its own search when this one closes.
-    container.read(_openScenesProvider).add(router.routerDelegate);
-    container.read(raAnchorQueryProvider.notifier).state = hit.title;
-    container.read(_anchorEventsSection.notifier).state = _anchorScenes;
-    unawaited(router.push(locationOf(hit.id)));
-    // From its first frame on the page holds them itself.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      query.close();
-      section.close();
-    });
   }
 }
 
 const _sand = 'sand';
 const _anchor = 'anchor';
 
-final _anchorEventsSection = raAnchorSectionProvider(RaAnchorTab.events);
-
-/// The place of the scenes among the parts of the events tab.
-const _anchorScenes = 1;
-
-final _openScenesProvider = Provider<_OpenScenes>((ref) {
-  final scenes = _OpenScenes(ref);
-  ref.onDispose(scenes.dispose);
-  return scenes;
-});
-
-/// The scenes opened from the search whose pages have not closed. The pages
-/// of Relaunch Anchor share one search: when a scene's page closes, what was
-/// there before it comes back.
-///
-/// The stack of pages says when that is. The future of the push does not: it
-/// never completes once the page has changed its tab, which replaces its
-/// address but keeps its page key.
-class _OpenScenes {
-  _OpenScenes(this._ref);
-
-  final Ref _ref;
-  GoRouterDelegate? _router;
-
-  /// The lowest page first.
-  final _scenes = <_OpenScene>[];
-
-  /// Call before a scene is typed into the search and its page pushed.
-  void add(GoRouterDelegate router) {
-    if (router != _router) {
-      dispose();
-      _router = router..addListener(_follow);
-    }
-    _scenes.add(
-      _OpenScene(
-        below: _pagesOf(router.currentConfiguration.matches).toSet(),
-        query: _ref.read(raAnchorQueryProvider),
-        section: _ref.read(_anchorEventsSection),
-      ),
-    );
-  }
-
-  void dispose() {
-    _router?.removeListener(_follow);
-    _router = null;
-    _scenes.clear();
-  }
-
-  static Iterable<LocalKey> _pagesOf(List<RouteMatchBase> matches) sync* {
-    for (final match in matches) {
-      if (match is ShellRouteMatch) {
-        yield* _pagesOf(match.matches);
-      } else {
-        yield match.pageKey;
-      }
-    }
-  }
-
-  void _follow() {
-    final pages = _pagesOf(_router!.currentConfiguration.matches).toSet();
-    for (final (index, scene) in _scenes.indexed) {
-      final page = scene.page ??= pages.difference(scene.below).firstOrNull;
-      if (page != null && !pages.contains(page)) {
-        // Those above it are gone with it.
-        _scenes.removeRange(index, _scenes.length);
-        if (_scenes.isEmpty) {
-          dispose();
-        }
-        // The router can say so while it builds.
-        scheduleMicrotask(() => _restore(scene));
-        return;
-      }
-    }
-  }
-
-  void _restore(_OpenScene scene) {
-    if (_ref.exists(raAnchorQueryProvider)) {
-      _ref.read(raAnchorQueryProvider.notifier).state = scene.query;
-      _ref.read(_anchorEventsSection.notifier).state = scene.section;
-    }
-  }
-}
-
-class _OpenScene {
-  _OpenScene({
-    required this.below,
-    required this.query,
-    required this.section,
-  });
-
-  /// The pages there were before its own.
-  final Set<LocalKey> below;
-
-  /// Its own page, once the router has it.
-  LocalKey? page;
-
-  /// What the search and the events tab were at.
-  final String query;
-  final int section;
-}
-
 /// What of the seasons is loaded; a null part could not be.
 class RaSearchData {
   const RaSearchData({
-    this.catalogue,
-    this.regions,
-    this.events,
+    this.sand,
     this.anchor,
-    this.anchorStages = const {},
+    this.hasEnemies = true,
     this.enemyNames = const {},
   });
 
-  final RaSandCatalogue? catalogue;
-  final RaSandRegions? regions;
-  final RaSandEvents? events;
-  final RaAnchorIndex? anchor;
+  final SearchRaSand? sand;
+  final SearchRaAnchor? anchor;
 
-  /// The enemies of Relaunch Anchor, each with the codes of its stages.
-  final Map<String, List<String>> anchorStages;
+  /// Whether the app has pages for the enemies of Relaunch Anchor.
+  final bool hasEnemies;
 
   /// By id, from the region's snapshot; an enemy without one is not found.
   final Map<String, String> enemyNames;
@@ -298,33 +198,63 @@ final raSearchIndexOfProvider =
     }
   }
 
-  final (catalogue, regions, events, anchor, names) = await (
-    part(hasSand, raSandCatalogueOfProvider(region)),
-    part(hasSand, raSandRegionsOfProvider(region)),
-    part(hasSand, raSandEventsOfProvider(region)),
-    part(hasAnchor, raAnchorIndexOfProvider(region)),
-    part(true, raSandNamesOfProvider(region)),
-  ).wait;
-  final stages = hasEnemies
-      ? anchor?.guide.stages ?? const <RaAnchorStage>[]
-      : const <RaAnchorStage>[];
-  final enemies = await Future.wait([
-    for (final stage in stages)
-      part(true, raAnchorEnemiesOfProvider((region, stage.id))),
-  ]);
-  final anchorStages = <String, List<String>>{};
-  for (final (index, stage) in stages.indexed) {
-    for (final enemyId in enemies[index] ?? const <String>[]) {
-      (anchorStages[enemyId] ??= []).add(stage.code);
+  Future<SearchRaSand?> sandPart() async {
+    if (!hasSand) {
+      return null;
     }
-  }
-  return raSearchIndex(
-    RaSearchData(
+    final packed = await packedSearchPart(ref, region, RaSearchSource._sandOf);
+    if (packed != null) {
+      return packed;
+    }
+    final (catalogue, regions, events) = await (
+      part(true, raSandCatalogueOfProvider(region)),
+      part(true, raSandRegionsOfProvider(region)),
+      part(true, raSandEventsOfProvider(region)),
+    ).wait;
+    return SearchRaSand.of(
       catalogue: catalogue,
       regions: regions,
       events: events,
+    );
+  }
+
+  Future<SearchRaAnchor?> anchorPart() async {
+    if (!hasAnchor) {
+      return null;
+    }
+    final packed =
+        await packedSearchPart(ref, region, RaSearchSource._anchorOf);
+    if (packed != null) {
+      return packed;
+    }
+    final guide = (await part(true, raAnchorIndexOfProvider(region)))?.guide;
+    if (guide == null) {
+      return null;
+    }
+    final stages = hasEnemies ? guide.stages : const <RaAnchorStage>[];
+    final enemies = await Future.wait([
+      for (final stage in stages)
+        part(true, raAnchorEnemiesOfProvider((region, stage.id))),
+    ]);
+    return SearchRaAnchor.of(
+      guide,
+      enemyStages: SearchRaAnchor.enemyStagesOf([
+        for (final (index, stage) in stages.indexed)
+          (stage, enemies[index] ?? const []),
+      ]),
+    );
+  }
+
+  final (sand, anchor, names) = await (
+    sandPart(),
+    anchorPart(),
+    part(true, raSandNamesOfProvider(region)),
+  ).wait;
+  return raSearchIndex(
+    RaSearchData(
+      sand: sand,
       anchor: anchor,
-      anchorStages: anchorStages,
+      hasEnemies: hasEnemies,
       enemyNames: names?.enemies ?? const {},
     ),
     i18n,
@@ -360,52 +290,26 @@ SearchIndex<SearchHit> raSearchIndex(RaSearchData data, NexusI18n i18n) {
   ]);
 }
 
-/// The levels of a base building that share a name are one entry, the first
-/// of them: its page leads to the others.
 Iterable<SearchHit> _anchorItems(RaSearchData data, NexusI18n i18n) sync* {
-  final index = data.anchor;
-  if (index == null) {
-    return;
-  }
-  final repeated = <String>{};
-  for (final chain in index.chains) {
-    final names = <String>{};
-    for (final building in chain) {
-      if (!names.add(index.nameOf(building.itemId))) {
-        repeated.add(building.itemId);
-      }
-    }
-  }
   final season = i18n.t(raAnchorSeason.titleKey);
-  for (final item in index.guide.items) {
-    if (!repeated.contains(item.id)) {
-      final type = 'ra_anchor.type.${item.type}';
-      yield SearchHit(
-        sourceId: 'ra',
-        id: '$_anchor/item/${item.id}',
-        title: item.name,
-        subtitle: searchSubtitle([season, if (i18n.has(type)) i18n.t(type)]),
-        // What can be built has a picture, that of its device.
-        art: item.trapId == null ? SearchArt.icon : SearchArt.operator,
-        artId: item.trapId ?? '',
-        icon: Icons.category_outlined,
-      );
-    }
+  for (final item in data.anchor?.items ?? const <SearchRaAnchorItem>[]) {
+    final type = 'ra_anchor.type.${item.type}';
+    yield SearchHit(
+      sourceId: 'ra',
+      id: '$_anchor/item/${item.id}',
+      title: item.name,
+      subtitle: searchSubtitle([season, if (i18n.has(type)) i18n.t(type)]),
+      // What can be built has a picture, that of its device.
+      art: item.trapId == null ? SearchArt.icon : SearchArt.operator,
+      artId: item.trapId ?? '',
+      icon: Icons.category_outlined,
+    );
   }
 }
 
 Iterable<SearchHit> _sandItems(RaSearchData data, NexusI18n i18n) sync* {
-  final catalogue = data.catalogue;
-  if (catalogue == null) {
-    return;
-  }
   final season = i18n.t(raSandSeason.titleKey);
-  final rare = {
-    for (final animal in catalogue.livestock)
-      if (animal.rareItemId.isNotEmpty) animal.rareItemId,
-  };
-  for (final item in catalogue.items) {
-    final trapId = raSandTrapOf(catalogue, item.id);
+  for (final item in data.sand?.items ?? const <SearchRaSandItem>[]) {
     yield SearchHit(
       sourceId: 'ra',
       id: '$_sand/item/${item.id}',
@@ -414,10 +318,10 @@ Iterable<SearchHit> _sandItems(RaSearchData data, NexusI18n i18n) sync* {
         season,
         i18n.t('ra_sand.type.${item.type.name}'),
         // Named like the common animal.
-        if (rare.contains(item.id)) i18n.t('search.ra.rare'),
+        if (item.isRare) i18n.t('search.ra.rare'),
       ]),
-      art: trapId.isEmpty ? SearchArt.icon : SearchArt.operator,
-      artId: trapId,
+      art: item.trapId.isEmpty ? SearchArt.icon : SearchArt.operator,
+      artId: item.trapId,
       icon: raSandTypeIcon(item.type),
     );
   }
@@ -427,8 +331,9 @@ Iterable<SearchHit> _sandItems(RaSearchData data, NexusI18n i18n) sync* {
 const _stagesShown = 3;
 
 Iterable<SearchHit> _anchorEnemies(RaSearchData data, NexusI18n i18n) sync* {
+  final enemies = data.hasEnemies ? data.anchor?.enemyStages : null;
   for (final MapEntry(key: enemyId, value: stages)
-      in data.anchorStages.entries) {
+      in (enemies ?? const <String, List<String>>{}).entries) {
     if (data.enemyNames[enemyId] case final name?) {
       yield SearchHit(
         sourceId: 'ra',
@@ -451,39 +356,34 @@ Iterable<SearchHit> _anchorEnemies(RaSearchData data, NexusI18n i18n) sync* {
 }
 
 Iterable<SearchHit> _sandEnemies(RaSearchData data, NexusI18n i18n) sync* {
-  final RaSearchData(:catalogue, :regions, :enemyNames) = data;
-  if (catalogue == null || regions == null) {
-    return;
-  }
-  for (final foe in raSandFoesOf(catalogue, regions)) {
-    if (enemyNames[foe.enemyId] case final name?) {
+  for (final enemyId in data.sand?.enemyIds ?? const <String>[]) {
+    if (data.enemyNames[enemyId] case final name?) {
       yield SearchHit(
         sourceId: 'ra',
-        id: '$_sand/enemy/${foe.enemyId}',
+        id: '$_sand/enemy/$enemyId',
         title: name,
         subtitle: searchSubtitle([
           i18n.t(raSandSeason.titleKey),
           i18n.t('search.group.enemies'),
         ]),
         art: SearchArt.enemy,
-        artId: foe.enemyId,
+        artId: enemyId,
       );
     }
   }
 }
 
 Iterable<SearchHit> _anchorEvents(RaSearchData data, NexusI18n i18n) sync* {
-  final index = data.anchor;
-  if (index == null) {
+  final anchor = data.anchor;
+  if (anchor == null) {
     return;
   }
-  final source = index.guide.textRegion;
-  for (final MapEntry(key: title, value: scenes)
-      in index.scenesByTitle.entries) {
+  final source = anchor.textRegion;
+  for (final event in anchor.events) {
     yield SearchHit(
       sourceId: 'ra',
-      id: '$_anchor/event/${scenes.first.id}',
-      title: title,
+      id: '$_anchor/event/${event.id}',
+      title: event.name,
       subtitle: searchSubtitle([
         i18n.t(raAnchorSeason.titleKey),
         i18n.t('ra_anchor.events.scenes'),
@@ -499,17 +399,16 @@ Iterable<SearchHit> _anchorEvents(RaSearchData data, NexusI18n i18n) sync* {
 }
 
 Iterable<SearchHit> _sandEvents(RaSearchData data, NexusI18n i18n) sync* {
-  for (final encounter
-      in data.events?.encounters ?? const <RaSandEncounter>[]) {
+  for (final event in data.sand?.events ?? const <SearchRaSandEvent>[]) {
     yield SearchHit(
       sourceId: 'ra',
-      id: '$_sand/event/${encounter.id}',
-      title: encounter.title,
+      id: '$_sand/event/${event.id}',
+      title: event.title,
       subtitle: searchSubtitle([
         i18n.t(raSandSeason.titleKey),
         i18n.t('ra_sand.tab.encounters'),
         // A quest's step has the name of the quest here.
-        encounter.typeName,
+        event.typeName,
       ]),
       icon: Icons.forum_outlined,
     );

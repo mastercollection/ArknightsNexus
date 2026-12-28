@@ -37,23 +37,14 @@ class RaAnchorIndex {
   RaAnchorIndex(this.guide)
       : _items = {for (final item in guide.items) item.id: item},
         _stages = {for (final stage in guide.stages) stage.id: stage},
-        _tasks = {for (final task in guide.tasks) task.id: task} {
-    for (final building in guide.baseBuildings) {
-      _baseBuildings[building.itemId] = building;
-    }
-    for (final building in guide.baseBuildings) {
-      if (building.upgradeTo case final next?) {
-        _upgradedFrom[next] = building.itemId;
-      }
-    }
-  }
+        _tasks = {for (final task in guide.tasks) task.id: task},
+        _buildings = RaAnchorBuildings(guide.baseBuildings);
 
   final RaAnchorGuide guide;
   final Map<String, RaAnchorItem> _items;
   final Map<String, RaAnchorStage> _stages;
   final Map<String, RaAnchorTask> _tasks;
-  final _baseBuildings = <String, RaAnchorBaseBuilding>{};
-  final _upgradedFrom = <String, String>{};
+  final RaAnchorBuildings _buildings;
 
   RaAnchorItem? item(String id) => _items[id];
 
@@ -193,34 +184,14 @@ class RaAnchorIndex {
   RaAnchorFieldBuilding? fieldBuilding(String itemId) =>
       guide.fieldBuildings.where((e) => e.itemId == itemId).firstOrNull;
 
-  RaAnchorBaseBuilding? baseBuilding(String itemId) => _baseBuildings[itemId];
+  RaAnchorBaseBuilding? baseBuilding(String itemId) => _buildings[itemId];
 
   /// The levels of the base building [itemId] is one of, the lowest first.
-  List<RaAnchorBaseBuilding> chainOf(String itemId) {
-    var first = itemId;
-    final seen = {itemId};
-    for (var id = _upgradedFrom[first]; id != null && seen.add(id);) {
-      first = id;
-      id = _upgradedFrom[id];
-    }
-    final chain = <RaAnchorBaseBuilding>[];
-    for (String? id = first;
-        id != null && !chain.any((e) => e.itemId == id);
-        id = chain.last.upgradeTo) {
-      final building = _baseBuildings[id];
-      if (building == null) {
-        break;
-      }
-      chain.add(building);
-    }
-    return chain;
-  }
+  List<RaAnchorBaseBuilding> chainOf(String itemId) =>
+      _buildings.chainOf(itemId);
 
   /// Every base building once, with its levels.
-  late final List<List<RaAnchorBaseBuilding>> chains = [
-    for (final building in guide.baseBuildings)
-      if (!_upgradedFrom.containsKey(building.itemId)) chainOf(building.itemId),
-  ];
+  List<List<RaAnchorBaseBuilding>> get chains => _buildings.chains;
 
   /// The processing lines that make [itemId].
   List<RaAnchorProcess> processesMaking(String itemId) => [
@@ -402,26 +373,9 @@ class RaAnchorIndex {
   RaAnchorStage? stageOfMap(String mapId) =>
       guide.stages.where((stage) => mapsOf(stage).contains(mapId)).firstOrNull;
 
-  /// The scenes of one title. The table repeats most of them word for word
-  /// under other ids; only versions that read differently are kept.
-  late final Map<String, List<RaAnchorScene>> scenesByTitle = () {
-    final groups = <String, List<RaAnchorScene>>{};
-    final seen = <String>{};
-    for (final scene in guide.scenes) {
-      if (seen.add(
-        [
-          scene.title,
-          scene.text,
-          for (final choice in scene.choices)
-            '${choice.text}|${choice.operators}|${choice.profession}'
-                '|${choice.elite}',
-        ].join('\n'),
-      )) {
-        (groups[scene.title] ??= []).add(scene);
-      }
-    }
-    return groups;
-  }();
+  /// [RaAnchorGuide.scenesByTitle].
+  late final Map<String, List<RaAnchorScene>> scenesByTitle =
+      guide.scenesByTitle();
 
   /// How many entries of each tab a search for [query] finds.
   Map<RaAnchorTab, int> countsOf(String query) => {

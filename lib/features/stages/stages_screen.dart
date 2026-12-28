@@ -1101,6 +1101,10 @@ class _StageTile extends StatelessWidget {
                     children: [
                       Text(
                         stage.code,
+                        // Large already; a long one fills the card at twice
+                        // the size.
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.4),
                         style: RdText.mono(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,

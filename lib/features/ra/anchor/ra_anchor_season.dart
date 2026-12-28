@@ -29,6 +29,7 @@ List<RouteBase> raAnchorRoutes(NexusPageBuilder page) => [
           state,
           RaAnchorScreen(
             tab: RaAnchorTab.parse(state.uri.queryParameters['tab']),
+            query: state.uri.queryParameters[raAnchorQueryParameter],
           ),
         ),
       ),

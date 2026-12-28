@@ -9,8 +9,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.tab.areas': '구역',
     'sss.tab.cards': '장비',
     'sss.tab.history': '기록',
-    'sss.unreleased.description':
-        '선택한 서버에 아직 나오지 않은 내용입니다. {source} 서버의 공식 데이터를 그 서버의 언어로 표시합니다.',
     'sss.season.number': '시즌 {n}',
     'sss.season.numbers': '시즌 {numbers}',
     'sss.season.endsIn': '종료까지',
@@ -65,7 +63,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.medal.perfect':
         '쉽게 말해: 이 구역을 실수 없이 완벽하게 끝까지 클리어하기. 게임 문구를 풀어 쓴 것으로, 정확한 조건은 게임에 나와 있지 않습니다.',
     'sss.missing.title': '구역을 찾을 수 없습니다',
-    'sss.missing.message': '선택한 서버의 데이터에 없는 구역입니다.',
     'sss.missing.action': '보안 파견 열기',
   },
   'cn': {
@@ -75,7 +72,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.tab.areas': '区域',
     'sss.tab.cards': '装备',
     'sss.tab.history': '历史',
-    'sss.unreleased.description': '所选服务器尚未实装的内容，以 {source} 服务器的官方数据和原文显示。',
     'sss.season.number': '第{n}期',
     'sss.season.numbers': '第{numbers}期',
     'sss.season.endsIn': '距结束',
@@ -127,7 +123,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.medal.hidden': '加密奖章',
     'sss.medal.perfect': '简单来说：无失误地完美通关本区域。这是对游戏原文的解读，确切条件游戏中没有说明。',
     'sss.missing.title': '找不到该区域',
-    'sss.missing.message': '所选服务器的数据中没有该区域。',
     'sss.missing.action': '打开保全派驻',
   },
   'jp': {
@@ -137,8 +132,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.tab.areas': 'エリア',
     'sss.tab.cards': '装備',
     'sss.tab.history': '履歴',
-    'sss.unreleased.description':
-        '選択したサーバーにはまだ実装されていない内容です。{source} サーバーの公式データを原文のまま表示しています。',
     'sss.season.number': 'シーズン{n}',
     'sss.season.numbers': 'シーズン{numbers}',
     'sss.season.endsIn': '終了まで',
@@ -193,7 +186,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.medal.perfect':
         'つまり：このエリアをミスなく完璧にクリアする。ゲーム内の文章を読み解いたもので、正確な条件はゲームに記載されていません。',
     'sss.missing.title': 'エリアが見つかりません',
-    'sss.missing.message': '選択したサーバーのデータにないエリアです。',
     'sss.missing.action': '保全駐在を開く',
   },
   'tw': {
@@ -203,7 +195,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.tab.areas': '區域',
     'sss.tab.cards': '裝備',
     'sss.tab.history': '歷史',
-    'sss.unreleased.description': '所選伺服器尚未實裝的內容，以 {source} 伺服器的官方資料和原文顯示。',
     'sss.season.number': '第{n}期',
     'sss.season.numbers': '第{numbers}期',
     'sss.season.endsIn': '距結束',
@@ -255,7 +246,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.medal.hidden': '加密獎章',
     'sss.medal.perfect': '簡單來說：無失誤地完美通關本區域。這是對遊戲原文的解讀，確切條件遊戲中沒有說明。',
     'sss.missing.title': '找不到該區域',
-    'sss.missing.message': '所選伺服器的資料中沒有該區域。',
     'sss.missing.action': '開啟保全派駐',
   },
   'en': {
@@ -266,8 +256,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.tab.areas': 'Areas',
     'sss.tab.cards': 'Gear',
     'sss.tab.history': 'History',
-    'sss.unreleased.description':
-        'Not yet released on the selected server; shown with the official {source} server data in its own language.',
     'sss.season.number': 'Season {n}',
     'sss.season.numbers': 'Season {numbers}',
     'sss.season.endsIn': 'Ends in',
@@ -325,8 +313,6 @@ const Map<String, Map<String, String>> sssExtraMessages = {
     'sss.medal.perfect':
         "In plain words: finish this area flawlessly. This is our reading of the game's text; the game does not state the exact condition.",
     'sss.missing.title': 'Area not found',
-    'sss.missing.message':
-        "The selected server's data does not have this area.",
     'sss.missing.action': 'Open Stationary Security Service',
   },
 };

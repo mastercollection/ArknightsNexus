@@ -21,14 +21,55 @@ import 'ra_anchor_shops_tab.dart';
 import 'ra_anchor_stages_tab.dart';
 import 'ra_anchor_widgets.dart';
 
-/// `/tools/ra/anchor?tab=`: the guide of Relaunch Anchor.
-class RaAnchorScreen extends ConsumerWidget {
-  const RaAnchorScreen({this.tab = RaAnchorTab.items, super.key});
+/// `/tools/ra/anchor?tab=&q=`: the guide of Relaunch Anchor. A page opened
+/// with a search over another one leaves the search of that one alone.
+class RaAnchorScreen extends StatefulWidget {
+  const RaAnchorScreen({this.tab = RaAnchorTab.items, this.query, super.key});
 
   static const routeName = 'ra-anchor';
 
   /// The page keeps the open tab in its address, so a link to it and the way
   /// back from an entry both lead there.
+  final RaAnchorTab tab;
+
+  /// What the page starts with in its search, which the user then changes;
+  /// null for nothing. On the events it is a scene that is looked for.
+  final String? query;
+
+  @override
+  State<RaAnchorScreen> createState() => _RaAnchorScreenState();
+}
+
+class _RaAnchorScreenState extends State<RaAnchorScreen> {
+  late String _query = widget.query ?? '';
+  int _searches = 0;
+
+  /// Changing the tab drops the search from the address, not from the page.
+  @override
+  void didUpdateWidget(RaAnchorScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.query case final query? when query != oldWidget.query) {
+      _query = query;
+      _searches++;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ProviderScope(
+        key: ValueKey(_searches),
+        overrides: [
+          raAnchorQueryProvider.overrideWith((ref) => _query),
+          raAnchorSectionProvider(RaAnchorTab.events).overrideWith(
+            (ref) => _query.isEmpty ? 0 : raAnchorScenesSection,
+          ),
+        ],
+        child: _Guide(tab: widget.tab),
+      );
+}
+
+class _Guide extends ConsumerWidget {
+  const _Guide({required this.tab});
+
   final RaAnchorTab tab;
 
   @override

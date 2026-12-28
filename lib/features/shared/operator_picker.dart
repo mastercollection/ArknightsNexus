@@ -346,31 +346,41 @@ class _OperatorPickerState extends ConsumerState<_OperatorPicker> {
   /// How many are picked, and the button that returns them.
   Widget _buttons(NexusI18n i18n) {
     final max = widget.max;
-    return Row(
+    // Large text has no room for the count beside the buttons.
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 8,
+      runSpacing: 4,
       children: [
-        Expanded(
-          child: Text(
-            max == null
-                ? i18n.t('kit.picker.count', {'count': _picked.length})
-                : i18n.t('kit.picker.countOf', {
-                    'count': _picked.length,
-                    'max': max,
-                  }),
-            style: RdText.secondary,
-          ),
+        Text(
+          max == null
+              ? i18n.t('kit.picker.count', {'count': _picked.length})
+              : i18n.t('kit.picker.countOf', {
+                  'count': _picked.length,
+                  'max': max,
+                }),
+          style: RdText.secondary,
         ),
-        RdButton(
-          key: const ValueKey('operator-picker-clear'),
-          label: i18n.t('kit.picker.clear'),
-          variant: RdButtonVariant.ghost,
-          onPressed: _picked.isEmpty ? null : () => setState(_picked.clear),
-        ),
-        RdButton(
-          key: const ValueKey('operator-picker-confirm'),
-          label: i18n.t('kit.picker.confirm'),
-          variant: RdButtonVariant.primary,
-          onPressed: () => Navigator.of(context).pop(List<String>.of(_picked)),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            RdButton(
+              key: const ValueKey('operator-picker-clear'),
+              label: i18n.t('kit.picker.clear'),
+              variant: RdButtonVariant.ghost,
+              onPressed: _picked.isEmpty ? null : () => setState(_picked.clear),
+            ),
+            RdButton(
+              key: const ValueKey('operator-picker-confirm'),
+              label: i18n.t('kit.picker.confirm'),
+              variant: RdButtonVariant.primary,
+              onPressed: () =>
+                  Navigator.of(context).pop(List<String>.of(_picked)),
+            ),
+          ],
         ),
       ],
     );
@@ -391,7 +401,9 @@ class _OperatorPickerState extends ConsumerState<_OperatorPicker> {
       scrollable: false,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final height = constraints.maxHeight;
+          // Twice the text takes twice the room.
+          final height = constraints.maxHeight /
+              math.max(1, MediaQuery.textScalerOf(context).scale(10) / 10);
           final chips = Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: _chips(i18n, compact: compact),
@@ -508,19 +520,19 @@ class _OperatorRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Row(
+                        Wrap(
                           spacing: 6,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Flexible(
-                              child: Text(
-                                operator.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: RdColors.text,
-                                ),
+                            Text(
+                              operator.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: RdColors.text,
                               ),
                             ),
                             if (source != null)

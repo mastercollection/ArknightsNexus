@@ -8,6 +8,7 @@ import 'package:arknight_nexus/features/crisis/crisis_providers.dart';
 import 'package:arknight_nexus/features/crisis/crisis_tool.dart';
 import 'package:arknight_nexus/features/enemies/enemies_tool.dart';
 import 'package:arknight_nexus/features/shared/app_prefs.dart';
+import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/blob_store.dart';
 import 'package:arknight_nexus/services/normalizers/packs/crisis_history_pack.dart';
@@ -138,13 +139,14 @@ Future<UserDataService> pumpCrisis(
   FakeCrisisStageService? stages,
   UserDataService? userData,
   bool includeUnreleased = true,
+  List<NexusTool> otherTools = const [],
   List<Override> overrides = const [],
 }) async {
   final user = userData ?? UserDataService(HomeMemoryUserDataRepository());
   await pumpTool(
     tester,
     tool: crisisTool,
-    otherTools: [enemiesTool],
+    otherTools: [enemiesTool, ...otherTools],
     location: location,
     size: size,
     overrides: [

@@ -153,7 +153,7 @@ void main() {
       expect(levelIndexPack.tables, isEmpty);
       expect(levelIndexPack.sourceRegions(_kr), isEmpty);
       expect(levelIndexPack.formatVersion, 1);
-      expect(levelIndexPack.buildRevision, 4);
+      expect(levelIndexPack.buildRevision, 5);
     });
 
     test('puts every level in the shard of its folder group', () {
@@ -1017,6 +1017,74 @@ void main() {
         ]).changesStats,
         isTrue,
       );
+    });
+
+    test('says which enemies a rule changes outside emergencies', () {
+      Map<String, Object?> rune(
+        String key,
+        Object? mask,
+        Map<String, Object> values,
+      ) =>
+          {
+            'difficultyMask': mask,
+            'key': key,
+            'blackboard': [
+              for (final MapEntry(:key, :value) in values.entries)
+                {
+                  'key': key,
+                  'value': value is num ? value : 0.0,
+                  'valueStr': value is String ? value : null,
+                },
+            ],
+          };
+      List<String> changed(
+        List<Map<String, Object?>> runes, {
+        bool withStats = true,
+      }) {
+        final level = indexLevel(
+          'obt/roguelike/x',
+          _level(refs: [_ref('enemy_a'), _ref('enemy_b')], runes: runes),
+          withStats: withStats,
+        );
+        expect(
+          LevelIndexEntry.fromJson('obt/roguelike/x', level.toJson())
+              .enemies
+              .map((enemy) => enemy.changedByRules),
+          level.enemies.map((enemy) => enemy.changedByRules),
+        );
+        return [
+          for (final enemy in level.enemies)
+            if (enemy.changedByRules) enemy.enemyId,
+        ];
+      }
+
+      const mul = 'enemy_attribute_mul';
+      // `level_rogue4_b-7` and `level_rogue5_b-10-b`.
+      final all = rune(mul, 'ALL', {'atk': 1.3, 'max_hp': 1.3});
+      expect(changed([all]), ['enemy_a', 'enemy_b']);
+      expect(changed([all], withStats: false), isEmpty);
+      expect(
+        changed([
+          rune(mul, 'ALL', {'max_hp': 1.5, 'enemy': 'enemy_c|enemy_b'}),
+        ]),
+        ['enemy_b'],
+      );
+      expect(
+        changed([
+          rune('enemy_attribute_add', 'NORMAL', {
+            'def': 400,
+            'enemy_exclude': 'enemy_b',
+          }),
+        ]),
+        ['enemy_a'],
+      );
+      for (final other in [
+        rune(mul, 'FOUR_STAR', {'max_hp': 1.5}),
+        rune(mul, 'ALL', {'max_hp': 1.0, 'move_speed': 1.5}),
+        rune('char_attribute_mul', 'ALL', {'max_hp': 1.5}),
+      ]) {
+        expect(changed([other]), isEmpty);
+      }
     });
 
     test('keeps the numbers an enemy has under every name', () {

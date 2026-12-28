@@ -440,6 +440,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
                 )
               : ToolMissingView(
                   title: i18n.t('stages.missing'),
+                  message: i18n.t('common.missing.message'),
                   label: i18n.t('stages.backToList'),
                   path: NexusSection.stages.path,
                 );
@@ -2116,7 +2117,13 @@ class _EnemiesCardState extends State<_EnemiesCard> {
     ) =>
         Row(
           children: [
-            Flexible(child: Text(i18n.t(key), style: RdText.small)),
+            // Two words stay on one line; what is longer wraps.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.textScalerOf(context).scale(62),
+              ),
+              child: Text(i18n.t(key), style: RdText.small),
+            ),
             const SizedBox(width: 4),
             // The number takes what the label leaves, and shrinks there.
             Expanded(
@@ -2186,7 +2193,7 @@ class _EnemiesCardState extends State<_EnemiesCard> {
                         columns: MediaQuery.textScalerOf(context).scale(10) > 13
                             ? 2
                             : 3,
-                        gap: 6,
+                        gap: 10,
                         children: [
                           stat(
                             enemy,

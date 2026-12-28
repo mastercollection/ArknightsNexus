@@ -5,12 +5,17 @@ import 'package:go_router/go_router.dart';
 import '../../domain/packs/events.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../autochess/autochess_links.dart';
+import '../autochess/autochess_tool.dart';
 import '../farm/farm_event_plan.dart';
 import '../farm/farm_tool.dart';
 import '../operators/operators_common.dart';
 import '../shared/app_prefs.dart';
 import '../shared/number_format.dart';
 import '../shared/region_async.dart';
+import '../stages/stage_format.dart';
+import '../stages/stage_providers.dart';
+import '../stages/stages_screen.dart';
 import '../stories/stories_providers.dart';
 import '../stories/stories_tool.dart';
 import '../stories/story_links.dart';
@@ -64,7 +69,7 @@ class EventDetailScreen extends ConsumerWidget {
       body = RdStatePanel(
         kind: RdStateKind.empty,
         title: i18n.t('events.detail.missing.title'),
-        message: i18n.t('events.detail.missing.message'),
+        message: i18n.t('common.missing.message'),
         action: RdButton(
           label: i18n.t('events.detail.missing.action'),
           variant: RdButtonVariant.tonal,
@@ -115,6 +120,7 @@ class _EventBody extends ConsumerWidget {
             tableCosts: lookup.stageCosts,
           ),
           lookup: lookup,
+          autochessId: ref.watch(autochessSeasonOfEventProvider(event.id))?.id,
           i18n: i18n,
         ),
       if (event.drops.isNotEmpty)
@@ -374,6 +380,7 @@ class _Overview extends ConsumerWidget {
             ),
           ],
           _ToolLinks(
+            eventId: event.id,
             storySetId:
                 stories == null ? null : storySetOfEvent(stories, event)?.id,
             isFarmed: farmListsEvent(event, clock()),
@@ -389,11 +396,13 @@ class _Overview extends ConsumerWidget {
 /// one.
 class _ToolLinks extends ConsumerWidget {
   const _ToolLinks({
+    required this.eventId,
     required this.isFarmed,
     required this.i18n,
     this.storySetId,
   });
 
+  final String eventId;
   final String? storySetId;
 
   /// Whether the farming planner lists the event.
@@ -405,7 +414,8 @@ class _ToolLinks extends ConsumerWidget {
     final tools = ref.watch(nexusToolsProvider);
     final setId = tools.offers(storiesTool) ? storySetId : null;
     final farms = isFarmed && tools.offers(farmTool);
-    if (setId == null && !farms) {
+    final season = ref.watch(autochessSeasonOfEventProvider(eventId));
+    if (setId == null && !farms && season == null) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -414,6 +424,13 @@ class _ToolLinks extends ConsumerWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
+          if (season != null)
+            RdButton(
+              key: const Key('event-autochess'),
+              label: i18n.t(autochessTool.titleKey),
+              icon: autochessTool.icon,
+              onPressed: () => context.push(autochessSeasonPath(season.id)),
+            ),
           if (setId != null)
             RdButton(
               key: const Key('event-story'),
@@ -497,12 +514,17 @@ class _Zones extends StatelessWidget {
     required this.event,
     required this.costs,
     required this.lookup,
+    required this.autochessId,
     required this.i18n,
   });
 
   final EventEntry event;
   final EventStageCosts costs;
   final EventsLookup lookup;
+
+  /// The Stronghold Protocol season the event is, which has the maps the
+  /// stage table lacks.
+  final String? autochessId;
   final NexusI18n i18n;
 
   @override
@@ -622,7 +644,12 @@ class _Zones extends StatelessWidget {
               EventStageTile(
                 stage: stage,
                 i18n: i18n,
-                linked: lookup.stageIds.contains(stage.stageId),
+                target: lookup.stageIds.contains(stage.stageId)
+                    ? StagesScreen.detailPath(stage.stageId)
+                    : switch (autochessId) {
+                        final id? => autochessMapPath(id, stage.stageId),
+                        null => null,
+                      },
                 cost: costs.costOf(stage),
                 note: stage.openAt == null
                     ? null
@@ -702,7 +729,9 @@ class _Drops extends StatelessWidget {
             EventStageTile(
               stage: stage,
               i18n: i18n,
-              linked: lookup.stageIds.contains(id),
+              target: lookup.stageIds.contains(id)
+                  ? StagesScreen.detailPath(id)
+                  : null,
             ),
       ],
     );
@@ -1015,6 +1044,14 @@ class _UpcomingBody extends ConsumerWidget {
     final i18n = ref.watch(i18nProvider);
     final lookup =
         ref.watch(eventsLookupProvider).valueOrNull ?? EventsLookup.empty;
+    // Nothing is said of the archive or the stages while they load: the page
+    // stands without them.
+    final stories = ref.watch(storiesDataProvider).valueOrNull;
+    final zones = [
+      for (final group in ref.watch(stagesAheadProvider).valueOrNull?.groups ??
+          const <StageGroup>[])
+        if (group.ahead?.event?.id == event.id) ...group.zones,
+    ];
     final compact = context.rdLayout == RdLayout.compact;
     final source = event.unreleasedSource.toUpperCase();
     final estimate = event.estimatedStartTime;
@@ -1082,10 +1119,19 @@ class _UpcomingBody extends ConsumerWidget {
                 if (index > 0) SizedBox(height: compact ? 10 : 6),
                 fact,
               ],
-              _ToolLinks(isFarmed: event.farmStages.isNotEmpty, i18n: i18n),
+              _ToolLinks(
+                eventId: event.id,
+                storySetId: stories?.set(event.id)?.id,
+                isFarmed: event.farmStages.isNotEmpty,
+                i18n: i18n,
+              ),
             ],
           ),
         ),
+        if (zones.isNotEmpty) ...[
+          _gap,
+          _UpcomingStages(zones: zones, i18n: i18n),
+        ],
         if (event.operatorIds.isNotEmpty) ...[
           _gap,
           EventSection(
@@ -1110,6 +1156,73 @@ class _UpcomingBody extends ConsumerWidget {
           medals,
         ],
       ],
+    );
+  }
+}
+
+/// The stages an upcoming event has in its source region, each opening its
+/// page. As with a released event, Challenge Mode is left to that page.
+class _UpcomingStages extends StatelessWidget {
+  const _UpcomingStages({required this.zones, required this.i18n});
+
+  /// Never empty.
+  final List<StageZone> zones;
+  final NexusI18n i18n;
+
+  @override
+  Widget build(BuildContext context) {
+    final byZone = [
+      for (final zone in zones)
+        (
+          name: zone.name,
+          stages: [
+            for (final stage in zone.stages)
+              if (!stage.isChallengeMode) stage,
+          ],
+        ),
+    ];
+    return EventSection(
+      key: const Key('event-upcoming-stages'),
+      title: i18n.t('events.detail.stages'),
+      trailing: RdPill(
+        label: '${byZone.fold(0, (sum, zone) => sum + zone.stages.length)}',
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (index, zone) in byZone.indexed) ...[
+            if (index > 0) const SizedBox(height: 16),
+            if (zone.name.isNotEmpty) ...[
+              Text(
+                zone.name,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: RdColors.text,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final stage in zone.stages)
+                  EventStageTile(
+                    stage: EventStage(
+                      stageId: stage.stageId,
+                      code: stage.code,
+                    ),
+                    i18n: i18n,
+                    target: StagesScreen.detailPath(stage.stageId),
+                    cost: stage.apCost > 0 ? stage.apCost : null,
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
