@@ -477,7 +477,7 @@ void main() {
     await tap(tester, 'autochess-band');
     await tap(tester, 'autochess-band-sample_band_amiya');
     expect(find.text('일치단결'), findsOneWidget);
-    expect(find.text(_text('strategy.hp', {'hp': 25})), findsOneWidget);
+    expect(find.text('목표 HP 25'), findsOneWidget);
 
     await tap(tester, 'autochess-band');
     await tap(tester, 'autochess-band-sample_band_yan');

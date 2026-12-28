@@ -22,7 +22,7 @@ const Map<String, Map<String, String>> operatorsListExtraMessages = {
     'rd.operators.list2.position.all': '근거리·원거리',
     'rd.operators.list2.damage.physical': '물리',
     'rd.operators.list2.damage.magical': '마법',
-    'rd.operators.list2.damage.heal': '치료',
+    'rd.operators.list2.damage.heal': '치유',
     'rd.operators.list2.damage.none': '대미지 없음',
     'rd.operators.list2.damage.note': '세부 직군의 공격 유형 기준입니다.',
     'rd.operators.list2.obtain.recruit': '공개모집',

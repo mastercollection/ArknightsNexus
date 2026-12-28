@@ -4,7 +4,7 @@
 const Map<String, Map<String, String>> autochessDeckExtraMessages = {
   'kr': {
     'autochess_deck.mode.choose': '시뮬레이션 선택',
-    'autochess_deck.mode.single': '단독',
+    'autochess_deck.mode.single': '독립',
     'autochess_deck.mode.multi': '연합',
     'autochess_deck.enemies.noMode': '이 시즌의 시뮬레이션 데이터가 없습니다.',
     'autochess_deck.enemies.special': '특훈 적',
@@ -16,9 +16,9 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.enemies.rounds.note':
         "라운드를 열면 데이터에 적힌 적을 불러옵니다. '바뀔 수 있는 자리'는 특훈 적과 함께 등장하는 적이 일부를 대신하는 자리이며, 추가로 나오는 적이 아닙니다. 어느 자리에 누가 들어가는지는 게임 데이터를 바탕으로 한 저희의 해석입니다.",
     'autochess_deck.enemies.bosses.note':
-        '선택한 시뮬레이션에서의 HP입니다. 한 라운드에 보스 후보가 여럿이면 그중 하나가 나옵니다.',
+        '선택한 시뮬레이션에서의 체력입니다. 한 라운드에 보스 후보가 여럿이면 그중 하나가 나옵니다.',
     'autochess_deck.enemies.hpInferred':
-        '이 시즌의 데이터에는 가장 쉬운 시뮬레이션의 HP라고 명시된 값이 없습니다. 난이도 표시가 없는 값을 그 HP로 본 추정치입니다.',
+        '이 시즌의 데이터에는 가장 쉬운 시뮬레이션의 체력이라고 명시된 값이 없습니다. 난이도 표시가 없는 값을 그 체력으로 본 추정치입니다.',
     'autochess_deck.enemies.bosses.none': '이 시뮬레이션에는 보스가 없습니다.',
     'autochess_deck.enemies.firstHalf': '전반',
     'autochess_deck.enemies.secondHalf': '후반',
@@ -75,7 +75,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': '전략 선택',
     'autochess_deck.strategy.change': '전략 변경',
     'autochess_deck.strategy.remove': '전략 해제',
-    'autochess_deck.strategy.hp': 'HP {hp}',
     'autochess_deck.strategy.modes': '사용 가능: {modes}',
     'autochess_deck.strategy.modeCount': '시뮬레이션 {all}개 중 {count}개에서 사용 가능',
     'autochess_deck.noMatch': '조건에 맞는 항목이 없습니다.',
@@ -174,7 +173,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
   },
   'cn': {
     'autochess_deck.mode.choose': '选择模拟',
-    'autochess_deck.mode.single': '单人',
+    'autochess_deck.mode.single': '独立',
     'autochess_deck.mode.multi': '联合',
     'autochess_deck.enemies.noMode': '没有该赛季的模拟数据。',
     'autochess_deck.enemies.special': '特训敌人',
@@ -241,7 +240,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': '选择策略',
     'autochess_deck.strategy.change': '更换策略',
     'autochess_deck.strategy.remove': '取消策略',
-    'autochess_deck.strategy.hp': '生命值 {hp}',
     'autochess_deck.strategy.modes': '可用于：{modes}',
     'autochess_deck.strategy.modeCount': '可用于{all}种模拟中的{count}种',
     'autochess_deck.noMatch': '没有符合条件的项目。',
@@ -336,7 +334,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
   },
   'jp': {
     'autochess_deck.mode.choose': 'シミュレーションを選択',
-    'autochess_deck.mode.single': 'ソロ',
+    'autochess_deck.mode.single': '単独',
     'autochess_deck.mode.multi': '連合',
     'autochess_deck.enemies.noMode': 'このシーズンのシミュレーションデータがありません。',
     'autochess_deck.enemies.special': '訓練用仮想敵',
@@ -407,7 +405,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': '戦術を選択',
     'autochess_deck.strategy.change': '戦術を変更',
     'autochess_deck.strategy.remove': '戦術を外す',
-    'autochess_deck.strategy.hp': 'HP {hp}',
     'autochess_deck.strategy.modes': '使用可能：{modes}',
     'autochess_deck.strategy.modeCount': '{all}種類のシミュレーションのうち{count}種類で使用可能',
     'autochess_deck.noMatch': '条件に合う項目がありません。',
@@ -506,7 +503,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
   },
   'tw': {
     'autochess_deck.mode.choose': '選擇模擬',
-    'autochess_deck.mode.single': '單人',
+    'autochess_deck.mode.single': '獨立',
     'autochess_deck.mode.multi': '聯合',
     'autochess_deck.enemies.noMode': '沒有該賽季的模擬資料。',
     'autochess_deck.enemies.special': '特訓敵人',
@@ -573,7 +570,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': '選擇策略',
     'autochess_deck.strategy.change': '更換策略',
     'autochess_deck.strategy.remove': '取消策略',
-    'autochess_deck.strategy.hp': '生命值 {hp}',
     'autochess_deck.strategy.modes': '可用於：{modes}',
     'autochess_deck.strategy.modeCount': '可用於{all}種模擬中的{count}種',
     'autochess_deck.noMatch': '沒有符合條件的項目。',
@@ -744,7 +740,6 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.strategy.choose': 'Choose a Strategy',
     'autochess_deck.strategy.change': 'Change Strategy',
     'autochess_deck.strategy.remove': 'Remove Strategy',
-    'autochess_deck.strategy.hp': 'HP {hp}',
     'autochess_deck.strategy.modes': 'Available in: {modes}',
     'autochess_deck.strategy.modeCount':
         'Available in {count} of {all} simulations',

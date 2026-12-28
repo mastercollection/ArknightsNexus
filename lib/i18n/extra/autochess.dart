@@ -26,7 +26,7 @@ const Map<String, Map<String, String>> autochessExtraMessages = {
     'autochess.list.empty': '조건에 맞는 항목이 없습니다.',
     'autochess.list.unknownLink': '링크가 가리키는 항목이 이 시즌에 없습니다. 전체 목록을 표시합니다.',
     'autochess.facet.tier': '티어',
-    'autochess.facet.class': '클래스',
+    'autochess.facet.class': '직군',
     'autochess.facet.kind': '종류',
     'autochess.facet.mode': '시뮬레이션',
     'autochess.info.ahead':
@@ -53,7 +53,7 @@ const Map<String, Map<String, String>> autochessExtraMessages = {
     'autochess.mode.roundCount': '라운드',
     'autochess.mode.difficulty': '난이도 표기',
     'autochess.mode.unlock': '개방 조건',
-    'autochess.mode.bossRounds': '리더 등장 라운드: {rounds}',
+    'autochess.mode.bossRounds': '보스 등장 라운드: {rounds}',
     'autochess.mode.factor':
         '데이터에 적힌 계수는 ×{factor}입니다. 게임 안에 설명이 없어, 적의 강도가 아니라 시뮬레이션 점수에 곱하는 값으로 봅니다.',
     'autochess.mode.bondsMissing': '등장하지 않는 맹약',
@@ -694,14 +694,14 @@ const Map<String, Map<String, String>> autochessExtraMessages = {
     'autochess.mode.type.other': 'Other',
     'autochess.mode.rounds': '{count} rounds',
     'autochess.mode.bonds': '{count} Alliances',
-    'autochess.mode.enemiesOff': '{count} special enemies off',
-    'autochess.mode.enemiesOffLabel': 'Special enemies that never appear',
+    'autochess.mode.enemiesOff': '{count} training enemies off',
+    'autochess.mode.enemiesOffLabel': 'Training enemies that never appear',
     'autochess.mode.enemiesUnknown':
         "{count} enemies that are not in this server's archive",
     'autochess.mode.roundCount': 'Rounds',
     'autochess.mode.difficulty': 'Difficulty mark',
     'autochess.mode.unlock': 'Unlock',
-    'autochess.mode.bossRounds': 'Rounds with an enemy leader: {rounds}',
+    'autochess.mode.bossRounds': 'Rounds with a boss: {rounds}',
     'autochess.mode.factor':
         'The data has a factor of ×{factor}. The game does not explain it; we take it as a multiplier on the points of a run, not on the enemies.',
     'autochess.mode.bondsMissing': 'Alliances not in this simulation',

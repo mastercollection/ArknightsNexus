@@ -955,7 +955,7 @@ class _BandText extends StatelessWidget {
           style: RdText.body.copyWith(fontWeight: FontWeight.w600),
         ),
         Text(
-          i18n.t('autochess_deck.strategy.hp', {'hp': band.totalHp}),
+          i18n.t('autochess.strategy.hp', {'count': band.totalHp}),
           style: RdText.small,
         ),
         AutochessText(band.text),

@@ -379,7 +379,7 @@ void main() {
         await tester.tap(tile);
         await tester.pumpAndSettle();
         expect(stages.refs, isEmpty);
-        expect(find.textContaining('4마리'), findsOneWidget);
+        expect(find.textContaining('4기'), findsOneWidget);
 
         final values =
             find.byKey(const ValueKey('rogue-enemy-values-ro6_n_3_1'));
