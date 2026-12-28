@@ -5,7 +5,7 @@ import '../../domain/packs/skins.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
-    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
+    show UnreleasedBadge, unreleasedContentDescription, unreleasedLabel;
 import '../shared/app_prefs.dart';
 import '../shared/region_async.dart';
 import 'outfit_widgets.dart';
@@ -178,7 +178,7 @@ class _ArtTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: UnreleasedBadge(
                 label: unreleasedLabel(i18n, source),
-                tooltip: unreleasedDescription(i18n, source),
+                tooltip: unreleasedContentDescription(i18n, source),
                 small: true,
               ),
             ),

@@ -277,7 +277,7 @@ class _CodexState extends ConsumerState<_Codex> {
       return _state(
         ToolMissingView(
           title: i18n.t('medals.missing.title'),
-          message: i18n.t('medals.missing.message'),
+          message: i18n.t('common.missing.message'),
           label: i18n.t('medals.missing.action'),
           path: medalsTool.path,
         ),

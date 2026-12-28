@@ -69,7 +69,7 @@ class EventDetailScreen extends ConsumerWidget {
       body = RdStatePanel(
         kind: RdStateKind.empty,
         title: i18n.t('events.detail.missing.title'),
-        message: i18n.t('events.detail.missing.message'),
+        message: i18n.t('common.missing.message'),
         action: RdButton(
           label: i18n.t('events.detail.missing.action'),
           variant: RdButtonVariant.tonal,

@@ -6,7 +6,7 @@ import '../../i18n/nexus_i18n.dart';
 import '../../services/plan_cost_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import '../operators/operators_common.dart'
-    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
+    show UnreleasedBadge, unreleasedContentDescription, unreleasedLabel;
 import 'plan_widgets.dart';
 
 /// Which modules of a region ahead a page offers. They are there while the
@@ -85,7 +85,7 @@ class PlanAheadNotice extends StatelessWidget {
                     for (final source in sources)
                       UnreleasedBadge(
                         label: unreleasedLabel(i18n, source),
-                        tooltip: unreleasedDescription(i18n, source),
+                        tooltip: unreleasedContentDescription(i18n, source),
                       ),
                   ],
                 ),

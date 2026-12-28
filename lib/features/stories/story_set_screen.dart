@@ -79,6 +79,7 @@ class StoryMissing extends StatelessWidget {
       child: RdStatePanel(
         kind: RdStateKind.empty,
         title: i18n.t('stories.set.missing'),
+        message: i18n.t('common.missing.message'),
         action: RdButton(
           label: i18n.t('stories.set.toList'),
           variant: RdButtonVariant.tonal,

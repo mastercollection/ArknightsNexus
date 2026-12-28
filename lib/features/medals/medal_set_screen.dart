@@ -45,7 +45,7 @@ class MedalSetScreen extends ConsumerWidget {
           : set == null
               ? ToolMissingView(
                   title: i18n.t('medals.missing.set'),
-                  message: i18n.t('medals.missing.message'),
+                  message: i18n.t('common.missing.message'),
                   label: i18n.t('medals.missing.action'),
                   path: medalsTool.path,
                 )

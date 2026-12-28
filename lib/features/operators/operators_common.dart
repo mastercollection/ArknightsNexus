@@ -135,6 +135,12 @@ String unreleasedDescription(NexusI18n i18n, String source) => i18n.t(
       {'source': source.toUpperCase()},
     );
 
+/// The same for anything else: a module, an outfit, a hit of the search.
+String unreleasedContentDescription(NexusI18n i18n, String source) => i18n.t(
+      'common.unreleased.description',
+      {'source': source.toUpperCase()},
+    );
+
 /// `− slider +` row with a monospace readout (level and skill level).
 class OpRangeControl extends StatelessWidget {
   const OpRangeControl({

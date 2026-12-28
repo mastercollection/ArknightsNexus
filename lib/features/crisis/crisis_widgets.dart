@@ -37,7 +37,7 @@ class CrisisDataState extends ConsumerWidget {
       data: (_) => RdStatePanel(
         kind: RdStateKind.empty,
         title: i18n.t('crisis.missing.title'),
-        message: i18n.t('crisis.missing.message'),
+        message: i18n.t('common.missing.message'),
         action: RdButton(
           label: i18n.t('crisis.missing.action'),
           variant: RdButtonVariant.tonal,

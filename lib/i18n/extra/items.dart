@@ -123,7 +123,7 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.ahead.count': '미실장 {count}개',
     'rd.items.ahead.only': '미실장 아이템만',
     'rd.items.ahead.page':
-        '이 서버에 아직 없는 아이템입니다. 먼저 공개된 서버의 설명을 그대로 보여 주며, 획득처와 사용처는 이 서버에 추가된 뒤 표시됩니다.',
+        '이 서버에 아직 없는 아이템입니다. 먼저 공개된 서버의 설명을 그대로 보여 줍니다. 드롭하는 스테이지, 제작법, 필요한 오퍼레이터는 이 서버에 추가된 뒤 표시됩니다.',
   },
   'cn': {
     'rd.items.backToList': '返回道具列表',
@@ -243,7 +243,8 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.ahead.title': '未实装道具',
     'rd.items.ahead.count': '未实装 {count} 个',
     'rd.items.ahead.only': '仅显示未实装道具',
-    'rd.items.ahead.page': '该道具尚未在本服务器实装。此处显示进度领先的服务器的原文说明，获取途径与用途会在本服务器实装后显示。',
+    'rd.items.ahead.page':
+        '该道具尚未在本服务器实装。此处显示进度领先的服务器的原文说明。掉落关卡、加工配方与需要该道具的干员会在本服务器实装后显示。',
   },
   'jp': {
     'rd.items.backToList': 'アイテム一覧へ',
@@ -365,7 +366,7 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.ahead.count': '未実装 {count}個',
     'rd.items.ahead.only': '未実装のアイテムのみ',
     'rd.items.ahead.page':
-        'このサーバーでは未実装のアイテムです。先行するサーバーの説明をそのまま表示しています。入手先と用途は、このサーバーに実装されてから表示します。',
+        'このサーバーでは未実装のアイテムです。先行するサーバーの説明をそのまま表示しています。ドロップするステージ、加工レシピ、必要とするオペレーターは、このサーバーに実装されてから表示します。',
   },
   'tw': {
     'rd.items.backToList': '返回道具列表',
@@ -485,7 +486,8 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.ahead.title': '未實裝道具',
     'rd.items.ahead.count': '未實裝 {count} 個',
     'rd.items.ahead.only': '僅顯示未實裝道具',
-    'rd.items.ahead.page': '該道具尚未在本伺服器實裝。此處顯示進度領先的伺服器的原文說明，取得途徑與用途會在本伺服器實裝後顯示。',
+    'rd.items.ahead.page':
+        '該道具尚未在本伺服器實裝。此處顯示進度領先的伺服器的原文說明。掉落關卡、加工配方與需要該道具的幹員會在本伺服器實裝後顯示。',
   },
   'en': {
     'rd.items.backToList': 'Back to items',
@@ -613,6 +615,6 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.ahead.count': '{count} unreleased',
     'rd.items.ahead.only': 'Unreleased items only',
     'rd.items.ahead.page':
-        'This item is not on this server yet. Its text is that of the server that is ahead; where it comes from and what it is for are shown once it is here.',
+        'This item is not on this server yet. Its text is that of the server that is ahead. The stages that drop it, its recipes and the operators that need it are shown once it is here.',
   },
 };

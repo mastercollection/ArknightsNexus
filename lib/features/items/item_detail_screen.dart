@@ -188,7 +188,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           kind: RdStateKind.empty,
           layout: RdStateLayout.left,
           title: i18n.t('itemsDetail.states.notFound'),
-          message: i18n.t('itemsDetail.states.notFoundDescription'),
+          message: i18n.t('common.missing.message'),
           action: RdButton(
             label: i18n.t('itemsDetail.states.backToList'),
             variant: RdButtonVariant.primary,

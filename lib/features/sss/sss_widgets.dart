@@ -58,10 +58,7 @@ class SssUnreleasedBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => UnreleasedBadge(
         label: unreleasedLabel(i18n, source),
-        tooltip: i18n.t(
-          'sss.unreleased.description',
-          {'source': source.toUpperCase()},
-        ),
+        tooltip: unreleasedContentDescription(i18n, source),
       );
 }
 

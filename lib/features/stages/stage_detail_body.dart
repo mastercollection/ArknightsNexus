@@ -440,6 +440,7 @@ class _StageDetailBodyState extends ConsumerState<StageDetailBody> {
                 )
               : ToolMissingView(
                   title: i18n.t('stages.missing'),
+                  message: i18n.t('common.missing.message'),
                   label: i18n.t('stages.backToList'),
                   path: NexusSection.stages.path,
                 );
