@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data_sources/region_code.dart';
+import '../../domain/packs/preview.dart';
 import '../../domain/penguin_matrix.dart';
 import '../../services/farming_service.dart';
 import '../../services/item_service.dart';
 import '../../services/plan_cost_service.dart';
 import '../events/events_providers.dart';
 import '../shared/app_prefs.dart';
+import '../shared/preview_content.dart';
 import '../shared/region_async.dart';
 import '../shared/region_snapshot_providers.dart';
 import 'farm_event_plan.dart';
@@ -192,12 +194,19 @@ final farmAheadMatrixProvider =
 ///
 /// Follows [farmDataOfProvider], so which events run is looked at again at
 /// least at every game day. The CN rates join when they are there: until
-/// then, and without them, an event shows the game's own words.
+/// then, and without them, an event shows the game's own words. So do the
+/// pages of the stages a region ahead has, while they are to be shown.
 final farmEventPlanOfProvider = FutureProvider.autoDispose
     .family<FarmEventPlan?, RegionCode>((ref, region) async {
   final ahead = ref.watch(
     farmAheadMatrixProvider.select((matrix) => matrix.valueOrNull),
   );
+  final stagesAhead = ref.watch(includeUnreleasedProvider)
+      ? ref.watch(
+          previewShardOfProvider((region, PreviewShard.stages))
+              .select((stages) => stages.valueOrNull),
+        )
+      : null;
   final eventsFuture = ref.watch(eventsDataOfProvider(region).future);
   final farmFuture = ref.watch(farmDataOfProvider(region).future);
   // Together: a failure of one while the other is awaited would go
@@ -212,6 +221,12 @@ final farmEventPlanOfProvider = FutureProvider.autoDispose
     events: events,
     table: farm.table,
     ahead: ahead,
+    stagesAhead: {
+      for (final content
+          in stagesAhead?.bySource.values ?? const <PreviewContent>[])
+        for (final stage in content.stages)
+          if (stage.levelId != null) stage.stageId,
+    },
     now: farm.table.now,
   );
 });

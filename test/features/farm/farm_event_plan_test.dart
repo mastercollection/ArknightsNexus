@@ -12,12 +12,14 @@ void main() {
     FarmingTable? table,
     PenguinMatrix? ahead,
     bool withAhead = true,
+    Set<String> stagesAhead = const {},
   }) {
     final data = events ?? farmEvents();
     return FarmEventPlan(
       events: data,
       table: table ?? buildFarmTable(events: data),
       ahead: withAhead ? ahead ?? farmAheadMatrix() : null,
+      stagesAhead: stagesAhead,
       now: farmFixtureNow,
     );
   }
@@ -79,6 +81,8 @@ void main() {
     expect(upcoming.stageKnown, isFalse);
     expect(upcoming.sanity, 21);
     expect(upcoming.frequency, 'USUAL');
+    final paged = plan(stagesAhead: {upcoming.stageId});
+    expect(event(paged, 'act55side').drops.single.stageKnown, isTrue);
   });
 
   test('CN rates stand in while the user\'s server has no count', () {

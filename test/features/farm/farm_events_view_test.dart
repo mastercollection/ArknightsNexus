@@ -2,7 +2,9 @@ import 'package:arknight_nexus/app/providers.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/core/errors/app_failure.dart';
 import 'package:arknight_nexus/domain/packs/events.dart';
+import 'package:arknight_nexus/domain/packs/preview.dart';
 import 'package:arknight_nexus/domain/penguin_matrix.dart';
+import 'package:arknight_nexus/domain/stage.dart';
 import 'package:arknight_nexus/features/events/events_providers.dart';
 import 'package:arknight_nexus/features/events/events_tool.dart';
 import 'package:arknight_nexus/features/farm/farm_export_sheet.dart';
@@ -17,6 +19,7 @@ import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/memory_region_cache_repository.dart';
 import 'package:arknight_nexus/services/farming_service.dart';
 import 'package:arknight_nexus/services/normalizers/packs/events_pack.dart';
+import 'package:arknight_nexus/services/normalizers/packs/preview_pack.dart';
 import 'package:arknight_nexus/services/plan_cost_service.dart';
 import 'package:arknight_nexus/ui/redesign/rd_widgets.dart';
 import 'package:flutter/material.dart';
@@ -160,6 +163,49 @@ void main() {
         );
         expect(tester.takeException(), isNull);
       });
+
+      for (final shown in [true, false]) {
+        testWidgets('a stage of a region ahead leads to its page: $shown',
+            (tester) async {
+          packs.put(
+            RegionCode.kr,
+            previewPack,
+            const PreviewData(
+              bySource: {
+                'cn': PreviewContent(
+                  stages: [
+                    StageSummary(
+                      stageId: 'act55side_09',
+                      code: 'TL-9',
+                      name: '',
+                      zoneId: 'act55side_zone1',
+                      stageType: 'ACTIVITY',
+                      difficulty: 'NORMAL',
+                      diffGroup: 'NONE',
+                      apCost: 21,
+                      levelId: 'activities/act55side/level_act55side_09',
+                    ),
+                  ],
+                ),
+              },
+            ),
+            shard: PreviewShard.stages,
+          );
+          final link =
+              find.byKey(const ValueKey('farm-event-stage-act55side_09'));
+          await open(tester, size: size, includeUnreleased: shown);
+          if (shown) {
+            await reveal(tester, eventCard('act55side'));
+            expect(link, findsOneWidget);
+          } else {
+            expect(link, findsNothing);
+          }
+          expect(
+            packs.loads.where((load) => load.contains(PreviewShard.stages)),
+            shown ? hasLength(1) : isEmpty,
+          );
+        });
+      }
 
       testWidgets('the switch leads from one view to the other',
           (tester) async {
