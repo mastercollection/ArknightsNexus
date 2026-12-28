@@ -555,23 +555,6 @@ void main() {
         }
       }
     });
-
-    test('put steps that change nothing together', () {
-      expect(
-        [
-          for (final rank in logistics.ranks)
-            (rank.stars, rank.elite, rank.maxLevel, rank.value),
-        ],
-        [
-          (3, 0, 40, 1),
-          (3, 1, 55, 1),
-          (6, 0, 50, 1),
-          (6, 1, 80, 1),
-          (6, 2, 59, 2),
-          (6, 2, 90, 3),
-        ],
-      );
-    });
   });
 
   test('a monthly challenge has its raid, weather, dates and rewards', () {

@@ -191,13 +191,8 @@ const Map<String, Map<String, String>> raSandExtraMessages = {
     'ra_sand.race.racer': '경주에서의 모습',
     'ra_sand.logistics.opens': '개방',
     'ra_sand.logistics.places': '배치 한도',
-    'ra_sand.logistics.ranks': '오퍼레이터별 값',
-    'ra_sand.logistics.ranksNote':
-        '데이터가 희귀도, 정예화, 레벨에 따라 정한 값입니다. 무엇에 쓰이는지는 데이터에 설명이 없습니다.',
-    'ra_sand.logistics.rank': '정예화 {elite} · Lv.{from}~{to}',
     'ra_sand.challenge.weather': '날씨',
-    'ra_sand.challenge.placeNote':
-        '장소는 데이터에 지도 지점 {place}(으)로만 적혀 있고 이름이 없습니다.',
+    'ra_sand.challenge.placeNote': '장소의 이름은 데이터에 없습니다.',
   },
   'cn': {
     'ra_sand.missing': '当前服务器的数据中没有此内容',
@@ -385,11 +380,8 @@ const Map<String, Map<String, String>> raSandExtraMessages = {
     'ra_sand.race.racer': '参赛形态',
     'ra_sand.logistics.opens': '解锁',
     'ra_sand.logistics.places': '进驻上限',
-    'ra_sand.logistics.ranks': '各干员的数值',
-    'ra_sand.logistics.ranksNote': '数据按稀有度、精英化和等级给出的数值，数据中没有说明其用途。',
-    'ra_sand.logistics.rank': '精英化{elite} · Lv.{from}~{to}',
     'ra_sand.challenge.weather': '天气',
-    'ra_sand.challenge.placeNote': '数据中地点只写为地图节点 {place}，没有名称。',
+    'ra_sand.challenge.placeNote': '数据中没有地点的名称。',
   },
   'jp': {
     'ra_sand.missing': 'この項目は現在のサーバーのデータにありません',
@@ -577,12 +569,8 @@ const Map<String, Map<String, String>> raSandExtraMessages = {
     'ra_sand.race.racer': 'レースでの姿',
     'ra_sand.logistics.opens': '解放',
     'ra_sand.logistics.places': '配置上限',
-    'ra_sand.logistics.ranks': 'オペレーターごとの値',
-    'ra_sand.logistics.ranksNote':
-        'レアリティ、昇進段階、レベルごとにデータが定めている値です。何に使われるかの説明はデータにありません。',
-    'ra_sand.logistics.rank': '昇進{elite} · Lv.{from}～{to}',
     'ra_sand.challenge.weather': '天候',
-    'ra_sand.challenge.placeNote': '場所はデータでは地図上の地点 {place} とだけ記され、名前はありません。',
+    'ra_sand.challenge.placeNote': '場所の名前はデータにありません。',
   },
   'tw': {
     'ra_sand.missing': '目前伺服器的資料中沒有此內容',
@@ -770,11 +758,8 @@ const Map<String, Map<String, String>> raSandExtraMessages = {
     'ra_sand.race.racer': '參賽形態',
     'ra_sand.logistics.opens': '解鎖',
     'ra_sand.logistics.places': '進駐上限',
-    'ra_sand.logistics.ranks': '各幹員的數值',
-    'ra_sand.logistics.ranksNote': '資料按稀有度、菁英化和等級給出的數值，資料中沒有說明其用途。',
-    'ra_sand.logistics.rank': '菁英化{elite} · Lv.{from}~{to}',
     'ra_sand.challenge.weather': '天氣',
-    'ra_sand.challenge.placeNote': '資料中地點只寫為地圖節點 {place}，沒有名稱。',
+    'ra_sand.challenge.placeNote': '資料中沒有地點的名稱。',
   },
   'en': {
     'ra_sand.missing': "This entry is not in this server's data",
@@ -981,12 +966,7 @@ const Map<String, Map<String, String>> raSandExtraMessages = {
     'ra_sand.race.racer': 'On the track',
     'ra_sand.logistics.opens': 'Opens at',
     'ra_sand.logistics.places': 'Places',
-    'ra_sand.logistics.ranks': 'Value of an operator',
-    'ra_sand.logistics.ranksNote':
-        'The number the data gives by rarity, elite phase and level. It does not say what the number is for.',
-    'ra_sand.logistics.rank': 'Elite {elite} · Lv.{from}–{to}',
     'ra_sand.challenge.weather': 'Weather',
-    'ra_sand.challenge.placeNote':
-        'The data gives the place only as point {place} of the map, without a name.',
+    'ra_sand.challenge.placeNote': 'The data has no name for the place.',
   },
 };

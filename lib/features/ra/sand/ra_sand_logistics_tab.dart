@@ -25,8 +25,6 @@ class RaSandLogisticsTab extends ConsumerWidget {
         levels = effect.values.length;
       }
     }
-    final stars = {for (final rank in logistics.ranks) rank.stars}.toList()
-      ..sort((a, b) => b.compareTo(a));
     return RaSandTabBody(
       filters: [
         RaChipBar<int>(
@@ -80,23 +78,6 @@ class RaSandLogisticsTab extends ConsumerWidget {
                     i18n: i18n,
                   ),
                 ),
-                if (search.isEmpty && stars.isNotEmpty)
-                  RaSandGroup(
-                    minWidth: 260,
-                    header: RaSandHeader(
-                      title: i18n.t('ra_sand.logistics.ranks'),
-                      note: i18n.t('ra_sand.logistics.ranksNote'),
-                    ),
-                    count: stars.length,
-                    builder: (context, index) => _RankCard(
-                      stars: stars[index],
-                      ranks: [
-                        for (final rank in logistics.ranks)
-                          if (rank.stars == stars[index]) rank,
-                      ],
-                      i18n: i18n,
-                    ),
-                  ),
               ],
             ),
     );
@@ -164,55 +145,4 @@ class _EffectCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RankCard extends StatelessWidget {
-  const _RankCard({
-    required this.stars,
-    required this.ranks,
-    required this.i18n,
-  });
-
-  final int stars;
-  final List<RaSandLogisticsRank> ranks;
-  final NexusI18n i18n;
-
-  @override
-  Widget build(BuildContext context) => RaSandCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('$stars★', style: RdText.sectionTitle.copyWith(fontSize: 14)),
-            const SizedBox(height: 6),
-            for (final (index, rank) in ranks.indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        i18n.t('ra_sand.logistics.rank', {
-                          'elite': rank.elite,
-                          'from':
-                              index > 0 && ranks[index - 1].elite == rank.elite
-                                  ? ranks[index - 1].maxLevel + 1
-                                  : 1,
-                          'to': rank.maxLevel,
-                        }),
-                        style: RdText.small,
-                      ),
-                    ),
-                    Text(
-                      '${rank.value}',
-                      style: RdText.mono(
-                        fontSize: 13,
-                        color: RdColors.accentText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      );
 }

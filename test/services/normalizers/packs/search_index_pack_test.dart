@@ -63,15 +63,15 @@ void main() {
           'rogue_guide': 3,
           'medals': 1,
           'ra_anchor': 2,
-          'ra_sand': 3,
-          'autochess': 2,
+          'ra_sand': 4,
+          'autochess': 3,
           'gallery': 2,
           'crisis': 1,
           'crisis_history': 1,
           'tower': 1,
         },
       );
-      expect(searchIndexPack.buildRevision, 1);
+      expect(searchIndexPack.buildRevision, 2);
     });
   });
 

@@ -1335,7 +1335,6 @@ final class RaSandLogistics {
     this.places = 0,
     this.drinks = 0,
     this.effects = const [],
-    this.ranks = const [],
   });
 
   /// The level of the base that opens it.
@@ -1349,7 +1348,6 @@ final class RaSandLogistics {
 
   /// One per class, in the game's order.
   final List<RaSandLogisticsEffect> effects;
-  final List<RaSandLogisticsRank> ranks;
 
   factory RaSandLogistics.fromJson(Map<String, Object?> json) =>
       RaSandLogistics(
@@ -1357,7 +1355,6 @@ final class RaSandLogistics {
         places: _int(json['places']),
         drinks: _int(json['drinks']),
         effects: _listOf(json['effects'], RaSandLogisticsEffect.fromJson),
-        ranks: _listOf(json['ranks'], RaSandLogisticsRank.fromJson),
       );
 
   Map<String, Object?> toJson() => {
@@ -1365,7 +1362,6 @@ final class RaSandLogistics {
         'places': places,
         'drinks': drinks,
         'effects': [for (final entry in effects) entry.toJson()],
-        'ranks': [for (final entry in ranks) entry.toJson()],
       };
 }
 
@@ -1406,40 +1402,6 @@ final class RaSandLogisticsEffect {
         'text': text,
         'values': values,
         if (inBattle.isNotEmpty) 'inBattle': inBattle,
-      };
-}
-
-/// The number the table gives an operator for the logistics (its
-/// `charUpperLimit`); it does not say what it is for.
-final class RaSandLogisticsRank {
-  const RaSandLogisticsRank({
-    required this.stars,
-    required this.elite,
-    required this.maxLevel,
-    required this.value,
-  });
-
-  /// 1 to 6.
-  final int stars;
-  final int elite;
-
-  /// Up to this level, from the one after the rank before it.
-  final int maxLevel;
-  final int value;
-
-  factory RaSandLogisticsRank.fromJson(Map<String, Object?> json) =>
-      RaSandLogisticsRank(
-        stars: _int(json['stars']),
-        elite: _int(json['elite']),
-        maxLevel: _int(json['maxLevel']),
-        value: _int(json['value']),
-      );
-
-  Map<String, Object?> toJson() => {
-        'stars': stars,
-        'elite': elite,
-        'maxLevel': maxLevel,
-        'value': value,
       };
 }
 

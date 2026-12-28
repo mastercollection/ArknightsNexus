@@ -52,7 +52,7 @@ final class SearchIndexPackSpec extends PackSpec<SearchData> {
   /// well: a fix there may change a name here. `search_index_pack_test.dart`
   /// has the revisions this one was built with.
   @override
-  int get buildRevision => 1;
+  int get buildRevision => 2;
 
   @override
   List<String> get tables => {
