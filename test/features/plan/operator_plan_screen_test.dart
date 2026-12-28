@@ -1,3 +1,5 @@
+import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/farm/farm_sources_sheet.dart';
 import 'package:arknight_nexus/features/plan/operator_plan_screen.dart';
@@ -5,6 +7,7 @@ import 'package:arknight_nexus/features/plan/plan_cost_reference_sheet.dart';
 import 'package:arknight_nexus/features/plan/plan_materials_grid.dart';
 import 'package:arknight_nexus/features/plan/plan_screen.dart';
 import 'package:arknight_nexus/features/plan/plan_widgets.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -530,6 +533,70 @@ void main() {
         (await userDataRepository.read()).operatorPlans.single.target.level,
         6,
       );
+    });
+
+    group('an edit that waits for its save', () {
+      Future<void> edit(WidgetTester tester) async {
+        await openDetail(tester);
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const Key('plan-target-level')),
+            matching: find.byType(EditableText),
+          ),
+          '5',
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(userDataRepository.data.operatorPlans.single.target.level, 3);
+      }
+
+      ProviderContainer container(WidgetTester tester) =>
+          ProviderScope.containerOf(
+            tester.element(find.byType(OperatorPlanScreen)),
+          );
+
+      String level(WidgetTester tester) => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('plan-target-level')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+
+      testWidgets('is stored when the region changes', (tester) async {
+        await edit(tester);
+        container(tester).read(regionProvider.notifier).state = RegionCode.jp;
+        await tester.pumpAndSettle();
+        expect(userDataRepository.data.operatorPlans.single.target.level, 5);
+        expect(level(tester), '5');
+      });
+
+      testWidgets('is stored when new data comes', (tester) async {
+        await edit(tester);
+        container(tester).read(dataRevisionProvider.notifier).state++;
+        await tester.pumpAndSettle();
+        expect(userDataRepository.data.operatorPlans.single.target.level, 5);
+        expect(level(tester), '5');
+      });
+
+      testWidgets('stays on the page when it cannot be stored', (tester) async {
+        await edit(tester);
+        userDataRepository.failWrites = true;
+        container(tester).read(regionProvider.notifier).state = RegionCode.jp;
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pumpAndSettle();
+        expect(level(tester), '5');
+
+        // The next edit takes it along.
+        userDataRepository.failWrites = false;
+        await tapSegment(tester, 'plan-target-skill-level-3');
+        await waitForAutosave(tester);
+        final target = userDataRepository.data.operatorPlans.single.target;
+        expect(target.level, 5);
+        expect(target.skillLevels.first, 3);
+      });
     });
 
     testWidgets('the error toast hides itself after a few seconds', (
