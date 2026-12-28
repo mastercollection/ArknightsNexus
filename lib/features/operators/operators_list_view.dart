@@ -749,8 +749,13 @@ class UnreleasedStrip extends ConsumerWidget {
       onToggle: onToggle,
       body: _SidewaysList(
         key: const Key('operators-unreleased-strip'),
-        // Portrait, the badge hanging 4px below it, gap and the name line.
-        height: portrait + 4 + 4 + 18,
+        // Portrait, the badge hanging 4px below it, gap and the name line,
+        // which grows with the user's text size.
+        height: portrait +
+            4 +
+            4 +
+            (MediaQuery.textScalerOf(context).scale(12) * 18 / 12)
+                .ceilToDouble(),
         compact: compact,
         itemCount: operators.length,
         itemBuilder: (context, index) {

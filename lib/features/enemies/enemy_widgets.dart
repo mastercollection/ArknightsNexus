@@ -226,6 +226,10 @@ class EnemyCard extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: RdText.small,
     );
+    final pills = [
+      if (code != null) ...[RdPill(label: code), const SizedBox(width: 6)],
+      EnemyRankPill(i18n: i18n, levelType: enemy.levelType),
+    ];
     return Semantics(
       button: true,
       selected: selected,
@@ -279,22 +283,22 @@ class EnemyCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  if (code != null) ...[
-                                    RdPill(label: code),
-                                    const SizedBox(width: 6),
+                              if (narrow)
+                                // Large text is wider than the card.
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(children: pills),
+                                )
+                              else
+                                Row(
+                                  children: [
+                                    ...pills,
+                                    if (races.isNotEmpty) ...[
+                                      const SizedBox(width: 8),
+                                      Expanded(child: raceLine),
+                                    ],
                                   ],
-                                  EnemyRankPill(
-                                    i18n: i18n,
-                                    levelType: enemy.levelType,
-                                  ),
-                                  if (races.isNotEmpty && !narrow) ...[
-                                    const SizedBox(width: 8),
-                                    Expanded(child: raceLine),
-                                  ],
-                                ],
-                              ),
+                                ),
                               if (races.isNotEmpty && narrow) ...[
                                 const SizedBox(height: 4),
                                 raceLine,

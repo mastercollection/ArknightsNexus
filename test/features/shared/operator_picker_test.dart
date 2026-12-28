@@ -332,6 +332,23 @@ void main() {
         expect(_key('char_x39'), findsNothing);
       });
 
+      testWidgets('has room for its list and buttons at large text',
+          (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final result = await _open(
+          tester,
+          size: size,
+          multi: true,
+          max: 100,
+          selected: ['char_1'],
+        );
+        expect(_key('char_1').hitTestable(), findsOneWidget);
+        await _tap(tester, 'confirm');
+        expect(result.value, ['char_1']);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('keeps its list above the keyboard', (tester) async {
         await _open(tester, size: size, multi: true);
         tester.view.viewInsets = const FakeViewPadding(bottom: 336);

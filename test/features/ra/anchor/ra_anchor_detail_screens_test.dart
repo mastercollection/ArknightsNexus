@@ -62,6 +62,20 @@ void main() {
       }
     });
 
+    testWidgets('$label keeps the maps of a stage whole at large text',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final stage = raAnchorFixtureGuide(RegionCode.kr).stages.firstWhere(
+            (stage) => stage.startCells.any(
+              (cell) => (stage.grid.elementAtOrNull(cell) ?? '').isNotEmpty,
+            ),
+          );
+      await pumpAnchor(tester, raAnchorStagePath(stage.id), size: size);
+      expect(find.text(t('ra_anchor.stage.startMap')), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('$label shows every shop of the fixture', (tester) async {
       for (final shop in raAnchorFixtureGuide(RegionCode.kr).shops) {
         await pumpAnchor(tester, raAnchorShopPath(shop.id), size: size);

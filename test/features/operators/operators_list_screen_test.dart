@@ -698,10 +698,20 @@ void main() {
     for (final size in const [Size(390, 844), Size(1440, 900)]) {
       testWidgets('the tiles grow with the text (${size.width.toInt()})',
           (tester) async {
-        tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await _pump(tester, size: size);
         expect(_tile('char_1035_wisdel'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // So do the small ones of the operators to come.
+        await tester
+            .tap(find.byKey(const Key('operators-unreleased-strip-toggle')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('operators-unreleased-strip')),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       });
     }

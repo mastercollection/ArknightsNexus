@@ -49,23 +49,32 @@ class CrisisScoreCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text(i18n.t('crisis.score'), style: RdText.muted),
-              const SizedBox(width: 8),
-              Text(
-                '$score',
-                key: const Key('crisis-score'),
-                style: RdText.mono(fontSize: 22, fontWeight: FontWeight.w700),
-              ),
-              Text(
-                ' / $most',
-                style: RdText.mono(color: RdColors.text3),
-              ),
-              const SizedBox(width: 10),
               Expanded(
                 child: Wrap(
                   spacing: 6,
                   runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(i18n.t('crisis.score'), style: RdText.muted),
+                        const SizedBox(width: 8),
+                        Text(
+                          '$score',
+                          key: const Key('crisis-score'),
+                          style: RdText.mono(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          ' / $most',
+                          style: RdText.mono(color: RdColors.text3),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                    ),
                     for (final medal in stage.medalScores)
                       Semantics(
                         label: i18n.t(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -466,7 +468,7 @@ class _EnemyPickerState extends ConsumerState<_EnemyPicker> {
                 )
               : ListView.builder(
                   controller: _list,
-                  itemExtent: 68,
+                  itemExtent: _EnemyTile.heightOf(context),
                   itemCount: enemies.length,
                   itemBuilder: (context, index) => _EnemyTile(
                     i18n: i18n,
@@ -495,12 +497,18 @@ class _EnemyTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static const _gap = 6.0;
+
+  /// With the gap under it; larger text needs more than the portrait.
+  static double heightOf(BuildContext context) =>
+      _gap + math.max(62, 8 + MediaQuery.textScalerOf(context).scale(39));
+
   @override
   Widget build(BuildContext context) {
     final stats = enemyBaseStats(enemy);
     final code = enemy.enemyIndex;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: _gap),
       child: Semantics(
         button: true,
         selected: selected,

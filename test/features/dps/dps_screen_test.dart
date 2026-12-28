@@ -334,6 +334,15 @@ void main() {
         expect(_controller(tester).enemy, const DpsEnemy());
       });
 
+      testWidgets('large text keeps the enemies to pick whole', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await _pump(tester, size);
+        await _tap(tester, _key('enemy-pick'));
+        expect(_key('enemy-enemy_1007_slime'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('an enemy of the archive fills the values', (tester) async {
         await _pump(tester, size);
         await _tap(tester, _key('enemy-pick'));

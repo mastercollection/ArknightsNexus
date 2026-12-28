@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -447,6 +449,10 @@ class _MapGrid extends StatelessWidget {
 
   static const _columns = 3;
 
+  /// Room for two lines of the user's text size.
+  static double _cellHeight(BuildContext context) =>
+      math.max(68, 8 + MediaQuery.textScalerOf(context).scale(36));
+
   @override
   Widget build(BuildContext context) {
     return Align(
@@ -478,7 +484,7 @@ class _MapGrid extends StatelessWidget {
     final mapId = stage.grid.elementAtOrNull(place) ?? '';
     if (mapId.isEmpty) {
       return Container(
-        height: 68,
+        height: _cellHeight(context),
         decoration: BoxDecoration(
           color: RdColors.soft2,
           borderRadius: BorderRadius.circular(RdRadii.control),
@@ -501,7 +507,7 @@ class _MapGrid extends StatelessWidget {
           borderRadius: BorderRadius.circular(RdRadii.control),
           onTap: () => context.push(raAnchorMapPath(mapId, stageId: stage.id)),
           child: SizedBox(
-            height: 68,
+            height: _cellHeight(context),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
