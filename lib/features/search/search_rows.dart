@@ -6,7 +6,7 @@ import '../../ui/nexus_ui.dart' show ItemIcon;
 import '../../ui/redesign/rd_widgets.dart';
 import '../enemies/enemy_widgets.dart' show EnemyPortrait;
 import '../operators/operators_common.dart'
-    show UnreleasedBadge, unreleasedDescription, unreleasedLabel;
+    show UnreleasedBadge, unreleasedContentDescription, unreleasedLabel;
 import 'sources/search_source.dart';
 
 /// The keys that open the palette, as a hint on its button; null on a device
@@ -40,25 +40,35 @@ class SearchGroupHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
       child: Row(
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: RdColors.text2,
-              ),
+          // The title gives way to the count and the action, not they to it.
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: RdColors.text2,
+                      ),
+                    ),
+                  ),
+                ),
+                if (count case final count?) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    '$count',
+                    style: RdText.mono(fontSize: 12, color: RdColors.text3),
+                  ),
+                ],
+              ],
             ),
           ),
-          if (count case final count?) ...[
-            const SizedBox(width: 6),
-            Text(
-              '$count',
-              style: RdText.mono(fontSize: 12, color: RdColors.text3),
-            ),
-          ],
-          const Spacer(),
           if (action != null) action!,
         ],
       ),
@@ -180,7 +190,7 @@ class SearchHitRow extends StatelessWidget {
               const SizedBox(width: 8),
               UnreleasedBadge(
                 label: unreleasedLabel(i18n, source),
-                tooltip: unreleasedDescription(i18n, source),
+                tooltip: unreleasedContentDescription(i18n, source),
               ),
             ],
           ],

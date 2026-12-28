@@ -104,6 +104,36 @@ void _expectMarkInView(WidgetTester tester, String key, {String? reason}) {
 }
 
 void main() {
+  testWidgets('a long group title gives way only when it has to',
+      (tester) async {
+    const title = '홀로그램 매트릭스 · 위기 협약';
+    Future<void> pump(double width) => tester.pumpWidget(
+          MaterialApp(
+            home: Center(
+              child: SizedBox(
+                width: width,
+                child: const Material(
+                  child: SearchGroupHeader(
+                    title: title,
+                    count: 12,
+                    action: SizedBox(width: 60, height: 20),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+    await pump(600);
+    final whole = tester.getSize(find.text(title)).width;
+    // The padding, the count with its gap and the action.
+    final room = 16 + 6 + tester.getSize(find.text('12')).width + 60;
+    await pump(whole + room);
+    expect(tester.getSize(find.text(title)).width, whole);
+    await pump(whole + room - 40);
+    expect(tester.getSize(find.text(title)).width, closeTo(whole - 40, 0.01));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('closes when the location changes under it', (tester) async {
     await _open(tester);
     expect(_field, findsOneWidget);

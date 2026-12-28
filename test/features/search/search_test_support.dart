@@ -18,6 +18,7 @@ import 'package:arknight_nexus/features/search/sources/search_sources.dart';
 import 'package:arknight_nexus/features/shared/region_snapshot_providers.dart';
 import 'package:arknight_nexus/features/tools/nexus_tool.dart';
 import 'package:arknight_nexus/features/tools/tool_registry.dart';
+import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/services/user_data_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,9 +107,11 @@ ProviderContainer searchContainer({
   List<Override> overrides = const [],
   List<NexusTool>? tools,
   UserData userData = const UserData(),
+  RegionCode region = RegionCode.kr,
 }) {
   final container = ProviderContainer(
     overrides: [
+      regionProvider.overrideWith((ref) => region),
       appLoggerProvider.overrideWithValue(NoopAppLogger()),
       packServiceProvider.overrideWithValue(FakePackService()),
       userDataServiceProvider.overrideWithValue(
