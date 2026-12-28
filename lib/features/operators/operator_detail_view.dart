@@ -147,6 +147,7 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
   void initState() {
     super.initState();
     _regionSub = ref.listenManual(regionProvider, (_, __) {
+      _retryFailedSources();
       // The other region names its operators in its own language.
       _allOperators = const [];
       _load();
@@ -383,15 +384,22 @@ class _OperatorDetailViewState extends ConsumerState<OperatorDetailView> {
     if (ref.read(modules).hasError) {
       ref.invalidate(modules);
     }
+    _retryFailedSources();
+    if (_operator == null) {
+      _load();
+    }
+  }
+
+  /// Loads the packs of [_versionSources] again that failed. Such a region
+  /// need not ever be the selected one, whose packs are asked for again by
+  /// themselves (`retriedOnReturn`).
+  void _retryFailedSources() {
     final sources =
         _versionSources(includeUnreleased: ref.read(includeUnreleasedProvider));
     for (final source in sources) {
       if (ref.read(operatorFormsOfProvider(source)).hasError) {
         ref.invalidate(operatorFormsOfProvider(source));
       }
-    }
-    if (_operator == null) {
-      _load();
     }
   }
 

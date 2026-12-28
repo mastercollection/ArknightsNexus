@@ -429,6 +429,16 @@ void main() {
         await _tap(tester, find.byKey(const ValueKey('operator-extras-retry')));
         expect(_failed, findsNothing);
         expect(_version(_wish), findsOneWidget);
+
+        // It is asked for again when another region is selected, though the
+        // region ahead itself never is.
+        packs.broken = PackUnavailableReason.network;
+        final failed = await angelina(_angelina, packs: packs);
+        expect(_failed, findsOneWidget);
+        packs.broken = null;
+        failed.read(regionProvider.notifier).state = RegionCode.jp;
+        await tester.pumpAndSettle();
+        expect(_failed, findsNothing);
       });
 
       testWidgets('a reserve operator without a quote or skills',
