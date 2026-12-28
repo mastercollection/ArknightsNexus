@@ -255,7 +255,11 @@ class _StagePlayerState extends ConsumerState<StagePlayer>
             child: Wrap(
               spacing: 6,
               // On a phone the chips bring room of their own.
-              runSpacing: math.max(2, 6 - RdTapTarget.extra(context, 36)),
+              runSpacing: math.max(
+                  2,
+                  6 -
+                      RdTapTarget.extra(
+                          context, RdChip.drawnHeight(context, 36))),
               children: [
                 RdChip(
                   label: i18n.t('stages.lane.all'),

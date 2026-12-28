@@ -397,6 +397,23 @@ void main() {
         expect(_controller(tester).loadouts, hasLength(1));
       });
 
+      for (final scale in [1.0, 1.5, 2.0]) {
+        testWidgets('the note keeps its lines at text x$scale', (tester) async {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await _pump(tester, size, userData: _saved([_kroos]));
+          await _openTab(tester, 'results');
+          final note = find.text(
+            const NexusI18n(RegionCode.kr).t('dps.estimate.note'),
+          );
+          expect(tester.takeException(), isNull);
+          expect(
+            tester.getSize(note).width,
+            greaterThan(scale * 100),
+          );
+        });
+      }
+
       testWidgets('rows are sorted by any number', (tester) async {
         await _pump(
           tester,
@@ -470,7 +487,7 @@ void main() {
         // Shining deals no damage.
         expect(find.textContaining('공격으로 피해를 주지 않아'), findsOneWidget);
         await _tap(tester, _key('mode-healing'));
-        expect(find.textContaining('아군을 치료하지 않아'), findsOneWidget);
+        expect(find.textContaining('아군을 치유하지 않아'), findsOneWidget);
         expect(_key('enemy-def'), findsNothing);
         await _tap(tester, _key('enemy-allies-up'));
         await _tap(tester, _key('enemy-allies-up'));

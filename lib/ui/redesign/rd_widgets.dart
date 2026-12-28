@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'rd_feedback.dart';
@@ -287,7 +289,18 @@ class RdChip extends StatelessWidget {
   final bool selected;
   final Widget? leading;
   final Widget? trailing;
+
+  /// Minimum height; large text grows the chip.
   final double height;
+
+  static const _fontSize = 13.0;
+
+  /// About how tall a chip of [height] is drawn at the text size of
+  /// [context].
+  static double drawnHeight(BuildContext context, double height) => math.max(
+        height,
+        MediaQuery.textScalerOf(context).scale(_fontSize) * 1.4 + 4,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -311,8 +324,8 @@ class RdChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(RdRadii.chip),
           onTap: onPressed,
           child: Container(
-            height: height,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            constraints: BoxConstraints(minHeight: height),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -326,7 +339,7 @@ class RdChip extends StatelessWidget {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: _fontSize,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                       color: selected ? RdColors.accentText : RdColors.text2,
                     ),

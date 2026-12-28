@@ -99,7 +99,7 @@ class _BondSheetState extends ConsumerState<_BondSheet> {
           const SizedBox(height: 6),
           RdSegmented<int>(
             semanticLabel: i18n.t('autochess.bond.stacks'),
-            height: 36,
+            height: 40,
             selected: _stacks,
             onChanged: (stacks) => setState(() => _stacks = stacks),
             segments: [

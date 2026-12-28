@@ -231,7 +231,8 @@ class MedalTile extends ConsumerWidget {
   /// and condition, and for the badges.
   static double height(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
-    // Lines are laid out in whole pixels.
+    // Lines are laid out in whole pixels, of this height whatever font a
+    // script falls back to ([_lines]).
     int lines(TextStyle style, int count) =>
         (scaler.scale(style.fontSize!) * style.height!).ceil() * count;
     return (_padding * 2 +
@@ -243,6 +244,10 @@ class MedalTile extends ConsumerWidget {
             4)
         .ceilToDouble();
   }
+
+  /// Keeps the lines of [style] at the height it gives.
+  static StrutStyle _lines(TextStyle style) =>
+      StrutStyle.fromTextStyle(style, forceStrutHeight: true);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -290,6 +295,7 @@ class MedalTile extends ConsumerWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: _nameStyle,
+                              strutStyle: _lines(_nameStyle),
                             ),
                             condition: Text(
                               condition,
@@ -300,6 +306,7 @@ class MedalTile extends ConsumerWidget {
                                       : 2,
                               overflow: TextOverflow.ellipsis,
                               style: _textStyle,
+                              strutStyle: _lines(_textStyle),
                             ),
                             badges: covered
                                 ? null

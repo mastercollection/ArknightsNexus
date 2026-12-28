@@ -405,6 +405,7 @@ class _SpecialEnemy extends ConsumerWidget {
                     ? 'autochess_deck.enemies.firstHalf'
                     : 'autochess_deck.enemies.secondHalf',
               ),
+              color: RdColors.white8,
             ),
             if (entry != null && entry.levelType != 'NORMAL')
               EnemyRankPill(i18n: i18n, levelType: entry.levelType),
@@ -473,6 +474,8 @@ class _BossCard extends StatelessWidget {
               for (final round in rounds)
                 RdPill(
                   label: i18n.t('autochess_deck.round', {'number': round}),
+                  // The tile has the pill's own colour.
+                  color: RdColors.white8,
                 ),
               if (boss.hidden)
                 RdPill(
