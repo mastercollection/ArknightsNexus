@@ -149,7 +149,7 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.mode.healing': '치유',
     'dps.allies.title': '아군',
     'dps.allies.count': '아군 수',
-    'dps.allies.note': '공격 범위 안에 있고 HP가 줄어든 아군의 수입니다.',
+    'dps.allies.note': '공격 범위 안에 있고 체력이 줄어든 아군의 수입니다.',
     'dps.loadout.noHealing': '현재 설정에서 아군을 치유하지 않아 결과가 없습니다.',
     'dps.heal.empty.message': '아군을 치유하는 오퍼레이터를 추가하면 스킬마다 한 줄씩 표시합니다.',
     'dps.heal.edit': '아군 설정 바꾸기',
@@ -178,7 +178,7 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.bonus.ignoredDefense': '방어력 {value} 무시',
     'dps.bonus.ignoredResistance': '마법 저항 {value} 무시',
     'dps.gap.barrier': '배리어',
-    'dps.gap.fixedHealing': '고정 수치나 최대 HP 비례 회복',
+    'dps.gap.fixedHealing': '고정 수치나 최대 체력 비례 회복',
     'dps.gap.unclear': '설명만으로 수치를 알 수 없는 효과',
     'dps.gap.damageType': '적의 방어력·마법 저항에 따른 대미지 유형 변경(약점 대미지)',
     'dps.scope.summons':
@@ -186,9 +186,9 @@ const Map<String, Map<String, String>> dpsExtraMessages = {
     'dps.scope.heal.counted':
         '반영: 평타와 스킬이 공격력에 비례해 아군을 치유하는 양. 능력치, 특성, 조건 없는 재능의 공격력·공격 속도·공격 간격은 대미지 계산과 같습니다.',
     'dps.scope.heal.leftOut':
-        '제외: 재능의 치유, 고정 수치나 최대 HP에 비례한 회복, 자신만 회복하는 효과, 배리어, 원소 손상 회복, 받는 치유량 증가.',
+        '제외: 재능의 치유, 고정 수치나 최대 체력에 비례한 회복, 자신만 회복하는 효과, 배리어, 원소 손상 회복, 받는 치유량 증가.',
     'dps.scope.heal.allies':
-        '아군은 모두 범위 안에 있고 HP가 계속 줄어 있어 치유가 낭비되지 않는다고 봅니다. 아군 수는 1명으로 시작하며 최대 {allies}명까지 정할 수 있습니다. 두 값은 이 도구가 정한 것입니다.',
+        '아군은 모두 범위 안에 있고 체력이 계속 줄어 있어 치유가 낭비되지 않는다고 봅니다. 아군 수는 1명으로 시작하며 최대 {allies}명까지 정할 수 있습니다. 두 값은 이 도구가 정한 것입니다.',
     'dps.scope.heal.byDamage':
         '입힌 대미지만큼 치유하는 오퍼레이터는 적의 방어력과 마법 저항에 따라 치유량이 달라집니다. 이런 오퍼레이터가 있으면 적 설정이 나타납니다.',
   },

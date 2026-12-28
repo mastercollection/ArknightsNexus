@@ -20,7 +20,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.unmarkForRemoval': '{name} 제거 선택 해제',
     'rd.plan.addToPlan': '+ 육성 계획에 추가',
     'rd.plan.addToPlanShort': '+ 추가',
-    'rd.plan.addNamedToPlan': '{name} 육성 계획에 추가',
+    'rd.plan.addNamedToPlan': '{name}: 육성 계획에 추가',
     'rd.plan.routesLabel': '오퍼레이터별 육성 경로',
     'rd.plan.backToPlan': '육성 계획으로 돌아가기',
     'rd.plan.saveIdle': '자동 저장',
@@ -162,7 +162,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.import.none': '이 서버에서 가져올 수 있는 오퍼레이터가 없습니다.',
     'rd.plan.import.planned': '육성 계획에 있음',
     'rd.plan.import.hint':
-        '교체하면 내 육성 계획 전체가 이 육성 계획으로 바뀝니다. 병합하면 없는 오퍼레이터를 추가하고, 이미 있는 오퍼레이터는 항목마다 더 높은 목표를 남깁니다. 초기 상태는 그대로 유지됩니다.',
+        '교체하면 내 육성 계획 전체가 공유된 계획으로 바뀝니다. 병합하면 없는 오퍼레이터를 추가하고, 이미 있는 오퍼레이터는 항목마다 더 높은 목표를 남깁니다. 초기 상태는 그대로 유지됩니다.',
     'rd.plan.import.replace': '교체',
     'rd.plan.import.merge': '병합',
     'rd.plan.import.add': '내 육성 계획에 추가',
@@ -622,7 +622,7 @@ const Map<String, Map<String, String>> planExtraMessages = {
     'rd.plan.import.none': 'このサーバーで読み込めるオペレーターがいません。',
     'rd.plan.import.planned': '育成計画登録済み',
     'rd.plan.import.hint':
-        '置き換えると、自分の育成計画全体がこの育成計画になります。統合すると、いないオペレーターを追加し、登録済みのオペレーターは項目ごとに高いほうの目標を残します。初期状態は変わりません。',
+        '置き換えると、自分の育成計画全体が共有された計画に入れ替わります。統合すると、いないオペレーターを追加し、登録済みのオペレーターは項目ごとに高いほうの目標を残します。初期状態は変わりません。',
     'rd.plan.import.replace': '置き換え',
     'rd.plan.import.merge': '統合',
     'rd.plan.import.add': '自分の育成計画に追加',

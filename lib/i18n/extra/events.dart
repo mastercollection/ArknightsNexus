@@ -21,7 +21,7 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.kind.signIn': '출석·로그인',
     'events.kind.other': '기타',
     'events.content.stages': '스테이지',
-    'events.content.drops': 'T3 이상 재료 드롭',
+    'events.content.drops': 'T3 이상 재료 드랍',
     'events.content.operator': '오퍼레이터 지급',
     'events.content.outfit': '컬렉션 지급',
     'events.content.missions': '임무',
@@ -79,17 +79,17 @@ const Map<String, Map<String, String>> eventsExtraMessages = {
     'events.detail.stages.fromRerun':
         '재개방의 구성입니다. 첫 개방 당시의 구역은 게임 데이터에 남아 있지 않습니다.',
     'events.detail.stages.rerunPages':
-        '링크는 재개방의 스테이지 페이지로 연결되며, 드롭이 기록 복원과 다를 수 있습니다.',
+        '링크는 재개방의 스테이지 페이지로 연결되며, 드랍이 기록 복원과 다를 수 있습니다.',
     'events.detail.zone.unnamed': '구역 {index}',
     'events.detail.zone.opens': '{date} 개방',
     'events.detail.zone.unlock': '잠겨 있을 때 게임에 표시되는 안내',
     'events.detail.stage.story': '스토리 스테이지',
     'events.detail.stage.opens': '{date} 개방',
-    'events.detail.drops': 'T3 이상 재료 드롭',
+    'events.detail.drops': 'T3 이상 재료 드랍',
     'events.detail.drops.note':
-        '스테이지 고유의 드롭만 표시합니다. 모든 스테이지에 공통인 추가 드롭과 최초 클리어 보상은 제외했습니다.',
+        '스테이지 고유의 드랍만 표시합니다. 모든 스테이지에 공통인 추가 드랍과 최초 클리어 보상은 제외했습니다.',
     'events.detail.drops.noteRecord':
-        '기록 복원의 드롭입니다. 이벤트 진행 당시의 드롭과 다를 수 있습니다. 추가 드롭과 최초 클리어 보상은 제외했습니다.',
+        '기록 복원의 드랍입니다. 이벤트 진행 당시의 드랍과 다를 수 있습니다. 추가 드랍과 최초 클리어 보상은 제외했습니다.',
     'events.detail.signIn': '보상 합계',
     'events.detail.signIn.days': '{count}회 수령',
     'events.detail.signIn.orundum': '합성옥 합계 {count}',

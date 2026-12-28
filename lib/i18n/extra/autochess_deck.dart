@@ -556,7 +556,7 @@ const Map<String, Map<String, String>> autochessDeckExtraMessages = {
     'autochess_deck.piece.search': '幹員名稱',
     'autochess_deck.piece.inDeck': '已新增{count}名',
     'autochess_deck.piece.diy': '自編幹員',
-    'autochess_deck.piece.diy.note': '由玩家自編幹員的位置。資料中沒有標明盟約，因此不計入盟約人數。',
+    'autochess_deck.piece.diy.note': '由玩家自行選擇幹員的位置。資料中沒有標明盟約，因此不計入盟約人數。',
     'autochess_deck.piece.noBond': '無盟約',
     'autochess_deck.piece.open': '查看詳情',
     'autochess_deck.piece.remove': '移出卡組',

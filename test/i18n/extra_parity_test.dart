@@ -83,6 +83,21 @@ void main() {
       }
     });
 
+    test('Korean spells a drop one way', () {
+      expect(
+        [
+          for (final messages in [
+            nexusMessages['kr']!,
+            for (final extra in nexusExtraMessages) extra['kr']!,
+          ])
+            for (final MapEntry(:key, :value) in messages.entries)
+              // The search finds the tool by the other spelling too.
+              if (value.contains('드롭') && key != 'search.keywords.farm') key,
+        ],
+        isEmpty,
+      );
+    });
+
     test('one thing has one name on every page', () {
       // Each tool has strings of its own; these say the same thing.
       const same = [

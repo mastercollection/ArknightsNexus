@@ -123,7 +123,7 @@ const Map<String, Map<String, String>> itemsExtraMessages = {
     'rd.items.ahead.count': '미실장 {count}개',
     'rd.items.ahead.only': '미실장 아이템만',
     'rd.items.ahead.page':
-        '이 서버에 아직 없는 아이템입니다. 먼저 공개된 서버의 설명을 그대로 보여 줍니다. 드롭하는 스테이지, 제작법, 필요한 오퍼레이터는 이 서버에 추가된 뒤 표시됩니다.',
+        '이 서버에 아직 없는 아이템입니다. 먼저 공개된 서버의 설명을 그대로 보여 줍니다. 드랍하는 스테이지, 제작법, 필요한 오퍼레이터는 이 서버에 추가된 뒤 표시됩니다.',
   },
   'cn': {
     'rd.items.backToList': '返回道具列表',

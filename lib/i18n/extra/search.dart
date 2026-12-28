@@ -34,7 +34,7 @@ const Map<String, Map<String, String>> searchExtraMessages = {
     'search.keywords.dps': '딜, 대미지, 데미지, 힐',
     'search.keywords.enemies': '몬스터, 보스, 도감',
     'search.keywords.events': '행사, 일정',
-    'search.keywords.farm': '드롭, 재료, 이성',
+    'search.keywords.farm': '드랍, 드롭, 재료, 이성',
     'search.keywords.gacha': '가챠, 뽑기',
     'search.keywords.gacha_planner': '가챠, 뽑기, 천장',
     'search.keywords.gallery': 'CG, 일러스트',
