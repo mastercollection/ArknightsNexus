@@ -1,8 +1,12 @@
 name: Release
 
-# A tag builds everything and publishes it as a release. A manual run on a
-# branch only checks that the tests pass and both platforms build: it creates
-# no release and uploads nothing.
+# A tag builds the app and publishes it as a release, once the tests pass. A
+# manual run on a branch only checks that the tests pass and both platforms
+# build: it creates no release and uploads nothing.
+#
+# A release has no Android files until the signing key is set up: the
+# environment `Android` with its four ANDROID_* secrets, and then the
+# repository variable ANDROID_RELEASE set to `true`.
 
 on:
   push:
@@ -23,6 +27,7 @@ env:
 
 jobs:
   create-release:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -100,6 +105,7 @@ jobs:
 
   build-android:
     needs: [create-release, test]
+    if: github.ref_type != 'tag' || vars.ANDROID_RELEASE == 'true'
     runs-on: ubuntu-latest
     # Holds the signing key. A manual run does without it, and so builds with
     # the debug key.

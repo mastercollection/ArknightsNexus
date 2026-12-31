@@ -37,7 +37,9 @@ Release builds: `flutter build windows --release`, `flutter build apk --release`
 `flutter build appbundle --release`. Android release signing reads
 `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
 `ANDROID_KEY_PASSWORD`; without them the debug key is used. Tagging `v*` runs
-`.github/workflows/release.yml`.
+`.github/workflows/release.yml`, which publishes the Windows build, and the
+Android ones once the signing key is set up as described at its top. Started by
+hand on a branch, it only checks that everything builds.
 
 `lib/i18n/nexus_messages.g.dart` holds the original translations; do not edit
 it by hand. Put new strings in the matching `lib/i18n/extra/<area>.dart` with
