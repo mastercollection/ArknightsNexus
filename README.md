@@ -200,8 +200,7 @@ it, from a checkout given by `--scripts-dir DIR`
 (`DIR/{region}/gamedata/story`; it may be the one of the level files);
 without one the published copy stays. `--list-script-regions` prints the
 regions whose pack is not current, and the Pages workflow checks out only
-those. The pack is to join `REQUIRED_PACKS` once it is published for all five
-regions; before that every hourly run would build.
+those.
 
 Search index. The pack `search_index` has what the search finds in the tools
 with packs of their own (names, and what the rows say about them), in one file

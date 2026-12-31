@@ -50,14 +50,14 @@ env:
   # The data packs every region has, by id: the hourly run builds while the
   # published manifest lacks one of them for a region. Only for a pack that
   # always has data (a pack with nothing to publish for a region is listed
-  # in no manifest, rightly), so this list is kept by hand. Add story_cast
+  # in no manifest, rightly), so this list is kept by hand. Add a new pack only
   # once the published manifest lists it for all five regions: before that,
-  # every hourly run would build until the first scripts are read.
+  # every hourly run would build.
   REQUIRED_PACKS: >-
     level_index events events_missions gacha skins skins_text archive voice
     rogue rogue_guide rogue_events tower item_extras
     operator_forms stories gallery crisis ra_sand ra_anchor rogue_mechanics
-    operator_extras autochess crisis_history medals search_index
+    operator_extras autochess crisis_history medals search_index story_cast
   UPSTREAM: 'https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/refs/heads/master'
   # The same repository and branch as a clone: for the level files and the
   # story scripts, which are thousands per region.
