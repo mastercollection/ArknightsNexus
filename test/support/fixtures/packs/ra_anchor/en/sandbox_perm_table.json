@@ -1,0 +1,529 @@
+{
+ "itemData": {
+  "sandbox_2_gold": {
+   "itemName": "Crude Gold",
+   "itemUsage": "A form of currency.",
+   "itemDesc": "Unprocessed Pure Gold, low in value or circulation. Here, though, it is all that glitters! So keep them safe and secure!",
+   "obtainApproach": "Chance to drop from combat; from Plans"
+  },
+  "sandbox_2_dimensioncoin": {
+   "itemName": "Crystalline Shard",
+   "itemUsage": "A form of currency.",
+   "itemDesc": "A rare, fragile metal obtained from ore veins, popular amongst the wealthy because of its shininess, and used as currency in some regions.",
+   "obtainApproach": "Chance to drop from combat"
+  },
+  "sandbox_2_wood": {
+   "itemName": "Wood",
+   "itemUsage": "Basic construct material widely used in the construction of buildings.",
+   "itemDesc": "Do not use as firewood without thoroughly drying it out, unless you want to cover half the sky in smoke.",
+   "obtainApproach": "Obtain from gathering; purchased from shop"
+  },
+  "sandbox_2_stone": {
+   "itemName": "Stone",
+   "itemUsage": "Common construct material widely used in the construction of buildings.",
+   "itemDesc": "Be careful not to sprain your back when carrying it.",
+   "obtainApproach": "Obtain from gathering; purchased from shop"
+  },
+  "sandbox_2_iron": {
+   "itemName": "Iron Ore",
+   "itemUsage": "High-strength construct material widely used in the construction of buildings.",
+   "itemDesc": "Observe proper precautions against airborne particles and harmful gases when mining.",
+   "obtainApproach": "Obtain from gathering; purchased from shop"
+  },
+  "sandbox_2_wheat": {
+   "itemName": "Rice",
+   "itemUsage": "A common ingredient.",
+   "itemDesc": "Staple food necessary for survival.",
+   "obtainApproach": "Produced; dropped by enemies; purchased from shop; from Plans"
+  },
+  "sandbox_2_venison": {
+   "itemName": "Puffball Tenderloin",
+   "itemUsage": "Ingredient that has a chance to drop when hunting.",
+   "itemDesc": "Juicy and tender meat that goes well with many different types of ingredients.",
+   "obtainApproach": "Dropped by enemies; purchased from shop; from Plans"
+  },
+  "sandbox_2_beef": {
+   "itemName": "Leg Meat",
+   "itemUsage": "Ingredient that has a chance to drop when hunting.",
+   "itemDesc": "Leg meat attached to a big bone, with a naturally herb-like aroma.",
+   "obtainApproach": "Dropped by enemies; purchased from shop; from Plans"
+  },
+  "sandbox_2_water": {
+   "itemName": "Fresh Water",
+   "itemUsage": "Required for survival and development. Can be collected by deploying Crabbie Pumpies on Clear Water.",
+   "itemDesc": "Can be used as drinking water once purified, or used for facilities.",
+   "obtainApproach": "Obtain from gathering; dropped by enemies; purchased from shop; from Plans"
+  },
+  "sandbox_2_mushroom": {
+   "itemName": "Woodchip Fungus",
+   "itemUsage": "Ingredient that can be gathered.",
+   "itemDesc": "A great choice to add some flavor to a dish. Just be careful of poisonous mushrooms.",
+   "obtainApproach": "Dropped by enemies; purchased from shop"
+  },
+  "sandbox_2_peper": {
+   "itemName": "Wild Redhorn",
+   "itemUsage": "Ingredient that can be gathered.",
+   "itemDesc": "Chili pepper with a kick. Be careful of extra-spicy ones mixed within.",
+   "obtainApproach": "Dropped by enemies; purchased from shop"
+  },
+  "sandbox_2_sugar": {
+   "itemName": "Devil's Licorice",
+   "itemUsage": "Ingredient that can be gathered.",
+   "itemDesc": "A plant with sweet juices, named because its use as a seasoning was pioneered by the Sarkaz.",
+   "obtainApproach": "Dropped by enemies; purchased from shop"
+  },
+  "sandbox_2_horn": {
+   "itemName": "Mastic Gland",
+   "itemUsage": "A seasoning that you have a chance to find.",
+   "itemDesc": "Just a little bit of it will add its unique aroma to the dish.",
+   "obtainApproach": "Dropped by enemies; purchased from shop"
+  },
+  "sandbox_2_salt": {
+   "itemName": "Seasoning",
+   "itemUsage": "A seasoning that you have a chance to find.",
+   "itemDesc": "Add this condiment to your dish during cooking to make it extra tasty. Very popular among the people.",
+   "obtainApproach": "Dropped by enemies; purchased from shop"
+  },
+  "sandbox_2_wings": {
+   "itemName": "Feather Dust",
+   "itemUsage": "A seasoning that you have a chance to find.",
+   "itemDesc": "As the ecosystem recovers, some wild beasts will actively seek out a unique secretion from fowlbeast nests. And that's what this popular flavor enhancer is made from.",
+   "obtainApproach": "Dropped by enemies; purchased from shop"
+  },
+  "sandbox_2_puree": {
+   "itemName": "Cold Puree",
+   "itemUsage": "A seasoning that you have a chance to find.",
+   "itemDesc": "A drop is all you need to elevate the taste of your dish to the roof.",
+   "obtainApproach": "Dropped by enemies; purchased from shop"
+  },
+  "sandbox_2_mud": {
+   "itemName": "Flower Paste",
+   "itemUsage": "A seasoning that you have a chance to find.",
+   "itemDesc": "For Operators with a sweet tooth, seasonings as sweet as this are the best.",
+   "obtainApproach": "Dropped by enemies; purchased from shop"
+  },
+  "sandbox_2_plank": {
+   "itemName": "Plank",
+   "itemUsage": "Processed construct material widely used in the construction of buildings.",
+   "itemDesc": "Planks processed from Wood.\nHigh in quality, smooth in any direction, with no bothersome splinters.",
+   "obtainApproach": "Processing products; purchased from shop"
+  },
+  "sandbox_2_brick": {
+   "itemName": "Slab",
+   "itemUsage": "Processed construct material widely used in the construction of buildings.",
+   "itemDesc": "Slabs processed from Stone.\nEven more likely to cause back injuries when moving.",
+   "obtainApproach": "Processing products; purchased from shop"
+  },
+  "sandbox_2_steel": {
+   "itemName": "Iron Plate",
+   "itemUsage": "Processed construct material widely used in the construction of buildings.",
+   "itemDesc": "Iron Plates processed from Iron Ore.\nSee your own distorted reflection in them.",
+   "obtainApproach": "Processing products; purchased from shop"
+  },
+  "sandbox_2_wool": {
+   "itemName": "Wool",
+   "itemUsage": "Used in crafting and trading.",
+   "itemDesc": "Wool obtained by rearing or defeating leporibeasts.\nBe careful about getting kicked by unhappy leporibeasts while shearing them.",
+   "obtainApproach": "Dropped by wild beasts; from rearing beasts; purchased from shop"
+  },
+  "sandbox_2_rice": {
+   "itemName": "Husked Rice",
+   "itemUsage": "Used in crafting and trading.",
+   "itemDesc": "Husked Rice obtained from processing Rice.\nTastes even better when steamed.",
+   "obtainApproach": "Processing products; purchased from shop"
+  },
+  "sandbox_2_rations": {
+   "itemName": "Box of Rations",
+   "itemUsage": "Can be delivered in missions or traded.",
+   "itemDesc": "Rations obtained from processing large quantities of Husked Rice and Planks.\nEasy to carry around, not so easy to swallow.",
+   "obtainApproach": "Processing products; purchased from shop"
+  },
+  "sandbox_2_wine": {
+   "itemName": "Box of Drinks",
+   "itemUsage": "Can be delivered in missions or traded.",
+   "itemDesc": "Drinks obtained from processing large quantities of Rice and Fresh Water.\nChewing on the rice while drinking is part of the enjoyment.",
+   "obtainApproach": "Processing products; purchased from shop"
+  },
+  "sandbox_2_building_infrastructure_1": {
+   "itemName": "Temporary Gathering Station",
+   "itemUsage": "Produces <Gatherers> to gather from <Thickets>, <Monoliths>, <Strange Ore Veins> and other resources; up to 3 <Gatherers> can be produced, with a deployment limit of 5",
+   "itemDesc": "Temporary Gathering Station established to expand gathering range. Small, but very capable.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_building_infrastructure_2": {
+   "itemName": "Communications Base Station",
+   "itemUsage": "Offers visibility in an area; Attack Range is considered an extension of Gathering Station range",
+   "itemDesc": "The more you build, the further you can see, making it safe to go where no one has gone before.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_building_infrastructure_9": {
+   "itemName": "Supply Vehicle Straight Track",
+   "itemUsage": "Supply Vehicles can follow this forward",
+   "itemDesc": "Developed by Engineering to ensure the smooth development of the new base. The more straight tracks there are, the further the Maintenance Vehicles can go.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_building_process_1": {
+   "itemName": "Building Material Processor",
+   "itemUsage": "[lv1] Wood → Plank\n[lv1] Stone → Slab\n[lv1] Iron Ore → Iron Plate",
+   "itemDesc": "Processes Stone, Wood, and Iron Ore into finished products. Basic, yet indispensable.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_building_producer_4": {
+   "itemName": "Rice Seedling",
+   "itemUsage": "Produces Rice; can be healed, and can be harvested when HP is at max",
+   "itemDesc": "Take good care of your rice seedlings and don't let the various burden, stock, mus, cysty, cloud, or beckbeasts eat them!",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_tactical_2": {
+   "itemName": "Wasteland Cache: Support Mr. Boom",
+   "itemUsage": "Stuns all enemies in the four adjacent tiles for a period of time",
+   "itemDesc": "Item discovered in the wastelands, able to stun the enemy.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_recipe_infrastructure_1": {
+   "itemName": "Temporary Gathering Station Blueprint",
+   "itemUsage": "Unlocks [Temporary Gathering Station]: Deploys <Gatherers> to gather resources within range",
+   "itemDesc": "Temporary Gathering Station established to expand gathering range. Small, but very capable.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_infrastructure_2": {
+   "itemName": "Communications Base Station Blueprint",
+   "itemUsage": "Unlocks [Communications Base Station]: Offers visibility in an area; Attack Range is considered an extension of Gathering Station range",
+   "itemDesc": "The more you build, the further you can see, making it safe to go where no one has gone before.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_infrastructure_3": {
+   "itemName": "Battlement Blueprint",
+   "itemUsage": "Unlocks [Battlement]: Allows Ranged Operators to be deployed on top",
+   "itemDesc": "A very common defense structure. Place it high enough and operators atop it will gain a sufficient advantage in combat.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_infrastructure_9": {
+   "itemName": "Supply Vehicle Straight Track Blueprint",
+   "itemUsage": "Unlocks [Supply Vehicle Straight Track]: Supply Vehicles can follow this forward",
+   "itemDesc": "Developed by Engineering to ensure the smooth development of the new base. The more straight tracks there are, the further the Maintenance Vehicles can go.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_infrastructure_10": {
+   "itemName": "Supply Vehicle Curved Track Blueprint",
+   "itemUsage": "Unlocks [Supply Vehicle Curved Track]: Supply Vehicles can follow this forward",
+   "itemDesc": "Developed by Engineering to ensure the smooth development of the new base. The more turns there are, the wider the Maintenance Vehicles can range.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_process_1": {
+   "itemName": "Building Material Processor Blueprint",
+   "itemUsage": "Unlocks [Building Material Processor]\n[lv1] Wood → Plank\n[lv1] Stone → Slab\n[lv1] Iron Ore → Iron Plate",
+   "itemDesc": "Processes Stone, Wood, and Iron Ore into finished products. Basic, yet indispensable.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_process_2": {
+   "itemName": "Rice Processor Blueprint",
+   "itemUsage": "Unlocks [Rice Processor]\n[lv2] Rice → Husked Rice\n[lv1] Rice → Adhesive",
+   "itemDesc": "Processes Rice into finished products. Sunvalley Industries offers free repair services during farming season.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_process_3": {
+   "itemName": "Flax Processor Blueprint",
+   "itemUsage": "Unlocks [Flax Processor]\n[lv2] Flax → Cloth\n[lv1] Flax → Concentrated Nutrients",
+   "itemDesc": "Processes Flax into finished products. A simple flax rope or a small flax seed can give unexpected energy.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_producer_1": {
+   "itemName": "Thicket Spawner Blueprint",
+   "itemUsage": "Unlocks [Thicket Spawner]: When skill is activated, all tiles within Attack Range have a chance to generate 1 <Thicket>",
+   "itemDesc": "A resource spawner that stimulates tree growth using Originium Arts. Do not use on household potted plants. Read the manual carefully to prevent your balcony from becoming overgrown.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_producer_2": {
+   "itemName": "Monolith Spawner Blueprint",
+   "itemUsage": "Unlocks [Monolith Spawner]: When skill is activated, all tiles within Attack Range have a chance to generate 1 <Monolith>",
+   "itemDesc": "Not magic, just a resource spawner that uses high pressure and heat to stimulate rock formation.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_producer_3": {
+   "itemName": "Strange Ore Vein Spawner Blueprint",
+   "itemUsage": "Unlocks [Strange Ore Vein Spawner]: When skill is activated, all tiles within Attack Range have a chance to generate 1 <Strange Ore Vein>",
+   "itemDesc": "A resource spawner that uses high pressure and heat to stimulate iron ore formation. Use your resources efficiently.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_producer_4": {
+   "itemName": "Rice Seedling Blueprint",
+   "itemUsage": "Unlocks [Rice Seedling]: Produces Rice; can be healed, and can be harvested when HP is at max",
+   "itemDesc": "Take good care of your rice seedlings and don't let the various burden, stock, mus, cysty, cloud, or beckbeasts eat them!",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_producer_5": {
+   "itemName": "Flax Seedling Blueprint",
+   "itemUsage": "Unlocks [Flax Seedling]: Produces Flax; can be healed, and can be harvested when HP is at max",
+   "itemDesc": "Take good care of your flax seedlings and don't let the various burden, stock, mus, cysty, cloud, or beckbeasts eat them!",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_producer_7": {
+   "itemName": "Crabbie Pumpie Blueprint",
+   "itemUsage": "Unlocks [Crabbie Pumpie]: Collects Fresh Water from Clear Water; SP recovery increased for every Operator or Summon within Attack Range",
+   "itemDesc": "Highly-effective automatic pump. Just deploy it near a source of water.\nThe form was originally inspired by metal crabs, but was modified after wild metal crabs began seeing it as a rival.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_tactical_2": {
+   "itemName": "Support Mr. Boom Blueprint",
+   "itemUsage": "Unlocks [Wasteland Cache: Support Mr. Boom]: Stuns all enemies in the four adjacent tiles for a period of time",
+   "itemDesc": "Item discovered in the wastelands, able to stun the enemy.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_recipe_tactical_6": {
+   "itemName": "Ice Bomb II Blueprint",
+   "itemUsage": "Unlocks [Ice Bomb II]: Applies Frozen for a period of time to enemies within range",
+   "itemDesc": "A wonderful can filled with artificial ice and snow.\nThey used to use cans like these to create snow in films, until the day a certain prop master overstuffed one...",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_relic_2": {
+   "itemName": "Old Hammer",
+   "itemUsage": "Rhodes Island Gathering Station and Temporary Gathering Station max SP cost -30%",
+   "itemDesc": "A handy hammer. Use it to give malfunctioning machines a good knock, and they will be good as new.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_relic_7": {
+   "itemName": "Engineering Department Parts",
+   "itemUsage": "All processors max SP cost -15%",
+   "itemDesc": "Small, but very important.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_relic_8": {
+   "itemName": "Smart Control Panel",
+   "itemUsage": "Skills activate automatically when there are at least 3 Constructs within Operator's Attack Range",
+   "itemDesc": "Closure's first step towards the complete automation of Rhodes Island.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_relic_11": {
+   "itemName": "Hydroelectric Generator",
+   "itemUsage": "+0.2/s SP recovery for Production and Processing Facilities on water terrain and their 4 adjacent tiles",
+   "itemDesc": "Learn to leverage the power of nature.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_animal_1": {
+   "itemName": "Leporibeast Shorthorn",
+   "itemUsage": "Can be reared in a Corral to produce <Wool>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_s_1": {
+   "itemName": "Shiny Leporibeast Shorthorn",
+   "itemUsage": "Can be reared in a Corral to produce a large amount of <Wool>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_food_1": {
+   "itemName": "Kazimierzian Knight Supplement Recipe",
+   "itemUsage": "Can be cooked at the food cart during the Rest Phase.\nSkill SP cost -20%.",
+   "itemDesc": "The color alone excites the mind and arouses the desire to have it, turning heads even if one has already passed it by.\nA single sip fills you with energy. It has been in high demand due to rumors that the Radiant Knight drinks it.",
+   "obtainApproach": "Unlocked by default"
+  },
+  "sandbox_2_food_2": {
+   "itemName": "Carbohydrate Fat Cube Recipe",
+   "itemUsage": "Can be cooked at the food cart during the Rest Phase.\n+5 ASPD every time a skill is used, stacking up to 6 times.",
+   "itemDesc": "Comprised of protein, fat, and carbohydrates according to the needs of the human body. Easy to make and carry.\nOften carried by explorers.",
+   "obtainApproach": "Unlocked by default"
+  },
+  "sandbox_2_building_base_pdline_1": {
+   "itemName": "Core Energy Base Station",
+   "itemUsage": "Transforms Energy into Build Parts",
+   "itemDesc": "The heart of Rhodes Island's Energy Production System. Closure considered selling tickets to showcase this masterpiece of hers, but the plan fell through.",
+   "obtainApproach": "Obtained from story"
+  },
+  "sandbox_2_building_base_pdline_2": {
+   "itemName": "Core Energy Base Station",
+   "itemUsage": "Transforms Energy into Build Parts",
+   "itemDesc": "The heart of Rhodes Island's Energy Production System. Closure considered selling tickets to showcase this masterpiece of hers, but the plan fell through.",
+   "obtainApproach": "Obtained from upgrading Constructs"
+  },
+  "sandbox_2_building_base_pdline_3": {
+   "itemName": "Core Energy Base Station",
+   "itemUsage": "Transforms Energy into Build Parts and Build Devices",
+   "itemDesc": "The heart of Rhodes Island's Energy Production System. Closure considered selling tickets to showcase this masterpiece of hers, but the plan fell through.",
+   "obtainApproach": "Obtained from upgrading Constructs"
+  },
+  "sandbox_2_building_base_pdline_4": {
+   "itemName": "Core Energy Base Station",
+   "itemUsage": "Transforms Energy into Build Parts and Build Devices",
+   "itemDesc": "The heart of Rhodes Island's Energy Production System. Closure considered selling tickets to showcase this masterpiece of hers, but the plan fell through.",
+   "obtainApproach": "Obtained from upgrading Constructs"
+  },
+  "sandbox_2_building_base_pdline_9": {
+   "itemName": "Wood Refiner",
+   "itemUsage": "Activated when there is a <Wood Process Center> within range, giving 15 Energy",
+   "itemDesc": "A device that converts wood into energy. THRM-EX seems to express envy at its advanced functionality, and wants to be just as strong.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_pdline_10": {
+   "itemName": "Wood Refiner",
+   "itemUsage": "Activated when there is a <Wood Process Center> within range, giving 18 Energy",
+   "itemDesc": "A device that converts wood into energy. THRM-EX seems to express envy at its advanced functionality, and wants to be just as strong.",
+   "obtainApproach": "Obtained from upgrading Constructs"
+  },
+  "sandbox_2_building_base_path_1": {
+   "itemName": "Path",
+   "itemUsage": "A Rhodes Island path that gives 5 Construct Score",
+   "itemDesc": "A smooth, well-paved road that gives those walking on it a sense of security.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_agriculture_4": {
+   "itemName": "Flax Planting Trough",
+   "itemUsage": "Gives 20 Construct Score\nFor every <Flax Planting Trough> or <Flax Seedling> in New Rhodes Island, all <Flax Seedlings> recover an additional 5 HP per second, up to a maximum of 25 HP/s",
+   "itemDesc": "Flax planting trough employing special soil suitable for growing flax faster and more effectively.\nAlthough crops planted this way have been demonstrated to be safe and healthy, many people remain unconvinced.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_agriculture_6": {
+   "itemName": "Large Corral",
+   "itemUsage": "Allows large wild beasts to be reared; gives 240 Construct Score\nFor every <Large Corral> or 9 <Small Corrals> in New Rhodes Island, start the stage with a <High-Grade Beast Trap>, up to a maximum of 2",
+   "itemDesc": "Large structure where you can raise various captured wild beasts.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_basegold": {
+   "itemName": "Build Part",
+   "itemUsage": "Used at the base to build Node Structures, clear up uncleared plates, buy base decorations, etc.",
+   "itemDesc": "Build Parts manufactured by the Engineering Department, crucial for building a base.",
+   "obtainApproach": "From field mission region; base energy production"
+  },
+  "sandbox_2_basegoldEx": {
+   "itemName": "Build Device",
+   "itemUsage": "Used at the Logistics Department Shop to buy beasts and upgrade base constructs",
+   "itemDesc": "Device manufactured by the Engineering Department, designed for the needs of base construction.\n",
+   "obtainApproach": "From field mission region; base energy production"
+  },
+  "sandbox_2_currency": {
+   "itemName": "Mission Acceptance Slip",
+   "itemUsage": "Used at the Rhodes Island Procurement Center to buy supplies",
+   "itemDesc": "Completing missions to build the new base will earn you these acceptance slips. Closure's favorite right now.",
+   "obtainApproach": "From field mission region"
+  },
+  "sandbox_2_techPoint": {
+   "itemName": "Points",
+   "itemUsage": "Used to upgrade the Plans",
+   "itemDesc": "Unlocks corresponding bonuses in the Plans.",
+   "obtainApproach": "From field mission region"
+  },
+  "sandbox_2_guarantee_1": {
+   "itemName": "Lost Coin Bag",
+   "itemUsage": "Randomly obtain 1-20 Crystalline Shards",
+   "itemDesc": "Finding it means good luck for the rest of the day.",
+   "obtainApproach": "Purchased from shop; issued as a reward"
+  },
+  "sandbox_2_tactical_1": {
+   "itemName": "Wasteland Cache: Custom Floating Platform",
+   "itemUsage": "Allows Operators to be deployed on water terrain",
+   "itemDesc": "Item discovered in the wastelands. Constructs a platform on the water upon which any unit can be deployed.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_tactical_3": {
+   "itemName": "Wasteland Cache: Hypnotic Censer",
+   "itemUsage": "Inflicts Sleep on enemies in the 8 surrounding tiles for a period of time; special effect on beasts",
+   "itemDesc": "Originally used by hunters to put wild animals to sleep.\nIt has found use as a sleeping aid as well, though proper dosage must be observed.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_tactical_4": {
+   "itemName": "Wasteland Cache: Camouflage Device",
+   "itemUsage": "Can be deployed on high and low ground. All friendly units in the surrounding 8 tiles gain Camouflage and are immune to Stun",
+   "itemDesc": "Sunvalley Industries equipment developed to investigate Acidic Originium Slug habitats, camouflaging the user while providing defensive support.\nIt will at least help you keep your clothes on in a corrosive environment.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_tactical_7": {
+   "itemName": "Wasteland Cache: Support Escape Crane",
+   "itemUsage": "Immediately retreats the Operator in front and greatly reduces their Redeployment Time",
+   "itemDesc": "Item discovered in the wastelands, enabling quick movement of Operators.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_animal_7": {
+   "itemName": "'Consortium of Pincers'",
+   "itemUsage": "Can be reared in a Corral to produce even more <Crabshell Fragment>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_s_7": {
+   "itemName": "Shiny 'Consortium of Pincers'",
+   "itemUsage": "Can be reared in a Corral to produce a monumental amount of <Crabshell Fragment>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_11": {
+   "itemName": "Sandfall Crystalhoof",
+   "itemUsage": "Can be reared in a Large Corral to produce <Marrow Fungus>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_s_11": {
+   "itemName": "Shiny Sandfall Crystalhoof",
+   "itemUsage": "Can be reared in a Large Corral to produce a large amount of <Marrow Fungus>",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Obtain from catching; purchased from shop"
+  },
+  "sandbox_2_animal_base_1": {
+   "itemName": "Leporibeast Shorthorn",
+   "itemUsage": "Can be reared in a Corral to give 10 Construct Score",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_animal_base_s_1": {
+   "itemName": "Shiny Leporibeast Shorthorn",
+   "itemUsage": "Can be reared in a Corral to give 30 Construct Score",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_animal_base_11": {
+   "itemName": "Sandfall Crystalhoof",
+   "itemUsage": "Can be reared in a Large Corral to give 290 Construct Score",
+   "itemDesc": "It looks left and right, seemingly curious and happy about its new home.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_pdline_6": {
+   "itemName": "Wood Process Center",
+   "itemUsage": "Required to activate Refiner",
+   "itemDesc": "A facility that provides wood for Rhodes Island's Energy Production System. Beanstalk occasionally takes scraps from it to build nests for her metal crabs.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_pdline_8": {
+   "itemName": "Iron Ore Process Center",
+   "itemUsage": "Required to activate Refiner",
+   "itemDesc": "A facility that provides iron ore for Rhodes Island's Energy Production System. Few people come to this place, but Chiave occasionally takes the scraps for his own eccentric projects.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_pdline_39": {
+   "itemName": "Energy Amp",
+   "itemUsage": "Doubles Energy from activated Refiners within range",
+   "itemDesc": "A device that increases energy production. Engineering operators dream of having an Energy Amp like this in every factory.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_base_decoration_7": {
+   "itemName": "'Base Expert'",
+   "itemUsage": "A Rhodes Island 'Base Expert' that gives 300 Construct Score",
+   "itemDesc": "You have completed construction of part of the new base. The first steps are always the hardest, but you have pulled through.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  },
+  "sandbox_2_building_producer_6": {
+   "itemName": "Nutrient Fluid Sprinkler",
+   "itemUsage": "Rice Planting Troughs and Flax Planting Troughs within range give 1.5x drops (stacks)",
+   "itemDesc": "Sprays a nutrient solution that improves crop growth. Does not help you grow taller or make your hair or horns any shinier.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_building_producer_1": {
+   "itemName": "Thicket Spawner",
+   "itemUsage": "When skill is activated, all tiles within Attack Range have a chance to generate 1 <Thicket>",
+   "itemDesc": "A resource spawner that stimulates tree growth using Originium Arts. Do not use on household potted plants. Read the manual carefully to prevent your balcony from becoming overgrown.",
+   "obtainApproach": "Crafting"
+  },
+  "sandbox_2_supermeat": {
+   "itemName": "Marrow Fungus",
+   "itemUsage": "Rare ingredient that has a chance to drop when hunting rare beasts.",
+   "itemDesc": "It is highly sought-after by premium restaurants for its silky texture and rich taste.",
+   "obtainApproach": "Dropped by enemies; purchased from shop; from Plans"
+  },
+  "sandbox_2_food_20": {
+   "itemName": "Yanese Shanshui Essence Recipe",
+   "itemUsage": "Can be cooked at the food cart during the Rest Phase.\nATK +35%; when dealing Physical damage, deals extra True damage equal to 2% of ATK.",
+   "itemDesc": "A dream in the cloudy mountains.\nTea, wine, wind, snow—you can taste it all.",
+   "obtainApproach": "Purchased from Logistics Department Shop"
+  }
+ },
+ "detail": {
+  "SANDBOX_V2": {}
+ }
+}

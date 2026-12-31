@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data_sources/region_code.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import 'app_prefs.dart';
 
 /// Region options with their native language name, as the canvas lists them
 /// ("KR · 한국어"). The names are endonyms, so they do not follow the locale.
@@ -16,7 +17,7 @@ const regionLanguageLabels = <RegionCode, String>{
 };
 
 /// Region select of the redesign: the data region, which also sets the UI
-/// language (`useRegionPreference`). Not persisted, like the Tauri app.
+/// language (`useRegionPreference`). The choice is kept for the next start.
 class RdRegionSelect extends ConsumerWidget {
   const RdRegionSelect({
     required this.semanticLabel,
@@ -50,7 +51,7 @@ class RdRegionSelect extends ConsumerWidget {
             shortLabel: codesOnly ? regionLabels[option] : null,
           ),
       ],
-      onChanged: (next) => ref.read(regionProvider.notifier).state = next,
+      onChanged: (next) => selectRegion(ref, next),
     );
   }
 }

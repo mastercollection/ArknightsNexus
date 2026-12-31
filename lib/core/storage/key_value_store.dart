@@ -6,6 +6,10 @@ abstract interface class KeyValueStore {
   /// Stores [value] under [key]. Throws when the storage refuses the write
   /// (for example a full quota or storage disabled by the browser).
   void write(String key, String value);
+
+  /// Fires when another page that shares the storage may have written [key].
+  /// A broadcast stream; the writes of this store do not count.
+  Stream<void> writtenElsewhere(String key);
 }
 
 /// [KeyValueStore] that forgets everything when the app closes.
@@ -19,4 +23,7 @@ class MemoryKeyValueStore implements KeyValueStore {
 
   @override
   void write(String key, String value) => values[key] = value;
+
+  @override
+  Stream<void> writtenElsewhere(String key) => const Stream.empty();
 }

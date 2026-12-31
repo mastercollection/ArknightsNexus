@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../domain/sync_status.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
+import '../../ui/redesign/rd_widgets.dart' show failureText;
 
 /// Makes sure the selected region has data, downloading it on first use.
 ///
@@ -20,7 +21,8 @@ final regionEnsureProvider = FutureProvider<void>((ref) {
 
 /// Sync status of the selected region, read once [regionEnsureProvider] is
 /// done (a failed ensure still shows the cached status). Reloads on region
-/// change and after a manual sync.
+/// change, after a manual sync, and when a later check brings the data a
+/// failed one could not.
 final regionSyncStatusProvider =
     FutureProvider.autoDispose<RegionSyncStatus?>((ref) async {
   final region = ref.watch(regionProvider);
@@ -73,6 +75,10 @@ final regionSyncControllerProvider =
 Future<void> runRegionSync(BuildContext context, WidgetRef ref) async {
   final error = await ref.read(regionSyncControllerProvider.notifier).sync();
   if (error != null && context.mounted) {
-    showNexusMessage(context, '$error', type: NexusMessageType.error);
+    showNexusMessage(
+      context,
+      failureText(ref.read(i18nProvider), error),
+      type: NexusMessageType.error,
+    );
   }
 }

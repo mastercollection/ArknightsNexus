@@ -1,0 +1,240 @@
+{
+ "medalList": [
+  {
+   "medalId": "medal_activity_2recalrune_01",
+   "medalName": "Second Matrix Medal",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "An engraved medal from the Holographic Combat Matrix granted to the second batch to survive desperate ground.\nArduous battles forge fearless warriors. Your experience is the best proof of this.",
+   "preMedalIdList": [
+    "medal_activity_2recalrune_025",
+    "medal_activity_2recalrune_035",
+    "medal_activity_2recalrune_045",
+    "medal_activity_2recalrune_055"
+   ]
+  },
+  {
+   "medalId": "medal_activity_2recalrune_02",
+   "medalName": "Mental Rift Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_2",
+    "level_recalrune_02-01",
+    "8"
+   ],
+   "getMethod": "Score 8 in #Awakening, A Dream's End",
+   "description": "An engraved medal from the Holographic Combat Matrix awarded to those who defeated the singer.\nWith victory, you declared that determination will triumph over nothingness.",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_2recalrune_03",
+   "medalName": "Tsunami Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_2",
+    "level_recalrune_02-02",
+    "8"
+   ],
+   "getMethod": "Score 8 in #Culture Unfolding",
+   "description": "An engraved medal from the Holographic Combat Matrix awarded to those who bested the army.\nThe courage displayed when facing off against numerous enemies will one day become legend.",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_2recalrune_04",
+   "medalName": "Biting Cold Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_2",
+    "level_recalrune_02-03",
+    "8"
+   ],
+   "getMethod": "Score 8 in #Operation Cocytus-3",
+   "description": "An engraved medal from the Holographic Combat Matrix awarded to those who defeated the frigid cold.\nThe spark of hope remains even in the coldest of environments.",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_2recalrune_05",
+   "medalName": "Faith in Life Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_2",
+    "level_recalrune_02-04",
+    "8"
+   ],
+   "getMethod": "Score 8 in #Operation Achlys-1",
+   "description": "An engraved medal from the Holographic Combat Matrix awarded to those who defeated the withered.\nIn dark times, you built a sturdy pillar of faith for the people.",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_01",
+   "medalName": "First Matrix Medal",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "An engraved medal from the Holographic Combat Matrix granted to the first to survive desperate ground.\nPast battles were grueling; you now meet them with composure.",
+   "preMedalIdList": [
+    "medal_activity_1recalrune_025",
+    "medal_activity_1recalrune_035",
+    "medal_activity_1recalrune_045",
+    "medal_activity_1recalrune_055"
+   ]
+  },
+  {
+   "medalId": "medal_activity_1recalrune_02",
+   "medalName": "Undying Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-01",
+    "8"
+   ],
+   "getMethod": "Score 8 in #Death of a Patriot",
+   "description": "An engraved medal from the Holographic Combat Matrix awarded to those who bested the march.\nThe highest respect for an opponent is to outlast and overcome them.",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_03",
+   "medalName": "En Masse Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-02",
+    "8"
+   ],
+   "getMethod": "Score 8 in #Special Operations Drill",
+   "description": "An engraved medal from the Holographic Combat Matrix awarded to those who defeated the swarms.\nNature gives instincts to life; yours is to pick a target, and win.",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_04",
+   "medalName": "Sweeping Bombardment Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-03",
+    "8"
+   ],
+   "getMethod": "Score 8 in #Operation Inferno-1",
+   "description": "An engraved medal from the Holographic Combat Matrix awarded to those who defeated the drone fleets.\nAlgorithms of steel failed against your calculus of the field.",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_05",
+   "medalName": "Flames Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-04",
+    "8"
+   ],
+   "getMethod": "Score 8 in #Operation Anemoi-2",
+   "description": "An engraved medal from the Holographic Combat Matrix awarded to those who conquered the inferno.\nWhat was tempered in flame is your extraordinary skill.",
+   "preMedalIdList": {}
+  },
+  {
+   "medalId": "medal_activity_1recalrune_025",
+   "medalName": "Undying Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-01",
+    "15"
+   ],
+   "getMethod": "Score 15 in #Death of a Patriot",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_1recalrune_035",
+   "medalName": "En Masse Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-02",
+    "15"
+   ],
+   "getMethod": "Score 15 in #Special Operations Drill",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_1recalrune_045",
+   "medalName": "Sweeping Bombardment Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-03",
+    "15"
+   ],
+   "getMethod": "Score 15 in #Operation Inferno-1",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_1recalrune_055",
+   "medalName": "Flames Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_1",
+    "level_recalrune_01-04",
+    "15"
+   ],
+   "getMethod": "Score 15 in #Operation Anemoi-2",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_2recalrune_025",
+   "medalName": "Mental Rift Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_2",
+    "level_recalrune_02-01",
+    "15"
+   ],
+   "getMethod": "Score 15 in #Awakening, A Dream's End",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_2recalrune_035",
+   "medalName": "Tsunami Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_2",
+    "level_recalrune_02-02",
+    "15"
+   ],
+   "getMethod": "Score 15 in #Culture Unfolding",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_2recalrune_045",
+   "medalName": "Biting Cold Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_2",
+    "level_recalrune_02-03",
+    "15"
+   ],
+   "getMethod": "Score 15 in #Operation Cocytus-3",
+   "description": null,
+   "preMedalIdList": null
+  },
+  {
+   "medalId": "medal_activity_2recalrune_055",
+   "medalName": "Faith in Life Matrix Medal",
+   "template": "RecalRuneStageScoreSome",
+   "unlockParam": [
+    "recalRune_season_2",
+    "level_recalrune_02-04",
+    "15"
+   ],
+   "getMethod": "Score 15 in #Operation Achlys-1",
+   "description": null,
+   "preMedalIdList": null
+  }
+ ]
+}

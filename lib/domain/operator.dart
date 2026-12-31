@@ -1,3 +1,5 @@
+import 'operator_facets.dart';
+
 class OperatorSummary {
   const OperatorSummary({
     required this.id,
@@ -9,9 +11,13 @@ class OperatorSummary {
     this.nations = const [],
     this.groups = const [],
     this.baTags = const [],
+    this.baApplied = const [],
     required this.thumbnailHue,
     this.releaseOrder = 0,
     this.unreleasedSource,
+    this.codename = '',
+    this.tags = const [],
+    this.facets = const OperatorFacets(),
   });
 
   final String id;
@@ -23,7 +29,19 @@ class OperatorSummary {
   final List<String> nations;
   final List<String> groups;
   final List<String> baTags;
+
+  /// The `ba.*` terms the operator applies (stuns, puts to sleep, ...), by
+  /// term key; [baTags] also has the ones it only reacts to or protects
+  /// from. See `appliedBaTermIds`.
+  final List<String> baApplied;
   final int thumbnailHue;
+
+  /// See [OperatorDetail.codename].
+  final String codename;
+
+  /// The recruitment tags the character table lists, by name.
+  final List<String> tags;
+  final OperatorFacets facets;
 
   /// Position of the operator in the region's `handbook_info_table`
   /// `handbookDict`, counted from 1, whose key order is the order operators
@@ -52,13 +70,18 @@ class OperatorSummary {
       nations: _strings(json['nations']),
       groups: _strings(json['groups']),
       baTags: _strings(json['baTags']),
+      baApplied: _strings(json['baApplied']),
       thumbnailHue: _int(json['thumbnailHue']),
       releaseOrder: _optionalInt(json['releaseOrder']),
       unreleasedSource: json['unreleasedSource'] as String?,
+      codename: _tolerantString(json['codename']),
+      tags: _tolerantStrings(json['tags']),
+      facets: OperatorFacets.fromJson(json['facets']),
     );
   }
 
   Map<String, Object?> toJson() {
+    final facetsJson = facets.toJson();
     return {
       'id': id,
       'name': name,
@@ -69,9 +92,13 @@ class OperatorSummary {
       'nations': nations,
       'groups': groups,
       'baTags': baTags,
+      'baApplied': baApplied,
       'thumbnailHue': thumbnailHue,
       'releaseOrder': releaseOrder,
       if (unreleasedSource != null) 'unreleasedSource': unreleasedSource,
+      if (codename.isNotEmpty) 'codename': codename,
+      if (tags.isNotEmpty) 'tags': tags,
+      if (facetsJson.isNotEmpty) 'facets': facetsJson,
     };
   }
 }
@@ -88,6 +115,7 @@ class OperatorDetail {
     this.nations = const [],
     this.groups = const [],
     this.baTags = const [],
+    this.baApplied = const [],
     required this.thumbnailHue,
     this.releaseOrder = 0,
     this.unreleasedSource,
@@ -107,6 +135,9 @@ class OperatorDetail {
     this.stats = const [],
     this.skills = const [],
     this.tokens = const [],
+    this.facets = const OperatorFacets(),
+    this.baseSkills = const [],
+    this.trustBonus,
   });
 
   final String id;
@@ -119,6 +150,11 @@ class OperatorDetail {
   final List<String> nations;
   final List<String> groups;
   final List<String> baTags;
+
+  /// The `ba.*` terms the operator applies (stuns, puts to sleep, ...), by
+  /// term key; [baTags] also has the ones it only reacts to or protects
+  /// from. See `appliedBaTermIds`.
+  final List<String> baApplied;
   final int thumbnailHue;
 
   /// Release position; see [OperatorSummary.releaseOrder].
@@ -148,10 +184,31 @@ class OperatorDetail {
   /// The summons the game lists for this operator, in upstream order; empty
   /// for most operators and always for a summon itself.
   final List<OperatorToken> tokens;
+  final OperatorFacets facets;
+
+  /// The base (RIIC) skills, in the order the game lists them.
+  final List<OperatorBaseSkill> baseSkills;
+
+  /// What full trust adds to the stats; null when the data has none.
+  final OperatorTrustBonus? trustBonus;
 
   /// This operator marked as copied from [source]'s data; see
   /// [unreleasedSource].
-  OperatorDetail asUnreleased(String source) {
+  OperatorDetail asUnreleased(String source) => _copy(
+        unreleasedSource: source,
+        // The pool that lists the operator is the source region's.
+        facets: facets.withRecruitable(false),
+      );
+
+  /// This operator with other [modules].
+  OperatorDetail copyWith({List<OperatorModule>? modules}) =>
+      _copy(modules: modules);
+
+  OperatorDetail _copy({
+    String? unreleasedSource,
+    OperatorFacets? facets,
+    List<OperatorModule>? modules,
+  }) {
     return OperatorDetail(
       id: id,
       name: name,
@@ -163,15 +220,16 @@ class OperatorDetail {
       nations: nations,
       groups: groups,
       baTags: baTags,
+      baApplied: baApplied,
       thumbnailHue: thumbnailHue,
       releaseOrder: releaseOrder,
-      unreleasedSource: source,
+      unreleasedSource: unreleasedSource ?? this.unreleasedSource,
       quote: quote,
       tags: tags,
       traits: traits,
       talents: talents,
       potentials: potentials,
-      modules: modules,
+      modules: modules ?? this.modules,
       archetypeDescription: archetypeDescription,
       eliteCaps: eliteCaps,
       eliteExpCosts: eliteExpCosts,
@@ -182,6 +240,9 @@ class OperatorDetail {
       stats: stats,
       skills: skills,
       tokens: tokens,
+      facets: facets ?? this.facets,
+      baseSkills: baseSkills,
+      trustBonus: trustBonus,
     );
   }
 
@@ -197,6 +258,7 @@ class OperatorDetail {
       nations: _strings(json['nations']),
       groups: _strings(json['groups']),
       baTags: _strings(json['baTags']),
+      baApplied: _strings(json['baApplied']),
       thumbnailHue: _int(json['thumbnailHue']),
       releaseOrder: _optionalInt(json['releaseOrder']),
       unreleasedSource: json['unreleasedSource'] as String?,
@@ -237,10 +299,16 @@ class OperatorDetail {
           _list(json['skills'], (value) => OperatorSkill.fromJson(_map(value))),
       tokens:
           _list(json['tokens'], (value) => OperatorToken.fromJson(_map(value))),
+      facets: OperatorFacets.fromJson(json['facets']),
+      baseSkills: _tolerantList(json['baseSkills'], OperatorBaseSkill.fromJson),
+      trustBonus: json['trustBonus'] is Map
+          ? OperatorTrustBonus.fromJson(json['trustBonus'])
+          : null,
     );
   }
 
   Map<String, Object?> toJson() {
+    final facetsJson = facets.toJson();
     return {
       'id': id,
       'name': name,
@@ -252,6 +320,7 @@ class OperatorDetail {
       'nations': nations,
       'groups': groups,
       'baTags': baTags,
+      'baApplied': baApplied,
       'thumbnailHue': thumbnailHue,
       'releaseOrder': releaseOrder,
       if (unreleasedSource != null) 'unreleasedSource': unreleasedSource,
@@ -274,8 +343,113 @@ class OperatorDetail {
       'stats': stats.map((entry) => entry.toJson()).toList(),
       'skills': skills.map((entry) => entry.toJson()).toList(),
       'tokens': tokens.map((entry) => entry.toJson()).toList(),
+      if (facetsJson.isNotEmpty) 'facets': facetsJson,
+      if (baseSkills.isNotEmpty)
+        'baseSkills': baseSkills.map((entry) => entry.toJson()).toList(),
+      if (trustBonus != null) 'trustBonus': trustBonus!.toJson(),
     };
   }
+}
+
+/// A base (RIIC) skill of an operator.
+class OperatorBaseSkill {
+  const OperatorBaseSkill({
+    required this.buffId,
+    required this.name,
+    this.description = '',
+    this.roomType = '',
+    this.unlockElite = 0,
+    this.unlockLevel = 1,
+    this.color = '',
+  });
+
+  final String buffId;
+  final String name;
+
+  /// With the game's `<@cc.*>` and `<$cc.*>` markup.
+  final String description;
+
+  /// Such as `CONTROL`; its name is in `RegionReference.rooms`.
+  final String roomType;
+  final int unlockElite;
+  final int unlockLevel;
+
+  /// The skill badge's colour as the game gives it (`#005752`).
+  final String color;
+
+  factory OperatorBaseSkill.fromJson(Object? json) {
+    final map = json is Map ? json : const <Object?, Object?>{};
+    return OperatorBaseSkill(
+      buffId: _tolerantString(map['buffId']),
+      name: _tolerantString(map['name']),
+      description: _tolerantString(map['description']),
+      roomType: _tolerantString(map['roomType']),
+      unlockElite: _tolerantInt(map['unlockElite']),
+      unlockLevel: _tolerantInt(map['unlockLevel'], 1),
+      color: _tolerantString(map['color']),
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'buffId': buffId,
+      'name': name,
+      if (description.isNotEmpty) 'description': description,
+      if (roomType.isNotEmpty) 'roomType': roomType,
+      if (unlockElite != 0) 'unlockElite': unlockElite,
+      if (unlockLevel != 1) 'unlockLevel': unlockLevel,
+      if (color.isNotEmpty) 'color': color,
+    };
+  }
+}
+
+/// What full trust adds to an operator's stats.
+class OperatorTrustBonus {
+  const OperatorTrustBonus({this.maxHp = 0, this.atk = 0, this.def = 0});
+
+  final int maxHp;
+  final int atk;
+  final int def;
+
+  factory OperatorTrustBonus.fromJson(Object? json) {
+    final map = json is Map ? json : const <Object?, Object?>{};
+    return OperatorTrustBonus(
+      maxHp: _tolerantInt(map['maxHp']),
+      atk: _tolerantInt(map['atk']),
+      def: _tolerantInt(map['def']),
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      if (maxHp != 0) 'maxHp': maxHp,
+      if (atk != 0) 'atk': atk,
+      if (def != 0) 'def': def,
+    };
+  }
+}
+
+/// One stat change of a potential rank.
+class OperatorAttributeModifier {
+  const OperatorAttributeModifier({
+    required this.attribute,
+    required this.value,
+  });
+
+  /// The game's `attributeType`: `MAX_HP`, `ATK`, `DEF`, `COST`,
+  /// `RESPAWN_TIME`, `ATTACK_SPEED`, `MAGIC_RESISTANCE`, ...
+  final String attribute;
+  final double value;
+
+  factory OperatorAttributeModifier.fromJson(Object? json) {
+    final map = json is Map ? json : const <Object?, Object?>{};
+    return OperatorAttributeModifier(
+      attribute: _tolerantString(map['attribute']),
+      value: _tolerantDouble(map['value']),
+    );
+  }
+
+  Map<String, Object?> toJson() => {'attribute': attribute, 'value': value};
 }
 
 /// A summon (an upstream `TOKEN` character) an operator deploys.
@@ -498,6 +672,9 @@ class OperatorSkillLevel {
     required this.description,
     this.blackboard = const [],
     this.range,
+    this.durationType = '',
+    this.rawDuration = 0,
+    this.maxCharges = 1,
   });
 
   final int level;
@@ -507,6 +684,17 @@ class OperatorSkillLevel {
   final String description;
   final List<OperatorBlackboardEntry> blackboard;
   final OperatorRange? range;
+
+  /// `NONE` or `AMMO` (the skill ends when its ammunition runs out); empty
+  /// when the data does not say.
+  final String durationType;
+
+  /// The table's duration in seconds before [duration] rounds it.
+  final double rawDuration;
+
+  /// How many charges the skill stores, at least 1: the table's 0, on
+  /// skills that count no charges, is stored as 1.
+  final int maxCharges;
 
   factory OperatorSkillLevel.fromJson(Map<String, Object?> json) {
     return OperatorSkillLevel(
@@ -522,6 +710,9 @@ class OperatorSkillLevel {
       range: json['range'] == null
           ? null
           : OperatorRange.fromJson(_map(json['range'])),
+      durationType: _tolerantString(json['durationType']),
+      rawDuration: _tolerantDouble(json['rawDuration']),
+      maxCharges: _tolerantInt(json['maxCharges'], 1),
     );
   }
 
@@ -534,6 +725,9 @@ class OperatorSkillLevel {
       'description': description,
       'blackboard': blackboard.map((entry) => entry.toJson()).toList(),
       'range': range?.toJson(),
+      if (durationType.isNotEmpty) 'durationType': durationType,
+      if (rawDuration != 0) 'rawDuration': rawDuration,
+      if (maxCharges != 1) 'maxCharges': maxCharges,
     };
   }
 }
@@ -723,19 +917,80 @@ class OperatorPotential {
   const OperatorPotential({
     required this.rank,
     required this.description,
+    this.modifiers = const [],
   });
 
   final int rank;
   final String description;
 
+  /// The stat changes of this rank; empty for a rank that improves a talent
+  /// instead.
+  final List<OperatorAttributeModifier> modifiers;
+
   factory OperatorPotential.fromJson(Map<String, Object?> json) {
     return OperatorPotential(
       rank: _int(json['rank']),
       description: json['description'] as String,
+      modifiers: _tolerantList(
+        json['modifiers'],
+        OperatorAttributeModifier.fromJson,
+      ),
     );
   }
 
-  Map<String, Object?> toJson() => {'rank': rank, 'description': description};
+  Map<String, Object?> toJson() {
+    return {
+      'rank': rank,
+      'description': description,
+      if (modifiers.isNotEmpty)
+        'modifiers': modifiers.map((entry) => entry.toJson()).toList(),
+    };
+  }
+}
+
+/// A mission that unlocks a module.
+class OperatorModuleMission {
+  const OperatorModuleMission({
+    required this.id,
+    this.description = '',
+    this.template = '',
+    this.params = const [],
+    this.jumpStageId,
+  });
+
+  final String id;
+  final String description;
+
+  /// The game's mission kind, such as `EquipmentSkillCast`.
+  final String template;
+
+  /// The kind's arguments as the table gives them.
+  final List<String> params;
+
+  /// The stage the mission is cleared in, when it names one.
+  final String? jumpStageId;
+
+  factory OperatorModuleMission.fromJson(Object? json) {
+    final map = json is Map ? json : const <Object?, Object?>{};
+    final jumpStageId = map['jumpStageId'];
+    return OperatorModuleMission(
+      id: _tolerantString(map['id']),
+      description: _tolerantString(map['description']),
+      template: _tolerantString(map['template']),
+      params: _tolerantStrings(map['params']),
+      jumpStageId: jumpStageId is String ? jumpStageId : null,
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'id': id,
+      if (description.isNotEmpty) 'description': description,
+      if (template.isNotEmpty) 'template': template,
+      if (params.isNotEmpty) 'params': params,
+      if (jumpStageId != null) 'jumpStageId': jumpStageId,
+    };
+  }
 }
 
 class OperatorModule {
@@ -743,7 +998,6 @@ class OperatorModule {
     required this.uniEquipId,
     required this.uniEquipName,
     required this.uniEquipIcon,
-    required this.uniEquipDesc,
     required this.typeIcon,
     required this.unlockEvolvePhase,
     required this.charId,
@@ -755,12 +1009,17 @@ class OperatorModule {
     required this.isSpecialEquip,
     this.specialEquipDesc,
     this.battlePhases = const [],
+    this.typeName2 = '',
+    this.missions = const [],
+    this.tmplId = '',
+    this.releaseTime,
+    this.attackRange,
+    this.unreleasedSource,
   });
 
   final String uniEquipId;
   final String uniEquipName;
   final String uniEquipIcon;
-  final String uniEquipDesc;
   final String typeIcon;
   final String unlockEvolvePhase;
   final String charId;
@@ -773,6 +1032,58 @@ class OperatorModule {
   final String? specialEquipDesc;
   final List<OperatorModuleBattlePhase> battlePhases;
 
+  /// The type letter (`X`, `Y`, `A`, `D`, ...); empty for the original
+  /// module every operator starts with.
+  final String typeName2;
+
+  /// [missionList] with what each mission asks for.
+  final List<OperatorModuleMission> missions;
+
+  /// The operator form the module belongs to when that is not [charId]
+  /// (Amiya's other forms); empty otherwise.
+  final String tmplId;
+
+  /// When the module came out, in epoch seconds, in the region the operator
+  /// comes from: for an unreleased one that is
+  /// [OperatorDetail.unreleasedSource]. Null when the table gives no date.
+  final int? releaseTime;
+
+  /// The operator's attack range with the module on, at every stage of it;
+  /// null when the module leaves the range as it is.
+  final OperatorRange? attackRange;
+
+  /// The region the module was copied from because the operator's own region
+  /// does not have it yet, by its code (`cn`); null for a module that is
+  /// out. The texts are in that region's language.
+  final String? unreleasedSource;
+
+  /// This module marked as copied from [source]'s data; see
+  /// [unreleasedSource].
+  OperatorModule asUnreleased(String source) {
+    return OperatorModule(
+      uniEquipId: uniEquipId,
+      uniEquipName: uniEquipName,
+      uniEquipIcon: uniEquipIcon,
+      typeIcon: typeIcon,
+      unlockEvolvePhase: unlockEvolvePhase,
+      charId: charId,
+      unlockLevel: unlockLevel,
+      missionList: missionList,
+      unlockFavors: unlockFavors,
+      unlockFavorPercents: unlockFavorPercents,
+      itemCost: itemCost,
+      isSpecialEquip: isSpecialEquip,
+      specialEquipDesc: specialEquipDesc,
+      battlePhases: battlePhases,
+      typeName2: typeName2,
+      missions: missions,
+      tmplId: tmplId,
+      releaseTime: releaseTime,
+      attackRange: attackRange,
+      unreleasedSource: source,
+    );
+  }
+
   /// Highest stage among [battlePhases]; 0 when the module has none.
   int get maxStage => battlePhases.fold(
         0,
@@ -784,7 +1095,6 @@ class OperatorModule {
       uniEquipId: json['uniEquipId'] as String,
       uniEquipName: json['uniEquipName'] as String,
       uniEquipIcon: json['uniEquipIcon'] as String,
-      uniEquipDesc: json['uniEquipDesc'] as String,
       typeIcon: json['typeIcon'] as String,
       unlockEvolvePhase: json['unlockEvolvePhase'] as String,
       charId: json['charId'] as String,
@@ -799,6 +1109,22 @@ class OperatorModule {
         json['battlePhases'],
         (value) => OperatorModuleBattlePhase.fromJson(_map(value)),
       ),
+      typeName2: _tolerantString(json['typeName2']),
+      missions: _tolerantList(json['missions'], OperatorModuleMission.fromJson),
+      tmplId: _tolerantString(json['tmplId']),
+      releaseTime: switch (json['releaseTime']) {
+        final num seconds => seconds.toInt(),
+        _ => null,
+      },
+      attackRange: switch (json['attackRange']) {
+        final Map<Object?, Object?> range =>
+          OperatorRange.fromJson(_map(range)),
+        _ => null,
+      },
+      unreleasedSource: switch (json['unreleasedSource']) {
+        final String source => source,
+        _ => null,
+      },
     );
   }
 
@@ -807,7 +1133,6 @@ class OperatorModule {
       'uniEquipId': uniEquipId,
       'uniEquipName': uniEquipName,
       'uniEquipIcon': uniEquipIcon,
-      'uniEquipDesc': uniEquipDesc,
       'typeIcon': typeIcon,
       'unlockEvolvePhase': unlockEvolvePhase,
       'charId': charId,
@@ -822,6 +1147,13 @@ class OperatorModule {
       'isSpecialEquip': isSpecialEquip,
       'specialEquipDesc': specialEquipDesc,
       'battlePhases': battlePhases.map((entry) => entry.toJson()).toList(),
+      if (typeName2.isNotEmpty) 'typeName2': typeName2,
+      if (missions.isNotEmpty)
+        'missions': missions.map((entry) => entry.toJson()).toList(),
+      if (tmplId.isNotEmpty) 'tmplId': tmplId,
+      if (releaseTime != null) 'releaseTime': releaseTime,
+      if (attackRange != null) 'attackRange': attackRange!.toJson(),
+      if (unreleasedSource != null) 'unreleasedSource': unreleasedSource,
     };
   }
 }
@@ -1021,3 +1353,25 @@ int _int(Object? value) => (value as num).toInt();
 int _optionalInt(Object? value) => (value as num?)?.toInt() ?? 0;
 
 double _double(Object? value) => (value as num).toDouble();
+
+// The fields added in schema 10 read a missing or mistyped value as their
+// default instead of throwing.
+
+String _tolerantString(Object? value) => value is String ? value : '';
+
+int _tolerantInt(Object? value, [int fallback = 0]) =>
+    value is num ? value.toInt() : fallback;
+
+double _tolerantDouble(Object? value) => value is num ? value.toDouble() : 0;
+
+List<String> _tolerantStrings(Object? value) =>
+    value is List ? value.whereType<String>().toList() : const [];
+
+List<T> _tolerantList<T>(Object? value, T Function(Object? json) convert) {
+  return value is List
+      ? [
+          for (final entry in value)
+            if (entry is Map) convert(entry),
+        ]
+      : const [];
+}

@@ -1,0 +1,91 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
+import '../../domain/item.dart';
+import '../../services/item_service.dart';
+import '../../services/plan_cost_service.dart';
+import '../shared/region_async.dart';
+import 'plan_operators.dart';
+import 'plan_totals.dart';
+
+/// How [planShortageProvider] treats items the workshop can make.
+enum PlanShortageMode {
+  /// Need minus owned of exactly the items the plan lists (the "short by N"
+  /// of an item page).
+  planned,
+
+  /// The missing part of a craftable item is passed down to its ingredients,
+  /// owned stock first at every tier: what is left to farm.
+  expanded,
+}
+
+/// Counts the saves of the operator plan page. The page autosaves, also
+/// while it closes, so a page under it cannot tell when its plan went
+/// stale: it listens to this instead.
+final planSaveRevisionProvider = StateProvider<int>((ref) => 0);
+
+/// What the saved plan still lacks in the selected region, per item: need,
+/// owned and shortage ([PlanShortage.shortOf] for a badge), plus the EXP
+/// against the owned battle records. Empty while nothing is planned.
+///
+/// Recomputed whenever a screen starts to watch it, and with the region,
+/// `dataRevisionProvider` and the saves of the plan pages. A screen that
+/// changes owned counts or the plan while another one may be showing the
+/// shortage calls `ref.invalidate(planShortageOfProvider)`.
+final planShortageOfProvider = FutureProvider.autoDispose
+    .family<PlanShortage, (RegionCode, PlanShortageMode)>((ref, key) async {
+  final (region, mode) = key;
+  ref.watch(dataRevisionProvider);
+  ref.watch(planSaveRevisionProvider);
+  final itemService = ref.watch(itemServiceProvider);
+  final costService = ref.watch(planCostServiceProvider);
+
+  final plan = await loadUserPlan(ref.watch, region);
+  if (plan.selectedOperatorIds.isEmpty) {
+    return const PlanShortage();
+  }
+
+  // The same operators as the plan page and the home summary count: ids the
+  // region does not know are skipped.
+  final operators =
+      await watchPlanOperators(ref, region, plan.selectedOperatorIds);
+  if (operators.details.isEmpty) {
+    return PlanShortage(complete: operators.failed.isEmpty);
+  }
+
+  final itemsFuture = itemService.listItems(ItemQuery(region: region));
+  final formulasFuture = mode == PlanShortageMode.expanded
+      ? itemService.listBuildingFormulas(region)
+      : null;
+  // Together: a future that fails while an earlier one is still being
+  // awaited would report its error as unhandled.
+  await Future.wait<void>([
+    itemsFuture,
+    if (formulasFuture != null) formulasFuture,
+  ]);
+  final itemsById = <String, ItemEntry>{
+    for (final item in await itemsFuture) item.itemId: item,
+  };
+
+  final entries = resolvePlanEntries(costService, operators.details, plan);
+  final costs = costService.aggregatePlanCostsWithItems(entries, itemsById);
+  final shortage = costService.computeShortage(
+    costs,
+    itemsById,
+    formulas: await formulasFuture,
+  );
+  // Known to be more: an operator or a module whose data is not there.
+  return operators.failed.isEmpty && costs.ahead.missing == 0
+      ? shortage
+      : PlanShortage(
+          entries: shortage.entries,
+          exp: shortage.exp,
+          expanded: shortage.expanded,
+          complete: false,
+        );
+});
+
+/// [planShortageOfProvider] of the selected region.
+final planShortageProvider =
+    ofSelectedRegionFamilyAutoDispose(planShortageOfProvider);

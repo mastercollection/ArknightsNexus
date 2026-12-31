@@ -1,0 +1,259 @@
+{
+ "storylines": {
+  "ssLine_1": {
+   "storylineId": "ssLine_1",
+   "storylineType": "CONTINUE",
+   "sortId": 1,
+   "storylineName": "方舟",
+   "locations": {
+    "ssLine_act9d0": {
+     "locationId": "ssLine_act9d0",
+     "locationType": "STORY_SET",
+     "sortId": 1010,
+     "relevantStorySetId": "setId_ssLine_act9d0"
+    }
+   }
+  },
+  "ssLine_8": {
+   "storylineId": "ssLine_8",
+   "storylineType": "CONTINUE",
+   "sortId": 9,
+   "storylineName": "自海渊的一瞥",
+   "locations": {
+    "ssLine_1stact": {
+     "locationId": "ssLine_1stact",
+     "locationType": "STORY_SET",
+     "sortId": 8010,
+     "relevantStorySetId": "setId_ssLine_1stact"
+    },
+    "ssLine_act39side": {
+     "locationId": "ssLine_act39side",
+     "locationType": "STORY_SET",
+     "sortId": 8050,
+     "relevantStorySetId": "setId_ssLine_act39side"
+    },
+    "ssLine_act52side": {
+     "locationId": "ssLine_act52side",
+     "locationType": "STORY_SET",
+     "sortId": 8060,
+     "relevantStorySetId": "setId_ssLine_act52side"
+    }
+   }
+  },
+  "ssLine_11": {
+   "storylineId": "ssLine_11",
+   "storylineType": "DISCRETE",
+   "sortId": 12,
+   "storylineName": "夏日律动",
+   "locations": {
+    "ssLine_act53side": {
+     "locationId": "ssLine_act53side",
+     "locationType": "STORY_SET",
+     "sortId": 11080,
+     "relevantStorySetId": "setId_ssLine_act53side"
+    }
+   }
+  },
+  "ssLine_12": {
+   "storylineId": "ssLine_12",
+   "storylineType": "DISCRETE",
+   "sortId": 13,
+   "storylineName": "泰拉奇谈",
+   "locations": {
+    "ssLine_act21mini": {
+     "locationId": "ssLine_act21mini",
+     "locationType": "STORY_SET",
+     "sortId": 12150,
+     "relevantStorySetId": "setId_ssLine_act21mini"
+    }
+   }
+  }
+ },
+ "storylineStorySets": {
+  "setId_ssLine_act9d0": {
+   "storySetId": "setId_ssLine_act9d0",
+   "storySetType": "SS",
+   "relevantActivityId": "act9d0",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "这是一个佣兵的故事，战场之上，出生入死。\n这是一个追随者的故事，得他人信任，却未能守护。\n这是一个抗争者的故事，蔑视生死，从未停止战斗。\n这是W，与她同伴们的故事。",
+    "backgroundId": "storybg_darknights_memoir",
+    "tags": [
+     "tag_01",
+     "tag_13"
+    ],
+    "reopenActivityId": "act17d5",
+    "retroActivityId": "permanent_sub_1_Darknights_Memoir",
+    "isRecommended": true,
+    "recommendHideStageId": "act9d0_08",
+    "overrideStageList": null
+   },
+   "collectData": null
+  },
+  "setId_ssLine_1stact": {
+   "storySetId": "setId_ssLine_1stact",
+   "storySetType": "SS",
+   "relevantActivityId": "1stact",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "卡西米尔的偏远村庄滴水村最近被赏金猎人们所占据，\n这些人大肆破坏，目的是想获得埋藏在此的骑士宝藏。\n收到求救信号后，骑警格拉尼自告奋勇前来解决此事，\n她真的能够驱逐赏金猎人，\n找到神秘的骑士宝藏，\n还滴水村和平吗？\n让我们拭目以待。",
+    "backgroundId": "storybg_grani_and_the_knights_treasure",
+    "tags": [
+     "tag_01",
+     "tag_12"
+    ],
+    "reopenActivityId": "act13d2",
+    "retroActivityId": "permanent_sidestory_1_Grani_And_The_Treasure_Of_Knights",
+    "isRecommended": true,
+    "recommendHideStageId": "a001_06",
+    "overrideStageList": null
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act39side": {
+   "storySetId": "setId_ssLine_act39side",
+   "storySetType": "SS",
+   "relevantActivityId": "act39side",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "深入伊比利亚的盐漠寻找失落剑术的棘刺，\n却意外被沙盗绑架，他必须炼制罗盘以换取自由。\n炼金术师曾以手中的罗盘制伏海洋，\n如今，白色的盐漠中，仍然残存着潮声。\n残破的船上扬起船帆，\n苍白海外，是否还有你的渴望之物？",
+    "backgroundId": "storybg_exodus_from_the_pale_sea",
+    "tags": [
+     "tag_12",
+     "tag_13"
+    ],
+    "reopenActivityId": "act39sre",
+    "retroActivityId": "permanent_sidestory_29_Exodus_From_The_Pale_Sea",
+    "isRecommended": false,
+    "recommendHideStageId": null,
+    "overrideStageList": null
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act52side": {
+   "storySetId": "setId_ssLine_act52side",
+   "storySetType": "SS",
+   "relevantActivityId": "act52side",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "什么是伊比利亚？\n是传说中那些赤金为砖、银线作毯的宫殿？\n还是眼前这片爬满溟痕、铺满噬尘的土地？\n是旧王室，还是审判庭？是伊比利亚人，还是岛民？\n来自大海的访客无法替谁回答，但她望向海面之下。\n那里沉眠着伊比利亚曾经的一切定义，\n骄傲的港都，雷亚-伊比利亚。",
+    "backgroundId": "storybg_yet_another_wave",
+    "tags": [
+     "tag_12",
+     "tag_13"
+    ],
+    "reopenActivityId": null,
+    "retroActivityId": null,
+    "isRecommended": false,
+    "recommendHideStageId": null,
+    "overrideStageList": null
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act53side": {
+   "storySetId": "setId_ssLine_act53side",
+   "storySetType": "SS",
+   "relevantActivityId": "act53side",
+   "mainlineData": null,
+   "ssData": {
+    "desc": "一条公路，驶过无数的车辆，载着万千的心绪\n它串联起雷姆必拓的聚落，踏上它的人有着不同的想法\n是漫无目的地前进，还是心怀明确的终点\n又或者只是想要放慢脚步，感受这一路的风景？\n无尽的风荡过天空\n飘起酸橙，吹起胡萝卜，将泪水和勇气带上天空\n它吹过少女的长发，吹过漫长的前路，吹向心中的终点",
+    "backgroundId": "storybg_till_the_lands_become_an_orange",
+    "tags": [
+     "tag_02",
+     "tag_12",
+     "tag_15"
+    ],
+    "reopenActivityId": null,
+    "retroActivityId": null,
+    "isRecommended": false,
+    "recommendHideStageId": null,
+    "overrideStageList": null
+   },
+   "collectData": null
+  },
+  "setId_ssLine_act21mini": {
+   "storySetId": "setId_ssLine_act21mini",
+   "storySetType": "COLLECT",
+   "relevantActivityId": "act21mini",
+   "mainlineData": null,
+   "ssData": null,
+   "collectData": {
+    "desc": "一幕幕以死亡为结局的悲剧背后，是一场漫长的疫病。\n所有生长于这片土地的人都是患者。\n在被黑流吞没之前，抓住记忆的丝线，\n顺着它，找寻我们的来处。",
+    "backgroundId": "storybg_bolivar_diagnosed"
+   }
+  }
+ },
+ "storylineTags": {
+  "tag_01": {
+   "tagId": "tag_01",
+   "sortId": 0,
+   "tagDesc": "新手入门"
+  },
+  "tag_02": {
+   "tagId": "tag_02",
+   "sortId": 1,
+   "tagDesc": "常规机制"
+  },
+  "tag_03": {
+   "tagId": "tag_03",
+   "sortId": 2,
+   "tagDesc": "富有挑战"
+  },
+  "tag_11": {
+   "tagId": "tag_11",
+   "sortId": 3,
+   "tagDesc": "特殊环境"
+  },
+  "tag_12": {
+   "tagId": "tag_12",
+   "sortId": 4,
+   "tagDesc": "特殊地形"
+  },
+  "tag_13": {
+   "tagId": "tag_13",
+   "sortId": 5,
+   "tagDesc": "特殊装置"
+  },
+  "tag_14": {
+   "tagId": "tag_14",
+   "sortId": 6,
+   "tagDesc": "特殊道具"
+  },
+  "tag_15": {
+   "tagId": "tag_15",
+   "sortId": 7,
+   "tagDesc": "中立单位"
+  },
+  "tag_16": {
+   "tagId": "tag_16",
+   "sortId": 8,
+   "tagDesc": "元素损伤"
+  }
+ },
+ "cgGalleryGroups": {
+  "setId_ssLine_act9d0": {
+   "storySetId": "setId_ssLine_act9d0",
+   "displays": []
+  },
+  "setId_ssLine_1stact": {
+   "storySetId": "setId_ssLine_1stact",
+   "displays": []
+  },
+  "setId_ssLine_act39side": {
+   "storySetId": "setId_ssLine_act39side",
+   "displays": []
+  },
+  "setId_ssLine_act52side": {
+   "storySetId": "setId_ssLine_act52side",
+   "displays": []
+  },
+  "setId_ssLine_act53side": {
+   "storySetId": "setId_ssLine_act53side",
+   "displays": []
+  },
+  "setId_ssLine_act21mini": {
+   "storySetId": "setId_ssLine_act21mini",
+   "displays": []
+  }
+ }
+}

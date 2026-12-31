@@ -10,7 +10,9 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/home/home_screen.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
+import 'package:arknight_nexus/features/tools/tool_registry.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/item_service.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
@@ -24,6 +26,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../support/fake_diagnostics_service.dart';
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/noop_app_logger.dart';
 
 const phoneSize = Size(390, 844);
@@ -46,6 +49,7 @@ Future<GoRouter> pumpHomeArea(
   FakeDiagnosticsService? diagnostics,
   UserDataFileService? userDataFiles,
   String initialLocation = '/',
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -80,6 +84,28 @@ Future<GoRouter> pumpHomeArea(
             path: '/settings',
             builder: (_, __) => const SettingsScreen(),
           ),
+          GoRoute(path: '/account', builder: (_, __) => const _Stub('account')),
+          GoRoute(path: '/tools', builder: (_, __) => const _Stub('tools')),
+          GoRoute(
+            path: '/tools/:slug',
+            builder: (_, state) =>
+                _Stub('tool:${state.pathParameters['slug']}'),
+          ),
+          GoRoute(
+            path: '/tools/:slug/:id',
+            builder: (_, state) => _Stub(
+              'tool:${state.pathParameters['slug']}'
+              '/${state.pathParameters['id']}',
+            ),
+          ),
+          GoRoute(
+            path: '/tools/:slug/:id/:part',
+            builder: (_, state) => _Stub(
+              'tool:${state.pathParameters['slug']}'
+              '/${state.pathParameters['id']}'
+              '/${state.pathParameters['part']}',
+            ),
+          ),
         ],
       ),
     ],
@@ -89,6 +115,9 @@ Future<GoRouter> pumpHomeArea(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        // These tests cover the shell without the Tools section, whatever
+        // tools the app has turned on.
+        nexusToolsProvider.overrideWithValue(const []),
         appLoggerProvider.overrideWithValue(NoopAppLogger()),
         regionSyncServiceProvider.overrideWithValue(
           regionSync ?? HomeFakeRegionSyncService(),
@@ -106,6 +135,9 @@ Future<GoRouter> pumpHomeArea(
         ),
         if (userDataFiles != null)
           userDataFileServiceProvider.overrideWithValue(userDataFiles),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
+        ...overrides,
       ],
       child: MaterialApp.router(
         theme: NexusTheme.dark(),
@@ -138,6 +170,9 @@ class HomeFakeRegionSyncService implements RegionSyncService {
   /// ready, like a first visit downloading the region.
   Completer<void>? ensureGate;
   bool failSync = false;
+
+  /// What a sync fails with while [failSync] is on.
+  Object syncError = StateError('sync exploded');
   final statusRegions = <RegionCode>[];
 
   @override
@@ -183,7 +218,7 @@ class HomeFakeRegionSyncService implements RegionSyncService {
     syncCalls += 1;
     yield SyncStatus(region: region, phase: SyncPhase.checkingVersion);
     if (failSync) {
-      throw StateError('sync exploded');
+      throw syncError;
     }
     ready = true;
     yield SyncStatus(region: region, phase: SyncPhase.complete);

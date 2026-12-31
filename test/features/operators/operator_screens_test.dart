@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:arknight_nexus/app/app.dart';
 import 'package:arknight_nexus/app/providers.dart';
+import 'package:arknight_nexus/app/shell.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
@@ -7,6 +10,7 @@ import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/operators/operator_detail_screen.dart';
 import 'package:arknight_nexus/features/operators/operators_screen.dart';
 import 'package:arknight_nexus/features/operators/operators_workspace.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
@@ -18,12 +22,29 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/noop_app_logger.dart';
 
 final rarityTitle =
     const NexusI18n(RegionCode.kr).t('operatorsList.filters.rarity');
+
+/// The chip of a filter group's option, by its label.
+Finder _option(String group, String label) => find.descendant(
+      of: find.byKey(ValueKey('operators-filter-options-$group')),
+      matching: find.widgetWithText(RdChip, label),
+    );
+
+/// A line of the affiliation tree.
+Finder _affiliation(String value) =>
+    find.byKey(ValueKey('operators-filter-affiliation-$value'));
+
+/// The reset button under the filter groups (sidebar and sheet).
+final _resetFilters = find.text(
+  const NexusI18n(RegionCode.kr).t('operatorsList.filters.reset'),
+);
 
 void main() {
   group('operator screens', () {
@@ -99,25 +120,28 @@ void main() {
       await tester.tap(find.byKey(const Key('rail-operators')));
       await tester.pumpAndSettle();
 
-      // The filter button opens the sheet with one row per dimension.
+      // The filter button opens the sheet with the groups of the PC sidebar.
       await tester.tap(find.byKey(const Key('operators-filter-button')));
       await tester.pumpAndSettle();
       expect(find.text('목록 필터'), findsOneWidget);
+      expect(find.byKey(const Key('operators-filters-sheet')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('operators-filter-row-rarity')));
+      // A pick applies at once and the sheet stays for the next one.
+      await tester.tap(_option('rarity', '6 ★'));
       await tester.pumpAndSettle();
-      // Single-value dimensions apply and close on a pick.
-      await tester
-          .tap(find.byKey(const ValueKey('operators-filter-option-6 ★')));
+      expect(find.text('목록 필터'), findsOneWidget);
+      expect(find.text('Amiya'), findsNothing);
+      await tester.tapAt(const Offset(4, 4));
       await tester.pumpAndSettle();
       expect(find.text('목록 필터'), findsNothing);
 
-      // The BA tag chip opens the multi-select sheet directly.
-      await tester.tap(find.byKey(const Key('operators-filter-ba-tags')));
+      // The term chip opens that group's sheet directly.
+      final terms = find.byKey(const Key('operators-filter-ba-tags'));
+      await tester.ensureVisible(terms);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('operators-filter-option-Healing')),
-      );
+      await tester.tap(terms);
+      await tester.pumpAndSettle();
+      await tester.tap(_option('ba-tags', 'Healing'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('operators-filter-sheet-apply')));
       await tester.pumpAndSettle();
@@ -129,10 +153,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('operators-filter-button')));
       await tester.pumpAndSettle();
-      final reset = find.byKey(const Key('operators-filter-reset'));
-      await tester.ensureVisible(reset);
+      await tester.ensureVisible(_resetFilters);
       await tester.pumpAndSettle();
-      await tester.tap(reset);
+      await tester.tap(_resetFilters);
       await tester.pumpAndSettle();
       await tester.tapAt(const Offset(4, 4));
       await tester.pumpAndSettle();
@@ -142,7 +165,8 @@ void main() {
       expect(find.text('$rarityTitle: 6 ★'), findsNothing);
     });
 
-    testWidgets('a set dimension chip clears that filter', (tester) async {
+    testWidgets('a dimension chip opens its sheet, which searches and clears',
+        (tester) async {
       await _pumpApp(
         tester,
         operatorService,
@@ -152,32 +176,35 @@ void main() {
       await tester.tap(find.byKey(const Key('rail-operators')));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('operators-filter-affiliation')));
+      final chip = find.byKey(const Key('operators-filter-affiliation'));
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
       await tester.pumpAndSettle();
       // The affiliation sheet is searchable.
+      expect(_affiliation('Rhodes Island'), findsOneWidget);
       await tester.enterText(
         find.descendant(
-          of: find.byType(BottomSheet),
+          of: find.byKey(
+            const ValueKey('operators-filter-options-affiliation'),
+          ),
           matching: find.byType(TextField),
         ),
         'medical',
       );
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('operators-filter-option-Rhodes Island')),
-        findsNothing,
-      );
-      await tester.tap(
-        find.byKey(
-          const ValueKey('operators-filter-option-Medical Department'),
-        ),
-      );
+      expect(_affiliation('Rhodes Island'), findsNothing);
+      await tester.tap(_affiliation('Medical Department'));
       await tester.pumpAndSettle();
       expect(find.text('Amiya'), findsNothing);
+      // The chip names the pick.
+      expect(find.text('소속: Medical Department'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('operators-filter-affiliation')));
+      // The sheet is still open: its button takes the picks off.
+      await tester.tap(find.byKey(const Key('operators-filter-sheet-clear')));
       await tester.pumpAndSettle();
       expect(find.text('Amiya'), findsOneWidget);
+      expect(find.text('소속: Medical Department'), findsNothing);
     });
 
     testWidgets('search matches the translated profession', (tester) async {
@@ -215,17 +242,16 @@ void main() {
 
       expect(tester.takeException(), isNull);
       // Sidebar filters, list and the empty detail pane.
-      expect(find.byKey(const Key('operators-filter-reset')), findsOneWidget);
+      expect(_resetFilters, findsOneWidget);
       expect(
         find.text(const NexusI18n(RegionCode.kr).t('rd.operators.detail.none')),
         findsOneWidget,
       );
 
-      await tester
-          .tap(find.byKey(const ValueKey('operators-filter-rarity-6 ★')));
+      await tester.tap(_option('rarity', '6 ★'));
       await tester.pumpAndSettle();
       expect(find.text('Amiya'), findsNothing);
-      await tester.tap(find.byKey(const Key('operators-filter-reset')));
+      await tester.tap(_resetFilters);
       await tester.pumpAndSettle();
       expect(find.text('Amiya'), findsOneWidget);
 
@@ -330,8 +356,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('PC sidebar wraps long option lists and builds them on scroll',
-        (tester) async {
+    testWidgets(
+        'PC sidebar lists a long affiliation tree in a box and builds its '
+        'lines on scroll', (tester) async {
       tester.view.physicalSize = const Size(1440, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -359,34 +386,28 @@ void main() {
       await tester.tap(find.byKey(const Key('sidebar-operators')));
       await tester.pumpAndSettle();
 
-      Finder chip(int i) => find.byKey(
-            ValueKey(
-              'operators-filter-affiliation-T${i.toString().padLeft(2, '0')}',
-            ),
-          );
+      Finder line(int i) => _affiliation('T${i.toString().padLeft(2, '0')}');
+      final group =
+          find.byKey(const ValueKey('operators-filter-group-affiliation'));
       // The long affiliation list starts folded.
-      expect(chip(0), findsNothing);
+      expect(line(0), findsNothing);
       await tester.tap(
-        find.byKey(const ValueKey('operators-filter-group-affiliation')),
+        find.descendant(of: group, matching: find.byType(InkWell)).first,
       );
       await tester.pumpAndSettle();
-      // Wrap layout: runs start at the same x, chips 6px apart in a run.
-      final first = tester.getRect(chip(0));
-      final second = tester.getRect(chip(1));
-      expect(second.top, first.top);
-      expect(second.left - first.right, 6);
-      final nextRun = [
-        for (var i = 2; i < 10; i++) tester.getRect(chip(i)),
-      ].firstWhere((rect) => rect.top > first.top);
-      expect(nextRun.left, first.left);
-      expect(nextRun.top - first.bottom, 6);
+      // One line under the other, inside the sidebar.
+      final first = tester.getRect(line(0));
+      final second = tester.getRect(line(1));
+      expect(second.left, first.left);
+      expect(second.top, first.bottom);
+      expect(first.right, lessThanOrEqualTo(tester.getRect(group).right));
 
-      // Options far below the box's visible part are built when scrolled to.
-      expect(chip(39), findsNothing);
-      await tester.drag(chip(0), const Offset(0, -2000));
+      // Lines far below the box's visible part are built when scrolled to.
+      expect(line(39), findsNothing);
+      await tester.drag(line(0), const Offset(0, -2000));
       await tester.pumpAndSettle();
-      expect(chip(39), findsOneWidget);
-      await tester.tap(chip(39));
+      expect(line(39), findsOneWidget);
+      await tester.tap(line(39));
       await tester.pumpAndSettle();
       expect(find.text('Op 39'), findsOneWidget);
       expect(find.text('Op 0'), findsNothing);
@@ -568,7 +589,17 @@ void main() {
         // instead of the "no operators" state of the empty grid.
         await tester.enterText(find.byType(TextField), 'nov');
         await tester.pumpAndSettle();
-        expect(find.text('Nova'), findsOneWidget);
+        // (The name is also a line of the search suggestions.)
+        expect(
+          find.byKey(const ValueKey('operator-tile-char_900_nova')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const ValueKey('operators-suggestion-operator-char_900_nova'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Amiya'), findsNothing);
         expect(find.text('조건에 맞는 오퍼레이터가 없습니다.'), findsNothing);
         expect(find.text('0명 · 미실장 1명'), findsOneWidget);
@@ -594,13 +625,19 @@ void main() {
         await tester.enterText(find.byType(TextField), '');
         await tester.pumpAndSettle();
 
-        // The reset chip shows them again.
-        final reset = find.byKey(const Key('operators-filter-chip-reset'));
-        await tester.ensureVisible(reset);
+        // The switch is the app-wide preference, not a list filter: it is
+        // stored, and no reset chip appears for it.
+        expect(userDataRepository.data.prefs.includeUnreleased, isFalse);
+        expect(
+          find.byKey(const Key('operators-filter-chip-reset')),
+          findsNothing,
+        );
+        await tester.ensureVisible(toggle);
         await tester.pumpAndSettle();
-        await tester.tap(reset);
+        await tester.tap(toggle);
         await tester.pumpAndSettle();
         expect(find.text(stripTitle), findsOneWidget);
+        expect(userDataRepository.data.prefs.includeUnreleased, isTrue);
       });
 
       testWidgets('show the badge next to the name in the detail hero',
@@ -800,6 +837,52 @@ void main() {
       expect(find.byTooltip('뒤로가기'), findsOneWidget);
     });
 
+    testWidgets('PC: closing an operator opened over a page returns there',
+        (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpApp(
+        tester,
+        operatorService,
+        regionSyncService,
+        userDataRepository,
+      );
+      final router = GoRouter.of(tester.element(find.byType(NexusShell)));
+      String location() =>
+          router.routerDelegate.currentConfiguration.last.matchedLocation;
+      Finder close() => find.byTooltip('닫기');
+
+      router.go('/tools');
+      await tester.pumpAndSettle();
+      unawaited(router.push('/operators/char_002_amiya'));
+      await tester.pumpAndSettle();
+      await tester.tap(close());
+      await tester.pumpAndSettle();
+      expect(location(), '/tools');
+
+      // Picking another one in the list does not add a page either, and the
+      // list keeps its place.
+      unawaited(router.push('/operators/char_002_amiya'));
+      await tester.pumpAndSettle();
+      final list = tester.state(find.byType(OperatorsWorkspace));
+      await tester.tap(find.text('Kaltsit').first);
+      await tester.pumpAndSettle();
+      expect(location(), '/operators/char_003_kalts');
+      expect(tester.state(find.byType(OperatorsWorkspace)), same(list));
+      await tester.tap(close());
+      await tester.pumpAndSettle();
+      expect(location(), '/tools');
+
+      // From the section itself the pane closes to the list, as before.
+      router.go('/operators/char_002_amiya');
+      await tester.pumpAndSettle();
+      await tester.tap(close());
+      await tester.pumpAndSettle();
+      expect(location(), '/operators');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('PC sidebar groups fold and unfold', (tester) async {
       tester.view.physicalSize = const Size(1440, 900);
       tester.view.devicePixelRatio = 1;
@@ -818,17 +901,20 @@ void main() {
       Finder header(String name) => find
           .descendant(of: group(name), matching: find.byType(InkWell))
           .first;
-      const rarity = ValueKey('operators-filter-rarity-6 ★');
-      const caster = ValueKey('operators-filter-profession-all');
-      const rhodes = ValueKey('operators-filter-affiliation-Rhodes Island');
-      const healing = ValueKey('operators-filter-ba-tags-Healing');
+      final rarity = _option('rarity', '6 ★');
+      final caster = _option(
+        'profession',
+        const NexusI18n(RegionCode.kr).profession('CASTER'),
+      );
+      final rhodes = _affiliation('Rhodes Island');
+      final healing = _option('ba-tags', 'Healing');
 
       // Rarity and profession open; affiliation and BA tags folded with
       // their option counts.
-      expect(find.byKey(rarity), findsOneWidget);
-      expect(find.byKey(caster), findsOneWidget);
-      expect(find.byKey(rhodes), findsNothing);
-      expect(find.byKey(healing), findsNothing);
+      expect(rarity, findsOneWidget);
+      expect(caster, findsOneWidget);
+      expect(rhodes, findsNothing);
+      expect(healing, findsNothing);
       expect(
         find.descendant(of: group('affiliation'), matching: find.text('2')),
         findsOneWidget,
@@ -841,7 +927,7 @@ void main() {
       // Unfolded, the long lists keep their search box.
       await tester.tap(header('affiliation'));
       await tester.pumpAndSettle();
-      expect(find.byKey(rhodes), findsOneWidget);
+      expect(rhodes, findsOneWidget);
       await tester.enterText(
         find.descendant(
           of: group('affiliation'),
@@ -850,12 +936,8 @@ void main() {
         'medical',
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(rhodes), findsNothing);
-      await tester.tap(
-        find.byKey(
-          const ValueKey('operators-filter-affiliation-Medical Department'),
-        ),
-      );
+      expect(rhodes, findsNothing);
+      await tester.tap(_affiliation('Medical Department'));
       await tester.pumpAndSettle();
       expect(find.text('Amiya'), findsNothing);
 
@@ -871,15 +953,15 @@ void main() {
       );
       await tester.tap(header('rarity'));
       await tester.pumpAndSettle();
-      expect(find.byKey(rarity), findsNothing);
+      expect(rarity, findsNothing);
 
       // The folds survive selecting an operator (another route).
       await tester
           .tap(find.byKey(const ValueKey('operator-tile-char_003_kalts')));
       await tester.pumpAndSettle();
-      expect(find.byKey(rarity), findsNothing);
+      expect(rarity, findsNothing);
 
-      await tester.tap(find.byKey(const Key('operators-filter-reset')));
+      await tester.tap(_resetFilters);
       await tester.pumpAndSettle();
       expect(find.text('Amiya'), findsOneWidget);
     });
@@ -993,6 +1075,8 @@ Future<void> _pumpApp(
           UserDataService(userDataRepository),
         ),
         imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
       ],
       child: const ArknightNexusApp(),
     ),
@@ -1052,7 +1136,6 @@ class _FakeOperatorService implements OperatorService {
           uniEquipId: 'uniequip_002_amiya',
           uniEquipName: 'Mind Over Matter',
           uniEquipIcon: 'amiya_module_1',
-          uniEquipDesc: 'Module description',
           typeIcon: 'cmd-y',
           unlockEvolvePhase: 'PHASE_2',
           charId: 'char_002_amiya',

@@ -3,12 +3,16 @@ import 'package:flutter/material.dart';
 import '../../domain/operator.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../modules/modules_tool.dart';
 import 'operator_detail_view_model.dart';
 import 'operator_detail_widgets.dart';
+import 'operator_module_story_sheet.dart';
+import 'operators_common.dart';
 
 /// Modules panel of the operator detail: module picker pills, the selected
-/// module card (equip icon, unlock / trust chips, stage segmented control),
-/// stat bonuses and trait/talent override cards.
+/// module card (story button, equip icon, unlock / trust chips, the unlock
+/// missions, stage segmented control), stat bonuses and trait/talent override
+/// cards.
 class OperatorModuleSection extends StatefulWidget {
   const OperatorModuleSection({
     required this.modules,
@@ -17,6 +21,9 @@ class OperatorModuleSection extends StatefulWidget {
     this.equipIcons = const {},
     this.onTermTap,
     this.compact = false,
+    this.stageCodes = const {},
+    this.onStageTap,
+    this.onMissionsTap,
     super.key,
   });
 
@@ -32,6 +39,17 @@ class OperatorModuleSection extends StatefulWidget {
 
   /// Phone sizes (44px segments, smaller range cells).
   final bool compact;
+
+  /// Stage ids to their codes (`main_03-08` to `3-8`), to name the stage a
+  /// mission is cleared in.
+  final Map<String, String> stageCodes;
+
+  /// Opens the stage of a mission; null leaves the missions without links.
+  final ValueChanged<String>? onStageTap;
+
+  /// Opens the module missions of the operator, with what the account has
+  /// and how each is cleared; null leaves the button out.
+  final VoidCallback? onMissionsTap;
 
   @override
   State<OperatorModuleSection> createState() => _OperatorModuleSectionState();
@@ -110,6 +128,9 @@ class _OperatorModuleSectionState extends State<OperatorModuleSection> {
             i18n: i18n,
             compact: widget.compact,
             onTermTap: widget.onTermTap,
+            stageCodes: widget.stageCodes,
+            onStageTap: widget.onStageTap,
+            onMissionsTap: widget.onMissionsTap,
             onLevelChanged: (value) => setState(() => _selectedLevel = value),
           ),
       ],
@@ -251,6 +272,8 @@ class _ModulePill extends StatelessWidget {
               style: const TextStyle(fontSize: 13, color: RdColors.text),
             ),
           ),
+          if (module.unreleasedSource case final source?)
+            UnreleasedBadge(label: source.toUpperCase(), small: true),
         ],
       ),
     );
@@ -266,6 +289,9 @@ class _ModuleCard extends StatelessWidget {
     required this.i18n,
     required this.compact,
     required this.onLevelChanged,
+    required this.stageCodes,
+    this.onStageTap,
+    this.onMissionsTap,
     this.onTermTap,
   });
 
@@ -277,6 +303,9 @@ class _ModuleCard extends StatelessWidget {
   final bool compact;
   final ValueChanged<int> onLevelChanged;
   final TermTapCallback? onTermTap;
+  final Map<String, String> stageCodes;
+  final ValueChanged<String>? onStageTap;
+  final VoidCallback? onMissionsTap;
 
   /// Trust needed for the selected stage (`unlockFavorPercents`).
   int? get _favorPercent {
@@ -294,19 +323,69 @@ class _ModuleCard extends StatelessWidget {
     const cautionLabel = TextStyle(color: RdColors.warningText);
     final rangeCell = compact ? 26.0 : 28.0;
     final typeLabel = module.typeIcon.toUpperCase();
+    // Set for a module of a region ahead of an operator the region has. The
+    // region's archive lacks its story, and its module missions do not list
+    // it.
+    final source = module.unreleasedSource;
 
     return RdInset.section(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          Text(
-            module.uniEquipName,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: RdColors.text,
+          if (source != null)
+            Wrap(
+              key: const ValueKey('module-unreleased'),
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                UnreleasedBadge(
+                  label: unreleasedLabel(i18n, source),
+                  tooltip: i18n.t(
+                    'rd.operators.detail2.module.unreleased',
+                    {'source': source.toUpperCase()},
+                  ),
+                ),
+                Text(
+                  i18n.t(
+                    'rd.operators.detail2.text.source',
+                    {'source': source.toUpperCase()},
+                  ),
+                  style: RdText.small,
+                ),
+              ],
             ),
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: Text(
+                  module.uniEquipName,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: RdColors.text,
+                  ),
+                ),
+              ),
+              if (source == null)
+                RdChip(
+                  key: const ValueKey('module-story-open'),
+                  label: i18n.t('rd.operators.detail2.story.open'),
+                  height: compact ? 40 : 34,
+                  leading: const Icon(
+                    Icons.menu_book_outlined,
+                    size: 16,
+                    color: RdColors.text2,
+                  ),
+                  onPressed: () => showOperatorModuleStory(
+                    context,
+                    module: module,
+                    i18n: i18n,
+                  ),
+                ),
+            ],
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -378,6 +457,44 @@ class _ModuleCard extends StatelessWidget {
               ),
             ],
           ),
+          if (module.missions.isNotEmpty)
+            Column(
+              key: const ValueKey('module-missions'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                RdHeading(
+                  i18n.t('rd.operators.detail2.missions.title'),
+                  fontSize: 14,
+                  color: RdColors.heading,
+                ),
+                for (final (index, mission) in module.missions.indexed)
+                  _MissionRow(
+                    key: ValueKey('module-mission-${mission.id}'),
+                    number: index + 1,
+                    mission: mission,
+                    stageCode: stageCodes[mission.jumpStageId],
+                    i18n: i18n,
+                    // Its stage may be one the region does not have either.
+                    onStageTap: source == null ||
+                            stageCodes.containsKey(mission.jumpStageId)
+                        ? onStageTap
+                        : null,
+                  ),
+                if (onMissionsTap != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: RdButton(
+                      key: const ValueKey('module-missions-tool'),
+                      label: i18n.t('modules.tool.title'),
+                      icon: modulesTool.icon,
+                      variant: RdButtonVariant.tonal,
+                      height: compact ? 44 : 36,
+                      onPressed: onMissionsTap,
+                    ),
+                  ),
+              ],
+            ),
           if (module.battlePhases.isNotEmpty)
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -516,6 +633,97 @@ class _ModuleCard extends StatelessWidget {
                 style: RdText.muted,
               ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One unlock mission of a module: its number, the game's text and, for a
+/// mission cleared in one stage, a link to that stage.
+class _MissionRow extends StatelessWidget {
+  const _MissionRow({
+    required this.number,
+    required this.mission,
+    required this.stageCode,
+    required this.i18n,
+    required this.onStageTap,
+    super.key,
+  });
+
+  final int number;
+  final OperatorModuleMission mission;
+
+  /// The code of the mission's stage (`3-8`); null when the region's stage
+  /// table does not have it.
+  final String? stageCode;
+  final NexusI18n i18n;
+  final ValueChanged<String>? onStageTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final stageId = mission.jumpStageId;
+    final onStageTap = this.onStageTap;
+    final code = stageCode?.trim() ?? '';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: RdColors.surface3,
+        borderRadius: BorderRadius.circular(RdRadii.inner),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: RdColors.surface1,
+              borderRadius: BorderRadius.circular(RdRadii.chip),
+            ),
+            child: Text(
+              '$number',
+              style: RdText.mono(fontSize: 12, color: RdColors.text2),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Text(
+                    mission.description,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: RdColors.body,
+                    ),
+                  ),
+                ),
+                if (stageId != null && stageId.isNotEmpty && onStageTap != null)
+                  RdChip(
+                    key: ValueKey('module-mission-stage-${mission.id}'),
+                    label: code.isEmpty
+                        ? i18n.t('rd.operators.detail2.missions.stage')
+                        : i18n.t(
+                            'rd.operators.detail2.missions.stageCode',
+                            {'code': code},
+                          ),
+                    height: 32,
+                    trailing: const Icon(
+                      Icons.arrow_forward,
+                      size: 14,
+                      color: RdColors.text2,
+                    ),
+                    onPressed: () => onStageTap(stageId),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

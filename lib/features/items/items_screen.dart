@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,18 +7,29 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../domain/item.dart';
 import '../../i18n/nexus_i18n.dart';
-import '../../services/item_service.dart';
-import '../../ui/nexus_ui.dart'
-    show ItemIcon, NexusMessageType, showNexusMessage;
+import '../../ui/nexus_ui.dart' show NexusMessageType, showNexusMessage;
 import '../../ui/redesign/rd_widgets.dart';
+import '../enemies/ahead_widgets.dart';
+import '../plan/plan_shortage.dart';
+import '../shared/app_prefs.dart';
+import '../shared/region_snapshot_providers.dart';
+import 'item_codex.dart';
+import 'item_count_import_form.dart';
 import 'item_format.dart';
+import 'item_tile.dart';
+import 'items_filter_panel.dart';
+import 'items_providers.dart';
 import 'owned_count_editor.dart';
 
 /// Port of `src/pages/items.vue`, laid out after the redesign boards
-/// (`PcItems` / `MItems`): a header bar with search and JSON import, kind
-/// tabs (chips on phones), and compact tiles grouped into sections (by kind
-/// under "all", by tier for materials and tokens). Tiles are revealed
-/// incrementally because the list is long.
+/// (`PcItems` / `MItems`): a header bar with search and JSON import, and
+/// compact tiles grouped into sections (by category, or by tier when one
+/// category is chosen). The filters stand in a side column on wide windows;
+/// elsewhere the categories are a row of chips and the rest a sheet.
+///
+/// The list opens on the depot, the items with an owned count, and switches
+/// to every item of the game's item table. Tiles are revealed incrementally
+/// because the list is long.
 class ItemsScreen extends ConsumerStatefulWidget {
   const ItemsScreen({super.key});
 
@@ -36,28 +46,36 @@ class ItemsScreen extends ConsumerStatefulWidget {
 /// One titled block of tiles. [title] is null for the single untitled
 /// section of a kind without sub-sections.
 class _ItemSection {
-  const _ItemSection(this.title, this.items);
+  const _ItemSection(this.title, this.groups, {this.ahead = false});
 
   final String? title;
-  final List<ItemEntry> items;
+  final List<ItemGroup> groups;
+
+  /// The items of the regions ahead, at the end of the list.
+  final bool ahead;
 }
 
 /// A row of the list sliver: a section header or up to `columns` tiles.
 class _ListRow {
   const _ListRow.header(_ItemSection this.section)
-      : items = const [],
+      : groups = const [],
         first = false;
-  const _ListRow.tiles(this.items, {required this.first}) : section = null;
+  const _ListRow.tiles(this.groups, {required this.first}) : section = null;
 
   final _ItemSection? section;
-  final List<ItemEntry> items;
+  final List<ItemGroup> groups;
 
   /// First tile row of its section (no top gap below the header).
   final bool first;
 }
 
+/// What an item the depot does not show is sorted by in the game's table.
+const _unsortedId = -10000;
+
 class _ItemsScreenState extends ConsumerState<ItemsScreen> {
-  final _searchController = TextEditingController();
+  late final _searchController =
+      TextEditingController(text: ref.read(itemFiltersProvider).query);
+  final _scrollController = ScrollController();
   final _slice = InfiniteSlice(
     initialCount: ItemsScreen.initialCount,
     batchSize: ItemsScreen.batchSize,
@@ -65,223 +83,151 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   final _savingItemIds = ValueNotifier<Set<String>>(const {});
   final _editorKey = GlobalKey<OwnedCountEditorState>();
 
-  List<ItemEntry> _items = const [];
-
-  /// Kinds present in the region's data, in tab order.
-  List<ItemKind> _kinds = const [];
-  Map<String, ItemKind> _kindById = const {};
-
-  /// Items matching the search, of every kind (tab counts).
-  List<ItemEntry> _searchedItems = const [];
-
-  /// Sections of the selected tab, and their items in display order.
-  List<_ItemSection> _sections = const [];
-  List<ItemEntry> _filteredItems = const [];
-
-  /// Selected tab; null is "all".
-  ItemKind? _kind;
-  String _searchQuery = '';
-  bool _isLoading = true;
-  String _errorMessage = '';
+  /// Counts changed here since the depot was read.
+  final _counts = <String, int>{};
   bool _loadMoreScheduled = false;
-  int _loadToken = 0;
 
   @override
   void initState() {
     super.initState();
-    ref.listenManual(regionProvider, (_, __) => unawaited(_loadItems()));
-    ref.listenManual(dataRevisionProvider, (_, __) => unawaited(_loadItems()));
-    unawaited(_loadItems());
+    ref.listenManual(itemFiltersProvider, (_, __) => _revealFromTop());
+    ref.listenManual(regionProvider, (_, __) => _revealFromTop());
+    // What was just read has the saved counts.
+    ref.listenManual(itemDepotProvider, (_, next) {
+      if (!next.isLoading && next.hasValue) {
+        _counts.removeWhere((itemId, _) => !_isSaving(itemId));
+      }
+    });
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     _savingItemIds.dispose();
     super.dispose();
   }
 
-  ItemQuery _query() => ItemQuery(
-        region: ref.read(regionProvider),
-        classifyType: 'MATERIAL',
-      );
+  /// Another list: back to its first tiles.
+  void _revealFromTop() {
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+    setState(() => _slice.visibleCount = _slice.initialCount);
+  }
 
-  Future<void> _loadItems() async {
-    final token = ++_loadToken;
-    setState(() {
-      _isLoading = true;
-      _errorMessage = '';
+  void _update(ItemFilters Function(ItemFilters filters) change) {
+    final notifier = ref.read(itemFiltersProvider.notifier);
+    notifier.state = change(notifier.state);
+  }
+
+  void _setScope(ItemScope scope) {
+    _update((filters) {
+      if (scope == ItemScope.all) {
+        return filters.copyWith(scope: scope);
+      }
+      // The depot has no chip for most categories: a choice without one
+      // would empty the list and could not be taken back.
+      final present = {
+        for (final item
+            in ref.read(itemDepotProvider).valueOrNull ?? const <ItemEntry>[])
+          itemKindOf(item),
+      };
+      return filters.copyWith(
+        scope: scope,
+        aheadOnly: false,
+        kinds: filters.kinds.intersection(present),
+        sources: filters.sources.difference(const {ItemSource.event}),
+      );
     });
+  }
+
+  void _resetFilters() => _update((filters) => filters.cleared());
+
+  /// Reads the depot again: a detail page or an import changed it.
+  Future<void> _reloadCounts() async {
+    ref.invalidate(planShortageOfProvider);
+    ref.invalidate(itemDepotOfProvider);
     try {
-      final result = await ref.read(itemServiceProvider).listItems(_query());
-      if (!mounted || token != _loadToken) {
-        return;
-      }
-      setState(() => _setItems(result));
-    } catch (error, stackTrace) {
-      ref
-          .read(appLoggerProvider)
-          .warning('items list load failed', error, stackTrace);
-      if (!mounted || token != _loadToken) {
-        return;
-      }
-      setState(() {
-        _setItems(const []);
-        _errorMessage = '$error';
-      });
-    } finally {
-      if (mounted && token == _loadToken) {
-        setState(() => _isLoading = false);
-      }
+      await ref.read(itemDepotOfProvider(ref.read(regionProvider)).future);
+    } catch (_) {
+      // Logged by the provider, and shown by the list.
     }
   }
 
-  /// Re-reads the owned counts (after a detail page, which edits them too)
-  /// without resetting the revealed tiles.
-  Future<void> _refreshOwnedCounts() async {
-    final token = _loadToken;
-    try {
-      final result = await ref.read(itemServiceProvider).listItems(_query());
-      if (!mounted || token != _loadToken || _isLoading) {
-        return;
+  ItemEntry _ownedOf(ItemEntry item) {
+    final count = _counts[item.itemId];
+    return count == null ? item : item.copyWith(ownedCount: count);
+  }
+
+  List<_ItemSection> _sectionsOf(NexusI18n i18n, ItemListResult result) => [
+        ..._ownSections(i18n, result),
+        if (result.ahead.isNotEmpty)
+          _ItemSection(
+            i18n.t('rd.items.ahead.title'),
+            result.ahead,
+            ahead: true,
+          ),
+      ];
+
+  List<_ItemSection> _ownSections(NexusI18n i18n, ItemListResult result) {
+    final filters = ref.read(itemFiltersProvider);
+    final byKind = <ItemKind, List<ItemGroup>>{};
+    for (final group in result.groups) {
+      (byKind[group.kind] ??= []).add(group);
+    }
+    List<ItemGroup> ordered(ItemKind kind) {
+      final groups = byKind[kind]!;
+      if (kind == ItemKind.event) {
+        return eventGroupsNewestFirst(
+          groups,
+          ref.read(itemEventIndexProvider),
+        );
       }
-      final counts = {for (final item in result) item.itemId: item.ownedCount};
-      final changed = _items.any(
-        (item) => (counts[item.itemId] ?? item.ownedCount) != item.ownedCount,
-      );
-      if (!changed) {
-        return;
-      }
-      setState(() {
-        _items = [
-          for (final item in _items)
-            item.copyWith(ownedCount: counts[item.itemId] ?? item.ownedCount),
-        ];
-        _refilter(keepRevealed: true);
-      });
-    } catch (error, stackTrace) {
-      ref
-          .read(appLoggerProvider)
-          .warning('items count refresh failed', error, stackTrace);
-    }
-  }
-
-  void _setItems(List<ItemEntry> items) {
-    _items = items;
-    _kindById = {for (final item in items) item.itemId: itemKindOf(item)};
-    final present = _kindById.values.toSet();
-    _kinds = [
-      for (final kind in ItemKind.values)
-        if (present.contains(kind)) kind,
-    ];
-    if (_kind != null && !present.contains(_kind)) {
-      _kind = null;
-    }
-    _refilter();
-  }
-
-  ItemKind _kindOf(ItemEntry item) => _kindById[item.itemId] ?? ItemKind.other;
-
-  /// `filteredItems` + `watch(filteredItems, resetVisibleItems)`, then the
-  /// kind tab and its sections. [keepRevealed] keeps the revealed count
-  /// (owned counts changed, the filter did not).
-  void _refilter({bool keepRevealed = false}) {
-    final query = _searchQuery.trim().toLowerCase();
-    _searchedItems = query.isEmpty
-        ? _items
-        : _items.where((item) {
-            return [
-              item.name,
-              item.description,
-              item.usage,
-              item.obtainApproach,
-              item.classifyType,
-              item.itemType,
-              item.itemId,
-            ]
-                .where((value) => value.isNotEmpty)
-                .any((value) => value.toLowerCase().contains(query));
-          }).toList();
-    _sections = _buildSections();
-    _filteredItems = [
-      for (final section in _sections) ...section.items,
-    ];
-    final revealed = _slice.visibleCount;
-    _slice.reset(_filteredItems.length);
-    if (keepRevealed) {
-      _slice.visibleCount =
-          revealed < _filteredItems.length ? revealed : _filteredItems.length;
-    }
-  }
-
-  List<_ItemSection> _buildSections() {
-    final i18n = ref.read(i18nProvider);
-    final kind = _kind;
-    if (kind == null) {
       return [
-        for (final kind in _kinds)
-          if (_searchedItems.any((item) => _kindOf(item) == kind))
-            _ItemSection(
-              _kindLabel(i18n, kind),
-              [
-                for (final item in _searchedItems)
-                  if (_kindOf(item) == kind) item,
-              ],
-            ),
+        for (final group in groups)
+          if (group.item.sortId > _unsortedId) group,
+        for (final group in groups)
+          if (group.item.sortId <= _unsortedId) group,
       ];
     }
-    final ofKind = [
-      for (final item in _searchedItems)
-        if (_kindOf(item) == kind) item,
-    ];
-    if (ofKind.isEmpty) {
+
+    if (filters.kinds.length != 1) {
+      return [
+        for (final kind in ItemKind.values)
+          if (byKind.containsKey(kind))
+            _ItemSection(itemKindLabel(i18n, kind), ordered(kind)),
+      ];
+    }
+    final kind = byKind.keys.firstOrNull;
+    if (kind == null) {
       return const [];
     }
+    final groups = ordered(kind);
     if (!itemKindHasTierSections(kind)) {
-      return [_ItemSection(null, ofKind)];
+      return [_ItemSection(null, groups)];
     }
-    final tiers = {for (final item in ofKind) itemTierOf(item)}.toList()
+    final tiers = {for (final group in groups) group.tier}.toList()
       ..sort((a, b) => b.compareTo(a));
     return [
       for (final tier in tiers)
         _ItemSection(
-          tier > 0 ? 'T$tier' : _kindLabel(i18n, kind),
+          tier > 0 ? 'T$tier' : itemKindLabel(i18n, kind),
           [
-            for (final item in ofKind)
-              if (itemTierOf(item) == tier) item,
+            for (final group in groups)
+              if (group.tier == tier) group,
           ],
         ),
     ];
   }
 
-  void _setSearch(String value) {
-    setState(() {
-      _searchQuery = value;
-      _refilter();
-    });
-  }
-
-  void _setKind(ItemKind? kind) {
-    if (kind == _kind) {
-      return;
-    }
-    setState(() {
-      _kind = kind;
-      _refilter();
-    });
-  }
-
-  int _countOf(ItemKind? kind) => kind == null
-      ? _searchedItems.length
-      : _searchedItems.where((item) => _kindOf(item) == kind).length;
-
-  void _loadMore() {
-    setState(() => _slice.loadMore(_filteredItems.length));
+  void _loadMore(int total) {
+    setState(() => _slice.loadMore(total));
   }
 
   /// The footer is built when it comes within the scroll cache extent, like
   /// the IntersectionObserver sentinel with its 240px root margin.
-  void _scheduleLoadMore() {
+  void _scheduleLoadMore(int total) {
     if (_loadMoreScheduled) {
       return;
     }
@@ -291,36 +237,25 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
       if (!mounted) {
         return;
       }
-      _loadMore();
+      _loadMore(total);
     });
   }
 
   Future<void> _openDetail(String itemId) async {
-    await context.push('/items/$itemId');
+    await context.push('/items/${Uri.encodeComponent(itemId)}');
     if (mounted) {
-      await _refreshOwnedCounts();
+      await _reloadCounts();
     }
   }
 
-  ItemEntry? _itemById(String itemId) {
-    for (final item in _items) {
-      if (item.itemId == itemId) {
-        return item;
-      }
-    }
-    return null;
-  }
-
-  void _replaceOwnedCount(String itemId, int count) {
-    setState(() {
-      _items = [
-        for (final item in _items)
-          item.itemId == itemId ? item.copyWith(ownedCount: count) : item,
-      ];
-      // Owned counts are not part of the filter, so `filteredItems` keeps its
-      // identity in Vue and the revealed rows are not reset.
-      _refilter(keepRevealed: true);
-    });
+  void _openFilters(NexusI18n i18n) {
+    unawaited(
+      showRdFilterSheet(
+        context,
+        title: i18n.t('kit.filter.title'),
+        builder: (_) => const ItemsFilterPanel(),
+      ),
+    );
   }
 
   bool _isSaving(String itemId) => _savingItemIds.value.contains(itemId);
@@ -337,29 +272,28 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
 
   /// `updateOwnedCount`: optimistic write, per-item saving lock, rollback and
   /// error toast on failure.
-  Future<void> _updateOwnedCount(String itemId, int nextValue) async {
-    final item = _itemById(itemId);
-    if (item == null) {
-      return;
-    }
+  Future<void> _updateOwnedCount(ItemEntry item, int nextValue) async {
+    final itemId = item.itemId;
     final normalized = nextValue < 0 ? 0 : nextValue;
-    final previous = item.ownedCount;
+    final previous = _ownedOf(item).ownedCount;
     if (normalized == previous || _isSaving(itemId)) {
       return;
     }
 
-    _replaceOwnedCount(itemId, normalized);
+    setState(() => _counts[itemId] = normalized);
     _setItemSaving(itemId, true);
     try {
       final saved = await ref
           .read(userDataServiceProvider)
           .saveUserItemCount(itemId, normalized);
       if (mounted) {
-        _replaceOwnedCount(itemId, saved);
+        setState(() => _counts[itemId] = saved);
+        ref.invalidate(itemDepotOfProvider);
+        ref.invalidate(planShortageOfProvider);
       }
     } catch (error) {
       if (mounted) {
-        _replaceOwnedCount(itemId, previous);
+        setState(() => _counts[itemId] = previous);
         showNexusMessage(context, '$error', type: NexusMessageType.error);
       }
     } finally {
@@ -395,11 +329,11 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         barrierLabel: i18n.t('common.close'),
         maxWidth: 420,
         enableDrag: false,
-        builder: (_) => RdSheetFrame(
+        builder: (sheetContext) => RdSheetFrame(
           title:
               item.name.isEmpty ? i18n.t('itemsPage.topBar.title') : item.name,
           closeLabel: i18n.t('common.close'),
-          header: context.rdLayout == RdLayout.compact
+          header: sheetContext.rdLayout == RdLayout.compact
               ? OwnedCountEditorHeader(
                   item: item,
                   currentCountLabel: i18n.t('itemsPage.editor.currentCount'),
@@ -428,7 +362,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                 currentCountLabel: i18n.t('itemsPage.editor.currentCount'),
                 savingItemIds: _savingItemIds,
                 showItemHeader: context.rdLayout != RdLayout.compact,
-                onCommit: (value) => _updateOwnedCount(item.itemId, value),
+                onCommit: (value) => _updateOwnedCount(item, value),
               );
             },
           ),
@@ -455,7 +389,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         onCloseRequest: () async => !importing.value,
         sheetMaxHeightFactor: 0.92,
         child: Builder(
-          builder: (dialogContext) => _ItemCountImportForm(
+          builder: (dialogContext) => ItemCountImportForm(
             importing: importing,
             onCancel: () {
               if (!importing.value) {
@@ -471,7 +405,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                 final importedCount = await ref
                     .read(userDataServiceProvider)
                     .importUserItemCounts(payload);
-                await _loadItems();
+                await _reloadCounts();
                 if (dialogContext.mounted) {
                   Navigator.of(dialogContext).pop();
                 }
@@ -507,81 +441,137 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   @override
   Widget build(BuildContext context) {
     final i18n = ref.watch(i18nProvider);
-    final compact = context.rdLayout == RdLayout.compact;
-    final title = i18n.t('rd.items.title');
-    final importLabel = i18n.t('itemsPage.actions.importJson');
-    final search = RdSearchField(
-      controller: _searchController,
-      hintText: i18n.t('itemsPage.search.placeholder'),
-      height: compact ? 44 : 40,
-      onChanged: _setSearch,
-    );
-    final tabs = [
-      _KindTabData(
-        null,
-        _kindLabel(i18n, null),
-        _countOf(null),
-      ),
-      for (final kind in _kinds)
-        _KindTabData(kind, _kindLabel(i18n, kind), _countOf(kind)),
-    ];
-    final header = compact
-        ? _CompactHeader(
-            title: title,
-            importLabel: importLabel,
-            onImport: _openImportDialog,
-            search: search,
-            tabsLabel: i18n.t('rd.items.kindTabs'),
-            tabs: tabs,
-            selected: _kind,
-            onSelect: _setKind,
-          )
-        : _WideHeader(
-            title: title,
-            importLabel: importLabel,
-            onImport: _openImportDialog,
-            search: search,
-            tabsLabel: i18n.t('rd.items.kindTabs'),
-            tabs: tabs,
-            selected: _kind,
-            onSelect: _setKind,
-          );
+    final layout = context.rdLayout;
+    final compact = layout == RdLayout.compact;
+    final sideFilters = layout == RdLayout.expanded;
+    final filters = ref.watch(itemFiltersProvider);
+    final result = ref.watch(itemListProvider);
+    // The list of the region stands without them.
+    final ahead = ref.watch(itemsAheadProvider);
+    final aheadFailed = filters.scope == ItemScope.all &&
+        ahead.hasError &&
+        !ahead.isLoading &&
+        result.hasValue;
 
+    final list = CustomScrollView(
+      controller: _scrollController,
+      slivers: [
+        SliverPadding(
+          padding: compact
+              ? const EdgeInsets.fromLTRB(16, 14, 16, 24)
+              : EdgeInsets.fromLTRB(sideFilters ? 0 : 32, 20, 32, 32),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              SliverToBoxAdapter(
+                child: _ListTop(
+                  i18n: i18n,
+                  compact: compact,
+                  filters: filters,
+                  result: result.valueOrNull,
+                  onScope: _setScope,
+                  // The side column has its own.
+                  onReset: sideFilters ? null : _resetFilters,
+                ),
+              ),
+              _buildContent(i18n, compact, result),
+              if (aheadFailed && !_slice.hasMore(_shownOf(result.value!)))
+                SliverPadding(
+                  padding: const EdgeInsets.only(top: 20),
+                  sliver: SliverToBoxAdapter(
+                    child: AheadFailure(
+                      i18n: i18n,
+                      onRetry: () => retryItemsAhead(ref),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
     return Material(
       color: RdColors.bg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          header,
-          Expanded(
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: compact
-                      ? const EdgeInsets.fromLTRB(16, 16, 16, 24)
-                      : const EdgeInsets.fromLTRB(32, 20, 32, 32),
-                  sliver: _buildContent(i18n, compact),
-                ),
-              ],
+          _Header(
+            i18n: i18n,
+            compact: compact,
+            search: RdSearchField(
+              controller: _searchController,
+              hintText: i18n.t('itemsPage.search.placeholder'),
+              height: compact ? 44 : 40,
+              onChanged: (value) =>
+                  _update((filters) => filters.copyWith(query: value)),
             ),
+            onImport: _openImportDialog,
+            activeFilters: filters.activeCount,
+            onFilters: sideFilters ? null : () => _openFilters(i18n),
+            chips: sideFilters
+                ? null
+                : _KindChips(
+                    i18n: i18n,
+                    compact: compact,
+                    counts: result.valueOrNull?.kindCounts ?? const {},
+                    selected: filters.kinds,
+                    onChanged: (kinds) =>
+                        _update((filters) => filters.copyWith(kinds: kinds)),
+                  ),
+          ),
+          Expanded(
+            child: sideFilters
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Scrolls by itself in a low window.
+                      const SingleChildScrollView(
+                        primary: false,
+                        padding: EdgeInsets.fromLTRB(32, 20, 18, 24),
+                        child: SizedBox(
+                          width: RdFilterPanel.sideWidth,
+                          child: RdCard.tile(
+                            child: ItemsFilterPanel(dense: true),
+                          ),
+                        ),
+                      ),
+                      Expanded(child: list),
+                    ],
+                  )
+                : list,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildContent(NexusI18n i18n, bool compact) {
-    if (_errorMessage.isNotEmpty) {
+  static int _shownOf(ItemListResult result) =>
+      result.groups.length + result.ahead.length;
+
+  Widget _buildContent(
+    NexusI18n i18n,
+    bool compact,
+    AsyncValue<ItemListResult> list,
+  ) {
+    if (list.hasError && !list.isLoading) {
       return SliverToBoxAdapter(
         child: RdStatePanel(
           kind: RdStateKind.error,
           layout: RdStateLayout.left,
           title: i18n.t('itemsPage.states.error'),
-          message: _errorMessage,
+          message: failureText(i18n, list.error!),
+          action: RdButton(
+            label: i18n.t('kit.retry'),
+            variant: RdButtonVariant.tonal,
+            onPressed: () {
+              ref.invalidate(itemDepotOfProvider);
+              ref.invalidate(regionSnapshotOfProvider);
+            },
+          ),
         ),
       );
     }
-    if (_isLoading) {
+    final result = list.valueOrNull;
+    if (result == null) {
       return SliverToBoxAdapter(
         child: Semantics(
           label: i18n.t('itemsPage.states.loading'),
@@ -589,29 +579,78 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         ),
       );
     }
-    if (_filteredItems.isEmpty) {
+    if (_shownOf(result) == 0) {
       return SliverToBoxAdapter(
-        child: RdStatePanel(
-          kind: RdStateKind.empty,
-          layout: RdStateLayout.left,
-          title: i18n.t('itemsPage.states.empty'),
-        ),
+        child: result.aheadPending
+            ? AheadLoading(key: const Key('items-ahead-loading'), i18n: i18n)
+            : _buildEmpty(i18n),
       );
     }
+    final sections = _sectionsOf(i18n, result);
     return SliverLayoutBuilder(
       builder: (context, constraints) => _buildItemRows(
         i18n,
         compact,
+        sections,
+        _shownOf(result),
         _columnsFor(constraints.crossAxisExtent, compact),
       ),
     );
   }
 
+  /// Nothing passes: the way out is the other scope or no filters.
+  Widget _buildEmpty(NexusI18n i18n) {
+    final filters = ref.watch(itemFiltersProvider);
+    var elsewhere = 0;
+    if (filters.scope == ItemScope.depot && filters.query.trim().isNotEmpty) {
+      final events = ref.watch(itemEventIndexProvider);
+      final needle = filters.query.trim().toLowerCase();
+      final codex = ref.watch(itemCodexProvider).valueOrNull;
+      final includeUnreleased = ref.watch(includeUnreleasedProvider);
+      elsewhere = [...?codex?.groups, ...?codex?.aheadGroups]
+          .where(
+            (group) =>
+                (includeUnreleased || group.unreleasedSource == null) &&
+                group.matches(needle, events),
+          )
+          .length;
+    }
+    final Widget? action;
+    if (elsewhere > 0) {
+      action = RdButton(
+        label: i18n.t('rd.items.searchAll', {'count': elsewhere}),
+        variant: RdButtonVariant.tonal,
+        maxLines: 2,
+        onPressed: () => _update(
+          (filters) => ItemFilters(scope: ItemScope.all, query: filters.query),
+        ),
+      );
+    } else if (filters.activeCount > 0) {
+      action = RdButton(
+        label: i18n.t('rd.items.resetFilters'),
+        variant: RdButtonVariant.tonal,
+        onPressed: _resetFilters,
+      );
+    } else {
+      action = null;
+    }
+    return RdStatePanel(
+      kind: RdStateKind.empty,
+      layout: RdStateLayout.left,
+      title: i18n.t('itemsPage.states.empty'),
+      action: action,
+    );
+  }
+
   /// Section headers and tile rows of the revealed part of the list.
-  List<_ListRow> _rowsFor(int columns, int visible) {
+  List<_ListRow> _rowsFor(
+    List<_ItemSection> sections,
+    int columns,
+    int visible,
+  ) {
     final rows = <_ListRow>[];
     var budget = visible;
-    for (final section in _sections) {
+    for (final section in sections) {
       if (budget <= 0) {
         break;
       }
@@ -619,13 +658,13 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         rows.add(_ListRow.header(section));
       }
       final shown =
-          section.items.length < budget ? section.items.length : budget;
+          section.groups.length < budget ? section.groups.length : budget;
       budget -= shown;
       for (var start = 0; start < shown; start += columns) {
         final end = start + columns < shown ? start + columns : shown;
         rows.add(
           _ListRow.tiles(
-            section.items.sublist(start, end),
+            section.groups.sublist(start, end),
             first: start == 0,
           ),
         );
@@ -634,10 +673,22 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     return rows;
   }
 
-  Widget _buildItemRows(NexusI18n i18n, bool compact, int columns) {
-    final total = _filteredItems.length;
+  Widget _buildItemRows(
+    NexusI18n i18n,
+    bool compact,
+    List<_ItemSection> sections,
+    int total,
+    int columns,
+  ) {
+    final depot = {
+      for (final item
+          in ref.watch(itemDepotProvider).valueOrNull ?? const <ItemEntry>[])
+        item.itemId: item,
+    };
+    final shortage =
+        ref.watch(planShortageProvider(PlanShortageMode.planned)).valueOrNull;
     final visible = _slice.visibleLength(total);
-    final rows = _rowsFor(columns, visible);
+    final rows = _rowsFor(sections, columns, visible);
     final hasMore = _slice.hasMore(total);
     final gap = compact ? 8.0 : 10.0;
     final sectionGap = compact ? 20.0 : 24.0;
@@ -645,7 +696,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
       itemCount: rows.length + (hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == rows.length) {
-          _scheduleLoadMore();
+          _scheduleLoadMore(total);
           return Padding(
             padding: EdgeInsets.only(top: sectionGap),
             child: _LoadMoreFooter(
@@ -656,7 +707,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                 {'shown': visible, 'total': total},
               ),
               buttonLabel: i18n.t('rd.items.loadMore'),
-              onLoadMore: _loadMore,
+              onLoadMore: () => _loadMore(total),
             ),
           );
         }
@@ -665,10 +716,21 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
         if (section != null) {
           return Padding(
             padding: EdgeInsets.only(top: index == 0 ? 0 : sectionGap),
-            child: _SectionHeader(
-              title: section.title!,
-              count: section.items.length,
-            ),
+            child: section.ahead
+                ? AheadHeading(
+                    key: const Key('items-ahead'),
+                    i18n: i18n,
+                    title: section.title!,
+                    count: section.groups.length,
+                    sources: {
+                      for (final group in section.groups)
+                        if (group.unreleasedSource case final source?) source,
+                    },
+                  )
+                : _SectionHeader(
+                    title: section.title!,
+                    count: section.groups.length,
+                  ),
           );
         }
         final cells = <Widget>[];
@@ -676,21 +738,27 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
           if (i > 0) {
             cells.add(SizedBox(width: gap));
           }
-          if (i >= row.items.length) {
+          if (i >= row.groups.length) {
             cells.add(const Expanded(child: SizedBox.shrink()));
             continue;
           }
-          final item = row.items[i];
+          final group = row.groups[i];
+          final itemId = group.item.itemId;
+          final stored = depot[itemId];
+          final owned = stored == null ? null : _ownedOf(stored);
           cells.add(
             Expanded(
-              child: _ItemTile(
-                key: ValueKey(item.itemId),
-                item: item,
+              child: ItemTile(
+                key: ValueKey(itemId),
+                i18n: i18n,
+                group: group,
                 compact: compact,
-                openLabel: i18n.t('rd.items.openItem', {'name': item.name}),
-                editLabel: i18n.t('rd.items.editCount', {'name': item.name}),
-                onOpen: () => unawaited(_openDetail(item.itemId)),
-                onEditCount: () => _openOwnedCountEditor(item),
+                owned: owned,
+                short: shortage?.shortOf(itemId) ?? 0,
+                onOpen: () => unawaited(_openDetail(itemId)),
+                onEditCount: owned == null
+                    ? null
+                    : () => unawaited(_openOwnedCountEditor(owned)),
               ),
             ),
           );
@@ -713,11 +781,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   }
 }
 
-String _kindLabel(NexusI18n i18n, ItemKind? kind) =>
-    i18n.t('rd.items.kind.${kind?.name ?? 'all'}');
-
 /// Six 72px-high tiles per row at 1440px (`minmax(180px, 1fr)` with a 10px
-/// gap) on PC; four columns on phones.
+/// gap) without a side column on PC; four columns on phones.
 int _columnsFor(double width, bool compact) {
   if (compact) {
     return 4;
@@ -725,203 +790,151 @@ int _columnsFor(double width, bool compact) {
   return rdAutoColumns(width, 180, gap: 10);
 }
 
-/// A kind tab: [kind] null is "all".
-class _KindTabData {
-  const _KindTabData(this.kind, this.label, this.count);
-
-  final ItemKind? kind;
-  final String label;
-  final int count;
-}
-
-/// PC header bar (`PcItems`): surface-1, full width, title with the search
-/// box and the import button, and the underlined kind tabs below.
-class _WideHeader extends StatelessWidget {
-  const _WideHeader({
-    required this.title,
-    required this.importLabel,
-    required this.onImport,
-    required this.search,
-    required this.tabsLabel,
-    required this.tabs,
-    required this.selected,
-    required this.onSelect,
+/// The first rows under the header: which items the list is about, how many
+/// it shows, and the way back from the filters.
+class _ListTop extends StatelessWidget {
+  const _ListTop({
+    required this.i18n,
+    required this.compact,
+    required this.filters,
+    required this.result,
+    required this.onScope,
+    required this.onReset,
   });
 
-  final String title;
-  final String importLabel;
-  final VoidCallback onImport;
-  final Widget search;
-  final String tabsLabel;
-  final List<_KindTabData> tabs;
-  final ItemKind? selected;
-  final ValueChanged<ItemKind?> onSelect;
+  final NexusI18n i18n;
+  final bool compact;
+  final ItemFilters filters;
+
+  /// Null until the list is there.
+  final ItemListResult? result;
+  final ValueChanged<ItemScope> onScope;
+
+  /// Null where the filters already stand next to the list.
+  final VoidCallback? onReset;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(32, 20, 32, 0),
-      decoration: const BoxDecoration(
-        color: RdColors.surface1,
-        border: Border(bottom: BorderSide(color: RdColors.hairline)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LayoutBuilder(
-            // The search box is 360px next to the import button, narrower
-            // when the title would otherwise get squeezed out.
-            builder: (context, constraints) => Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: RdText.pageTitle,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                SizedBox(
-                  width: (constraints.maxWidth - 360).clamp(160.0, 360.0),
-                  child: search,
-                ),
-                const SizedBox(width: 12),
-                RdButton(
-                  label: importLabel,
-                  icon: Icons.file_download_outlined,
-                  height: 40,
-                  onPressed: onImport,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Semantics(
-            container: true,
-            label: tabsLabel,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final (index, tab) in tabs.indexed) ...[
-                    if (index > 0) const SizedBox(width: 4),
-                    _UnderlineTab(
-                      tab: tab,
-                      selected: tab.kind == selected,
-                      onTap: () => onSelect(tab.kind),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+    final result = this.result;
+    final count = result?.groups.length ?? 0;
+    final ahead = result?.ahead.length ?? 0;
+    final scope = ItemScopeSwitch(
+      i18n: i18n,
+      scope: filters.scope,
+      onChanged: onScope,
+      height: compact ? 38 : 34,
     );
-  }
-}
-
-class _UnderlineTab extends StatelessWidget {
-  const _UnderlineTab({
-    required this.tab,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final _KindTabData tab;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(RdRadii.chip),
-        ),
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                width: 2,
-                color: selected ? RdColors.accent : Colors.transparent,
-              ),
-            ),
-          ),
-          child: _TabLabel(tab: tab, selected: selected),
-        ),
-      ),
-    );
-  }
-}
-
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({required this.tab, required this.selected});
-
-  final _KindTabData tab;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    final status = Row(
       children: [
-        Text(
-          tab.label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? RdColors.text : RdColors.text2,
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              result == null
+                  ? ''
+                  : [
+                      if (!filters.aheadOnly)
+                        i18n.t(
+                          count == 1
+                              ? 'rd.items.resultCountOne'
+                              : 'rd.items.resultCount',
+                          {'count': formatOwnedCount(count)},
+                        ),
+                      // Apart from the region's own.
+                      if (ahead > 0 ||
+                          (filters.aheadOnly && !result.aheadPending))
+                        i18n.t(
+                          'rd.items.ahead.count',
+                          {'count': formatOwnedCount(ahead)},
+                        ),
+                    ].join(' · '),
+              key: const Key('items-count'),
+              style: const TextStyle(fontSize: 13, color: RdColors.text3),
+            ),
           ),
         ),
-        const SizedBox(width: 6),
-        Text(
-          '${tab.count}',
-          style: RdText.mono(
-            fontSize: 12,
-            color: selected ? RdColors.accentHover : RdColors.text3,
-          ),
-        ),
+        if (filters.activeCount > 0 && onReset != null)
+          RdButton(
+            key: const Key('items-reset'),
+            label: i18n.t('rd.items.resetFilters'),
+            icon: Icons.restart_alt,
+            variant: RdButtonVariant.ghost,
+            height: 36,
+            onPressed: onReset,
+          )
+        else
+          const SizedBox(height: 36),
       ],
     );
+    return Padding(
+      padding: EdgeInsets.only(bottom: compact ? 8 : 12),
+      child: compact
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [scope, const SizedBox(height: 6), status],
+            )
+          : Row(
+              children: [
+                SizedBox(width: 300, child: scope),
+                const SizedBox(width: 16),
+                Expanded(child: status),
+              ],
+            ),
+    );
   }
 }
 
-/// Phone app bar (`MItems`): title with the import icon button, search, and
-/// a scrolling row of kind chips.
-class _CompactHeader extends StatelessWidget {
-  const _CompactHeader({
-    required this.title,
-    required this.importLabel,
-    required this.onImport,
+/// Title, search, import and, without a side column, the filter button and
+/// the category chips.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.i18n,
+    required this.compact,
     required this.search,
-    required this.tabsLabel,
-    required this.tabs,
-    required this.selected,
-    required this.onSelect,
+    required this.onImport,
+    required this.activeFilters,
+    required this.onFilters,
+    required this.chips,
   });
 
-  final String title;
-  final String importLabel;
-  final VoidCallback onImport;
+  final NexusI18n i18n;
+  final bool compact;
   final Widget search;
-  final String tabsLabel;
-  final List<_KindTabData> tabs;
-  final ItemKind? selected;
-  final ValueChanged<ItemKind?> onSelect;
+  final VoidCallback onImport;
+  final int activeFilters;
+
+  /// Null where the filters have their own column.
+  final VoidCallback? onFilters;
+  final Widget? chips;
 
   @override
   Widget build(BuildContext context) {
+    final title = Semantics(
+      header: true,
+      child: Text(
+        i18n.t('rd.items.title'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: compact ? RdText.mobileTitle : RdText.pageTitle,
+      ),
+    );
+    final importLabel = i18n.t('itemsPage.actions.importJson');
+    final filterButton = onFilters == null
+        ? null
+        : RdIconButton(
+            key: const Key('items-filters'),
+            icon: Icons.tune,
+            tooltip: activeFilters == 0
+                ? i18n.t('kit.filter.title')
+                : '${i18n.t('kit.filter.title')} · ${i18n.t(
+                    'kit.filter.active',
+                    {'count': activeFilters},
+                  )}',
+            size: compact ? 44 : 40,
+            active: activeFilters > 0,
+            onPressed: onFilters,
+          );
+    final chips = this.chips;
     return Container(
       decoration: const BoxDecoration(
         color: RdColors.surface1,
@@ -929,60 +942,77 @@ class _CompactHeader extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
+        left: false,
+        right: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 56,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 16, right: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: RdText.mobileTitle,
-                        ),
+            if (compact) ...[
+              SizedBox(
+                height: 56,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 6),
+                  child: Row(
+                    children: [
+                      Expanded(child: title),
+                      RdIconButton(
+                        icon: Icons.file_download_outlined,
+                        tooltip: importLabel,
+                        filled: false,
+                        onPressed: onImport,
                       ),
-                    ),
-                    RdIconButton(
-                      icon: Icons.file_download_outlined,
-                      tooltip: importLabel,
-                      filled: false,
-                      onPressed: onImport,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              child: search,
-            ),
-            Semantics(
-              container: true,
-              label: tabsLabel,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                 child: Row(
                   children: [
-                    for (final (index, tab) in tabs.indexed) ...[
-                      if (index > 0) const SizedBox(width: 8),
-                      _ChipTab(
-                        tab: tab,
-                        selected: tab.kind == selected,
-                        onTap: () => onSelect(tab.kind),
-                      ),
+                    Expanded(child: search),
+                    if (filterButton != null) ...[
+                      const SizedBox(width: 8),
+                      filterButton,
                     ],
                   ],
                 ),
               ),
-            ),
+            ] else
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  32,
+                  20,
+                  32,
+                  chips == null ? 20 : 10,
+                ),
+                child: LayoutBuilder(
+                  // The search box is 360px next to the import button,
+                  // narrower when the title would otherwise get squeezed
+                  // out.
+                  builder: (context, constraints) => Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: 16),
+                      SizedBox(
+                        width: (constraints.maxWidth - 400).clamp(160.0, 360.0),
+                        child: search,
+                      ),
+                      if (filterButton != null) ...[
+                        const SizedBox(width: 8),
+                        filterButton,
+                      ],
+                      const SizedBox(width: 12),
+                      RdButton(
+                        label: importLabel,
+                        icon: Icons.file_download_outlined,
+                        height: 40,
+                        onPressed: onImport,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (chips != null) chips,
           ],
         ),
       ),
@@ -990,43 +1020,69 @@ class _CompactHeader extends StatelessWidget {
   }
 }
 
-class _ChipTab extends StatelessWidget {
-  const _ChipTab({
-    required this.tab,
+/// The categories as a scrolling row of chips; "all" clears the others.
+class _KindChips extends StatelessWidget {
+  const _KindChips({
+    required this.i18n,
+    required this.compact,
+    required this.counts,
     required this.selected,
-    required this.onTap,
+    required this.onChanged,
   });
 
-  final _KindTabData tab;
-  final bool selected;
-  final VoidCallback onTap;
+  final NexusI18n i18n;
+  final bool compact;
+  final Map<ItemKind, int> counts;
+  final Set<ItemKind> selected;
+  final ValueChanged<Set<ItemKind>> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(Radius.circular(18));
     return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      child: Material(
-        color: selected ? RdColors.accentSoft : RdColors.surface2,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
-            color: selected ? RdColors.accentLine : RdColors.border,
-          ),
+      container: true,
+      label: i18n.t('rd.items.kindTabs'),
+      child: SingleChildScrollView(
+        key: const PageStorageKey('items-kinds'),
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.fromLTRB(
+          compact ? 16 : 32,
+          4,
+          compact ? 16 : 32,
+          10,
         ),
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          child: Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
-            child: _TabLabel(tab: tab, selected: selected),
-          ),
+        child: Row(
+          children: [
+            _chip(null, counts.values.fold(0, (sum, count) => sum + count)),
+            for (final MapEntry(key: kind, value: count) in counts.entries)
+              if (count > 0 || selected.contains(kind)) ...[
+                const SizedBox(width: 8),
+                _chip(kind, count),
+              ],
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _chip(ItemKind? kind, int count) {
+    final on = kind == null ? selected.isEmpty : selected.contains(kind);
+    return RdChip(
+      label: itemKindLabel(i18n, kind),
+      selected: on,
+      trailing: Text(
+        '$count',
+        style: RdText.mono(
+          fontSize: 12,
+          color: on ? RdColors.accentHover : RdColors.text3,
+        ),
+      ),
+      onPressed: () {
+        if (kind == null) {
+          onChanged(const {});
+        } else {
+          onChanged(on ? ({...selected}..remove(kind)) : {...selected, kind});
+        }
+      },
     );
   }
 }
@@ -1059,201 +1115,6 @@ class _SectionHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Compact item tile. The tile opens the detail page; the owned count is a
-/// separate button that opens the count editor, and on PC hovering the tile
-/// adds a pencil to that button.
-class _ItemTile extends StatefulWidget {
-  const _ItemTile({
-    required this.item,
-    required this.compact,
-    required this.openLabel,
-    required this.editLabel,
-    required this.onOpen,
-    required this.onEditCount,
-    super.key,
-  });
-
-  final ItemEntry item;
-  final bool compact;
-  final String openLabel;
-  final String editLabel;
-  final VoidCallback onOpen;
-  final VoidCallback onEditCount;
-
-  @override
-  State<_ItemTile> createState() => _ItemTileState();
-}
-
-class _ItemTileState extends State<_ItemTile> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final item = widget.item;
-    final compact = widget.compact;
-    final radius = BorderRadius.circular(RdRadii.tile);
-    final name = Text(
-      item.name,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      textAlign: compact ? TextAlign.center : TextAlign.start,
-      style: TextStyle(
-        fontSize: compact ? 11 : 13,
-        height: compact ? 14 / 11 : 18 / 13,
-        fontWeight: FontWeight.w500,
-        color: RdColors.text,
-      ),
-    );
-    final icon = ExcludeSemantics(
-      child: ItemIcon(
-        itemId: item.itemId,
-        iconId: item.iconId,
-        name: item.name,
-        size: compact ? 40 : 48,
-      ),
-    );
-    final count = _OwnedCountButton(
-      item: item,
-      compact: compact,
-      hovered: _hovered,
-      semanticsLabel: widget.editLabel,
-      onPressed: widget.onEditCount,
-    );
-    final open = Semantics(
-      link: true,
-      label: widget.openLabel,
-      excludeSemantics: true,
-      child: InkWell(
-        borderRadius: radius,
-        onTap: widget.onOpen,
-        child: compact
-            ? Padding(
-                padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
-                child: Column(
-                  children: [
-                    icon,
-                    const SizedBox(height: 6),
-                    Expanded(child: name),
-                  ],
-                ),
-              )
-            : Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Row(
-                  children: [
-                    icon,
-                    const SizedBox(width: 12),
-                    Expanded(child: name),
-                    const SizedBox(width: 4),
-                  ],
-                ),
-              ),
-      ),
-    );
-    final hovered = _hovered && !compact;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: Material(
-        color: hovered ? RdColors.surface3 : RdColors.surface2,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
-            color: hovered ? RdColors.accentLine : RdColors.hairline,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          height: compact ? 116 : 72,
-          child: compact
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [Expanded(child: open), count],
-                )
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: open),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: Center(child: count),
-                    ),
-                  ],
-                ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Owned count of a tile: text-3 at 0, text colour above. Tapping it opens
-/// the count editor.
-class _OwnedCountButton extends StatelessWidget {
-  const _OwnedCountButton({
-    required this.item,
-    required this.compact,
-    required this.hovered,
-    required this.semanticsLabel,
-    required this.onPressed,
-  });
-
-  final ItemEntry item;
-  final bool compact;
-  final bool hovered;
-  final String semanticsLabel;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final owned = item.ownedCount > 0;
-    final pencil = hovered && !compact;
-    final label = Text(
-      formatOwnedCount(item.ownedCount, item.itemId),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.center,
-      style: RdText.mono(
-        fontSize: compact ? 12 : 13,
-        color: owned ? RdColors.text : RdColors.text3,
-      ),
-    );
-    final radius = BorderRadius.circular(RdRadii.chip);
-    return Semantics(
-      button: true,
-      label: semanticsLabel,
-      child: Material(
-        color: pencil ? RdColors.accentSoft : Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: radius),
-        child: InkWell(
-          borderRadius: radius,
-          hoverColor: RdColors.white5,
-          onTap: onPressed,
-          child: Container(
-            height: compact ? 32 : 36,
-            constraints: BoxConstraints(minWidth: compact ? 0 : 36),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            alignment: Alignment.center,
-            child: pencil
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.edit_outlined,
-                        size: 14,
-                        color: RdColors.accentHover,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(child: label),
-                    ],
-                  )
-                : label,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1339,7 +1200,7 @@ class _LoadingGrid extends StatelessWidget {
               for (var i = 0; i < columns * 3; i++)
                 Container(
                   width: width,
-                  height: compact ? 116 : 72,
+                  height: itemTileHeight(compact: compact),
                   padding: compact
                       ? const EdgeInsets.fromLTRB(6, 10, 6, 10)
                       : const EdgeInsets.symmetric(horizontal: 12),
@@ -1378,151 +1239,6 @@ class _LoadingGrid extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// Body of the JSON import dialog.
-class _ItemCountImportForm extends ConsumerStatefulWidget {
-  const _ItemCountImportForm({
-    required this.importing,
-    required this.onCancel,
-    required this.onSubmit,
-  });
-
-  final ValueListenable<bool> importing;
-  final VoidCallback onCancel;
-  final Future<void> Function(String payload) onSubmit;
-
-  @override
-  ConsumerState<_ItemCountImportForm> createState() =>
-      _ItemCountImportFormState();
-}
-
-class _ItemCountImportFormState extends ConsumerState<_ItemCountImportForm> {
-  final _payload = TextEditingController();
-
-  @override
-  void dispose() {
-    _payload.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final i18n = ref.watch(i18nProvider);
-    final compact = context.rdLayout == RdLayout.compact;
-    final radius = BorderRadius.circular(RdRadii.control);
-    return ValueListenableBuilder<bool>(
-      valueListenable: widget.importing,
-      builder: (context, importing, _) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            i18n.t('itemsPage.importDialog.description'),
-            style: TextStyle(
-              fontSize: compact ? 13 : 14,
-              height: 1.6,
-              color: compact ? RdColors.secondary : RdColors.secondary2,
-            ),
-          ),
-          SizedBox(height: compact ? 12 : 16),
-          Stack(
-            children: [
-              Semantics(
-                label: i18n.t('rd.items.importLabel'),
-                child: TextField(
-                  controller: _payload,
-                  enabled: !importing,
-                  minLines: 10,
-                  maxLines: 10,
-                  keyboardType: TextInputType.multiline,
-                  cursorColor: RdColors.accent,
-                  style: RdText.mono(fontSize: 13).copyWith(height: 1.6),
-                  decoration: InputDecoration(
-                    hintText: i18n.t('itemsPage.importDialog.placeholder'),
-                    hintStyle: const TextStyle(
-                      fontSize: 13,
-                      color: RdColors.placeholder,
-                    ),
-                    filled: true,
-                    fillColor:
-                        compact ? RdColors.sheetOption : RdColors.surface3,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: radius,
-                      borderSide: const BorderSide(color: RdColors.white14),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: radius,
-                      borderSide: const BorderSide(color: RdColors.white14),
-                    ),
-                    disabledBorder: OutlineInputBorder(
-                      borderRadius: radius,
-                      borderSide: const BorderSide(color: RdColors.white14),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: radius,
-                      borderSide: const BorderSide(color: RdColors.accent),
-                    ),
-                  ),
-                ),
-              ),
-              if (importing)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: RdColors.disabledVeil,
-                        borderRadius: radius,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: compact ? 12 : 16),
-          Text(
-            i18n.t('rd.items.importExample'),
-            style: const TextStyle(fontSize: 12, color: RdColors.muted),
-          ),
-          SizedBox(height: compact ? 12 : 16),
-          Row(
-            children: [
-              if (importing)
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    i18n.t('rd.items.importing'),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: RdColors.link,
-                    ),
-                  ),
-                ),
-              const Spacer(),
-              RdButton(
-                label: i18n.t('common.cancel'),
-                variant: RdButtonVariant.ghost,
-                onPressed: importing ? null : widget.onCancel,
-              ),
-              const SizedBox(width: 8),
-              RdButton(
-                label: i18n.t('itemsPage.actions.applyImport'),
-                variant: RdButtonVariant.primary,
-                busy: importing,
-                onPressed: importing
-                    ? null
-                    : () => unawaited(widget.onSubmit(_payload.text)),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

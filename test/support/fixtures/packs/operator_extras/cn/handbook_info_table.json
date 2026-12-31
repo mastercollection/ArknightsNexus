@@ -1,0 +1,304 @@
+{
+ "handbookDict": {
+  "char_4080_lin": {
+   "charID": "char_4080_lin",
+   "infoName": "Unknown",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_lin_set_1",
+     "storySetName": "新潮旧浪",
+     "sortId": 1,
+     "storyGetTime": 1737518400,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "1",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "50",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_lin_set_1_story_1",
+       "storySetId": "story_lin_set_1",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "贫民窟的规矩只有一条，那就是让这里的人过上好日子。",
+       "storyInfo": "info/obt/memory/story_lin_1_1",
+       "storyTxt": "obt/memory/story_lin_1_1"
+      }
+     ],
+     "charId": "char_4080_lin"
+    }
+   ]
+  },
+  "char_476_blkngt": {
+   "charID": "char_476_blkngt",
+   "infoName": "Unknown",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_blkngt_set_1",
+     "storySetName": "荒地生灵",
+     "sortId": 1,
+     "storyGetTime": 1676361600,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "1",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "50",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_blkngt_set_1_story_1",
+       "storySetId": "story_blkngt_set_1",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "她不会时时都在，但需要她的时候，她一定会在。",
+       "storyInfo": "info/obt/memory/story_blkngt_1_1",
+       "storyTxt": "obt/memory/story_blkngt_1_1"
+      }
+     ],
+     "charId": "char_476_blkngt"
+    },
+    {
+     "storySetId": "story_blkngt_set_2",
+     "storySetName": "赏金猎人转行后",
+     "sortId": 2,
+     "storyGetTime": 1793487600,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "60",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "200",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_blkngt_set_2_story_1",
+       "storySetId": "story_blkngt_set_2",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "自由的人从未停下，不过这一次她心里又多了些甜蜜的牵挂。",
+       "storyInfo": "info/obt/memory/story_blkngt_2_1",
+       "storyTxt": "obt/memory/story_blkngt_2_1"
+      }
+     ],
+     "charId": "char_476_blkngt"
+    }
+   ]
+  },
+  "char_4155_talr": {
+   "charID": "char_4155_talr",
+   "infoName": "Unknown",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_talr_set_1",
+     "storySetName": "体面的本分",
+     "sortId": 1,
+     "storyGetTime": 1793487600,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "1",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "50",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_talr_set_1_story_1",
+       "storySetId": "story_talr_set_1",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "他不再向往所谓的“大人物”和他们的体面。裁缝的剪刀，只为剪裁布料而开刃。",
+       "storyInfo": "info/obt/memory/story_talr_1_1",
+       "storyTxt": "obt/memory/story_talr_1_1"
+      }
+     ],
+     "charId": "char_4155_talr"
+    }
+   ]
+  },
+  "char_4237_jcinta": {
+   "charID": "char_4237_jcinta",
+   "infoName": "Unknown",
+   "handbookAvgList": [
+    {
+     "storySetId": "story_jcinta_set_1",
+     "storySetName": "破土而出",
+     "sortId": 1,
+     "storyGetTime": 1793487600,
+     "rewardItem": {},
+     "unlockParam": [
+      {
+       "unlockType": "AWAKE",
+       "unlockParam1": "2",
+       "unlockParam2": "1",
+       "unlockParam3": null
+      },
+      {
+       "unlockType": "FAVOR",
+       "unlockParam1": "50",
+       "unlockParam2": null,
+       "unlockParam3": null
+      }
+     ],
+     "avgList": [
+      {
+       "storyId": "story_jcinta_set_1_story_1",
+       "storySetId": "story_jcinta_set_1",
+       "storySort": 1,
+       "storyCanShow": true,
+       "storyIntro": "与其在懵懂中腐烂，不如随风飞舞吧。",
+       "storyInfo": "info/obt/memory/story_jcinta_1_1",
+       "storyTxt": "obt/memory/story_jcinta_1_1"
+      }
+     ],
+     "charId": "char_4237_jcinta"
+    }
+   ]
+  },
+  "char_503_rang": {
+   "charID": "char_503_rang",
+   "infoName": "Unknown",
+   "handbookAvgList": {}
+  }
+ },
+ "handbookStageData": {
+  "char_4080_lin": {
+   "charId": "char_4080_lin",
+   "stageId": "mem_lin_1",
+   "levelId": "Obt/Memory/level_memory_lin_1",
+   "zoneId": "storyMission",
+   "code": "mem_lin_1",
+   "name": "“紫色的林”",
+   "loadingPicId": "loading_WB_Wall",
+   "description": "不要问林小姐在哪里，又在干什么，她会在合适的时机，出现在合适的位置。你需要做的，只是看着她漂亮地把所有事情解决，然后遁入沙尘之中。\n你不必惊讶，也不用感谢她，因为事情就是这样，她是“紫色的林”，新的“鼠王”。",
+   "unlockParam": [
+    {
+     "unlockType": "AWAKE",
+     "unlockParam1": "2",
+     "unlockParam2": "1",
+     "unlockParam3": null
+    }
+   ],
+   "rewardItem": [
+    {
+     "id": "4003",
+     "count": 200,
+     "type": "DIAMOND_SHD"
+    }
+   ],
+   "stageGetTime": 1737518400
+  },
+  "char_476_blkngt": {
+   "charId": "char_476_blkngt",
+   "stageId": "mem_blkngt_1",
+   "levelId": "Obt/Memory/level_memory_blkngt_1",
+   "zoneId": "storyMission",
+   "code": "mem_blkngt_1",
+   "name": "小伙伴",
+   "loadingPicId": "loading_Painting_Day",
+   "description": "夜半明白，在荒地上生活，拥有值得信赖的伙伴是多么的重要。拥有突出的个人能力固然可以在恶劣环境中求得一时的存活，可长时间的孤独才是真正折磨人的困厄。\n可是荒地上的一切都来之不易，水源、食物、药物……还有伙伴。\n<@lv.rem>本次行动不自动回复部署费用</>",
+   "unlockParam": [
+    {
+     "unlockType": "AWAKE",
+     "unlockParam1": "2",
+     "unlockParam2": "1",
+     "unlockParam3": null
+    }
+   ],
+   "rewardItem": [
+    {
+     "id": "4003",
+     "count": 200,
+     "type": "DIAMOND_SHD"
+    }
+   ],
+   "stageGetTime": 1676361600
+  },
+  "char_4155_talr": {
+   "charId": "char_4155_talr",
+   "stageId": "mem_talr_1",
+   "levelId": "Obt/Memory/level_memory_talr_1",
+   "zoneId": "storyMission",
+   "code": "mem_talr_1",
+   "name": "剪刀的用途",
+   "loadingPicId": "loading3",
+   "description": "他曾想象自己是叙拉古黑帮电影中的大人物，用剪刀以一敌十；如今他只会笑一笑，继续剪裁手边没做完的衣服。",
+   "unlockParam": [
+    {
+     "unlockType": "AWAKE",
+     "unlockParam1": "2",
+     "unlockParam2": "1",
+     "unlockParam3": null
+    }
+   ],
+   "rewardItem": [
+    {
+     "id": "4003",
+     "count": 200,
+     "type": "DIAMOND_SHD"
+    }
+   ],
+   "stageGetTime": 1793487600
+  },
+  "char_4237_jcinta": {
+   "charId": "char_4237_jcinta",
+   "stageId": "mem_jcinta_1",
+   "levelId": "Obt/Memory/level_memory_jcinta_1",
+   "zoneId": "storyMission",
+   "code": "mem_jcinta_1",
+   "name": "淑女的实力",
+   "loadingPicId": "loading_UR_platform",
+   "description": "不要以为只有武力才叫实力，经济实力和后勤实力也是很重要的！",
+   "unlockParam": [
+    {
+     "unlockType": "AWAKE",
+     "unlockParam1": "2",
+     "unlockParam2": "1",
+     "unlockParam3": null
+    }
+   ],
+   "rewardItem": [
+    {
+     "id": "4003",
+     "count": 200,
+     "type": "DIAMOND_SHD"
+    }
+   ],
+   "stageGetTime": 1793487600
+  }
+ }
+}

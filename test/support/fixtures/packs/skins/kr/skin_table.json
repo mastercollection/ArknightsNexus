@@ -1,0 +1,900 @@
+{
+ "charSkins": {
+  "char_504_rguard#1": {
+   "skinId": "char_504_rguard#1",
+   "charId": "char_504_rguard",
+   "tmplId": null,
+   "avatarId": "char_504_rguard",
+   "portraitId": "char_504_rguard_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": null,
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_212_ansel#1": {
+   "skinId": "char_212_ansel#1",
+   "charId": "char_212_ansel",
+   "tmplId": null,
+   "avatarId": "char_212_ansel",
+   "portraitId": "char_212_ansel_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "一立里子"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_002_amiya#1": {
+   "skinId": "char_002_amiya#1",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya",
+   "portraitId": "char_002_amiya_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_002_amiya#1+": {
+   "skinId": "char_002_amiya#1+",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_1+",
+   "portraitId": "char_002_amiya_1+",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "ILLUST_1",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_002_amiya#2": {
+   "skinId": "char_002_amiya#2",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_2",
+   "portraitId": "char_002_amiya_2",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_166_skfire#1": {
+   "skinId": "char_166_skfire#1",
+   "charId": "char_166_skfire",
+   "tmplId": null,
+   "avatarId": "char_166_skfire",
+   "portraitId": "char_166_skfire_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "TOKI"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_166_skfire#2": {
+   "skinId": "char_166_skfire#2",
+   "charId": "char_166_skfire",
+   "tmplId": null,
+   "avatarId": "char_166_skfire_2",
+   "portraitId": "char_166_skfire_2",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "TOKI"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1035_wisdel#1": {
+   "skinId": "char_1035_wisdel#1",
+   "charId": "char_1035_wisdel",
+   "tmplId": null,
+   "avatarId": "char_1035_wisdel",
+   "portraitId": "char_1035_wisdel_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "Liduke"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1035_wisdel#2": {
+   "skinId": "char_1035_wisdel#2",
+   "charId": "char_1035_wisdel",
+   "tmplId": null,
+   "avatarId": "char_1035_wisdel_2",
+   "portraitId": "char_1035_wisdel_2",
+   "dynIllustId": "dyn_illust_char_1035_wisdel_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "Liduke"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_249_mlyss#1": {
+   "skinId": "char_249_mlyss#1",
+   "charId": "char_249_mlyss",
+   "tmplId": null,
+   "avatarId": "char_249_mlyss",
+   "portraitId": "char_249_mlyss_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "NoriZC"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_249_mlyss#2": {
+   "skinId": "char_249_mlyss#2",
+   "charId": "char_249_mlyss",
+   "tmplId": null,
+   "avatarId": "char_249_mlyss_2",
+   "portraitId": "char_249_mlyss_2",
+   "dynIllustId": "dyn_illust_char_249_mlyss_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "NoriZC"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1045_svash2#1": {
+   "skinId": "char_1045_svash2#1",
+   "charId": "char_1045_svash2",
+   "tmplId": null,
+   "avatarId": "char_1045_svash2",
+   "portraitId": "char_1045_svash2_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "竜崎いち"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1045_svash2#2": {
+   "skinId": "char_1045_svash2#2",
+   "charId": "char_1045_svash2",
+   "tmplId": null,
+   "avatarId": "char_1045_svash2_2",
+   "portraitId": "char_1045_svash2_2",
+   "dynIllustId": "dyn_illust_char_1045_svash2_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "竜崎いち"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_2015_dusk#1": {
+   "skinId": "char_2015_dusk#1",
+   "charId": "char_2015_dusk",
+   "tmplId": null,
+   "avatarId": "char_2015_dusk",
+   "portraitId": "char_2015_dusk_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "幻象黑兔"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_2015_dusk#2": {
+   "skinId": "char_2015_dusk#2",
+   "charId": "char_2015_dusk",
+   "tmplId": null,
+   "avatarId": "char_2015_dusk_2",
+   "portraitId": "char_2015_dusk_2",
+   "dynIllustId": "dyn_illust_char_2015_dusk_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "幻象黑兔"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1026_gvial2#1": {
+   "skinId": "char_1026_gvial2#1",
+   "charId": "char_1026_gvial2",
+   "tmplId": null,
+   "avatarId": "char_1026_gvial2",
+   "portraitId": "char_1026_gvial2_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "LLC"
+    ],
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1026_gvial2#2": {
+   "skinId": "char_1026_gvial2#2",
+   "charId": "char_1026_gvial2",
+   "tmplId": null,
+   "avatarId": "char_1026_gvial2_2",
+   "portraitId": "char_1026_gvial2_2",
+   "dynIllustId": "dyn_illust_char_1026_gvial2_2",
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "LLC"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_002_amiya@winter#1": {
+   "skinId": "char_002_amiya@winter#1",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_winter#1",
+   "portraitId": "char_002_amiya_winter#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "신문팔이 소녀",
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "2018#sale",
+    "skinGroupName": "테스트 컬렉션/I",
+    "obtainApproach": "임무 보상",
+    "getTime": 1579633200,
+    "content": "<color name=#ffffff>LIMITED EDITION\n테스트 컬렉션 시리즈 - 신문팔이 소녀. 특정 지역에서만 판매되는 한정 상품. 우수한 소재와 재봉 디테일이 살아있는 클래식한 디자인이 특징. 특수 제작된 페이퍼 나이프가 포함되어 있다.</color>",
+    "usage": "아미야가 좋아하는 옷 중 하나.",
+    "description": "런디니움의 하늘은 언제나 잿빛으로 물들어 있다."
+   }
+  },
+  "char_002_amiya@epoque#4": {
+   "skinId": "char_002_amiya@epoque#4",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_epoque#4",
+   "portraitId": "char_002_amiya_epoque#4",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "프레쉬 파스너",
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "2020#sale",
+    "skinGroupName": "테스트 컬렉션/II",
+    "obtainApproach": "이벤트",
+    "getTime": 1609527600,
+    "content": "<color name=#ffffff>테스트 컬렉션 시리즈 - 프레시 파스너. 아미야가 로도스 키친에서 아르바이트를 할 때 입는 옷. 펑퍼짐한 외투는 추위를 막아주고, 펭귄 한 마리 크기의 물건을 안에 넣을 수도 있습니다.</color>",
+    "usage": "아미야의 사복 중 하나.",
+    "description": "수수께끼의 점장은 소녀 아미야가 따뜻한 음식과 사랑을 모든 손님께 드릴 수 있길 바라며, 꿈의 계약을 맺었다."
+   }
+  },
+  "char_002_amiya@test#1": {
+   "skinId": "char_002_amiya@test#1",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_test#1",
+   "portraitId": "char_002_amiya_test#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "플랜터",
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "2020#sale#3",
+    "skinGroupName": "테스트 컬렉션/IV",
+    "obtainApproach": "설정집 교환코드 교환",
+    "getTime": 1701759600,
+    "content": "테스트 컬렉션 시리즈 - 플랜터. 루즈핏과 편안함이 돋보이는 나들이 복장. 소형 등산 가방과 재배 세트를 따로 챙겨와 매치했다. 디자이너는 자신의 자그마한 소망을 모두가 함께 이뤄줄 수 있길 바라고 있다.",
+    "usage": "아미야의 사복 중 하나.",
+    "description": "씨를 뿌리는 것과 재배는, 내일을 위한 길입니다."
+   }
+  },
+  "char_1037_amiya3@sale#13": {
+   "skinId": "char_1037_amiya3@sale#13",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1037_amiya3",
+   "avatarId": "char_1037_amiya3_sale#13",
+   "portraitId": "char_1037_amiya3_sale#13",
+   "dynIllustId": "dyn_illust_char_1037_amiya3_sale#13",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "우주에 울리는 독주",
+    "drawerList": [
+     "min"
+    ],
+    "skinGroupId": "2024#sale#4",
+    "skinGroupName": "테스트 컬렉션/XIV",
+    "obtainApproach": "구매센터",
+    "getTime": 1734957000,
+    "content": "<color name=#ffffff>테스트 탄생 기념 컬렉션 1101 - 우주에 울리는 독주. 방주가 실은 꿈의 고치가 은하수로 날아가 빛나는 실이 되었고, 모두의 사랑이 그 실을 엮어 아미야만을 위한 옷을 만들었습니다. 그리고 남은 실은 소원과 함께 바이올린이 되었습니다.</color>",
+    "usage": "아미야의 생일 예복 중 하나.",
+    "description": "그녀는 유유히 바이올린을 켜며 자신의 소원을 속삭였다. 그녀의 청중, 그녀의 무대는 이미 여러 번 바뀌었지만, 그녀의 연주만은 영원히 변치 않는다. 이 땅과 하늘이 그녀의 선율을 기억할 때까지, 그녀는 연주를 멈추지 않을 것이다."
+   }
+  },
+  "char_1035_wisdel@sale#14": {
+   "skinId": "char_1035_wisdel@sale#14",
+   "charId": "char_1035_wisdel",
+   "tmplId": null,
+   "avatarId": "char_1035_wisdel_sale#14",
+   "portraitId": "char_1035_wisdel_sale#14",
+   "dynIllustId": "dyn_illust_char_1035_wisdel_sale#14",
+   "voiceId": "char_1035_wisdel_sale#14",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "초신성",
+    "drawerList": [
+     "板板"
+    ],
+    "skinGroupId": "2025#sale",
+    "skinGroupName": "테스트 컬렉션/XV",
+    "obtainApproach": "구매센터",
+    "getTime": 1760407200,
+    "content": "<color name=#ffffff>테스트 컬렉션 시리즈 - 초신성. 폭주하는 오리지늄을 해결하기 위해 위셔델이 미지의 공간에 발을 들였을 때의 복장. 본인의 말에 따르면, 설령 쓰레기를 치우는 것이라 해도, 격식은 차려야 한다고 합니다.</color>",
+    "usage": "위셔델의 사복 중 하나.",
+    "description": "“드디어 왔네, 박사. 이 우주에 떠 있는 배가 네 고향쯤 되냐? 왜, 아쉽냐? 하지만 네가 어쩔 수 있는 일은 아니야. 이 '위셔델'이 너희 그 정신 나간 오리지늄 계획을 박살 내 버릴 테니까.”"
+   }
+  },
+  "char_1001_amiya2@sale#16": {
+   "skinId": "char_1001_amiya2@sale#16",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1001_amiya2",
+   "avatarId": "char_1001_amiya2_sale#16",
+   "portraitId": "char_1001_amiya2_sale#16",
+   "dynIllustId": "dyn_illust_char_1001_amiya2_sale#16",
+   "voiceId": "char_1001_amiya2_sale#16",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "천만 개의 우주 속에서",
+    "drawerList": [
+     "三目YYB"
+    ],
+    "skinGroupId": "2025#sale#4",
+    "skinGroupName": "테스트 컬렉션/XVIII",
+    "obtainApproach": "구매센터",
+    "getTime": 1766493000,
+    "content": "<color name=#ffffff>테스트 컬렉션 시리즈 - 천만 개의 우주 속에서. 아미야는 희망을 찾는 길에 올랐습니다. 설령 오리지늄으로 인해 세상이 파괴된다 해도, 그녀는 수천수만 개의 우주 속에서 당신을, 그리고 희망을 찾아낼 것입니다.</color>",
+    "usage": "아미야의 사복 중 하나.",
+    "description": "“박사님, 시간은 계속 흘러가고 있어요. 결말이 어떨지 모르겠지만, 박사님이 제 곁에 있다면, 우리는 반드시 그 가장 아름다운 결말에 도달할 수 있을 거예요.”"
+   }
+  },
+  "char_002_amiya@sale#21": {
+   "skinId": "char_002_amiya@sale#21",
+   "charId": "char_002_amiya",
+   "tmplId": "char_002_amiya",
+   "avatarId": "char_002_amiya_sale#21",
+   "portraitId": "char_002_amiya_sale#21",
+   "dynIllustId": "dyn_illust_char_002_amiya_sale#21",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "일렁이는 달빛",
+    "drawerList": [
+     "温泉瓜"
+    ],
+    "skinGroupId": "2026#sale#5",
+    "skinGroupName": "테스트 컬렉션/XXIII",
+    "obtainApproach": "구매센터",
+    "getTime": 1798029000,
+    "content": "<color name=#ffffff>테스트 컬렉션 시리즈 - 일렁이는 달빛. 우정을 띠로 삼고 축복을 비단으로 삼아, 모두의 마음을 엮어 만든 새 옷을 걸쳤습니다. 은은한 달빛 아래 마음은 따뜻해지고, 기뻐서 살짝 흔들리는 아미야의 두 귀는 한층 더 복슬복슬해졌습니다.</color>",
+    "usage": "아미야의 사복 중 하나.",
+    "description": "옥빛 누대에 비친 그림자, 웃음소리 가득하네. 아득한 달빛을 술 삼아 꿈 하나 빚으니, 해마다 오늘은 함께 소원을 비네."
+   }
+  },
+  "char_113_cqbw@epoque#7": {
+   "skinId": "char_113_cqbw@epoque#7",
+   "charId": "char_113_cqbw",
+   "tmplId": null,
+   "avatarId": "char_113_cqbw_epoque#7",
+   "portraitId": "char_113_cqbw_epoque#7",
+   "dynIllustId": "dyn_illust_char_113_cqbw_epoque#7",
+   "voiceId": "char_113_cqbw_epoque#7",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "황홀",
+    "drawerList": [
+     "Liduke"
+    ],
+    "skinGroupId": "2020#epoque#6",
+    "skinGroupName": "에포크/VII",
+    "obtainApproach": "구매센터",
+    "getTime": 1588212000,
+    "content": "EPOQUE 서브 브랜드 [파세/Passe] 시리즈 컬렉션 - 황홀. 일반적인 살카즈 용병복으로 수선이 용이하고 방호성이 뛰어나며, 간단한 개조를 통해 더 많은 폭발물을 휴대할 수 있습니다.",
+    "usage": "W의 사복 중 하나.",
+    "description": "테레시아의 이야기를 들은 뒤, W는 잠시 생각에 빠졌다. “그런 유치한 이상을 실현하려는 사람이 과연 있을까?”"
+   }
+  },
+  "char_2015_dusk@nian#12": {
+   "skinId": "char_2015_dusk@nian#12",
+   "charId": "char_2015_dusk",
+   "tmplId": null,
+   "avatarId": "char_2015_dusk_nian#12",
+   "portraitId": "char_2015_dusk_nian#12",
+   "dynIllustId": "dyn_illust_char_2015_dusk_nian#12",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "옥으로 된 벼루",
+    "drawerList": [
+     "Studio Montagne"
+    ],
+    "skinGroupId": "2026#nian",
+    "skinGroupName": "0011 디자인/XII",
+    "obtainApproach": "구매센터",
+    "getTime": 1784185200,
+    "content": "<color name=#ffffff>0011 커스텀 브랜드 [매그니피센스 큐레이션] 시리즈 컬렉션 - 옥으로 된 벼루. 옥빛 비단은 다양한 형태의 몸을 감싸고, 흑청색 비단은 먹을 흩뿌린 듯 만물의 영혼을 휘감습니다. 지금, 눈 앞에 펼쳐진 얇은 비단 위로 시는 거침없이 붓을 휘두릅니다.</color>",
+    "usage": "시의 사복 중 하나.",
+    "description": "고요한 옥은 마음을 품고, 먹을 머금은 벼루는 말이 없네. 봄바람이 난간을 스쳐 지나가니, 찬란한 아름다움이 붓끝에서 절로 피어난다."
+   }
+  },
+  "char_212_ansel@epoque#29": {
+   "skinId": "char_212_ansel@epoque#29",
+   "charId": "char_212_ansel",
+   "tmplId": null,
+   "avatarId": "char_212_ansel_epoque#29",
+   "portraitId": "char_212_ansel_epoque#29",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "야간 카페",
+    "drawerList": [
+     "一立里子"
+    ],
+    "skinGroupId": "2023#epoque#11",
+    "skinGroupName": "에포크/XXIX",
+    "obtainApproach": "이벤트",
+    "getTime": 1720465200,
+    "content": "<color name=#ffffff>EPOQUE 시리즈 신상 - 야간 카페. 항상 깔끔하게 정리 정돈을 잘하는 안셀은 카페를 운영할 때도 깔끔한 복장을 추구합니다. 그런 그가 카페에서 반드시 지키는 것 한 가지, 그건 바로 저녁 시간대에는 오퍼레이터들에게 절대 커피를 팔지 않는다는 것입니다.</color>",
+    "usage": "안셀의 사복 중 하나.",
+    "description": "“야행성이 종족 특성이라고 하셨는데, 그렇다면 적어도 카우투스 오퍼레이터들에겐 야간 커피를 제공해 주시면 안 될까요? 안…… 되나요? 하지만 당신은 매일 밤 마시잖아요!”"
+   }
+  },
+  "char_2015_dusk@nian#7": {
+   "skinId": "char_2015_dusk@nian#7",
+   "charId": "char_2015_dusk",
+   "tmplId": null,
+   "avatarId": "char_2015_dusk_nian#7",
+   "portraitId": "char_2015_dusk_nian#7",
+   "dynIllustId": "dyn_illust_char_2015_dusk_nian#7",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "속세의 연기",
+    "drawerList": [
+     "幻象黑兔"
+    ],
+    "skinGroupId": "2022#nian#2",
+    "skinGroupName": "0011 디자인/VI",
+    "obtainApproach": "구매센터",
+    "getTime": 1659069000,
+    "content": "<color name=#ffffff>0011 신상 - 속세의 연기. 단자 겉감이 보드랍고 매끈하여 몸에 착 달라붙으며, 푸른빛으로 몸을 휘감아 굉장히 고풍스럽습니다. 설계도가 완성되자 고객이 직접 붓을 들어 옷을 바로 그려냈다고 합니다.</color>",
+    "usage": "시의 사복 중 하나.",
+    "description": "먼 산과 같이 검푸른색에 걸음을 옮기면 연기가 피어오르고, 먹물이 떨어져 그림이 되고 흰색을 바탕이다."
+   }
+  },
+  "char_166_skfire@summer#1": {
+   "skinId": "char_166_skfire@summer#1",
+   "charId": "char_166_skfire",
+   "tmplId": null,
+   "avatarId": "char_166_skfire_summer#1",
+   "portraitId": "char_166_skfire_summer#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "온도차 RT.RX01",
+    "drawerList": [
+     "TOKI"
+    ],
+    "skinGroupId": "2019#summer",
+    "skinGroupName": "코랄코스트/I",
+    "obtainApproach": "구매센터",
+    "getTime": 1588143600,
+    "content": "<color name=#ffffff>MARTHE [코랄코스트/CoralCoast] 온도차 시리즈 수영복 RX01 모델. 다양한 유틸리티 파츠를 겸비했음에도 가볍고 편안한 착용감을 선사합니다. 특수 재질을 사용하여 내화성과 내한성이 뛰어나며, 각종 환경의 수역에도 적합합니다.</color>",
+    "usage": "스카이파이어의 비치웨어 중 하나.",
+    "description": "수영복을 불에 가까이 대지 말아주시기 바랍니다."
+   }
+  },
+  "char_311_mudrok@summer#6": {
+   "skinId": "char_311_mudrok@summer#6",
+   "charId": "char_311_mudrok",
+   "tmplId": null,
+   "avatarId": "char_311_mudrok_summer#6",
+   "portraitId": "char_311_mudrok_summer#6",
+   "dynIllustId": null,
+   "voiceId": "char_311_mudrok#1",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "고요한 자정 DN06",
+    "drawerList": [
+     "m9nokuro"
+    ],
+    "skinGroupId": "2021#summer#2",
+    "skinGroupName": "코랄코스트/VI",
+    "obtainApproach": "구매센터",
+    "getTime": 1642125600,
+    "content": "<color name=#ffffff>MARTHE [코랄코스트/CoralCoast] 고요한 자정 시리즈 수영복 06 모델. 가볍고 통풍이 잘되는 재질에 부드러운 촉감을 겸비하였습니다. 신비스럽고 우아하며 고귀한 최고급 디자인을 만나보십시오.</color>",
+    "usage": "머드락의 서머웨어 중 하나.",
+    "description": "네, 이분이 머드락입니다. ​​​​우리의 젊고 아름다운 살카즈 아가씨죠."
+   }
+  },
+  "char_1026_gvial2@summer#12": {
+   "skinId": "char_1026_gvial2@summer#12",
+   "charId": "char_1026_gvial2",
+   "tmplId": null,
+   "avatarId": "char_1026_gvial2_summer#12",
+   "portraitId": "char_1026_gvial2_summer#12",
+   "dynIllustId": "dyn_illust_char_1026_gvial2_summer#12",
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "한가로운 휴일 HD26",
+    "drawerList": [
+     "SculLhunter"
+    ],
+    "skinGroupId": "2023#summer#2",
+    "skinGroupName": "코랄코스트/XII",
+    "obtainApproach": "구매센터",
+    "getTime": 1705388400,
+    "content": "<color name=#000000>MARTHE [코랄코스트/CoralCoast] 한가로운 휴일 시리즈 수영복 26 모델. 가벼운 착용감과 기분 좋은 통풍감이 해변가에서의 한가로운 휴일을 더욱 완벽하게 빛내 줄 것입니다.</color>",
+    "usage": "가비알 디 인빈서블의 서머웨어 중 하나.",
+    "description": "태닝하여 골고루 광택이 나는 아름다운 꼬리를 만들지, 아니면 도끼를 휘둘러 파도를 가르며 놀지, 이건 가비알의 행복한 고민이다."
+   }
+  },
+  "char_123_fang@winter#1": {
+   "skinId": "char_123_fang@winter#1",
+   "charId": "char_123_fang",
+   "tmplId": null,
+   "avatarId": "char_123_fang_winter#1",
+   "portraitId": "char_123_fang_winter#1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "크루시아타",
+    "drawerList": [
+     "下野宏铭"
+    ],
+    "skinGroupId": "2018#winter",
+    "skinGroupName": "캠브리언/I",
+    "obtainApproach": "구매센터",
+    "getTime": 1579143600,
+    "content": "<color name=#ffffff>LIMITED EDITION\n캠브리언 1096 겨울 컬렉션 - 크루시아타. 특별한 디자인의 옷소매, 탈부착 가능한 소품, 지퍼가 달린 포켓이 특징입니다. 발수가공된 원단으로 제작되었습니다.</color>",
+    "usage": "팽의 데일리 룩 중 하나.",
+    "description": "평온한 하루하루를 원하는 당신에게."
+   }
+  },
+  "char_249_mlyss@boc#8": {
+   "skinId": "char_249_mlyss@boc#8",
+   "charId": "char_249_mlyss",
+   "tmplId": null,
+   "avatarId": "char_249_mlyss_boc#8",
+   "portraitId": "char_249_mlyss_boc#8",
+   "dynIllustId": "dyn_illust_char_249_mlyss_boc#8",
+   "voiceId": "char_249_mlyss_boc#8",
+   "isBuySkin": true,
+   "displaySkin": {
+    "skinName": "새로운 가지",
+    "drawerList": [
+     "NoriZC"
+    ],
+    "skinGroupId": "2024#boc",
+    "skinGroupName": "블러드라인 오브 컴뱃/VIII",
+    "obtainApproach": "구매센터",
+    "getTime": 1730358000,
+    "content": "<color name=#1d1d1d>블러드라인 오브 컴뱃 시리즈 - 새로운 가지. 흙으로 돌아간 물은 빙하를 녹였고, 떠도는 나뭇잎은 다시 숲으로 찾아왔습니다. 하지만 혈통의 근원은 영원한 잠에 빠져들었고, 답은 이미 멀어졌습니다. 지금은 또 어디에 있을까요?</color>",
+    "usage": "뮤엘시스가 중요한 순간에 입었던 복장 중 하나.",
+    "description": "“하지만 그것은 우리에게 약간의 추억을 남겨주었어. 그게 기념일지 아니면 비탄일지…… 나는 모르겠지만……”"
+   }
+  },
+  "char_1001_amiya2#2": {
+   "skinId": "char_1001_amiya2#2",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1001_amiya2",
+   "avatarId": "char_1001_amiya2_2",
+   "portraitId": "char_1001_amiya2_2",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "唯@W"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "char_1037_amiya3#2": {
+   "skinId": "char_1037_amiya3#2",
+   "charId": "char_002_amiya",
+   "tmplId": "char_1037_amiya3",
+   "avatarId": "char_1037_amiya3_2",
+   "portraitId": "char_1037_amiya3_2",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": [
+     "Mag42"
+    ],
+    "skinGroupId": "ILLUST_2",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "token_10000_silent_healrb#1": {
+   "skinId": "token_10000_silent_healrb#1",
+   "charId": "token_10000_silent_healrb",
+   "tmplId": null,
+   "avatarId": "token_10000_silent_healrb",
+   "portraitId": "token_10000_silent_healrb_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": null,
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  },
+  "trap_001_crate#1": {
+   "skinId": "trap_001_crate#1",
+   "charId": "trap_001_crate",
+   "tmplId": null,
+   "avatarId": "trap_001_crate",
+   "portraitId": "trap_001_crate_1",
+   "dynIllustId": null,
+   "voiceId": null,
+   "isBuySkin": false,
+   "displaySkin": {
+    "skinName": null,
+    "drawerList": null,
+    "skinGroupId": "ILLUST_0",
+    "skinGroupName": "기본 복장",
+    "obtainApproach": null,
+    "getTime": 0
+   }
+  }
+ },
+ "brandList": {
+  "sale": {
+   "brandId": "sale",
+   "groupList": [
+    {
+     "skinGroupId": "2026#sale#5",
+     "publishTime": 1798029000
+    },
+    {
+     "skinGroupId": "2025#sale#4",
+     "publishTime": 1766493000
+    },
+    {
+     "skinGroupId": "2025#sale",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2024#sale#4",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2020#sale#3",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2020#sale",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2018#sale",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "테스트 컬렉션",
+   "brandCapitalName": "TEST COLLECTION",
+   "sortId": 23
+  },
+  "epoque": {
+   "brandId": "epoque",
+   "groupList": [
+    {
+     "skinGroupId": "2023#epoque#11",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2020#epoque#6",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "에포크",
+   "brandCapitalName": "EPOQUE",
+   "sortId": 79
+  },
+  "nian": {
+   "brandId": "nian",
+   "groupList": [
+    {
+     "skinGroupId": "2026#nian",
+     "publishTime": 1784185200
+    },
+    {
+     "skinGroupId": "2022#nian#2",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "0011 디자인",
+   "brandCapitalName": "0011 CRAFT",
+   "sortId": 92
+  },
+  "summer": {
+   "brandId": "summer",
+   "groupList": [
+    {
+     "skinGroupId": "2023#summer#2",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2021#summer#2",
+     "publishTime": 0
+    },
+    {
+     "skinGroupId": "2019#summer",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "코랄코스트",
+   "brandCapitalName": "CORAL COAST",
+   "sortId": 136
+  },
+  "winter": {
+   "brandId": "winter",
+   "groupList": [
+    {
+     "skinGroupId": "2018#winter",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "캠브리언",
+   "brandCapitalName": "CAMBRIAN",
+   "sortId": 161
+  },
+  "boc": {
+   "brandId": "boc",
+   "groupList": [
+    {
+     "skinGroupId": "2024#boc",
+     "publishTime": 0
+    }
+   ],
+   "brandName": "블러드라인 오브 컴뱃",
+   "brandCapitalName": "BLOODLINE OF COMBAT",
+   "sortId": 196
+  }
+ }
+}

@@ -1,3 +1,7 @@
+import '../data_sources/region_code.dart';
+import 'account_profile.dart';
+import 'penguin_matrix.dart';
+
 class UserData {
   const UserData({
     this.schemaVersion = schemaVersionValue,
@@ -5,9 +9,13 @@ class UserData {
     this.selectedOperatorIds = const [],
     this.operatorPlans = const [],
     this.itemCounts = const {},
+    this.account,
+    this.toolState = const {},
+    this.prefs = const UserPrefs(),
   });
 
-  static const schemaVersionValue = 3;
+  /// 5 added [toolState] and [prefs].
+  static const schemaVersionValue = 5;
 
   final int schemaVersion;
   final List<String> favorites;
@@ -15,6 +23,19 @@ class UserData {
   final List<UserPlanOperator> operatorPlans;
   final Map<String, int> itemCounts;
 
+  /// The game account last read with the account login, if any.
+  final AccountProfile? account;
+
+  /// One JSON object per tool, by `NexusTool.id`.
+  final Map<String, Map<String, Object?>> toolState;
+  final UserPrefs prefs;
+
+  /// Whether [id] can be a key of [toolState].
+  static bool isToolId(String id) => _toolIdPattern.hasMatch(id);
+
+  /// The existing fields are read strictly. [toolState] and [prefs] are not:
+  /// the repositories turn any error here into a failed read of the whole
+  /// file, and one tool's bad entry must not cost the user everything else.
   factory UserData.fromJson(Map<String, Object?> json) {
     return UserData(
       schemaVersion: _int(json['schemaVersion'] ?? 0),
@@ -25,6 +46,11 @@ class UserData {
         (value) => UserPlanOperator.fromJson(_map(value)),
       ),
       itemCounts: _intMap(json['itemCounts']),
+      account: json['account'] is Map
+          ? AccountProfile.fromJson(_map(json['account']))
+          : null,
+      toolState: _toolState(json['toolState']),
+      prefs: UserPrefs.fromJson(json['prefs']),
     );
   }
 
@@ -35,15 +61,23 @@ class UserData {
       'selectedOperatorIds': selectedOperatorIds,
       'operatorPlans': operatorPlans.map((entry) => entry.toJson()).toList(),
       'itemCounts': itemCounts,
+      if (account != null) 'account': account!.toJson(),
+      if (toolState.isNotEmpty) 'toolState': _toolState(toolState),
+      'prefs': prefs.toJson(),
     };
   }
 
+  /// [clearAccount] drops [account] (a null [account] keeps it).
   UserData copyWith({
     int? schemaVersion,
     List<String>? favorites,
     List<String>? selectedOperatorIds,
     List<UserPlanOperator>? operatorPlans,
     Map<String, int>? itemCounts,
+    AccountProfile? account,
+    bool clearAccount = false,
+    Map<String, Map<String, Object?>>? toolState,
+    UserPrefs? prefs,
   }) {
     return UserData(
       schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -51,8 +85,75 @@ class UserData {
       selectedOperatorIds: selectedOperatorIds ?? this.selectedOperatorIds,
       operatorPlans: operatorPlans ?? this.operatorPlans,
       itemCounts: itemCounts ?? this.itemCounts,
+      account: clearAccount ? null : account ?? this.account,
+      toolState: toolState ?? this.toolState,
+      prefs: prefs ?? this.prefs,
     );
   }
+}
+
+/// App-wide choices that travel with the user file.
+class UserPrefs {
+  const UserPrefs({
+    this.includeUnreleased = true,
+    this.penguinServer,
+    this.region,
+  });
+
+  /// Whether content the region has not released yet is listed.
+  final bool includeUnreleased;
+
+  /// Null follows the region (`defaultPenguinServer`).
+  final PenguinServer? penguinServer;
+
+  /// The region the app starts with; null before one was chosen.
+  final RegionCode? region;
+
+  /// Anything that is not an object reads as the defaults, and so does each
+  /// member of the wrong type (see [UserData.fromJson]).
+  factory UserPrefs.fromJson(Object? json) {
+    if (json is! Map) {
+      return const UserPrefs();
+    }
+    final includeUnreleased = json['includeUnreleased'];
+    return UserPrefs(
+      includeUnreleased: includeUnreleased is bool ? includeUnreleased : true,
+      penguinServer: _penguinServer(json['penguinServer']),
+      region: _region(json['region']),
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'includeUnreleased': includeUnreleased,
+      if (penguinServer != null) 'penguinServer': penguinServer!.value,
+      if (region != null) 'region': region!.value,
+    };
+  }
+
+  /// [followRegion] drops [penguinServer] (a null [penguinServer] keeps it).
+  UserPrefs copyWith({
+    bool? includeUnreleased,
+    PenguinServer? penguinServer,
+    bool followRegion = false,
+    RegionCode? region,
+  }) {
+    return UserPrefs(
+      includeUnreleased: includeUnreleased ?? this.includeUnreleased,
+      penguinServer: followRegion ? null : penguinServer ?? this.penguinServer,
+      region: region ?? this.region,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is UserPrefs &&
+      other.includeUnreleased == includeUnreleased &&
+      other.penguinServer == penguinServer &&
+      other.region == region;
+
+  @override
+  int get hashCode => Object.hash(includeUnreleased, penguinServer, region);
 }
 
 class UserPlan {
@@ -222,6 +323,91 @@ class UserPlanModule {
       'targetStage': targetStage,
     };
   }
+}
+
+final _toolIdPattern = RegExp(r'^[a-z][a-z0-9_]*$');
+
+/// No document within the service's 32 KiB limit nests deeper: written
+/// indented, 128 levels are larger than that by their indentation alone.
+const _maxToolDocumentDepth = 128;
+
+/// The tool documents of [value], each copied so that neither side can
+/// change the other's. Ids are not checked against the tools of this build:
+/// a newer build's documents pass through untouched.
+///
+/// A document that could not be written again is dropped like any other bad
+/// entry. Left in, it would make every later save of the file fail.
+Map<String, Map<String, Object?>> _toolState(Object? value) {
+  if (value is! Map) {
+    return const {};
+  }
+  final documents = <String, Map<String, Object?>>{};
+  for (final entry in value.entries) {
+    final id = entry.key;
+    final document = entry.value;
+    if (id is! String || !UserData.isToolId(id) || document is! Map) {
+      continue;
+    }
+    try {
+      documents[id] = _jsonObject(document, 1);
+    } on _UnstorableValue {
+      continue;
+    }
+  }
+  return documents;
+}
+
+Map<String, Object?> _jsonObject(Map<Object?, Object?> value, int depth) {
+  return {
+    for (final entry in value.entries)
+      if (entry.key case final String key)
+        key: _jsonValue(entry.value, depth + 1),
+  };
+}
+
+/// [depth] counts the objects and lists down to [value]; the document itself
+/// is at 1. Throws [_UnstorableValue] for a number JSON text can spell and
+/// the encoder refuses (`1e999` reads as infinity), and for nesting past
+/// [_maxToolDocumentDepth], which a hostile file could make deep enough to
+/// overflow the stack here.
+Object? _jsonValue(Object? value, int depth) {
+  switch (value) {
+    case Map() || List() when depth > _maxToolDocumentDepth:
+      throw const _UnstorableValue();
+    case final Map<Object?, Object?> map:
+      return _jsonObject(map, depth);
+    case final List<Object?> list:
+      return [for (final entry in list) _jsonValue(entry, depth + 1)];
+    case final num number when !number.isFinite:
+      throw const _UnstorableValue();
+    default:
+      return value;
+  }
+}
+
+class _UnstorableValue implements Exception {
+  const _UnstorableValue();
+}
+
+RegionCode? _region(Object? value) {
+  try {
+    return RegionCode.fromJson(value);
+  } on FormatException {
+    return null;
+  }
+}
+
+PenguinServer? _penguinServer(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+  final wanted = value.toLowerCase();
+  for (final server in PenguinServer.values) {
+    if (server.value.toLowerCase() == wanted) {
+      return server;
+    }
+  }
+  return null;
 }
 
 Map<String, Object?> _map(Object? value) {

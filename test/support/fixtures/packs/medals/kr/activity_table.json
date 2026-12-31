@@ -1,0 +1,103 @@
+{
+ "basicInfo": {
+  "act43sre": {
+   "id": "act43sre",
+   "type": "TYPE_ACT9D0",
+   "name": "붉게 물든 벨벳 (재개방)",
+   "startTime": 1798225200,
+   "endTime": 1799089199,
+   "rewardEndTime": 1799434799,
+   "medalGroupId": "medalGroupActivity43side",
+   "ungroupedMedalIds": null,
+   "isReplicate": true
+  },
+  "act21mini": {
+   "id": "act21mini",
+   "type": "MINISTORY",
+   "name": "밀림의 화근",
+   "startTime": 1797472800,
+   "endTime": 1798052399,
+   "rewardEndTime": 1798311599,
+   "medalGroupId": null,
+   "ungroupedMedalIds": [
+    "medal_activity_21mini_01",
+    "medal_activity_21mini_02"
+   ],
+   "isReplicate": false
+  },
+  "act24sre": {
+   "id": "act24sre",
+   "type": "TYPE_ACT24SIDE",
+   "name": "불을 쫓는 낙엽 (재개방)",
+   "startTime": 1796022000,
+   "endTime": 1796842799,
+   "rewardEndTime": 1797188399,
+   "medalGroupId": null,
+   "ungroupedMedalIds": [
+    "medal_hidden_24side_01",
+    "medal_hidden_24side_02"
+   ],
+   "isReplicate": true
+  },
+  "act44side": {
+   "id": "act44side",
+   "type": "TYPE_ACT44SIDE",
+   "name": "폐허",
+   "startTime": 1768546800,
+   "endTime": 1770317999,
+   "rewardEndTime": 1770922799,
+   "medalGroupId": "medalGroupActivity44side",
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  },
+  "act43side": {
+   "id": "act43side",
+   "type": "TYPE_ACT9D0",
+   "name": "붉게 물든 벨벳",
+   "startTime": 1763017200,
+   "endTime": 1764183599,
+   "rewardEndTime": 1764788399,
+   "medalGroupId": "medalGroupActivity43side",
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  },
+  "act24side": {
+   "id": "act24side",
+   "type": "TYPE_ACT24SIDE",
+   "name": "불을 쫓는 낙엽",
+   "startTime": 1694052000,
+   "endTime": 1695236399,
+   "rewardEndTime": 1695841199,
+   "medalGroupId": null,
+   "ungroupedMedalIds": [
+    "medal_hidden_24side_01",
+    "medal_hidden_24side_02"
+   ],
+   "isReplicate": false
+  },
+  "act1lock": {
+   "id": "act1lock",
+   "type": "INTERLOCK",
+   "name": "힘노이의 지혜",
+   "startTime": 1640754000,
+   "endTime": 1641322799,
+   "rewardEndTime": 1641581999,
+   "medalGroupId": null,
+   "ungroupedMedalIds": [
+    "medal_activity_1lock_01"
+   ],
+   "isReplicate": false
+  },
+  "act9switch": {
+   "id": "act9switch",
+   "type": "SWITCH_ONLY",
+   "name": "우정은 마법 콜라보 이벤트",
+   "startTime": 1797472800,
+   "endTime": 1798311599,
+   "rewardEndTime": 1798311599,
+   "medalGroupId": null,
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  }
+ }
+}

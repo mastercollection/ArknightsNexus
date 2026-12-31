@@ -4,6 +4,7 @@ import 'package:arknight_nexus/core/platform/app_platform.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/diagnostics_service.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_diagnostics_service.dart';
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 
 void main() {
   group('settings screen', () {
@@ -142,6 +144,11 @@ void main() {
       expect((await userDataRepository.read()).favorites, ['char_003_kalts']);
       expect(userDataRepository.backupData?.favorites, ['char_002_amiya']);
       expect(find.text('UserData를 가져왔습니다.'), findsOneWidget);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byKey(const Key('import-user-data-button'))),
+      );
+      expect(container.read(dataRevisionProvider), greaterThan(0));
+      expect(container.read(userDataRevisionProvider), 1);
       await flushMessages(tester);
     });
 
@@ -287,6 +294,8 @@ Future<void> _pumpApp(
         userDataFileServiceProvider.overrideWithValue(
           userDataFiles ?? _FakeUserDataFileService(),
         ),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
       ],
       child: const ArknightNexusApp(),
     ),

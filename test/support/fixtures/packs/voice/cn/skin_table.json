@@ -1,0 +1,36 @@
+{
+ "charSkins": {
+  "char_4241_renatu#1": {
+   "charId": "char_4241_renatu",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_340_shwaz#1": {
+   "charId": "char_340_shwaz",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": null
+   }
+  },
+  "char_340_shwaz@snow#1": {
+   "charId": "char_340_shwaz",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": "厚礼"
+   }
+  },
+  "char_340_shwaz@striker#1": {
+   "charId": "char_340_shwaz",
+   "tmplId": null,
+   "voiceId": null,
+   "displaySkin": {
+    "skinName": "天际线"
+   }
+  }
+ }
+}

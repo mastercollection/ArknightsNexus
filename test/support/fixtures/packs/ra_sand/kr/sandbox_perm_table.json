@@ -1,0 +1,3648 @@
+{
+ "detail": {
+  "SANDBOX_V2": {
+   "sandbox_1": {
+    "craftItemData": {
+     "sandbox_1_building_1": {
+      "itemId": "sandbox_1_building_1",
+      "type": "BASE_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.2 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 30,
+       "sandbox_1_water": 10
+      },
+      "upgradeItems": null,
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 200,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_1"
+     },
+     "sandbox_1_building_2": {
+      "itemId": "sandbox_1_building_2",
+      "type": "BASE_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.4 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 30,
+       "sandbox_1_water": 20,
+       "sandbox_1_stone": 10
+      },
+      "upgradeItems": {
+       "sandbox_1_water": 10,
+       "sandbox_1_stone": 40,
+       "sandbox_1_iron": 5
+      },
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 350,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_2"
+     },
+     "sandbox_1_building_3": {
+      "itemId": "sandbox_1_building_3",
+      "type": "BASE_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.5 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 30,
+       "sandbox_1_water": 30,
+       "sandbox_1_stone": 50,
+       "sandbox_1_iron": 5
+      },
+      "upgradeItems": {
+       "sandbox_1_wood": 20,
+       "sandbox_1_water": 20,
+       "sandbox_1_iron": 45
+      },
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 900,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_2"
+     },
+     "sandbox_1_building_4": {
+      "itemId": "sandbox_1_building_4",
+      "type": "BASE_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.6 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 50,
+       "sandbox_1_water": 50,
+       "sandbox_1_stone": 50,
+       "sandbox_1_iron": 50
+      },
+      "upgradeItems": null,
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 2000,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_2"
+     },
+     "sandbox_1_building_5": {
+      "itemId": "sandbox_1_building_5",
+      "type": "COMBAT_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.3 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 5,
+       "sandbox_1_water": 1
+      },
+      "upgradeItems": {
+       "sandbox_1_wood": 5,
+       "sandbox_1_water": 1,
+       "sandbox_1_stone": 2
+      },
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 30,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_5"
+     },
+     "sandbox_1_building_6": {
+      "itemId": "sandbox_1_building_6",
+      "type": "COMBAT_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.4 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 10,
+       "sandbox_1_water": 2,
+       "sandbox_1_stone": 2
+      },
+      "upgradeItems": {
+       "sandbox_1_water": 1,
+       "sandbox_1_stone": 4,
+       "sandbox_1_diamond": 3
+      },
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 80,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_5"
+     },
+     "sandbox_1_building_7": {
+      "itemId": "sandbox_1_building_7",
+      "type": "COMBAT_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.5 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 10,
+       "sandbox_1_water": 3,
+       "sandbox_1_stone": 6,
+       "sandbox_1_diamond": 3
+      },
+      "upgradeItems": null,
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 245,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_5"
+     },
+     "sandbox_1_building_28": {
+      "itemId": "sandbox_1_building_28",
+      "type": "BASE_BUILDING",
+      "buildingUnlockDesc": "아이템 획득 개방",
+      "materialItems": {
+       "sandbox_1_wood": 5,
+       "sandbox_1_water": 15
+      },
+      "upgradeItems": null,
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 100,
+      "isHidden": true,
+      "craftGroupId": "sandbox_1_building_28"
+     },
+     "sandbox_1_building_8": {
+      "itemId": "sandbox_1_building_8",
+      "type": "COMBAT_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.2 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_water": 2,
+       "sandbox_1_stone": 2
+      },
+      "upgradeItems": {
+       "sandbox_1_stone": 4,
+       "sandbox_1_iron": 2
+      },
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 30,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_8"
+     },
+     "sandbox_1_tactical_1": {
+      "itemId": "sandbox_1_tactical_1",
+      "type": "TACTICAL",
+      "buildingUnlockDesc": "주둔지 Lv.2 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 5
+      },
+      "upgradeItems": null,
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 25,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_tactical_1"
+     },
+     "sandbox_1_tactical_2": {
+      "itemId": "sandbox_1_tactical_2",
+      "type": "TACTICAL",
+      "buildingUnlockDesc": "주둔지 Lv.6 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_water": 2,
+       "sandbox_1_stone": 4,
+       "sandbox_1_iron": 2
+      },
+      "upgradeItems": null,
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 90,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_tactical_2"
+     },
+     "sandbox_1_building_19": {
+      "itemId": "sandbox_1_building_19",
+      "type": "BASE_BUILDING",
+      "buildingUnlockDesc": "주둔지 Lv.3 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 40,
+       "sandbox_1_stone": 30
+      },
+      "upgradeItems": {
+       "sandbox_1_wood": 40,
+       "sandbox_1_water": 20,
+       "sandbox_1_stone": 20,
+       "sandbox_1_iron": 20
+      },
+      "outputRatio": 1,
+      "withdrawRatio": 90,
+      "repairCost": 500,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_building_19"
+     },
+     "sandbox_1_tactical_35": {
+      "itemId": "sandbox_1_tactical_35",
+      "type": "TACTICAL",
+      "buildingUnlockDesc": "주둔지 Lv.3 달성 시 개방",
+      "materialItems": {
+       "sandbox_1_wood": 20,
+       "sandbox_1_stone": 3
+      },
+      "upgradeItems": null,
+      "outputRatio": 5,
+      "withdrawRatio": 90,
+      "repairCost": 250,
+      "isHidden": false,
+      "craftGroupId": "sandbox_1_tactical_35"
+     }
+    },
+    "itemTrapData": {
+     "sandbox_1_building_1": {
+      "itemId": "sandbox_1_building_1",
+      "trapId": "trap_456_xbfarmm",
+      "buildingLevel": -1,
+      "baseItemName": "재배키트",
+      "itemTag": "OUTPUT"
+     },
+     "sandbox_1_building_2": {
+      "itemId": "sandbox_1_building_2",
+      "trapId": "trap_431_xbgldn",
+      "buildingLevel": 0,
+      "baseItemName": "제련대",
+      "itemTag": "OUTPUT"
+     },
+     "sandbox_1_building_3": {
+      "itemId": "sandbox_1_building_3",
+      "trapId": "trap_431_xbgldn",
+      "buildingLevel": 1,
+      "baseItemName": "제련대",
+      "itemTag": "OUTPUT"
+     },
+     "sandbox_1_building_4": {
+      "itemId": "sandbox_1_building_4",
+      "trapId": "trap_431_xbgldn",
+      "buildingLevel": 2,
+      "baseItemName": "제련대",
+      "itemTag": "OUTPUT"
+     },
+     "sandbox_1_building_5": {
+      "itemId": "sandbox_1_building_5",
+      "trapId": "trap_459_xblight",
+      "buildingLevel": 0,
+      "baseItemName": "감시초소",
+      "itemTag": "SCOUT"
+     },
+     "sandbox_1_building_6": {
+      "itemId": "sandbox_1_building_6",
+      "trapId": "trap_459_xblight",
+      "buildingLevel": 1,
+      "baseItemName": "감시초소",
+      "itemTag": "SCOUT"
+     },
+     "sandbox_1_building_7": {
+      "itemId": "sandbox_1_building_7",
+      "trapId": "trap_459_xblight",
+      "buildingLevel": 2,
+      "baseItemName": "감시초소",
+      "itemTag": "SCOUT"
+     },
+     "sandbox_1_building_28": {
+      "itemId": "sandbox_1_building_28",
+      "trapId": "trap_462_xbsighta",
+      "buildingLevel": -1,
+      "baseItemName": "분수대",
+      "itemTag": "DECORATE"
+     },
+     "sandbox_1_building_8": {
+      "itemId": "sandbox_1_building_8",
+      "trapId": "trap_405_xbroadblock",
+      "buildingLevel": 0,
+      "baseItemName": "도시풍 방벽",
+      "itemTag": "DEFEND"
+     },
+     "sandbox_1_tactical_1": {
+      "itemId": "sandbox_1_tactical_1",
+      "trapId": "trap_052_slowfd",
+      "buildingLevel": -1,
+      "baseItemName": "상자: 포그머신",
+      "itemTag": "IMPAIR"
+     },
+     "sandbox_1_tactical_2": {
+      "itemId": "sandbox_1_tactical_2",
+      "trapId": "trap_019_electric",
+      "buildingLevel": -1,
+      "baseItemName": "상자: 코일",
+      "itemTag": "IMPAIR"
+     },
+     "sandbox_1_animal_1": {
+      "itemId": "sandbox_1_animal_1",
+      "trapId": "trap_475_xbcbag",
+      "buildingLevel": -1,
+      "baseItemName": "포획된 레포비스트 숏혼",
+      "itemTag": "OUTPUT"
+     },
+     "sandbox_1_animal_11": {
+      "itemId": "sandbox_1_animal_11",
+      "trapId": "trap_475_xbcbag",
+      "buildingLevel": -1,
+      "baseItemName": "포획된 레포비스트 숏혼",
+      "itemTag": "OUTPUT"
+     },
+     "sandbox_1_building_19": {
+      "itemId": "sandbox_1_building_19",
+      "trapId": "trap_427_xbprsh",
+      "buildingLevel": 0,
+      "baseItemName": "자원 기획실",
+      "itemTag": "ENHANCE",
+      "buffId": "sandbox_1_building_19_buff"
+     },
+     "sandbox_1_tactical_35": {
+      "itemId": "sandbox_1_tactical_35",
+      "trapId": "trap_500_xbaflu",
+      "buildingLevel": -1,
+      "baseItemName": "형광봉 사출기",
+      "itemTag": "EXPLORE",
+      "buffId": "sandbox_1_tactical_35_buff"
+     }
+    },
+    "itemTrapTagData": {
+     "SPECTACLE": {
+      "tag": "SPECTACLE",
+      "tagName": "랜드마크",
+      "sortId": 1
+     },
+     "DECORATE": {
+      "tag": "DECORATE",
+      "tagName": "미관",
+      "sortId": 2
+     },
+     "OUTPUT": {
+      "tag": "OUTPUT",
+      "tagName": "생산",
+      "sortId": 3
+     },
+     "IMPAIR": {
+      "tag": "IMPAIR",
+      "tagName": "방해",
+      "sortId": 8
+     },
+     "DEFEND": {
+      "tag": "DEFEND",
+      "tagName": "방호",
+      "sortId": 5
+     },
+     "EXPLORE": {
+      "tag": "EXPLORE",
+      "tagName": "탐색",
+      "sortId": 7
+     },
+     "COLLECTION": {
+      "tag": "COLLECTION",
+      "tagName": "채집",
+      "sortId": 4
+     },
+     "ENHANCE": {
+      "tag": "ENHANCE",
+      "tagName": "지원",
+      "sortId": 9
+     },
+     "SCOUT": {
+      "tag": "SCOUT",
+      "tagName": "정찰",
+      "sortId": 6
+     }
+    },
+    "livestockProduceData": {
+     "enemy_7036_xbdeerb": {
+      "livestockItemId": "sandbox_1_animal_1",
+      "shinyLivestockItemId": "sandbox_1_animal_11",
+      "livestockEnemyId": "enemy_7036_xbdeerb",
+      "targetFenceId": "trap_445_xbfence"
+     }
+    },
+    "alchemyRecipeData": {
+     "alchemy_lv1": {
+      "materials": [
+       {
+        "itemId": "sandbox_1_iron",
+        "count": 3
+       },
+       {
+        "itemId": "sandbox_1_water",
+        "count": 1
+       }
+      ],
+      "itemId": "sandbox_1_gold",
+      "onceAlchemyRatio": 50,
+      "unlockDesc": "I급 이상의 [제련대] 배치 후 개방"
+     },
+     "alchemy_lv2": {
+      "materials": [
+       {
+        "itemId": "sandbox_1_stone",
+        "count": 5
+       },
+       {
+        "itemId": "sandbox_1_water",
+        "count": 1
+       }
+      ],
+      "itemId": "sandbox_1_gold",
+      "onceAlchemyRatio": 50,
+      "unlockDesc": "II급 이상의 [제련대] 배치 후 개방"
+     },
+     "alchemy_lv3": {
+      "materials": [
+       {
+        "itemId": "sandbox_1_wood",
+        "count": 10
+       },
+       {
+        "itemId": "sandbox_1_water",
+        "count": 1
+       }
+      ],
+      "itemId": "sandbox_1_gold",
+      "onceAlchemyRatio": 50,
+      "unlockDesc": "III급 이상의 [제련대] 배치 후 개방"
+     }
+    },
+    "drinkMatData": {
+     "sandbox_1_crab": {
+      "id": "sandbox_1_crab",
+      "type": "FOODMAT",
+      "count": 15
+     },
+     "sandbox_1_wheat": {
+      "id": "sandbox_1_wheat",
+      "type": "FOODMAT",
+      "count": 20
+     },
+     "sandbox_1_venison": {
+      "id": "sandbox_1_venison",
+      "type": "FOODMAT",
+      "count": 40
+     },
+     "sandbox_1_beef": {
+      "id": "sandbox_1_beef",
+      "type": "FOODMAT",
+      "count": 60
+     },
+     "sandbox_1_egg": {
+      "id": "sandbox_1_egg",
+      "type": "FOODMAT",
+      "count": 5
+     },
+     "sandbox_1_sugar": {
+      "id": "sandbox_1_sugar",
+      "type": "FOODMAT",
+      "count": 5
+     },
+     "sandbox_1_condiment": {
+      "id": "sandbox_1_condiment",
+      "type": "FOODMAT",
+      "count": 10
+     },
+     "sandbox_1_food_0": {
+      "id": "sandbox_1_food_0",
+      "type": "FOOD",
+      "count": 60
+     },
+     "sandbox_1_food_1": {
+      "id": "sandbox_1_food_1",
+      "type": "FOOD",
+      "count": 50
+     },
+     "sandbox_1_food_2": {
+      "id": "sandbox_1_food_2",
+      "type": "FOOD",
+      "count": 90
+     },
+     "sandbox_1_preserve": {
+      "id": "sandbox_1_preserve",
+      "type": "FOODMAT",
+      "count": 5
+     },
+     "sandbox_1_alcohol": {
+      "id": "sandbox_1_alcohol",
+      "type": "FOODMAT",
+      "count": 10
+     },
+     "sandbox_1_food_47": {
+      "id": "sandbox_1_food_47",
+      "type": "FOOD",
+      "count": 120
+     },
+     "sandbox_1_food_52": {
+      "id": "sandbox_1_food_52",
+      "type": "FOOD",
+      "count": 90
+     }
+    },
+    "foodMatData": {
+     "sandbox_1_crab": {
+      "id": "sandbox_1_crab",
+      "type": "MAIN",
+      "attribute": "NONE",
+      "variantType": "NONE",
+      "bonusDuration": 0,
+      "buffDesc": null,
+      "sortId": 0
+     },
+     "sandbox_1_wheat": {
+      "id": "sandbox_1_wheat",
+      "type": "MAIN",
+      "attribute": "NONE",
+      "variantType": "NONE",
+      "bonusDuration": 0,
+      "buffDesc": null,
+      "sortId": 0
+     },
+     "sandbox_1_venison": {
+      "id": "sandbox_1_venison",
+      "type": "MAIN",
+      "attribute": "NONE",
+      "variantType": "NONE",
+      "bonusDuration": 0,
+      "buffDesc": null,
+      "sortId": 0
+     },
+     "sandbox_1_beef": {
+      "id": "sandbox_1_beef",
+      "type": "MAIN",
+      "attribute": "NONE",
+      "variantType": "NONE",
+      "bonusDuration": 0,
+      "buffDesc": null,
+      "sortId": 0
+     },
+     "sandbox_1_egg": {
+      "id": "sandbox_1_egg",
+      "type": "SUB",
+      "attribute": "ATTACK",
+      "variantType": "ALPHA",
+      "bonusDuration": 0,
+      "buffDesc": "공격력 +3%",
+      "sortId": 2
+     },
+     "sandbox_1_sugar": {
+      "id": "sandbox_1_sugar",
+      "type": "SUB",
+      "attribute": "ATTACK",
+      "variantType": "ALPHA",
+      "bonusDuration": 0,
+      "buffDesc": "공격 속도 +3",
+      "sortId": 3
+     },
+     "sandbox_1_condiment": {
+      "id": "sandbox_1_condiment",
+      "type": "SUB",
+      "attribute": "ENHANCED",
+      "variantType": "BETA",
+      "bonusDuration": 5,
+      "buffDesc": null,
+      "sortId": 1
+     },
+     "sandbox_1_preserve": {
+      "id": "sandbox_1_preserve",
+      "type": "SUB",
+      "attribute": "ENHANCED",
+      "variantType": "ALPHA",
+      "bonusDuration": 20,
+      "buffDesc": null,
+      "sortId": 11
+     },
+     "sandbox_1_alcohol": {
+      "id": "sandbox_1_alcohol",
+      "type": "SUB",
+      "attribute": "ATTACK",
+      "variantType": "GAMMA",
+      "bonusDuration": 0,
+      "buffDesc": "공격 속도 +15",
+      "sortId": 7
+     }
+    },
+    "foodData": {
+     "sandbox_1_food_0": {
+      "id": "sandbox_1_food_0",
+      "attributes": [
+       "SPECIAL"
+      ],
+      "recipes": null,
+      "variants": [
+       {
+        "type": "NONE",
+        "name": "기묘한 혼합물",
+        "usage": "최대 HP -10%, 공격력 +10%"
+       },
+       {
+        "type": "ALPHA",
+        "name": "기묘한 혼합물 α",
+        "usage": "최대 HP -10%, 공격력 +10%"
+       },
+       {
+        "type": "BETA",
+        "name": "기묘한 혼합물 β",
+        "usage": "공격력 +15%"
+       },
+       {
+        "type": "GAMMA",
+        "name": "기묘한 혼합물 γ",
+        "usage": "최대 HP -10%, 공격력 +10%"
+       }
+      ],
+      "duration": 6,
+      "sortId": 1
+     },
+     "sandbox_1_food_1": {
+      "id": "sandbox_1_food_1",
+      "attributes": [
+       "SURVIVE"
+      ],
+      "recipes": [
+       {
+        "mats": [
+         "sandbox_1_crab",
+         "sandbox_1_crab",
+         "sandbox_1_wheat"
+        ]
+       }
+      ],
+      "variants": [
+       {
+        "type": "NONE",
+        "name": "크랩살 비빔밥",
+        "usage": "최대 HP +8%, 방어력 +8%"
+       },
+       {
+        "type": "ALPHA",
+        "name": "크랩살 비빔밥 α",
+        "usage": "최대 HP +8%, 방어력 +8%"
+       },
+       {
+        "type": "BETA",
+        "name": "크랩살 비빔밥 β",
+        "usage": "최대 HP +12%, 방어력 +12%"
+       },
+       {
+        "type": "GAMMA",
+        "name": "크랩살 비빔밥 γ",
+        "usage": "최대 HP +8%, 방어력 +8%"
+       }
+      ],
+      "duration": 6,
+      "sortId": 2
+     },
+     "sandbox_1_food_2": {
+      "id": "sandbox_1_food_2",
+      "attributes": [
+       "SURVIVE"
+      ],
+      "recipes": [
+       {
+        "mats": [
+         "sandbox_1_venison",
+         "sandbox_1_venison",
+         "sandbox_1_wheat"
+        ]
+       },
+       {
+        "mats": [
+         "sandbox_1_beef",
+         "sandbox_1_crab",
+         "sandbox_1_wheat"
+        ]
+       }
+      ],
+      "variants": [
+       {
+        "type": "NONE",
+        "name": "조미 건량",
+        "usage": "최대 HP +10%"
+       },
+       {
+        "type": "ALPHA",
+        "name": "조미 건량 α",
+        "usage": "최대 HP +10%"
+       },
+       {
+        "type": "BETA",
+        "name": "조미 건량 β",
+        "usage": "배치 코스트 -1, 최대 HP +15%"
+       },
+       {
+        "type": "GAMMA",
+        "name": "조미 건량 γ",
+        "usage": "최대 HP +10%"
+       }
+      ],
+      "duration": 6,
+      "sortId": 3
+     },
+     "sandbox_1_food_47": {
+      "id": "sandbox_1_food_47",
+      "attributes": [
+       "SURVIVE"
+      ],
+      "recipes": null,
+      "variants": [
+       {
+        "type": "NONE",
+        "name": "우르수스 특제 햄세트",
+        "usage": "무기한, 저지 가능 수 +2, 최대 HP +100%"
+       },
+       {
+        "type": "ALPHA",
+        "name": "우르수스 특제 햄세트 α",
+        "usage": "무기한, 저지 가능 수 +2, 최대 HP +100%"
+       },
+       {
+        "type": "BETA",
+        "name": "우르수스 특제 햄세트 β",
+        "usage": "무기한, 저지 가능 수 +2, 최대 HP +130%"
+       },
+       {
+        "type": "GAMMA",
+        "name": "우르수스 특제 햄세트 γ",
+        "usage": "무기한, 저지 가능 수 +2, 최대 HP +100%"
+       }
+      ],
+      "duration": -1,
+      "sortId": 42
+     },
+     "sandbox_1_food_52": {
+      "id": "sandbox_1_food_52",
+      "attributes": [
+       "ATTACK",
+       "SURVIVE"
+      ],
+      "recipes": null,
+      "variants": [
+       {
+        "type": "NONE",
+        "name": "이베리아 키틴질 큐브",
+        "usage": "무기한, 공격력과 최대 HP +25%, 저항 효과 획득, 쉽게 적의 목표가 되지 않음"
+       },
+       {
+        "type": "ALPHA",
+        "name": "이베리아 키틴질 큐브 α",
+        "usage": "무기한, 공격력과 최대 HP +25%, 저항 효과 획득, 쉽게 적의 목표가 되지 않음"
+       },
+       {
+        "type": "BETA",
+        "name": "이베리아 키틴질 큐브 β",
+        "usage": "무기한, 공격력과 최대 HP +35%, 저항 효과 획득, 쉽게 적의 목표가 되지 않음"
+       },
+       {
+        "type": "GAMMA",
+        "name": "이베리아 키틴질 큐브 γ",
+        "usage": "무기한, 공격력과 최대 HP +25%, 저항 효과 획득, 쉽게 적의 목표가 되지 않음"
+       }
+      ],
+      "duration": -1,
+      "sortId": 30
+     }
+    },
+    "weatherData": {
+     "weather_normal": {
+      "weatherId": "weather_normal",
+      "name": "쾌청",
+      "weatherLevel": 0,
+      "weatherType": "NORMAL",
+      "weatherTypeName": "일반",
+      "functionDesc": "특별한 효과가 없는 평범한 날씨",
+      "description": "그야말로 바람 한 점 없는 화창한 날씨다.",
+      "buffId": null
+     },
+     "weather_thunder_storm": {
+      "weatherId": "weather_thunder_storm",
+      "name": "뇌폭",
+      "weatherLevel": 3,
+      "weatherType": "RAINFOREST",
+      "weatherTypeName": "우천",
+      "functionDesc": "초당 아군 오퍼레이터에 침식 손상 20 입힘. 40초마다 랜덤 2칸(범위 중첩 가능)의 십자 범위 내 모든 유닛(시설 미포함)에 800 트루 대미지를 입히고, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.2/초",
+      "description": "밖에 천둥 번개가 내리치는데도 외출하시겠다? 운을 시험해 보겠다는 건가?",
+      "buffId": "sandbox_1_weather_thunder_storm"
+     },
+     "weather_thunder": {
+      "weatherId": "weather_thunder",
+      "name": "낙뢰",
+      "weatherLevel": 2,
+      "weatherType": "RAINFOREST",
+      "weatherTypeName": "우천",
+      "functionDesc": "40초마다 랜덤 1칸의 십자 범위 내 모든 유닛(시설 미포함)에 800 트루 대미지를 입히고, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.15/초",
+      "description": "재수가 없으면 마른하늘에도 날벼락 맞는다던데……",
+      "buffId": "sandbox_1_weather_thunder"
+     },
+     "weather_acid_rain": {
+      "weatherId": "weather_acid_rain",
+      "name": "침식비",
+      "weatherLevel": 1,
+      "weatherType": "RAINFOREST",
+      "weatherTypeName": "우천",
+      "functionDesc": "아군 오퍼레이터에 초당 침식 손상 20 입힘, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.1/초",
+      "description": "위험한 원소가 용해, 흡수된 빗물이 억수같이 쏟아져 강철로 만들어진 기계조차도 무사할 수 없다.",
+      "buffId": "sandbox_1_weather_acid_rain"
+     }
+    },
+    "stageData": {
+     "sandbox_1_01": {
+      "stageId": "sandbox_1_01",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_01",
+      "name": "우거진 숲",
+      "description": "나무 그늘에는 생각지도 못한 작은 생물들이 서식하고 있으며, 바람이 불면 파울비스트와 나뭇잎이 한데 뒤섞인다. 여기서 잠깐만 쉬어도 기분이 상쾌해지는 것을 느낄 수 있다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_02": {
+      "stageId": "sandbox_1_02",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_02",
+      "name": "기구한 돌무지",
+      "description": "굽이진 샛길은 광부들에게 익숙한 여러 작업 구역으로 통한다. 지루하고, 우울하며, 땀범벅인 삶, 그리고 감독관의 감시까지. 이 모든 게 아미르가 준 '선물'이다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_03": {
+      "stageId": "sandbox_1_03",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_03",
+      "name": "철을 녹인 심장",
+      "description": "정체불명의 세력이 차지한 철광맥이 용암 사이를 굽이치고 있다. 엄청난 열기 때문에 모두가 땀에 흠뻑 젖었다. 아미르들이 자원을 추구하는 전통 덕분에 이곳은 사람으로 가득 찼고, 충돌이 곧 일촉즉발이다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_06": {
+      "stageId": "sandbox_1_06",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_06",
+      "name": "'영빈 회랑'",
+      "description": "무더운 사르곤에서 시원한 천연 동굴은 모두가 쟁탈하는 곳이다. 천연 동굴은 마치 하나하나의 객실과 같아서, '실수'로 '방문'을 여는 순간 분노한 주인의 주먹이 날아올 수도 있다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_11": {
+      "stageId": "sandbox_1_11",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_11",
+      "name": "크랩 둥지",
+      "description": "인적이 드문 섬에서 메탈 크랩들이 밀물과 썰물에 따라 끊임없이 이동하고 있다. 자세히 보면 녀석들은 일정한 방향에서 나타났다가 다시 일정한 방향에서 사라진다. 어떻게 된 거지?",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_34": {
+      "stageId": "sandbox_1_34",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_tr01",
+      "name": "사냥 훈련",
+      "description": "생존의 첫 번째는 먹을 것이다. 먹을 게 없다면 다른 건 아무 의미도 없다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_82": {
+      "stageId": "sandbox_1_82",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_06_t",
+      "name": "'영빈 회랑'",
+      "description": "무더운 사르곤에서 시원한 천연 동굴은 모두가 쟁탈하는 곳이다. 천연 동굴은 마치 하나하나의 객실과 같아서, '실수'로 '방문'을 여는 순간 분노한 주인의 주먹이 날아올 수도 있다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_33": {
+      "stageId": "sandbox_1_33",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_33",
+      "name": "만남의 광장",
+      "description": "모래 바다, 정글과 오아시스가 만나는 곳이자 잃어버린 스바트 아르살란의 심장.",
+      "actionCost": 0,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_14": {
+      "stageId": "sandbox_1_14",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_14",
+      "name": "염암 관문",
+      "description": "<@lv.description><석문 장치></> 격파 시 탐색 가능한 새로운 지역 개방, 미격파 시 스테이지에 재진입하면 원상태로 복구\n앞으로 더 나아가면 전혀 다른 세상이다. 땅이 마구 솟아오르고 용암이 사방으로 튀어 오르고 있다. 혼란과 작열만이 이 모든 것의 끝이다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_88": {
+      "stageId": "sandbox_1_88",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_81",
+      "name": "에시눈나 랠리 레이스",
+      "description": "<@lv.description><부스터></> 일정 시간 동안 원석충의 속도 증가!\n에시눈나 랠리 레이스는 매우 특별하다. 트랙에 용암이 덮여 있어 조금만 속도가 느려도 이상한 타는 냄새를 맡을 수 있다.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     },
+     "sandbox_1_91": {
+      "stageId": "sandbox_1_91",
+      "levelId": "Obt/Sandbox/sandbox_1/level_sandbox1_84",
+      "name": "두안나 크래시 레이스",
+      "description": "<@lv.description><부스터></> 일정 시간 동안 원석충의 속도 증가!\n<@lv.description><견인기></> 원석충이 다른 한 목표를 계속해서 끌어당기며 전진!\n<@lv.description><흡입기></> 원석충이 다른 한 목표의 체력을 계속해서 흡수!\n대회 후반부의 오프닝 경기로, 두안나 크래시 레이스의 트랙은 사람들에게 깊은 인상을 남길 것이고, 선수들은 서로 부딪히며 유리한 코스를 선점하려 할 것이다. 조금만 방심해도 깊은 심연에 빠지거나 장애물과 입을 맞추게 될 테니까.",
+      "actionCost": 1,
+      "actionCostEnemyRush": 1
+     }
+    },
+    "zoneData": {
+     "z_1_0": {
+      "zoneId": "z_1_0",
+      "zoneName": "주둔지",
+      "displayName": false,
+      "appellation": null
+     },
+     "z_1_1": {
+      "zoneId": "z_1_1",
+      "zoneName": "아라키슈투 정글",
+      "displayName": true,
+      "appellation": "Arakeeshtu\nJungle"
+     },
+     "z_1_5": {
+      "zoneId": "z_1_5",
+      "zoneName": "수험의 회랑",
+      "displayName": true,
+      "appellation": "Circle of Gitmalutu"
+     },
+     "z_1_3": {
+      "zoneId": "z_1_3",
+      "zoneName": "에클루무 오아시스",
+      "displayName": true,
+      "appellation": "Eqlumuy\nOasis"
+     }
+    },
+    "nodeUpgradeData": {
+     "node_upgrade_battle": {
+      "name": "보루",
+      "description": "수량이 10% 미만인 비리더 적습이 해당 거점 경과 시 자동으로 소멸, 해당 거점에서 전투 시 모든 오퍼레이터의 공격력 +15%",
+      "upgradeDesc": "해당 거점에 Lv.2 이상의 방호 시설 2개 배치",
+      "nodeUpgradeId": "node_upgrade_battle"
+     },
+     "node_upgrade_scout": {
+      "name": "초소",
+      "description": "해당 거점에서 전투 시 모든 적의 이동 속도 -15%, 모든 오퍼레이터의 재배치 시간 -8%",
+      "upgradeDesc": "해당 거점에 Lv.2 이상의 정찰 시설 2개 배치",
+      "nodeUpgradeId": "node_upgrade_scout"
+     }
+    },
+    "rewardConfigData": {
+     "stageDetailPreviewRewardDict": {
+      "sandbox_1_01": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_wood"
+        }
+       ]
+      },
+      "sandbox_1_02": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_stone"
+        },
+        {
+         "rewardItem": "sandbox_1_water"
+        }
+       ]
+      },
+      "sandbox_1_03": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_iron"
+        }
+       ]
+      },
+      "sandbox_1_06": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_diamond"
+        }
+       ]
+      },
+      "sandbox_1_11": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_crab"
+        },
+        {
+         "rewardItem": "sandbox_1_water"
+        }
+       ]
+      },
+      "sandbox_1_34": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_venison"
+        },
+        {
+         "rewardItem": "sandbox_1_crab"
+        },
+        {
+         "rewardItem": "sandbox_1_water"
+        }
+       ]
+      },
+      "sandbox_1_82": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_diamond"
+        }
+       ]
+      },
+      "sandbox_1_14": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_iron"
+        },
+        {
+         "rewardItem": "sandbox_1_diamond"
+        }
+       ]
+      }
+     },
+     "stageRewardDict": {
+      "sandbox_1_01": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_egg"
+        },
+        {
+         "rewardItem": "sandbox_1_sugar"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      },
+      "sandbox_1_02": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_egg"
+        },
+        {
+         "rewardItem": "sandbox_1_sugar"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      },
+      "sandbox_1_03": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_egg"
+        },
+        {
+         "rewardItem": "sandbox_1_sugar"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      },
+      "sandbox_1_06": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_egg"
+        },
+        {
+         "rewardItem": "sandbox_1_sugar"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        },
+        {
+         "rewardItem": "sandbox_1_condiment"
+        }
+       ]
+      },
+      "sandbox_1_11": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_egg"
+        },
+        {
+         "rewardItem": "sandbox_1_sugar"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      },
+      "sandbox_1_34": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_egg"
+        },
+        {
+         "rewardItem": "sandbox_1_sugar"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      },
+      "sandbox_1_14": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_egg"
+        },
+        {
+         "rewardItem": "sandbox_1_sugar"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      }
+     },
+     "trapRewardDict": {
+      "trap_409_xbwood": {
+       "rewardItemId": "sandbox_1_wood",
+       "rewardItemType": "BUILDINGMAT",
+       "count": 6
+      },
+      "trap_410_xbstone": {
+       "rewardItemId": "sandbox_1_stone",
+       "rewardItemType": "BUILDINGMAT",
+       "count": 5
+      },
+      "trap_411_xbiron": {
+       "rewardItemId": "sandbox_1_iron",
+       "rewardItemType": "BUILDINGMAT",
+       "count": 3
+      },
+      "trap_460_xbdiam": {
+       "rewardItemId": "sandbox_1_diamond",
+       "rewardItemType": "BUILDINGMAT",
+       "count": 3
+      },
+      "trap_403_wfactory": {
+       "rewardItemId": "sandbox_1_water",
+       "rewardItemType": "SPECIALMAT",
+       "count": 1
+      },
+      "trap_512_xbwfg": {
+       "rewardItemId": "sandbox_1_water",
+       "rewardItemType": "SPECIALMAT",
+       "count": 1
+      }
+     },
+     "enemyRewardDict": {
+      "enemy_7004_xbdeer": {
+       "rewardItemId": "sandbox_1_venison",
+       "rewardItemType": "FOODMAT",
+       "count": 1
+      },
+      "enemy_7004_xbdeer_2": {
+       "rewardItemId": "sandbox_1_venison",
+       "rewardItemType": "FOODMAT",
+       "count": 1
+      },
+      "enemy_7005_xbbull": {
+       "rewardItemId": "sandbox_1_beef",
+       "rewardItemType": "FOODMAT",
+       "count": 1
+      },
+      "enemy_7005_xbbull_2": {
+       "rewardItemId": "sandbox_1_beef",
+       "rewardItemType": "FOODMAT",
+       "count": 1
+      },
+      "enemy_7006_xbcrab": {
+       "rewardItemId": "sandbox_1_crab",
+       "rewardItemType": "FOODMAT",
+       "count": 1
+      },
+      "enemy_7006_xbcrab_2": {
+       "rewardItemId": "sandbox_1_crab",
+       "rewardItemType": "FOODMAT",
+       "count": 1
+      }
+     },
+     "unitPreviewRewardDict": {
+      "enemy_7009_mtmoun": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_iron"
+        },
+        {
+         "rewardItem": "sandbox_1_stone"
+        },
+        {
+         "rewardItem": "sandbox_1_wood"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      },
+      "trap_412_redtower": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_sundry"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      }
+     },
+     "rushPreviewRewardDict": {
+      "normal_group1": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_sundry"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      },
+      "wilder_group": {
+       "rewardList": [
+        {
+         "rewardItem": "sandbox_1_goodsundry"
+        },
+        {
+         "rewardItem": "sandbox_1_gold"
+        }
+       ]
+      }
+     }
+    },
+    "rushEnemyData": {
+     "rushEnemyGroupConfigs": {
+      "NORMAL": [
+       {
+        "enemyGroupKey": "normal_group1",
+        "enemy": [
+         {
+          "enemyKey": "enemy_1270_nhstlk",
+          "count": 4
+         },
+         {
+          "enemyKey": "enemy_1270_nhstlk",
+          "count": 5
+         },
+         {
+          "enemyKey": "enemy_1270_nhstlk",
+          "count": 5
+         },
+         {
+          "enemyKey": "enemy_1270_nhstlk_2",
+          "count": 2
+         },
+         {
+          "enemyKey": "enemy_1270_nhstlk_2",
+          "count": 2
+         },
+         {
+          "enemyKey": "enemy_1267_nhpbr",
+          "count": 14
+         },
+         {
+          "enemyKey": "enemy_1267_nhpbr",
+          "count": 13
+         },
+         {
+          "enemyKey": "enemy_1267_nhpbr",
+          "count": 15
+         }
+        ]
+       },
+       {
+        "enemyGroupKey": "deer_god",
+        "enemy": [
+         {
+          "enemyKey": "enemy_7007_xbbird",
+          "count": 1
+         }
+        ]
+       },
+       {
+        "enemyGroupKey": "monthly_1",
+        "enemy": [
+         {
+          "enemyKey": "enemy_1009_lurker",
+          "count": 20
+         },
+         {
+          "enemyKey": "enemy_1009_lurker",
+          "count": 18
+         },
+         {
+          "enemyKey": "enemy_1009_lurker",
+          "count": 19
+         },
+         {
+          "enemyKey": "enemy_1009_lurker",
+          "count": 20
+         },
+         {
+          "enemyKey": "enemy_1009_lurker",
+          "count": 18
+         },
+         {
+          "enemyKey": "enemy_1009_lurker",
+          "count": 19
+         },
+         {
+          "enemyKey": "enemy_1019_jshoot_2",
+          "count": 16
+         },
+         {
+          "enemyKey": "enemy_1019_jshoot_2",
+          "count": 10
+         },
+         {
+          "enemyKey": "enemy_1019_jshoot_2",
+          "count": 15
+         },
+         {
+          "enemyKey": "enemy_1019_jshoot_2",
+          "count": 15
+         },
+         {
+          "enemyKey": "enemy_1019_jshoot_2",
+          "count": 14
+         },
+         {
+          "enemyKey": "enemy_1019_jshoot_2",
+          "count": 16
+         },
+         {
+          "enemyKey": "enemy_1175_dushdo_2",
+          "count": 3
+         },
+         {
+          "enemyKey": "enemy_1175_dushdo_2",
+          "count": 3
+         },
+         {
+          "enemyKey": "enemy_1175_dushdo_2",
+          "count": 3
+         },
+         {
+          "enemyKey": "enemy_7011_paki",
+          "count": 1
+         },
+         {
+          "enemyKey": "enemy_7011_paki",
+          "count": 1
+         },
+         {
+          "enemyKey": "enemy_1283_sgkill_2",
+          "count": 10
+         },
+         {
+          "enemyKey": "enemy_1283_sgkill_2",
+          "count": 5
+         },
+         {
+          "enemyKey": "enemy_1283_sgkill_2",
+          "count": 5
+         },
+         {
+          "enemyKey": "enemy_1283_sgkill_2",
+          "count": 4
+         },
+         {
+          "enemyKey": "enemy_1283_sgkill_2",
+          "count": 3
+         },
+         {
+          "enemyKey": "enemy_1283_sgkill_2",
+          "count": 2
+         },
+         {
+          "enemyKey": "enemy_1283_sgkill_2",
+          "count": 1
+         },
+         {
+          "enemyKey": "enemy_1502_crowns",
+          "count": 1
+         }
+        ]
+       }
+      ],
+      "BOSS": [
+       {
+        "enemyGroupKey": "wilder_group",
+        "enemy": [
+         {
+          "enemyKey": "enemy_7012_wilder",
+          "count": 1
+         },
+         {
+          "enemyKey": "enemy_1270_nhstlk_2",
+          "count": 17
+         },
+         {
+          "enemyKey": "enemy_1270_nhstlk_2",
+          "count": 16
+         },
+         {
+          "enemyKey": "enemy_1095_ccripr_2",
+          "count": 14
+         },
+         {
+          "enemyKey": "enemy_1095_ccripr_2",
+          "count": 14
+         },
+         {
+          "enemyKey": "enemy_1049_eagent_2",
+          "count": 10
+         },
+         {
+          "enemyKey": "enemy_1049_eagent_2",
+          "count": 9
+         },
+         {
+          "enemyKey": "enemy_1049_eagent_2",
+          "count": 10
+         },
+         {
+          "enemyKey": "enemy_1049_eagent_2",
+          "count": 10
+         },
+         {
+          "enemyKey": "enemy_1095_ccripr_2",
+          "count": 13
+         },
+         {
+          "enemyKey": "enemy_1095_ccripr_2",
+          "count": 10
+         },
+         {
+          "enemyKey": "enemy_1076_bsthmr",
+          "count": 10
+         },
+         {
+          "enemyKey": "enemy_1076_bsthmr",
+          "count": 9
+         },
+         {
+          "enemyKey": "enemy_1045_hammer_2",
+          "count": 6
+         },
+         {
+          "enemyKey": "enemy_1045_hammer_2",
+          "count": 7
+         },
+         {
+          "enemyKey": "enemy_1072_dlancer",
+          "count": 3
+         },
+         {
+          "enemyKey": "enemy_1072_dlancer",
+          "count": 3
+         }
+        ]
+       }
+      ],
+      "MESSENGER": [
+       {
+        "enemyGroupKey": "messenger_group",
+        "enemy": [
+         {
+          "enemyKey": "enemy_7034_xbmsn",
+          "count": 3
+         }
+        ]
+       }
+      ],
+      "INSECT": [
+       {
+        "enemyGroupKey": "insect_1",
+        "enemy": [
+         {
+          "enemyKey": "enemy_1004_mslime_2",
+          "count": 1
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "enemyRushTypeData": {
+     "NORMAL": {
+      "type": "NORMAL",
+      "description": "병졸",
+      "sortId": 4
+     },
+     "BOSS": {
+      "type": "BOSS",
+      "description": "아미르군",
+      "sortId": 0
+     }
+    },
+    "monthRushData": [
+     {
+      "monthlyRushId": "sandbox_1_challenge_01",
+      "startTime": 1725130800,
+      "endTime": 1727722799,
+      "sortId": 1,
+      "rushGroupKey": "monthly_1",
+      "monthlyRushName": "안갯속 순찰",
+      "monthlyRushDes": "사실 황무지에서 안개보다 더 위험한 건 뒤통수를 노리는 녀석들이다. 베일이 벗겨지는 순간 서로 등골이 싸늘해질 것이다.",
+      "weatherId": "weather_normal",
+      "nodeId": "n12B9",
+      "conditionGroup": "server_sandbox_1_monthly_1",
+      "conditionDesc": "아군 오퍼레이터의 저지 가능 수 +1\n적이 은신 상태에서 이동 속도 증가",
+      "rewardItemList": [
+       {
+        "id": "mod_unlock_token",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "32001",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "2004",
+        "count": 20,
+        "type": "CARD_EXP"
+       },
+       {
+        "id": "3303",
+        "count": 20,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       }
+      ]
+     },
+     {
+      "monthlyRushId": "sandbox_1_challenge_02",
+      "startTime": 1727722800,
+      "endTime": 1730401199,
+      "sortId": 2,
+      "rushGroupKey": "monthly_2",
+      "monthlyRushName": "폭주",
+      "monthlyRushDes": "우리 캠프를 초토화하는 건 재앙일 수도, 홍수일 수도, 폭주한 짐승 떼일 수도 있다. 물론, 최악은 이 모든 게 동시에 들이닥치는 것이지만.",
+      "weatherId": "weather_thunder",
+      "nodeId": "n12B9",
+      "conditionGroup": "server_sandbox_1_monthly_2",
+      "conditionDesc": "아군 오퍼레이터가 받는 치료 효과 증가\n적의 이동 속도 증가",
+      "rewardItemList": [
+       {
+        "id": "mod_unlock_token",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "32001",
+        "count": 1,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "2004",
+        "count": 20,
+        "type": "CARD_EXP"
+       },
+       {
+        "id": "3303",
+        "count": 20,
+        "type": "MATERIAL"
+       },
+       {
+        "id": "4001",
+        "count": 30000,
+        "type": "GOLD"
+       }
+      ]
+     }
+    ],
+    "gameConst": {
+     "firstSeasonDuration": 18,
+     "seasonTransitionLoop": [
+      "RAINY",
+      "DRY",
+      "NONE"
+     ],
+     "seasonDurationLoop": [
+      20,
+      20,
+      20
+     ],
+     "otherEnemyRushName": "특수 적습"
+    },
+    "basicConst": {
+     "staminaItemId": "sandbox_1_stamina",
+     "goldItemId": "sandbox_1_gold",
+     "dimensioncoinItemId": "sandbox_1_dimensioncoin",
+     "failedCookFood": "sandbox_1_food_0",
+     "maxFoodDuration": 30,
+     "drinkCostOnce": 60,
+     "logisticsPosLimit": 18,
+     "logisticsUnlockLevel": 3,
+     "logisticsDrinkCost": 6,
+     "monthlyCoin": {
+      "id": "sandbox_1_tokencoin",
+      "count": 2500,
+      "type": "SANDBOX_TOKEN"
+     },
+     "monthlyRushIntro": "전쟁의 파도에서는 전진기지에 배치된 시설로 모의 작전을 진행하게 되며, 작전 결과는 전진기지에 영향 주지 않습니다"
+    },
+    "developmentConst": {
+     "techPointsTotal": 445
+    },
+    "developmentData": {
+     "sandbox_1_tech_1": {
+      "techId": "sandbox_1_tech_1",
+      "techType": "SURVIVE",
+      "positionX": 1,
+      "positionY": 2,
+      "frontNodeId": null,
+      "limitBaseLevel": 0,
+      "tokenCost": 2,
+      "techName": "시설 재료 기술",
+      "rawDesc": "모든 시설의 최대 HP +10%"
+     },
+     "sandbox_1_tech_2": {
+      "techId": "sandbox_1_tech_2",
+      "techType": "SURVIVE",
+      "positionX": 3,
+      "positionY": 2,
+      "frontNodeId": "sandbox_1_tech_1",
+      "limitBaseLevel": 0,
+      "tokenCost": 2,
+      "techName": "시설 구조 기술",
+      "rawDesc": "모든 시설의 방어력 +10%"
+     },
+     "sandbox_1_tech_3": {
+      "techId": "sandbox_1_tech_3",
+      "techType": "SURVIVE",
+      "positionX": 5,
+      "positionY": 2,
+      "frontNodeId": "sandbox_1_tech_2",
+      "limitBaseLevel": 0,
+      "tokenCost": 4,
+      "techName": "시설 재료 기술",
+      "rawDesc": "모든 시설의 최대 HP +15%"
+     },
+     "sandbox_1_tech_4": {
+      "techId": "sandbox_1_tech_4",
+      "techType": "SURVIVE",
+      "positionX": 7,
+      "positionY": 2,
+      "frontNodeId": "sandbox_1_tech_3",
+      "limitBaseLevel": 0,
+      "tokenCost": 4,
+      "techName": "시설 구조 기술",
+      "rawDesc": "모든 시설의 방어력 +20%"
+     },
+     "sandbox_1_tech_7": {
+      "techId": "sandbox_1_tech_7",
+      "techType": "SURVIVE",
+      "positionX": 7,
+      "positionY": 1,
+      "frontNodeId": "sandbox_1_tech_3",
+      "limitBaseLevel": 0,
+      "tokenCost": 5,
+      "techName": "군사 공학 기술",
+      "rawDesc": "확장 시설의 방어력 +20%"
+     },
+     "sandbox_1_tech_11": {
+      "techId": "sandbox_1_tech_11",
+      "techType": "SURVIVE",
+      "positionX": 9,
+      "positionY": 3,
+      "frontNodeId": "sandbox_1_tech_3",
+      "limitBaseLevel": 5,
+      "tokenCost": 8,
+      "techName": "전초 지연 기술",
+      "rawDesc": "전초기지에서 적의 공격 속도 -15"
+     },
+     "sandbox_1_tech_17": {
+      "techId": "sandbox_1_tech_17",
+      "techType": "SURVIVE",
+      "positionX": 3,
+      "positionY": 4,
+      "frontNodeId": null,
+      "limitBaseLevel": 2,
+      "tokenCost": 5,
+      "techName": "시설 관리 기술",
+      "rawDesc": "시설 수리 시 <순금 원석> 소모량 5% 감소"
+     },
+     "sandbox_1_tech_20": {
+      "techId": "sandbox_1_tech_20",
+      "techType": "COLLECT",
+      "positionX": 1,
+      "positionY": 2,
+      "frontNodeId": null,
+      "limitBaseLevel": 0,
+      "tokenCost": 4,
+      "techName": "엔진 개량 기술",
+      "rawDesc": "모든 <채집 요원>의 이동 속도 +15%"
+     },
+     "sandbox_1_tech_21": {
+      "techId": "sandbox_1_tech_21",
+      "techType": "COLLECT",
+      "positionX": 3,
+      "positionY": 2,
+      "frontNodeId": "sandbox_1_tech_20",
+      "limitBaseLevel": 0,
+      "tokenCost": 7,
+      "techName": "벌목 개량 기술",
+      "rawDesc": "모든 <채집 요원>이 <잡목림> 공격 시 대미지 +20%"
+     },
+     "sandbox_1_tech_35": {
+      "techId": "sandbox_1_tech_35",
+      "techType": "SHOP",
+      "positionX": 1,
+      "positionY": 3,
+      "frontNodeId": null,
+      "limitBaseLevel": 2,
+      "tokenCost": 5,
+      "techName": "상품 추가 협정",
+      "rawDesc": "거래소에 별도의 품목 1종 출현"
+     }
+    },
+    "developmentLineSegmentDatas": [
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_2"
+      ],
+      "fromAxisPosX": 1,
+      "fromAxisPosY": 2,
+      "toAxisPosX": 3,
+      "toAxisPosY": 2,
+      "unlockBasementLevel": 0
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_3"
+      ],
+      "fromAxisPosX": 3,
+      "fromAxisPosY": 2,
+      "toAxisPosX": 5,
+      "toAxisPosY": 2,
+      "unlockBasementLevel": 0
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_4",
+       "sandbox_1_tech_7",
+       "sandbox_1_tech_11"
+      ],
+      "fromAxisPosX": 5,
+      "fromAxisPosY": 2,
+      "toAxisPosX": 6,
+      "toAxisPosY": 2,
+      "unlockBasementLevel": 0
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_4"
+      ],
+      "fromAxisPosX": 6,
+      "fromAxisPosY": 2,
+      "toAxisPosX": 7,
+      "toAxisPosY": 2,
+      "unlockBasementLevel": 0
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_7"
+      ],
+      "fromAxisPosX": 6,
+      "fromAxisPosY": 2,
+      "toAxisPosX": 6,
+      "toAxisPosY": 1,
+      "unlockBasementLevel": 0
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_11"
+      ],
+      "fromAxisPosX": 6,
+      "fromAxisPosY": 2,
+      "toAxisPosX": 6,
+      "toAxisPosY": 3,
+      "unlockBasementLevel": 0
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_7"
+      ],
+      "fromAxisPosX": 6,
+      "fromAxisPosY": 1,
+      "toAxisPosX": 7,
+      "toAxisPosY": 1,
+      "unlockBasementLevel": 0
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_11"
+      ],
+      "fromAxisPosX": 6,
+      "fromAxisPosY": 3,
+      "toAxisPosX": 9,
+      "toAxisPosY": 3,
+      "unlockBasementLevel": 5
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_17"
+      ],
+      "fromAxisPosX": 2,
+      "fromAxisPosY": 4,
+      "toAxisPosX": 3,
+      "toAxisPosY": 4,
+      "unlockBasementLevel": 2
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_21"
+      ],
+      "fromAxisPosX": 1,
+      "fromAxisPosY": 2,
+      "toAxisPosX": 3,
+      "toAxisPosY": 2,
+      "unlockBasementLevel": 0
+     },
+     {
+      "passingNodeIds": [
+       "sandbox_1_tech_35"
+      ],
+      "fromAxisPosX": 0,
+      "fromAxisPosY": 3,
+      "toAxisPosX": 1,
+      "toAxisPosY": 3,
+      "unlockBasementLevel": 2
+     }
+    ],
+    "eventData": {
+     "questevent_main1": {
+      "eventId": "questevent_main1",
+      "type": "QUEST_EVENT",
+      "iconName": "기우",
+      "enterSceneId": "scene_main1_enter"
+     },
+     "questevent_gate1": {
+      "eventId": "questevent_gate1",
+      "type": "QUEST_EVENT",
+      "iconName": "기우",
+      "enterSceneId": "scene_gate1_enter"
+     },
+     "event_forest_2": {
+      "eventId": "event_forest_2",
+      "type": "EVENT",
+      "iconName": null,
+      "enterSceneId": "scene_forest_2_enter"
+     },
+     "event_bug_1": {
+      "eventId": "event_bug_1",
+      "type": "EVENT",
+      "iconName": null,
+      "enterSceneId": "scene_bug_1_enter"
+     },
+     "mission_wood_m1": {
+      "eventId": "mission_wood_m1",
+      "type": "MISSION",
+      "iconName": null,
+      "enterSceneId": "scene_wood_m1_enter"
+     },
+     "mission_stone_m1": {
+      "eventId": "mission_stone_m1",
+      "type": "MISSION",
+      "iconName": null,
+      "enterSceneId": "scene_stone_m1_enter"
+     },
+     "mission_wood_m2": {
+      "eventId": "mission_wood_m2",
+      "type": "QUEST_MISSION",
+      "iconName": "우훔미시의 속삭임",
+      "enterSceneId": "scene_wood_m2_enter"
+     }
+    },
+    "eventSceneData": {
+     "scene_main1_enter": {
+      "title": "사라진 맷돌",
+      "desc": "그날 밤, 하늘에서 보기 드문 비가 내렸고 우리는 비를 피해 한 작은 마을에 들렀다. 마을 이장은 우리를 환대해 주었고, 최근 마을에 일어난 일을 들려주었다.\n마을의 작은 광장에는 고대 석상이 하나 있었는데, 석 달 전 아미르군이 그걸 약탈해 갔고, 이에 주민들은 매우 분노했다.\n얼마 지나지 않아 마을에 한 이상한 소녀가 찾아왔고, 다들 무척이나 경계했는데, 다음 날 그 소녀는 갑자기 마을 어귀에 있는 깨진 맷돌을 고가에 사겠다고 제안했다. 별안간 굴러들어 온 횡재에 주민들은 어안이 벙벙했으면서도 이내 약탈당한 석상을 잊어버렸다.\n주민들은 우리에게 마을을 더 둘러보라고 했지만, 자금이 얼마 남지 않은 우리는 그 의도가 무엇이든 그냥 무시하기로 했다.",
+      "choiceIds": [
+       "choice_main1_1",
+       "choice_main1_leave"
+      ]
+     },
+     "scene_gate1_enter": {
+      "title": "노상 강도",
+      "desc": "아주 좁은 곳을 지나던 도중, 정체불명의 괴한들이 갑자기 나타나 우리한테 벼 50개를 내놓지 않으면 안 보내준다고 으름장을 놓았다.",
+      "choiceIds": [
+       "choice_gate1_1",
+       "choice_gate1_2",
+       "choice_gate1_leave"
+      ]
+     },
+     "scene_gate1_1": {
+      "title": "노상 강도",
+      "desc": "우리는 벼 50개를 모아 괴한들에게 주었다. 물건을 건네받은 우두머리는 만족한 듯 고개를 끄덕였고, 손을 흔들며 부하들에게 길을 내주라고 명령했다.\n“다들 장사하는 사람인데, 이렇게 시원시원하니 내가 서비스로 정보 하나를 알려 주지. 앞으로 더 가면 남쪽 황무지인데, 그쪽 관문은 아주 험악해. 행운을 빌지.”",
+      "choiceIds": [
+       "choice_gate1_leave_2"
+      ]
+     },
+     "scene_forest_2_enter": {
+      "title": "침묵의 유적지",
+      "desc": "우리는 한 고대 유적지에 도착했다. 비록 유적지 건물에는 재앙의 흔적이 가득했지만, 기본 구조는 기적적으로 남아 있었다.",
+      "choiceIds": [
+       "choice_forest_2_1",
+       "choice_forest_2_2",
+       "choice_forest_2_leave_1"
+      ]
+     },
+     "scene_forest_2_1": {
+      "title": "침묵의 유적지",
+      "desc": "정전을 지나자 눈앞에 나무와 풀로 가득 찬 정원이 나타났다. 정원에는 벌레들이 날아다녔고, 바람이 불었다. 부패한 건물은 귀에 거슬리는 마찰음을 냈고, 금방이라도 당장 쓰러질 것만 같았다.",
+      "choiceIds": [
+       "choice_forest_2_3",
+       "choice_forest_2_4"
+      ]
+     },
+     "scene_forest_2_2": {
+      "title": "침묵의 유적지",
+      "desc": "힘겹게 정원을 통과한 우리는 드디어 정전에 도착했다. 그러나 우리가 대문을 열려고 한 순간, 안쪽에서 파울비스트 울음소리가 들려왔다. 지붕에 뚫린 커다란 구멍에서는 햇빛이 쏟아져 내렸고, 한 무리의 파울비스트가 거기에 자신들의 낙원을 지어놓았다.",
+      "choiceIds": [
+       "choice_forest_2_5",
+       "choice_forest_2_leave_2"
+      ]
+     },
+     "scene_forest_2_3": {
+      "title": "침묵의 유적지",
+      "desc": "유적지 입구는 매우 조용했으며, 거대한 나무들만이 외로이 진흙탕에 쓰러져 있었다. 우리는 이 나무들을 캠프로 가져가 건설에 쓸 자재로 사용하기로 했다.\n<color=#d8d769>목재 획득</color>",
+      "choiceIds": [
+       "choice_forest_2_leave_3"
+      ]
+     },
+     "scene_forest_2_4": {
+      "title": "침묵의 유적지",
+      "desc": "우리는 이 으스스한 곳을 떠나기로 했다. 그리고 정원에 있던 건축재도 가져가기로 했다.\n<color=#d8d769>목재 획득</color>",
+      "choiceIds": [
+       "choice_forest_2_leave_3"
+      ]
+     },
+     "scene_forest_2_5": {
+      "title": "침묵의 유적지",
+      "desc": "우리는 파울비스트를 사냥했다. 물론, 새끼와 보금자리는 건드리지 않고. 사냥을 마친 후 조용히 그곳을 떠났다.\n<color=#d8d769>파울비스트 윙 획득</color>",
+      "choiceIds": [
+       "choice_forest_2_leave_3"
+      ]
+     },
+     "scene_forest_2_6": {
+      "title": "침묵의 유적지",
+      "desc": "우리는 햇빛 아래에서 먹이를 기다리는 새끼 파울비스트들을 구경하다가 조용히 자리를 떠났다.",
+      "choiceIds": [
+       "choice_forest_2_leave_3"
+      ]
+     },
+     "scene_bug_1_enter": {
+      "title": "황무지 무스비스트 추적",
+      "desc": "우리는 한 무리의 황무지 무스비스트가 우리 식량을 훔쳐먹고 있는 걸 발견했다!",
+      "choiceIds": [
+       "choice_bug_1_1",
+       "choice_bug_1_leave_1"
+      ]
+     },
+     "scene_bug_1_1": {
+      "title": "황무지 무스비스트 추적",
+      "desc": "우리의 앞에 흙더미가 느닷없이 나타났고, 황무지 무스비스트는 온데간데없이 사라졌다.",
+      "choiceIds": [
+       "choice_bug_1_2",
+       "choice_bug_1_leave_2"
+      ]
+     },
+     "scene_bug_1_2": {
+      "title": "황무지 무스비스트 추적",
+      "desc": "우리는 흙더미를 파헤쳤고, 흙더미에서 황무지 무스비스트가 숨겨 놓은 것을 발견했다. 어디에 쓰는 물건일까? 뭔가 반짝거리는 게 무스비스트가 좋아하는 물건인 것 같다.\n<color=#d8d769>이상한 증표 1개 획득</color>",
+      "choiceIds": [
+       "choice_bug_1_leave_3"
+      ]
+     },
+     "scene_bug_1_3": {
+      "title": "황무지 무스비스트 추적",
+      "desc": "뒤돌아보았지만, 더 이상 황무지 무스비스트의 흔적은 찾아볼 수 없었다.\n대신, “너희들 두고 봐!”라는 외침만 울려 퍼졌다.",
+      "choiceIds": [
+       "choice_bug_1_leave_3"
+      ]
+     },
+     "scene_wood_m1_enter": {
+      "title": "사막의 숲",
+      "desc": "우리는 사막 근처에 울창한 숲이 있다는 정보를 입수했다. 용솟음치는 열기는 미지의 고난을 예고했지만, 어쩌면 거기서 목재를 획득할 수 있을지도 모른다.",
+      "choiceIds": [
+       "choice_wood_m1_1",
+       "choice_wood_m1_2",
+       "choice_wood_m1_leave_1"
+      ]
+     },
+     "scene_stone_m1_enter": {
+      "title": "사막의 산",
+      "desc": "우리는 사막 근처에 우뚝 솟은 산이 있다는 정보를 입수했다. 험준한 산길은 미지의 고난을 예고했지만, 어쩌면 거기서 석재를 획득할 수 있을지도 모른다.",
+      "choiceIds": [
+       "choice_stone_m1_1",
+       "choice_stone_m1_2",
+       "choice_stone_m1_leave_1"
+      ]
+     },
+     "scene_wood_m2_enter": {
+      "title": "우훔미시의 속삭임",
+      "desc": "우리는 우훔미시 근처의 숲에 도착했고, 숲에는 사람들이 버린 도끼와 나무가 곳곳에 널려있었다.\n길잡이는 이곳의 마지막 주민들마저 아미르군의 분쟁에 휘말려 드는 바람에 지금은 사르곤의 뜨거운 바람만 불고 있다고 했다.\n그 말이 끝나기 무섭게 우리는 숲이 속삭이는 소리를 들었다. 알고 보니 그 소리의 출처는 매복하고 있었던 무장 괴한들이었다.\n정체불명의 괴한들을 물리친 우리는 곧바로 숲속에 자리를 잡았고, 당분간 이 숲을 지키기로 했다. 그런데 그 괴한들은 도망치면서 이 숲을 노리는 자들이 많으니 우쭐대지 말라고 경고했다.",
+      "choiceIds": [
+       "choice_wood_m2_1",
+       "choice_wood_m2_2",
+       "choice_wood_m2_leave_1"
+      ]
+     }
+    },
+    "eventChoiceData": {
+     "choice_main1_1": {
+      "type": "NEXT",
+      "costAction": 1,
+      "title": "이 일을 예의주시할 것이다",
+      "desc": "반쪽짜리 맷돌을 고가에 사는 이유는 뭘까?",
+      "expeditionId": null
+     },
+     "choice_main1_leave": {
+      "type": "LEAVE",
+      "costAction": 0,
+      "title": "일단 떠난다",
+      "desc": "이보다 더 중요한 일이 있다.",
+      "expeditionId": null
+     },
+     "choice_gate1_1": {
+      "type": "NEXT",
+      "costAction": 1,
+      "title": "까짓것, 줘버리자",
+      "desc": "<color=#d8d769>벼 50개 소모</color>",
+      "expeditionId": null
+     },
+     "choice_gate1_2": {
+      "type": "NEXT",
+      "costAction": 1,
+      "title": "내가 왜 줘야 하지?",
+      "desc": "우리는 상대의 요구를 거절했고 강제 돌파를 시도했다. 아무래도 전투는 불가피할 것 같다.\n<color=#d8d769>적습 조우</color>",
+      "expeditionId": null
+     },
+     "choice_gate1_leave": {
+      "type": "LEAVE",
+      "costAction": 0,
+      "title": "어차피 지나갈 생각도 없어",
+      "desc": "우리는 다른 방향으로 우회했고, 그들은 만족스러운 듯 크게 웃어댔다.",
+      "expeditionId": null
+     },
+     "choice_gate1_leave_2": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "완료",
+      "desc": "다른 곳을 둘러보자.",
+      "expeditionId": null
+     },
+     "choice_forest_2_1": {
+      "type": "NEXT",
+      "costAction": 1,
+      "title": "들어가본다",
+      "desc": "깊이 탐색한다",
+      "expeditionId": null
+     },
+     "choice_forest_2_2": {
+      "type": "NEXT",
+      "costAction": 1,
+      "title": "멀리서 구경한다",
+      "desc": "<color=#d8d769>목재 8-13개 획득 가능</color>",
+      "expeditionId": null
+     },
+     "choice_forest_2_leave_1": {
+      "type": "LEAVE",
+      "costAction": 0,
+      "title": "그냥 가던 길을 가자",
+      "desc": "너무 위험해 보인다. 안에 아미르군이 있을지도 모르잖아?",
+      "expeditionId": null
+     },
+     "choice_forest_2_3": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "계속 앞으로 나아간다",
+      "desc": "깊이 탐색한다",
+      "expeditionId": null
+     },
+     "choice_forest_2_4": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "됐다, 이쯤에서 돌아가자",
+      "desc": "<color=#d8d769>목재 8-13개 획득 가능</color>",
+      "expeditionId": null
+     },
+     "choice_forest_2_5": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "마침 식량이 떨어졌는데",
+      "desc": "<color=#d8d769>파울비스트 윙 6-8개 획득</color>",
+      "expeditionId": null
+     },
+     "choice_forest_2_leave_2": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "신기하네",
+      "desc": "멈춰서 구경한다",
+      "expeditionId": null
+     },
+     "choice_forest_2_leave_3": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "완료",
+      "desc": "다른 곳을 둘러보자.",
+      "expeditionId": null
+     },
+     "choice_bug_1_1": {
+      "type": "NEXT",
+      "costAction": 1,
+      "title": "잡아라",
+      "desc": "쫓아간다!",
+      "expeditionId": null
+     },
+     "choice_bug_1_leave_1": {
+      "type": "LEAVE",
+      "costAction": 0,
+      "title": "이건 자연의 섭리다",
+      "desc": "삶에서 가장 중요한 게 바로 자연에 순응하는 것이다.",
+      "expeditionId": null
+     },
+     "choice_bug_1_2": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "흙더미 안에 있을 것이다",
+      "desc": "우리는 흙더미를 파헤쳤고, 그 안에서 황무지 무스비스트가 숨겨 둔 이상한 물건을 발견했다. 어디에 쓰는 물건이지? 뭔가 반짝거리는 게 확실히 황무지 무스비스트가 좋아할 만한 물건 같다.\n<color=#d8d769>이상한 증표 1개 획득</color>",
+      "expeditionId": null
+     },
+     "choice_bug_1_leave_2": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "이 흙더미는 또 뭐야",
+      "desc": "그래서 무스 비스트는 어디로 갔지?",
+      "expeditionId": null
+     },
+     "choice_bug_1_leave_3": {
+      "type": "NEXT",
+      "costAction": 0,
+      "title": "완료",
+      "desc": "다른 곳을 둘러보자.",
+      "expeditionId": null
+     },
+     "choice_wood_m1_1": {
+      "type": "MISSION",
+      "costAction": 0,
+      "title": "사람을 많이 파견한다",
+      "desc": "뱅가드 오퍼레이터 4명 파견, 에너지음료 2개 소모, 3일간 지속, 목재 35-45개 획득 가능.",
+      "expeditionId": "mission_wood_m1_1"
+     },
+     "choice_wood_m1_2": {
+      "type": "MISSION",
+      "costAction": 0,
+      "title": "베테랑을 파견한다",
+      "desc": "베테랑 뱅가드 오퍼레이터 2명 파견, 에너지음료 1개 소모, 2일간 지속, 목재 35-45개 획득 가능.",
+      "expeditionId": "mission_wood_m1_2"
+     },
+     "choice_wood_m1_leave_1": {
+      "type": "LEAVE",
+      "costAction": 0,
+      "title": "떠난다",
+      "desc": "다른 할 일이 남아있다.",
+      "expeditionId": null
+     },
+     "choice_stone_m1_1": {
+      "type": "MISSION",
+      "costAction": 0,
+      "title": "사람을 많이 파견한다",
+      "desc": "가드 오퍼레이터 4명 파견, 에너지음료 2개 소모, 3일간 지속, 석재 18-23개 획득 가능.",
+      "expeditionId": "mission_stone_m1_1"
+     },
+     "choice_stone_m1_2": {
+      "type": "MISSION",
+      "costAction": 0,
+      "title": "베테랑을 파견한다",
+      "desc": "베테랑 가드 오퍼레이터 2명 파견, 에너지음료 1개 소모, 2일간 지속, 석재 18-23개 획득 가능.",
+      "expeditionId": "mission_stone_m1_2"
+     },
+     "choice_stone_m1_leave_1": {
+      "type": "LEAVE",
+      "costAction": 0,
+      "title": "떠난다",
+      "desc": "다른 할 일이 남아있다.",
+      "expeditionId": null
+     },
+     "choice_wood_m2_1": {
+      "type": "MISSION",
+      "costAction": 0,
+      "title": "베테랑을 파견한다",
+      "desc": "베테랑 오퍼레이터 3명 파견, 에너지음료 1개 소모, 6일간 지속, 목재 28-32개 획득 가능.",
+      "expeditionId": "mission_wood_m2_1"
+     },
+     "choice_wood_m2_2": {
+      "type": "MISSION",
+      "costAction": 0,
+      "title": "사람을 많이 파견한다",
+      "desc": "오퍼레이터 6명 파견, 에너지음료 2개 소모, 6일간 지속, 목재 28-32개 획득 가능.",
+      "expeditionId": "mission_wood_m2_2"
+     },
+     "choice_wood_m2_leave_1": {
+      "type": "LEAVE",
+      "costAction": 0,
+      "title": "떠난다",
+      "desc": "다른 할 일이 남아있다.",
+      "expeditionId": null
+     }
+    },
+    "expeditionData": {
+     "mission_wood_m1_1": {
+      "desc": "뱅가드 오퍼레이터 4명 파견, 에너지음료 2개 소모, 3일간 지속, 목재 35-45개 획득 가능.",
+      "effectDesc": "목재 등 희귀 물자 획득 가능",
+      "costAction": 1,
+      "costDrink": 2,
+      "charCnt": 4,
+      "professions": [
+       "PIONEER"
+      ],
+      "minEliteRank": 0,
+      "duration": 3
+     },
+     "mission_wood_m1_2": {
+      "desc": "베테랑 뱅가드 오퍼레이터 2명 파견, 에너지음료 1개 소모, 2일간 지속, 목재 35-45개 획득 가능.",
+      "effectDesc": "목재 등 희귀 물자 획득 가능",
+      "costAction": 1,
+      "costDrink": 1,
+      "charCnt": 2,
+      "professions": [
+       "PIONEER"
+      ],
+      "minEliteRank": 2,
+      "duration": 2
+     },
+     "mission_stone_m1_1": {
+      "desc": "가드 오퍼레이터 4명 파견, 에너지음료 2개 소모, 3일간 지속, 석재 18-23개 획득 가능.",
+      "effectDesc": "석재 등 희귀 물자 획득 가능",
+      "costAction": 1,
+      "costDrink": 2,
+      "charCnt": 4,
+      "professions": [
+       "WARRIOR"
+      ],
+      "minEliteRank": 0,
+      "duration": 3
+     },
+     "mission_stone_m1_2": {
+      "desc": "베테랑 가드 오퍼레이터 2명 파견, 에너지음료 1개 소모, 2일간 지속, 석재 18-23개 획득 가능.",
+      "effectDesc": "석재 등 희귀 물자 획득 가능",
+      "costAction": 1,
+      "costDrink": 1,
+      "charCnt": 2,
+      "professions": [
+       "WARRIOR"
+      ],
+      "minEliteRank": 2,
+      "duration": 2
+     },
+     "mission_wood_m2_1": {
+      "desc": "베테랑 오퍼레이터 3명 파견, 에너지음료 1개 소모, 6일간 지속, 목재 28-32개 획득 가능.",
+      "effectDesc": "목재 등 희귀 물자 획득 가능",
+      "costAction": 0,
+      "costDrink": 1,
+      "charCnt": 3,
+      "professions": [
+       "WARRIOR",
+       "SNIPER",
+       "TANK",
+       "MEDIC",
+       "SUPPORT",
+       "CASTER",
+       "SPECIAL",
+       "PIONEER"
+      ],
+      "minEliteRank": 2,
+      "duration": 6
+     },
+     "mission_wood_m2_2": {
+      "desc": "오퍼레이터 6명 파견, 에너지음료 2개 소모, 6일간 지속, 목재 28-32개 획득 가능.",
+      "effectDesc": "목재 등 희귀 물자 획득 가능",
+      "costAction": 0,
+      "costDrink": 2,
+      "charCnt": 6,
+      "professions": [
+       "WARRIOR",
+       "SNIPER",
+       "TANK",
+       "MEDIC",
+       "SUPPORT",
+       "CASTER",
+       "SPECIAL",
+       "PIONEER"
+      ],
+      "minEliteRank": 0,
+      "duration": 6
+     }
+    },
+    "eventEffectData": {
+     "event_effect_xbbird": {
+      "duration": 1,
+      "desc": "다음 날 샌드스필 후프비스트 한 마리 등장",
+      "buffId": "sandbox_1_event_xbbird"
+     },
+     "event_effect_xbtor": {
+      "duration": 1,
+      "desc": "다음 날 스파인드 셸비스트 한 마리 등장",
+      "buffId": "sandbox_1_event_xbtor"
+     },
+     "event_effect_hiddenstone": {
+      "duration": 3,
+      "desc": "파묻힌 금속 상자 위치 표시",
+      "buffId": "sandbox_1_event_hiddenstone_view"
+     }
+    },
+    "shopGoodData": {
+     "sandbox_1_good_1_wood": {
+      "itemId": "sandbox_1_wood",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 11
+     },
+     "sandbox_1_good_2_wood": {
+      "itemId": "sandbox_1_wood",
+      "count": 3,
+      "coinType": "GOLD",
+      "value": 33
+     },
+     "sandbox_1_good_3_wood": {
+      "itemId": "sandbox_1_wood",
+      "count": 5,
+      "coinType": "GOLD",
+      "value": 50
+     },
+     "sandbox_1_good_4_wood": {
+      "itemId": "sandbox_1_wood",
+      "count": 10,
+      "coinType": "GOLD",
+      "value": 100
+     },
+     "sandbox_1_good_14_water": {
+      "itemId": "sandbox_1_water",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 11
+     },
+     "sandbox_1_good_15_water": {
+      "itemId": "sandbox_1_water",
+      "count": 3,
+      "coinType": "GOLD",
+      "value": 33
+     },
+     "sandbox_1_good_16_water": {
+      "itemId": "sandbox_1_water",
+      "count": 5,
+      "coinType": "GOLD",
+      "value": 50
+     },
+     "sandbox_1_good_17_water": {
+      "itemId": "sandbox_1_water",
+      "count": 10,
+      "coinType": "GOLD",
+      "value": 100
+     },
+     "sandbox_1_good_25_stone": {
+      "itemId": "sandbox_1_stone",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 33
+     },
+     "sandbox_1_good_26_stone": {
+      "itemId": "sandbox_1_stone",
+      "count": 3,
+      "coinType": "GOLD",
+      "value": 90
+     },
+     "sandbox_1_good_27_stone": {
+      "itemId": "sandbox_1_stone",
+      "count": 5,
+      "coinType": "GOLD",
+      "value": 150
+     },
+     "sandbox_1_good_28_stone": {
+      "itemId": "sandbox_1_stone",
+      "count": 10,
+      "coinType": "GOLD",
+      "value": 300
+     },
+     "sandbox_1_good_35_iron": {
+      "itemId": "sandbox_1_iron",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 66
+     },
+     "sandbox_1_good_36_iron": {
+      "itemId": "sandbox_1_iron",
+      "count": 3,
+      "coinType": "GOLD",
+      "value": 180
+     },
+     "sandbox_1_good_37_iron": {
+      "itemId": "sandbox_1_iron",
+      "count": 5,
+      "coinType": "GOLD",
+      "value": 300
+     },
+     "sandbox_1_good_38_iron": {
+      "itemId": "sandbox_1_iron",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 66
+     },
+     "sandbox_1_good_47_diamond": {
+      "itemId": "sandbox_1_diamond",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 165
+     },
+     "sandbox_1_good_48_crab": {
+      "itemId": "sandbox_1_crab",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 22
+     },
+     "sandbox_1_good_49_crab": {
+      "itemId": "sandbox_1_crab",
+      "count": 3,
+      "coinType": "GOLD",
+      "value": 60
+     },
+     "sandbox_1_good_50_crab": {
+      "itemId": "sandbox_1_crab",
+      "count": 5,
+      "coinType": "GOLD",
+      "value": 100
+     },
+     "sandbox_1_good_51_crab": {
+      "itemId": "sandbox_1_crab",
+      "count": 10,
+      "coinType": "GOLD",
+      "value": 180
+     },
+     "sandbox_1_good_52_wheat": {
+      "itemId": "sandbox_1_wheat",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 33
+     },
+     "sandbox_1_good_53_wheat": {
+      "itemId": "sandbox_1_wheat",
+      "count": 3,
+      "coinType": "GOLD",
+      "value": 90
+     },
+     "sandbox_1_good_54_wheat": {
+      "itemId": "sandbox_1_wheat",
+      "count": 5,
+      "coinType": "GOLD",
+      "value": 150
+     },
+     "sandbox_1_good_55_wheat": {
+      "itemId": "sandbox_1_wheat",
+      "count": 10,
+      "coinType": "GOLD",
+      "value": 270
+     },
+     "sandbox_1_good_64_venison": {
+      "itemId": "sandbox_1_venison",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 55
+     },
+     "sandbox_1_good_65_venison": {
+      "itemId": "sandbox_1_venison",
+      "count": 3,
+      "coinType": "GOLD",
+      "value": 150
+     },
+     "sandbox_1_good_66_venison": {
+      "itemId": "sandbox_1_venison",
+      "count": 5,
+      "coinType": "GOLD",
+      "value": 250
+     },
+     "sandbox_1_good_67_venison": {
+      "itemId": "sandbox_1_venison",
+      "count": 10,
+      "coinType": "GOLD",
+      "value": 450
+     },
+     "sandbox_1_good_68_beef": {
+      "itemId": "sandbox_1_beef",
+      "count": 1,
+      "coinType": "GOLD",
+      "value": 66
+     }
+    },
+    "riftTerrainParamData": {
+     "sandbox_1_landscape_01": {
+      "id": "sandbox_1_landscape_01",
+      "desc": "평탄"
+     },
+     "sandbox_1_landscape_02": {
+      "id": "sandbox_1_landscape_02",
+      "desc": "험지"
+     }
+    },
+    "riftClimateParamData": {
+     "sandbox_1_climate_01": {
+      "id": "sandbox_1_climate_01",
+      "desc": "뇌우의 땅"
+     },
+     "sandbox_1_climate_02": {
+      "id": "sandbox_1_climate_02",
+      "desc": "가뭄의 땅"
+     }
+    },
+    "riftGlobalEffectData": {
+     "sandbox_1_special_01": {
+      "id": "sandbox_1_special_01",
+      "desc": "특별한 효과 없음"
+     },
+     "sandbox_1_special_02": {
+      "id": "sandbox_1_special_02",
+      "desc": "개방된 거점 1개당 아군 오퍼레이터의 공격력, 방어력, 최대 HP +10%"
+     }
+    },
+    "riftEnemyParamData": {
+     "sandbox_1_enemy_none": {
+      "id": "sandbox_1_enemy_none",
+      "desc": "원생태"
+     },
+     "sandbox_1_enemy_seaborn": {
+      "id": "sandbox_1_enemy_seaborn",
+      "desc": "시몬스터"
+     }
+    },
+    "riftSubTargetData": {
+     "sandbox_1_subquest_02": {
+      "id": "sandbox_1_subquest_02",
+      "name": "사냥 작전",
+      "desc": "야생동물 2마리 포획"
+     },
+     "sandbox_1_subquest_03": {
+      "id": "sandbox_1_subquest_03",
+      "name": "전투 작전",
+      "desc": "적 50명 처치"
+     }
+    },
+    "riftMainTargetData": {
+     "boss_hunt_1": {
+      "id": "boss_hunt_1",
+      "title": "대결",
+      "desc": "길을 잃은 거대 석상을 찾아서 처치",
+      "storyDesc": "의뢰인에게 가능한 한 빨리 목표를 죽여달라는 의뢰를 받았다. 얼른 출발하자.",
+      "targetDayCount": 5
+     },
+     "wild_hunt_1": {
+      "id": "wild_hunt_1",
+      "title": "사냥 시간",
+      "desc": "샌드스필 후프비스트를 찾아서 처치",
+      "storyDesc": "여기는 다른 곳에서 볼 수 없는 사냥감이 가득하다. 자, 이제 즐거운 사냥 시간이다.",
+      "targetDayCount": 4
+     }
+    },
+    "fixedRiftData": {
+     "fixed_dungeon_1": {
+      "riftId": "fixed_dungeon_1",
+      "riftName": "광기의 스파인드 셸비스트",
+      "rewardGroupId": "fixed_reward_1"
+     }
+    },
+    "riftDifficultyData": {
+     "difficulty_1": {
+      "id": "difficulty_1",
+      "riftId": "random_dungeon_1",
+      "desc": "모든 적의 공격력 +10%, HP +10%, 방어력 +15%, 마법 저항 +10",
+      "difficultyLevel": 1,
+      "rewardGroupId": "difficulty_1_reward"
+     },
+     "hunt_difficulty_0": {
+      "id": "hunt_difficulty_0",
+      "riftId": "hunt_dungeon_1",
+      "desc": "사냥터에 사냥용 발사대가 등장해 작전 지원, 오퍼레이터의 공격력, HP +40%",
+      "difficultyLevel": 0,
+      "rewardGroupId": "difficulty_7_reward"
+     },
+     "difficulty_0": {
+      "id": "difficulty_0",
+      "riftId": "random_dungeon_1",
+      "desc": "환경압력 효과 없음",
+      "difficultyLevel": 0,
+      "rewardGroupId": "difficulty_0_reward"
+     },
+     "hunt_difficulty_2": {
+      "id": "hunt_difficulty_2",
+      "riftId": "hunt_dungeon_1",
+      "desc": "사냥터에 사냥용 발사대가 등장하지 않음\n석재가 더 자주 출현",
+      "difficultyLevel": 2,
+      "rewardGroupId": "difficulty_9_reward"
+     }
+    },
+    "riftRewardDisplayData": {
+     "difficulty_1_reward": [
+      "sandbox_1_dimensioncoin",
+      "sandbox_1_diamond",
+      "sandbox_1_condiment",
+      "sandbox_1_sundry"
+     ],
+     "difficulty_7_reward": [
+      "sandbox_1_preserve"
+     ],
+     "difficulty_0_reward": [
+      "sandbox_1_dimensioncoin",
+      "sandbox_1_diamond",
+      "sandbox_1_condiment"
+     ],
+     "difficulty_9_reward": [
+      "sandbox_1_preserve"
+     ],
+     "fixed_reward_1": [
+      "sandbox_1_dimensioncoin",
+      "sandbox_1_condiment",
+      "sandbox_1_gold"
+     ]
+    },
+    "riftTeamBuffData": {
+     "warrior": [
+      {
+       "teamName": "전투 전문",
+       "buffDesc": "오퍼레이터가 적 저지 시 공격력 +10%",
+       "teamDesc": "전투 전문가들은 어떠한 도전도 두려워하지 않는다. 특히 1:1 대결은 더더욱. 가장 단순한 형태의 싸움에서도 그들은 쉽게 우위를 점한다."
+      },
+      {
+       "teamName": "전투 전문",
+       "buffDesc": "오퍼레이터가 적 저지 시 방어력 +20%, 배치 가능 인원수 +1",
+       "teamDesc": "전투 전문가들은 어떠한 도전도 두려워하지 않는다. 특히 1:1 대결은 더더욱. 가장 단순한 형태의 싸움에서도 그들은 쉽게 우위를 점한다."
+      },
+      {
+       "teamName": "전투 전문",
+       "buffDesc": "근거리 오퍼레이터의 저지 가능 수 +1, 배치 가능 인원수 +1",
+       "teamDesc": "전투 전문가들은 어떠한 도전도 두려워하지 않는다. 특히 1:1 대결은 더더욱. 가장 단순한 형태의 싸움에서도 그들은 쉽게 우위를 점한다."
+      }
+     ]
+    },
+    "riftConst": {
+     "randomDungeonId": "random_dungeon_1",
+     "huntDungeonId": "hunt_dungeon_1",
+     "fixedDungeonTypeName": "고유 낯선 지역",
+     "randomDungeonTypeName": "백변 낯선 지역",
+     "preyDungeonTypeName": "환수 낯선 지역",
+     "noTeamDescription": "낯선 지역 특유의 효과로, 탐험이 더욱 유리해집니다. 전술 성향 효과는 '기술 트리'를 통해 강화할 수 있습니다."
+    },
+    "enemyReplaceData": {
+     "rift_seaborn": {
+      "enemy_1001_bigbo": "enemy_1439_dslntf",
+      "enemy_1001_bigbo_2": "enemy_1438_dspred_2",
+      "enemy_1016_diaman": "enemy_1433_dsbasi_2"
+     }
+    },
+    "achievementData": {
+     "achieve_1_1": {
+      "id": "achieve_1_1",
+      "achievementType": [
+       "STORY",
+       "ALL"
+      ],
+      "raritySortId": 3,
+      "sortId": 1,
+      "name": "계획 변동",
+      "desc": "[제1막. 광기의 약탈자] 완료"
+     },
+     "achieve_1_2": {
+      "id": "achieve_1_2",
+      "achievementType": [
+       "STORY",
+       "ALL"
+      ],
+      "raritySortId": 2,
+      "sortId": 2,
+      "name": "보물은 어디에?",
+      "desc": "[제2막. 꿈틀대는 모래] 완료"
+     },
+     "achieve_1_3": {
+      "id": "achieve_1_3",
+      "achievementType": [
+       "STORY",
+       "ALL"
+      ],
+      "raritySortId": 1,
+      "sortId": 3,
+      "name": "되찾은 평화",
+      "desc": "[제3막. 아르살란의 그림자] 완료"
+     },
+     "achieve_3_33": {
+      "id": "achieve_3_33",
+      "achievementType": [
+       "EXPLORE",
+       "ALL"
+      ],
+      "raritySortId": 1,
+      "sortId": 70,
+      "name": "쓸모 있을까?",
+      "desc": "전투에서 환수 조련 도구 누적 1회 사용"
+     },
+     "achieve_3_34": {
+      "id": "achieve_3_34",
+      "achievementType": [
+       "EXPLORE",
+       "ALL"
+      ],
+      "raritySortId": 2,
+      "sortId": 71,
+      "name": "조련사",
+      "desc": "전투에서 환수 조련 도구 누적 10회 사용"
+     }
+    },
+    "achievementTypeData": {
+     "ALL": {
+      "achievementType": "ALL",
+      "name": "전체",
+      "sortId": 1
+     },
+     "STORY": {
+      "achievementType": "STORY",
+      "name": "과거 기록",
+      "sortId": 2
+     },
+     "EXPLORE": {
+      "achievementType": "EXPLORE",
+      "name": "탐험 발견",
+      "sortId": 4
+     },
+     "BUILD": {
+      "achievementType": "BUILD",
+      "name": "건설 발전",
+      "sortId": 3
+     }
+    },
+    "seasonData": {
+     "NONE": {
+      "seasonType": "NONE",
+      "name": "성수기",
+      "functionDesc": "특별한 효과 없음",
+      "description": "좋은 소식은 열심히 일하면 수확이 가득할 것이라는 것. 나쁜 소식은 뭐라도 해야 한다는 것.",
+      "color": "d8d769"
+     },
+     "DRY": {
+      "seasonType": "DRY",
+      "name": "건조기",
+      "functionDesc": "<재배키트>의 생산량 대폭 감소, <연못> 칸이 말라붙어 배치 가능한 상태로 변경",
+      "description": "너무 건조해서 비가 온 날보다 코피를 흘린 날이 더 많다.",
+      "color": "f6a924"
+     },
+     "RAINY": {
+      "seasonType": "RAINY",
+      "name": "우기",
+      "functionDesc": "모든 아군 오퍼레이터의 저지 가능 수 -1, 최대 HP -40%, <히든 플레임> 칸이 더 이상 대미지를 입히지 않음",
+      "description": "그치지 않는 장마…… 설마 푄 고온지대에 비가 이렇게 많이 올 줄이야. 이런 날씨는 싸울 기운도 나지 않는다.",
+      "color": "2491f6"
+     },
+     "CHALLENGE": {
+      "seasonType": "CHALLENGE",
+      "name": "험로 실험",
+      "functionDesc": "모든 거점의 날씨가 최악으로 변경, 모든 아군 오퍼레이터의 저지 가능 수 -1, 최대 HP -40%, <재배키트>의 생산량 대폭 감소",
+      "description": "아르살란의 데이터를 기반으로 한 실험 연산 모드! 실험 대상은 가장 심각한 압박 테스트를 받게 됩니다.",
+      "color": "ef4225"
+     }
+    },
+    "nodeBuffData": {
+     "z_1_3_buff": {
+      "runeId": "z_1_3_buff",
+      "name": "'통곡'",
+      "description": "오퍼레이터 배치 즉시 25초간 기절 (신비로운 증표 획득 시 해제)",
+      "extra": "정체 모를 소리에 뭔가 마음이 불안해진다"
+     }
+    },
+    "racingData": {
+     "racerBasicInfo": {
+      "enemy_7501_rmhslm": {
+       "racerId": "enemy_7501_rmhslm",
+       "sortId": 20,
+       "racerName": "작열 원석충",
+       "itemId": "sandbox_1_insect_1",
+       "attributeMaxValue": [
+        32,
+        60,
+        30,
+        30,
+        2
+       ]
+      },
+      "enemy_7506_rscrab": {
+       "racerId": "enemy_7506_rscrab",
+       "sortId": 6,
+       "racerName": "폭렬 원석충",
+       "itemId": "sandbox_1_insect_11",
+       "attributeMaxValue": [
+        40,
+        70,
+        10,
+        15,
+        3
+       ]
+      },
+      "enemy_7511_rxbl": {
+       "racerId": "enemy_7511_rxbl",
+       "sortId": 3,
+       "racerName": "날개 원석충",
+       "itemId": "sandbox_1_insect_18",
+       "attributeMaxValue": [
+        39,
+        25,
+        30,
+        16,
+        2
+       ]
+      },
+      "enemy_7512_rxbtd": {
+       "racerId": "enemy_7512_rxbtd",
+       "sortId": 1,
+       "racerName": "돌격 원석충",
+       "itemId": "sandbox_1_insect_19",
+       "attributeMaxValue": [
+        70,
+        15,
+        31,
+        21,
+        5
+       ]
+      }
+     },
+     "racerTalentInfo": {
+      "talent_racing_1": {
+       "talentId": "talent_racing_1",
+       "talentType": "LEARNED",
+       "desc": "경기 후반 순위가 하위권 3위 이내일 시 속도 +15"
+      },
+      "talent_racing_2": {
+       "talentId": "talent_racing_2",
+       "talentType": "LEARNED",
+       "desc": "경기 중 속도 +5"
+      },
+      "talent_racing_24": {
+       "talentId": "talent_racing_24",
+       "talentType": "BORN",
+       "desc": "탈진 상태 돌입 시 폭발, 주변의 모든 원석충에게 물리 대미지를 입힘"
+      }
+     },
+     "racerMedalInfo": {
+      "sandbox_1_racing_medal_1": {
+       "medalId": "sandbox_1_racing_medal_1",
+       "name": "에시눈나 챔피언 메달",
+       "desc": "에시눈나 랠리 레이스의 우승 증명"
+      },
+      "sandbox_1_racing_medal_4": {
+       "medalId": "sandbox_1_racing_medal_4",
+       "name": "두안나 챔피언 메달",
+       "desc": "두안나 크래시 레이스의 우승 증명"
+      },
+      "sandbox_1_racing_medal_7": {
+       "medalId": "sandbox_1_racing_medal_7",
+       "name": "시파르 챔피언 메달",
+       "desc": "시파르 클라이밍 레이스의 우승 증명"
+      }
+     },
+     "enemyItemMap": {
+      "enemy_1305_mhslim": "sandbox_1_insect_1",
+      "enemy_7018_scarab": "sandbox_1_insect_11",
+      "enemy_7044_xblbug": "sandbox_1_insect_18",
+      "enemy_7045_xbtd": "sandbox_1_insect_19"
+     },
+     "racingItemInfo": {
+      "item_racing_1": {
+       "racerItemId": "item_racing_1",
+       "name": "부스터",
+       "blackboard": [
+        {
+         "key": "key",
+         "value": 0.0,
+         "valueStr": "sandbox_1_racing_item[sprint]"
+        },
+        {
+         "key": "duration",
+         "value": 10.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "item_racing_2": {
+       "racerItemId": "item_racing_2",
+       "name": "견인기",
+       "blackboard": [
+        {
+         "key": "key",
+         "value": 0.0,
+         "valueStr": "sandbox_1_racing_item[magnet]"
+        },
+        {
+         "key": "duration",
+         "value": 10.0,
+         "valueStr": null
+        }
+       ]
+      },
+      "item_racing_3": {
+       "racerItemId": "item_racing_3",
+       "name": "흡입기",
+       "blackboard": [
+        {
+         "key": "key",
+         "value": 0.0,
+         "valueStr": "sandbox_1_racing_item[lifesteal]"
+        },
+        {
+         "key": "duration",
+         "value": 10.0,
+         "valueStr": null
+        }
+       ]
+      }
+     },
+     "constData": {
+      "attributeNameList": [
+       "속도",
+       "가속도",
+       "체력",
+       "지구력",
+       "무게"
+      ],
+      "racerMaxValue": [
+       70,
+       70,
+       70,
+       70,
+       5
+      ],
+      "bornTalentTitle": "기본 특성",
+      "learnedTalentTitle": "습득 특성"
+     }
+    },
+    "logisticsData": [
+     {
+      "id": "entryGuard",
+      "desc": "모든 오퍼레이터의 공격 대미지 <@cc.vup>{0}%</> 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용",
+      "profession": "WARRIOR",
+      "sortId": 2,
+      "levelParams": [
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "8"
+      ]
+     },
+     {
+      "id": "entryPioneer",
+      "desc": "작전 시 초기 배치 코스트 <@cc.vup>+{0}</>, 주둔지 또는 전초기지의 경우 추가로 <@cc.vup>+4</>",
+      "profession": "PIONEER",
+      "sortId": 1,
+      "levelParams": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     }
+    ],
+    "logisticsCharMapping": {
+     "2": {
+      "0": [
+       {
+        "levelUpperLimit": 40,
+        "charUpperLimit": 1
+       }
+      ],
+      "1": [
+       {
+        "levelUpperLimit": 54,
+        "charUpperLimit": 1
+       },
+       {
+        "levelUpperLimit": 55,
+        "charUpperLimit": 1
+       }
+      ]
+     },
+     "5": {
+      "0": [
+       {
+        "levelUpperLimit": 50,
+        "charUpperLimit": 1
+       }
+      ],
+      "1": [
+       {
+        "levelUpperLimit": 79,
+        "charUpperLimit": 1
+       },
+       {
+        "levelUpperLimit": 80,
+        "charUpperLimit": 1
+       }
+      ],
+      "2": [
+       {
+        "levelUpperLimit": 59,
+        "charUpperLimit": 2
+       },
+       {
+        "levelUpperLimit": 90,
+        "charUpperLimit": 3
+       }
+      ]
+     }
+    },
+    "runeDatas": {
+     "sandbox_1_building_19_buff": {
+      "id": "sandbox_1_building_19_buff",
+      "description": "작전 시 배치 가능 인원수 +1"
+     },
+     "sandbox_1_tactical_35_buff": {
+      "id": "sandbox_1_tactical_35_buff",
+      "description": "패시브, 전투 시 15초마다 배치 가능한 무작위 4개의 지상에 형광봉 배치, 형광봉 배치 시 주변 8칸의 적을 2초간 기절시킴 (휴대 시 작전당 자동으로 1개 소모)"
+     },
+     "sandbox_1_craft_1": {
+      "id": "sandbox_1_craft_1",
+      "description": "아르살란 수림 분포도, 목재 채집 가능"
+     },
+     "sandbox_1_craft_11": {
+      "id": "sandbox_1_craft_11",
+      "description": "모든 아군 오퍼레이터가 받는 원소 손상 -10%"
+     },
+     "node_upgrade_battle": {
+      "id": "node_upgrade_battle",
+      "description": "모든 오퍼레이터의 공격력 +15%"
+     },
+     "node_upgrade_scout": {
+      "id": "node_upgrade_scout",
+      "description": "모든 적의 이동 속도 -15%"
+     },
+     "sandbox_1_event_hiddenstone_view": {
+      "id": "sandbox_1_event_hiddenstone_view",
+      "description": "파묻힌 금속 상자의 위치 표시 (3일간 지속)"
+     },
+     "sandbox_1_monthly_1": {
+      "id": "sandbox_1_monthly_1",
+      "description": "적이 은신 상태에서 이동 속도 증가, 아군 오퍼레이터의 저지 가능 수 +1"
+     },
+     "sandbox_1_monthly_2": {
+      "id": "sandbox_1_monthly_2",
+      "description": "적의 이동 속도 증가, 아군이 받는 치료 효과 및 HP 회복 효과 +20%"
+     },
+     "sandbox_1_weather_thunder_storm": {
+      "id": "sandbox_1_weather_thunder_storm",
+      "description": "뇌폭: 초당 아군 오퍼레이터에 침식 손상 20 입힘, 40초마다 랜덤 2칸(범위 중첩 가능)의 x-6 범위 내 모든 유닛(적 포함, 시설 및 은신 적 미포함)에 800 트루 대미지를 입히고 3초간 시야를 밝히며, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.2/초"
+     },
+     "sandbox_1_weather_thunder": {
+      "id": "sandbox_1_weather_thunder",
+      "description": "낙뢰: 40초마다 랜덤 1칸의 x-6 범위 내 모든 유닛(적 포함, 시설 및 은신 적 미포함)에 800 트루 대미지를 입히고 3초간 시야를 밝히며, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.15/초"
+     },
+     "sandbox_1_weather_acid_rain": {
+      "id": "sandbox_1_weather_acid_rain",
+      "description": "침식비: 아군 오퍼레이터에 초당 침식 손상 20 입힘, 메탈 크랩 펌프의 SP 자연 회복 속도 +0.1/초"
+     },
+     "sandbox_1_food_0": {
+      "id": "sandbox_1_food_0",
+      "description": "최대 HP -10%, 공격력 +10%"
+     },
+     "sandbox_1_food_0_x": {
+      "id": "sandbox_1_food_0_x",
+      "description": "공격력 +15%"
+     },
+     "sandbox_1_food_1": {
+      "id": "sandbox_1_food_1",
+      "description": "최대 HP +8%, 방어력 +8%"
+     },
+     "sandbox_1_food_1_x": {
+      "id": "sandbox_1_food_1_x",
+      "description": "최대 HP +12%, 방어력 +12%"
+     },
+     "sandbox_1_food_2": {
+      "id": "sandbox_1_food_2",
+      "description": "최대 HP +10%"
+     },
+     "sandbox_1_food_2_x": {
+      "id": "sandbox_1_food_2_x",
+      "description": "배치 코스트 -1, 최대 HP +15%"
+     },
+     "sandbox_1_food_47": {
+      "id": "sandbox_1_food_47",
+      "description": "저지 가능 수 +2, 최대 HP +100%"
+     },
+     "sandbox_1_food_47_x": {
+      "id": "sandbox_1_food_47_x",
+      "description": "저지 가능 수 +2, 최대 HP +130%"
+     },
+     "sandbox_1_food_52": {
+      "id": "sandbox_1_food_52",
+      "description": "공격력과 최대 HP +25%, 저항 효과 획득, 쉽게 적의 목표가 되지 않음"
+     },
+     "sandbox_1_food_52_x": {
+      "id": "sandbox_1_food_52_x",
+      "description": "공격력과 최대 HP +35%, 저항 효과 획득, 쉽게 적의 목표가 되지 않음"
+     },
+     "sandbox_1_warrior_lv01": {
+      "id": "sandbox_1_warrior_lv01",
+      "description": "오퍼레이터가 적 저지 시 공격력 +10%"
+     },
+     "sandbox_1_warrior_lv02": {
+      "id": "sandbox_1_warrior_lv02",
+      "description": "오퍼레이터가 적 저지 시 방어력 +20%"
+     },
+     "sandbox_1_warrior_lv03": {
+      "id": "sandbox_1_warrior_lv03",
+      "description": "근거리 오퍼레이터의 저지 가능 수 +1"
+     },
+     "entry_guard_1": {
+      "id": "entry_guard_1",
+      "description": "모든 오퍼레이터가 입히는 대미지 2% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_2": {
+      "id": "entry_guard_2",
+      "description": "모든 오퍼레이터가 입히는 대미지 3% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_3": {
+      "id": "entry_guard_3",
+      "description": "모든 오퍼레이터가 입히는 대미지 4% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_4": {
+      "id": "entry_guard_4",
+      "description": "모든 오퍼레이터가 입히는 대미지 5% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_5": {
+      "id": "entry_guard_5",
+      "description": "모든 오퍼레이터가 입히는 대미지 6% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_guard_6": {
+      "id": "entry_guard_6",
+      "description": "모든 오퍼레이터가 입히는 대미지 8% 증가, 주둔지 또는 전초기지의 경우 2배 효과 적용"
+     },
+     "entry_pioneer_1": {
+      "id": "entry_pioneer_1",
+      "description": "작전 시 초기 배치 코스트 +1, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_2": {
+      "id": "entry_pioneer_2",
+      "description": "작전 시 초기 배치 코스트 +2, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_3": {
+      "id": "entry_pioneer_3",
+      "description": "작전 시 초기 배치 코스트 +3, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_4": {
+      "id": "entry_pioneer_4",
+      "description": "작전 시 초기 배치 코스트 +4, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_5": {
+      "id": "entry_pioneer_5",
+      "description": "작전 시 초기 배치 코스트 +5, 주둔지 또는 전초기지의 경우 추가로 +4"
+     },
+     "entry_pioneer_6": {
+      "id": "entry_pioneer_6",
+      "description": "작전 시 초기 배치 코스트 +6, 주둔지 또는 전초기지의 경우 추가로 +4"
+     }
+    }
+   }
+  }
+ },
+ "itemData": {
+  "sandbox_1_wood": {
+   "itemId": "sandbox_1_wood",
+   "itemType": "BUILDINGMAT",
+   "itemName": "목재",
+   "itemUsage": "가장 기본적인 건축 재료, 각종 건설에 사용된다.",
+   "itemDesc": "전에 누가 젖은 목재를 땔감으로 사용했고, 연기가 온 마을을 뒤덮어 대낮이 밤처럼 변한 적이 있다.",
+   "itemRarity": 1,
+   "sortId": 9020001,
+   "obtainApproach": "<채집터>에서 <잡목림>을 채집해 획득\n<거래소> 구매"
+  },
+  "sandbox_1_stone": {
+   "itemId": "sandbox_1_stone",
+   "itemType": "BUILDINGMAT",
+   "itemName": "석재",
+   "itemUsage": "자주 사용하는 건축 재료, 각종 건설에 사용된다.",
+   "itemDesc": "돌을 나르는 것도 기술이 필요하다. 허리 다치지 않도록 조심!",
+   "itemRarity": 2,
+   "sortId": 9020002,
+   "obtainApproach": "<채집터>에서 <거대 암석>을 채집해 획득\n<거래소> 구매"
+  },
+  "sandbox_1_iron": {
+   "itemId": "sandbox_1_iron",
+   "itemType": "BUILDINGMAT",
+   "itemName": "철광석",
+   "itemUsage": "강도가 높은 건축 재료, 각종 고급 시설 건설에 사용된다.",
+   "itemDesc": "채굴 시 분진과 유해가스를 흡입하지 않도록 주의! 자나 깨나 안전 조심!",
+   "itemRarity": 3,
+   "sortId": 9020004,
+   "obtainApproach": "<채집터>에서 <신비 광맥>을 채집해 획득\n<거래소> 구매"
+  },
+  "sandbox_1_diamond": {
+   "itemId": "sandbox_1_diamond",
+   "itemType": "BUILDINGMAT",
+   "itemName": "명징석",
+   "itemUsage": "강도가 매우 높은 건축 재료, 각종 고급 시설 건설에 사용된다.",
+   "itemDesc": "고급 재료의 일종, 너무 귀중해 일반적인 시설에서는 볼 수 없다.",
+   "itemRarity": 4,
+   "sortId": 9020007,
+   "obtainApproach": "<채집터>에서 <명징 광맥>을 채집해 획득"
+  },
+  "sandbox_1_water": {
+   "itemId": "sandbox_1_water",
+   "itemType": "SPECIALMAT",
+   "itemName": "맑은 물",
+   "itemUsage": "생존과 건설에 모두 필요한 자원, '청정 수역'에 '메탈 크랩 펌프'를 배치해 채집할 수 있다.",
+   "itemDesc": "식수로 바로 사용해도 되고 시설 건설에 사용해도 좋다.",
+   "itemRarity": 1,
+   "sortId": 9990997,
+   "obtainApproach": "채집 획득"
+  },
+  "sandbox_1_gold": {
+   "itemId": "sandbox_1_gold",
+   "itemType": "COIN",
+   "itemName": "순금 원석",
+   "itemUsage": "미가공 순금. 가치와 유통성 모두 높지 않다.",
+   "itemDesc": "그러나 여기에서만큼은 금빛 찬란한 물건이나 다름없다. 반드시 잘 보관할 것!",
+   "itemRarity": 0,
+   "sortId": 9990999,
+   "obtainApproach": "전투 중 확률 드랍"
+  },
+  "sandbox_1_dimensioncoin": {
+   "itemId": "sandbox_1_dimensioncoin",
+   "itemType": "COIN",
+   "itemName": "결정 파편",
+   "itemUsage": "낯선 지역에서 소량으로 산출되는 재료. 거래에 사용된다.",
+   "itemDesc": "현지에서는 이 광물로 직거래하는 전통이 있지만, 최근 과도한 채굴로 인해 낯선 지역에도 겨우 조각들만 남았다.",
+   "itemRarity": 0,
+   "sortId": 9990998,
+   "obtainApproach": "낯선 지역 전투 중 확률 드랍"
+  },
+  "sandbox_1_stamina": {
+   "itemId": "sandbox_1_stamina",
+   "itemType": "STAMINAPOT",
+   "itemName": "에너지음료",
+   "itemUsage": "오퍼레이터 활동에 필요한 음료. 일상적인 작전, 원정, 후방지원에 사용된다.",
+   "itemDesc": "가장 흔한 재료로 만든 음료지만, 마시면 무한한 힘이 솟아오른다.",
+   "itemRarity": 0,
+   "sortId": 9990995,
+   "obtainApproach": "<조리대> 획득"
+  },
+  "sandbox_1_sundry": {
+   "itemId": "sandbox_1_sundry",
+   "itemType": "PLACEHOLDER",
+   "itemName": "기타 드랍 아이템",
+   "itemUsage": "고정 드랍 아이템을 제외한 기타 드랍 아이템.",
+   "itemDesc": "현장을 정리할 때 발견된 드랍 아이템.",
+   "itemRarity": 0,
+   "sortId": 9990993,
+   "obtainApproach": "탐색하여 획득"
+  },
+  "sandbox_1_goodsundry": {
+   "itemId": "sandbox_1_goodsundry",
+   "itemType": "PLACEHOLDER",
+   "itemName": "고급 드랍 아이템",
+   "itemUsage": "고정 드랍 아이템을 제외한 기타 드랍 아이템.",
+   "itemDesc": "현장을 정리할 때 발견된 귀중한 드랍 아이템.",
+   "itemRarity": 0,
+   "sortId": 9990994,
+   "obtainApproach": "탐색하여 획득"
+  },
+  "sandbox_1_crab": {
+   "itemId": "sandbox_1_crab",
+   "itemType": "FOODMAT",
+   "itemName": "크랩 집게",
+   "itemUsage": "야생동물을 사냥하면 확률적으로 획득할 수 있는 식자재.",
+   "itemDesc": "크랙핀서의 감칠맛은 도저히 참을 수 없다. 이런 생물은 일부 식용 갯지렁이보다 맛이 몇 배는 더 뛰어나다.",
+   "itemRarity": 1,
+   "sortId": 9010002,
+   "obtainApproach": "<크랙핀서>, <결정화 크랙핀서>, <'집게돌이'> 처치 획득\n축사 산출\n<거래소> 구매"
+  },
+  "sandbox_1_wheat": {
+   "itemId": "sandbox_1_wheat",
+   "itemType": "FOODMAT",
+   "itemName": "벼",
+   "itemUsage": "흔히 볼 수 있는 식자재.",
+   "itemDesc": "생존에 필수인 몇 가지 식자재 중 하나이다.",
+   "itemRarity": 1,
+   "sortId": 9010001,
+   "obtainApproach": "전투 중 확률 드랍\n재배키트 산출\n<거래소> 구매"
+  },
+  "sandbox_1_venison": {
+   "itemId": "sandbox_1_venison",
+   "itemType": "FOODMAT",
+   "itemName": "고깃덩이",
+   "itemUsage": "야생동물을 사냥하면 확률적으로 획득할 수 있는 식자재.",
+   "itemDesc": "영양 만점에 식감이 부드럽고 맛도 좋아 다양한 식자재와 잘 어울린다.",
+   "itemRarity": 2,
+   "sortId": 9010004,
+   "obtainApproach": "<레포리비스트 숏혼>, <레포리비스트 롱혼> 처치 획득\n축사 산출\n<거래소> 구매"
+  },
+  "sandbox_1_beef": {
+   "itemId": "sandbox_1_beef",
+   "itemType": "FOODMAT",
+   "itemName": "뼈다귀 다리 살",
+   "itemUsage": "야생동물을 사냥하면 확률적으로 획득할 수 있는 식자재.",
+   "itemDesc": "단단한 뼈에 튼실한 살이 붙어 있으며 싱그러운 풀 냄새가 풍긴다.",
+   "itemRarity": 2,
+   "sortId": 9010005,
+   "obtainApproach": "<모스백비스트>, <러쉬 모스백비스트> 처치 획득\n축사 산출\n<거래소> 구매"
+  },
+  "sandbox_1_egg": {
+   "itemId": "sandbox_1_egg",
+   "itemType": "FOODMAT",
+   "itemName": "파울비스트 알",
+   "itemUsage": "야외에서 흔히 보이는 식자재.",
+   "itemDesc": "영양이 풍부하고 쉽게 구할 수 있어 모두가 좋아한다.",
+   "itemRarity": 1,
+   "sortId": 9000001,
+   "obtainApproach": "관목림 채집 획득"
+  },
+  "sandbox_1_sugar": {
+   "itemId": "sandbox_1_sugar",
+   "itemType": "FOODMAT",
+   "itemName": "마감초",
+   "itemUsage": "채집 시 획득할 수 있는 식자재.",
+   "itemDesc": "즙이 달콤한 야채. 마족이라 불리는 살카즈들이 가장 먼저 조미용 식자재로 사용해서 마감초라 부른다는 설이 있다.",
+   "itemRarity": 2,
+   "sortId": 9000004,
+   "obtainApproach": "관목림 채집 획득"
+  },
+  "sandbox_1_condiment": {
+   "itemId": "sandbox_1_condiment",
+   "itemType": "FOODMAT",
+   "itemName": "조미료",
+   "itemUsage": "낯선 지역에서 확률적으로 획득할 수 있는 양념.",
+   "itemDesc": "요리에 넣으면 식자재의 맛을 대폭 끌어올린다. 민간에서는 매우 인기가 많다.",
+   "itemRarity": 3,
+   "sortId": 9000006,
+   "obtainApproach": "낯선 지역 전투 중 확률 드랍"
+  },
+  "sandbox_1_preserve": {
+   "itemId": "sandbox_1_preserve",
+   "itemType": "FOODMAT",
+   "itemName": "방부용 암염",
+   "itemUsage": "환수 낯선 지역에서 얻을 수 있는 부재료로, 음식의 유통기한을 대폭 늘릴 수 있다.",
+   "itemDesc": "일종의 흰색 사각형 입자로, 현지에서는 음식의 보존에 자주 사용된다. 소문에 의하면 아르살란의 그늘진 곳에서 작은 망치로 바위를 가볍게 두드려도 우수수 떨어진다고 한다.",
+   "itemRarity": 3,
+   "sortId": 9000007,
+   "obtainApproach": "환수 낯선 지역 전투 중 확률 드랍"
+  },
+  "sandbox_1_alcohol": {
+   "itemId": "sandbox_1_alcohol",
+   "itemType": "FOODMAT",
+   "itemName": "양조주",
+   "itemUsage": "낯선 지역에서 확률적으로 얻을 수 있는 진귀한 부재료로, 음식이 제공하는 공격 속도를 대폭 증가시킨다.",
+   "itemDesc": "강이 마르기 전 아르살란에서 최고로 맛좋은 술. 지금은 아마 파괴되지 않은 땅굴이나 야수의 둥지에서만 발견할 수 있을 것이다.",
+   "itemRarity": 4,
+   "sortId": 9000011,
+   "obtainApproach": "환수 낯선 지역 전투 중 확률 드랍"
+  },
+  "sandbox_1_building_1": {
+   "itemId": "sandbox_1_building_1",
+   "itemType": "BUILDING",
+   "itemName": "재배키트",
+   "itemUsage": "배치 후 매일 일정량의 <벼> 산출",
+   "itemDesc": "생명 순환의 무대, 테라 문명의 기점.",
+   "itemRarity": 2,
+   "sortId": 1010001,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_building_2": {
+   "itemId": "sandbox_1_building_2",
+   "itemType": "BUILDING",
+   "itemName": "제련대 I",
+   "itemUsage": "<맑은 물>과 <철광석>으로 <순금 원석> 합성 가능",
+   "itemDesc": "순금 원석을 만들 수 있는 사설 제련대.\n생산물은 순금에 못 미치지만, 그래도 암시장의 용병들은 그 가치를 인정해 준다.",
+   "itemRarity": 2,
+   "sortId": 1010002,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_building_3": {
+   "itemId": "sandbox_1_building_3",
+   "itemType": "BUILDING",
+   "itemName": "제련대 II",
+   "itemUsage": "<맑은 물>과 <석재>로 <순금 원석> 합성 가능",
+   "itemDesc": "순금 원석을 만들 수 있는 사설 제련대.\n생산물은 순금에 못 미치지만, 그래도 암시장의 용병들은 그 가치를 인정해 준다.",
+   "itemRarity": 3,
+   "sortId": 1010005,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_building_4": {
+   "itemId": "sandbox_1_building_4",
+   "itemType": "BUILDING",
+   "itemName": "제련대 III",
+   "itemUsage": "<맑은 물>과 <목재>로 <순금 원석> 합성 가능",
+   "itemDesc": "순금 원석을 만들 수 있는 사설 제련대.\n생산물은 순금에 못 미치지만, 그래도 암시장의 용병들은 그 가치를 인정해 준다.",
+   "itemRarity": 4,
+   "sortId": 1010009,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_building_5": {
+   "itemId": "sandbox_1_building_5",
+   "itemType": "BUILDING",
+   "itemName": "감시초소 I",
+   "itemUsage": "범위 내 시야 정찰 가능",
+   "itemDesc": "야외에 주로 건설하는 정찰시설, 이 시설이 있는 한 적은 숨을 곳이 없다.",
+   "itemRarity": 1,
+   "sortId": 1000001,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_building_6": {
+   "itemId": "sandbox_1_building_6",
+   "itemType": "BUILDING",
+   "itemName": "감시초소 II",
+   "itemUsage": "더 넓은 범위 내 시야 정찰 가능, 더욱 튼튼하며 일정 시간 위장 효과 획득",
+   "itemDesc": "야외에 주로 건설하는 정찰시설, 이 시설이 있는 한 적은 숨을 곳이 없다.",
+   "itemRarity": 2,
+   "sortId": 1000005,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_building_7": {
+   "itemId": "sandbox_1_building_7",
+   "itemType": "BUILDING",
+   "itemName": "감시초소 III",
+   "itemUsage": "해당 거점을 전부 정찰 가능, 더욱 튼튼하며 위장 효과 획득",
+   "itemDesc": "야외에 주로 건설하는 정찰시설, 이 시설이 있는 한 적은 숨을 곳이 없다.",
+   "itemRarity": 3,
+   "sortId": 1000013,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_building_28": {
+   "itemId": "sandbox_1_building_28",
+   "itemType": "BUILDING",
+   "itemName": "분수대",
+   "itemUsage": "주둔지 장식 가능",
+   "itemDesc": "끊임없이 뿜어져 나오는 물보라가 공기를 적신다. 옆에 서 있으면 시원함이 느껴진다.",
+   "itemRarity": 4,
+   "sortId": 1010014,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_building_8": {
+   "itemId": "sandbox_1_building_8",
+   "itemType": "BUILDING",
+   "itemName": "도시풍 방벽 I",
+   "itemUsage": "배치 후 적의 진격로를 차단해 우회 유도",
+   "itemDesc": "투명하지만 단단하다. 마치 도시인의 예의상 깨지기 어려운 사회적 거리와 무형의 심리적 방어를 연상케 한다.\n좋은 사람인 건 알지만, 더 이상 가까이 오지 마시오.",
+   "itemRarity": 1,
+   "sortId": 1000002,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_tactical_1": {
+   "itemId": "sandbox_1_tactical_1",
+   "itemType": "TACTICAL",
+   "itemName": "상자: 포그머신",
+   "itemUsage": "주변 범위 내 적의 이동 속도 감소",
+   "itemDesc": "황무지에서 발견한 휴대용 도구, 적의 전진 속도를 장기간 늦출 수 있다.",
+   "itemRarity": 2,
+   "sortId": 1020008,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_tactical_2": {
+   "itemId": "sandbox_1_tactical_2",
+   "itemType": "TACTICAL",
+   "itemName": "상자: 코일",
+   "itemUsage": "다른 코일과 연결 후 전류를 생성해 지나가는 적에게 마법 대미지를 입히고, 적을 일시적으로 정지",
+   "itemDesc": "황무지에서 발견한 도구, 두 장치 사이에서 살상력이 높은 고압전류가 흐른다.",
+   "itemRarity": 3,
+   "sortId": 1020020,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_animal_1": {
+   "itemId": "sandbox_1_animal_1",
+   "itemType": "ANIMAL",
+   "itemName": "포획된 레포비스트 숏혼",
+   "itemUsage": "축사에서 사육 가능, 사육 시 확률적으로 식자재 산출",
+   "itemDesc": "녀석의 눈동자에서 들판에 대한 갈망이 흘러나온다.",
+   "itemRarity": 4,
+   "sortId": 1010017,
+   "obtainApproach": "포획 획득"
+  },
+  "sandbox_1_animal_11": {
+   "itemId": "sandbox_1_animal_11",
+   "itemType": "ANIMAL",
+   "itemName": "포획된 레포비스트 숏혼",
+   "itemUsage": "축사에서 사육 가능, 사육 시 확률적으로 식자재 산출",
+   "itemDesc": "녀석의 눈동자에서 들판에 대한 갈망이 흘러나온다.",
+   "itemRarity": 4,
+   "sortId": 1010032,
+   "obtainApproach": "포획 획득"
+  },
+  "sandbox_1_insect_1": {
+   "itemId": "sandbox_1_insect_1",
+   "itemType": "INSECT",
+   "itemName": "작열 원석충",
+   "itemUsage": "등록 후 회랑 원석충 축제 참가 가능",
+   "itemDesc": "이 작은 녀석은 느긋하게 먹이만 뜯고 있다. 당신의 시선에 아무런 관심도 두지 않은 채.",
+   "itemRarity": 4,
+   "sortId": 1030020,
+   "obtainApproach": "포획 획득"
+  },
+  "sandbox_1_craft_1": {
+   "itemId": "sandbox_1_craft_1",
+   "itemType": "CRAFT",
+   "itemName": "아르살란 수림 분포도",
+   "itemUsage": "[잡목림] 채굴 가능",
+   "itemDesc": "아르살란의 모든 목재 자원이 표기된 지도.",
+   "itemRarity": 0,
+   "sortId": 8000001,
+   "obtainApproach": "탐색하여 획득"
+  },
+  "sandbox_1_food_0": {
+   "itemId": "sandbox_1_food_0",
+   "itemType": "FOOD",
+   "itemName": "기묘한 혼합물",
+   "itemUsage": "？？？",
+   "itemDesc": "이걸 먹을 순 있나?\n글쎄, 배는 채워주겠지.",
+   "itemRarity": 1,
+   "sortId": 2000010,
+   "obtainApproach": "<조리대> 획득"
+  },
+  "sandbox_1_food_1": {
+   "itemId": "sandbox_1_food_1",
+   "itemType": "FOOD",
+   "itemName": "크랩살 비빔밥",
+   "itemUsage": "섭취 후 최대 HP, 방어력 소폭 증가",
+   "itemDesc": "따끈따끈한 잡곡 비빔밥에 크랙핀서 살코기를 얹은 것, 소박하지만 맛은 괜찮다.\n맛은 있는데, 대체…… 누가 크랙핀서 살코기를 얹어 먹을 생각을 했을까?",
+   "itemRarity": 1,
+   "sortId": 2000011,
+   "obtainApproach": "<조리대> 획득"
+  },
+  "sandbox_1_food_2": {
+   "itemId": "sandbox_1_food_2",
+   "itemType": "FOOD",
+   "itemName": "조미 건량",
+   "itemUsage": "섭취 후 최대 HP 소폭 증가",
+   "itemDesc": "비교적 소박한 인스턴트 건조식품으로 양념이 되어 있어 그럭저럭 먹을 만하다. 조미되지 않은 초판은 먹기 힘들다고 하여 '식용'이 아닌 '복용'이라는 평가도 있다.",
+   "itemRarity": 1,
+   "sortId": 2000012,
+   "obtainApproach": "<조리대> 획득"
+  },
+  "sandbox_1_food_47": {
+   "itemId": "sandbox_1_food_47",
+   "itemType": "FOOD",
+   "itemName": "우르수스 특제 햄세트",
+   "itemUsage": "무기한, 섭취 후 저지 가능 수 증가, 최대 HP 증가",
+   "itemDesc": "각종 영양소가 첨가된 우르수스 특제 햄세트.\n햄은 우르수스에서 유명한 음식이지만, 한 컬럼비아 회사가 컬럼비아 사람들의 호기심을 충족시켜주기 위해 이 햄세트를 만들었다.",
+   "itemRarity": 5,
+   "sortId": 6000060,
+   "obtainApproach": "<조리대> 획득"
+  },
+  "sandbox_1_food_52": {
+   "itemId": "sandbox_1_food_52",
+   "itemType": "FOOD",
+   "itemName": "이베리아 키틴질 큐브",
+   "itemUsage": "무기한, 섭취 후 공격력과 최대 HP 증가, 저항 효과 획득, 쉽게 적의 목표가 되지 않음",
+   "itemDesc": "“고요함” 이후, 충분한 음식이 없었던 이베리아인들은 딱 봐도 맛없어 보이는 키틴질을 맛있게 가공해 먹는 수밖에 없었다.\n유일한 문제는 많이 먹으면 심한 갈증이 생긴다는 것이다.",
+   "itemRarity": 4,
+   "sortId": 6000055,
+   "obtainApproach": "<조리대> 획득"
+  },
+  "sandbox_2_gold": {
+   "itemId": "sandbox_2_gold",
+   "itemType": "COIN",
+   "itemName": "순금 원석",
+   "itemUsage": "거래에 사용할 수 있는 화폐.",
+   "itemDesc": "미가공 순금. 가치와 유통성 모두 높지 않다. 그러나 여기에서만큼은 금빛 찬란한 물건이나 다름없다. 반드시 잘 보관할 것!",
+   "itemRarity": 0,
+   "sortId": 10001,
+   "obtainApproach": "전투 중 확률 드랍, 통합 시스템에서 획득"
+  },
+  "sandbox_1_building_19": {
+   "itemId": "sandbox_1_building_19",
+   "itemType": "BUILDING",
+   "itemName": "자원 기획실 I",
+   "itemUsage": "작전 시 추가로 배치 가능 인원수 +1",
+   "itemDesc": "주변 상황을 감지하여 현장 인원을 합리적으로 배치할 수 있다. 덕분에 소대 인원수 증가에 새로운 가능성을 제공했다.\n사람이 많으면 주먹도 많아지는 법, 주먹이 많아지면 승산도 높아진다.",
+   "itemRarity": 3,
+   "sortId": 1010006,
+   "obtainApproach": "<작업대> 획득"
+  },
+  "sandbox_1_tactical_35": {
+   "itemId": "sandbox_1_tactical_35",
+   "itemType": "TACTICAL",
+   "itemName": "형광봉 사출기",
+   "itemUsage": "일정 시간마다 배치 가능한 무작위 4개 위치에 형광봉 배치, 형광봉 배치 시 주변의 적이 기절\n(휴대 시 자동 소모, 패시브 발동)",
+   "itemDesc": "형광봉 다발 사출!\n하늘하늘 가벼워 보이는 표기용 도구여도 목표 근처에 떨어지면 상당한 대미지를 입힐 수 있다.",
+   "itemRarity": 2,
+   "sortId": 1050002,
+   "obtainApproach": "<작업대> 획득\n낯선 지역 전투 중 확률 드랍"
+  },
+  "sandbox_1_craft_11": {
+   "itemId": "sandbox_1_craft_11",
+   "itemType": "CRAFT",
+   "itemName": "리프레시 고글",
+   "itemUsage": "모든 아군 오퍼레이터가 받는 원소 손상 -10%",
+   "itemDesc": "머리가 맑아야 적의 공격으로 인한 지연감을 더 빨리 해소할 수 있다.",
+   "itemRarity": 0,
+   "sortId": 8000011,
+   "obtainApproach": "탐색하여 획득"
+  },
+  "sandbox_1_insect_11": {
+   "itemId": "sandbox_1_insect_11",
+   "itemType": "INSECT",
+   "itemName": "폭렬 원석충",
+   "itemUsage": "등록 후 회랑 원석충 축제 참가 가능",
+   "itemDesc": "이 작은 녀석은 느긋하게 먹이만 뜯고 있다. 당신의 시선에 아무런 관심도 두지 않은 채.",
+   "itemRarity": 4,
+   "sortId": 1030006,
+   "obtainApproach": "포획 획득"
+  },
+  "sandbox_1_insect_18": {
+   "itemId": "sandbox_1_insect_18",
+   "itemType": "INSECT",
+   "itemName": "날개 원석충",
+   "itemUsage": "등록 후 회랑 원석충 축제 참가 가능",
+   "itemDesc": "이 작은 녀석은 느긋하게 먹이만 뜯고 있다. 당신의 시선에 아무런 관심도 두지 않은 채.",
+   "itemRarity": 4,
+   "sortId": 1030003,
+   "obtainApproach": "포획 획득"
+  },
+  "sandbox_1_insect_19": {
+   "itemId": "sandbox_1_insect_19",
+   "itemType": "INSECT",
+   "itemName": "돌격 원석충",
+   "itemUsage": "등록 후 회랑 원석충 축제 참가 가능",
+   "itemDesc": "이 작은 녀석은 느긋하게 먹이만 뜯고 있다. 당신의 시선에 아무런 관심도 두지 않은 채.",
+   "itemRarity": 4,
+   "sortId": 1030001,
+   "obtainApproach": "포획 획득"
+  }
+ }
+}

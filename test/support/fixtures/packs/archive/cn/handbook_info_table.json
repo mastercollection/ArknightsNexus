@@ -1,0 +1,212 @@
+{
+ "handbookDict": {
+  "char_340_shwaz": {
+   "charID": "char_340_shwaz",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "【代号】黑\n【性别】女\n【战斗经验】二十年\n【出身地】雷姆必拓\n【生日】本人表示遗忘\n【种族】菲林\n【身高】169cm\n【矿石病感染情况】\n体表有源石结晶分布，参照医学检测报告，确认为感染者。",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "基础档案"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "【物理强度】标准\n【战场机动】优良\n【生理耐受】标准\n【战术规划】优良\n【战斗技巧】优良\n【源石技艺适应性】标准",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "综合体检测试"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "前汐斯塔市市长SP兼城市治安局局长，随干员锡兰共同加入罗德岛。",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "客观履历"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "造影检测结果显示，该干员体内脏器轮廓模糊，可见异常阴影，循环系统内源石颗粒检测异常，有矿石病感染迹象，现阶段可确认为矿石病感染者。",
+       "unLockType": "FAVOR",
+       "unLockParam": "25",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "临床诊断分析"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "不苟言笑的保镖。",
+       "unLockType": "FAVOR",
+       "unLockParam": "50",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "档案资料一"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "黑小姐有两面。",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "档案资料二"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "在汐斯塔市事件中，有一个比较容易被忽视的细节：我们已经知道，黑小姐对锡兰小姐本质上是溺爱的，但是，在事件中，她却选择站在了另一边，即使情有可原，但归根结底，这依然是一种背叛，事实上也因此引发了一些连锁反应。",
+       "unLockType": "FAVOR",
+       "unLockParam": "150",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "档案资料三"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "“……其实，习惯之后，杀人没有什么感觉。尤其是，当我杀的人全都是我的仇人的时候。",
+       "unLockType": "FAVOR",
+       "unLockParam": "200",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "档案资料四"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "有一种看法是，黑小姐这样的人，如若身处光明之中，她身上的黑暗也会逐渐褪去。",
+       "unLockType": "AWAKE",
+       "unLockParam": "2;1",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "晋升记录"
+    }
+   ]
+  },
+  "char_4241_renatu": {
+   "charID": "char_4241_renatu",
+   "storyTextAudio": [
+    {
+     "stories": [
+      {
+       "storyText": "【代号】初旬\n【性别】女\n【空窗期】四年\n【出身地】维多利亚\n【生日】2月25日\n【种族】萨卡兹\n【身高】174cm\n【矿石病感染情况】\n体表有源石结晶分布，参照医学检测报告，确认为感染者。",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "基础档案"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "【物理强度】普通\n【战场机动】标准\n【生理耐受】标准\n【战术规划】普通\n【战斗技巧】普通\n【源石技艺适应性】标准",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "综合体检测试"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "露希拉·奥帕尔，代号初旬，原伦蒂尼姆动物园饲养员，具有丰富的博物学、动物学相关知识及与动物长期相处的经验，现以野外考察员身份加入罗德岛，负责野外感染生物的考察及研究工作。",
+       "unLockType": "DIRECT",
+       "unLockParam": "",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "客观履历"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "造影检测结果显示，该干员体内脏器轮廓模糊，可见异常阴影，循环系统内源石颗粒检测异常，有矿石病感染迹象，现阶段可确认为矿石病感染者。",
+       "unLockType": "FAVOR",
+       "unLockParam": "25",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "临床诊断分析"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "尊敬的罗德岛制药公司：",
+       "unLockType": "FAVOR",
+       "unLockParam": "50",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "档案资料一"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "《试用期员工转正考核结果》",
+       "unLockType": "FAVOR",
+       "unLockParam": "100",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "档案资料二"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "“7月20日上午10时许，骑警队通报在伦蒂尼姆郊外东北方发现一辆损毁严重的载具，推测为车辆失控后撞击树木并翻覆所致，主副驾驶席上的两名萨卡兹男女均已身亡，后座的一名幼儿因儿童安全座椅的保护而幸免于难。据悉，这两名萨卡兹男女为警方正在通缉的走私犯，事件的详细经过仍在调查中，同时警方也在积极寻找该幼儿的其他亲属……”",
+       "unLockType": "FAVOR",
+       "unLockParam": "150",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "档案资料三"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "初旬偶尔仍会梦到某位梦城堡的小仙女，她们会在那片梦中的原野上相见，只是如今她已无需再披上另一副模样了。",
+       "unLockType": "FAVOR",
+       "unLockParam": "200",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "档案资料四"
+    },
+    {
+     "stories": [
+      {
+       "storyText": "就读于伦蒂尼姆圣马尔索学校三年级的柯迪·亨伯特小先生有一个秘密，没有和任何人说起过。",
+       "unLockType": "AWAKE",
+       "unLockParam": "2;1",
+       "patchIdList": null
+      }
+     ],
+     "storyTitle": "晋升记录"
+    }
+   ]
+  }
+ }
+}

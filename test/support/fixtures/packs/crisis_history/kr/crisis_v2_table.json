@@ -1,0 +1,63 @@
+{
+ "seasonInfoDataMap": {
+  "crisis_v2_season_1_1": {
+   "seasonId": "crisis_v2_season_1_1",
+   "startTs": 1717570800,
+   "endTs": 1718737199,
+   "name": "파이롤리시스 작전",
+   "medalGroupId": "medalGroupActivityCrisisV201",
+   "medalId": "medal_activity_1crisisv2_01",
+   "crisisV2SeasonCode": "#1"
+  },
+  "crisis_v2_season_3_1": {
+   "seasonId": "crisis_v2_season_3_1",
+   "startTs": 1755154800,
+   "endTs": 1756321199,
+   "name": "정죄 작전",
+   "medalGroupId": "medalGroupActivityCrisisV203",
+   "medalId": "medal_activity_3crisisv2_01",
+   "crisisV2SeasonCode": "#3"
+  },
+  "crisis_v2_season_4_1": {
+   "seasonId": "crisis_v2_season_4_1",
+   "startTs": 1769151600,
+   "endTs": 1770317999,
+   "name": "아크라이트 작전",
+   "medalGroupId": "medalGroupActivityCrisisV204",
+   "medalId": "medal_activity_4crisisv2_01",
+   "crisisV2SeasonCode": "#4"
+  },
+  "crisis_v2_season_5_1": {
+   "seasonId": "crisis_v2_season_5_1",
+   "startTs": 1796886000,
+   "endTs": 1798052399,
+   "name": "적묵 작전",
+   "medalGroupId": "medalGroupActivityCrisisV205",
+   "medalId": "medal_activity_5crisisv2_01",
+   "crisisV2SeasonCode": "#5"
+  }
+ },
+ "scoreLevelToAppraiseDataMap": {
+  "-1": {
+   "appraiseType": "RANK_D"
+  },
+  "0": {
+   "appraiseType": "RANK_C"
+  },
+  "50": {
+   "appraiseType": "RANK_B"
+  },
+  "150": {
+   "appraiseType": "RANK_A"
+  },
+  "300": {
+   "appraiseType": "RANK_S"
+  },
+  "400": {
+   "appraiseType": "RANK_SS"
+  },
+  "500": {
+   "appraiseType": "RANK_SSS"
+  }
+ }
+}

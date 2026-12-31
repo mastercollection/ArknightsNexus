@@ -12,9 +12,6 @@ import 'fake_http_client.dart';
 ///
 /// [labelSuffix] is appended to every faction, branch, recruitment tag and
 /// BA term name, standing for the region's language.
-///
-/// Besides the app's tables this serves `gacha_table.json` (recruitment
-/// tag names), which only the snapshot generator reads.
 Future<void> registerRawFixtures(
   FakeHttpClient http,
   RegionCode region, {
@@ -30,10 +27,7 @@ Future<void> registerRawFixtures(
     'VersionControl:$versionControl\n',
   );
 
-  for (final file in [
-    ...ArknightsDataSource.requiredTableFiles,
-    gachaTableFixture,
-  ]) {
+  for (final file in ArknightsDataSource.requiredTableFiles) {
     var content = await File('test/support/fixtures/raw/$file').readAsString();
     if (extraOperators.isNotEmpty) {
       content = _addOperators(file, content, extraOperators);
@@ -45,7 +39,7 @@ Future<void> registerRawFixtures(
   }
 }
 
-const gachaTableFixture = 'gacha_table.json';
+const gachaTableFixture = ArknightsDataSource.gachaTableFile;
 
 /// An operator released after the fixture ones, in list order (the last is
 /// the newest): a copy of Amiya named [name] whose elite 1 costs two

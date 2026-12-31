@@ -5,7 +5,8 @@ import 'nexus_messages.g.dart';
 import 'nexus_messages_extra.dart';
 
 /// Region selected in the top bar. Like the Tauri app's `useRegionPreference`,
-/// it drives both the data region and the UI language, and is not persisted.
+/// it drives both the data region and the UI language. The select stores the
+/// choice in the user's preferences; `restoreRegion` sets it at the start.
 final regionProvider = StateProvider<RegionCode>((ref) => RegionCode.kr);
 
 final i18nProvider = Provider<NexusI18n>((ref) {

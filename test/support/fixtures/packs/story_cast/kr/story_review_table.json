@@ -1,0 +1,47 @@
+{
+ "act17side": {
+  "id": "act17side",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyTxt": "activities/act17side/level_act17side_03_end"
+   }
+  ]
+ },
+ "act19side": {
+  "id": "act19side",
+  "entryType": "ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyTxt": "activities/act19side/level_act19side_01_beg"
+   }
+  ]
+ },
+ "act13mini": {
+  "id": "act13mini",
+  "entryType": "MINI_ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyTxt": "activities/act13mini/level_act13mini_st01"
+   }
+  ]
+ },
+ "act15mini": {
+  "id": "act15mini",
+  "entryType": "MINI_ACTIVITY",
+  "infoUnlockDatas": [
+   {
+    "storyTxt": "activities/act15mini/level_act15mini_st01"
+   }
+  ]
+ },
+ "story_weedy_set_1": {
+  "id": "story_weedy_set_1",
+  "entryType": "NONE",
+  "infoUnlockDatas": [
+   {
+    "storyTxt": "obt/memory/story_weedy_1_1"
+   }
+  ]
+ }
+}

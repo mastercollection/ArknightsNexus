@@ -5,7 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data_sources/region_code.dart';
+import '../features/search/search_entry.dart';
 import '../i18n/nexus_i18n.dart';
+import 'late_font_layout.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -19,9 +21,15 @@ class ArknightNexusApp extends ConsumerWidget {
       title: 'ArknightsNexus',
       theme: NexusTheme.dark(),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => _GlobalBackHandler(
-        onBack: () => ref.read(routerProvider).routerDelegate.popRoute(),
-        child: child!,
+      builder: (context, child) => LateFontLayout(
+        child: _GlobalBackHandler(
+          // Through the dispatcher, like the system's own back button.
+          onBack: () => (ref.read(routerProvider).backButtonDispatcher
+                  as RootBackButtonDispatcher)
+              .didPopRoute(),
+          onSearch: ref.watch(searchEnabledProvider) ? _openSearch : null,
+          child: child!,
+        ),
       ),
       locale: _materialLocales[ref.watch(regionProvider)],
       supportedLocales: _materialLocales.values,
@@ -31,6 +39,16 @@ class ArknightNexusApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
       ],
     );
+  }
+}
+
+/// Ctrl+K has no context of its own below the navigator. While a dialog or a
+/// sheet is open (the palette itself included) it does nothing: the page of a
+/// hit would open behind it.
+void _openSearch() {
+  final navigator = rootNavigatorKey.currentState;
+  if (navigator != null && !navigator.canPop()) {
+    openSearch(navigator.context);
   }
 }
 
@@ -48,11 +66,21 @@ const _materialLocales = <RegionCode, Locale>{
 /// Esc key. They run the same pop as Android's system back (dialogs first,
 /// then the page stack, then the shell's section rule); unlike Android,
 /// nothing happens when that reaches home, so the window never closes.
+///
+/// Ctrl+K and Cmd+K run [onSearch] here too, so they work on every page and
+/// from inside a text field.
 class _GlobalBackHandler extends StatelessWidget {
-  const _GlobalBackHandler({required this.onBack, required this.child});
+  const _GlobalBackHandler({
+    required this.onBack,
+    required this.child,
+    this.onSearch,
+  });
 
   final Future<bool> Function() onBack;
   final Widget child;
+
+  /// Null without a search palette.
+  final VoidCallback? onSearch;
 
   void _back() {
     onBack();
@@ -69,6 +97,8 @@ class _GlobalBackHandler extends StatelessWidget {
       child: CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.escape): _back,
+          if (onSearch case final onSearch?)
+            for (final activator in _searchActivators) activator: onSearch,
         },
         child: Focus(
           autofocus: true,
@@ -78,3 +108,12 @@ class _GlobalBackHandler extends StatelessWidget {
     );
   }
 }
+
+const _searchActivators = [
+  SingleActivator(
+    LogicalKeyboardKey.keyK,
+    control: true,
+    includeRepeats: false,
+  ),
+  SingleActivator(LogicalKeyboardKey.keyK, meta: true, includeRepeats: false),
+];

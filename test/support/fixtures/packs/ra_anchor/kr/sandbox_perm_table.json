@@ -1,0 +1,529 @@
+{
+ "itemData": {
+  "sandbox_2_gold": {
+   "itemName": "순금 원석",
+   "itemUsage": "거래에 사용할 수 있는 화폐.",
+   "itemDesc": "미가공 순금. 가치와 유통성 모두 높지 않다. 그러나 여기에서만큼은 금빛 찬란한 물건이나 다름없다. 반드시 잘 보관할 것!",
+   "obtainApproach": "전투 중 확률 드랍, 통합 시스템에서 획득"
+  },
+  "sandbox_2_dimensioncoin": {
+   "itemName": "결정 파편",
+   "itemUsage": "거래에 사용할 수 있는 화폐.",
+   "itemDesc": "광맥에서 채굴되는 희귀 금속으로, 구조가 약해 쉽게 부서진다. 맑은 광택 덕분에 보석 업계의 부유층에게 큰 인기를 끌고 있으며, 일부 지역에서는 화폐로 사용되기도 한다.",
+   "obtainApproach": "전투 중 확률 드랍"
+  },
+  "sandbox_2_wood": {
+   "itemName": "목재",
+   "itemUsage": "가장 기본적인 건축 재료, 각종 건설에 사용된다.",
+   "itemDesc": "전에 누가 젖은 목재를 땔감으로 사용했고, 연기가 온 마을을 뒤덮어 대낮이 밤처럼 변한 적이 있다.",
+   "obtainApproach": "채집 획득, 상점 구매"
+  },
+  "sandbox_2_stone": {
+   "itemName": "석재",
+   "itemUsage": "자주 사용하는 건축 재료, 각종 건설에 사용된다.",
+   "itemDesc": "돌을 나르는 것도 기술이 필요하다. 허리 다치지 않도록 조심!",
+   "obtainApproach": "채집 획득, 상점 구매"
+  },
+  "sandbox_2_iron": {
+   "itemName": "철광석",
+   "itemUsage": "강도가 높은 건축 재료, 각종 건설에 사용된다.",
+   "itemDesc": "채굴 시 분진과 유해가스를 흡입하지 않도록 주의! 자나 깨나 안전 조심!",
+   "obtainApproach": "채집 획득, 상점 구매"
+  },
+  "sandbox_2_wheat": {
+   "itemName": "벼",
+   "itemUsage": "흔히 볼 수 있는 식자재.",
+   "itemDesc": "생존에 필수인 몇 가지 식자재 중 하나이다.",
+   "obtainApproach": "생산 산물, 적 드랍, 상점 구매, 통합 시스템 획득"
+  },
+  "sandbox_2_venison": {
+   "itemName": "고깃덩이",
+   "itemUsage": "야생동물을 사냥하면 확률적으로 획득할 수 있는 식자재.",
+   "itemDesc": "영양 만점에 식감이 부드럽고 맛도 좋아 다양한 식자재와 잘 어울린다.",
+   "obtainApproach": "적 드랍, 상점 구매, 통합 시스템 획득"
+  },
+  "sandbox_2_beef": {
+   "itemName": "뼈다귀 다리 살",
+   "itemUsage": "야생동물을 사냥하면 확률적으로 획득할 수 있는 식자재.",
+   "itemDesc": "단단한 뼈에 튼실한 살이 붙어 있으며 싱그러운 풀 냄새가 풍긴다.",
+   "obtainApproach": "적 드랍, 상점 구매, 통합 시스템 획득"
+  },
+  "sandbox_2_water": {
+   "itemName": "맑은 물",
+   "itemUsage": "생존과 건설에 모두 필요한 자원, '청정 수역'에 '메탈 크랩 펌프'를 배치해 채집할 수 있다.",
+   "itemDesc": "식수로 바로 사용해도 되고 시설 건설에 사용해도 좋다.",
+   "obtainApproach": "채집 획득, 적 드랍, 상점 구매, 통합 시스템 획득"
+  },
+  "sandbox_2_mushroom": {
+   "itemName": "톱밥 버섯",
+   "itemUsage": "채집 시 획득할 수 있는 식자재.",
+   "itemDesc": "요리의 감칠맛을 올려주는 최고의 선택. 자체 감칠맛도 만만치 않다. 독버섯 조심!",
+   "obtainApproach": "적 드랍, 상점 구매"
+  },
+  "sandbox_2_peper": {
+   "itemName": "야생 레드혼",
+   "itemUsage": "채집 시 획득할 수 있는 식자재.",
+   "itemDesc": "약간 자극적인 맛의 야생 산초. 아주 매운 개체도 있으니 조심하도록!",
+   "obtainApproach": "적 드랍, 상점 구매"
+  },
+  "sandbox_2_sugar": {
+   "itemName": "마감초",
+   "itemUsage": "채집 시 획득할 수 있는 식자재.",
+   "itemDesc": "즙이 달콤한 야채. 마족이라 불리는 살카즈들이 가장 먼저 조미용 식자재로 사용해서 마감초라 부른다는 설이 있다.",
+   "obtainApproach": "적 드랍, 상점 구매"
+  },
+  "sandbox_2_horn": {
+   "itemName": "유향선",
+   "itemUsage": "확률적으로 획득할 수 있는 양념.",
+   "itemDesc": "소량만 첨가해도 독특한 향이 요리에 색다른 풍미를 가져다준다.",
+   "obtainApproach": "적 드랍, 상점 구매"
+  },
+  "sandbox_2_salt": {
+   "itemName": "조미료",
+   "itemUsage": "확률적으로 획득할 수 있는 양념.",
+   "itemDesc": "요리에 넣으면 식자재의 맛을 대폭 끌어올린다. 민간에서는 매우 인기가 많다.",
+   "obtainApproach": "적 드랍, 상점 구매"
+  },
+  "sandbox_2_wings": {
+   "itemName": "파울 파우더",
+   "itemUsage": "확률적으로 획득할 수 있는 양념.",
+   "itemDesc": "만물이 소생할 때면 일부 야수들이 파울비스트 둥지에서 특유의 분비물을 꺼내오곤 하는데, 이것이 바로 널리 사랑받는 향신료의 기원이다.",
+   "obtainApproach": "적 드랍, 상점 구매"
+  },
+  "sandbox_2_puree": {
+   "itemName": "아이스 퓌레",
+   "itemUsage": "확률적으로 획득할 수 있는 양념.",
+   "itemDesc": "요리할 때 한 방울만 넣어도 음식의 향기가 집안 가득 퍼져나간다.",
+   "obtainApproach": "적 드랍, 상점 구매"
+  },
+  "sandbox_2_mud": {
+   "itemName": "플라워 슈거",
+   "itemUsage": "확률적으로 획득할 수 있는 양념.",
+   "itemDesc": "단 음식을 좋아하는 오퍼레이터들에게, 이렇게 달콤하고 맛있는 양념은 많을수록 좋다.",
+   "obtainApproach": "적 드랍, 상점 구매"
+  },
+  "sandbox_2_plank": {
+   "itemName": "목판",
+   "itemUsage": "가공된 건축 재료, 각종 건설에 사용된다.",
+   "itemDesc": "목재를 가공해 얻은 목판.\n품질이 아주 뛰어나서, 앞뒤 어느 쪽으로 만져도 나무 가시에 찔릴 걱정이 없다!",
+   "obtainApproach": "가공 산물, 상점 구매"
+  },
+  "sandbox_2_brick": {
+   "itemName": "석판",
+   "itemUsage": "가공된 건축 재료, 각종 건설에 사용된다.",
+   "itemDesc": "석재를 가공해 얻은 석판.\n상당히 무거워서, 옮기다가 허리를 삐끗할 확률이 더 올라갔다.",
+   "obtainApproach": "가공 산물, 상점 구매"
+  },
+  "sandbox_2_steel": {
+   "itemName": "금속판",
+   "itemUsage": "가공된 건축 재료, 각종 건설에 사용된다.",
+   "itemDesc": "철광석을 가공해 얻은 금속판.\n앞을 지날 때면 홀쭉해지거나 통통하게 비춘 자신의 기묘한 모습을 볼 수 있다.",
+   "obtainApproach": "가공 산물, 상점 구매"
+  },
+  "sandbox_2_wool": {
+   "itemName": "털실",
+   "itemUsage": "가공 또는 거래에 사용된다.",
+   "itemDesc": "레포리비스트를 사육하거나 처치해 얻은 털실.\n털을 깎을 때 기분이 상한 레포리비스트에게 차일 수도 있으니 조심할 것!",
+   "obtainApproach": "야생동물 드랍, 사육 산물, 상점 구매"
+  },
+  "sandbox_2_rice": {
+   "itemName": "쌀",
+   "itemUsage": "가공 또는 거래에 사용된다.",
+   "itemDesc": "벼를 가공해 얻은 쌀.\n향이 코를 찌른다. 갓 지은 밥은 얼마나 맛있을지 상상조차 되지 않는다.",
+   "obtainApproach": "가공 산물, 상점 구매"
+  },
+  "sandbox_2_rations": {
+   "itemName": "식량 상자",
+   "itemUsage": "임무 아이템 또는 거래에 사용된다.",
+   "itemDesc": "대량의 쌀과 목판을 가공해 얻은 식량.\n휴대는 간편하나, 맛은……",
+   "obtainApproach": "가공 산물, 상점 구매"
+  },
+  "sandbox_2_wine": {
+   "itemName": "음료 상자",
+   "itemUsage": "임무 아이템 또는 거래에 사용된다.",
+   "itemDesc": "대량의 벼와 맑은 물을 가공해 얻은 음료.\n음료를 마실 때 안에 든 밥알을 씹는 것도 큰 즐거움이다.",
+   "obtainApproach": "가공 산물, 상점 구매"
+  },
+  "sandbox_2_building_infrastructure_1": {
+   "itemName": "임시 채집기지",
+   "itemUsage": "<채집 요원>을 운용해 <잡목림>, <거대 암석>, <신비 광맥> 등 자원 채집 가능, <채집 요원> 최대 3대 생산, <채집기지> 최대 5개 배치 가능",
+   "itemDesc": "채집 범위를 넓히기 위해 설치한 임시 채집기지. 몸집은 작지만 성능은 매우 뛰어나다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_building_infrastructure_2": {
+   "itemName": "통신기지",
+   "itemUsage": "범위 내 시야 정찰 가능, 공격 범위를 채집기지의 범위가 연장된 것으로 간주",
+   "itemDesc": "많이 설치할수록 관측 범위가 넓어지며, 전에 도달하기 어려웠던 지역도 안심하고 진입할 수 있다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_building_infrastructure_9": {
+   "itemName": "보급차 직선 궤도",
+   "itemUsage": "보급차가 위에서 운행 가능",
+   "itemDesc": "신기지의 원활한 건설을 위해 엔지니어링부에서 설계한 종합정비 보급차의 직선 궤도. 설치할수록 더 멀리 이동한다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_building_process_1": {
+   "itemName": "건자재 가공대",
+   "itemUsage": "[Lv1] 목재→목판\n[Lv1] 석재→석판\n[Lv1] 철광석→금속판",
+   "itemDesc": "석재, 목재, 철광석을 제품으로 가공하는 작업대. 최소한의 기본 기능만을 갖추었으나, 필수적인 역할을 수행한다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_building_producer_4": {
+   "itemName": "벼 모종",
+   "itemUsage": "벼 산출, 치료받을 수 있으며, HP가 가득 찰 시 수확 가능",
+   "itemDesc": "벼의 모종. 버든비스트, 스톡비스트, 무스비스트, 치스티비스트, 클라우드비스트, 백비스트 등등등등 짐승에게 먹히지 않도록 잘 관리할 것!",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_tactical_2": {
+   "itemName": "황무지 상자: 럼블",
+   "itemUsage": "주변 4칸 범위 내 적을 일정 시간 기절",
+   "itemDesc": "황무지에서 발견한 휴대용 도구, 적을 기절시킬 수 있다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_recipe_infrastructure_1": {
+   "itemName": "임시 채집기지 도면",
+   "itemUsage": "[임시 채집기지] 개방: <채집 요원>을 운용해 범위 내 자원 채집 가능",
+   "itemDesc": "채집 범위를 넓히기 위해 설치한 임시 채집기지. 몸집은 작지만 성능은 매우 뛰어나다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_infrastructure_2": {
+   "itemName": "통신기지 도면",
+   "itemUsage": "[통신기지] 개방: 범위 내 시야 정찰 가능, 공격 범위를 채집기지의 범위가 연장된 것으로 간주",
+   "itemDesc": "많이 설치할수록 관측 범위가 넓어지며, 전에 도달하기 어려웠던 지역도 안심하고 진입할 수 있다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_infrastructure_3": {
+   "itemName": "고지대 공사 도면",
+   "itemUsage": "[고지대 공사] 개방: 배치 후 위에 원거리 오퍼레이터 배치 가능",
+   "itemDesc": "아주 흔한 방어 시설. 높이만 충분하다면 그 위에서 절대적인 작전 우위를 가져갈 수 있다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_infrastructure_9": {
+   "itemName": "보급차 직선 궤도 도면",
+   "itemUsage": "[보급차 직선 궤도] 개방: 보급차가 위에서 운행 가능",
+   "itemDesc": "신기지의 원활한 건설을 위해 엔지니어링부에서 설계한 종합정비 보급차의 직선 궤도. 설치할수록 더 멀리 이동한다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_infrastructure_10": {
+   "itemName": "보급차 코너 궤도 도면",
+   "itemUsage": "[보급차 코너 궤도] 개방: 보급차가 위에서 운행 가능",
+   "itemDesc": "신기지의 원활한 건설을 위해 엔지니어링부에서 설계한 종합정비 보급차의 코너 궤도. 회전할수록 더 넓게 이동한다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_process_1": {
+   "itemName": "건자재 가공대 도면",
+   "itemUsage": "[건자재 가공대] 개방\n[Lv1] 목재→목판\n[Lv1] 석재→석판\n[Lv1] 철광석→금속판",
+   "itemDesc": "석재, 목재, 철광석을 제품으로 가공하는 작업대. 최소한의 기본 기능만을 갖추었으나, 필수적인 역할을 수행한다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_process_2": {
+   "itemName": "벼 가공대 도면",
+   "itemUsage": "[벼 가공대] 개방\n[Lv2] 벼→쌀\n[Lv1] 벼→접착제",
+   "itemDesc": "벼를 제품으로 가공하는 작업대. 선밸리 공업 측에서 농번기 전용 무료 수리 서비스도 제공한다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_process_3": {
+   "itemName": "건조 아마 가공대 도면",
+   "itemUsage": "[건조 아마 가공대] 개방\n[Lv2] 건조 아마→원단\n[Lv1] 건조 아마→영양 농축액",
+   "itemDesc": "건조 아마를 제품으로 가공하는 작업대. 평범한 삼 밧줄부터 작은 아마 씨앗까지, 무엇이든 예상치 못한 에너지를 추출할 수 있다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_producer_1": {
+   "itemName": "잡목림 재생소 도면",
+   "itemUsage": "[잡목림 재생소] 개방: 스킬 발동 시 공격 범위 내 모든 칸에 일정 확률로 <잡목림> 1개 생성",
+   "itemDesc": "오리지늄 아츠를 활용하여 나무의 성장을 촉진하는 자원 재생소. 가정용 화분에는 적합하지 않다. 식물이 과도하게 자라 발코니를 점거하는 사태가 없도록, 제품 설명서를 숙지할 것.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_producer_2": {
+   "itemName": "거대 암석 재생소 도면",
+   "itemUsage": "[거대 암석 재생소] 개방: 스킬 발동 시 공격 범위 내 모든 칸에 일정 확률로 <거대 암석> 1개 생성",
+   "itemDesc": "고압 고온 기술을 활용하여 석재 형성을 촉진하는 자원 재생소. 이건 결코 마법이 아니다!",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_producer_3": {
+   "itemName": "신비 광맥 재생소 도면",
+   "itemUsage": "[신비 광맥 재생소] 개방: 스킬 발동 시 공격 범위 내 모든 칸에 일정 확률로 <신비 광맥> 1개 생성",
+   "itemDesc": "고압 고온 기술을 활용하여 철광석 형성을 촉진하는 자원 재생소. 자원을 합리적으로 계획하고 활용할 것!",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_producer_4": {
+   "itemName": "벼 모종 도면",
+   "itemUsage": "[벼 모종] 개방: 벼 산출, 치료받을 수 있으며, HP가 가득 찰 시 수확 가능",
+   "itemDesc": "벼의 모종. 버든비스트, 스톡비스트, 무스비스트, 치스티비스트, 클라우드비스트, 백비스트 등등등등 짐승에게 먹히지 않도록 잘 관리할 것!",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_producer_5": {
+   "itemName": "아마 모종 도면",
+   "itemUsage": "[아마 모종] 개방: 건조 아마 산출, 치료받을 수 있으며, HP가 가득 찰 시 수확 가능",
+   "itemDesc": "아마의 모종. 버든비스트, 스톡비스트, 무스비스트, 치스티비스트, 클라우드비스트, 백비스트 등등등등 짐승에게 먹히지 않도록 잘 관리할 것!",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_producer_7": {
+   "itemName": "메탈 크랩 펌프 도면",
+   "itemUsage": "[메탈 크랩 펌프] 개방: 청정 수역의 맑은 물 채집 가능, 공격 범위 내에 있는 오퍼레이터 또는 소환물 1개당 SP 자연 회복 속도 증가",
+   "itemDesc": "물을 확보하기 위한 자동화 장치, 수역에 배치하면 쉽게 물을 얻을 수 있다.\n초기 디자인은 메탈 크랩에서 영감을 받았다고 하는데, 야생 메탈 크랩이 자꾸 경쟁자로 여겨 공격하는 바람에 지금의 모양으로 변경되었다고 한다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_tactical_2": {
+   "itemName": "럼블 도면",
+   "itemUsage": "[황무지 상자: 럼블] 개방: 주변 4칸 범위 내 적을 일정 시간 기절",
+   "itemDesc": "황무지에서 발견한 휴대용 도구, 적을 기절시킬 수 있다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_recipe_tactical_6": {
+   "itemName": "얼음 폭탄 II 도면",
+   "itemUsage": "[얼음 폭탄 II] 개방: 범위 내 적에게 일정 시간 동안 빙결 효과 부여",
+   "itemDesc": "캔에 인공 눈과 얼음이 가득 차 있는 기묘한 물건.\n과거, 이 캔은 영화 촬영에서 설경을 만드는 데 꼭 필요한 소품이었지만, 어느 날 어떤 소품사가 안에 뭔가를 넣은 후부터……",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_relic_2": {
+   "itemName": "낡은 망치",
+   "itemUsage": "채집기지 및 임시 채집기지의 최대 SP 소모량 -30%",
+   "itemDesc": "손에 착착 감기는 망치. 잘 작동하지 않는 기계를 힘껏 내리치면 금세 예전처럼 복구된다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_relic_7": {
+   "itemName": "엔지니어링부 부품",
+   "itemUsage": "모든 가공 시설의 최대 SP 소모량 -15%",
+   "itemDesc": "작다고 얕보지 마라, 그 역할은 결코 작지 않으니까.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_relic_8": {
+   "itemName": "스마트 제어 패널",
+   "itemUsage": "오퍼레이터 공격 범위 내 건물 수량이 3개 이상인 경우, 스킬이 자동으로 발동",
+   "itemDesc": "클로저는 줄곧 로도스 아일랜드 제어 시스템의 완전 자동화를 구현하려 노력해왔다. 그리고 이것이 그 첫걸음이다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_relic_11": {
+   "itemName": "수력 발전기",
+   "itemUsage": "물 지형 및 주변 4칸에 배치된 생산 시설 및 가공 시설의 SP 자연 회복 속도 +0.2/초",
+   "itemDesc": "자연의 힘을 빌리는 법을 익혀라.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_animal_1": {
+   "itemName": "레포리비스트 숏혼",
+   "itemUsage": "축사에서 사육 가능, 사육 시 <털실> 산출",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "포획 획득, 상점 구매"
+  },
+  "sandbox_2_animal_s_1": {
+   "itemName": "섬광 레포리비스트 숏혼",
+   "itemUsage": "축사에서 사육 가능, 사육 시 대량의 <털실> 산출",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "포획 획득, 상점 구매"
+  },
+  "sandbox_2_food_1": {
+   "itemName": "카시미어 기사 보충제 레시피",
+   "itemUsage": "휴식기에 푸드트럭에서 조리 가능.\n스킬의 SP 소모량 -20%",
+   "itemDesc": "색깔만 봐도 갖고 싶은 욕망이 솟구치고, 지나쳐도 다시 뒤돌아보게 만든다.\n마시고 나면 정신이 맑아진다. 전에 판매 측이 빛의 기사가 경기 전에 이걸 마셨다고 하자 사람들이 벌떼같이 몰려들었다고 한다.",
+   "obtainApproach": "기본 개방"
+  },
+  "sandbox_2_food_2": {
+   "itemName": "탄단지 큐브 레시피",
+   "itemUsage": "휴식기에 푸드트럭에서 조리 가능.\n스킬을 1회 발동할 때마다 공격 속도 +5, 최대 6회 중첩",
+   "itemDesc": "인체에 필요한 탄수화물, 단백질, 지방을 일정 비율에 따라 배합한 큐브, 사용자가 원하는 대로 직접 배합해도 된다. 제조가 간단하고 휴대하기도 편하다.\n탐험가의 배낭에서 흔히 볼 수 있는 음식이다.",
+   "obtainApproach": "기본 개방"
+  },
+  "sandbox_2_building_base_pdline_1": {
+   "itemName": "코어 에너지 스테이션",
+   "itemUsage": "일정 효율로 에너지를 건설 부품으로 변환",
+   "itemDesc": "로도스 아일랜드 에너지 생산 라인 시스템의 핵심. 클로저는 이 자랑스러운 걸작을 전시하며 입장료를 받을까 고민했지만, 결국 그 계획은 흐지부지되고 말았다.",
+   "obtainApproach": "스토리 획득"
+  },
+  "sandbox_2_building_base_pdline_2": {
+   "itemName": "코어 에너지 스테이션",
+   "itemUsage": "일정 효율로 에너지를 건설 부품으로 변환",
+   "itemDesc": "로도스 아일랜드 에너지 생산 라인 시스템의 핵심. 클로저는 이 자랑스러운 걸작을 전시하며 입장료를 받을까 고민했지만, 결국 그 계획은 흐지부지되고 말았다.",
+   "obtainApproach": "건물 업그레이드 획득"
+  },
+  "sandbox_2_building_base_pdline_3": {
+   "itemName": "코어 에너지 스테이션",
+   "itemUsage": "일정 효율로 에너지를 건설 부품 및 건설 장치로 변환",
+   "itemDesc": "로도스 아일랜드 에너지 생산 라인 시스템의 핵심. 클로저는 이 자랑스러운 걸작을 전시하며 입장료를 받을까 고민했지만, 결국 그 계획은 흐지부지되고 말았다.",
+   "obtainApproach": "건물 업그레이드 획득"
+  },
+  "sandbox_2_building_base_pdline_4": {
+   "itemName": "코어 에너지 스테이션",
+   "itemUsage": "일정 효율로 에너지를 건설 부품 및 건설 장치로 변환",
+   "itemDesc": "로도스 아일랜드 에너지 생산 라인 시스템의 핵심. 클로저는 이 자랑스러운 걸작을 전시하며 입장료를 받을까 고민했지만, 결국 그 계획은 흐지부지되고 말았다.",
+   "obtainApproach": "건물 업그레이드 획득"
+  },
+  "sandbox_2_building_base_pdline_9": {
+   "itemName": "목재 에너지 전환 장치",
+   "itemUsage": "범위 내에 <목재 처리 센터> 존재 시 활성화, 활성화 후 에너지 15 제공",
+   "itemDesc": "목재 원료를 에너지로 변환할 수 있는 장치. THRM-EX는 이처럼 기능이 뛰어난 장치에 대해 일종의 '부러움'을 표하며, 자신도 저렇게 강력해 보였으면 좋겠다는 소망을 드러냈다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_building_base_pdline_10": {
+   "itemName": "목재 에너지 전환 장치",
+   "itemUsage": "범위 내에 <목재 처리 센터> 존재 시 활성화, 활성화 후 에너지 18 제공",
+   "itemDesc": "목재 원료를 에너지로 변환할 수 있는 장치. THRM-EX는 이처럼 기능이 뛰어난 장치에 대해 일종의 '부러움'을 표하며, 자신도 저렇게 강력해 보였으면 좋겠다는 소망을 드러냈다.",
+   "obtainApproach": "건물 업그레이드 획득"
+  },
+  "sandbox_2_building_base_path_1": {
+   "itemName": "도로",
+   "itemUsage": "로도스 아일랜드 신기지에 설치한 도로, 건설 평점 +5",
+   "itemDesc": "잘 정비된 매끄럽고 평평한 노면. 경계가 확실하여 걷다 보면 마음이 편안해진다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_building_base_agriculture_4": {
+   "itemName": "아마 재배용기",
+   "itemUsage": "건설 평점 +20\n로도스 아일랜드 신기지에 <아마 재배용기> 또는 <아마 모종> 1개 배치할 때마다, 스테이지 내 <아마 모종>이 초당 추가로 HP 5 회복, 최대 25/초",
+   "itemDesc": "아마 전용 재배용기. 최고급 영양토를 사용하여 아마가 더 빠르고 효율적으로 자란다.\n이런 방식으로 재배한 작물이 전문가에게 안전하고 건강하다는 판정을 받았음에도 불구하고, 여전히 보수적인 사람들은 이를 의심의 눈초리로 바라본다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_building_base_agriculture_6": {
+   "itemName": "대형 축사",
+   "itemUsage": "대형 야생동물 사육 가능, 건설 평점 +240\n로도스 아일랜드 신기지에 <대형 축사> 1개 또는 <소형 축사> 9개 배치 시, 스테이지 초기에 <고급 비스트 트랩> 획득, 최대 2개",
+   "itemDesc": "아주 실용적인 대형 목축 시설, 포획한 동물을 사육할 수 있다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_basegold": {
+   "itemName": "건설 부품",
+   "itemUsage": "기지 내 중요 시설 건설, 미정리 섹터 정리, 기지 장식 구매 등에 사용 가능",
+   "itemDesc": "엔지니어링부에서 생산한 건설 부품. 기지 건설에 없어서는 안 될 필수 자원이다.",
+   "obtainApproach": "외근 구역 획득, 기지 에너지 생성"
+  },
+  "sandbox_2_basegoldEx": {
+   "itemName": "건설 장치",
+   "itemUsage": "로도스 아일랜드 후방지원부 상점에서 동물 구매 가능, 기지 건물 업그레이드 가능",
+   "itemDesc": "엔지니어링부에서 생산한 건설 장치. 기지 건설의 요구 사항을 더욱 충족시켜 준다.",
+   "obtainApproach": "외근 구역 획득, 기지 에너지 생성"
+  },
+  "sandbox_2_currency": {
+   "itemName": "임무 검수서",
+   "itemUsage": "로도스 아일랜드 보급 플랫폼에서 물자 구매 가능",
+   "itemDesc": "신기지 건설 임무를 완료하면 받을 수 있는 검수서. 요즘 들어 클로저가 가장 좋아하는 것이다.",
+   "obtainApproach": "외근 구역 획득"
+  },
+  "sandbox_2_techPoint": {
+   "itemName": "통합 포인트",
+   "itemUsage": "통합 시스템의 업그레이드에 사용 가능",
+   "itemDesc": "통합 시스템에서 해당하는 항목 개방 가능.",
+   "obtainApproach": "외근 구역 획득"
+  },
+  "sandbox_2_guarantee_1": {
+   "itemName": "잃어버린 돈주머니",
+   "itemUsage": "무작위로 결정 파편 1~20개 획득",
+   "itemDesc": "이걸 주웠다는 건, 오늘 운이 꽤 좋다는 뜻이다.",
+   "obtainApproach": "상점 구매, 보상 지급"
+  },
+  "sandbox_2_tactical_1": {
+   "itemName": "황무지 상자: 특제 수상 플랫폼",
+   "itemUsage": "물 지형에 배치 후 위에 오퍼레이터 배치 가능",
+   "itemDesc": "황무지에서 발견한 휴대용 도구, 물 위에 배치하여 그 위에 어떠한 유닛도 배치할 수 있다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_tactical_3": {
+   "itemName": "황무지 상자: 슬리핑 디퓨저",
+   "itemUsage": "주변 8칸 범위 내 적을 일정 시간 수면, 동물의 경우 특별한 효과 발동",
+   "itemDesc": "원래는 사냥꾼들이 사냥을 위해 만든 향으로, 짐승에게 특히 효과적이어서 사냥이 한결 수월해졌다.\n그런데 향이 너무 좋아 지금은 대부분 수면 보조제로 사용된다. 단, 사용량에 주의할 것!",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_tactical_4": {
+   "itemName": "황무지 상자: 대정찰 위장 장치",
+   "itemUsage": "지상, 고지대 모두 배치 가능, 주변 8칸 범위 내 모든 아군 유닛이 위장 효과 획득 및 기절 효과 면역",
+   "itemDesc": "선밸리 기계공업이 산성 원석충이 서식하는 광갱을 조사하기 위해 개발한 보조장치. 은신 효과가 있는 동시에 특정 방어 효과도 있다.\n이것이 있으면 적어도 부식성 환경에 옷이 녹아버릴 걱정은 하지 않아도 된다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_tactical_7": {
+   "itemName": "황무지 상자: 크레인",
+   "itemUsage": "전방 오퍼레이터를 즉시 퇴각시키며, 재배치 시간 대폭 감소",
+   "itemDesc": "황무지에서 발견한 휴대용 도구, 오퍼레이터를 빠르게 옮길 수 있다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_animal_7": {
+   "itemName": "'집게돌이'",
+   "itemUsage": "축사에서 사육 가능, 사육 시 더 많은 <크랩 조각> 산출",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "포획 획득, 상점 구매"
+  },
+  "sandbox_2_animal_s_7": {
+   "itemName": "섬광 '집게돌이'",
+   "itemUsage": "축사에서 사육 가능, 사육 시 엄청난 양의 <크랩 조각> 산출",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "포획 획득, 상점 구매"
+  },
+  "sandbox_2_animal_11": {
+   "itemName": "샌드스필 후프비스트",
+   "itemUsage": "대형 축사에서 사육 가능, 사육 시 <골수 진균> 산출",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "포획 획득, 상점 구매"
+  },
+  "sandbox_2_animal_s_11": {
+   "itemName": "섬광 샌드스필 후프비스트",
+   "itemUsage": "대형 축사에서 사육 가능, 사육 시 대량의 <골수 진균> 산출",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "포획 획득, 상점 구매"
+  },
+  "sandbox_2_animal_base_1": {
+   "itemName": "레포리비스트 숏혼",
+   "itemUsage": "축사에 사육 가능, 사육 시 기지의 건설 평점 +10",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_animal_base_s_1": {
+   "itemName": "섬광 레포리비스트 숏혼",
+   "itemUsage": "축사에 사육 가능, 사육 시 기지의 건설 평점 +30",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_animal_base_11": {
+   "itemName": "샌드스필 후프비스트",
+   "itemUsage": "대형 축사에 사육 가능, 사육 시 기지의 건설 평점 +290",
+   "itemDesc": "이리저리 둘러보는 모양이 새 보금자리가 궁금하면서도 꽤 마음에 드는 모양이다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_building_base_pdline_6": {
+   "itemName": "목재 처리 센터",
+   "itemUsage": "에너지 전환 장치를 활성화하는 데 필요한 건물",
+   "itemDesc": "로도스 아일랜드 에너지 생산 라인 시스템에 목재 원료를 공급하는 시설. 빈스토크가 가끔 이곳에서 폐기물을 가져가 새끼 메탈 크랩의 둥지를 만드는 데 사용한다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_building_base_pdline_8": {
+   "itemName": "철광석 처리 센터",
+   "itemUsage": "에너지 전환 장치를 활성화하는 데 필요한 건물",
+   "itemDesc": "로도스 아일랜드 에너지 생산 라인 시스템에 철광석 원료를 공급하는 시설. 키아베만 자신의 기발한 아이디어를 실현하기 위해 폐기물을 가지러 자주 들를 뿐, 다른 사람들은 이곳에 거의 오지 않는다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_building_base_pdline_39": {
+   "itemName": "에너지 증폭 장치",
+   "itemUsage": "범위 내 활성화된 에너지 전환 장치가 공급하는 에너지가 2배로 증가",
+   "itemDesc": "에너지 생산량을 증가시키는 장치. 엔지니어링부 오퍼레이터들은 모든 공장에 증폭 장치를 하나씩 설치하여, 생산량이 수십 배로 늘어나는 행복한 상상을 하곤 한다!",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_building_base_decoration_7": {
+   "itemName": "'기반시설 능력자'",
+   "itemUsage": "로도스 아일랜드 신기지에 건설한 '기반시설 능력자', 건설 평점 +300",
+   "itemDesc": "당신은 신기지 건설의 일부분을 완료했다. 첫걸음을 떼기는 언제나 힘들기 마련이지만, 당신은 끝까지 버텨냈다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  },
+  "sandbox_2_building_producer_6": {
+   "itemName": "영양액 분사기",
+   "itemUsage": "범위 내 모든 벼 재배용기 및 아마 재배용기의 산출량이 1.5배로 증가 (중첩 가능)",
+   "itemDesc": "영양액을 살포하여 작물의 성장을 촉진한다. 밑에 서 있어도 사람의 키가 자라거나 모발 또는 뿔에 윤기가 흐르는 효과는 없다.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_building_producer_1": {
+   "itemName": "잡목림 재생소",
+   "itemUsage": "스킬 발동 시 공격 범위 내 모든 칸에 일정 확률로 <잡목림> 1개 생성",
+   "itemDesc": "오리지늄 아츠를 활용하여 나무의 성장을 촉진하는 자원 재생소. 가정용 화분에는 적합하지 않다. 식물이 과도하게 자라 발코니를 점거하는 사태가 없도록, 제품 설명서를 숙지할 것.",
+   "obtainApproach": "제작 획득"
+  },
+  "sandbox_2_supermeat": {
+   "itemName": "골수 진균",
+   "itemUsage": "진귀한 야생동물을 사냥하면 확률적으로 획득할 수 있는 환상적인 식자재.",
+   "itemDesc": "식감이 아주 부드러운 데다 맛까지 풍부하여 고급 레스토랑에서 매우 인기가 많다.",
+   "obtainApproach": "적 드랍, 상점 구매, 통합 시스템 획득"
+  },
+  "sandbox_2_food_20": {
+   "itemName": "염국 산수 원액 레시피",
+   "itemUsage": "휴식기에 푸드트럭에서 조리 가능.\n공격력 +35%, 물리 대미지를 입힐 시 추가로 공격력의 2%에 해당하는 트루 대미지를 입힘",
+   "itemDesc": "구름과 산이 꿈을 이어주노라.\n후우…… 그윽한 차, 향긋한 술, 그리고 바람과 눈, 이 모든 걸 느낄 수 있는 것 같다.",
+   "obtainApproach": "기지 후방지원부 상점 구매"
+  }
+ },
+ "detail": {
+  "SANDBOX_V2": {}
+ }
+}

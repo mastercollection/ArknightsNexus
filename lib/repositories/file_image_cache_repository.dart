@@ -62,4 +62,64 @@ class FileImageCacheRepository implements ImageCacheRepository {
       await directory.delete(recursive: true);
     }
   }
+
+  @override
+  Future<List<String>> trim(
+    Iterable<String> directories, {
+    required int maxBytes,
+    required String keep,
+  }) async {
+    final files = <({File file, String path, FileStat stat})>[];
+    var total = 0;
+    for (final relative in directories) {
+      final directory = Directory(await _absolute(relative));
+      if (!await directory.exists()) {
+        continue;
+      }
+      await for (final entity in directory.list(followLinks: false)) {
+        if (entity is! File || entity.path.endsWith('.part')) {
+          continue;
+        }
+        final stat = await entity.stat();
+        // Gone since the listing.
+        if (stat.type != FileSystemEntityType.file) {
+          continue;
+        }
+        total += stat.size;
+        files.add(
+          (
+            file: entity,
+            path: '$relative/${p.basename(entity.path)}',
+            stat: stat,
+          ),
+        );
+      }
+    }
+    if (total <= maxBytes) {
+      return const [];
+    }
+
+    files.sort((a, b) => a.stat.modified.compareTo(b.stat.modified));
+    final removed = <String>[];
+    for (final (:file, :path, :stat) in files) {
+      if (total <= maxBytes) {
+        break;
+      }
+      if (path == keep) {
+        continue;
+      }
+      try {
+        await file.delete();
+      } on FileSystemException {
+        // Windows keeps a file that is being read; a parallel trim may have
+        // deleted this one already.
+        if (await file.exists()) {
+          continue;
+        }
+      }
+      total -= stat.size;
+      removed.add(path);
+    }
+    return removed;
+  }
 }

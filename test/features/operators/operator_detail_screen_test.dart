@@ -6,6 +6,7 @@ import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
 import 'package:arknight_nexus/features/operators/operator_detail_screen.dart';
 import 'package:arknight_nexus/features/operators/operator_detail_view_model.dart';
+import 'package:arknight_nexus/features/shared/operator_favorites.dart';
 import 'package:arknight_nexus/i18n/nexus_i18n.dart';
 import 'package:arknight_nexus/repositories/user_data_repository.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../support/fake_image_cache_service.dart';
+import '../../support/fake_pack_service.dart';
 import '../../support/noop_app_logger.dart';
 
 const _i18n = NexusI18n(RegionCode.kr);
@@ -74,6 +76,7 @@ void main() {
           regionSyncServiceProvider.overrideWithValue(sync),
           userDataServiceProvider.overrideWithValue(UserDataService(userData)),
           imageCacheServiceProvider.overrideWithValue(FakeImageCacheService()),
+          packServiceProvider.overrideWithValue(FakePackService()),
         ],
         child: MaterialApp.router(
           theme: NexusTheme.dark(),
@@ -187,18 +190,35 @@ void main() {
     expect(find.text('Skill One'), findsWidgets);
   });
 
-  testWidgets('toggles favorite with debounced persistence', (tester) async {
+  testWidgets('the star saves the favorite through the shared favourites',
+      (tester) async {
     await pumpDetail(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OperatorDetailScreen)),
+    );
 
     await tester.tap(find.byIcon(Icons.star_border));
-    await tester.pump();
-    expect(find.byIcon(Icons.star), findsOneWidget);
-    expect((await userData.read()).favorites, isEmpty);
-
-    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect((await userData.read()).favorites, [_operatorId]);
     expect(find.byIcon(Icons.star), findsOneWidget);
+    // Saved at once, and every screen that marks favourites has it.
+    expect((await userData.read()).favorites, [_operatorId]);
+    expect(
+      container.read(operatorFavoritesProvider).valueOrNull,
+      {_operatorId},
+    );
+
+    await tester.tap(find.byIcon(Icons.star));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.star_border), findsOneWidget);
+    expect((await userData.read()).favorites, isEmpty);
+  });
+
+  testWidgets('shows a favourite marked on another screen', (tester) async {
+    userData.data = const UserData(favorites: [_operatorId]);
+    await pumpDetail(tester);
+
+    expect(find.byIcon(Icons.star), findsOneWidget);
+    expect(find.byIcon(Icons.star_border), findsNothing);
   });
 
   testWidgets('adds the operator to the plan and opens the plan',
@@ -586,7 +606,6 @@ final _fixture = OperatorDetail(
       uniEquipId: 'uniequip_test',
       uniEquipName: 'Test Module',
       uniEquipIcon: 'test_module',
-      uniEquipDesc: '',
       typeIcon: 'mod-x',
       unlockEvolvePhase: 'PHASE_1',
       charId: _operatorId,
@@ -800,7 +819,8 @@ Future<void> openSection(WidgetTester tester, String section) async {
     of: find.byKey(const ValueKey('detail-tabs')),
     matching: find.text(_i18n.t('operatorDetail.sections.$section')),
   );
-  await tester.ensureVisible(tab);
+  // To the middle: a chevron covers the ends of a scrolling strip.
+  await Scrollable.ensureVisible(tester.element(tab), alignment: 0.5);
   await tester.pumpAndSettle();
   await tester.tap(tab);
   await tester.pumpAndSettle();

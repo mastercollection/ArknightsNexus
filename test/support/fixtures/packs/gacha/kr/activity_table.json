@@ -1,0 +1,14 @@
+{"basicInfo": {
+ "act20mini": {"id": "act20mini", "startTime": 1786586400, "endTime": 1787165999, "hasStage": true},
+ "act2autochess": {"id": "act2autochess", "startTime": 1787209200, "endTime": 1790794799, "hasStage": true},
+ "act41sre": {"id": "act41sre", "startTime": 1787770800, "endTime": 1788634799, "hasStage": true},
+ "act51side": {"id": "act51side", "startTime": 1789542000, "endTime": 1790708399, "hasStage": true},
+ "act3enemyduel": {"id": "act3enemyduel", "startTime": 1790146800, "endTime": 1791313199, "hasStage": true},
+ "act4mainss": {"id": "act4mainss", "startTime": 1791943200, "endTime": 1793127599, "hasStage": true},
+ "act42sre": {"id": "act42sre", "startTime": 1793862000, "endTime": 1794682799, "hasStage": true},
+ "act50side": {"id": "act50side", "startTime": 1794812400, "endTime": 1795978799, "hasStage": true},
+ "act1football": {"id": "act1football", "startTime": 1795417200, "endTime": 1796583599, "hasStage": true},
+ "act24sre": {"id": "act24sre", "startTime": 1796022000, "endTime": 1796842799, "hasStage": true},
+ "act21mini": {"id": "act21mini", "startTime": 1797472800, "endTime": 1798052399, "hasStage": true},
+ "act43sre": {"id": "act43sre", "startTime": 1798225200, "endTime": 1799089199, "hasStage": true}
+}}

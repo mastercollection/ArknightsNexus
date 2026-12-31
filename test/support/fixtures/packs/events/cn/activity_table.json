@@ -1,0 +1,217 @@
+{
+ "basicInfo": {
+  "act46side": {
+   "id": "act46side",
+   "type": "TYPE_ACT46SIDE",
+   "displayType": "NONE",
+   "name": "雪山降临1101",
+   "startTime": 1761951600,
+   "endTime": 1763755199,
+   "rewardEndTime": 1764359999,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act13side": {
+   "id": "act13side",
+   "type": "TYPE_ACT13SIDE",
+   "displayType": "NONE",
+   "name": "长夜临光",
+   "startTime": 1635739200,
+   "endTime": 1637524799,
+   "rewardEndTime": 1638129599,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act13sre": {
+   "id": "act13sre",
+   "type": "TYPE_ACT13SIDE",
+   "displayType": "NONE",
+   "name": "长夜临光·复刻",
+   "startTime": 1663833600,
+   "endTime": 1664654399,
+   "rewardEndTime": 1664999999,
+   "hasStage": true,
+   "isReplicate": true
+  },
+  "act17d0": {
+   "id": "act17d0",
+   "type": "TYPE_ACT9D0",
+   "displayType": "SIDESTORY",
+   "name": "源石尘行动",
+   "startTime": 1612324800,
+   "endTime": 1616443199,
+   "rewardEndTime": 1617047999,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act1r6sre": {
+   "id": "act1r6sre",
+   "type": "TYPE_ACT9D0",
+   "displayType": "SIDESTORY",
+   "name": "源石尘行动·复刻",
+   "startTime": 1711008000,
+   "endTime": 1711828799,
+   "rewardEndTime": 1712174399,
+   "hasStage": true,
+   "isReplicate": true
+  },
+  "act7d5": {
+   "id": "act7d5",
+   "type": "TYPE_ACT4D0",
+   "displayType": "MINISTORY",
+   "name": "午间逸话",
+   "startTime": 1582617600,
+   "endTime": 1583179199,
+   "rewardEndTime": 1583783999,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act19mini": {
+   "id": "act19mini",
+   "type": "MINISTORY",
+   "displayType": "MINISTORY",
+   "name": "镜中集",
+   "startTime": 1751947200,
+   "endTime": 1752523199,
+   "rewardEndTime": 1752782399,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act3mainss": {
+   "id": "act3mainss",
+   "type": "TYPE_MAINSS",
+   "displayType": "NONE",
+   "name": "反常光谱",
+   "startTime": 1759964400,
+   "endTime": 1761163199,
+   "rewardEndTime": 1761767999,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act59sign": {
+   "id": "act59sign",
+   "type": "CHECKIN_ONLY",
+   "displayType": "NONE",
+   "name": "七周年庆典签到活动",
+   "startTime": 1777590000,
+   "endTime": 1778788799,
+   "rewardEndTime": 1778788799,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act27login": {
+   "id": "act27login",
+   "type": "LOGIN_ONLY",
+   "displayType": "NONE",
+   "name": "登录领取奖励",
+   "startTime": 1770678000,
+   "endTime": 1771876799,
+   "rewardEndTime": 1771876799,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act4signvs": {
+   "id": "act4signvs",
+   "type": "CHECKIN_VS",
+   "displayType": "NONE",
+   "name": "端阳正午签到活动",
+   "startTime": 1781640000,
+   "endTime": 1782503999,
+   "rewardEndTime": 1782503999,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act5bossrush": {
+   "id": "act5bossrush",
+   "type": "BOSS_RUSH",
+   "displayType": "NONE",
+   "name": "引航者试炼",
+   "startTime": 1750752000,
+   "endTime": 1751918399,
+   "rewardEndTime": 1752177599,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act7collection": {
+   "id": "act7collection",
+   "type": "COLLECTION",
+   "displayType": "NONE",
+   "name": "界园志异限时任务",
+   "startTime": 1769241600,
+   "endTime": 1770407999,
+   "rewardEndTime": 1770407999,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act11d0": {
+   "id": "act11d0",
+   "type": "TYPE_ACT9D0",
+   "displayType": "SIDESTORY",
+   "name": "沃伦姆德的薄暮",
+   "startTime": 1594267200,
+   "endTime": 1595447999,
+   "rewardEndTime": 1596052799,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act53side": {
+   "id": "act53side",
+   "type": "TYPE_ACT53SIDE",
+   "displayType": "NONE",
+   "name": "直到大地变成一颗酸橙",
+   "startTime": 1785538800,
+   "endTime": 1787342399,
+   "rewardEndTime": 1787947199,
+   "hasStage": true,
+   "isReplicate": false
+  },
+  "act60sign": {
+   "id": "act60sign",
+   "type": "CHECKIN_ONLY",
+   "displayType": "NONE",
+   "name": "透明信笺签到活动",
+   "startTime": 1785538800,
+   "endTime": 1786737599,
+   "rewardEndTime": 1786737599,
+   "hasStage": false,
+   "isReplicate": false
+  },
+  "act17login": {
+   "id": "act17login",
+   "type": "LOGIN_ONLY",
+   "displayType": "NONE",
+   "name": "《明日方舟：冬隐归路》开播庆祝活动",
+   "startTime": 1696536000,
+   "endTime": 1699127999,
+   "rewardEndTime": 1699127999,
+   "hasStage": false,
+   "isReplicate": false
+  }
+ },
+ "zoneToActivity": {
+  "act53side_zone1": "act53side",
+  "act53side_zone2": "act53side",
+  "act53side_zone3": "act53side",
+  "act53side_zone4": "act53side"
+ },
+ "missionData": [
+  {
+   "id": "53sideActivity_14",
+   "sortId": 14,
+   "description": "通关TO-5",
+   "missionGroup": "act53side",
+   "rewards": [
+    {
+     "type": "ACTIVITY_ITEM",
+     "id": "act53side_token_photo",
+     "count": 80
+    },
+    {
+     "type": "CHAR",
+     "id": "char_4236_tmslot",
+     "count": 1
+    }
+   ]
+  }
+ ]
+}

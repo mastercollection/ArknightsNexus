@@ -1,0 +1,109 @@
+{
+ "basicInfo": {
+  "act56side": {
+   "id": "act56side",
+   "type": "TYPE_ACT9D0",
+   "name": "星星不愿入睡",
+   "startTime": 1796166000,
+   "endTime": 1797364799,
+   "rewardEndTime": 1797969599,
+   "medalGroupId": "medalGroupActivity56side",
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  },
+  "act55side": {
+   "id": "act55side",
+   "type": "TYPE_ACT55SIDE",
+   "name": "时间啊，向前！",
+   "startTime": 1793487600,
+   "endTime": 1795291199,
+   "rewardEndTime": 1795895999,
+   "medalGroupId": "medalGroupActivity55side",
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  },
+  "act54side": {
+   "id": "act54side",
+   "type": "TYPE_ACT54SIDE",
+   "name": "月行水上",
+   "startTime": 1788476400,
+   "endTime": 1789675199,
+   "rewardEndTime": 1790279999,
+   "medalGroupId": null,
+   "ungroupedMedalIds": [
+    "medal_hidden_54side_01",
+    "medal_hidden_54side_02"
+   ],
+   "isReplicate": false
+  },
+  "act44sre": {
+   "id": "act44sre",
+   "type": "TYPE_ACT44SIDE",
+   "name": "墟·复刻",
+   "startTime": 1787342400,
+   "endTime": 1788206399,
+   "rewardEndTime": 1788551999,
+   "medalGroupId": "medalGroupActivity44side",
+   "ungroupedMedalIds": null,
+   "isReplicate": true
+  },
+  "act43sre": {
+   "id": "act43sre",
+   "type": "TYPE_ACT9D0",
+   "name": "红丝绒·复刻",
+   "startTime": 1784491200,
+   "endTime": 1785355199,
+   "rewardEndTime": 1785700799,
+   "medalGroupId": "medalGroupActivity43side",
+   "ungroupedMedalIds": null,
+   "isReplicate": true
+  },
+  "act21mini": {
+   "id": "act21mini",
+   "type": "MINISTORY",
+   "name": "丛林症结",
+   "startTime": 1783638000,
+   "endTime": 1784231999,
+   "rewardEndTime": 1784491199,
+   "medalGroupId": null,
+   "ungroupedMedalIds": [
+    "medal_activity_21mini_01",
+    "medal_activity_21mini_02"
+   ],
+   "isReplicate": false
+  },
+  "act44side": {
+   "id": "act44side",
+   "type": "TYPE_ACT44SIDE",
+   "name": "墟",
+   "startTime": 1754107200,
+   "endTime": 1755892799,
+   "rewardEndTime": 1756497599,
+   "medalGroupId": "medalGroupActivity44side",
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  },
+  "act43side": {
+   "id": "act43side",
+   "type": "TYPE_ACT9D0",
+   "name": "红丝绒",
+   "startTime": 1749096000,
+   "endTime": 1750276799,
+   "rewardEndTime": 1750881599,
+   "medalGroupId": "medalGroupActivity43side",
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  },
+  "act10switch": {
+   "id": "act10switch",
+   "type": "SWITCH_ONLY",
+   "name": "玲珑心愿",
+   "startTime": 1798029000,
+   "endTime": 1798833599,
+   "rewardEndTime": 1798833599,
+   "medalGroupId": null,
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  }
+ }
+}

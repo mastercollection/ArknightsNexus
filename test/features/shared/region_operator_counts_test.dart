@@ -83,7 +83,8 @@ void main() {
     final subscription =
         container.listen(regionOperatorCountsProvider, (_, __) {});
     addTearDown(subscription.close);
-    final counts = await container.read(regionOperatorCountsProvider.future);
+    final counts = await container.read(
+        regionOperatorCountsOfProvider(container.read(regionProvider)).future);
 
     expect(counts, const RegionOperatorCounts(native: 2, unreleased: 1));
     expect(counts!.total, 3);
@@ -103,6 +104,10 @@ void main() {
         container.listen(regionOperatorCountsProvider, (_, __) {});
     addTearDown(subscription.close);
 
-    expect(await container.read(regionOperatorCountsProvider.future), isNull);
+    expect(
+        await container.read(
+            regionOperatorCountsOfProvider(container.read(regionProvider))
+                .future),
+        isNull);
   });
 }

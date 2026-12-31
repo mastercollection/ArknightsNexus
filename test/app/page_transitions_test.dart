@@ -6,6 +6,7 @@ import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/sync_status.dart';
 import 'package:arknight_nexus/features/home/home_screen.dart';
 import 'package:arknight_nexus/features/operators/operators_screen.dart';
+import 'package:arknight_nexus/features/search/search_entry.dart';
 import 'package:arknight_nexus/features/settings/settings_screen.dart';
 import 'package:arknight_nexus/services/operator_service.dart';
 import 'package:arknight_nexus/services/region_sync_service.dart';
@@ -15,12 +16,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_pack_service.dart';
+
 Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         operatorServiceProvider.overrideWithValue(_EmptyOperatorService()),
         regionSyncServiceProvider.overrideWithValue(_NoopRegionSyncService()),
+        packServiceProvider.overrideWithValue(FakePackService()),
+        searchEnabledProvider.overrideWithValue(false),
       ],
       child: const ArknightNexusApp(),
     ),
@@ -28,14 +33,19 @@ Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Opacity of the route-level fade around [page], or null when the page is
-/// not inside one.
+/// Opacity of the fade [page]'s own route puts around it, or null when there
+/// is none. Fades of the routes outside it are skipped: the root route that
+/// holds the shell has the theme's transition, which can contain some.
 double? _routeFadeOpacity(WidgetTester tester, Finder page) {
-  final fades = find.ancestor(of: page, matching: find.byType(FadeTransition));
-  if (fades.evaluate().isEmpty) {
+  final route = ModalRoute.of(tester.element(page));
+  final fades = find
+      .ancestor(of: page, matching: find.byType(FadeTransition))
+      .evaluate()
+      .where((fade) => ModalRoute.of(fade) == route);
+  if (fades.isEmpty) {
     return null;
   }
-  return tester.widget<FadeTransition>(fades.first).opacity.value;
+  return (fades.first.widget as FadeTransition).opacity.value;
 }
 
 void main() {

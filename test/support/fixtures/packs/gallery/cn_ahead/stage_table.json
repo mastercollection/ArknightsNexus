@@ -1,0 +1,215 @@
+{
+ "storylines": {
+  "ssLine_8": {
+   "storylineId": "ssLine_8",
+   "storylineType": "CONTINUE",
+   "sortId": 9,
+   "storylineName": "自海渊的一瞥",
+   "locations": {
+    "ssLine_act52side": {
+     "locationId": "ssLine_act52side",
+     "locationType": "STORY_SET",
+     "sortId": 8060,
+     "relevantStorySetId": "setId_ssLine_act52side"
+    }
+   }
+  },
+  "ssLine_11": {
+   "storylineId": "ssLine_11",
+   "storylineType": "DISCRETE",
+   "sortId": 12,
+   "storylineName": "夏日律动",
+   "locations": {
+    "ssLine_act12side": {
+     "locationId": "ssLine_act12side",
+     "locationType": "STORY_SET",
+     "sortId": 11030,
+     "relevantStorySetId": "setId_ssLine_act12side"
+    },
+    "ssLine_act53side": {
+     "locationId": "ssLine_act53side",
+     "locationType": "STORY_SET",
+     "sortId": 11080,
+     "relevantStorySetId": "setId_ssLine_act53side"
+    }
+   }
+  }
+ },
+ "cgGalleryGroups": {
+  "setId_ssLine_act12side": {
+   "storySetId": "setId_ssLine_act12side",
+   "storylineId": "ssLine_11",
+   "locationId": "ssLine_act12side",
+   "displays": [
+    "cgId_ssLine_act12side_1"
+   ]
+  },
+  "setId_ssLine_act52side": {
+   "storySetId": "setId_ssLine_act52side",
+   "storylineId": "ssLine_8",
+   "locationId": "ssLine_act52side",
+   "displays": [
+    "cgId_ssLine_act52side_1",
+    "cgId_ssLine_act52side_2"
+   ]
+  },
+  "setId_ssLine_act53side": {
+   "storySetId": "setId_ssLine_act53side",
+   "storylineId": "ssLine_11",
+   "locationId": "ssLine_act53side",
+   "displays": [
+    "cgId_ssLine_act53side_1",
+    "cgId_ssLine_act53side_2",
+    "cgId_ssLine_act53side_3"
+   ]
+  }
+ },
+ "cgGalleryDisplays": {
+  "cgId_ssLine_act12side_1": {
+   "displayId": "cgId_ssLine_act12side_1",
+   "cgList": [
+    "20_I01"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "海中之船",
+   "displayDesc": "众所周知，多索雷斯最大的特征，是城区环绕的“海”，以及海上的这艘船。",
+   "storySetId": "setId_ssLine_act12side",
+   "sortId": 1,
+   "relatedStoryId": "activities/act12side/level_act12side_st01",
+   "relatedStageId": "act12side_st01"
+  },
+  "cgId_ssLine_act52side_1": {
+   "displayId": "cgId_ssLine_act52side_1",
+   "cgList": [
+    "74_i01"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "“黄金时代”",
+   "displayDesc": "大海随着雕像的升起发出声响，如同巨浪扑打礁石，木船沉入峡湾。\n特菲走过伊比利亚的很多地方，今天听到的与以往听到的没有任何不同。",
+   "storySetId": "setId_ssLine_act52side",
+   "sortId": 1,
+   "relatedStoryId": "activities/act52side/level_act52side_st01",
+   "relatedStageId": "act52side_st01"
+  },
+  "cgId_ssLine_act52side_2": {
+   "displayId": "cgId_ssLine_act52side_2",
+   "cgList": [
+    "74_i04"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "“贵族血统”",
+   "displayDesc": "追随我，埃斯特菲尼娅·科隆·德·托莱多，伊比利亚王室海军的继承者。只要一点小小的资助……\n啊不对——只要你们拥护我，我也将庇佑你们，无谓出身！",
+   "storySetId": "setId_ssLine_act52side",
+   "sortId": 2,
+   "relatedStoryId": "activities/act52side/level_act52side_01_beg",
+   "relatedStageId": "act52side_01"
+  },
+  "cgId_ssLine_act53side_1": {
+   "displayId": "cgId_ssLine_act53side_1",
+   "cgList": [
+    "76_i01_2",
+    "76_i01_3"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "纷飞的心意",
+   "displayDesc": "风和速度不会过问车厢中的信件是不是想要检查一下自己的“安全带”是否牢固。\n它们慌乱地在空中飞舞着，阳光下，信封上的一个个名字都闪闪发亮……\n难道还没有说出自己的“心意”，它们就会消失在这片荒野之中？\n所幸，它们可靠的信使恰巧能够追回一切……",
+   "storySetId": "setId_ssLine_act53side",
+   "sortId": 1,
+   "relatedStoryId": "activities/act53side/level_act53side_st01",
+   "relatedStageId": "act53side_st01"
+  },
+  "cgId_ssLine_act53side_2": {
+   "displayId": "cgId_ssLine_act53side_2",
+   "cgList": [
+    "76_i02_1"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "粉色的星星",
+   "displayDesc": "她甩开了紧追不放的危险组织，甩开了困了她十八年的大涌泉镇，甩开了对家人的愤怒和委屈，甩开了心底藏着的小小的害怕和不自信。\n她像一颗粉色的星星，从夜空呼啸而过。",
+   "storySetId": "setId_ssLine_act53side",
+   "sortId": 2,
+   "relatedStoryId": "activities/act53side/level_act53side_01_end",
+   "relatedStageId": "act53side_01"
+  },
+  "cgId_ssLine_act53side_3": {
+   "displayId": "cgId_ssLine_act53side_3",
+   "cgList": [
+    "76_i03_1",
+    "76_i03_2",
+    "76_i03_3"
+   ],
+   "cgSource": "IMAGE",
+   "displayName": "同行第一餐",
+   "displayDesc": "胡萝卜炖胡萝卜干，有袋鼷兽袋中满——唔！炖菜好烫！",
+   "storySetId": "setId_ssLine_act53side",
+   "sortId": 3,
+   "relatedStoryId": "activities/act53side/level_act53side_03_end",
+   "relatedStageId": "act53side_03"
+  }
+ },
+ "cgGalleryCgs": {
+  "20_I01": {
+   "cgId": "20_I01",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act12side"
+  },
+  "74_i01": {
+   "cgId": "74_i01",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act52side"
+  },
+  "74_i04": {
+   "cgId": "74_i04",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act52side"
+  },
+  "76_i01_2": {
+   "cgId": "76_i01_2",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act53side"
+  },
+  "76_i01_3": {
+   "cgId": "76_i01_3",
+   "sortId": 1,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act53side"
+  },
+  "76_i02_1": {
+   "cgId": "76_i02_1",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act53side"
+  },
+  "76_i03_1": {
+   "cgId": "76_i03_1",
+   "sortId": 0,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act53side"
+  },
+  "76_i03_2": {
+   "cgId": "76_i03_2",
+   "sortId": 1,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act53side"
+  },
+  "76_i03_3": {
+   "cgId": "76_i03_3",
+   "sortId": 2,
+   "compositeType": "NONE",
+   "compositeList": null,
+   "storySetId": "setId_ssLine_act53side"
+  }
+ }
+}

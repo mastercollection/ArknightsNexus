@@ -1,0 +1,16 @@
+{
+ "towers": {
+  "tower_tr_01": {
+   "id": "tower_tr_01",
+   "name": "7호 훈련장",
+   "subName": "로도스 아일랜드 제약회사",
+   "towerType": "TRAINING"
+  },
+  "tower_n_05": {
+   "id": "tower_n_05",
+   "name": "도솔레스 건설부지",
+   "subName": "도솔레스 보안부",
+   "towerType": "NORMAL"
+  }
+ }
+}

@@ -4,6 +4,9 @@ import '../data_sources/region_code.dart';
 import 'building_formula.dart';
 import 'item.dart';
 import 'operator.dart';
+import 'recruit_data.dart';
+import 'region_reference.dart';
+import 'stage.dart';
 
 class RegionSnapshot {
   const RegionSnapshot({
@@ -17,7 +20,12 @@ class RegionSnapshot {
     this.items = const [],
     this.buildingFormulas = const BuildingFormulaBundle(),
     this.operators = const [],
+    this.stages = const [],
+    this.enemies = const [],
+    this.termNames = const {},
     this.unreleasedSourceVersions = const {},
+    this.recruit = const RecruitData(),
+    this.reference = const RegionReference(),
   });
 
   /// Bump whenever the normalizer output changes. A cached snapshot with a
@@ -31,7 +39,17 @@ class RegionSnapshot {
   /// 4: published snapshots add operators (and the items and terms they
   /// need) the region has not released yet, marked `unreleasedSource`.
   /// 5: operators carry their summons (`tokens`).
-  static const schemaVersion = 5;
+  /// 6: the region's stages and enemies.
+  /// 7: enemy stats carry their skills and talents.
+  /// 8: the names of the battle terms (`termNames`).
+  /// 9: operators carry the battle terms they apply (`baApplied`).
+  /// 10: the recruitment and reference blocks; operator facets, base
+  /// skills, trust and potential values; enemy races, skill points and
+  /// ability styles; stage rewards and variants; battle record EXP. Module
+  /// stories (`uniEquipDesc`) are no longer stored.
+  /// 11: modules carry the form they belong to, their release time and the
+  /// attack range they give; descriptions of the devices a level places.
+  static const schemaVersion = 11;
 
   final int schemaVersionValue;
   final RegionCode region;
@@ -44,12 +62,30 @@ class RegionSnapshot {
   final BuildingFormulaBundle buildingFormulas;
   final List<OperatorDetail> operators;
 
+  /// Every stage with a code; their maps are read on demand.
+  final List<StageSummary> stages;
+
+  /// Every enemy, with its stats at each level.
+  final List<EnemyEntry> enemies;
+
+  /// Name per `ba.*` battle term (`ba.stun` → `기절`): the names
+  /// [OperatorSummary.baTags] lists, which the stage page matches an
+  /// enemy's immunities against.
+  final Map<String, String> termNames;
+
   /// `VersionControl` per source region code of the unreleased operators
   /// merged into this snapshot (see [OperatorDetail.unreleasedSource]);
   /// empty for a snapshot normalized from the region's own tables only.
   /// The snapshot is current only while both its own version and these
   /// match the published manifest.
   final Map<String, String> unreleasedSourceVersions;
+
+  /// Public recruitment; empty with a [RecruitData.problem] when the
+  /// region's table could not be read.
+  final RecruitData recruit;
+
+  /// Names for the raw ids the other blocks carry.
+  final RegionReference reference;
 
   factory RegionSnapshot.fromJson(Map<String, Object?> json) {
     final schemaVersionValue = (json['schemaVersion'] as num?)?.toInt() ?? 0;
@@ -74,11 +110,20 @@ class RegionSnapshot {
         json['operators'],
         (value) => OperatorDetail.fromJson(_map(value)),
       ),
+      stages:
+          _list(json['stages'], (value) => StageSummary.fromJson(_map(value))),
+      enemies:
+          _list(json['enemies'], (value) => EnemyEntry.fromJson(_map(value))),
+      termNames: _stringMap(json['termNames']),
       unreleasedSourceVersions: _stringMap(json['unreleasedSourceVersions']),
+      recruit: RecruitData.fromJson(json['recruit']),
+      reference: RegionReference.fromJson(json['reference']),
     );
   }
 
   Map<String, Object?> toJson() {
+    final recruitJson = recruit.toJson();
+    final referenceJson = reference.toJson();
     return {
       'schemaVersion': schemaVersionValue,
       'region': region.toJson(),
@@ -91,6 +136,11 @@ class RegionSnapshot {
       'items': items.map((entry) => entry.toJson()).toList(),
       'buildingFormulas': buildingFormulas.toJson(),
       'operators': operators.map((entry) => entry.toJson()).toList(),
+      'stages': stages.map((entry) => entry.toJson()).toList(),
+      'enemies': enemies.map((entry) => entry.toJson()).toList(),
+      'termNames': termNames,
+      if (recruitJson.isNotEmpty) 'recruit': recruitJson,
+      if (referenceJson.isNotEmpty) 'reference': referenceJson,
     };
   }
 }

@@ -3,31 +3,67 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/home/home_sidebar_panel.dart';
+import '../features/search/search_entry.dart';
+import '../features/search/search_rows.dart'
+    show SearchKeyCap, searchShortcutLabel;
+import '../features/settings/app_notices.dart';
 import '../features/shared/region_sync.dart';
+import '../features/tools/tool_registry.dart';
 import '../i18n/nexus_i18n.dart';
 import '../ui/redesign/rd_widgets.dart';
 import 'page_transitions.dart';
 
 /// Top-level sections of the app, in navigation order.
 enum NexusSection {
-  home('/', Icons.home_outlined, 'shell.nav.home', 'shell.nav.home'),
+  home(
+    '/',
+    Icons.home_outlined,
+    'shell.nav.home',
+    'shell.nav.home',
+    inTabBar: true,
+  ),
   operators(
     '/operators',
     Icons.diamond_outlined,
     'shell.nav.operators',
     'shell.nav.operators',
+    inTabBar: true,
   ),
   plan(
     '/plan',
     Icons.view_agenda_outlined,
     'shell.nav.plan',
     'shell.nav.planShort',
+    inTabBar: true,
   ),
   items(
     '/items',
     Icons.grid_view_outlined,
     'shell.nav.items',
     'shell.nav.items',
+    inTabBar: true,
+  ),
+  stages(
+    '/stages',
+    Icons.terrain_outlined,
+    'shell.nav.stages',
+    'shell.nav.stages',
+  ),
+
+  /// The tools hub; on phones its tab is "More" and also stands for the
+  /// sections that have no tab. Shown only once a tool is available.
+  tools(
+    '/tools',
+    Icons.widgets_outlined,
+    'shell.nav.tools',
+    'shell.nav.more',
+    inTabBar: true,
+  ),
+  account(
+    '/account',
+    Icons.person_outline,
+    'shell.nav.account',
+    'shell.nav.account',
   ),
   settings(
     '/settings',
@@ -36,12 +72,24 @@ enum NexusSection {
     'shell.nav.settings',
   );
 
-  const NexusSection(this.path, this.icon, this.labelKey, this.tabLabelKey);
+  const NexusSection(
+    this.path,
+    this.icon,
+    this.labelKey,
+    this.tabLabelKey, {
+    this.inTabBar = false,
+  });
 
   final String path;
   final IconData icon;
   final String labelKey;
   final String tabLabelKey;
+
+  /// On the phone tab bar once the Tools hub is on.
+  final bool inTabBar;
+
+  /// The tab that stands for this section on phones.
+  NexusSection get tab => inTabBar ? this : NexusSection.tools;
 
   static NexusSection of(String location) {
     final path = Uri.parse(location).path;
@@ -63,6 +111,14 @@ enum NexusSection {
 /// the stack); links inside pages keep pushing, so back returns to them.
 /// Back with nothing left to pop climbs to the section root, then home, and
 /// only leaves the app from home.
+///
+/// Once a tool is available ([toolsHubEnabledProvider]) the Tools section
+/// joins the rail and the sidebar, and the phone tab bar shrinks to the
+/// sections with [NexusSection.inTabBar]: the last tab, "More", opens the
+/// tools hub, which links to the sections that lost their tab.
+///
+/// The rail and the sidebar start with a button for the search palette while
+/// [searchEnabledProvider] is true; phones open it from home and the hub.
 class NexusShell extends ConsumerWidget {
   const NexusShell({
     required this.location,
@@ -85,6 +141,13 @@ class NexusShell extends ConsumerWidget {
     final section = NexusSection.of(location);
     final layout = context.rdLayout;
     final atSectionRoot = Uri.parse(location).path == section.path;
+    final hub = ref.watch(toolsHubEnabledProvider);
+    final onSearch =
+        ref.watch(searchEnabledProvider) ? () => openSearch(context) : null;
+    final sections = [
+      for (final candidate in NexusSection.values)
+        if (hub || candidate != NexusSection.tools) candidate,
+    ];
 
     void select(NexusSection target) {
       if (target == section && atSectionRoot) {
@@ -98,13 +161,22 @@ class NexusShell extends ConsumerWidget {
       }
     }
 
+    final page = AppNotices(child: child);
     Widget body;
     switch (layout) {
       case RdLayout.compact:
         body = Column(
           children: [
-            Expanded(child: child),
-            _BottomTabs(i18n: i18n, current: section, onSelect: select),
+            Expanded(child: page),
+            _BottomTabs(
+              i18n: i18n,
+              tabs: [
+                for (final candidate in sections)
+                  if (!hub || candidate.inTabBar) candidate,
+              ],
+              selected: hub ? section.tab : section,
+              onSelect: select,
+            ),
           ],
         );
       case RdLayout.medium:
@@ -115,10 +187,22 @@ class NexusShell extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (fullSidebar)
-              _Sidebar(i18n: i18n, current: section, onSelect: select)
+              _Sidebar(
+                i18n: i18n,
+                sections: sections,
+                current: section,
+                onSelect: select,
+                onSearch: onSearch,
+              )
             else
-              _IconRail(i18n: i18n, current: section, onSelect: select),
-            Expanded(child: child),
+              _IconRail(
+                i18n: i18n,
+                sections: sections,
+                current: section,
+                onSelect: select,
+                onSearch: onSearch,
+              ),
+            Expanded(child: page),
           ],
         );
     }
@@ -130,7 +214,13 @@ class NexusShell extends ConsumerWidget {
       canPop: section == NexusSection.home && atSectionRoot,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          context.go(atSectionRoot ? NexusSection.home.path : section.path);
+          context.go(
+            _backTarget(
+              location,
+              section,
+              viaHub: hub && layout == RdLayout.compact,
+            ),
+          );
         }
       },
       child: Material(color: RdColors.bg, child: body),
@@ -138,16 +228,75 @@ class NexusShell extends ConsumerWidget {
   }
 }
 
+/// Where back leads from [location] when nothing is left to pop.
+///
+/// Inside Tools it climbs one level at a time: a tool's inner page, the
+/// tool's first page (`/tools/<slug>`), the hub. With [viaHub] (phones with
+/// the "More" tab) the sections without a tab return to the hub they were
+/// opened from; every other section root returns home. A page of an operator
+/// returns to the operator.
+String _backTarget(
+  String location,
+  NexusSection section, {
+  required bool viaHub,
+}) {
+  final path = Uri.parse(location).path;
+  if (section == NexusSection.tools) {
+    final segments = [
+      for (final segment in path.split('/'))
+        if (segment.isNotEmpty) segment,
+    ];
+    // A guide's own pages (`/tools/<slug>/<theme>/<page>` and deeper) lead
+    // back to the theme they belong to.
+    if (segments.length > 3) {
+      // Except below a list of its own (`/tools/crisis/history/<season>/<map>`):
+      // the season is a page too, and the one the map belongs to.
+      if (segments.length > 4 && segments[2] == 'history') {
+        return '${section.path}/${segments.sublist(1, 4).join('/')}';
+      }
+      return '${section.path}/${segments[1]}/${segments[2]}';
+    }
+    if (segments.length > 2) {
+      return '${section.path}/${segments[1]}';
+    }
+    if (segments.length == 2) {
+      return section.path;
+    }
+  }
+  // A page of an operator (`/operators/<id>/<page>`) leads back to it.
+  if (section == NexusSection.operators) {
+    final page = path.lastIndexOf('/');
+    if (page > section.path.length) {
+      return path.substring(0, page);
+    }
+  }
+  if (path != section.path) {
+    return section.path;
+  }
+  if (viaHub && !section.inTabBar) {
+    return NexusSection.tools.path;
+  }
+  return NexusSection.home.path;
+}
+
 class _IconRail extends StatelessWidget {
   const _IconRail({
     required this.i18n,
+    required this.sections,
     required this.current,
     required this.onSelect,
+    required this.onSearch,
   });
 
   final NexusI18n i18n;
+
+  /// The sections to show, in order; Settings goes below the spacer.
+  final List<NexusSection> sections;
   final NexusSection current;
   final ValueChanged<NexusSection> onSelect;
+
+  /// Null hides the search button.
+  final VoidCallback? onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -171,16 +320,44 @@ class _IconRail extends StatelessWidget {
         ),
         child: SafeArea(
           right: false,
-          child: Column(
-            children: [
-              for (final section in NexusSection.values)
-                if (section != NexusSection.settings) ...[
-                  item(section),
-                  const SizedBox(height: 8),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final entries = Column(
+                children: [
+                  if (onSearch case final onSearch?) ...[
+                    _RailButton(
+                      key: const Key('rail-search'),
+                      icon: Icons.search,
+                      label: i18n.t('search.title'),
+                      hint: searchShortcutLabel(),
+                      onTap: onSearch,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  for (final section in sections)
+                    if (section != NexusSection.settings) ...[
+                      item(section),
+                      const SizedBox(height: 8),
+                    ],
+                  const Spacer(),
+                  item(NexusSection.settings),
                 ],
-              const Spacer(),
-              item(NexusSection.settings),
-            ],
+              );
+              // 48px buttons, 8px apart. The rail scrolls only in a window
+              // too low for them, so at normal heights the page's scroll
+              // view stays the first one in the shell.
+              final entryCount = sections.length + (onSearch == null ? 0 : 1);
+              final needed = 56.0 * (entryCount - 1) + 48;
+              if (constraints.maxHeight >= needed) {
+                return entries;
+              }
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(child: entries),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -192,20 +369,24 @@ class _RailButton extends StatelessWidget {
   const _RailButton({
     required this.icon,
     required this.label,
-    required this.selected,
     required this.onTap,
+    this.selected = false,
+    this.hint,
     super.key,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
+
+  /// The keys that do the same, after the label of the tooltip.
+  final String? hint;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: label,
+      message: hint == null ? label : '$label ($hint)',
       waitDuration: const Duration(milliseconds: 400),
       child: Semantics(
         button: true,
@@ -237,13 +418,21 @@ class _RailButton extends StatelessWidget {
 class _Sidebar extends StatelessWidget {
   const _Sidebar({
     required this.i18n,
+    required this.sections,
     required this.current,
     required this.onSelect,
+    required this.onSearch,
   });
 
   final NexusI18n i18n;
+
+  /// The sections to show, in order; Settings is the panel at the bottom.
+  final List<NexusSection> sections;
   final NexusSection current;
   final ValueChanged<NexusSection> onSelect;
+
+  /// Null hides the search button.
+  final VoidCallback? onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -289,8 +478,18 @@ class _Sidebar extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 28),
-                      for (final section in NexusSection.values)
+                      if (onSearch case final onSearch?) ...[
+                        const SizedBox(height: 20),
+                        _SidebarSearch(
+                          key: const Key('sidebar-search'),
+                          label: i18n.t('search.title'),
+                          hint: searchShortcutLabel(),
+                          onTap: onSearch,
+                        ),
+                        const SizedBox(height: 16),
+                      ] else
+                        const SizedBox(height: 28),
+                      for (final section in sections)
                         if (section != NexusSection.settings)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
@@ -311,6 +510,62 @@ class _Sidebar extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The search palette's button: it looks like the field it opens.
+class _SidebarSearch extends StatelessWidget {
+  const _SidebarSearch({
+    required this.label,
+    required this.hint,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+
+  /// The keys that do the same; null on a device without them.
+  final String? hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(RdRadii.control),
+      side: const BorderSide(color: RdColors.border),
+    );
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: RdColors.surface3,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onTap,
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                const Icon(Icons.search, size: 20, color: RdColors.text3),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14, color: RdColors.text3),
+                  ),
+                ),
+                if (hint case final hint?) SearchKeyCap(hint),
+              ],
             ),
           ),
         ),
@@ -377,12 +632,16 @@ class _SidebarLink extends StatelessWidget {
 class _BottomTabs extends StatelessWidget {
   const _BottomTabs({
     required this.i18n,
-    required this.current,
+    required this.tabs,
+    required this.selected,
     required this.onSelect,
   });
 
   final NexusI18n i18n;
-  final NexusSection current;
+  final List<NexusSection> tabs;
+
+  /// The lit tab; a section outside [tabs] lights none.
+  final NexusSection selected;
   final ValueChanged<NexusSection> onSelect;
 
   @override
@@ -403,13 +662,13 @@ class _BottomTabs extends StatelessWidget {
             type: MaterialType.transparency,
             child: Row(
               children: [
-                for (final section in NexusSection.values)
+                for (final section in tabs)
                   Expanded(
                     child: _TabButton(
                       key: Key('tab-${section.name}'),
                       icon: section.icon,
                       label: i18n.t(section.tabLabelKey),
-                      selected: section == current,
+                      selected: section == selected,
                       onTap: () => onSelect(section),
                     ),
                   ),

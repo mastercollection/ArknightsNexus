@@ -1,0 +1,42 @@
+{
+ "char_4227_gallus": {
+  "name": "GALLUS²",
+  "rarity": "TIER_1",
+  "profession": "CASTER"
+ },
+ "char_128_plosis": {
+  "name": "프틸롭시스",
+  "rarity": "TIER_5",
+  "profession": "MEDIC"
+ },
+ "char_496_wildmn": {
+  "name": "와일드메인",
+  "rarity": "TIER_5",
+  "profession": "PIONEER"
+ },
+ "char_459_tachak": {
+  "name": "Tachanka",
+  "rarity": "TIER_5",
+  "profession": "WARRIOR"
+ },
+ "char_446_aroma": {
+  "name": "아로마",
+  "rarity": "TIER_5",
+  "profession": "CASTER"
+ },
+ "char_345_folnic": {
+  "name": "폴리닉",
+  "rarity": "TIER_5",
+  "profession": "MEDIC"
+ },
+ "char_325_bison": {
+  "name": "바이슨",
+  "rarity": "TIER_5",
+  "profession": "TANK"
+ },
+ "char_1047_halo2": {
+  "name": "아스트젠 더 라이트체이서",
+  "rarity": "TIER_6",
+  "profession": "SUPPORT"
+ }
+}

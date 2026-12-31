@@ -29,12 +29,17 @@ class PlanAutoPersist<R> {
   final void Function(bool persisting)? onPersistingChanged;
 
   Timer? _timer;
+  Future<void>? _running;
   String _lastPersisted = '';
   bool _pendingAfterCurrent = false;
   bool _persisting = false;
   bool _disposed = false;
 
   bool get isPersisting => _persisting;
+
+  /// Whether the tracked state is what was stored or loaded last: no edit
+  /// waits, is being saved or has failed to save.
+  bool get isSaved => !_persisting && snapshot() == _lastPersisted;
 
   /// Whether a debounced save is waiting to run.
   bool get hasPendingSave => _timer != null;
@@ -71,11 +76,16 @@ class PlanAutoPersist<R> {
       return;
     }
 
+    final done = Completer<void>();
+    _running = done.future;
     _setPersisting(true);
     try {
       final result = await persist();
-      _lastPersisted = snapshot();
-      if (!_disposed && applyPersisted != null) {
+      // An edit made meanwhile is not in the result and has its own save
+      // coming.
+      final edited = snapshot() != current;
+      _lastPersisted = current;
+      if (!edited && !_disposed && applyPersisted != null) {
         applyPersisted!(result);
         _lastPersisted = snapshot();
       }
@@ -92,8 +102,21 @@ class PlanAutoPersist<R> {
       }
       // Reported after the follow-up is scheduled so listeners can tell
       // "saved" from "another save is queued" through [hasPendingSave].
+      _running = null;
       _setPersisting(false);
+      done.complete();
     }
+  }
+
+  /// Stores every edit there is, also one made while another was being
+  /// saved. [isSaved] tells afterwards whether it could.
+  Future<void> flush() async {
+    Future<void>? running;
+    while ((running = _running) != null) {
+      await running;
+    }
+    _clearTimer();
+    await persistNow();
   }
 
   /// Cancels the debounce timer. When [flush] is set, a pending change is

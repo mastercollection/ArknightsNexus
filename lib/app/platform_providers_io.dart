@@ -7,17 +7,22 @@ import '../core/storage/app_directories.dart';
 import '../core/storage/flutter_app_directories.dart';
 import '../core/storage/legacy_tauri_paths.dart';
 import '../data_sources/published_data.dart';
+import '../repositories/blob_store.dart';
+import '../repositories/file_blob_store.dart';
 import '../repositories/file_image_cache_repository.dart';
 import '../repositories/json_region_cache_repository.dart';
 import '../repositories/json_user_data_repository.dart';
 import '../repositories/region_cache_repository.dart';
 import '../repositories/user_data_repository.dart';
 import '../services/diagnostics_service.dart';
+import '../services/file_picker_image_export_service.dart';
 import '../services/file_picker_user_data_file_service.dart';
 import '../services/file_diagnostics_service.dart';
 import '../services/image_cache_service.dart';
+import '../services/image_export_service.dart';
 import '../services/region_sync_service.dart';
 import '../services/user_data_file_service.dart';
+import 'browser_history.dart';
 
 // Native (Windows, Android) implementations behind the providers in
 // `providers.dart`: files under the app directories, a file log, the file
@@ -42,6 +47,12 @@ UserDataRepository createUserDataRepository(Ref ref) {
     ref.watch(appDirectoriesProvider),
     legacyUserDataFiles: legacyTauriUserDataFiles,
   );
+}
+
+BrowserHistory createBrowserHistory() => const NoBrowserHistory();
+
+BlobStore createBlobStore(Ref ref) {
+  return FileBlobStore(ref.watch(appDirectoriesProvider));
 }
 
 Uri publishedDataBaseUri() => PublishedData.baseUri;
@@ -74,4 +85,8 @@ DiagnosticsService createDiagnosticsService(Ref ref) {
 
 UserDataFileService createUserDataFileService() {
   return const FilePickerUserDataFileService();
+}
+
+ImageExportService createImageExportService() {
+  return const FilePickerImageExportService();
 }

@@ -1,0 +1,52 @@
+{
+ "enemy_database.json": {
+  "enemy_1007_slime": [{"level": 0, "enemyData": {"name": {"m_defined": true, "m_value": "源石蟲"}, "description": {"m_defined": true, "m_value": "野生的被感染生物。"}, "prefabKey": {"m_defined": true, "m_value": "enemy_1007_slime"}, "attributes": {"maxHp": {"m_defined": true, "m_value": 550}, "atk": {"m_defined": true, "m_value": 130}, "def": {"m_defined": true, "m_value": 0}, "magicResistance": {"m_defined": true, "m_value": 0.0}, "moveSpeed": {"m_defined": true, "m_value": 1.0}, "attackSpeed": {"m_defined": true, "m_value": 100.0}, "baseAttackTime": {"m_defined": true, "m_value": 1.7}, "hpRecoveryPerSec": {"m_defined": true, "m_value": 0.0}, "spRecoveryPerSec": {"m_defined": true, "m_value": 0.0}, "massLevel": {"m_defined": true, "m_value": 0}, "blockVolume": {"m_defined": true, "m_value": 0}}, "applyWay": {"m_defined": true, "m_value": "MELEE"}, "motion": {"m_defined": true, "m_value": "WALK"}, "enemyTags": {"m_defined": true, "m_value": ["infection"]}, "lifePointReduce": {"m_defined": true, "m_value": 1}}}, {"level": 1, "enemyData": {"attributes": {"maxHp": {"m_defined": true, "m_value": 2050}, "atk": {"m_defined": true, "m_value": 300}}}}]
+ },
+ "stage_table.json": {
+  "stages": {
+   "main_01-07": {"stageId": "main_01-07", "code": "1-7", "name": "暴君"}
+  }
+ },
+ "item_table.json": {
+  "items": {
+   "30012": {"itemId": "30012", "name": "固源岩", "description": "內含有密集的微孔，常作為源石氣體分解物的吸附劑。多用於防護夾層。", "rarity": "TIER_2", "iconId": "MTL_SL_G2", "sortId": 100039, "usage": "從地表開採出的岩石固塊，可用於多種強化場合，也常作為製造站合成專案的原料。", "classifyType": "MATERIAL", "itemType": "MATERIAL", "stageDropList": [{"stageId": "main_01-07", "occPer": "ALWAYS", "sortId": 50}], "buildingProductList": [{"roomType": "WORKSHOP", "formulaId": "34"}]},
+   "30115": {"itemId": "30115", "name": "聚合劑", "description": "精密穿戴著裝中常用的材料。多作為隔絕塗層使用。強大的聚合黏接效果足以阻斷源石的揮發。", "rarity": "TIER_5", "iconId": "MTL_SL_PP", "sortId": 100006, "usage": "複雜的液態工業產物。用於高級強化場合。", "classifyType": "MATERIAL", "itemType": "MATERIAL", "stageDropList": [], "buildingProductList": [{"roomType": "WORKSHOP", "formulaId": "14"}]},
+   "30135": {"itemId": "30135", "name": "D32鋼", "description": "強度超群，無法擊穿，順暢傳導源石技藝，將重新訂立武器材料的標準。", "rarity": "TIER_5", "iconId": "MTL_SL_DS", "sortId": 100004, "usage": "自然界中不應存在的人造金屬材料，呈固態。用於高級強化場合。", "classifyType": "MATERIAL", "itemType": "MATERIAL", "stageDropList": [], "buildingProductList": [{"roomType": "WORKSHOP", "formulaId": "12"}]},
+   "30145": {"itemId": "30145", "name": "晶體電子單元", "description": "泰拉源石科技的結晶，泰拉工業現代化的代表。源石施術單元與城際網路服務器的製造都離不開這種科技產品。", "rarity": "TIER_5", "iconId": "MTL_SL_OEU", "sortId": 100003, "usage": "昂貴的源石工業產品，用於重要的強化場合。", "classifyType": "MATERIAL", "itemType": "MATERIAL", "stageDropList": [], "buildingProductList": [{"roomType": "WORKSHOP", "formulaId": "57"}]},
+   "4001": {"itemId": "4001", "name": "龍門幣", "description": "經濟危機發生後，經濟的衰退與政權之間的對立讓貿易參與者們舉步維艱。龍門幣的流通使商業復興成為可能。", "rarity": "TIER_4", "iconId": "GOLD", "sortId": 10201, "usage": "由龍門發行的貨幣，用途廣泛。", "classifyType": "NORMAL", "itemType": "GOLD", "stageDropList": [], "buildingProductList": []},
+   "mod_unlock_token": {"itemId": "mod_unlock_token", "name": "模組數據塊", "description": "數據塊中記錄了工程部幹員們為製作模組而奮鬥的每個日夜。", "rarity": "TIER_5", "iconId": "mod_unlock_token", "sortId": 90001, "usage": "用以解鎖幹員的模組。", "obtainApproach": "採購中心、任務獎勵、活動獲得", "classifyType": "MATERIAL", "itemType": "MATERIAL", "stageDropList": [], "buildingProductList": []},
+   "mod_update_token_1": {"itemId": "mod_update_token_1", "name": "數據增補條", "description": "經驗具象成資料，資料轉化為武裝。瞭解自己，瞭解戰場，是成為真正戰士的必修課。\n凝結了工程部同事的心血，升級後的模組將有效提升幹員的作戰能力。", "rarity": "TIER_4", "iconId": "mod_update_token_1", "sortId": 90003, "usage": "用於升級幹員的模組。", "classifyType": "MATERIAL", "itemType": "MATERIAL", "stageDropList": [], "buildingProductList": []},
+   "mod_update_token_2": {"itemId": "mod_update_token_2", "name": "數據增補儀", "description": "經驗具象成資料，資料轉化為武裝。瞭解自己，瞭解戰場，是成為真正戰士的必修課。\n凝結了工程部同事的心血，再次升級後的模組將幫助幹員優化戰鬥方式，大幅提升作戰能力。", "rarity": "TIER_5", "iconId": "mod_update_token_2", "sortId": 90002, "usage": "用於升級幹員的模組。", "classifyType": "MATERIAL", "itemType": "MATERIAL", "stageDropList": [], "buildingProductList": []}
+  }
+ },
+ "uniequip_table.json": {
+  "equipDict": {
+   "uniequip_002_reed2": {"uniEquipId": "uniequip_002_reed2", "charId": "char_1020_reed2", "uniEquipName": "“贈予紅龍的花冠”"}
+  },
+  "missionList": {}
+ },
+ "character_table.json": {
+  "char_1020_reed2": {"name": "焰影葦草", "description": "攻擊造成法術傷害，攻擊敵人時為攻擊範圍內一名友方幹員治療相當於50%傷害的生命值", "itemDesc": "她承認了自己是塔拉的紅龍，她被那些小小的理想照亮。", "appellation": "Reed The Flame Shadow", "profession": "MEDIC", "subProfessionId": "incantationmedic", "rarity": "TIER_6", "position": "RANGED", "isNotObtainable": false, "tagList": ["治療", "輸出", "削弱"], "nationId": "victoria", "itemObtainApproach": "招募尋訪"},
+  "char_300_phenxi": {"name": "菲亞梅塔", "description": "攻擊造成<@ba.kw>群體物理傷害</>", "itemDesc": "別問她的代號，否則她會抽空把你也幹掉。", "appellation": "Fiammetta", "profession": "SNIPER", "subProfessionId": "aoesniper", "rarity": "TIER_6", "position": "RANGED", "isNotObtainable": false, "tagList": ["輸出"], "nationId": "laterano", "itemObtainApproach": "招募尋訪"},
+  "char_421_crow": {"name": "羽毛筆", "description": "無法被友方角色治療，攻擊造成<@ba.kw>群體傷害</>，每攻擊到一個敵人回復自身<@ba.kw>50</>生命，最大生效數等於阻擋數", "itemDesc": "當心，有的時候這未必是一件好事。", "appellation": "La Pluma", "profession": "WARRIOR", "subProfessionId": "reaper", "rarity": "TIER_5", "position": "MELEE", "isNotObtainable": false, "tagList": ["輸出"], "nationId": "bolivar", "itemObtainApproach": "招募尋訪"},
+  "char_437_mizuki": {"name": "水月", "description": "對攻擊範圍內<@ba.kw>所有敵人</>造成傷害\n擁有50%的物理和法術閃避且不容易成為敵人的<@ba.kw>攻擊目標</>", "itemDesc": "這就是你的選擇嗎？他或許想要一個錨點來固定住自己，他會緊緊抓牢你。", "appellation": "Mizuki", "profession": "SPECIAL", "subProfessionId": "stalker", "rarity": "TIER_6", "position": "MELEE", "isNotObtainable": false, "tagList": ["輸出", "控場"], "nationId": "higashi", "itemObtainApproach": "招募尋訪"},
+  "char_282_catap": {"name": "空爆", "description": "攻擊造成<@ba.kw>群體物理傷害</>", "itemDesc": "勉強能夠遵守幹員規章制度，加班的時候絕對不在。", "appellation": "Catapult", "profession": "SNIPER", "subProfessionId": "aoesniper", "rarity": "TIER_3", "position": "RANGED", "isNotObtainable": false, "tagList": ["群攻"], "nationId": "rhodes", "itemObtainApproach": "招募尋訪"}
+ },
+ "gacha_table.json": {
+  "gachaTags": [{"tagId": 1, "tagName": "近衛幹員", "tagGroup": 1}, {"tagId": 2, "tagName": "狙擊幹員", "tagGroup": 2}, {"tagId": 3, "tagName": "重裝幹員", "tagGroup": 3}, {"tagId": 4, "tagName": "醫療幹員", "tagGroup": 4}, {"tagId": 5, "tagName": "輔助幹員", "tagGroup": 5}, {"tagId": 6, "tagName": "術師幹員", "tagGroup": 6}, {"tagId": 7, "tagName": "特種幹員", "tagGroup": 7}, {"tagId": 8, "tagName": "先鋒幹員", "tagGroup": 8}, {"tagId": 9, "tagName": "近戰位", "tagGroup": 9}, {"tagId": 10, "tagName": "遠程位", "tagGroup": 10}, {"tagId": 11, "tagName": "高級資深幹員", "tagGroup": 11}, {"tagId": 12, "tagName": "控場", "tagGroup": 12}, {"tagId": 14, "tagName": "資深幹員", "tagGroup": 14}, {"tagId": 15, "tagName": "治療", "tagGroup": 15}, {"tagId": 19, "tagName": "輸出", "tagGroup": 19}, {"tagId": 21, "tagName": "群攻", "tagGroup": 21}, {"tagId": 24, "tagName": "削弱", "tagGroup": 24}],
+  "recruitDetail": "★★★\n空爆",
+  "recruitRarityTable": {
+   "60": {"rarityStart": 0, "rarityEnd": 3},
+   "540": {"rarityStart": 2, "rarityEnd": 4}
+  },
+  "specialTagRarityTable": {
+   "11": [5],
+   "14": [4]
+  }
+ },
+ "gamedata_const.json": {
+  "termDescriptionDict": {
+   "ba.stun": {"termId": "ba.stun", "termName": "暈眩", "description": "無法移動、阻擋、攻擊及使用技能"}
+  }
+ }
+}

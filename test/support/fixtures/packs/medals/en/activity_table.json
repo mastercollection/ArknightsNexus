@@ -1,0 +1,37 @@
+{
+ "basicInfo": {
+  "act43sre": {
+   "id": "act43sre",
+   "type": "TYPE_ACT9D0",
+   "name": "Act or Die - Rerun",
+   "startTime": 1798282800,
+   "endTime": 1799146799,
+   "rewardEndTime": 1799492399,
+   "medalGroupId": "medalGroupActivity43side",
+   "ungroupedMedalIds": null,
+   "isReplicate": true
+  },
+  "act43side": {
+   "id": "act43side",
+   "type": "TYPE_ACT9D0",
+   "name": "Act or Die",
+   "startTime": 1763046000,
+   "endTime": 1764241199,
+   "rewardEndTime": 1764845999,
+   "medalGroupId": "medalGroupActivity43side",
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  },
+  "act9switch": {
+   "id": "act9switch",
+   "type": "SWITCH_ONLY",
+   "name": "Friendship Sign-In Event",
+   "startTime": 1797508800,
+   "endTime": 1798369199,
+   "rewardEndTime": 1798369199,
+   "medalGroupId": null,
+   "ungroupedMedalIds": null,
+   "isReplicate": false
+  }
+ }
+}

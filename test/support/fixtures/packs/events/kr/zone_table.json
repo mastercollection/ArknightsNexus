@@ -1,0 +1,306 @@
+{
+ "zones": {
+  "main_2": {
+   "zoneID": "main_2",
+   "zoneIndex": 2,
+   "type": "MAINLINE",
+   "zoneNameFirst": "에피소드 2",
+   "zoneNameSecond": "같지만 다른",
+   "zoneNameThird": "EPISODE 02"
+  },
+  "main_3": {
+   "zoneID": "main_3",
+   "zoneIndex": 3,
+   "type": "MAINLINE",
+   "zoneNameFirst": "에피소드 3",
+   "zoneNameSecond": "세컨드 윈드",
+   "zoneNameThird": "EPISODE 03"
+  },
+  "main_6": {
+   "zoneID": "main_6",
+   "zoneIndex": 2,
+   "type": "MAINLINE",
+   "zoneNameFirst": "에피소드 6",
+   "zoneNameSecond": "부분괴사",
+   "zoneNameThird": "EPISODE 06"
+  },
+  "act3mainss_zone1": {
+   "zoneID": "act3mainss_zone1",
+   "zoneIndex": 0,
+   "type": "MAINLINE_ACTIVITY",
+   "zoneNameFirst": "Abnormal Spectrum",
+   "zoneNameSecond": "비정상 스펙트럼",
+   "zoneNameThird": "EPISODE 16"
+  },
+  "camp_zone_1": {
+   "zoneID": "camp_zone_1",
+   "zoneIndex": 0,
+   "type": "CAMPAIGN",
+   "zoneNameFirst": null,
+   "zoneNameSecond": null,
+   "zoneNameThird": null
+  },
+  "tower_n_05": {
+   "zoneID": "tower_n_05",
+   "zoneIndex": 0,
+   "type": "CLIMB_TOWER",
+   "zoneNameFirst": null,
+   "zoneNameSecond": null,
+   "zoneNameThird": null
+  },
+  "act46side_zone1": {
+   "zoneID": "act46side_zone1",
+   "zoneIndex": 0,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "순례의 여정",
+   "zoneNameThird": null
+  },
+  "act46side_zone2": {
+   "zoneID": "act46side_zone2",
+   "zoneIndex": 1,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "개혁의 길",
+   "zoneNameThird": null
+  },
+  "act46side_zone3": {
+   "zoneID": "act46side_zone3",
+   "zoneIndex": 2,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "성산의 마음",
+   "zoneNameThird": null
+  },
+  "act19mini_zone1": {
+   "zoneID": "act19mini_zone1",
+   "zoneIndex": 0,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "카즈델 입성",
+   "zoneNameThird": null
+  },
+  "act5bossrush_zone1": {
+   "zoneID": "act5bossrush_zone1",
+   "zoneIndex": 0,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "눈앞에 닥친 강적",
+   "zoneNameThird": null
+  },
+  "act1r6sre_zone1": {
+   "zoneID": "act1r6sre_zone1",
+   "zoneIndex": 0,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "작전기록",
+   "zoneNameThird": null
+  },
+  "act1r6sre_zone2": {
+   "zoneID": "act1r6sre_zone2",
+   "zoneIndex": 1,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "작전 준비 훈련",
+   "zoneNameThird": null
+  },
+  "act13sre_zone1": {
+   "zoneID": "act13sre_zone1",
+   "zoneIndex": 0,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "카봐렐리엘키",
+   "zoneNameThird": null
+  },
+  "act13sre_zone2": {
+   "zoneID": "act13sre_zone2",
+   "zoneIndex": 1,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "에어리어 제로",
+   "zoneNameThird": null
+  },
+  "act13sre_zone3": {
+   "zoneID": "act13sre_zone3",
+   "zoneIndex": 2,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "시티 네온",
+   "zoneNameThird": null
+  },
+  "act13side_zone1": {
+   "zoneID": "act13side_zone1",
+   "zoneIndex": 0,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "카봐렐리엘키",
+   "zoneNameThird": null
+  },
+  "act13side_zone2": {
+   "zoneID": "act13side_zone2",
+   "zoneIndex": 1,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "에어리어 제로",
+   "zoneNameThird": null
+  },
+  "act13side_zone3": {
+   "zoneID": "act13side_zone3",
+   "zoneIndex": 2,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "시티 네온",
+   "zoneNameThird": null
+  },
+  "act17d0_zone1": {
+   "zoneID": "act17d0_zone1",
+   "zoneIndex": 0,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "작전기록",
+   "zoneNameThird": null
+  },
+  "act17d0_zone2": {
+   "zoneID": "act17d0_zone2",
+   "zoneIndex": 1,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "작전 준비 훈련",
+   "zoneNameThird": null
+  },
+  "act11d0_zone1": {
+   "zoneID": "act11d0_zone1",
+   "zoneIndex": 0,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "대의회탑",
+   "zoneNameThird": null
+  },
+  "act11d0_zone2": {
+   "zoneID": "act11d0_zone2",
+   "zoneIndex": 1,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "고요한 변경",
+   "zoneNameThird": null
+  },
+  "act11d0_zone3": {
+   "zoneID": "act11d0_zone3",
+   "zoneIndex": 2,
+   "type": "ACTIVITY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "윈터위습의 벼랑길",
+   "zoneNameThird": null
+  },
+  "permanent_sidestory_10_zone1": {
+   "zoneID": "permanent_sidestory_10_zone1",
+   "zoneIndex": 0,
+   "type": "SIDESTORY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "카봐렐리엘키",
+   "zoneNameThird": null
+  },
+  "permanent_sidestory_10_zone2": {
+   "zoneID": "permanent_sidestory_10_zone2",
+   "zoneIndex": 1,
+   "type": "SIDESTORY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "에어리어 제로",
+   "zoneNameThird": null
+  },
+  "permanent_sidestory_10_zone3": {
+   "zoneID": "permanent_sidestory_10_zone3",
+   "zoneIndex": 2,
+   "type": "SIDESTORY",
+   "zoneNameFirst": null,
+   "zoneNameSecond": "시티 네온",
+   "zoneNameThird": null
+  },
+  "main_14": {
+   "zoneID": "main_14",
+   "zoneIndex": 5,
+   "type": "MAINLINE",
+   "zoneNameFirst": "에피소드 14",
+   "zoneNameSecond": "자비의 등대",
+   "zoneNameThird": "EPISODE 14"
+  }
+ },
+ "zoneValidInfo": {
+  "act46side_zone1": {
+   "startTs": 1776132000,
+   "endTs": 1777921199
+  },
+  "act46side_zone2": {
+   "startTs": 1776754800,
+   "endTs": 1777921199
+  },
+  "act46side_zone3": {
+   "startTs": 1777359600,
+   "endTs": 1777921199
+  },
+  "act3mainss_zone1": {
+   "startTs": 1773903600,
+   "endTs": 1775069999
+  },
+  "act19mini_zone1": {
+   "startTs": 1765418400,
+   "endTs": 1765997999
+  },
+  "act5bossrush_zone1": {
+   "startTs": 1763622000,
+   "endTs": 1764788399
+  },
+  "act1r6sre_zone1": {
+   "startTs": 1726729200,
+   "endTs": 1727549999
+  },
+  "act1r6sre_zone2": {
+   "startTs": 1726729200,
+   "endTs": 1727549999
+  },
+  "act13sre_zone1": {
+   "startTs": 1681455600,
+   "endTs": 1682276399
+  },
+  "act13sre_zone2": {
+   "startTs": 1681455600,
+   "endTs": 1682276399
+  },
+  "act13sre_zone3": {
+   "startTs": 1681455600,
+   "endTs": 1682276399
+  },
+  "act13side_zone1": {
+   "startTs": 1651111200,
+   "endTs": 1652900399
+  },
+  "act13side_zone2": {
+   "startTs": 1651734000,
+   "endTs": 1652900399
+  },
+  "act13side_zone3": {
+   "startTs": 1651111200,
+   "endTs": 1652900399
+  },
+  "act17d0_zone1": {
+   "startTs": 1629262800,
+   "endTs": 1630436399
+  },
+  "act17d0_zone2": {
+   "startTs": 1629874800,
+   "endTs": 1630436399
+  },
+  "act11d0_zone1": {
+   "startTs": 1603861200,
+   "endTs": 1605034799
+  },
+  "act11d0_zone2": {
+   "startTs": 1604473200,
+   "endTs": 1605034799
+  },
+  "act11d0_zone3": {
+   "startTs": 1604473200,
+   "endTs": 1605034799
+  }
+ }
+}

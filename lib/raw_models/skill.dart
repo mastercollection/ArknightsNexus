@@ -43,6 +43,7 @@ class RawSkillLevel {
     this.spData,
     this.duration,
     this.blackboard,
+    this.durationType,
   });
 
   final String name;
@@ -52,6 +53,9 @@ class RawSkillLevel {
   final RawSpData? spData;
   final double? duration;
   final List<RawBlackboard>? blackboard;
+
+  /// `NONE`, or `AMMO` for a skill that ends when its ammunition runs out.
+  final String? durationType;
 
   factory RawSkillLevel.fromJson(Map<String, Object?> json) {
     final spData = json['spData'];
@@ -66,6 +70,7 @@ class RawSkillLevel {
       blackboard: json['blackboard'] == null
           ? null
           : rawListOf(json['blackboard'], RawBlackboard.fromJson),
+      durationType: rawOptString(json, 'durationType'),
     );
   }
 }
@@ -75,6 +80,7 @@ class RawSpData {
     required this.spType,
     required this.spCost,
     required this.initSp,
+    this.maxChargeTime = 1,
   });
 
   /// Either an int (legacy numeric enum) or a String
@@ -83,12 +89,16 @@ class RawSpData {
   final double spCost;
   final double initSp;
 
+  /// How many charges the skill stores; 0 where it counts none.
+  final int maxChargeTime;
+
   factory RawSpData.fromJson(Map<String, Object?> json) {
     final spType = json['spType'];
     return RawSpData(
       spType: spType is String || spType is int ? spType : null,
       spCost: rawDouble(json, 'spCost'),
       initSp: rawDouble(json, 'initSp'),
+      maxChargeTime: rawInt(json, 'maxChargeTime', defaultValue: 1),
     );
   }
 }

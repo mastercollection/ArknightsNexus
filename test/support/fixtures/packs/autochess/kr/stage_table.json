@@ -1,0 +1,20 @@
+{
+ "stages": {
+  "act1autochess_m01": {
+   "stageId": "act1autochess_m01",
+   "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_m01"
+  },
+  "act1autochess_m02": {
+   "stageId": "act1autochess_m02",
+   "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_m02"
+  },
+  "act1autochess_m07": {
+   "stageId": "act1autochess_m07",
+   "levelId": "Activities/ACT1AUTOCHESS/level_act1autochess_m07"
+  },
+  "act2autochess_m04": {
+   "stageId": "act2autochess_m04",
+   "levelId": "Activities/ACT2AUTOCHESS/level_act2autochess_m04"
+  }
+ }
+}

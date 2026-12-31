@@ -1,189 +1,12 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import '../../domain/rich_text_segment.dart';
 import '../../ui/redesign/rd_widgets.dart';
 import 'operator_detail_view_model.dart';
 import 'operators_common.dart';
 import 'potential_diff_display.dart';
 
-typedef TermTapCallback = void Function(String key, String label);
-
-/// Description paragraph style of the detail canvas (14px, line-height 1.75).
-const detailBodyStyle = TextStyle(
-  fontSize: 14,
-  height: 1.75,
-  color: RdColors.body,
-);
-
-/// Port of `components/RichTextContent.vue`.
-///
-/// Values render as plain text with potential-diff badges appended inline;
-/// `<@ba.*>` highlights are `#6ecfff`/600; `<$...>` terms are underlined
-/// links (`#7ccfff`, hover `#a6ddff`) that open the term sheet.
-class RichTextContent extends StatefulWidget {
-  const RichTextContent({
-    required this.segments,
-    this.style,
-    this.onTermTap,
-    super.key,
-  });
-
-  final List<RichTextSegment> segments;
-  final TextStyle? style;
-  final TermTapCallback? onTermTap;
-
-  @override
-  State<RichTextContent> createState() => _RichTextContentState();
-}
-
-class _RichTextContentState extends State<RichTextContent> {
-  final List<TapGestureRecognizer> _recognizers = [];
-  int? _hoveredTerm;
-
-  @override
-  void dispose() {
-    for (final recognizer in _recognizers) {
-      recognizer.dispose();
-    }
-    super.dispose();
-  }
-
-  /// The tap recognizer of the [index]th term link. Recognizers outlive
-  /// rebuilds: hovering a link rebuilds the text to recolour it, and a
-  /// recognizer disposed by that rebuild would drop the click that follows.
-  TapGestureRecognizer _recognizerAt(int index) {
-    while (_recognizers.length <= index) {
-      _recognizers.add(TapGestureRecognizer());
-    }
-    return _recognizers[index];
-  }
-
-  // The mouse can leave a link after this text was removed from the tree.
-  void _setHovered(int? index) {
-    if (mounted) {
-      setState(() => _hoveredTerm = index);
-    }
-  }
-
-  /// Drops recognizers for term links that no longer exist.
-  void _trimRecognizers(int count) {
-    while (_recognizers.length > count) {
-      _recognizers.removeLast().dispose();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final base = DefaultTextStyle.of(context).style.merge(widget.style);
-    var termIndex = 0;
-
-    List<InlineSpan> badgesFor(List<RichInlineBadge> badges) {
-      return [
-        for (final badge in badges) ...[
-          const WidgetSpan(child: SizedBox(width: 5)),
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: _InlineBadge(badge: badge, fontSize: base.fontSize ?? 14),
-          ),
-        ],
-      ];
-    }
-
-    List<InlineSpan> spansFor(List<RichTextSegment> segments) {
-      final spans = <InlineSpan>[];
-      for (final segment in segments) {
-        switch (segment) {
-          case RichTextRun(:final text):
-            spans.add(TextSpan(text: text));
-          case RichValueRun(:final text, :final badges):
-            spans.add(TextSpan(text: text));
-            spans.addAll(badgesFor(badges));
-          case RichHighlightRun(:final children):
-            spans.add(
-              TextSpan(
-                style: const TextStyle(
-                  color: RdColors.accentHover,
-                  fontWeight: FontWeight.w600,
-                ),
-                children: spansFor(children),
-              ),
-            );
-          case RichTermRun(:final key, :final text, :final badges):
-            final index = termIndex++;
-            final recognizer = _recognizerAt(index)
-              ..onTap = () => widget.onTermTap?.call(key, text);
-            final hovered = _hoveredTerm == index;
-            final color = hovered ? RdColors.accentText : RdColors.accentHover;
-            spans.add(
-              TextSpan(
-                text: text,
-                recognizer: recognizer,
-                mouseCursor: SystemMouseCursors.click,
-                onEnter: (_) => _setHovered(index),
-                onExit: (_) {
-                  if (_hoveredTerm == index) {
-                    _setHovered(null);
-                  }
-                },
-                style: TextStyle(
-                  color: color,
-                  decoration: TextDecoration.underline,
-                  decorationColor: color,
-                ),
-              ),
-            );
-            spans.addAll(badgesFor(badges));
-        }
-      }
-      return spans;
-    }
-
-    final spans = spansFor(widget.segments);
-    _trimRecognizers(termIndex);
-    return Text.rich(TextSpan(children: spans), style: base);
-  }
-}
-
-/// Potential-diff badge (`값(+delta)` with the potential icon).
-class _InlineBadge extends StatelessWidget {
-  const _InlineBadge({required this.badge, required this.fontSize});
-
-  final RichInlineBadge badge;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = badge.iconAsset;
-    return Container(
-      padding: EdgeInsets.fromLTRB(icon != null ? 3 : 8, 1, 8, 1),
-      decoration: BoxDecoration(
-        color: RdColors.soft,
-        borderRadius: BorderRadius.circular(RdRadii.chip),
-        border: Border.all(color: RdColors.white8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Image.asset(icon, width: 15, height: 15, fit: BoxFit.contain),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            badge.text,
-            style: TextStyle(
-              fontSize: fontSize * 0.8,
-              height: 1.4,
-              fontWeight: FontWeight.w500,
-              decoration: TextDecoration.none,
-              color: RdColors.text,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+export '../../ui/redesign/rd_rich_text.dart'
+    show RichTextContent, TermTapCallback, detailBodyStyle;
 
 /// Canvas chip (`chipPlain` / `chipCaution`) with inline children.
 class DetailChip extends StatelessWidget {
@@ -230,67 +53,111 @@ class ConditionChip extends StatelessWidget {
   }
 }
 
-/// Attack range grid: `●` marks the operator, blue cells are in range.
+/// Attack range grid: `●` marks the operator, blue cells are in range. In a
+/// matrix of `buildRangeDiffMatrix` the cells a skill adds are green with a
+/// `+` and the ones it leaves out are outlined red with a `−`.
 class RangeGrid extends StatelessWidget {
-  const RangeGrid(this.matrix, {this.cell = 28, super.key});
+  const RangeGrid(
+    this.matrix, {
+    this.cell = 28,
+    this.shrinkWrap = false,
+    super.key,
+  });
 
   final RangeMatrix matrix;
   final double cell;
+
+  /// As wide as the grid instead of the whole row, to put two grids side by
+  /// side.
+  final bool shrinkWrap;
 
   @override
   Widget build(BuildContext context) {
     final active =
         matrix.rows.expand((row) => row).where((cell) => cell.isActive).length;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Semantics(
-          image: true,
-          label: '$active · ${matrix.id}',
-          excludeSemantics: true,
-          child: Container(
-            key: ValueKey('range-${matrix.id}'),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: RdColors.surface3,
-              borderRadius: BorderRadius.circular(RdRadii.inner),
-              border: Border.all(color: RdColors.hairline),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                for (final row in matrix.rows)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 4,
-                    children: [
-                      for (final value in row) _RangeCell(value, size: cell),
-                    ],
-                  ),
-              ],
-            ),
+    final added = matrix.addedCount;
+    final removed = matrix.removedCount;
+    final grid = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Semantics(
+        image: true,
+        label: [
+          '$active',
+          matrix.id,
+          if (added > 0) '+$added',
+          if (removed > 0) '−$removed',
+        ].join(' · '),
+        excludeSemantics: true,
+        child: Container(
+          key: ValueKey('range-${matrix.id}'),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: RdColors.surface3,
+            borderRadius: BorderRadius.circular(RdRadii.inner),
+            border: Border.all(color: RdColors.hairline),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              for (final row in matrix.rows)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    for (final value in row) RangeCellBox(value, size: cell),
+                  ],
+                ),
+            ],
           ),
         ),
       ),
     );
+    return shrinkWrap
+        ? grid
+        : Align(alignment: Alignment.centerLeft, child: grid);
   }
 }
 
-class _RangeCell extends StatelessWidget {
-  const _RangeCell(this.cell, {required this.size});
+/// One cell of a [RangeGrid]; also the sample in the legend of a range
+/// comparison.
+class RangeCellBox extends StatelessWidget {
+  const RangeCellBox(this.cell, {required this.size, super.key});
 
   final RangeMatrixCell cell;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final (Color border, Color fill) = cell.isOrigin
-        ? (RdColors.warning, RdColors.warningFill)
-        : cell.isActive
-            ? (RdColors.accentLine, RdColors.accentSoft)
-            : (RdColors.hairline, RdColors.white3);
+    final (
+      Color border,
+      Color fill,
+      String glyph,
+      Color glyphColor
+    ) = cell.isOrigin
+        ? (RdColors.warning, RdColors.warningFill, '●', RdColors.warningText)
+        : switch (cell.change) {
+            RangeCellChange.added => (
+                RdColors.success,
+                RdColors.successFill,
+                '+',
+                RdColors.success,
+              ),
+            RangeCellChange.removed => (
+                RdColors.dangerLine,
+                Colors.transparent,
+                '−',
+                RdColors.dangerText,
+              ),
+            RangeCellChange.none => cell.isActive
+                ? (
+                    RdColors.accentLine,
+                    RdColors.accentSoft,
+                    '',
+                    RdColors.accentText,
+                  )
+                : (RdColors.hairline, RdColors.white3, '', RdColors.text3),
+          };
     return Container(
       width: size,
       height: size,
@@ -300,16 +167,17 @@ class _RangeCell extends StatelessWidget {
         borderRadius: BorderRadius.circular(RdRadii.chip),
         border: Border.all(color: border),
       ),
-      child: cell.isOrigin
-          ? const Text(
-              '●',
+      child: glyph.isEmpty
+          ? null
+          : Text(
+              glyph,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: cell.isOrigin ? 11 : 13,
+                height: cell.isOrigin ? null : 1,
                 fontWeight: FontWeight.w700,
-                color: RdColors.warningText,
+                color: glyphColor,
               ),
-            )
-          : null,
+            ),
     );
   }
 }

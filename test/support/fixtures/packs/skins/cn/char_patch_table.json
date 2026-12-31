@@ -1,0 +1,12 @@
+{
+ "patchChars": {
+  "char_1001_amiya2": {
+   "name": "阿米娅",
+   "profession": "WARRIOR"
+  },
+  "char_1037_amiya3": {
+   "name": "阿米娅",
+   "profession": "MEDIC"
+  }
+ }
+}

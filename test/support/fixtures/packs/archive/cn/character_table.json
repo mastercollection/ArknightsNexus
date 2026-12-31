@@ -1,0 +1,18 @@
+{
+ "char_340_shwaz": {
+  "name": "黑",
+  "itemUsage": "罗德岛干员黑，将在阴影中守护你。",
+  "itemDesc": "最好别让胆子小的干员和她一起出任务。",
+  "potentialItemId": "p_char_340_shwaz",
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ },
+ "char_4241_renatu": {
+  "name": "初旬",
+  "itemUsage": "露希拉·奥帕尔，曾自诩是位成熟的大人、明智而理性的现实主义者。",
+  "itemDesc": "如今她决定重新做回一个幼稚的梦想家。",
+  "potentialItemId": "p_char_4241_renatu",
+  "activityPotentialItemId": null,
+  "isNotObtainable": false
+ }
+}

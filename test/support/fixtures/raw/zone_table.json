@@ -1,0 +1,26 @@
+{
+ "zones": {
+  "main_1": {
+   "zoneID": "main_1",
+   "zoneIndex": 1,
+   "type": "MAINLINE",
+   "zoneNameFirst": "Episode 1",
+   "zoneNameSecond": "Evil Time Part 2",
+   "zoneNameTitleCurrent": "01",
+   "zoneNameTitleUnCurrent": "01",
+   "zoneNameTitleEx": "EPISODE",
+   "zoneNameThird": "EPISODE 01",
+   "lockedText": "Clear the previous chapter to unlock",
+   "antiSpoilerId": null,
+   "canPreview": true,
+   "hasAdditionalPanel": false,
+   "sixStarMilestoneGroupId": null,
+   "bindMainlineZoneId": null,
+   "bindMainlineRetroZoneId": null
+  }
+ },
+ "weeklyAdditionInfo": {
+  "weekly_1": { "daysOfWeek": [1, 4, 5, 7], "type": "EVOLVE" },
+  "weekly_7": { "daysOfWeek": [1, 2, 3, 4, 5, 6, 7], "type": "SPECIAL" }
+ }
+}

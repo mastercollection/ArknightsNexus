@@ -1,0 +1,824 @@
+{
+ "medalList": [
+  {
+   "medalId": "medal_player_lv_01",
+   "medalName": "노력가의 훈장 I",
+   "medalType": "playerMedal",
+   "slotId": 1,
+   "rarity": "T1",
+   "template": "PlayerLevel",
+   "unlockParam": [
+    "50"
+   ],
+   "getMethod": "계정 레벨 50 달성",
+   "description": "당신의 명성이 가져온 작은 성과입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_5crisisv2_02",
+   "medalName": "적묵 협약 훈장",
+   "medalType": "activityMedal",
+   "slotId": 19,
+   "rarity": "T1",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_5_1",
+    "level_crisis_v2_05-01",
+    "0;1;2;3;4;5",
+    "300"
+   ],
+   "getMethod": "적묵 작전 동안, 메인 실험 장소에서 최고 평점 300점 달성",
+   "description": "적묵 작전에서 역경을 마주한 자에게 수여하는 훈장.\n당신의 기록은 이 금속에 새겨져 생추어리에서 영원히 기억될 것입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_5crisisv2_03",
+   "medalName": "적묵 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 20,
+   "rarity": "T2",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_5_1",
+    "level_crisis_v2_05-01",
+    "0;1;2;3;4;5",
+    "600"
+   ],
+   "getMethod": "적묵 작전 동안, 메인 실험 장소에서 최고 평점 600점 달성",
+   "description": "적묵 작전에서 역경을 헤쳐 나온 자에게 수여하는 훈장.\n끝없이 앞을 향해 나아가는 당신의 기록은 녹슬지 않을 기념비에 새겨질 것입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_5crisisv2_035"
+  },
+  {
+   "medalId": "medal_activity_5crisisv2_06",
+   "medalName": "적묵 진지 훈장",
+   "medalType": "activityMedal",
+   "slotId": 23,
+   "rarity": "T1",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_5_1",
+    "crisis_v2_03-03_b^keypoint_1;crisis_v2_03-03_b^keypoint_2;crisis_v2_03-03_b^keypoint_3;crisis_v2_05-03^keypoint_1;crisis_v2_05-03^keypoint_2;crisis_v2_05-03^keypoint_3;crisis_v2_02-02_b^keypoint_1;crisis_v2_02-02_b^keypoint_2;crisis_v2_02-02_b^keypoint_3;crisis_v2_05-05^keypoint_1;crisis_v2_05-05^keypoint_2;crisis_v2_05-05^keypoint_3",
+    "1"
+   ],
+   "getMethod": "적묵 작전 동안, 로테이션 실험 장소의 임의 특수 지점 클리어",
+   "description": "적묵 작전에서 방어선을 수호한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_4crisisv2_02",
+   "medalName": "아크라이트 협약 훈장",
+   "medalType": "activityMedal",
+   "slotId": 135,
+   "rarity": "T1",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_4_1",
+    "level_crisis_v2_04-01",
+    "0;1;2;3;4;5",
+    "300"
+   ],
+   "getMethod": "아크라이트 작전 동안, 메인 실험 장소에서 최고 평점 300점 달성",
+   "description": "아크라이트 작전에서 역경을 마주한 자에게 수여하는 훈장.\n당신의 기록은 이 금속에 새겨져 생추어리에서 영원히 기억될 것입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_4crisisv2_03",
+   "medalName": "아크라이트 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 136,
+   "rarity": "T2",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_4_1",
+    "level_crisis_v2_04-01",
+    "0;1;2;3;4;5",
+    "600"
+   ],
+   "getMethod": "아크라이트 작전 동안, 메인 실험 장소에서 최고 평점 600점 달성",
+   "description": "아크라이트 작전에서 역경을 헤쳐 나온 자에게 수여하는 훈장.\n끝없이 앞을 향해 나아가는 당신의 기록은 녹슬지 않을 기념비에 새겨질 것입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_4crisisv2_035"
+  },
+  {
+   "medalId": "medal_activity_4crisisv2_06",
+   "medalName": "아크라이트 진지 훈장",
+   "medalType": "activityMedal",
+   "slotId": 139,
+   "rarity": "T1",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_4_1",
+    "crisis_v2_01-03_b^keypoint_1;crisis_v2_01-03_b^keypoint_2;crisis_v2_01-03_b^keypoint_3;crisis_v2_04-03^keypoint_1;crisis_v2_04-03^keypoint_2;crisis_v2_04-03^keypoint_3;crisis_v2_02-03_b^keypoint_1;crisis_v2_02-03_b^keypoint_2;crisis_v2_02-03_b^keypoint_3;crisis_v2_04-05^keypoint_1;crisis_v2_04-05^keypoint_2;crisis_v2_04-05^keypoint_3",
+    "1"
+   ],
+   "getMethod": "아크라이트 작전 동안, 로테이션 실험 장소의 임의 특수 지점 클리어",
+   "description": "아크라이트 작전에서 방어선을 수호한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_01",
+   "medalName": "정죄 무결 훈장",
+   "medalType": "activityMedal",
+   "slotId": 203,
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "협곡에 뿌려진 고통의 결정과 폭풍에 대한 인상을 모티브로 제작한 훈장.\n죄악과 증오는 결국 무너져 먼지가 되어버렸고, 바람을 따라 흩날리며 사라질 뿐입니다.",
+   "preMedalIdList": [
+    "medal_activity_3crisisv2_02",
+    "medal_activity_3crisisv2_03",
+    "medal_activity_3crisisv2_04",
+    "medal_activity_3crisisv2_05",
+    "medal_activity_3crisisv2_06",
+    "medal_activity_3crisisv2_07",
+    "medal_activity_3crisisv2_08",
+    "medal_activity_3crisisv2_09",
+    "medal_activity_3crisisv2_10"
+   ],
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_02",
+   "medalName": "정죄 협약 훈장",
+   "medalType": "activityMedal",
+   "slotId": 204,
+   "rarity": "T1",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "level_crisis_v2_03-01",
+    "0;1;2;3;4;5",
+    "300"
+   ],
+   "getMethod": "정죄 작전 동안, 메인 실험 장소에서 평점 300점 달성",
+   "description": "정죄 작전에서 역경을 마주한 자에게 수여하는 훈장.\n당신의 기록은 이 금속에 새겨져 생추어리에서 영원히 기억될 것입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_03",
+   "medalName": "정죄 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 205,
+   "rarity": "T2",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "level_crisis_v2_03-01",
+    "0;1;2;3;4;5",
+    "600"
+   ],
+   "getMethod": "정죄 작전 동안, 메인 실험 장소에서 평점 600점 달성",
+   "description": "정죄 작전에서 역경을 헤쳐 나온 자에게 수여하는 훈장.\n끝없이 앞을 향해 나아가는 당신의 기록은 녹슬지 않을 기념비에 새겨질 것입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_3crisisv2_035"
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_04",
+   "medalName": "정죄 검증 훈장",
+   "medalType": "activityMedal",
+   "slotId": 206,
+   "rarity": "T2",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "crisis_v2_03-01^pack_1;crisis_v2_03-01^pack_2;crisis_v2_03-01^pack_3;crisis_v2_03-01^pack_4;crisis_v2_03-01^pack_5;crisis_v2_03-01^pack_6;crisis_v2_03-01^pack_7;crisis_v2_03-01^pack_8",
+    "8"
+   ],
+   "getMethod": "정죄 작전 동안, 메인 실험 장소의 모든 지표 세트 완료 ('지표 세트: 응변' 제외)",
+   "description": "정죄 작전에서 각종 난관을 극복한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_05",
+   "medalName": "정죄 호응 훈장",
+   "medalType": "activityMedal",
+   "slotId": 207,
+   "rarity": "T1",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "crisis_v2_03-01^keypoint_1;crisis_v2_03-01^keypoint_2;crisis_v2_03-01^keypoint_3",
+    "1"
+   ],
+   "getMethod": "정죄 작전 동안, 메인 실험 장소의 임의 특수 지점 클리어",
+   "description": "정죄 작전에서 임기응변을 발휘한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_06",
+   "medalName": "정죄 진지 훈장",
+   "medalType": "activityMedal",
+   "slotId": 208,
+   "rarity": "T1",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "crisis_v2_03-02^keypoint_1;crisis_v2_03-02^keypoint_2;crisis_v2_03-02^keypoint_3;crisis_v2_03-03^keypoint_1;crisis_v2_03-03^keypoint_2;crisis_v2_03-03^keypoint_3;crisis_v2_01-07_b^keypoint_1;crisis_v2_01-07_b^keypoint_2;crisis_v2_01-07_b^keypoint_3;crisis_v2_01-05_b^keypoint_1;crisis_v2_01-05_b^keypoint_2;crisis_v2_01-05_b^keypoint_3",
+    "1"
+   ],
+   "getMethod": "정죄 작전 동안, 로테이션 실험 장소의 임의 특수 지점 클리어",
+   "description": "정죄 작전에서 방어선을 수호한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_07",
+   "medalName": "정죄 진지 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 209,
+   "rarity": "T2",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "crisis_v2_03-02^keypoint_1;crisis_v2_03-02^keypoint_2;crisis_v2_03-02^keypoint_3;crisis_v2_03-03^keypoint_1;crisis_v2_03-03^keypoint_2;crisis_v2_03-03^keypoint_3;crisis_v2_01-07_b^keypoint_1;crisis_v2_01-07_b^keypoint_2;crisis_v2_01-07_b^keypoint_3;crisis_v2_01-05_b^keypoint_1;crisis_v2_01-05_b^keypoint_2;crisis_v2_01-05_b^keypoint_3",
+    "12"
+   ],
+   "getMethod": "정죄 작전 동안, 로테이션 실험 장소의 모든 특수 지점 클리어",
+   "description": "정죄 작전에서 방어선을 지켜 낸 자에게 수여하는 훈장.\n당신은 고강도 진지전 지휘 능력을 갖추었습니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_08",
+   "medalName": "정죄 전투복 훈장",
+   "medalType": "activityMedal",
+   "slotId": 210,
+   "rarity": "T2",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "crisis_v2_03-01^reward_1",
+    "1"
+   ],
+   "getMethod": "정죄 작전 동안, 컬렉션 '커버 머시너리' 획득",
+   "description": "정죄 작전에서 컬렉션에 동봉된 훈장.\n잠깐의 휴식은 창공으로 도약하기 위해서입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_09",
+   "medalName": "정죄 돌파 훈장",
+   "medalType": "activityMedal",
+   "slotId": 211,
+   "rarity": "T1",
+   "template": "CrisisV2DimScoreSome",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "crisis_v2_03-01",
+    "0;1;2;3;4;5",
+    "100"
+   ],
+   "getMethod": "정죄 작전 동안, 메인 실험 장소에서 임의 항목의 역대 최고 득점 100점 달성",
+   "description": "정죄 작전에서 노력에 전념한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_10",
+   "medalName": "정죄 협력 훈장",
+   "medalType": "activityMedal",
+   "slotId": 212,
+   "rarity": "T1",
+   "template": "CrisisV2UseAssist",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "5"
+   ],
+   "getMethod": "정죄 작전 동안, 지원 유닛을 사용해 임의 작전 최소 5회 클리어",
+   "description": "정죄 작전에서 서로 도움을 준 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_1crisisv2_02",
+   "medalName": "파이롤리시스 협약 훈장",
+   "medalType": "activityMedal",
+   "slotId": 333,
+   "rarity": "T1",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_1_1",
+    "level_crisis_v2_01-01",
+    "0;1;2;3;4;5",
+    "300"
+   ],
+   "getMethod": "파이롤리시스 작전 동안, 메인 실험 장소에서 최고 평점 300점 달성",
+   "description": "파이롤리시스 작전에서 역경을 마주한 자에게 수여하는 훈장.\n당신의 기록은 이 금속에 새겨져 생추어리에서 영원히 기억될 것입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_1crisisv2_03",
+   "medalName": "파이롤리시스 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 334,
+   "rarity": "T2",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_1_1",
+    "level_crisis_v2_01-01",
+    "0;1;2;3;4;5",
+    "600"
+   ],
+   "getMethod": "파이롤리시스 작전 동안, 메인 실험 장소에서 최고 평점 600점 달성",
+   "description": "파이롤리시스 작전에서 역경을 헤쳐나온 자에게 수여하는 훈장.\n당신의 기록은 녹슬지 않는 기념비에 새겨져 당신이 앞으로 계속 나아갈 수 있도록 격려할 것입니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_1crisisv2_035"
+  },
+  {
+   "medalId": "medal_activity_1crisisv2_06",
+   "medalName": "파이롤리시스 진지 훈장",
+   "medalType": "activityMedal",
+   "slotId": 337,
+   "rarity": "T1",
+   "template": "CrisisV2NodeSome",
+   "unlockParam": [
+    "crisis_v2_season_1_1",
+    "crisis_v2_01-02^keypoint_1;crisis_v2_01-02^keypoint_2;crisis_v2_01-02^keypoint_3;crisis_v2_01-03^keypoint_1;crisis_v2_01-03^keypoint_2;crisis_v2_01-03^keypoint_3;crisis_v2_01-05^keypoint_1;crisis_v2_01-05^keypoint_2;crisis_v2_01-05^keypoint_3;crisis_v2_01-07^keypoint_1;crisis_v2_01-07^keypoint_2;crisis_v2_01-07^keypoint_3",
+    "1"
+   ],
+   "getMethod": "파이롤리시스 작전 동안, 로테이션 실험 장소의 임의 특수 지점 클리어",
+   "description": "파이롤리시스 작전에서 방어선을 수호한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_12rune_02",
+   "medalName": "베이스포인트 협약 훈장",
+   "medalType": "activityMedal",
+   "slotId": 405,
+   "rarity": "T1",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_12_1",
+    "level_rune_14-01",
+    "1",
+    "8"
+   ],
+   "getMethod": "베이스포인트 작전에서, 상주 작전 지점 S 평가 달성",
+   "description": "베이스포인트 작전에서 역경을 마주한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_12rune_03",
+   "medalName": "베이스포인트 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 406,
+   "rarity": "T2",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_12_1",
+    "level_rune_14-01",
+    "1",
+    "16"
+   ],
+   "getMethod": "베이스포인트 작전에서, 상주 작전 지점 SSS 평가 달성",
+   "description": "베이스포인트 작전에서 역경을 헤쳐나온 자에게 수여하는 훈장.\n당신은 이미 많은 도전을 극복해 내었습니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_12rune_035"
+  },
+  {
+   "medalId": "medal_activity_12rune_09",
+   "medalName": "베이스포인트 연습전 훈장",
+   "medalType": "activityMedal",
+   "slotId": 412,
+   "rarity": "T1",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_12_1",
+    "level_rune_11-01;level_rune_11-02;level_rune_12-01;level_rune_12-02;level_rune_13-01;level_rune_13-02;level_rune_14-02",
+    "1",
+    "8"
+   ],
+   "getMethod": "베이스포인트 작전에서, 임의의 1개 로테이션 작전 지점에서 S 평가 획득",
+   "description": "베이스포인트 작전에서 심사숙고를 한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_01",
+   "medalName": "파이라이트 주조 훈장",
+   "medalType": "activityMedal",
+   "slotId": 713,
+   "rarity": "T3",
+   "template": null,
+   "unlockParam": {},
+   "getMethod": null,
+   "description": "어느 전설의 용병대가 사용한 표식을 새긴 훈장.\n다른 이들이 이루지 못한 일을 이뤄냈습니다.",
+   "preMedalIdList": [
+    "medal_activity_10d0_02",
+    "medal_activity_10d0_03",
+    "medal_activity_10d0_04",
+    "medal_activity_10d0_05",
+    "medal_activity_10d0_06",
+    "medal_activity_10d0_07",
+    "medal_activity_10d0_08",
+    "medal_activity_10d0_09",
+    "medal_activity_10d0_10"
+   ],
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_02",
+   "medalName": "파이라이트 협약 훈장",
+   "medalType": "activityMedal",
+   "slotId": 714,
+   "rarity": "T1",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "level_rune_03-01",
+    "1",
+    "8"
+   ],
+   "getMethod": "파이라이트 작전에서, 상주작전지점의 S평가 획득",
+   "description": "파이라이트 작전에서 역경을 마주한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_03",
+   "medalName": "파이라이트 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 715,
+   "rarity": "T2",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "level_rune_03-01",
+    "1",
+    "16"
+   ],
+   "getMethod": "파이라이트 작전에서, 상주작전지점의 SSS평가 획득",
+   "description": "파이라이트 작전에서 역경을 헤쳐나온 자에게 수여하는 훈장. \n당신은 많은 도전을 극복해냈습니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": "medal_activity_10d0_035"
+  },
+  {
+   "medalId": "medal_activity_10d0_04",
+   "medalName": "파이라이트 전투복 훈장",
+   "medalType": "activityMedal",
+   "slotId": 716,
+   "rarity": "T2",
+   "template": "GotItemBeforeTime",
+   "unlockParam": [
+    "1",
+    "char_215_mantic@epoque#4",
+    "1606244399"
+   ],
+   "getMethod": "파이라이트 작전에서, 맨티코어의 컬렉선 '인비저블 더지' 구매",
+   "description": "파이라이트 작전에서 컬렉션에 동봉된 훈장.\n이 복장이 무슨 의미인지 당신은 잘 알고 있을 겁니다. 맨티코어는 잘 모를 수도 있지만요.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_05",
+   "medalName": "파이라이트 진지 훈장",
+   "medalType": "activityMedal",
+   "slotId": 717,
+   "rarity": "T2",
+   "template": "CrisisTempClearSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "rg1;rg2;rg3;rg4;rg5;rg6;rg7;rg8;rg9;rg10;rg11;rg12;rg13",
+    "10"
+   ],
+   "getMethod": "파이라이트 작전에서, 모든 로테이션 도전 임무를 완료하고 (일일 협약 도전 및 일일 위기 레벨 8 달성 필요) 보상 수령 (누적 10일)",
+   "description": "파이라이트 작전에서 방어선을 지켜낸 자에게 수여하는 훈장.\n당신은 고강도 전지전 능력을 갖추었습니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_06",
+   "medalName": "파이라이트 호응 훈장",
+   "medalType": "activityMedal",
+   "slotId": 718,
+   "rarity": "T1",
+   "template": "CrisisTaskSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "normalTask_1;normalTask_2;normalTask_3;normalTask_4;normalTask_5;normalTask_6;normalTask_7;normalTask_8",
+    "1"
+   ],
+   "getMethod": "파이라이트 작전에서, 상주작전지점의 협약 도전 임무를 1개 완료하고 보상 수령",
+   "description": "파이라이트 작전에서 임기응변을 발휘한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_07",
+   "medalName": "파이라이트 호응 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 719,
+   "rarity": "T2",
+   "template": "CrisisTaskSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "normalTask_1;normalTask_2;normalTask_3;normalTask_4;normalTask_5;normalTask_6;normalTask_7;normalTask_8",
+    "8"
+   ],
+   "getMethod": "파이라이트 작전에서, 상주작전지점의 협약 도전 임무를 8개 완료하고 보상 수령",
+   "description": "파이라이트 작전에서 훌륭한 결단을 내린 자에게 수여하는 훈장.\n당신은 다양한 긴급사태에도 대처할 수 있는 실력을 갖추었습니다.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_08",
+   "medalName": "파이라이트 고행 훈장",
+   "medalType": "activityMedal",
+   "slotId": 720,
+   "rarity": "T1",
+   "template": "CrisisUnlockPermRuneSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "char_atk_3;enemy_hp_3;enemy_crowns_3;enemy_ghost_3;char_def_3;global_costrecovery_3",
+    "4"
+   ],
+   "getMethod": "파이라이트 작전에서, 상주작전지점의 3레벨 협약을 4개 개방",
+   "description": "파이라이트 작전에서 전장을 누비고 다닌 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_09",
+   "medalName": "파이라이트 연습전 훈장",
+   "medalType": "activityMedal",
+   "slotId": 721,
+   "rarity": "T1",
+   "template": "CrisisStageScoreSome",
+   "unlockParam": [
+    "rune_season_1_1",
+    "level_rune_03-02;level_rune_01-03;level_rune_02-01;level_rune_02-02;level_rune_02-03;level_rune_02-04;level_rune_02-05",
+    "1",
+    "8"
+   ],
+   "getMethod": "파이라이트 작전에서, 임의의 1개 로테이션 작전지점에서 S평가 획득",
+   "description": "파이라이트 작전에서 심사숙고를 한 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_10",
+   "medalName": "파이라이트 협력 훈장",
+   "medalType": "activityMedal",
+   "slotId": 722,
+   "rarity": "T1",
+   "template": "CrisisUseAssist",
+   "unlockParam": [
+    "rune_season_1_1",
+    "5"
+   ],
+   "getMethod": "파이라이트 작전에서 지원 유닛을 사용하여 임의의 작전지점을 5회 이상 클리어",
+   "description": "파이라이트 작전에서 서로에게 도움을 준 자에게 수여하는 훈장.",
+   "preMedalIdList": {},
+   "originMedal": null,
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_10d0_035",
+   "medalName": "파이라이트 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 715,
+   "rarity": "T2D5",
+   "template": "CrisisStageScoreBeforeTime",
+   "unlockParam": [
+    "rune_season_1_1",
+    "level_rune_03-01",
+    "18",
+    "1605639599"
+   ],
+   "getMethod": "파이라이트 작전에서, 파이라이트 작전 개시 후 1주 전까지(2020-11-18 03:59:59 전까지) 상주작전지점의 위기 레벨을 18까지 달성",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_10d0_03",
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_12rune_035",
+   "medalName": "베이스포인트 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 406,
+   "rarity": "T2D5",
+   "template": "CrisisStageScoreBeforeTime",
+   "unlockParam": [
+    "rune_season_12_1",
+    "level_rune_14-01",
+    "18",
+    "1696705199"
+   ],
+   "getMethod": "베이스포인트 작전에서, 베이스포인트 작전 개시 후 1주 전까지(2023-10-08 03:59:59 전까지) 상주 작전 지점의 위기 레벨을 18까지 달성",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_12rune_03",
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_1crisisv2_035",
+   "medalName": "파이롤리시스 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 334,
+   "rarity": "T2D5",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_1_1",
+    "level_crisis_v2_01-01",
+    "0;1;2;3;4;5",
+    "620"
+   ],
+   "getMethod": "파이롤리시스 작전 동안, 메인 실험 장소에서 최고 평점 620점 달성",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_1crisisv2_03",
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_3crisisv2_035",
+   "medalName": "정죄 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 205,
+   "rarity": "T2D5",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_3_1",
+    "level_crisis_v2_03-01",
+    "0;1;2;3;4;5",
+    "620"
+   ],
+   "getMethod": "정죄 작전 동안, 메인 실험 장소에서 최고 평점 620점 달성",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_3crisisv2_03",
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_4crisisv2_035",
+   "medalName": "아크라이트 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 136,
+   "rarity": "T2D5",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_4_1",
+    "level_crisis_v2_04-01",
+    "0;1;2;3;4;5",
+    "620"
+   ],
+   "getMethod": "아크라이트 작전 동안, 메인 실험 장소에서 최고 평점 620점 달성",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_4crisisv2_03",
+   "advancedMedal": null
+  },
+  {
+   "medalId": "medal_activity_5crisisv2_035",
+   "medalName": "적묵 협약 훈장 II",
+   "medalType": "activityMedal",
+   "slotId": 20,
+   "rarity": "T2D5",
+   "template": "CrisisV2DimScoreTotal",
+   "unlockParam": [
+    "crisis_v2_season_5_1",
+    "level_crisis_v2_05-01",
+    "0;1;2;3;4;5",
+    "620"
+   ],
+   "getMethod": "적묵 작전 동안, 메인 실험 장소에서 최고 평점 620점 달성",
+   "description": null,
+   "preMedalIdList": null,
+   "originMedal": "medal_activity_5crisisv2_03",
+   "advancedMedal": null
+  }
+ ],
+ "medalTypeData": {
+  "activityMedal": {
+   "medalGroupId": "activityMedal",
+   "sortId": 8,
+   "medalName": "이벤트 훈장",
+   "groupData": [
+    {
+     "groupId": "medalGroupActivityRune01",
+     "groupName": "파이라이트 작전 훈장 세트",
+     "groupDesc": "파이라이트 작전 기간 동안 이행한 위기 협약의 훈장 세트.\n박사님의 공헌을 치하하기 위한 훈장들이 포함되어 있습니다.\n임전무퇴의 마음가짐으로 수많은 싸움을 헤쳐온 전설이 쓰러져, 파이라이트를 다시 주조하게 되었습니다.",
+     "sortId": 2,
+     "medalId": [
+      "medal_activity_10d0_01",
+      "medal_activity_10d0_02",
+      "medal_activity_10d0_03",
+      "medal_activity_10d0_04",
+      "medal_activity_10d0_05",
+      "medal_activity_10d0_06",
+      "medal_activity_10d0_07",
+      "medal_activity_10d0_08",
+      "medal_activity_10d0_09",
+      "medal_activity_10d0_10"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivityRune12",
+     "groupName": "베이스포인트 작전 훈장 세트",
+     "groupDesc": "베이스포인트 작전 기간 동안 이행한 위기 협약의 훈장 세트.\n박사님의 공헌을 치하하기 위한 훈장들이 포함되어 있습니다.\n과거의 광휘는 여전히 암담하지만, 이는 오늘날 영광의 기원으로 이어집니다.",
+     "sortId": 33,
+     "medalId": [
+      "medal_activity_12rune_02",
+      "medal_activity_12rune_03",
+      "medal_activity_12rune_09"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivityCrisisV201",
+     "groupName": "파이롤리시스 작전 훈장 세트",
+     "groupDesc": "파이롤리시스 작전 동안 이행한 위기 협약의 훈장 세트.\n박사님의 공헌을 치하하기 위한 훈장들이 포함되어 있습니다.\n꺼진 들불이 오랜 시간이 지나 다시 피어올랐습니다.",
+     "sortId": 40,
+     "medalId": [
+      "medal_activity_1crisisv2_02",
+      "medal_activity_1crisisv2_03",
+      "medal_activity_1crisisv2_06"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivityCrisisV203",
+     "groupName": "정죄 작전 훈장 세트",
+     "groupDesc": "정죄 작전 동안 이행한 위기 협약의 훈장 세트.\n박사님의 공헌을 치하하기 위한 훈장들이 포함되어 있습니다.\n폭풍이 울부짖으며, 만고에 그 흔적을 남깁니다.",
+     "sortId": 53,
+     "medalId": [
+      "medal_activity_3crisisv2_01",
+      "medal_activity_3crisisv2_02",
+      "medal_activity_3crisisv2_03",
+      "medal_activity_3crisisv2_04",
+      "medal_activity_3crisisv2_05",
+      "medal_activity_3crisisv2_06",
+      "medal_activity_3crisisv2_07",
+      "medal_activity_3crisisv2_08",
+      "medal_activity_3crisisv2_09",
+      "medal_activity_3crisisv2_10"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivityCrisisV204",
+     "groupName": "아크라이트 작전 훈장 세트",
+     "groupDesc": "아크라이트 작전 기간 동안 이행한 위기 협약의 훈장 세트.\n박사님의 공헌을 치하하기 위한 훈장들이 포함되어 있습니다.\n아크라이트가 땅을 스쳐 올라가, 높은 하늘에 닿습니다.",
+     "sortId": 60,
+     "medalId": [
+      "medal_activity_4crisisv2_02",
+      "medal_activity_4crisisv2_03",
+      "medal_activity_4crisisv2_06"
+     ]
+    },
+    {
+     "groupId": "medalGroupActivityCrisisV205",
+     "groupName": "적묵 작전 훈장 세트",
+     "groupDesc": "적묵 작전 기간 동안 이행한 위기 협약의 훈장 세트.\n박사님의 공헌을 치하하기 위한 훈장들이 포함되어 있습니다.\n얼룩을 씻고 영혼을 정화하여, 새로운 챕터를 써 내려가리.",
+     "sortId": 70,
+     "medalId": [
+      "medal_activity_5crisisv2_02",
+      "medal_activity_5crisisv2_03",
+      "medal_activity_5crisisv2_06"
+     ]
+    }
+   ]
+  }
+ }
+}

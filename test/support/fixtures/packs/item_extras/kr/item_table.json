@@ -1,0 +1,466 @@
+{
+ "items": {
+  "30012": {
+   "itemId": "30012",
+   "name": "원암 큐브",
+   "itemType": "MATERIAL",
+   "classifyType": "MATERIAL",
+   "voucherRelateList": null,
+   "shopRelateInfoList": [
+    {
+     "shopType": "EPGS_SHOP",
+     "shopGroup": 0,
+     "startTs": 1760407200
+    }
+   ]
+  },
+  "30013": {
+   "itemId": "30013",
+   "name": "원암 큐브 번들",
+   "itemType": "MATERIAL",
+   "classifyType": "MATERIAL",
+   "voucherRelateList": [
+    {
+     "voucherId": "advanced_material_issue_voucher",
+     "voucherItemType": "MATERIAL_ISSUE_VOUCHER"
+    },
+    {
+     "voucherId": "advanced_material_voucher_perm",
+     "voucherItemType": "MATERIAL_ISSUE_VOUCHER"
+    }
+   ],
+   "shopRelateInfoList": [
+    {
+     "shopType": "LGGSHD_SHOP",
+     "shopGroup": 1,
+     "startTs": 1760407200
+    },
+    {
+     "shopType": "EPGS_SHOP",
+     "shopGroup": 0,
+     "startTs": 1760407200
+    }
+   ]
+  },
+  "30014": {
+   "itemId": "30014",
+   "name": "정제 원암",
+   "itemType": "MATERIAL",
+   "classifyType": "MATERIAL",
+   "voucherRelateList": [
+    {
+     "voucherId": "premium_material_issue_voucher",
+     "voucherItemType": "MATERIAL_ISSUE_VOUCHER"
+    },
+    {
+     "voucherId": "premium_material_voucher_perm",
+     "voucherItemType": "MATERIAL_ISSUE_VOUCHER"
+    }
+   ],
+   "shopRelateInfoList": [
+    {
+     "shopType": "EPGS_SHOP",
+     "shopGroup": 0,
+     "startTs": 1760407200
+    },
+    {
+     "shopType": "REP_SHOP",
+     "shopGroup": 0,
+     "startTs": 1760407200
+    }
+   ]
+  },
+  "31104": {
+   "itemId": "31104",
+   "name": "액화 에테르 응집체",
+   "itemType": "MATERIAL",
+   "classifyType": "MATERIAL",
+   "voucherRelateList": [
+    {
+     "voucherId": "premium_material_issue_voucher",
+     "voucherItemType": "MATERIAL_ISSUE_VOUCHER"
+    },
+    {
+     "voucherId": "premium_material_voucher_perm",
+     "voucherItemType": "MATERIAL_ISSUE_VOUCHER"
+    }
+   ],
+   "shopRelateInfoList": [
+    {
+     "shopType": "EPGS_SHOP",
+     "shopGroup": 0,
+     "startTs": 1791943200
+    },
+    {
+     "shopType": "REP_SHOP",
+     "shopGroup": 0,
+     "startTs": 1801422000
+    }
+   ]
+  },
+  "32001": {
+   "itemId": "32001",
+   "name": "칩 첨가제",
+   "itemType": "MATERIAL",
+   "classifyType": "MATERIAL",
+   "voucherRelateList": null,
+   "shopRelateInfoList": [
+    {
+     "shopType": "XSHD_SHOP",
+     "shopGroup": 0,
+     "startTs": 1760407200
+    }
+   ]
+  },
+  "3211": {
+   "itemId": "3211",
+   "name": "뱅가드 칩",
+   "itemType": "MATERIAL",
+   "classifyType": "MATERIAL",
+   "voucherRelateList": [
+    {
+     "voucherId": "voucher_5chipPackage",
+     "voucherItemType": "OPTIONAL_VOUCHER_PICK"
+    },
+    {
+     "voucherId": "voucher_chip",
+     "voucherItemType": "OPTIONAL_VOUCHER_PICK"
+    }
+   ],
+   "shopRelateInfoList": null
+  },
+  "3212": {
+   "itemId": "3212",
+   "name": "뱅가드 칩셋",
+   "itemType": "MATERIAL",
+   "classifyType": "MATERIAL",
+   "voucherRelateList": [
+    {
+     "voucherId": "voucher_chipPack",
+     "voucherItemType": "OPTIONAL_VOUCHER_PICK"
+    }
+   ],
+   "shopRelateInfoList": null
+  },
+  "4001": {
+   "itemId": "4001",
+   "name": "용문폐",
+   "itemType": "GOLD",
+   "classifyType": "NORMAL",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "voucher_chip": {
+   "itemId": "voucher_chip",
+   "name": "유니버설 칩 프린터",
+   "itemType": "OPTIONAL_VOUCHER_PICK",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "voucher_5chipPackage": {
+   "itemId": "voucher_5chipPackage",
+   "name": "선택형 칩 각인기",
+   "itemType": "OPTIONAL_VOUCHER_PICK",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "voucher_chipPack": {
+   "itemId": "voucher_chipPack",
+   "name": "유니버설 칩셋 프린터",
+   "itemType": "OPTIONAL_VOUCHER_PICK",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "voucher_chipPackage": {
+   "itemId": "voucher_chipPackage",
+   "name": "선택형 칩셋 각인기",
+   "itemType": "OPTIONAL_VOUCHER_PICK",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "advanced_material_voucher_perm": {
+   "itemId": "advanced_material_voucher_perm",
+   "name": "고급 재료 수령권",
+   "itemType": "MATERIAL_ISSUE_VOUCHER",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "advanced_material_issue_voucher": {
+   "itemId": "advanced_material_issue_voucher",
+   "name": "고급 재료 수령권",
+   "itemType": "MATERIAL_ISSUE_VOUCHER",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "premium_material_issue_voucher": {
+   "itemId": "premium_material_issue_voucher",
+   "name": "특급 재료 수령권",
+   "itemType": "MATERIAL_ISSUE_VOUCHER",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "premium_material_voucher_perm": {
+   "itemId": "premium_material_voucher_perm",
+   "name": "특급 재료 수령권",
+   "itemType": "MATERIAL_ISSUE_VOUCHER",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "itempack_mod_7": {
+   "itemId": "itempack_mod_7",
+   "name": "뱅가드 칩셋 각인기",
+   "itemType": "ITEM_PACK",
+   "classifyType": "CONSUME",
+   "voucherRelateList": [
+    {
+     "voucherId": "voucher_chipPackage",
+     "voucherItemType": "OPTIONAL_VOUCHER_PICK"
+    }
+   ],
+   "shopRelateInfoList": null
+  },
+  "itempack_gacha_1": {
+   "itemId": "itempack_gacha_1",
+   "name": "복 가득한 주머니",
+   "itemType": "ITEM_PACK",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "LINKAGE_TKT_GACHA_10_3602": {
+   "itemId": "LINKAGE_TKT_GACHA_10_3602",
+   "name": "콜라보 한정 헤드헌팅 10회 허가증",
+   "itemType": "LINKAGE_TKT_GACHA_10",
+   "classifyType": "NORMAL",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "itempack_gold_1": {
+   "itemId": "itempack_gold_1",
+   "name": "특별판! 초강력! 보스 메달!",
+   "itemType": "ITEM_PACK",
+   "classifyType": "NONE",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "itempack_stickers_rog1": {
+   "itemId": "itempack_stickers_rog1",
+   "name": "스티커 팩/크림슨 솔리테어",
+   "itemType": "ITEM_PACK",
+   "classifyType": "NONE",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "ap_supply_lt_100": {
+   "itemId": "ap_supply_lt_100",
+   "name": "긴급 이성 회복제",
+   "itemType": "AP_SUPPLY",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "ap_supply_lt_60": {
+   "itemId": "ap_supply_lt_60",
+   "name": "응급 이성 회복제",
+   "itemType": "AP_SUPPLY",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "uni_set_guitar": {
+   "itemId": "uni_set_guitar",
+   "name": "파란 불꽃의 마음 가구 소장 세트",
+   "itemType": "UNI_COLLECTION",
+   "classifyType": "NONE",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "renamingCard": {
+   "itemId": "renamingCard",
+   "name": "ID 정보 갱신 카드",
+   "itemType": "RENAMING_CARD",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "renamingCard_0_018": {
+   "itemId": "renamingCard_0_018",
+   "name": "ID 정보 갱신 카드",
+   "itemType": "RENAMING_CARD",
+   "classifyType": "CONSUME",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "voucher_full_ceylon": {
+   "itemId": "voucher_full_ceylon",
+   "name": "실론의 개인 우편물",
+   "itemType": "VOUCHER_FULL_POTENTIAL",
+   "classifyType": "MATERIAL",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "voucher_vigil": {
+   "itemId": "voucher_vigil",
+   "name": "비질의 서류철",
+   "itemType": "ACTIVITY_POTENTIAL",
+   "classifyType": "NONE",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  },
+  "favor_add_ulika": {
+   "itemId": "favor_add_ulika",
+   "name": "유오의 라이브 클립",
+   "itemType": "FAVOR_ADD_ITEM",
+   "classifyType": "NONE",
+   "voucherRelateList": null,
+   "shopRelateInfoList": null
+  }
+ },
+ "apSupplies": {
+  "ap_supply_lt_100": {
+   "id": "ap_supply_lt_100",
+   "ap": 100,
+   "hasTs": true
+  },
+  "ap_supply_lt_60": {
+   "id": "ap_supply_lt_60",
+   "ap": 60,
+   "hasTs": true
+  }
+ },
+ "itemPackInfos": {
+  "itempack_mod_7": {
+   "packId": "itempack_mod_7",
+   "content": [
+    {
+     "id": "3212",
+     "count": 8,
+     "type": "MATERIAL"
+    },
+    {
+     "id": "3211",
+     "count": 5,
+     "type": "MATERIAL"
+    }
+   ]
+  },
+  "itempack_gacha_1": {
+   "packId": "itempack_gacha_1",
+   "content": [
+    {
+     "id": "LINKAGE_TKT_GACHA_10_3602",
+     "count": 1,
+     "type": "LINKAGE_TKT_GACHA_10"
+    },
+    {
+     "id": "avatar_activity_HLL",
+     "count": 1,
+     "type": "PLAYER_AVATAR"
+    }
+   ]
+  },
+  "itempack_gold_1": {
+   "packId": "itempack_gold_1",
+   "content": [
+    {
+     "id": "4001",
+     "count": 30000,
+     "type": "GOLD"
+    }
+   ]
+  },
+  "itempack_stickers_rog1": {
+   "packId": "itempack_stickers_rog1",
+   "content": [
+    {
+     "id": "sticker_rog_1_1",
+     "count": 1,
+     "type": 92
+    },
+    {
+     "id": "sticker_rog_1_2",
+     "count": 1,
+     "type": 92
+    }
+   ]
+  }
+ },
+ "itemTimeLimit": {
+  "renamingCard_0_018": 180
+ },
+ "uniCollectionInfo": {
+  "uni_set_guitar": {
+   "uniCollectionItemId": "uni_set_guitar",
+   "uniqueItem": [
+    {
+     "id": "furni_guitar_guitar1_01",
+     "count": 1,
+     "type": "FURN"
+    },
+    {
+     "id": "furni_guitar_stool_01",
+     "count": 2,
+     "type": "FURN"
+    },
+    {
+     "id": "furni_guitar_carpet_01",
+     "count": 1,
+     "type": "FURN"
+    }
+   ]
+  },
+  "uni_set_dreamCastle": {
+   "uniCollectionItemId": "uni_set_dreamCastle",
+   "uniqueItem": [
+    {
+     "id": "furni_dreamCastle_Column_01",
+     "count": 1,
+     "type": "FURN"
+    },
+    {
+     "id": "furni_dreamCastle_ceilingLight_01",
+     "count": 2,
+     "type": "FURN"
+    }
+   ]
+  }
+ },
+ "fullPotentialCharacters": {
+  "char_348_ceylon": {
+   "itemId": "voucher_full_ceylon",
+   "ts": 1646110800
+  },
+  "char_220_grani": {
+   "itemId": "voucher_full_grani",
+   "ts": 1649910600
+  }
+ },
+ "activityPotentialCharacters": {
+  "voucher_vigil": {
+   "charId": "char_427_vigil"
+  }
+ },
+ "favorCharacters": {
+  "favor_add_ulika": {
+   "itemId": "favor_add_ulika",
+   "charId": "char_4091_ulika",
+   "favorAddAmt": 1
+  }
+ },
+ "itemShopNameDict": {
+  "LGGSHD_SHOP": "자격증명서",
+  "XSHD_SHOP": "구매증명서",
+  "EPGS_SHOP": "헤드헌팅 파라미터 모델",
+  "REP_SHOP": "정보증명서",
+  "CLASSIC_SHOP": "범용증명서",
+  "HGGSHD_SHOP": "고급증명서"
+ }
+}

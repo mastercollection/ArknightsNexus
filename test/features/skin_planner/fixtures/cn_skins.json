@@ -1,0 +1,546 @@
+{
+ "brands": [
+  {
+   "id": "sale",
+   "name": "忒斯特收藏",
+   "latin": "TEST COLLECTION"
+  },
+  {
+   "id": "epoque",
+   "name": "时代",
+   "latin": "EPOQUE"
+  },
+  {
+   "id": "nian",
+   "name": "0011™制造",
+   "latin": "0011 CRAFT"
+  },
+  {
+   "id": "yun",
+   "name": "0011/韵系列",
+   "latin": "0011 YUN-SERIES"
+  },
+  {
+   "id": "summer",
+   "name": "珊瑚海岸",
+   "latin": "CORAL COAST"
+  },
+  {
+   "id": "marthe",
+   "name": "玛尔特",
+   "latin": "MARTHE"
+  },
+  {
+   "id": "xmas",
+   "name": "冰原信使",
+   "latin": "ICEFIELD MESSENGER"
+  },
+  {
+   "id": "ambienceSynesthesia",
+   "name": "音律联觉",
+   "latin": "AMBIENCE SYNESTHESIA"
+  },
+  {
+   "id": "game",
+   "name": "成就之星",
+   "latin": "ACHIEVEMENT STAR"
+  },
+  {
+   "id": "sightseer",
+   "name": "错位巡礼",
+   "latin": "Misaligned Sightseer"
+  },
+  {
+   "id": "crossover",
+   "name": "合作款",
+   "latin": "CROSSOVER"
+  }
+ ],
+ "outfits": [
+  {
+   "id": "char_002_amiya@sale#21",
+   "op": "char_002_amiya",
+   "artist": "温泉瓜",
+   "dyn": true,
+   "name": "溶溶月",
+   "brand": "sale",
+   "series": "忒斯特收藏/XXIII",
+   "obtain": "采购中心",
+   "at": 1798029000,
+   "sales": [
+    [
+     1798029000,
+     1800388799
+    ]
+   ]
+  },
+  {
+   "id": "char_4213_skybx@epoque#62",
+   "op": "char_4213_skybx",
+   "artist": "臼",
+   "name": "探天",
+   "brand": "epoque",
+   "series": "时代/LXII",
+   "obtain": "采购中心",
+   "at": 1797364800,
+   "sales": [
+    [
+     1797364800,
+     1798574399
+    ]
+   ]
+  },
+  {
+   "id": "char_188_helage@snow#9",
+   "op": "char_188_helage",
+   "artist": "大明",
+   "name": "严霜之下",
+   "brand": "xmas",
+   "series": "冰原信使/IX",
+   "obtain": "采购中心",
+   "at": 1796166000,
+   "sales": [
+    [
+     1796166000,
+     1797364799
+    ]
+   ]
+  },
+  {
+   "id": "char_1045_svash2@sale#20",
+   "op": "char_1045_svash2",
+   "artist": "竜崎いち",
+   "dyn": true,
+   "name": "雪覆伦城",
+   "brand": "sale",
+   "series": "忒斯特收藏/XXII",
+   "obtain": "采购中心",
+   "at": 1793487600,
+   "voice": true,
+   "sales": [
+    [
+     1793487600,
+     1795895999
+    ]
+   ]
+  },
+  {
+   "id": "char_4217_makoto@p3r#1",
+   "op": "char_4217_makoto",
+   "artist": "Studio Montagne",
+   "name": "见证荣光",
+   "brand": "crossover",
+   "series": "女神异闻录３ Reload",
+   "obtain": "采购中心",
+   "at": 1788476400,
+   "sales": [
+    [
+     1788476400,
+     1790279999
+    ]
+   ]
+  },
+  {
+   "id": "char_478_kirara@epoque#57",
+   "op": "char_478_kirara",
+   "artist": "我妻洛酱",
+   "name": "轻闲快照",
+   "brand": "epoque",
+   "series": "时代/LVII",
+   "obtain": "采购中心",
+   "at": 1785538800,
+   "sales": [
+    [
+     1785538800,
+     1787947199
+    ]
+   ]
+  },
+  {
+   "id": "char_4198_christ@epoque#56",
+   "op": "char_4198_christ",
+   "artist": "YUJI",
+   "name": "底绒舞会",
+   "brand": "epoque",
+   "series": "时代/LVI",
+   "obtain": "采购中心",
+   "at": 1784491200,
+   "sales": [
+    [
+     1784491200,
+     1785700799
+    ]
+   ]
+  },
+  {
+   "id": "char_1046_sbell2@ambienceSynesthesia#8",
+   "op": "char_1046_sbell2",
+   "artist": "竜崎いち",
+   "dyn": true,
+   "name": "曙光祝颂",
+   "brand": "ambienceSynesthesia",
+   "series": "音律联觉/IX",
+   "obtain": "采购中心",
+   "at": 1783638000,
+   "sales": [
+    [
+     1783638000,
+     1784836799
+    ]
+   ]
+  },
+  {
+   "id": "char_219_meteo@summer#22",
+   "op": "char_219_meteo",
+   "artist": "臼",
+   "name": "夏卉 FA240",
+   "brand": "summer",
+   "series": "珊瑚海岸/XXII",
+   "obtain": "采购中心",
+   "at": 1783638000,
+   "sales": [
+    [
+     1783638000,
+     1784836799
+    ]
+   ]
+  },
+  {
+   "id": "char_498_inside@summer#22",
+   "op": "char_498_inside",
+   "artist": "umo_yszx",
+   "name": "悠然假日 HDm25",
+   "brand": "summer",
+   "series": "珊瑚海岸/XXII",
+   "obtain": "活动获得",
+   "at": 1783638000
+  },
+  {
+   "id": "char_4080_lin@littlePony#1",
+   "op": "char_4080_lin",
+   "artist": "三目YYB",
+   "name": "求知的魔法",
+   "brand": "crossover",
+   "series": "小马宝莉",
+   "obtain": "采购中心",
+   "at": 1783065600,
+   "sales": [
+    [
+     1783065600,
+     1784836799
+    ]
+   ]
+  },
+  {
+   "id": "char_4207_branch@yun#10",
+   "op": "char_4207_branch",
+   "artist": "斑雀",
+   "name": "撷香霭",
+   "brand": "yun",
+   "series": "0011/韵系列/X",
+   "obtain": "采购中心",
+   "at": 1781640000,
+   "sales": [
+    [
+     1781640000,
+     1782849599
+    ]
+   ]
+  },
+  {
+   "id": "char_4171_wulfen@marthe#14",
+   "op": "char_4171_wulfen",
+   "artist": "臼",
+   "name": "跃动节拍",
+   "brand": "marthe",
+   "series": "玛尔特/XIV",
+   "obtain": "活动获得",
+   "at": 1780905600
+  },
+  {
+   "id": "char_281_popka@sale#18",
+   "op": "char_281_popka",
+   "artist": "3MO",
+   "name": "幽然灵竹",
+   "brand": "sale",
+   "series": "忒斯特收藏/XX",
+   "obtain": "采购中心",
+   "at": 1780268400,
+   "sales": [
+    [
+     1780268400,
+     1782676799
+    ]
+   ]
+  },
+  {
+   "id": "char_264_f12yin@marthe#13",
+   "op": "char_264_f12yin",
+   "artist": "WincalBlanke",
+   "name": "硬派速度",
+   "brand": "marthe",
+   "series": "玛尔特/XIII",
+   "obtain": "生息演算",
+   "at": 1778832000
+  },
+  {
+   "id": "char_202_demkni@ambienceSynesthesia#7",
+   "op": "char_202_demkni",
+   "artist": "九日九号",
+   "dyn": true,
+   "name": "黑白冷峻",
+   "brand": "ambienceSynesthesia",
+   "series": "音律联觉/VIII",
+   "obtain": "采购中心",
+   "at": 1777123800,
+   "sales": [
+    [
+     1777123800,
+     1779479999
+    ]
+   ]
+  },
+  {
+   "id": "char_230_savage@sale#17",
+   "op": "char_230_savage",
+   "artist": "臼",
+   "name": "又一年秋季",
+   "brand": "sale",
+   "series": "忒斯特收藏/XIX",
+   "obtain": "活动获得",
+   "at": 1777123800
+  },
+  {
+   "id": "char_350_surtr@ambienceSynesthesia#6",
+   "op": "char_350_surtr",
+   "artist": "Ask",
+   "dyn": true,
+   "name": "超然序曲",
+   "brand": "ambienceSynesthesia",
+   "series": "音律联觉/VII",
+   "obtain": "采购中心",
+   "at": 1775516400,
+   "sales": [
+    [
+     1775516400,
+     1778011199
+    ]
+   ]
+  },
+  {
+   "id": "char_1035_wisdel@game#9",
+   "op": "char_1035_wisdel",
+   "artist": "大川ぶくぶ",
+   "name": "绝对主角",
+   "brand": "game",
+   "series": "成就之星/IX",
+   "obtain": "特典获得",
+   "at": 1775016000
+  },
+  {
+   "id": "char_4177_brigid@epoque#53",
+   "op": "char_4177_brigid",
+   "artist": "Yukuso",
+   "name": "轻语入梦",
+   "brand": "epoque",
+   "series": "时代/LIII",
+   "obtain": "采购中心",
+   "at": 1774598400,
+   "sales": [
+    [
+     1774598400,
+     1775764799
+    ]
+   ]
+  },
+  {
+   "id": "char_185_frncat@marthe#12",
+   "op": "char_185_frncat",
+   "artist": "Iritoa",
+   "name": "补水时间",
+   "brand": "marthe",
+   "series": "玛尔特/XII",
+   "obtain": "活动获得",
+   "at": 1773475200
+  },
+  {
+   "id": "char_1043_leizi2@game#8",
+   "op": "char_1043_leizi2",
+   "artist": "竜崎いち",
+   "name": "血翼蔷薇",
+   "brand": "game",
+   "series": "成就之星/VIII",
+   "obtain": "采购中心",
+   "at": 1773097200,
+   "sales": [
+    [
+     1773097200,
+     1774295999
+    ]
+   ]
+  },
+  {
+   "id": "char_253_greyy@epoque#515",
+   "op": "char_253_greyy",
+   "artist": "我妻洛酱",
+   "name": "都会送报员",
+   "brand": "epoque",
+   "series": "时代/LI",
+   "obtain": "活动获得",
+   "at": 1771920000
+  },
+  {
+   "id": "char_134_ifrit@rilakkuma#1",
+   "op": "char_134_ifrit",
+   "artist": "折射镜",
+   "name": "轻松旅途",
+   "brand": "crossover",
+   "series": "轻松小熊",
+   "obtain": "采购中心",
+   "at": 1768550400,
+   "sales": [
+    [
+     1768550400,
+     1770321599
+    ]
+   ]
+  },
+  {
+   "id": "char_1035_wisdel@sale#14",
+   "op": "char_1035_wisdel",
+   "artist": "板板",
+   "dyn": true,
+   "name": "超新星",
+   "brand": "sale",
+   "series": "忒斯特收藏/XV",
+   "obtain": "采购中心",
+   "at": 1746072000,
+   "voice": true,
+   "sales": [
+    [
+     1746072000,
+     1748462399
+    ],
+    [
+     1792785600,
+     1795204799
+    ]
+   ]
+  },
+  {
+   "id": "char_1037_amiya3@sale#13",
+   "op": "char_002_amiya",
+   "form": "Medic",
+   "artist": "min",
+   "dyn": true,
+   "name": "寰宇独奏",
+   "brand": "sale",
+   "series": "忒斯特收藏/XIV",
+   "obtain": "采购中心",
+   "at": 1734957000,
+   "sales": [
+    [
+     1734957000,
+     1737316799
+    ],
+    [
+     1798029000,
+     1800388799
+    ]
+   ]
+  },
+  {
+   "id": "char_179_cgbird@sightseer#1",
+   "op": "char_179_cgbird",
+   "artist": "Skade",
+   "dyn": true,
+   "name": "流辉",
+   "brand": "sightseer",
+   "series": "错位巡礼/I",
+   "obtain": "采购中心",
+   "at": 1722484800,
+   "sales": [
+    [
+     1722484800,
+     1724875199
+    ],
+    [
+     1787342400,
+     1788551999
+    ]
+   ]
+  },
+  {
+   "id": "char_1001_amiya2@casc#1",
+   "op": "char_002_amiya",
+   "form": "Guard",
+   "artist": "Mag42",
+   "name": "触及星辰",
+   "brand": "crossover",
+   "series": "CASC",
+   "obtain": "采购中心",
+   "at": 1688025600,
+   "sales": [
+    [
+     1688025600,
+     1689191999
+    ]
+   ]
+  },
+  {
+   "id": "char_350_surtr@summer#9",
+   "op": "char_350_surtr",
+   "artist": "Ask",
+   "dyn": true,
+   "name": "缤纷奇境 CW03",
+   "brand": "summer",
+   "series": "珊瑚海岸/IX",
+   "obtain": "采购中心",
+   "at": 1660190400,
+   "sales": [
+    [
+     1660190400,
+     1661975999
+    ],
+    [
+     1693468800,
+     1694635140
+    ],
+    [
+     1722499200,
+     1724875199
+    ],
+    [
+     1787342400,
+     1788551999
+    ]
+   ]
+  },
+  {
+   "id": "char_2015_dusk@nian#7",
+   "op": "char_2015_dusk",
+   "artist": "幻象黑兔",
+   "dyn": true,
+   "name": "染尘烟",
+   "brand": "nian",
+   "series": "0011制造/VI",
+   "obtain": "采购中心",
+   "at": 1643083200,
+   "sales": [
+    [
+     1643083200,
+     1644868799
+    ],
+    [
+     1673928000,
+     1675713599
+    ],
+    [
+     1705564800,
+     1707335999
+    ]
+   ]
+  }
+ ],
+ "arts": []
+}

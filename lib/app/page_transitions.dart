@@ -141,15 +141,19 @@ class _NexusPageRoute<T> extends PageRoute<T>
       };
 
   @override
-  Duration get reverseTransitionDuration => transitionDuration;
+  Duration get reverseTransitionDuration =>
+      _removeAtOnce ? Duration.zero : transitionDuration;
+
+  /// Whether a section switch is popping this page.
+  bool _removeAtOnce = false;
 
   @override
   bool didPop(T? result) {
     // A section switch that pops this page (rail tap on its own section
-    // while a page of that section is open) removes it at once.
-    if (_page.sectionSwitch.active) {
-      controller?.reverseDuration = Duration.zero;
-    }
+    // while a page of that section is open) removes it at once. The Material
+    // mixin copies [reverseTransitionDuration] to the controller on pop, so
+    // setting the controller's duration here would be overwritten.
+    _removeAtOnce = _page.sectionSwitch.active;
     return super.didPop(result);
   }
 

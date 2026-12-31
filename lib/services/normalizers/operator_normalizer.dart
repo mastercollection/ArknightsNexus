@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
+import '../../domain/operator_facets.dart';
 import '../../raw_models/battle_equip.dart';
+import '../../raw_models/building_data.dart';
 import '../../raw_models/character.dart';
 import '../../raw_models/favor_table.dart';
 import '../../raw_models/gamedata_const.dart';
@@ -13,13 +15,24 @@ import '../../raw_models/range_table.dart';
 import '../../raw_models/raw_helpers.dart';
 import '../../raw_models/skill.dart';
 import '../../raw_models/uniequip.dart';
+import 'base_skill_normalizer.dart';
 
 /// Port of the Tauri `normalize_operators` pipeline
 /// (`src-tauri/src/normalizers.rs`). Every field mirrors the Rust semantics so
-/// the cached snapshot matches what the Tauri app produced.
+/// the cached snapshot matches what the Tauri app produced. The fields of
+/// snapshot schema 10 (facets, base skills, trust, potential modifiers, the
+/// skill and module additions) are this app's own.
 class OperatorNormalizer {
   const OperatorNormalizer();
 
+  /// [building] gives the base skills and [recruitableIds] (the ids of
+  /// `RecruitData.pool`) the `recruitable` facet; without them those stay
+  /// empty.
+  ///
+  /// The result has every operator a player can obtain, and no summon or
+  /// device. With [ids] it has exactly those of [characters] instead,
+  /// whatever they are: the reserve operators, or the further forms of an
+  /// operator, which a caller adds to [characters] from the patch table.
   List<OperatorDetail> normalize({
     required RegionCode region,
     required RawCharacterTable characters,
@@ -32,6 +45,9 @@ class OperatorNormalizer {
     required RawItemTable items,
     required RawHandbookTeamTable handbook,
     required RawHandbookInfoTable handbookInfo,
+    RawBuildingData? building,
+    Set<String> recruitableIds = const {},
+    Set<String>? ids,
   }) {
     final releaseOrder = handbookInfo.releaseOrder();
     final context = _Context(
@@ -40,25 +56,34 @@ class OperatorNormalizer {
       constants: constants,
       ranges: ranges.ranges,
       modulesByChar: uniequip.modulesByChar(),
+      modulesByForm: uniequip.modulesByForm(),
       battleEquip: battleEquip.equips,
       favor: favor,
       itemsById: items.items,
       subProfNames: uniequip.subProfNames(),
       powerNames: handbook.powerNames(),
       baTermNames: baTermNames(constants),
+      missions: uniequip.missions,
+      limitedIds: handbookInfo.limitedIds,
+      baseSkills: building == null
+          ? const {}
+          : const BaseSkillNormalizer().normalize(building),
+      recruitableIds: recruitableIds,
     );
 
     final result = <OperatorDetail>[];
     for (final entry in characters.characters.entries) {
+      final wanted = ids?.contains(entry.key) ?? _isObtainable(entry.value);
+      if (!wanted) {
+        continue;
+      }
       final operator = _operator(
         entry.key,
         entry.value,
         context,
         releaseOrder: releaseOrder[entry.key] ?? 0,
       );
-      if (operator != null) {
-        result.add(operator);
-      }
+      result.add(operator);
     }
 
     // Newest release first; operators missing from the handbook have
@@ -77,18 +102,41 @@ class OperatorNormalizer {
     return result;
   }
 
-  OperatorDetail? _operator(
+  /// Every module of [uniequip] as [normalize] puts it on its operator, by
+  /// that operator's id: Amiya's Guard modules are under `char_002_amiya`,
+  /// as in the table.
+  Map<String, List<OperatorModule>> modules({
+    required RawUniequipTable uniequip,
+    required RawBattleEquipTable battleEquip,
+    required RawRangeTable ranges,
+    required RawFavorTable favor,
+    required RawItemTable items,
+  }) {
+    final context = _Context(
+      ranges: ranges.ranges,
+      battleEquip: battleEquip.equips,
+      favor: favor,
+      itemsById: items.items,
+      missions: uniequip.missions,
+    );
+    return {
+      for (final MapEntry(key: id, value: modules)
+          in uniequip.modulesByChar().entries)
+        id: [for (final module in modules) _module(module, context)],
+    };
+  }
+
+  static bool _isObtainable(RawCharacterEntry character) =>
+      !character.isNotObtainable &&
+      character.profession != 'TOKEN' &&
+      character.profession != 'TRAP';
+
+  OperatorDetail _operator(
     String id,
     RawCharacterEntry character,
     _Context context, {
     required int releaseOrder,
   }) {
-    if (character.isNotObtainable ||
-        character.profession == 'TOKEN' ||
-        character.profession == 'TRAP') {
-      return null;
-    }
-
     final constants = context.constants;
     final rarity = character.rarity;
     final tierIndex = rarity > 0 ? rarity - 1 : 0;
@@ -134,19 +182,39 @@ class OperatorNormalizer {
 
     final potentials = <OperatorPotential>[];
     for (var index = 0; index < character.potentialRanks.length; index++) {
-      final description = character.potentialRanks[index].description.trim();
+      final rank = character.potentialRanks[index];
+      final description = rank.description.trim();
       if (description.isNotEmpty) {
         potentials.add(
-          OperatorPotential(rank: index + 2, description: description),
+          OperatorPotential(
+            rank: index + 2,
+            description: description,
+            modifiers: [
+              for (final modifier in rank.attributeModifiers)
+                if (modifier.attributeType.trim().isNotEmpty)
+                  OperatorAttributeModifier(
+                    attribute: modifier.attributeType.trim(),
+                    value: modifier.value,
+                  ),
+            ],
+          ),
         );
       }
     }
 
     final normalizedSkills = _skills(character, context);
 
+    final rawModules = context.modulesByChar[id] ??
+        context.modulesByForm[id] ??
+        const <RawEquipEntry>[];
     final modules = [
-      for (final module in context.modulesByChar[id] ?? const <RawEquipEntry>[])
-        _module(module, context),
+      for (final module in rawModules) _module(module, context),
+    ];
+    // The module stories are not stored but count as texts of the operator.
+    final characterTexts = [
+      character.description,
+      character.itemDesc,
+      for (final module in rawModules) module.uniEquipDesc,
     ];
 
     final teams = _resolvePowerNames(character.teamId, context.powerNames);
@@ -158,7 +226,16 @@ class OperatorNormalizer {
     final baTags = resolveBaTags(
       context.baTermNames,
       baTagTexts(
-        characterTexts: [character.description, character.itemDesc],
+        characterTexts: characterTexts,
+        traits: traits,
+        talents: talents,
+        skills: normalizedSkills,
+        modules: modules,
+      ),
+    );
+    final baApplied = appliedBaTermIds(
+      baTagUnits(
+        characterTexts: characterTexts,
         traits: traits,
         talents: talents,
         skills: normalizedSkills,
@@ -180,6 +257,7 @@ class OperatorNormalizer {
       nations: nations,
       groups: groups,
       baTags: baTags,
+      baApplied: baApplied,
       thumbnailHue: generateHue(id),
       releaseOrder: releaseOrder,
       quote: character.itemDesc ?? character.description ?? '',
@@ -198,6 +276,75 @@ class OperatorNormalizer {
       stats: stats,
       skills: normalizedSkills,
       tokens: _tokens(character, context),
+      facets: _facets(id, character, rawModules, normalizedSkills, context),
+      baseSkills: context.baseSkills[id] ?? const [],
+      trustBonus: _trustBonus(character),
+    );
+  }
+
+  OperatorFacets _facets(
+    String id,
+    RawCharacterEntry character,
+    List<RawEquipEntry> modules,
+    List<OperatorSkill> skills,
+    _Context context,
+  ) {
+    String? powerId(String? value) {
+      final trimmed = value?.trim() ?? '';
+      return trimmed.isEmpty ? null : trimmed;
+    }
+
+    final moduleTypes = {
+      for (final module in modules)
+        if (module.typeName2?.trim() case final type? when type.isNotEmpty)
+          type,
+    }.toList()
+      ..sort(compareRustStrings);
+    // Without trust, potential or module: the last key frame of the last
+    // phase that has any.
+    final maxStats = character.phases
+        .where((phase) => phase.attributesKeyFrames.isNotEmpty)
+        .lastOrNull
+        ?.attributesKeyFrames
+        .last
+        .data;
+    return OperatorFacets(
+      position: character.position,
+      subProfessionId: character.subProfessionId,
+      nationId: powerId(character.nationId),
+      groupId: powerId(character.groupId),
+      teamId: powerId(character.teamId),
+      damageKind: context.constants
+              .subProfessionDamageTypePairs[character.subProfessionId] ??
+          '',
+      moduleTypes: moduleTypes,
+      hasSpecialModule: modules.any((module) => module.isSpecialEquip),
+      maxHp: maxStats?.maxHp.round() ?? 0,
+      maxAtk: maxStats?.atk.round() ?? 0,
+      maxDef: maxStats?.def.round() ?? 0,
+      maxCost: maxStats?.cost.round() ?? 0,
+      obtainApproach: character.itemObtainApproach?.trim() ?? '',
+      recruitable: context.recruitableIds.contains(id),
+      kernel: (character.classicPotentialItemId?.trim() ?? '').isNotEmpty,
+      limited: context.limitedIds.contains(id),
+      isSummoner: character.displayTokenIds.isNotEmpty,
+      hasAmmoSkill: skills.any(
+        (skill) => skill.levels.any((level) => level.durationType == 'AMMO'),
+      ),
+    );
+  }
+
+  /// What full trust adds: the last `favorKeyFrames` frame. Null when the
+  /// character has none.
+  OperatorTrustBonus? _trustBonus(RawCharacterEntry character) {
+    if (character.favorKeyFrames.isEmpty) {
+      return null;
+    }
+    final data = character.favorKeyFrames.last.data;
+    return OperatorTrustBonus(
+      maxHp: data.maxHp.round(),
+      atk: data.atk.round(),
+      def: data.def.round(),
     );
   }
 
@@ -328,7 +475,6 @@ class OperatorNormalizer {
       uniEquipId: module.uniEquipId,
       uniEquipName: module.uniEquipName,
       uniEquipIcon: module.uniEquipIcon,
-      uniEquipDesc: module.uniEquipDesc,
       typeIcon: module.typeIcon,
       unlockEvolvePhase: module.unlockEvolvePhase,
       charId: module.charId,
@@ -356,6 +502,47 @@ class OperatorNormalizer {
                   attributeBlackboard: _blackboard(phase.attributeBlackboard),
                 ),
             ],
+      typeName2: module.typeName2?.trim() ?? '',
+      missions: [
+        for (final missionId in module.missionList)
+          _mission(missionId, context.missions[missionId]),
+      ],
+      tmplId: module.formId ?? '',
+      releaseTime: module.uniEquipGetTime > 0 ? module.uniEquipGetTime : null,
+      attackRange: battle == null ? null : _moduleRange(battle, context),
+    );
+  }
+
+  /// The operator's attack range with the module on: the one range every
+  /// stage of it shows without a word of text. Null when the module leaves
+  /// the range alone, and when its stages disagree.
+  ///
+  /// A trait candidate may name a range as well (Kazemaru's module): that is
+  /// the range its text speaks of, not the operator's.
+  OperatorRange? _moduleRange(RawBattleEquipEntry battle, _Context context) {
+    final rangeIds = {
+      for (final phase in battle.phases)
+        [
+          for (final part in phase.parts)
+            for (final candidate in part.talentCandidates)
+              if (candidate.displayRangeId &&
+                  (candidate.upgradeDescription ?? '').trim().isEmpty &&
+                  (candidate.rangeId ?? '').trim().isNotEmpty)
+                candidate.rangeId!.trim(),
+        ].firstOrNull,
+    };
+    return rangeIds.length == 1 ? _range(rangeIds.single, context) : null;
+  }
+
+  /// A mission the table does not describe keeps its id alone.
+  OperatorModuleMission _mission(String id, RawEquipMission? mission) {
+    final jumpStageId = mission?.jumpStageId?.trim() ?? '';
+    return OperatorModuleMission(
+      id: id,
+      description: mission?.desc ?? '',
+      template: mission?.template ?? '',
+      params: mission?.paramList ?? const [],
+      jumpStageId: jumpStageId.isEmpty ? null : jumpStageId,
     );
   }
 
@@ -534,6 +721,12 @@ class OperatorNormalizer {
       description: skillLevel.description ?? skillLevel.name,
       blackboard: _blackboard(skillLevel.blackboard ?? const []),
       range: _range(skillLevel.rangeId, context),
+      durationType: skillLevel.durationType ?? '',
+      rawDuration: duration ?? 0,
+      // The table has 0 on skills that count no charges (most passive
+      // ones, those of summons): one use, like the skills that say 1.
+      maxCharges:
+          spData == null || spData.maxChargeTime < 1 ? 1 : spData.maxChargeTime,
     );
   }
 
@@ -642,17 +835,22 @@ class OperatorNormalizer {
 
 class _Context {
   const _Context({
-    required this.characters,
-    required this.skills,
-    required this.constants,
     required this.ranges,
-    required this.modulesByChar,
     required this.battleEquip,
     required this.favor,
     required this.itemsById,
-    required this.subProfNames,
-    required this.powerNames,
-    required this.baTermNames,
+    required this.missions,
+    this.characters = const {},
+    this.skills = const {},
+    this.constants = const RawGameDataConst(),
+    this.modulesByChar = const {},
+    this.modulesByForm = const {},
+    this.subProfNames = const {},
+    this.powerNames = const {},
+    this.baTermNames = const {},
+    this.limitedIds = const {},
+    this.baseSkills = const {},
+    this.recruitableIds = const {},
   });
 
   final Map<String, RawCharacterEntry> characters;
@@ -660,12 +858,20 @@ class _Context {
   final RawGameDataConst constants;
   final Map<String, RawRangeEntry> ranges;
   final Map<String, List<RawEquipEntry>> modulesByChar;
+
+  /// The modules of further forms by the form's id; no id of
+  /// [modulesByChar] is one.
+  final Map<String, List<RawEquipEntry>> modulesByForm;
   final Map<String, RawBattleEquipEntry> battleEquip;
   final RawFavorTable favor;
   final Map<String, RawItemEntry> itemsById;
   final Map<String, String> subProfNames;
   final Map<String, String> powerNames;
   final Map<String, String> baTermNames;
+  final Map<String, RawEquipMission> missions;
+  final Set<String> limitedIds;
+  final Map<String, List<OperatorBaseSkill>> baseSkills;
+  final Set<String> recruitableIds;
 }
 
 /// Name per `ba.*` term key, from [constants]; blank names are dropped.
@@ -713,7 +919,6 @@ Iterable<String> baTagTexts({
     }
   }
   for (final module in modules) {
-    yield module.uniEquipDesc;
     if (module.specialEquipDesc case final description?) {
       yield description;
     }
@@ -728,6 +933,117 @@ Iterable<String> baTagTexts({
       }
     }
   }
+}
+
+/// [baTagTexts] with the blackboard keys of each text (none for the
+/// character descriptions).
+Iterable<(String, List<String>)> baTagUnits({
+  required List<String?> characterTexts,
+  required List<OperatorTrait> traits,
+  required List<OperatorTalent> talents,
+  required List<OperatorSkill> skills,
+  required List<OperatorModule> modules,
+}) sync* {
+  List<String> keys(List<OperatorBlackboardEntry> blackboard) =>
+      [for (final entry in blackboard) entry.key];
+  for (final text in characterTexts) {
+    if (text != null) {
+      yield (text, const []);
+    }
+  }
+  for (final trait in traits) {
+    yield (trait.description, keys(trait.blackboard));
+  }
+  for (final talent in talents) {
+    yield (talent.description, keys(talent.blackboard));
+  }
+  for (final skill in skills) {
+    yield (skill.description, const []);
+    for (final level in skill.levels) {
+      yield (level.description, keys(level.blackboard));
+    }
+  }
+  for (final module in modules) {
+    for (final phase in module.battlePhases) {
+      for (final part in phase.parts) {
+        for (final candidate in part.traitCandidates) {
+          yield (candidate.description, keys(candidate.blackboard));
+        }
+        for (final candidate in part.talentCandidates) {
+          yield (candidate.description, keys(candidate.blackboard));
+        }
+      }
+    }
+  }
+}
+
+/// Words of a blackboard key that apply a term, where they are not simply
+/// the term's own name (`ba.stun` → `stun`, `attack@s2_stun`).
+const _appliedTermKeys = {
+  'ba.frozen': 'freez|frozen|cold',
+  'ba.levitate': 'levitat',
+};
+
+/// What follows a linked term when the text only reacts to that state
+/// (`against Stunned enemies`, `기절 상태의 적`).
+final _reactsToTerm = RegExp(
+  r'^\s*(상태(인|의|에\s*있는)|된\s*적|[의인]\s*적|状態|狀態|状态|的敌人|的敵人|中の)'
+  r'|^\s+(enem|target|unit)',
+  caseSensitive: false,
+);
+
+/// Words near a linked term when the text protects from it ("빙결 상태
+/// 면역", "negates the next Stun").
+final _protectsFromTerm = RegExp(
+  r'면역|상쇄|저항|免疫|抵抗|无效|無效|無効|耐性|immun|resist|negat|nullif',
+  caseSensitive: false,
+);
+
+final _termLink = RegExp(r'<\$(ba\.[^>]+)>([^<]*)</>');
+
+/// The `ba.*` terms [units] apply, in order of first appearance. A text
+/// applies a term it links when its blackboard has a key for the effect
+/// (`stun`, `attack@sleep`, `levitate_duration`, `cold` for Freeze), or
+/// when the linked word is neither followed by a state phrase (it only
+/// reacts to enemies in that state) nor next to a protection word (it
+/// makes someone immune). The phrases cover the five data languages.
+List<String> appliedBaTermIds(Iterable<(String, List<String>)> units) {
+  final result = <String>[];
+  for (final (text, keys) in units) {
+    final lowerKeys = [for (final key in keys) key.toLowerCase()];
+    for (final match in _termLink.allMatches(text)) {
+      final termId = match.group(1)!;
+      if (result.contains(termId)) {
+        continue;
+      }
+      final keyWords = RegExp(
+        _appliedTermKeys[termId] ?? RegExp.escape(termId.substring(3)),
+      );
+      if (lowerKeys.any(keyWords.hasMatch)) {
+        result.add(termId);
+        continue;
+      }
+      final after = text.substring(match.end).split('<').first;
+      final around = [
+        text
+            .substring(0, match.start)
+            .replaceAll(RegExp(r'<[^>]*>'), '')
+            .split('')
+            .reversed
+            .take(20)
+            .toList()
+            .reversed
+            .join(),
+        match.group(2)!,
+        after.length > 20 ? after.substring(0, 20) : after,
+      ].join();
+      if (_protectsFromTerm.hasMatch(around) || _reactsToTerm.hasMatch(after)) {
+        continue;
+      }
+      result.add(termId);
+    }
+  }
+  return result;
 }
 
 /// The names in [termNames] of the BA terms [texts] link, in order of first

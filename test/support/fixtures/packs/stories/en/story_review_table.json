@@ -1,0 +1,72 @@
+{
+ "act5d0": {
+  "id": "act5d0",
+  "name": "Code of Brawl",
+  "entryType": "ACTIVITY",
+  "startTime": 1590602400,
+  "infoUnlockDatas": [
+   {
+    "storySort": 18,
+    "storyCode": "CB-8",
+    "storyName": "11:41P.M.",
+    "avgTag": "After Operation",
+    "storyInfo": "info/activities/act5d0/level_act5d0_08_end",
+    "storyTxt": "activities/act5d0/level_act5d0_08_end",
+    "requiredStages": [
+     {
+      "stageId": "act5d0_08",
+      "minState": "PASS"
+     }
+    ]
+   }
+  ]
+ },
+ "act9d0": {
+  "id": "act9d0",
+  "name": "Darknights Memoir",
+  "entryType": "ACTIVITY",
+  "startTime": 1607612400,
+  "infoUnlockDatas": [
+   {
+    "storySort": 1,
+    "storyCode": "DM-1",
+    "storyName": "Buried",
+    "avgTag": "Before Operation",
+    "storyInfo": "info/activities/act9d0/level_act9d0_01_beg",
+    "storyTxt": "activities/act9d0/level_act9d0_01_beg",
+    "requiredStages": [
+     {
+      "stageId": "act9d0_01",
+      "minState": "PLAYED"
+     }
+    ]
+   }
+  ]
+ },
+ "act21mini": {
+  "id": "act21mini",
+  "name": "Bolívar Diagnosed",
+  "entryType": "MINI_ACTIVITY",
+  "startTime": 1797508800,
+  "infoUnlockDatas": [
+   {
+    "storySort": 1,
+    "storyCode": "",
+    "storyName": "Soil Sickness",
+    "avgTag": "Interlude",
+    "storyInfo": "info/activities/act21mini/level_act21mini_st01",
+    "storyTxt": "activities/act21mini/level_act21mini_st01",
+    "requiredStages": []
+   },
+   {
+    "storySort": 2,
+    "storyCode": "",
+    "storyName": "Neurodegenerative Hound Disorder",
+    "avgTag": "Interlude",
+    "storyInfo": "info/activities/act21mini/level_act21mini_st02",
+    "storyTxt": "activities/act21mini/level_act21mini_st02",
+    "requiredStages": []
+   }
+  ]
+ }
+}

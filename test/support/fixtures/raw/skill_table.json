@@ -34,7 +34,8 @@
         "name": "Shadow Assault",
         "description": null,
         "skillType": "PASSIVE",
-        "spData": { "spType": 4, "spCost": 0, "initSp": 0 },
+        "durationType": "AMMO",
+        "spData": { "spType": 4, "spCost": 0, "initSp": 0, "maxChargeTime": 3 },
         "duration": 0,
         "blackboard": {}
       }

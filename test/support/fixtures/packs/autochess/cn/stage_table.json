@@ -1,0 +1,16 @@
+{
+ "stages": {
+  "act3autochess_m01": {
+   "stageId": "act3autochess_m01",
+   "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_m01"
+  },
+  "act3autochess_m02": {
+   "stageId": "act3autochess_m02",
+   "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_m02"
+  },
+  "act3autochess_m12": {
+   "stageId": "act3autochess_m12",
+   "levelId": "Activities/ACT3AUTOCHESS/level_act3autochess_m12"
+  }
+ }
+}

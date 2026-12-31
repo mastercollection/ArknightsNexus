@@ -3,15 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../data_sources/region_code.dart';
 import '../../domain/operator.dart';
 import '../../domain/user_data.dart';
 import '../../i18n/nexus_i18n.dart';
 import '../../services/item_service.dart';
-import '../../services/operator_service.dart';
 import '../../services/plan_cost_service.dart';
 import '../../ui/redesign/rd_widgets.dart';
+import '../plan/plan_ahead.dart';
+import '../plan/plan_labels.dart';
+import '../plan/plan_operators.dart';
+import '../plan/plan_shortage.dart';
 import '../plan/plan_totals.dart';
 import '../shared/number_format.dart';
+import '../shared/region_async.dart';
 
 /// How many planned operators the home card lists before "+N more": the
 /// phone card stacks them, the PC card sets them beside the farming notice.
@@ -20,9 +25,16 @@ const _plannedPreviewCountWide = 2;
 
 /// One operator of the plan as the home page lists it.
 class HomePlannedOperator {
-  const HomePlannedOperator({required this.summary, required this.plan});
+  const HomePlannedOperator({
+    required this.summary,
+    required this.plan,
+    this.detail,
+  });
 
   final OperatorSummary summary;
+
+  /// What tells a form from its base operator, whose name it has.
+  final OperatorDetail? detail;
 
   /// Resolved plan (defaults filled in), so the route label matches the
   /// operator plan page.
@@ -37,6 +49,7 @@ class HomePlanSummary {
     this.totals,
     this.farming,
     this.lmdShortage = 0,
+    this.failedCount = 0,
   });
 
   final List<HomePlannedOperator> operators;
@@ -44,57 +57,64 @@ class HomePlanSummary {
   final PlanFarmingEstimate? farming;
   final double lmdShortage;
 
-  bool get isEmpty => operators.isEmpty;
+  /// Planned operators whose data could not be loaded.
+  final int failedCount;
+
+  bool get isEmpty => operators.isEmpty && failedCount == 0;
+
+  /// Whether the totals leave out something of the plan.
+  bool get incomplete => failedCount > 0 || (totals?.ahead.missing ?? 0) > 0;
 }
 
 /// Loads the user's plan for the selected region. Nothing but the user data
 /// is read when the plan is empty.
-final homePlanSummaryProvider =
-    FutureProvider.autoDispose<HomePlanSummary>((ref) async {
-  final region = ref.watch(regionProvider);
+final homePlanSummaryOfProvider = FutureProvider.autoDispose
+    .family<HomePlanSummary, RegionCode>((ref, region) async {
   ref.watch(dataRevisionProvider);
-  final operatorService = ref.watch(operatorServiceProvider);
+  // The operator plan page also saves while it closes, when home is already
+  // the visible page. A refresh, not a dependency: the card keeps the old
+  // numbers instead of falling back to its loading state.
+  ref.listen(planSaveRevisionProvider, (_, __) => ref.invalidateSelf());
   final itemService = ref.watch(itemServiceProvider);
   final costService = ref.watch(planCostServiceProvider);
 
-  final plan = await ref.watch(userDataServiceProvider).getUserPlan();
+  final plan = await loadUserPlan(ref.watch, region);
   if (plan.selectedOperatorIds.isEmpty) {
     return const HomePlanSummary();
   }
 
+  // As on the plan page: ids missing from this region are skipped.
   final operators =
-      await operatorService.listOperators(OperatorQuery(region: region));
-  final byId = {for (final operator in operators) operator.id: operator};
-  // Same filter as the plan page: ids missing from this region are skipped.
-  final ids = plan.selectedOperatorIds.where(byId.containsKey).toList();
-  if (ids.isEmpty) {
-    return const HomePlanSummary();
+      await watchPlanOperators(ref, region, plan.selectedOperatorIds);
+  if (operators.details.isEmpty) {
+    return HomePlanSummary(failedCount: operators.failed.length);
   }
 
-  final detailsFuture = Future.wait([
-    for (final id in ids) operatorService.getOperatorDetail(region, id),
-  ]);
-  final itemsFuture = itemService.listItems(ItemQuery(region: region));
-  final details = (await detailsFuture).whereType<OperatorDetail>().toList();
-  final items = await itemsFuture;
+  final items = await itemService.listItems(ItemQuery(region: region));
   final itemsById = {for (final item in items) item.itemId: item};
 
-  final entries = resolvePlanEntries(costService, details, plan);
-  if (entries.isEmpty) {
-    return const HomePlanSummary();
-  }
+  final entries = resolvePlanEntries(costService, operators.details, plan);
   final totals = PlanTotals.aggregate(costService, entries, itemsById);
 
   return HomePlanSummary(
     operators: [
       for (final entry in entries)
-        HomePlannedOperator(summary: byId[entry.detail.id]!, plan: entry.plan),
+        HomePlannedOperator(
+          summary: planOperatorSummary(entry.detail),
+          plan: entry.plan,
+          detail: entry.detail,
+        ),
     ],
     totals: totals.breakdown,
     farming: totals.farming,
     lmdShortage: totals.lmdShortage,
+    failedCount: operators.failed.length,
   );
 });
+
+/// [homePlanSummaryOfProvider] of the selected region.
+final homePlanSummaryProvider =
+    ofSelectedRegionAutoDispose(homePlanSummaryOfProvider);
 
 /// "육성 계획 요약" card with the planned operators. [compact] is the phone
 /// variant (two stats, everything stacked); PC shows three stats and the
@@ -107,7 +127,7 @@ class HomePlanSummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final i18n = ref.watch(i18nProvider);
-    final async = ref.watch(homePlanSummaryProvider);
+    final async = ref.watch(homePlanSummaryProvider).orLoading;
 
     final header = Row(
       children: [
@@ -151,7 +171,13 @@ class HomePlanSummaryCard extends ConsumerWidget {
           kind: RdStateKind.error,
           layout: RdStateLayout.inline,
           title: i18n.t('rd.home.plan.errorTitle'),
-          message: '$error',
+          message: failureText(i18n, error),
+          action: RdButton(
+            label: i18n.t('kit.retry'),
+            variant: RdButtonVariant.tonal,
+            height: compact ? 44 : 36,
+            onPressed: () => ref.invalidate(homePlanSummaryOfProvider),
+          ),
         ),
       ],
       data: (summary) {
@@ -165,6 +191,21 @@ class HomePlanSummaryCard extends ConsumerWidget {
               message: i18n.t('rd.home.plan.emptyDescription'),
             ),
           ];
+        }
+        final incomplete = PlanRetryNotice(
+          key: const Key('home-plan-incomplete'),
+          text: i18n.t('rd.plan.home.incomplete'),
+          retryLabel: i18n.t('kit.retry'),
+          onRetry: () {
+            retryPlanPacks(
+              ProviderScope.containerOf(context, listen: false),
+              ref.read(regionProvider),
+            );
+            ref.invalidate(homePlanSummaryOfProvider);
+          },
+        );
+        if (summary.operators.isEmpty) {
+          return [incomplete];
         }
         final totals = summary.totals!;
         final farming = summary.farming!;
@@ -200,6 +241,15 @@ class HomePlanSummaryCard extends ConsumerWidget {
             summary,
             compact: compact,
           ),
+          if (totals.ahead.modules > 0)
+            Text(
+              i18n.t('rd.plan.ahead.included', {
+                'count': totals.ahead.modules,
+              }),
+              key: const Key('home-plan-ahead'),
+              style: RdText.caption,
+            ),
+          if (summary.incomplete) incomplete,
         ];
       },
     );
@@ -227,6 +277,7 @@ class HomePlanSummaryCard extends ConsumerWidget {
   }) {
     final totals = summary.totals!;
     final farming = summary.farming!;
+    final expShortage = farming.expRecords.shortage;
     final Widget? notice;
     if (!totals.valid) {
       notice = RdNotice(
@@ -235,8 +286,16 @@ class HomePlanSummaryCard extends ConsumerWidget {
       );
     } else if (farming.totalSanity > 0) {
       notice = RdNotice(
-        tone: summary.lmdShortage > 0 ? RdNoticeTone.warn : RdNoticeTone.info,
+        tone: summary.lmdShortage > 0 || expShortage > 0
+            ? RdNoticeTone.warn
+            : RdNoticeTone.info,
+        // The materials are left out: what they take is known only with the
+        // drop statistics, which the plan page loads.
         text: [
+          if (expShortage > 0)
+            i18n.t('rd.home.plan.expShortage', {
+              'count': formatWholeNumber(expShortage),
+            }),
           if (summary.lmdShortage > 0)
             i18n.t('rd.home.plan.lmdShortage', {
               'count': formatWholeNumber(summary.lmdShortage),
@@ -336,19 +395,25 @@ class HomePlannedOperatorList extends ConsumerWidget {
   }
 }
 
-class _PlannedOperatorRow extends StatelessWidget {
+class _PlannedOperatorRow extends ConsumerWidget {
   const _PlannedOperatorRow({required this.operator, required this.compact});
 
   final HomePlannedOperator operator;
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final summary = operator.summary;
-    final current = operator.plan.current;
-    final target = operator.plan.target;
-    final route = 'E${current.elite} Lv.${current.level} → '
-        'E${target.elite} Lv.${target.level}';
+    final route = switch (operator.detail) {
+      final detail? => planRouteLabel(
+          ref.watch(i18nProvider),
+          ref.watch(planCostServiceProvider),
+          detail,
+          operator.plan,
+        ),
+      null => '${planStateLabel(operator.plan.current)} → '
+          '${planStateLabel(operator.plan.target)}',
+    };
     return Semantics(
       button: true,
       label: '${summary.name}, $route, ★${summary.rarity}',
@@ -388,7 +453,8 @@ class _PlannedOperatorRow extends StatelessWidget {
                       SizedBox(height: compact ? 2 : 4),
                       Text(
                         route,
-                        maxLines: 1,
+                        // The route of a form names its class and module too.
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: compact ? 12 : 13,

@@ -15,11 +15,16 @@ import '../shared/region_data_label.dart';
 import '../shared/region_operator_counts.dart';
 import '../shared/region_select.dart';
 import '../shared/region_sync.dart';
+import 'app_update_status.dart';
+import 'changelog.dart';
+import 'changelog_sheet.dart';
+import 'content_settings_card.dart';
+import 'settings_card.dart';
 import 'settings_dialogs.dart';
 
 /// Port of `src/pages/settings.vue` (`layout: 'home'`), redesigned after
-/// `PcSettings.dc.html` / `MSettings.dc.html`: the title, then region, data
-/// sync and UserData cards next to the about and diagnostics cards (two
+/// `PcSettings.dc.html` / `MSettings.dc.html`: the title, then region, content,
+/// data sync and UserData cards next to the about and diagnostics cards (two
 /// columns on wide PC windows, one column otherwise), and the error banner.
 /// Diagnostics start collapsed; the log path is copied, not shown.
 ///
@@ -100,8 +105,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       return;
     }
     if (error != null) {
-      setState(() => _errorMessage = '$error');
-      showNexusMessage(context, '$error', type: NexusMessageType.error);
+      final text = failureText(ref.read(i18nProvider), error);
+      setState(() => _errorMessage = text);
+      showNexusMessage(context, text, type: NexusMessageType.error);
       return;
     }
     await _loadSettings();
@@ -158,6 +164,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return;
       }
       await ref.read(userDataServiceProvider).importUserData(content);
+      ref.read(userDataRevisionProvider.notifier).state++;
       ref.read(dataRevisionProvider.notifier).state++;
       if (mounted) {
         showNexusMessage(
@@ -258,11 +265,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final errorMessage = _errorMessage.isNotEmpty
         ? _errorMessage
         : statusAsync.hasError
-            ? '${statusAsync.error}'
+            ? failureText(i18n, statusAsync.error!)
             : '';
 
     final left = [
       _regionCard(i18n, compact),
+      ContentSettingsCard(compact: compact),
       _syncCard(i18n, compact, statusAsync.valueOrNull, syncing, loading),
       _userDataCard(i18n, compact),
     ];
@@ -368,7 +376,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   double _buttonHeight(bool compact) => compact ? 48 : 44;
 
   Widget _regionCard(NexusI18n i18n, bool compact) {
-    return _SettingsCard(
+    return SettingsCard(
       compact: compact,
       title: i18n.t('home.settings.regionTitle'),
       children: [
@@ -468,7 +476,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       height: _buttonHeight(compact),
       expand: compact,
     );
-    return _SettingsCard(
+    return SettingsCard(
       compact: compact,
       title: i18n.t('rd.settings.syncTitle'),
       children: compact
@@ -508,7 +516,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     }
 
-    return _SettingsCard(
+    return SettingsCard(
       compact: compact,
       title: i18n.t('rd.settings.userDataTitle'),
       children: [
@@ -553,9 +561,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  /// App version and platform, then the project site's intro and privacy
-  /// pages where the platform can open them (on the web build they sit next
-  /// to the app).
+  /// App version and platform, a newer deployed version, what the versions
+  /// changed, then the project site's intro and privacy pages where the
+  /// platform can open them (on the web build they sit next to the app).
   Widget _aboutCard(NexusI18n i18n, bool compact) {
     final summary = _diagnosticsSummary;
     Widget fact(String label, String value, Key key) {
@@ -580,12 +588,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     }
 
-    Widget link(String key, String label, String page) {
+    Widget row({
+      required String key,
+      required String label,
+      required IconData icon,
+      required VoidCallback onTap,
+      bool link = false,
+      Widget? badge,
+    }) {
       return Semantics(
-        link: true,
+        link: link,
+        button: !link,
         child: InkWell(
           key: Key(key),
-          onTap: () => SiteLinks.open(page),
+          onTap: onTap,
           child: Container(
             constraints: BoxConstraints(minHeight: compact ? 48 : 44),
             alignment: Alignment.centerLeft,
@@ -597,11 +613,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: const TextStyle(fontSize: 14, color: RdColors.text),
                   ),
                 ),
-                const Icon(
-                  Icons.open_in_new,
-                  size: 16,
-                  color: RdColors.text3,
-                ),
+                if (badge != null) ...[badge, const SizedBox(width: 8)],
+                Icon(icon, size: 16, color: RdColors.text3),
               ],
             ),
           ),
@@ -609,8 +622,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     }
 
+    Widget siteLink(String key, String label, String page) => row(
+          key: key,
+          label: label,
+          icon: Icons.open_in_new,
+          onTap: () => SiteLinks.open(page),
+          link: true,
+        );
+
+    final update = ref.watch(appUpdateProvider);
+    final hasChangelog =
+        ref.watch(changelogProvider).valueOrNull?.isNotEmpty ?? false;
+    final hasNews = ref.watch(whatsNewProvider).valueOrNull?.hasNews ?? false;
     const divider = Divider(height: 1, thickness: 1, color: RdColors.hairline);
-    return _SettingsCard(
+    return SettingsCard(
       compact: compact,
       title: i18n.t('rd.settings.aboutTitle'),
       children: [
@@ -624,22 +649,74 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           summary?.platform.name ?? '...',
           const Key('settings-platform'),
         ),
-        if (SiteLinks.canOpen) ...[
+        if (update.available) ...[
           const SizedBox(height: 8),
+          _updateNotice(i18n, compact, update),
+          const SizedBox(height: 4),
+        ],
+        if (hasChangelog || SiteLinks.canOpen) const SizedBox(height: 8),
+        if (hasChangelog) ...[
           divider,
-          link(
+          row(
+            key: 'settings-whats-new',
+            label: i18n.t('rd.settings.whatsNew'),
+            icon: Icons.chevron_right,
+            onTap: () => showChangelogSheet(context),
+            badge: hasNews
+                ? SettingsNewBadge(label: i18n.t('rd.settings.newBadge'))
+                : null,
+          ),
+        ],
+        if (SiteLinks.canOpen) ...[
+          divider,
+          siteLink(
             'settings-about-link',
             i18n.t('rd.settings.aboutPage'),
             SiteLinks.aboutPage,
           ),
           divider,
-          link(
+          siteLink(
             'settings-privacy-link',
             i18n.t('rd.settings.privacyPage'),
             SiteLinks.privacyPage,
           ),
         ],
       ],
+    );
+  }
+
+  /// The web app's newer version, for as long as the old one runs.
+  Widget _updateNotice(NexusI18n i18n, bool compact, AppUpdateStatus update) {
+    return Container(
+      key: const Key('settings-update-notice'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: RdColors.surface3,
+        borderRadius: BorderRadius.circular(RdRadii.inner),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              i18n.t('rd.settings.updateReady'),
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                color: RdColors.text2,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          RdButton(
+            key: const Key('settings-reload-button'),
+            label: i18n.t('rd.settings.reload'),
+            variant: RdButtonVariant.tonal,
+            height: _buttonHeight(compact),
+            busy: update.reloading,
+            onPressed: ref.read(appUpdateProvider.notifier).reload,
+          ),
+        ],
+      ),
     );
   }
 
@@ -775,37 +852,6 @@ class _LoadingLine extends StatelessWidget {
               style: const TextStyle(fontSize: 13, color: RdColors.text2),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Settings section: surface-2 card with a 15/600 heading.
-class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({
-    required this.compact,
-    required this.title,
-    required this.children,
-  });
-
-  final bool compact;
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return RdCard(
-      padding: EdgeInsets.all(compact ? 16 : 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: RdText.sectionTitle),
-          ),
-          SizedBox(height: compact ? 10 : 12),
-          ...children,
         ],
       ),
     );

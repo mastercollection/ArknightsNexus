@@ -298,12 +298,16 @@ List<RichTextSegment> _applyInlineBadgesToSegment(
   _TokenState state,
 ) {
   switch (segment) {
-    case RichHighlightRun(:final children):
+    case RichHighlightRun(:final children, :final tag):
       return [
-        RichHighlightRun([
-          for (final child in children)
-            ..._applyInlineBadgesToSegment(child, badgesByTokenIndex, state),
-        ]),
+        // The tag decides the span's colour.
+        RichHighlightRun(
+          [
+            for (final child in children)
+              ..._applyInlineBadgesToSegment(child, badgesByTokenIndex, state),
+          ],
+          tag: tag,
+        ),
       ];
     case RichTermRun(:final key, :final text, :final badges):
       final tokenCount = displayValueTokenPattern.allMatches(text).length;
