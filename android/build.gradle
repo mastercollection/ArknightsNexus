@@ -10,6 +10,19 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     project.layout.buildDirectory.value(newBuildDir.dir(project.name))
 }
+// A plugin may name an older compile SDK than the libraries it uses ask for
+// (file_picker 8 names 34, they need 36), which fails the build. This has to
+// be registered before the plugins are evaluated, so above the next block.
+subprojects {
+    afterEvaluate {
+        if (plugins.hasPlugin("com.android.library")) {
+            def named = android.compileSdkVersion?.replace("android-", "")
+            if (named != null && named.isInteger() && named.toInteger() < 36) {
+                android.compileSdkVersion(36)
+            }
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }
