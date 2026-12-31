@@ -9,10 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// Roboto of the Flutter checkout that runs the test.
 ByteData _roboto() {
   final sdk = Platform.environment['FLUTTER_ROOT'];
-  final bytes = File(
-    '$sdk/bin/cache/artifacts/material_fonts/roboto-regular.ttf',
-  ).readAsBytesSync();
-  return ByteData.sublistView(bytes);
+  // The case of the file names is not the same on every platform.
+  final file = Directory('$sdk/bin/cache/artifacts/material_fonts')
+      .listSync()
+      .whereType<File>()
+      .singleWhere(
+        (file) => file.path.toLowerCase().endsWith('roboto-regular.ttf'),
+      );
+  return ByteData.sublistView(file.readAsBytesSync());
 }
 
 /// Loads Roboto as [family] and tells the app, as the engine does: the test

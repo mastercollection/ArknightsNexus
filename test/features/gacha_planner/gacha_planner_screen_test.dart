@@ -1049,7 +1049,9 @@ void main() {
 
   testWidgets('an estimate for an unreleased event says that it is one',
       (tester) async {
-    const id = 'DOUBLE_KR_43_0_4';
+    // Estimated for the middle of a month, so the same month in every time
+    // zone: a banner that opens at the turn of the year is not.
+    const id = 'LINKAGE_77_0_1';
     await _pump(
       tester,
       _phone,

@@ -1,7 +1,5 @@
-import 'package:arknight_nexus/core/platform/app_platform.dart';
 import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/features/shared/region_data_label.dart';
-import 'package:arknight_nexus/services/diagnostics_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -141,7 +139,7 @@ void main() {
         ),
       );
       // The path is behind the copy button, never printed.
-      expect(find.textContaining(r'C:\logs'), findsNothing);
+      expect(find.textContaining(fakeLogFolder), findsNothing);
 
       await tester.tap(toggle);
       await tester.pumpAndSettle();
@@ -149,11 +147,11 @@ void main() {
         find.byKey(const Key('settings-diagnostics-body')),
         findsOneWidget,
       );
-      expect(find.textContaining(r'C:\logs'), findsNothing);
+      expect(find.textContaining(fakeLogFolder), findsNothing);
 
       await tester.tap(find.byKey(const Key('diagnostics-copy-path')));
       await tester.pumpAndSettle();
-      expect(copied, [r'C:\logs']);
+      expect(copied, [fakeLogFolder]);
       expect(find.text('로그 폴더 경로를 복사했습니다.'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
@@ -180,7 +178,7 @@ void main() {
 
       expect(find.text('로그 폴더를 열지 못했습니다. 아래 경로를 확인해 주세요.'), findsOneWidget);
       // The card has no path line, so the alert shows it.
-      expect(find.text(r'C:\logs'), findsOneWidget);
+      expect(find.text(fakeLogFolder), findsOneWidget);
       await tester.tap(find.text('확인'));
       await tester.pumpAndSettle();
       expect(find.text('로그 폴더를 열지 못했습니다. 아래 경로를 확인해 주세요.'), findsNothing);
@@ -189,15 +187,6 @@ void main() {
 }
 
 class _FailingDiagnostics extends FakeDiagnosticsService {
-  _FailingDiagnostics()
-      : super(
-          summary: const DiagnosticsSummary(
-            appVersion: '1.2.3+4',
-            platform: AppPlatform.windows,
-            logFilePath: r'C:\logs\app.log',
-          ),
-        );
-
   @override
   Future<void> openLogFolder() async {
     await super.openLogFolder();

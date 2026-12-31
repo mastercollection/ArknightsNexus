@@ -6,6 +6,7 @@ import 'package:arknight_nexus/data_sources/region_code.dart';
 import 'package:arknight_nexus/domain/packs/gacha.dart';
 import 'package:arknight_nexus/domain/operator.dart';
 import 'package:arknight_nexus/domain/user_data.dart';
+import 'package:arknight_nexus/features/events/events_format.dart';
 import 'package:arknight_nexus/features/gacha/gacha_providers.dart';
 import 'package:arknight_nexus/features/gacha/gacha_screen.dart';
 import 'package:arknight_nexus/features/gacha/gacha_tool.dart';
@@ -256,8 +257,13 @@ void main() {
         // The next one first, with the CN dates and an estimated month.
         final row = _key('gacha-pool-LIMITED_76_0_1');
         expect(_within(row, find.text('미실장 · CN')), findsOneWidget);
+        // In the time zone of the device: 1 August in Korea and China, the day
+        // before further west.
+        final opens = formatEventDate(
+          DateTime.utc(2026, 7, 31, 23).millisecondsSinceEpoch ~/ 1000,
+        );
         expect(
-          _within(row, find.textContaining('CN 서버 2026-08-01')),
+          _within(row, find.textContaining('CN 서버 $opens')),
           findsOneWidget,
         );
         expect(
