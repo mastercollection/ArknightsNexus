@@ -156,14 +156,17 @@ jobs:
             fi
             echo "::warning::Signed with the debug key, as every manual run is"
           fi
-          find build/app/outputs \( -name '*-release.apk' -o -name '*-release.aab' \) -type f -exec ls -l {} +
+          find build/app/outputs/flutter-apk build/app/outputs/bundle \
+            \( -name '*-release.apk' -o -name '*-release.aab' \) -type f -exec ls -l {} +
 
       - name: Upload Android artifacts to release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mapfile -t artifacts < <(find build/app/outputs \
+          # Gradle leaves the same APK in outputs/apk as well, and a release
+          # takes a file name only once.
+          mapfile -t artifacts < <(find build/app/outputs/flutter-apk build/app/outputs/bundle \
             \( -name '*-release.apk' -o -name '*-release.aab' \) \
             -type f)
 
