@@ -1,5 +1,9 @@
 name: Release
 
+# A tag builds everything and publishes it as a release. A manual run on a
+# branch only checks that the tests pass and both platforms build: it creates
+# no release and uploads nothing.
+
 on:
   push:
     tags:
@@ -25,6 +29,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Create GitHub release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -74,19 +79,31 @@ jobs:
       - name: Build Windows release
         run: flutter build windows --release
 
+      - name: Pack Windows bundle
+        shell: pwsh
+        run: |
+          $name = $env:GITHUB_REF_NAME -replace '/', '-'
+          $archive = "ArknightsNexus-$name-windows-x64.zip"
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath $archive
+          "WINDOWS_ARCHIVE=$archive" >> $env:GITHUB_ENV
+          (Get-Item build/windows/x64/runner/Release/arknights-nexus.exe).VersionInfo.ProductVersion
+          Get-Item $archive | Select-Object Name, Length
+
       - name: Upload Windows bundle to release
+        if: github.ref_type == 'tag'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $archive = "ArknightsNexus-${env:GITHUB_REF_NAME}-windows-x64.zip"
-          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath $archive
+          $archive = $env:WINDOWS_ARCHIVE
           gh release upload "${env:GITHUB_REF_NAME}" --repo "${env:GITHUB_REPOSITORY}" --clobber $archive
 
   build-android:
     needs: [create-release, test]
     runs-on: ubuntu-latest
-    environment: Android
+    # Holds the signing key. A manual run does without it, and so builds with
+    # the debug key.
+    environment: ${{ github.ref_type == 'tag' && 'Android' || '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -105,6 +122,7 @@ jobs:
           cache: true
 
       - name: Restore Android signing keystore
+        if: github.ref_type == 'tag'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -123,7 +141,25 @@ jobs:
           flutter build apk --release
           flutter build appbundle --release
 
+      - name: Check Android artifacts
+        # Which key signed the APK shows whether the keystore was used: a
+        # build without it falls back to the debug key.
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$tools/aapt2" dump badging "$apk" | grep -E '^(package|minSdkVersion|targetSdkVersion)'
+          "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
+          if grep -q 'CN=Android Debug' certs.txt; then
+            if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+              echo "::error::The APK is signed with the debug key: the Android environment has no signing key"
+              exit 1
+            fi
+            echo "::warning::Signed with the debug key, as every manual run is"
+          fi
+          find build/app/outputs \( -name '*-release.apk' -o -name '*-release.aab' \) -type f -exec ls -l {} +
+
       - name: Upload Android artifacts to release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
